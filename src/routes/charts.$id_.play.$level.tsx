@@ -8,6 +8,7 @@ import { ChartPlayer } from "../components/chart-player";
 import { SiteHeader } from "../components/chrome";
 import { SongHeading } from "../components/plays";
 import { Difficulty } from "../components/primitives";
+import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS, type LevelName } from "../modules";
 import { type Chart, parseChart } from "../player/chart";
@@ -99,7 +100,7 @@ function PlayPage() {
 
   useEffect(() => {
     setError(undefined);
-    fetch(`/chart-data/${encodeURIComponent(song.id)}/${level}.phc`)
+    fetch(gameFile(`/chart-data/${encodeURIComponent(song.id)}/${level}.phc`))
       .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((data) => setChart(parseChart(decodePhc(new Uint8Array(data)))))
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));
@@ -143,8 +144,8 @@ function PlayPage() {
           <ChartPlayer
             key={song.id}
             chart={chart}
-            background={`/covers/${song.id}.avif`}
-            music={`/music/${song.id}.webm`}
+            background={gameFile(`/covers/${song.id}.avif`)}
+            music={gameFile(`/music/${song.id}.webm`)}
             title={song.title}
             level={`${level}  Lv.${Math.floor(constant)}`}
             startAt={startAt}

@@ -1,4 +1,5 @@
 import { readFileSync, realpathSync, statSync } from "node:fs";
+import { brotliCompressSync, gzipSync } from "node:zlib";
 import { type Game, game, setGame } from "../src/game";
 import { log } from "./log";
 
@@ -11,21 +12,23 @@ export const GAME_DIR = process.env.GAME_DIR ?? "./data/game";
 
 const read = (file: string) => JSON.parse(readFileSync(`${GAME_DIR}/${file}`, "utf8"));
 let loaded = "";
-/** What the browser gets as /game.json, made once per version. */
-export let gameJson = "";
+/** What the browser gets as /game.json, made and compressed once per version. */
+export let gameJson = { json: "", br: new Uint8Array(), gzip: new Uint8Array() };
 
 /** Loads the game if its link (or, without the updater, its catalog) changed since the last time, says if it did. */
 export function loadGame(): boolean {
   const seen = `${realpathSync(GAME_DIR)}:${statSync(`${GAME_DIR}/catalog.json`).mtimeMs}`;
   if (seen === loaded) return false;
   const browser = {
+    files: Bun.hash(seen).toString(36),
     catalog: read("catalog.json"),
     palettes: read("palettes.json"),
     avatars: read("avatars.json"),
     keys: read("keys.json"),
   };
   const version = Bun.hash(JSON.stringify(browser)).toString(36);
-  gameJson = JSON.stringify({ version, ...browser });
+  const json = JSON.stringify({ version, ...browser });
+  gameJson = { json, br: brotliCompressSync(json), gzip: gzipSync(json, { level: 9 }) };
   setGame({
     version,
     ...browser,

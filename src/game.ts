@@ -10,6 +10,8 @@ import type { KeysFile } from "./unlocks";
 export interface Game {
   /** a hash of what the browser gets, which keys its cache */
   version: string;
+  /** names the folder of the game's files the updater published, which keys their cache (gameFile) */
+  files: string;
   catalog: CatalogFile;
   palettes: Record<string, string[]>;
   avatars: Record<string, string>;
@@ -24,6 +26,9 @@ type Store = { game?: Game; listeners: ((game: Game) => void)[] };
 const store = ((globalThis as { phigrosGame?: Store }).phigrosGame ??= { listeners: [] });
 
 export const game = (): Game => store.game!;
+
+/** A file of the game the site serves (covers, music, charts, avatars), kept by browsers until the next game's. */
+export const gameFile = (path: string) => `${path}?v=${game().files}`;
 
 /** Runs now if the game is known, then again each time it changes: for what a module derives from it. */
 export function onGame(listener: (game: Game) => void) {

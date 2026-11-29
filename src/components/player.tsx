@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { catalogSong } from "../catalog";
+import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import {
   type Activity,
@@ -36,7 +37,7 @@ export function Card({ profile }: { profile: PlayerProfile }) {
       {banner && (
         <img
           className="profile-banner"
-          src={`/covers/${banner.id}.avif`}
+          src={gameFile(`/covers/${banner.id}.avif`)}
           alt=""
           fetchPriority="high"
         />

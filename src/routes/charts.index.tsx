@@ -12,6 +12,7 @@ import {
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { Difficulty, DifficultyFilter } from "../components/primitives";
+import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { breadcrumbs, chartsImage, headT, jsonLd, localeUrl, pageLinks, pageMeta } from "../seo";
@@ -166,8 +167,8 @@ function ChartsPage() {
                 <li key={song.id}>
                   <Link to="/charts/$id" params={{ id: song.id }} className="gallery-card">
                     <img
-                      src={`/covers/${song.id}.thumb.avif`}
-                      srcSet={`/covers/${song.id}.thumb.avif 256w, /covers/${song.id}.avif 1024w`}
+                      src={gameFile(`/covers/${song.id}.thumb.avif`)}
+                      srcSet={`${gameFile(`/covers/${song.id}.thumb.avif`)} 256w, ${gameFile(`/covers/${song.id}.avif`)} 1024w`}
                       sizes="(max-width: 40em) 50vw, 15rem"
                       width={256}
                       height={135}
@@ -218,7 +219,7 @@ function ChartsPage() {
                         <td>
                           <img
                             className="song-thumb"
-                            src={`/covers/${song.id}.thumb.avif`}
+                            src={gameFile(`/covers/${song.id}.thumb.avif`)}
                             width={48}
                             height={27}
                             loading="lazy"

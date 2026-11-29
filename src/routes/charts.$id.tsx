@@ -12,6 +12,7 @@ import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
+import { gameFile } from "../game";
 import { useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
 import { MESSAGES, type Messages } from "../i18n/messages";
@@ -165,7 +166,7 @@ export const Route = createFileRoute("/charts/$id")({
         ],
       };
     const title = `${song.title} — ${song.artist}`;
-    const image = `${SITE}/covers/${encodeURIComponent(song.id)}.og.jpg`;
+    const image = gameFile(`${SITE}/covers/${encodeURIComponent(song.id)}.og.jpg`);
     const description = describe(song, loaderData?.stats ?? null, locale);
     return {
       meta: [
@@ -452,7 +453,7 @@ function SongPage() {
             <section className="panel song-detail">
               <div className="song-detail-media">
                 <img
-                  src={`/covers/${song.id}.avif`}
+                  src={gameFile(`/covers/${song.id}.avif`)}
                   width={1024}
                   height={540}
                   alt={

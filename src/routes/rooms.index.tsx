@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { RoomChartLabel, RoomName } from "../components/rooms";
+import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { useLiveReload } from "../live";
 import { getRooms, ROOM_PLAYERS } from "../rooms";
@@ -57,7 +58,7 @@ function RoomsPage() {
                 {room.chart && (
                   <img
                     className="room-cover"
-                    src={`/covers/${room.chart.song}.thumb.avif`}
+                    src={gameFile(`/covers/${room.chart.song}.thumb.avif`)}
                     alt=""
                     onError={(event) => {
                       event.currentTarget.hidden = true;
