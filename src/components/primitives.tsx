@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, Ref } from "react";
-import { game } from "../game";
+import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import type { Role } from "../roles";
@@ -172,7 +172,7 @@ export function dataAmount(money: readonly number[]) {
 export function avatarUrl(name: string) {
   const { avatars } = game();
   const file = avatars[name] ?? avatars.Introduction!;
-  return `/avatars/${encodeURIComponent(file)}.avif`;
+  return gameFile(`/avatars/${encodeURIComponent(file)}.avif`);
 }
 
 /** A tag per role the player holds, resting on their RKS tag. Each role has its colour (.role-<name>). */

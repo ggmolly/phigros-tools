@@ -7,6 +7,7 @@ import { SiteHeader } from "../components/chrome";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, SongHeading, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
+import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { judge } from "../judge";
 import { useLiveReload } from "../live";
@@ -81,7 +82,7 @@ function ReplayPage() {
       );
     Promise.all([
       bytes(`/api/replays/${encodeURIComponent(id)}`),
-      bytes(`/chart-data/${encodeURIComponent(info.song)}/${info.level}.phc`),
+      bytes(gameFile(`/chart-data/${encodeURIComponent(info.song)}/${info.level}.phc`)),
     ])
       .then(([file, data]) => {
         const replay = decodeReplay(new Uint8Array(file), true);
@@ -161,8 +162,8 @@ function ReplayPage() {
           <ChartPlayer
             key={id}
             chart={chart.parsed}
-            background={`/covers/${song.id}.avif`}
-            music={`/music/${song.id}.webm`}
+            background={gameFile(`/covers/${song.id}.avif`)}
+            music={gameFile(`/music/${song.id}.webm`)}
             title={song.title}
             level={`${level}  Lv.${Math.floor(constant)}`}
             overlay={overlay}

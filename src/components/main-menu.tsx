@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { canonicalSongId, catalogSongs } from "../catalog";
+import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { calculateRanking, type RankingResult } from "../metrics";
 import { countLevels } from "../modules";
@@ -14,7 +15,7 @@ import { Stat } from "./primitives";
 function MenuArt({ song }: { song?: string }) {
   return (
     <span className="menu-art" aria-hidden="true">
-      {song && <img key={song} src={`/covers/${song}.avif`} alt="" />}
+      {song && <img key={song} src={gameFile(`/covers/${song}.avif`)} alt="" />}
     </span>
   );
 }

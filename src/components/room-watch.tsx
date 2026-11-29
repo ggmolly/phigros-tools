@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
+import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { createJudge } from "../judge";
 import { modChart } from "../modifiers";
@@ -198,7 +199,7 @@ export function RoomWatch({
       if (raw) take(data);
       else waiting.push(data);
     });
-    fetch(`/chart-data/${encodeURIComponent(chart.song)}/${chart.level}.phc`)
+    fetch(gameFile(`/chart-data/${encodeURIComponent(chart.song)}/${chart.level}.phc`))
       .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
       .then((data) => {
         raw = decodePhc(new Uint8Array(data));
@@ -224,8 +225,8 @@ export function RoomWatch({
       ) : stream ? (
         <ChartPlayer
           chart={stream.parsed}
-          background={`/covers/${song.id}.avif`}
-          music={`/music/${song.id}.webm`}
+          background={gameFile(`/covers/${song.id}.avif`)}
+          music={gameFile(`/music/${song.id}.webm`)}
           title={song.title}
           level={`${level}  Lv.${Math.floor(constant)}`}
           overlay={stream.overlay}

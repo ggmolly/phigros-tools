@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { canonicalSongId, catalogRevision, catalogSongs } from "./catalog";
+import { gameFile } from "./game";
 import type { SimilarityFn } from "./metrics";
 import { LEVELS } from "./modules";
 
@@ -49,7 +50,7 @@ export function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
 
 let loading: Promise<SimilarityFn | undefined> | undefined;
 function loadSimilarity() {
-  loading ??= fetch(`/chart-similarity.bin?v=${encodeURIComponent(catalogRevision)}`)
+  loading ??= fetch(gameFile("/chart-similarity.bin"))
     .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(response.status)))
     .then((buffer) => parseSimilarity(new Uint8Array(buffer)))
     .catch(() => undefined); // predictions just fall back to the chart constant alone

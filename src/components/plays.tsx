@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import * as v from "valibot";
 import { catalogSong } from "../catalog";
+import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Board, Modded, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
 import { Arrow } from "./arrow";
@@ -43,7 +44,7 @@ export function ChartLink({
       search={{ verified: verified || undefined }}
       className="chart-link arrow-link"
     >
-      <img src={`/covers/${song}.thumb.avif`} alt="" loading="lazy" />
+      <img src={gameFile(`/covers/${song}.thumb.avif`)} alt="" loading="lazy" />
       <span className="record-title">{catalogSong(song)?.title ?? song}</span>
       <Arrow />
     </Link>
@@ -65,7 +66,7 @@ export function SongHeading({
     <div className="chart-player-heading song-heading">
       <h1 className="panel-title">
         <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
-          <img src={`/covers/${song.id}.thumb.avif`} alt="" />
+          <img src={gameFile(`/covers/${song.id}.thumb.avif`)} alt="" />
           {song.title}
           <Arrow />
         </Link>
