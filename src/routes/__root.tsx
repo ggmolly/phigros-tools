@@ -66,13 +66,15 @@ function Root() {
 export const Route = createRootRouteWithContext<{ i18n: { locale: Locale } }>()({
   // Server-rendered with the page; never refetched on client navigation. The language comes from the URL
   // prefix (see router.tsx); switching it loads the other prefix.
-  loader: async ({ context }) => ({
-    stars: await getStars().catch(() => null),
-    locale: context.i18n.locale,
-    timeZone: await getTimeZone(),
-    home: await getHome().catch(() => null),
-    phigrospp: await getVersion().catch(() => null),
-  }),
+  loader: async ({ context }) => {
+    const [stars, timeZone, home, phigrospp] = await Promise.all([
+      getStars().catch(() => null),
+      getTimeZone(),
+      getHome().catch(() => null),
+      getVersion().catch(() => null),
+    ]);
+    return { stars, locale: context.i18n.locale, timeZone, home, phigrospp };
+  },
   staleTime: Number.POSITIVE_INFINITY,
   head: ({ match }) => ({
     meta: [
