@@ -34,25 +34,26 @@ export const LOCALE_NAME: Record<Locale, string> = {
 export const isLocale = (value: unknown): value is Locale =>
   typeof value === "string" && (LOCALES as readonly string[]).includes(value);
 
-/** Picks the first supported language from an Accept-Language header, by q-value; English otherwise. */
-export function negotiateLocale(header: string | undefined): Locale {
-  if (!header) return "en";
-  const ranked = header
-    .split(",")
-    .map((part, index) => {
-      const [tag = "", ...params] = part.trim().split(";");
-      const q = params.find((p) => p.trim().startsWith("q="));
-      return { tag: tag.toLowerCase(), q: q ? Number(q.trim().slice(2)) || 0 : 1, index };
-    })
-    .sort((a, b) => b.q - a.q || a.index - b.index);
-  for (const { tag } of ranked) {
-    const [base, ...rest] = tag.split("-");
+/**
+ * Sends a reader landing on a bare (English) page to their language before it paints: the switcher's cookie if set,
+ * else the first of the browser's languages with a translation. Run as the page's first script, so it names nothing
+ * from outside. Crawlers get English, and find the other languages through hreflang and the sitemap.
+ */
+export function toLanguage(locales: readonly string[], cookie: string) {
+  if (location.hostname.startsWith("docs.")) return;
+  const chosen = document.cookie.match(`(?:^|; )${cookie}=([^;]*)`)?.[1];
+  let locale = chosen && locales.includes(chosen) ? chosen : undefined;
+  for (const tag of locale ? [] : navigator.languages) {
+    const [base = "", ...rest] = tag.toLowerCase().split("-");
     // Taiwan, Hong Kong and Macau read Traditional Chinese, as does any tag that says so.
     if (base === "zh" && rest.some((part) => ["hant", "tw", "hk", "mo"].includes(part)))
-      return "zh-Hant";
-    if (isLocale(base)) return base;
+      locale = "zh-Hant";
+    else if (locales.includes(base)) locale = base;
+    if (locale) break;
   }
-  return "en";
+  const { pathname, search, hash } = location;
+  if (locale && locale !== "en")
+    location.replace(`/${locale}${pathname === "/" ? "" : pathname}${search}${hash}`);
 }
 
 /** English lives at the bare paths; every other language under its own prefix (/fr/charts…). */
