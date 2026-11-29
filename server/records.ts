@@ -54,9 +54,9 @@ export async function importRecords(key: Uint8Array, text: string) {
   const sent = [...records.values()];
   const updated = Date.now();
   // they count on the leaderboard like replays, where nothing better from the player is there
-  const raised = await db.transaction(async (tx) => {
+  const { raised, moved } = await db.transaction(async (tx) => {
     await lock(tx, key);
-    if (!sent.length) return [];
+    if (!sent.length) return { raised: [], moved: false };
     await tx
       .insert(imported)
       .values(sent.map((record) => ({ ...record, key, updated })))
@@ -74,8 +74,7 @@ export async function importRecords(key: Uint8Array, text: string) {
       key,
       sent.map((record) => ({ ...record, played: null, sha256: null })),
     );
-    await updateRks(tx, key);
-    return raised;
+    return { raised, moved: await updateRks(tx, key) };
   });
   const mine = await db
     .select()
@@ -97,7 +96,7 @@ export async function importRecords(key: Uint8Array, text: string) {
       accuracy,
       fc: Number(fc),
     }));
-  return { count, raised, better };
+  return { count, raised, moved, better };
 }
 
 /** The records a player typed on the site, in place of the ones they declared before: each is kept where it's above

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import type { SaveDocumentV1 } from "../src/document";
 import { openArchive, parseArchive } from "../src/save";
 import { deviceOf } from "./auth";
+import { cached, whenChanged } from "./cache";
 import { config } from "./config";
 import { keyOf } from "./players";
 import { profilePage } from "./profiles";
@@ -35,34 +36,42 @@ export function sessionClaim(cookie: string | undefined) {
 }
 
 /** The player of a valid cookie: signed here, by a device still signed in to that player. */
-export async function sessionPlayer(cookie: string | undefined) {
-  const claim = sessionClaim(cookie);
-  const key = claim && (await keyOf(claim.id));
-  if (!key) return undefined;
-  // the profile's own key, or a device added to it and not removed
-  const added = await deviceOf(claim.device);
-  const owner = claim.device.equals(key) ? key : added && !added.removed && added.owner;
-  return owner && Buffer.from(owner).equals(key) ? { id: claim.id, key } : undefined;
-}
+export const sessionPlayer = (cookie: string | undefined) =>
+  sessionClaim(cookie) ? sessionOf(cookie!) : Promise.resolve(undefined);
+
+const sessionOf = cached(
+  async (cookie: string) => {
+    const claim = sessionClaim(cookie)!;
+    const key = await keyOf(claim.id);
+    if (!key) return undefined;
+    // the profile's own key, or a device added to it and not removed
+    const added = !claim.device.equals(key) && (await deviceOf(claim.device));
+    const owner = added ? !added.removed && added.owner : key;
+    return owner && Buffer.from(owner).equals(key) ? { id: claim.id, key } : undefined;
+  },
+  { ttl: 60_000 },
+);
+// a device signed out or removed announces its player
+whenChanged("player:", (id) => sessionOf.drop((cookie) => cookie.startsWith(`${id}.`)));
 
 // the uploaded save read once per upload, it's read for every page the player opens
-let parsed: { id: string; at: number; document: SaveDocumentV1 } | undefined;
-
-/** What a signed-in player's pages show: their save as the site reads it and their public profile. */
-export async function home(id: string) {
-  const profile = await profilePage(id);
-  if (!profile) return undefined;
-  const at = await savedAt(id, "saves");
-  if (at === undefined) return { id, profile, document: undefined };
-  if (parsed?.id !== id || parsed.at !== at) {
+const documentOf = cached(
+  async (id: string, at: number): Promise<SaveDocumentV1> => {
     const archive = await openArchive(readFileSync(saveFile(id)));
     const summary = await savedSummary(id);
-    const document = parseArchive(archive, {
+    return parseArchive(archive, {
       kind: "phigrospp",
       cloudUpdatedAt: new Date(at).toISOString(),
       ...(summary ? { summary } : {}),
     });
-    parsed = { id, at, document };
-  }
-  return { id, profile, document: parsed.document };
+  },
+  { ttl: 3_600_000, max: 32, always: true },
+);
+
+/** What a signed-in player's pages show: their save as the site reads it and their public profile. */
+export async function home(id: string) {
+  const [profile, at] = await Promise.all([profilePage(id), savedAt(id, "saves")]);
+  if (!profile) return undefined;
+  if (at === undefined) return { id, profile, document: undefined };
+  return { id, profile, document: await documentOf(id, at) };
 }

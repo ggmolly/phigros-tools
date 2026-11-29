@@ -73,18 +73,16 @@ async function verify(sha256: string) {
       .returning({ sha256: replays.sha256 });
     if (!settled.length || !same) return;
     const was = await chartPlace(tx, key, song, level);
-    const raised = await countReplay(tx, row, header);
+    const { raised, moved } = await countReplay(tx, row, header);
     if (raised) await addAchievement(tx, key, song, level, header.score);
-    return { was, raised };
+    return { was, raised, moved };
   });
   if (counted?.raised)
     announceRank(sha256, song, level, counted.was).catch((error) =>
       log.warn("discord.failed", { sha256, error }),
     );
-  if (counted) {
-    void announce(topics.chart(song, level));
-    void announce(topics.ranking);
-  }
+  if (counted) void announce(topics.chart(song, level));
+  if (counted?.moved) void announce(topics.ranking);
   void announce(topics.player(playerId(key)));
   const ms = Math.round(performance.now() - began);
   const player = playerId(key);

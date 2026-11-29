@@ -1,5 +1,6 @@
 import type { Peer } from "crossws";
 import type { LiveEvent } from "../src/topics";
+import { changed, heard } from "./cache";
 import { log } from "./log";
 import { EVENTS, openQueue } from "./queue";
 import { savedAt } from "./saves";
@@ -18,6 +19,7 @@ export function consume() {
       // the pages reconnect, which consumes again and fetches what they missed
       channel.on("close", () => {
         consuming = false;
+        heard(false);
         log.warn("live.broker.lost", { topics: followers.size });
         for (const peers of followers.values()) for (const peer of peers) peer.close(1012);
       });
@@ -29,10 +31,12 @@ export function consume() {
           if (!message) return;
           const text = message.content.toString();
           const { topic } = JSON.parse(text) as { topic: string; event: LiveEvent; data: string };
+          changed(topic);
           for (const peer of followers.get(topic) ?? []) peer.send(text);
         },
         { noAck: true },
       );
+      heard(true);
     })
     .catch((error) => {
       consuming = false;

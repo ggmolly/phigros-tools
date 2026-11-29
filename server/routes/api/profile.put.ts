@@ -19,9 +19,14 @@ const Profile = v.object({
 export default defineHandler(async (event) => {
   const { key, body } = await signed(event);
   const { name, ...look } = signedJson(Profile, body);
-  const { id } = await setName(key, name);
-  await setLook(key, look);
+  const before = await player(key);
+  const named = await setName(key, name);
+  const moved = await setLook(key, look);
   // the name, avatar and listing show on the rankings
-  await Promise.all([announce(topics.player(id)), announce(topics.ranking)]);
+  const renamed = before?.name !== named.name || before.number !== named.number;
+  await Promise.all([
+    announce(topics.player(named.id)),
+    (renamed || moved) && announce(topics.ranking),
+  ]);
   return player(key);
 });

@@ -1,5 +1,6 @@
 import amqp, { type ConfirmChannel } from "amqplib";
 import type { LiveEvent } from "../src/topics";
+import { changed } from "./cache";
 import { log } from "./log";
 
 /** The queue of uploaded replays waiting to be judged (server/worker.ts), by their sha256. */
@@ -60,6 +61,8 @@ export async function queueCatalog() {
 
 /** Tells the pages following a topic that something changed. A lost one only waits for their next reconnect. */
 export async function announce(topic: string, event: LiveEvent = "change", data = "") {
+  // the next request may come before the broker brings it back
+  changed(topic);
   try {
     (await openQueue()).publish(EVENTS, "", Buffer.from(JSON.stringify({ topic, event, data })));
   } catch (error) {
