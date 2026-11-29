@@ -6,8 +6,11 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { port } from "./sqlite";
 
 // PostgreSQL, through Bun's own client. the tables are in server/schema.ts
-const client = new SQL(process.env.DATABASE_URL ?? "postgres://phigros@localhost/phigros");
+const url = process.env.DATABASE_URL ?? "postgres://phigros@localhost/phigros";
+const client = new SQL(url);
 export const db = drizzle({ client });
+/** For /admin's counts over whole tables, on connections of their own so the pages never wait for them. */
+export const slow = drizzle({ client: new SQL({ url, max: 3 }) });
 
 /** What runs inside `db.transaction`: every query of it goes through this, never through `db`. */
 export type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
