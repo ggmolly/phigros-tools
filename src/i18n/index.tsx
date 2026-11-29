@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { LOCALE_COOKIE, type Locale, splitLocale, withLocale } from "./locales";
-import { MESSAGES, type Messages } from "./messages";
+import { type Messages, messagesOf } from "./messages";
 
 const ZONE_COOKIE = "tz";
 const LocaleContext = createContext<Locale>("en");
@@ -54,7 +54,7 @@ export const useLocale = () => useContext(LocaleContext);
 
 /** The current language's messages. */
 export function useT(): Messages {
-  return MESSAGES[useLocale()];
+  return messagesOf(useLocale());
 }
 
 /** Number and date formatters for the current language. */

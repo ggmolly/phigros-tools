@@ -1,5 +1,5 @@
 import { LOCALES, type Locale, withLocale } from "./i18n/locales";
-import { MESSAGES } from "./i18n/messages";
+import { messagesOf } from "./i18n/messages";
 
 export const SITE = "https://phigros.tools";
 /** Where the Phigros++ docs are read: the app's /docs pages on their own host (router.tsx). */
@@ -12,7 +12,7 @@ export const localeUrl = (path: string, locale: Locale) => `${SITE}${withLocale(
 /** The messages for a route's head(), which runs outside React: the language is on the router context. */
 export const headT = (match: { context: { i18n: { locale: Locale } } }) => ({
   locale: match.context.i18n.locale,
-  t: MESSAGES[match.context.i18n.locale],
+  t: messagesOf(match.context.i18n.locale),
 });
 
 /**
@@ -70,7 +70,7 @@ export const siteImage = (locale: Locale): Image => ({
   url: `${SITE}/og.jpg`,
   width: 1200,
   height: 630,
-  alt: MESSAGES[locale].seo.siteImageAlt,
+  alt: messagesOf(locale).seo.siteImageAlt,
 });
 
 /** The chart list's preview image, from the same script. */
@@ -78,7 +78,7 @@ export const chartsImage = (locale: Locale): Image => ({
   url: `${SITE}/og-charts.jpg`,
   width: 1200,
   height: 630,
-  alt: MESSAGES[locale].seo.chartsImageAlt,
+  alt: messagesOf(locale).seo.chartsImageAlt,
 });
 
 /** og:locale wants a territory. */
