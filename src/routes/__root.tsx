@@ -3,6 +3,7 @@ import {
   HeadContent,
   Link,
   Outlet,
+  ScriptOnce,
   Scripts,
   useRouterState,
 } from "@tanstack/react-router";
@@ -13,7 +14,7 @@ import { ASKING } from "../components/question";
 import { game } from "../game";
 import { getHome } from "../home";
 import { getTimeZone, I18nProvider, useT } from "../i18n";
-import type { Locale } from "../i18n/locales";
+import { LOCALE_COOKIE, LOCALES, type Locale, toLanguage } from "../i18n/locales";
 import { fogStyle } from "../palettes";
 import { getVersion } from "../releases";
 import { watchErrors } from "../report";
@@ -116,6 +117,9 @@ function Shell({ children }: { children: React.ReactNode }) {
     // The default fog is set inline so the first paint already has it (see DEFAULT_PALETTE).
     <html lang={locale} style={fogStyle() as CSSProperties}>
       <head>
+        {locale === "en" && (
+          <ScriptOnce>{`(${toLanguage})(${JSON.stringify(LOCALES)},"${LOCALE_COOKIE}")`}</ScriptOnce>
+        )}
         <HeadContent />
       </head>
       <body>

@@ -73,7 +73,7 @@ export function useFormat() {
 }
 
 /**
- * Remembers the choice for a year (so the bare URLs redirect to it, see server/middleware/locale.ts) and loads
+ * Remembers the choice for a year (so the bare URLs send the reader to it, see toLanguage in ./locales.ts) and loads
  * the same page under the new language's prefix.
  */
 export function setLocale(locale: Locale) {
