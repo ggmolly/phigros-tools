@@ -16,10 +16,13 @@ export default defineConfig({
       serverDir: "server",
       // drizzle talks to PostgreSQL through Bun's own client, which it imports by this name
       builtinModules: ["bun"],
-      compressPublicAssets: { gzip: true, zstd: true },
+      // Nitro picks brotli, then gzip, then zstd for a browser taking them all: a zstd copy would never be sent
+      compressPublicAssets: { gzip: true, brotli: true },
       routeRules: {
         // what an admin sees is kept by no cache, the browser's included
         "/api/admin/**": { headers: { "cache-control": "private, no-store" } },
+        // named by their content (server/media.ts)
+        "/releases/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
         "/**": {
           headers: {
             "strict-transport-security": "max-age=31536000",

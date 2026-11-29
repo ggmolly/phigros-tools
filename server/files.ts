@@ -1,5 +1,7 @@
 import { existsSync, statSync } from "node:fs";
 import { HTTPError } from "nitro/h3";
+import { GAME_DIR } from "./game";
+import { MODS_DIR } from "./mods";
 
 const TYPES: Record<string, string> = {
   json: "application/json",
@@ -11,25 +13,49 @@ const TYPES: Record<string, string> = {
   mp4: "video/mp4",
 };
 
+/** The file of the site's at an address the pages ask for: the game's, the mod catalog's, or one of public/. */
+export function siteFile(url: string) {
+  const path = decodeURIComponent(url.split("?")[0]!);
+  if (path.startsWith("/catalog/")) return `${MODS_DIR}/${path.slice("/catalog/".length)}`;
+  return [`${GAME_DIR}${path}`, `./public${path}`].find((file) => existsSync(file));
+}
+
+/** Which of `formats` to answer a request in by its Accept-Encoding, the first of them on a tie. */
+export function encoding<F extends string>(header: string, formats: readonly F[]): F | undefined {
+  const liked = new Map(
+    header.split(",").map((part) => {
+      const [name = "", ...params] = part.split(";").map((piece) => piece.trim());
+      const q = params.find((param) => param.startsWith("q="));
+      return [name.toLowerCase(), q ? Number(q.slice(2)) : 1] as const;
+    }),
+  );
+  return formats
+    .filter((format) => (liked.get(format) ?? 0) > 0)
+    .sort((a, b) => liked.get(b)! - liked.get(a)!)[0];
+}
+
 /**
  * A file of a folder of data/, which is filled without a deploy. A path leaving the folder or naming a hidden file
- * is a 404. Answers a range when asked for one: Safari plays no video without.
+ * is a 404. Answers a range when asked for one: Safari plays no video without. A file that never changes at its
+ * address is kept `forever`.
  */
-export async function serveFile(dir: string, path: string, request: Request): Promise<Response> {
+export async function serveFile(
+  dir: string,
+  path: string,
+  request: Request,
+  forever = false,
+): Promise<Response> {
   const file = `${dir}/${path}`;
-  if (
-    path.split("/").some((part) => !part || part.startsWith(".")) ||
-    !existsSync(file) ||
-    !statSync(file).isFile()
-  )
+  const stats = statSync(file, { throwIfNoEntry: false });
+  if (path.split("/").some((part) => !part || part.startsWith(".")) || !stats?.isFile())
     throw HTTPError.status(404);
-  const { size, mtimeMs } = statSync(file);
+  const { size, mtimeMs } = stats;
   const etag = `"${size.toString(36)}-${Math.floor(mtimeMs).toString(36)}"`;
   if (request.headers.get("if-none-match") === etag)
     return new Response(null, { status: 304, headers: { etag } });
   const headers = {
     "content-type": TYPES[path.split(".").pop()!] ?? "application/octet-stream",
-    "cache-control": "public, max-age=300",
+    "cache-control": forever ? "public, max-age=31536000, immutable" : "public, max-age=300",
     "accept-ranges": "bytes",
     etag,
   };
