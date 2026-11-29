@@ -3,8 +3,7 @@ import { defineHandler } from "nitro/h3";
 import { UAParser } from "ua-parser-js";
 import * as v from "valibot";
 import { countryOf, visitorOf } from "../../client";
-import { db } from "../../db";
-import { events } from "../../schema";
+import { addEvent } from "../../events";
 
 const noContent = () => new Response(null, { status: 204 });
 
@@ -38,7 +37,7 @@ export default defineHandler(async (event) => {
 
   const day = new Date().toISOString().slice(0, 10);
   const { browser, device } = UAParser(ua);
-  await db.insert(events).values({
+  addEvent({
     ts: Date.now(),
     day,
     path,

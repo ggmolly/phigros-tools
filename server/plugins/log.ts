@@ -3,6 +3,7 @@ import { definePlugin } from "nitro";
 import { getCookie, type H3Event } from "nitro/h3";
 import { splitLocale } from "../../src/i18n/locales";
 import { clientOf, countryOf } from "../client";
+import { flushEvents } from "../events";
 import { flush, log } from "../log";
 import { SESSION, sessionClaim } from "../session";
 
@@ -72,6 +73,7 @@ export default definePlugin((nitro) => {
     if (context && typeof code === "string") context.log = { ...context.log, code };
   });
 
-  nitro.hooks.hook("close", flush);
+  nitro.hooks.hook("close", () => Promise.all([flushEvents(), flush()]));
+  setInterval(() => flushEvents().catch((error) => log.error("events.failed", { error })), 5000);
   log.info("start");
 });
