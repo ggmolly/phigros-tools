@@ -68,10 +68,14 @@ const documentOf = cached(
   { ttl: 3_600_000, max: 32, always: true },
 );
 
-/** What a signed-in player's pages show: their save as the site reads it and their public profile. */
+/**
+ * What a signed-in player's pages show: their save as the site reads it and their public profile, but its every best
+ * (two thirds of it), which only their player page shows and fetches itself.
+ */
 export async function home(id: string) {
-  const [profile, at] = await Promise.all([profilePage(id), savedAt(id, "saves")]);
-  if (!profile) return undefined;
+  const [page, at] = await Promise.all([profilePage(id), savedAt(id, "saves")]);
+  if (!page) return undefined;
+  const profile = { ...page, top: [] };
   if (at === undefined) return { id, profile, document: undefined };
   return { id, profile, document: await documentOf(id, at) };
 }
