@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import {
   bigint,
   boolean,
@@ -55,6 +56,7 @@ export const players = pgTable(
     unique().on(t.fold, t.number),
     index().on(t.rks.desc(), t.rks_at),
     index().on(t.rks_verified.desc(), t.rks_verified_at),
+    index().on(t.seen),
   ],
 );
 
@@ -143,7 +145,11 @@ export const replays = pgTable(
     timing: doublePrecision(),
     mods: integer().notNull().default(0),
   },
-  (t) => [index().on(t.key)],
+  // a play finds the replay of its result (server/profiles.ts), the worker the pending ones
+  (t) => [
+    index().on(t.key, t.song, t.level, t.score, t.mods),
+    index().on(t.created).where(sql`${t.status} = 'pending'`),
+  ],
 );
 
 // each player's best on each chart, so a chart's ranking is read in order from the index: a verified replay (sha256),
@@ -204,7 +210,11 @@ export const plays = pgTable(
     played: ms().notNull(),
     mods: integer().notNull().default(0),
   },
-  (t) => [primaryKey({ columns: [t.key, t.played, t.song, t.level] })],
+  (t) => [
+    primaryKey({ columns: [t.key, t.played, t.song, t.level] }),
+    // plays come in about the order they were played: /admin counts days of them from this
+    index().using("brin", t.played),
+  ],
 );
 export const activity = pgTable(
   "activity",
