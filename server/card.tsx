@@ -1,6 +1,9 @@
 // satori calls these components as plain functions, outside React, so the React Compiler must not add hooks to them.
 "use no memo";
 
+import { mkdirSync, readFileSync } from "node:fs";
+import { Renderer } from "@takumi-rs/core";
+import { fromJsx } from "@takumi-rs/helpers/jsx";
 // satori stays at 0.32.0: 0.63 drops most of these cards' text and shifts their layout
 import satori from "satori";
 import sharp, { type Sharp } from "sharp";
@@ -24,12 +27,14 @@ import { releaseTag } from "../src/release";
 import type { Release } from "../src/releases";
 import type { RoomPage } from "../src/rooms";
 import { songPalette } from "../src/song-palettes";
+import { cached } from "./cache";
+import { siteFile } from "./files";
 
 const { width: W, height: H } = CARDS.player;
 
 /*
- * The link preview images of players, replays and chart rankings as JSX, laid out by satori (flexbox, like the page) into an SVG and rasterised by sharp. It's in
- * English whatever the page's language.
+ * The link preview images of players, replays and chart rankings as JSX, laid out like the page (flexbox) and drawn
+ * by Takumi, over the fog satori drew them over before. It's in English whatever the page's language.
  */
 
 const TAN = 0.25; // same slope as --skew in style.css
@@ -57,7 +62,9 @@ function Para({
   children?: React.ReactNode;
 }) {
   return (
-    <div style={{ position: "relative", display: "flex", alignItems: "center", ...style }}>
+    <div
+      style={{ position: "relative", display: "flex", alignItems: "center", zIndex: 0, ...style }}
+    >
       <div
         style={{
           position: "absolute",
@@ -65,6 +72,7 @@ function Para({
           left: 0,
           width: "100%",
           height: "100%",
+          zIndex: -1,
           background: fill,
           transform: SKEW,
           ...(edge && { borderTop: `3px solid ${edge}` }),
@@ -116,6 +124,46 @@ function bokeh(width: number, height: number) {
       }}
     />
   ));
+}
+
+const dataUrl = (data: Buffer, type: string) =>
+  `data:image/${type};base64,${data.toString("base64")}`;
+
+const FOGS = "./data/fogs";
+mkdirSync(FOGS, { recursive: true });
+
+/**
+ * The fog and its bokeh as a picture, as satori and librsvg always drew them: a third of a second each, so it's drawn
+ * once per palette and size, and kept on disk.
+ */
+const fogOf = cached(
+  async (palette: string[], width: number, height: number) => {
+    const file = Bun.file(`${FOGS}/${Bun.hash(JSON.stringify([palette, width, height]))}.jpg`);
+    if (await file.exists()) return dataUrl(Buffer.from(await file.arrayBuffer()), "jpeg");
+    const svg = await satori(
+      <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
+        {bokeh(width, height)}
+      </div>,
+      { width, height, fonts: [] },
+    );
+    const jpeg = await sharp(Buffer.from(svg)).jpeg({ quality: 90 }).toBuffer();
+    await Bun.write(file, jpeg);
+    return dataUrl(jpeg, "jpeg");
+  },
+  { always: true, ttl: 0, max: 512 },
+);
+
+/** What a card is drawn over, as large as it, under everything else of the card. */
+function Backdrop({ src, width, height }: { src: string; width: number; height: number }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      width={width}
+      height={height}
+      style={{ position: "absolute", zIndex: -1 }}
+    />
+  );
 }
 
 /** Corner block with the white edge stripe carrying the site name, and on the right the date over when the card was made. */
@@ -347,12 +395,14 @@ type CardData = {
   ranking: RankingResult;
   songs: Pick<SongRecord, "fc" | "levels">[];
   date: Date;
-  palette: string[];
-  /** The avatar as a PNG data URL (satori can't decode AVIF). */
+  /** The fog of their palette. */
+  backdrop: string;
+  /** The avatar as a PNG data URL. */
   avatar?: string;
 };
 
 const FONT_FAMILY = "Saira, Phi, DejaVu Sans, Noto Sans SC, Noto Sans Armenian";
+const TEXT: Style = { color: "#fff", fontFamily: FONT_FAMILY, fontWeight: 400 };
 
 function Disclaimer() {
   return (
@@ -363,7 +413,7 @@ function Disclaimer() {
 }
 
 /** The summary card: profile, RKS, totals, per-difficulty clears and the top of the Best list. */
-function InfoCard({ player, ranking, songs, date, palette, avatar }: CardData) {
+function InfoCard({ player, ranking, songs, date, backdrop, avatar }: CardData) {
   const counts = countLevels(songs);
   const played = songs.reduce((sum, song) => sum + song.levels.filter(Boolean).length, 0);
   const total = (key: "fc" | "phi") => counts.reduce((sum, count) => sum + count[key], 0);
@@ -375,13 +425,11 @@ function InfoCard({ player, ranking, songs, date, palette, avatar }: CardData) {
         flexDirection: "column",
         width: W,
         height: H,
-        color: "#fff",
-        fontFamily: FONT_FAMILY,
-        fontWeight: 400,
-        ...fog(palette),
+        ...TEXT,
+        zIndex: 0,
       }}
     >
-      {bokeh(W, H)}
+      <Backdrop src={backdrop} width={W} height={H} />
       <Header date={date} />
       <div style={{ display: "flex", marginTop: 54, paddingLeft: 40, gap: 54 }}>
         {/* Each block steps right as it goes down, following the skew. */}
@@ -467,15 +515,12 @@ function SongCard({
         flexDirection: "column",
         width: RW,
         height: RH,
-        color: "#fff",
-        fontFamily: FONT_FAMILY,
-        fontWeight: 400,
+        ...TEXT,
         background: "#14121a",
+        zIndex: 0,
       }}
     >
-      {backdrop && (
-        <img src={backdrop} alt="" width={RW} height={RH} style={{ position: "absolute" }} />
-      )}
+      {backdrop && <Backdrop src={backdrop} width={RW} height={RH} />}
       <Header date={date} />
       <div style={{ display: "flex", marginTop: 32, paddingLeft: 40, gap: 36 }}>
         {children}
@@ -758,14 +803,14 @@ function Chip({ children }: { children: React.ReactNode }) {
 const bytes = (size: number) =>
   size < 1e6 ? `${(size / 1e3).toFixed(1)} kB` : `${(size / 1e6).toFixed(1)} MB`;
 
-/** The frame of the mod catalog's cards: the site's header over the fog, or over a picture when there's one. */
+/** The frame of the mod catalog's cards: the site's header over a picture, or over the fog without one. */
 function ModFrame({
   date,
   backdrop,
   children,
 }: {
   date: Date;
-  backdrop?: string;
+  backdrop: string;
   children: React.ReactNode;
 }) {
   return (
@@ -776,17 +821,12 @@ function ModFrame({
         flexDirection: "column",
         width: RW,
         height: RH,
-        color: "#fff",
-        fontFamily: FONT_FAMILY,
-        fontWeight: 400,
-        ...(backdrop ? { background: "#14121a" } : fog(DEFAULT_PALETTE)),
+        ...TEXT,
+        background: "#14121a",
+        zIndex: 0,
       }}
     >
-      {backdrop ? (
-        <img src={backdrop} alt="" width={RW} height={RH} style={{ position: "absolute" }} />
-      ) : (
-        bokeh(RW, RH)
-      )}
+      <Backdrop src={backdrop} width={RW} height={RH} />
       <Header date={date} />
       {children}
       <Disclaimer />
@@ -818,7 +858,7 @@ function Lead({
   chips?: string[];
   date: Date;
   poster?: string;
-  backdrop?: string;
+  backdrop: string;
 }) {
   // three lines of it at most, ending on a whole word
   const cut = text.length > 150 ? `${text.slice(0, 150).replace(/\s+\S*$/, "")}…` : text;
@@ -865,10 +905,18 @@ const THUMB_H = 144;
 const THUMB_STEP = THUMB_H + 18;
 
 /** The catalog's card: what it is, beside its first mods down the game's slant like the rows of its lists. */
-function ModsCard({ mods, posters }: { mods: Mod[]; posters: (string | undefined)[] }) {
+function ModsCard({
+  mods,
+  posters,
+  backdrop,
+}: {
+  mods: Mod[];
+  posters: (string | undefined)[];
+  backdrop: string;
+}) {
   const shown = mods.slice(0, SHOWN);
   return (
-    <ModFrame date={new Date()}>
+    <ModFrame date={new Date()} backdrop={backdrop}>
       <div style={{ display: "flex", flex: 1, paddingLeft: 64, paddingRight: 48 }}>
         <div style={{ display: "flex", flexDirection: "column", width: 470, marginTop: 70 }}>
           <span style={{ fontSize: 112, fontWeight: 300, lineHeight: 1 }}>Mods</span>
@@ -933,124 +981,179 @@ const FONT_FILES = [
   ["Noto Sans Armenian", 400, "NotoSansArmenian-titles.ttf"],
 ] as const;
 
-let fonts: Promise<Parameters<typeof satori>[1]["fonts"]> | undefined;
+// how the cards cut each picture, and what keeps it: an avatar may be see-through
+const EDITS = {
+  avatar: [(image: Sharp) => image, "png"],
+  podium: [(image: Sharp) => image.resize(152, 152), "png"],
+  backdrop: [
+    (image: Sharp) => image.resize(RW, RH).blur(24).modulate({ brightness: 0.45 }),
+    "jpeg",
+  ],
+  cover: [(image: Sharp) => image.resize(COVER_W * 2), "jpeg"],
+  beside: [(image: Sharp) => image.resize(POSTER_W * 2, POSTER_H * 2, { fit: "cover" }), "jpeg"],
+  behind: [
+    (image: Sharp) => image.resize(RW, RH, { fit: "cover" }).blur(28).modulate({ brightness: 0.4 }),
+    "jpeg",
+  ],
+  thumb: [(image: Sharp) => image.resize(THUMB_W * 2, THUMB_H * 2, { fit: "cover" }), "jpeg"],
+} as const;
 
-/** A public image as a PNG data URL, edited on the way (resized, blurred), undefined if there's none. */
-async function png(origin: string, path: string, edit = (image: Sharp) => image) {
-  const response = await fetch(origin + path);
-  if (!response.ok) return undefined;
-  const data = await edit(sharp(Buffer.from(await response.arrayBuffer())))
-    .png()
+/** A picture of the site's as a card shows it, a data URL made once, undefined when there's none. */
+const picture = cached(
+  async (url: string, edit: keyof typeof EDITS) => {
+    const file = siteFile(url);
+    if (!file) return undefined;
+    const [cut, type] = EDITS[edit];
+    const image = cut(sharp(file));
+    return dataUrl(
+      await (type === "png" ? image.png() : image.jpeg({ quality: 92 })).toBuffer(),
+      type,
+    );
+  },
+  { always: true, ttl: 0, max: 128 },
+);
+
+/** Takumi with the cards' fonts, made again with each game for its song titles. */
+const renderer = cached(
+  async () => {
+    const renderer = new Renderer();
+    for (const [name, weight, file] of FONT_FILES)
+      await renderer.registerFont({
+        name,
+        weight,
+        data: readFileSync(siteFile(`/fonts/card/${file}`)!),
+      });
+    return renderer;
+  },
+  { always: true, ttl: 0 },
+);
+
+/** A card as a JPEG. */
+async function render(card: React.ReactElement, size: { width: number; height: number }) {
+  const { node, css } = await fromJsx(card);
+  const raw = await (await renderer()).render(node, { ...size, format: "raw", css });
+  return sharp(raw, { raw: { ...size, channels: 4 } })
+    .jpeg({ quality: 86, mozjpeg: true })
     .toBuffer();
-  return `data:image/png;base64,${data.toString("base64")}`;
 }
 
-/** A card as a JPEG, its fonts read from `origin`. */
-async function render(
-  origin: string,
-  card: React.ReactElement,
-  size: { width: number; height: number },
-) {
-  fonts ??= Promise.all(
-    FONT_FILES.map(async ([name, weight, file]) => ({
-      name,
-      weight,
-      style: "normal" as const,
-      data: await (await fetch(`${origin}/fonts/card/${file}`)).arrayBuffer(),
-    })),
-  );
-  const svg = await satori(card, { ...size, fonts: await fonts });
-  return sharp(Buffer.from(svg)).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
-}
+// a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day
+const drawn = { always: true, ttl: 86_400_000, max: 128 };
+const today = () => new Date().toISOString().slice(0, 10);
 
-/** A player's card as a JPEG, the site's own files (fonts, avatars) read from `origin`. */
-export async function renderPlayerCard(origin: string, profile: PlayerProfile) {
-  const songs = new Map<string, CardData["songs"][number] & { songId: string }>();
-  for (const play of profile.top) {
-    if (play.status === "declared") continue;
-    const song = songs.get(play.song) ?? {
-      songId: play.song,
-      fc: 0,
-      levels: [null, null, null, null],
-    };
-    const index = LEVELS.indexOf(play.level as (typeof LEVELS)[number]);
-    song.levels[index] = play;
-    if (play.fc) song.fc |= 1 << index;
-    songs.set(play.song, song);
-  }
-  const ranking = calculateRanking({ songs: [...songs.values()] }, "b30");
-  const card = (
-    <InfoCard
-      player={profile.player}
-      ranking={ranking}
-      songs={[...songs.values()]}
-      date={new Date()}
-      palette={
-        songPalette(profile.background) ??
-        (ranking.best[0] && songPalette(ranking.best[0].songId)) ??
-        DEFAULT_PALETTE
-      }
-      avatar={await png(origin, avatarUrl(profile.player.avatar))}
-    />
+/** A player's card as a JPEG. */
+export const renderPlayerCard = (profile: PlayerProfile) =>
+  playerCard(
+    profile.player,
+    profile.background,
+    profile.top
+      .filter((play) => play.status !== "declared")
+      .map(({ song, level, score, accuracy, fc }) => ({ song, level, score, accuracy, fc })),
+    today(),
   );
-  return render(origin, card, CARDS.player);
-}
+
+const playerCard = cached(
+  async (
+    player: PlayerName,
+    background: string,
+    top: Pick<PlayerProfile["top"][number], "song" | "level" | "score" | "accuracy" | "fc">[],
+    _day: string,
+  ) => {
+    const songs = new Map<string, CardData["songs"][number] & { songId: string }>();
+    for (const play of top) {
+      const song = songs.get(play.song) ?? {
+        songId: play.song,
+        fc: 0,
+        levels: [null, null, null, null],
+      };
+      const index = LEVELS.indexOf(play.level as (typeof LEVELS)[number]);
+      song.levels[index] = play;
+      if (play.fc) song.fc |= 1 << index;
+      songs.set(play.song, song);
+    }
+    const ranking = calculateRanking({ songs: [...songs.values()] }, "b30");
+    const palette =
+      songPalette(background) ??
+      (ranking.best[0] && songPalette(ranking.best[0].songId)) ??
+      DEFAULT_PALETTE;
+    const [backdrop, avatar] = await Promise.all([
+      fogOf(palette, W, H),
+      picture(avatarUrl(player.avatar), "avatar"),
+    ]);
+    return render(
+      <InfoCard
+        player={player}
+        ranking={ranking}
+        songs={[...songs.values()]}
+        date={new Date()}
+        backdrop={backdrop}
+        avatar={avatar}
+      />,
+      CARDS.player,
+    );
+  },
+  drawn,
+);
 
 /** What `SongCard` shows of a song: its cover, and the same blurred behind the card. */
-async function coverImages(origin: string, song: string) {
+async function coverImages(song: string) {
   const cover = `/covers/${encodeURIComponent(song)}.avif`;
-  return {
-    backdrop: await png(origin, cover, (image) =>
-      image.resize(RW, RH).blur(24).modulate({ brightness: 0.45 }),
-    ),
-    cover: await png(origin, cover, (image) => image.resize(COVER_W * 2)),
-  };
+  const [backdrop, shown] = await Promise.all([
+    picture(cover, "backdrop"),
+    picture(cover, "cover"),
+  ]);
+  return { backdrop, cover: shown };
 }
 
-/** A replay's card as a JPEG, the site's own files (fonts, avatars, covers) read from `origin`. */
-export async function renderReplayCard(origin: string, info: ReplayInfo) {
-  const card = (
-    <SongCard
-      song={info.song}
-      level={info.level}
-      date={new Date(info.date)}
-      {...(await coverImages(origin, info.song))}
-    >
-      <ReplayCard info={info} avatar={await png(origin, avatarUrl(info.player.avatar))} />
-    </SongCard>
+/** A replay's card as a JPEG. */
+export const renderReplayCard = cached(async (info: ReplayInfo) => {
+  const [covers, avatar] = await Promise.all([
+    coverImages(info.song),
+    picture(avatarUrl(info.player.avatar), "avatar"),
+  ]);
+  return render(
+    <SongCard song={info.song} level={info.level} date={new Date(info.date)} {...covers}>
+      <ReplayCard info={info} avatar={avatar} />
+    </SongCard>,
+    CARDS.replay,
   );
-  return render(origin, card, CARDS.replay);
-}
+}, drawn);
 
 /** A chart ranking's card as a JPEG, from its first plays. */
-export async function renderPlaysCard(
-  origin: string,
-  song: string,
-  level: string,
-  { count, plays }: ChartPlays,
-) {
-  const shown = plays.slice(0, PODIUM.length + OTHERS);
-  const avatars = await Promise.all(
-    shown
-      .slice(0, PODIUM.length)
-      .map((play) => png(origin, avatarUrl(play.player.avatar), (image) => image.resize(152, 152))),
-  );
-  const card = (
-    <SongCard
-      song={song}
-      level={level}
-      date={new Date()}
-      note={count ? `${count} player${count > 1 ? "s" : ""}` : undefined}
-      {...(await coverImages(origin, song))}
-    >
-      <PlaysCard plays={shown} avatars={avatars} />
-    </SongCard>
-  );
-  return render(origin, card, CARDS.replay);
-}
+export const renderPlaysCard = (song: string, level: string, { count, plays }: ChartPlays) =>
+  playsCard(song, level, count, plays.slice(0, PODIUM.length + OTHERS), today());
+
+const playsCard = cached(
+  async (song: string, level: string, count: number, shown: Play[], _day: string) => {
+    const [covers, avatars] = await Promise.all([
+      coverImages(song),
+      Promise.all(
+        shown
+          .slice(0, PODIUM.length)
+          .map((play) => picture(avatarUrl(play.player.avatar), "podium")),
+      ),
+    ]);
+    return render(
+      <SongCard
+        song={song}
+        level={level}
+        date={new Date()}
+        note={count ? `${count} player${count > 1 ? "s" : ""}` : undefined}
+        {...covers}
+      >
+        <PlaysCard plays={shown} avatars={avatars} />
+      </SongCard>,
+      CARDS.replay,
+    );
+  },
+  drawn,
+);
 
 /** A room's card as a JPEG: on the chart of its latest match, or the one it's on, over the fog without one. */
-export async function renderRoomCard(origin: string, page: RoomPage) {
+export const renderRoomCard = (page: RoomPage) =>
+  roomCard({ ...page, matches: page.matches.slice(0, 1), standings: [] }, today());
+
+const roomCard = cached(async (page: RoomPage, _day: string) => {
   const match = page.matches[0];
   const chart = match ?? page.room?.chart;
   const inside = <RoomCard page={page} />;
@@ -1067,30 +1170,29 @@ export async function renderRoomCard(origin: string, page: RoomPage) {
                 .join(" ")} ${multiplierLabel(chart.mods)}`
             : undefined
         }
-        {...(await coverImages(origin, chart.song))}
+        {...(await coverImages(chart.song))}
       >
         {inside}
       </SongCard>
     ) : (
-      <ModFrame date={new Date()}>
+      <ModFrame date={new Date()} backdrop={await fogOf(DEFAULT_PALETTE, RW, RH)}>
         <div style={{ display: "flex", marginTop: 32, paddingLeft: 40 }}>{inside}</div>
       </ModFrame>
     );
-  return render(origin, card, CARDS.replay);
-}
+  return render(card, CARDS.replay);
+}, drawn);
 
 // a mod's poster for its cards: where the catalog serves it
-const posterOf = (origin: string, mod: Mod, edit: (image: Sharp) => Sharp) =>
-  mod.poster ? png(origin, `/catalog/${mod.poster}`, edit) : undefined;
-
-// a picture as the cards show it beside their text, and behind it, blurred
-const beside = (image: Sharp) => image.resize(POSTER_W * 2, POSTER_H * 2, { fit: "cover" });
-const behind = (image: Sharp) =>
-  image.resize(RW, RH, { fit: "cover" }).blur(28).modulate({ brightness: 0.4 });
+const posterOf = (mod: Mod, edit: keyof typeof EDITS) =>
+  mod.poster ? picture(`/catalog/${mod.poster}`, edit) : undefined;
 
 /** A mod's card as a JPEG: its name, who made it and what it does, beside what its README shows first. */
-export async function renderModCard(origin: string, mod: Mod) {
-  const card = (
+export const renderModCard = cached(async (mod: Mod) => {
+  const [poster, backdrop] = await Promise.all([
+    posterOf(mod, "beside"),
+    posterOf(mod, "behind") ?? fogOf(DEFAULT_PALETTE, RW, RH),
+  ]);
+  return render(
     <Lead
       title={mod.name}
       about={[
@@ -1100,39 +1202,39 @@ export async function renderModCard(origin: string, mod: Mod) {
       text={mod.description}
       chips={[mod.version, bytes(mod.size)]}
       date={new Date(mod.updated)}
-      poster={await posterOf(origin, mod, beside)}
-      backdrop={await posterOf(origin, mod, behind)}
-    />
+      poster={poster}
+      backdrop={backdrop ?? (await fogOf(DEFAULT_PALETTE, RW, RH))}
+    />,
+    CARDS.replay,
   );
-  return render(origin, card, CARDS.replay);
-}
+}, drawn);
 
 /** A release note's card as a JPEG: its title, what it's of and how it starts, beside what it shows first. */
-export async function renderReleaseCard(origin: string, release: Release) {
-  const picture = (edit: (image: Sharp) => Sharp) =>
-    release.shown ? png(origin, `/releases/${release.shown.poster}`, edit) : undefined;
-  const card = (
+export const renderReleaseCard = cached(async (release: Release) => {
+  const of = (edit: keyof typeof EDITS) =>
+    release.shown ? picture(`/releases/${release.shown.poster}`, edit) : undefined;
+  const [poster, backdrop] = await Promise.all([of("beside"), of("behind")]);
+  return render(
     <Lead
       title={release.title}
       wraps
       about={releaseTag(release)}
       text={release.summary}
       date={new Date(release.date)}
-      poster={await picture(beside)}
-      backdrop={await picture(behind)}
-    />
+      poster={poster}
+      backdrop={backdrop ?? (await fogOf(DEFAULT_PALETTE, RW, RH))}
+    />,
+    CARDS.replay,
   );
-  return render(origin, card, CARDS.replay);
-}
+}, drawn);
 
 /** The mod catalog's card as a JPEG, from its first mods. */
-export async function renderModsCard(origin: string, mods: Mod[]) {
-  const posters = await Promise.all(
-    mods
-      .slice(0, SHOWN)
-      .map((mod) =>
-        posterOf(origin, mod, (image) => image.resize(THUMB_W * 2, THUMB_H * 2, { fit: "cover" })),
-      ),
-  );
-  return render(origin, <ModsCard mods={mods} posters={posters} />, CARDS.replay);
-}
+export const renderModsCard = (mods: Mod[]) => modsCard(mods, today());
+
+const modsCard = cached(async (mods: Mod[], _day: string) => {
+  const [backdrop, ...posters] = await Promise.all([
+    fogOf(DEFAULT_PALETTE, RW, RH),
+    ...mods.slice(0, SHOWN).map((mod) => posterOf(mod, "thumb")),
+  ]);
+  return render(<ModsCard mods={mods} posters={posters} backdrop={backdrop!} />, CARDS.replay);
+}, drawn);

@@ -7,7 +7,7 @@ export default defineHandler(async (event) => {
   const id = /^([0-9a-f]+)\.jpg$/.exec(getRouterParam(event, "file")!)?.[1];
   const profile = id && (await profilePage(id));
   if (!profile) throw HTTPError.status(404);
-  const jpeg = await renderPlayerCard(new URL(event.req.url).origin, profile);
+  const jpeg = await renderPlayerCard(profile);
   return new Response(new Uint8Array(jpeg), {
     headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" },
   });

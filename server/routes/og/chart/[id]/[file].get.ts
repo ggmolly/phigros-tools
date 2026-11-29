@@ -1,15 +1,16 @@
+import { readFileSync } from "node:fs";
 import { defineHandler, getQuery, HTTPError } from "nitro/h3";
 import satori from "satori";
 import sharp from "sharp";
 import { catalogSong } from "../../../../../src/catalog";
 import { game } from "../../../../../src/game";
+import { cached } from "../../../../cache";
+import { siteFile } from "../../../../files";
 
 const LEVELS = ["EZ", "HD", "IN", "AT"];
 const W = 1200;
 const H = 630;
 const TAN = 0.25;
-
-let font: Promise<ArrayBuffer> | undefined;
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 const slanted = (w: number, h: number) =>
@@ -20,76 +21,88 @@ const box = (style: Record<string, unknown>, children?: unknown) => ({
   props: { style: { display: "flex", position: "absolute", ...style }, children },
 });
 
+// one array for every card, so satori keeps the font it read
+const fonts = cached(
+  async () => [
+    {
+      name: "Saira",
+      weight: 500 as const,
+      style: "normal" as const,
+      data: readFileSync(siteFile("/fonts/card/Saira-500.ttf")!),
+    },
+  ],
+  { always: true, ttl: 0 },
+);
+
+/** The chart's card with the time `t` of the chart on its track, drawn once for each. */
+const moment = cached(
+  async (base: string, t: number, length: number) => {
+    const p = length > 0 ? t / length : 0;
+    // track from x 128 to 1072 in the band under the stats strip, thumb slides along it
+    const x0 = 128;
+    const track = 944;
+    const thumb = 30;
+    const overlay = await satori(
+      box({ left: 0, top: 0, width: W, height: H, fontFamily: "Saira", color: "#fff" }, [
+        box({ left: 56, top: 582, width: 64, fontSize: 24 }, mmss(t)),
+        box({
+          left: x0,
+          top: 596,
+          width: track,
+          height: 14,
+          background: "rgba(0,0,0,0.55)",
+          clipPath: slanted(track, 14),
+        }),
+        box({
+          left: x0,
+          top: 596,
+          width: Math.max(14, track * p),
+          height: 14,
+          background: "rgba(255,255,255,0.3)",
+          clipPath: slanted(Math.max(14, track * p), 14),
+        }),
+        box({
+          left: x0 + (track - thumb) * p,
+          top: 589,
+          width: thumb,
+          height: 28,
+          background: "#fff",
+          clipPath: slanted(thumb, 28),
+        }),
+        box(
+          {
+            left: 1086,
+            top: 582,
+            width: 64,
+            fontSize: 24,
+            justifyContent: "flex-end",
+            color: "rgba(255,255,255,0.66)",
+          },
+          mmss(length),
+        ),
+      ]) as never,
+      { width: W, height: H, fonts: await fonts() },
+    );
+    return sharp(base)
+      .composite([{ input: Buffer.from(overlay), top: 0, left: 0 }])
+      .jpeg({ quality: 84, mozjpeg: true })
+      .toBuffer();
+  },
+  { always: true, ttl: 0, max: 256 },
+);
+
 export default defineHandler(async (event) => {
   const { id, file } = event.context.params as { id: string; file: string };
   const song = catalogSong(decodeURIComponent(id));
   const level = /^(EZ|HD|IN|AT)\.jpg$/.exec(file)?.[1];
   const index = level ? LEVELS.indexOf(level) : -1;
   if (!song || index < 0 || song.constants[index] == null) throw new HTTPError({ status: 404 });
-
-  const origin = new URL(event.req.url).origin;
-  const base = await fetch(`${origin}/covers/${encodeURIComponent(song.id)}.${level}.og.jpg`);
-  if (!base.ok) throw new HTTPError({ status: 404 });
-  font ??= fetch(`${origin}/fonts/card/Saira-500.ttf`).then((res) => res.arrayBuffer());
-
+  const base = siteFile(`/covers/${song.id}.${level}.og.jpg`);
+  if (!base) throw new HTTPError({ status: 404 });
   const length = game().chartStats![song.id]?.[index]?.lengthSec ?? 0;
   const requested = Math.floor(Number(getQuery(event).t));
   const t = Number.isFinite(requested) ? Math.min(Math.max(requested, 0), Math.floor(length)) : 0;
-  const p = length > 0 ? t / length : 0;
-  // track from x 128 to 1072 in the band under the stats strip, thumb slides along it
-  const x0 = 128;
-  const track = 944;
-  const thumb = 30;
-  const overlay = await satori(
-    box({ left: 0, top: 0, width: W, height: H, fontFamily: "Saira", color: "#fff" }, [
-      box({ left: 56, top: 582, width: 64, fontSize: 24 }, mmss(t)),
-      box({
-        left: x0,
-        top: 596,
-        width: track,
-        height: 14,
-        background: "rgba(0,0,0,0.55)",
-        clipPath: slanted(track, 14),
-      }),
-      box({
-        left: x0,
-        top: 596,
-        width: Math.max(14, track * p),
-        height: 14,
-        background: "rgba(255,255,255,0.3)",
-        clipPath: slanted(Math.max(14, track * p), 14),
-      }),
-      box({
-        left: x0 + (track - thumb) * p,
-        top: 589,
-        width: thumb,
-        height: 28,
-        background: "#fff",
-        clipPath: slanted(thumb, 28),
-      }),
-      box(
-        {
-          left: 1086,
-          top: 582,
-          width: 64,
-          fontSize: 24,
-          justifyContent: "flex-end",
-          color: "rgba(255,255,255,0.66)",
-        },
-        mmss(length),
-      ),
-    ]) as never,
-    {
-      width: W,
-      height: H,
-      fonts: [{ name: "Saira", weight: 500, style: "normal", data: await font }],
-    },
-  );
-  const jpeg = await sharp(Buffer.from(await base.arrayBuffer()))
-    .composite([{ input: Buffer.from(overlay), top: 0, left: 0 }])
-    .jpeg({ quality: 84, mozjpeg: true })
-    .toBuffer();
-  return new Response(new Uint8Array(jpeg), {
+  return new Response(new Uint8Array(await moment(base, t, length)), {
     headers: {
       "content-type": "image/jpeg",
       "cache-control": "public, max-age=86400, stale-while-revalidate=604800",
