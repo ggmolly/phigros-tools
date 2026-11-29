@@ -15,7 +15,7 @@ import { Difficulty, Rank, score7 } from "../components/primitives";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
-import { MESSAGES, type Messages } from "../i18n/messages";
+import { type Messages, messagesOf } from "../i18n/messages";
 import { calculateRanking } from "../metrics";
 import { LEVELS, type LevelName } from "../modules";
 import { getChartPlays, type Play } from "../plays";
@@ -86,7 +86,7 @@ function describe(
   songStats: (ChartStats | null)[] | null,
   locale: Locale,
 ): string {
-  const t = MESSAGES[locale].seo;
+  const t = messagesOf(locale).seo;
   const levels = LEVELS.flatMap((level, index) =>
     song.constants[index] == null ? [] : [{ level, index, constant: song.constants[index]! }],
   );

@@ -1,5 +1,5 @@
 import { isLocale, type Locale } from "./locales";
-import { MESSAGES, type Messages } from "./messages";
+import { type Messages, messagesOf } from "./messages";
 
 type Errors = Messages["errors"];
 type ErrorKey = keyof Errors;
@@ -24,7 +24,7 @@ export class AppError<K extends ErrorKey = ErrorKey> extends Error {
 }
 
 function render(locale: Locale, key: ErrorKey, args: readonly unknown[]): string {
-  const entry = MESSAGES[locale].errors[key] as string | ((...args: string[]) => string);
+  const entry = messagesOf(locale).errors[key] as string | ((...args: string[]) => string);
   return typeof entry === "string" ? entry : entry(...args.map((arg) => errorText(arg, locale)));
 }
 
