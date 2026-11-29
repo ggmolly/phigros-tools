@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { unzipSync, zipSync } from "fflate";
 import { HTTPError } from "nitro/h3";
 import { MODULE_NAMES } from "../src/modules";
+import { cached, whenChanged } from "./cache";
 import { db } from "./db";
 import { offers, saves } from "./schema";
 
@@ -65,6 +66,7 @@ export async function storeSave(id: string, body: Uint8Array, slot: Slot = "save
     .insert(TABLES[slot])
     .values({ id, ...row })
     .onConflictDoUpdate({ target: TABLES[slot].id, set: row });
+  savedAt.drop((of) => of === id);
   return row.updated;
 }
 
@@ -88,10 +90,12 @@ export const saveFile = (id: string) => path("saves", id);
 export const savedSummary = async (id: string) => (await stored("saves", id))?.summary ?? undefined;
 
 /** When the save of the slot was stored (ms), undefined when there's none. */
-export const savedAt = async (id: string, slot: Slot) => (await stored(slot, id))?.updated;
+export const savedAt = cached(async (id: string, slot: Slot) => (await stored(slot, id))?.updated);
+whenChanged("player:", (id) => savedAt.drop((of) => of === id));
 
 /** Forgets the offer once the game loaded or declined it. */
 export async function dropOffer(id: string) {
   await db.delete(offers).where(eq(offers.id, id));
   rmSync(path("offers", id), { force: true });
+  savedAt.drop((of) => of === id);
 }

@@ -2,13 +2,20 @@ import { eq, sql } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
 import type { PlayerName } from "../src/plays";
 import { ROLES, type Role } from "../src/roles";
+import { cached, whenChanged } from "./cache";
 import { config } from "./config";
 import { db, lock, type Tx } from "./db";
 import * as t from "./schema";
 
-/** The player was just online: any request their game signed says so. */
+const seenAt = new Map<string, number>();
+
+/** The player was just online: any request their game signed says so, at most once a minute. */
 export async function markSeen(key: Uint8Array) {
-  await db.update(t.players).set({ seen: Date.now() }).where(eq(t.players.key, key));
+  const hex = Buffer.from(key).toString("hex");
+  const now = Date.now();
+  if (now - (seenAt.get(hex) ?? 0) < 60_000) return;
+  seenAt.set(hex, now);
+  await db.update(t.players).set({ seen: now }).where(eq(t.players.key, key));
 }
 
 const NUMBERS = 9999;
@@ -61,13 +68,21 @@ export const NAME = {
 };
 
 /** The key of a player's id, undefined for no such player. */
-export async function keyOf(id: string) {
-  const [found] = await db
-    .select({ key: t.players.key })
-    .from(t.players)
-    .where(eq(t.players.id, id));
-  return found?.key;
-}
+export const keyOf = cached(
+  async (id: string) => {
+    const [found] = await db
+      .select({ key: t.players.key })
+      .from(t.players)
+      .where(eq(t.players.id, id));
+    return found?.key;
+  },
+  { ttl: 86_400_000, max: 10_000 },
+);
+// a player registering announces their id (server/routes/api/profile.put.ts)
+whenChanged("player:", (id) => keyOf.drop((of) => of === id));
+
+/** Whether the player of an id may hold a role, without asking the database. */
+export const mayHold = (id: string, role: Role) => HOLDERS[role].some((hex) => hex.startsWith(id));
 
 export async function player(key: Uint8Array): Promise<PlayerName | undefined> {
   const [found] = await db.select(NAME).from(t.players).where(eq(t.players.key, key));
@@ -121,14 +136,14 @@ export async function setName(key: Uint8Array, raw: string): Promise<PlayerName>
 /**
  * What the player shows on their Phigros profile: their self-introduction ("" when they kept the game's placeholder or
  * don't share it), avatar and background (the game's keys, "" for its defaults), and whether they're left out of the
- * leaderboards (their page still opens from its link).
+ * leaderboards (their page still opens from its link). Whether the leaderboards show them otherwise now.
  */
 export async function setLook(
   key: Uint8Array,
   look: { intro: string; avatar: string; background: string; unlisted: boolean },
 ) {
   const short = (value: string) => clean(value).slice(0, 128);
-  await db
+  const [row] = await db
     .update(t.players)
     .set({
       intro: cleanIntro(look.intro),
@@ -136,17 +151,21 @@ export async function setLook(
       background: short(look.background),
       unlisted: look.unlisted,
     })
-    .where(eq(t.players.key, key));
+    .where(eq(t.players.key, key))
+    .returning({
+      moved: sql<boolean>`old.avatar <> new.avatar or old.unlisted <> new.unlisted`,
+    });
+  return !!row?.moved;
 }
 
 /**
  * The player's RKS counting all their bests, and counting verified replays only. Each keeps when it last changed, so
- * the earlier player to reach it ranks first.
+ * the earlier player to reach it ranks first. Whether either changed.
  */
 export async function setRks(tx: Tx, key: Uint8Array, rks: number, verified: number) {
   const now = Date.now();
   const { players } = t;
-  await tx
+  const [row] = await tx
     .update(players)
     .set({
       rks_at: sql`case when ${players.rks} <> ${rks} then ${now} else ${players.rks_at} end`,
@@ -154,5 +173,9 @@ export async function setRks(tx: Tx, key: Uint8Array, rks: number, verified: num
       rks_verified_at: sql`case when ${players.rks_verified} <> ${verified} then ${now} else ${players.rks_verified_at} end`,
       rks_verified: verified,
     })
-    .where(eq(players.key, key));
+    .where(eq(players.key, key))
+    .returning({
+      moved: sql<boolean>`old.rks <> new.rks or old.rks_verified <> new.rks_verified`,
+    });
+  return !!row?.moved;
 }

@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, lt, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { HTTPError } from "nitro/h3";
 import { canonicalSongId, catalogSong } from "../src/catalog";
@@ -13,9 +13,10 @@ import {
   type PlayerProfile,
   type PlayStatus,
 } from "../src/plays";
+import { cached, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
 import { keyOf, rolesOf } from "./players";
-import { placeOf, ranked } from "./replays";
+import { placeOf } from "./replays";
 import * as t from "./schema";
 
 // what a player's page shows besides their bests (the plays, activity and history tables in server/schema.ts)
@@ -179,19 +180,79 @@ const PHI = 3;
 
 /** A player's page: their card, rank, stats, top and recent plays, activity and RKS history. */
 export async function profilePage(id: string): Promise<PlayerProfile | undefined> {
+  const found = await pageOf(id);
+  if (!found) return undefined;
+  const { row, profile } = found;
+  const rank = await rankOf(id);
+  // the worker keeps a day hourly (snapshotHistory), today's point follows the RKS shown above it
+  const days = [...profile.history];
+  const today = new Date().toISOString().slice(0, 10);
+  if (rank !== null && row.rks > 0) {
+    if (days.at(-1)?.day === today) days.pop();
+    days.push({ day: today, rks: row.rks, rank });
+  }
+  return { ...profile, rank, history: days };
+}
+
+// the place among listed players by RKS, the earliest to reach it first, as ranked() numbers them
+const rankOf = cached(async (id: string) => {
+  const row = (await pageOf(id))?.row;
+  if (!row || row.unlisted || row.rks <= 0) return null;
+  const [{ above }] = await db
+    .select({ above: count() })
+    .from(players)
+    .where(
+      and(
+        eq(players.unlisted, false),
+        or(
+          gt(players.rks, row.rks),
+          and(
+            eq(players.rks, row.rks),
+            or(
+              lt(players.rks_at, row.rks_at),
+              and(eq(players.rks_at, row.rks_at), lt(players.key, row.key)),
+            ),
+          ),
+        ),
+      ),
+    );
+  return above + 1;
+});
+
+// everything a player's page shows but their rank, which moves with everyone else's
+const pageOf = cached(async (id: string) => {
   const [row] = await db.select().from(players).where(eq(players.id, id));
   if (!row) return undefined;
-  const played = await db
-    .select({ best: bests, status: replays.status, timing: replays.timing })
-    .from(bests)
-    .leftJoin(replays, eq(replays.sha256, bests.sha256))
-    .where(and(eq(bests.key, row.key), eq(bests.scope, 0)))
-    .orderBy(bests.song, bests.level);
-  const typed = await db
-    .select()
-    .from(declared)
-    .where(eq(declared.key, row.key))
-    .orderBy(declared.song, declared.level);
+  const [played, typed, days, [totals], recent, activity] = await Promise.all([
+    db
+      .select({ best: bests, status: replays.status, timing: replays.timing })
+      .from(bests)
+      .leftJoin(replays, eq(replays.sha256, bests.sha256))
+      .where(and(eq(bests.key, row.key), eq(bests.scope, 0)))
+      .orderBy(bests.song, bests.level),
+    db
+      .select()
+      .from(declared)
+      .where(eq(declared.key, row.key))
+      .orderBy(declared.song, declared.level),
+    db
+      .select({ day: history.day, rks: history.rks, rank: history.rank })
+      .from(history)
+      .where(eq(history.key, row.key))
+      .orderBy(desc(history.day))
+      .limit(365),
+    db
+      .select({
+        plays: count(),
+        notes: sql<number>`coalesce(sum(${plays.perfect} + ${plays.good} + ${plays.bad}), 0)::float8`,
+        accuracy: sql<number | null>`avg(${plays.accuracy})`,
+        maxcombo: sql<number>`coalesce(max(${plays.maxcombo}), 0)`,
+      })
+      .from(plays)
+      .where(eq(plays.key, row.key)),
+    recentPlays(row.key, 0, LIST_FIRST),
+    activities(row.key, 0, LIST_FIRST),
+  ]);
   const top = [
     ...played.map(({ best, status, timing }) => ({ ...best, status, timing })),
     ...typed.map((best) => ({
@@ -226,40 +287,12 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
   // counted like the game's RKS: the 27 best charts, and the 3 best of those with 100% accuracy
   for (const best of counting.slice(0, BEST)) best.counted = true;
   for (const best of counting.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted = true;
-  const all = ranked(0);
-  const [place] = row.unlisted
-    ? []
-    : await db.select({ rank: all.rank }).from(all).where(eq(all.key, row.key));
-  const rank = place?.rank ?? null;
-  // the worker keeps a day hourly (snapshotHistory), today's point follows the RKS shown above it
-  const days = await db
-    .select({ day: history.day, rks: history.rks, rank: history.rank })
-    .from(history)
-    .where(eq(history.key, row.key))
-    .orderBy(desc(history.day))
-    .limit(365);
-  days.reverse();
-  const today = new Date().toISOString().slice(0, 10);
-  if (rank !== null && row.rks > 0) {
-    if (days.at(-1)?.day === today) days.pop();
-    days.push({ day: today, rks: row.rks, rank });
-  }
-  const [totals] = await db
-    .select({
-      plays: count(),
-      notes: sql<number>`coalesce(sum(${plays.perfect} + ${plays.good} + ${plays.bad}), 0)::float8`,
-      accuracy: sql<number | null>`avg(${plays.accuracy})`,
-      maxcombo: sql<number>`coalesce(max(${plays.maxcombo}), 0)`,
-    })
-    .from(plays)
-    .where(eq(plays.key, row.key));
-  return {
+  const profile: Omit<PlayerProfile, "rank"> = {
     player: { id: row.id, name: row.name, number: row.number, avatar: row.avatar },
     roles: rolesOf(row.key),
     intro: row.intro,
     background: row.background,
     rks: row.rks,
-    rank,
     joined: row.created,
     seen: Math.max(row.seen, row.created),
     stats: {
@@ -269,8 +302,15 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
       phi: counting.filter((best) => best.score >= 1_000_000).length,
     },
     top,
-    recent: await recentPlays(row.key, 0, LIST_FIRST),
-    activity: await activities(row.key, 0, LIST_FIRST),
-    history: days,
+    recent,
+    activity,
+    history: days.reverse(),
   };
-}
+  return { row, profile };
+});
+
+whenChanged("player:", (id) => {
+  pageOf.drop((of) => of === id);
+  rankOf.drop((of) => of === id);
+});
+whenChanged("ranking", () => rankOf.clear());

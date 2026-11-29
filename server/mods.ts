@@ -1,5 +1,5 @@
 import { createHash, createPublicKey, verify } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { strFromU8, unzipSync } from "fflate";
 import type { Block, Media, Mod } from "../src/mods";
 import { config } from "./config";
@@ -233,9 +233,15 @@ async function refresh(repo: string, key: Buffer, old?: Mod): Promise<Mod> {
 
 const INDEX = `${MODS_DIR}/index.json`;
 
-/** The catalog as it was last written. */
-export const listedMods = (): Mod[] =>
-  existsSync(INDEX) ? JSON.parse(readFileSync(INDEX, "utf8")).mods : [];
+let listed: { at: number; mods: Mod[] } | undefined;
+
+/** The catalog as it was last written, read again once the worker wrote it again. */
+export function listedMods(): Mod[] {
+  const at = existsSync(INDEX) ? statSync(INDEX).mtimeMs : 0;
+  if (listed?.at !== at)
+    listed = { at, mods: at ? JSON.parse(readFileSync(INDEX, "utf8")).mods : [] };
+  return listed.mods;
+}
 
 /** Follows every mod of the registry. One that can't be read keeps what was known of it, a new one stays unlisted. */
 export async function refreshMods() {

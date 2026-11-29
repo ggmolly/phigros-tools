@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { and, count, desc, eq, gt, like, lte, or, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { calculateRanking } from "../src/metrics";
 import { totalOf } from "../src/modifiers";
 import { LEVELS, type LevelName, type SongRecord } from "../src/modules";
@@ -12,6 +13,7 @@ import type {
   PlayStatus,
   ReplayInfo,
 } from "../src/plays";
+import { cached, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
 import { fold, NAME, setRks } from "./players";
 import * as t from "./schema";
@@ -141,8 +143,8 @@ export async function addReplay(
 
 /**
  * A replay the worker verified counts: it can become its player's best on the chart, and their RKS follows. Whether
- * it became their best. One played with modifiers only counts on their board, as the player's best with those: it's
- * no record of the game's, so it raises nothing else.
+ * it became their best and whether their RKS moved. One played with modifiers only counts on their board, as the
+ * player's best with those: it's no record of the game's, so it raises nothing else.
  */
 export async function countReplay(
   tx: Tx,
@@ -169,15 +171,20 @@ export async function countReplay(
         },
         setWhere: sql`excluded.score > ${modded.score}`,
       });
-    return false;
+    return { raised: false, moved: false };
   }
   const raised = await raiseBests(tx, key, [{ ...best, score, played }]);
-  await updateRks(tx, key);
-  return raised.length > 0;
+  return { raised: raised.length > 0, moved: await updateRks(tx, key) };
 }
 
-/** Who played a replay and what they got. */
-export async function replayInfo(sha256: string): Promise<ReplayInfo | undefined> {
+/** Who played a replay and what they got. A pending one isn't kept, as the worker's verdict changes it. */
+export async function replayInfo(sha256: string) {
+  const info = await infoOf(sha256);
+  if (info?.status === "pending") infoOf.drop((of) => of === sha256);
+  return info;
+}
+
+export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefined> => {
   const [row] = await db
     .select({ replay: replays, player: NAME })
     .from(replays)
@@ -206,7 +213,7 @@ export async function replayInfo(sha256: string): Promise<ReplayInfo | undefined
     // "mods/hud.lua:1a2b3c4d,core/sync.lua:..." without the hashes
     files: header.files ? header.files.split(",").map((file) => file.replace(/:[^:]*$/, "")) : [],
   };
-}
+});
 
 // the rows of each board: the bests of a scope, or the ones with modifiers. those read as bests here, as these
 // queries only name what both tables have
@@ -221,7 +228,7 @@ const listed = eq(players.unlisted, false);
  * A chart's players on a board, best score first and on a tie the earliest verified replay, then the earliest record.
  * With modifiers it's each player's best with each set of them, best total first.
  */
-export async function chartPlays(
+export const chartPlays = cached(async function chartPlays(
   board: Board,
   song: string,
   level: string,
@@ -230,31 +237,29 @@ export async function chartPlays(
 ): Promise<ChartPlays> {
   const { b, scoped } = BOARDS[board]!;
   const on = and(scoped, eq(b.song, song), eq(b.level, level), listed);
-  const rows = await db
-    .select({
-      sha256: b.sha256,
-      score: sql<number>`coalesce(${replays.score}, ${b.score})`,
-      total: b.score,
-      mods: sql<number>`coalesce(${replays.mods}, 0)`,
-      accuracy: b.accuracy,
-      fc: b.fc,
-      played: b.played,
-      status: replays.status,
-      timing: replays.timing,
-      player: NAME,
-    })
-    .from(b)
-    .leftJoin(replays, eq(replays.sha256, b.sha256))
-    .innerJoin(players, eq(players.key, b.key))
-    .where(on)
-    .orderBy(desc(b.score), b.played, b.created)
-    .limit(limit)
-    .offset(offset);
-  const [total] = await db
-    .select({ count: count() })
-    .from(b)
-    .innerJoin(players, eq(players.key, b.key))
-    .where(on);
+  const [rows, [total]] = await Promise.all([
+    db
+      .select({
+        sha256: b.sha256,
+        score: sql<number>`coalesce(${replays.score}, ${b.score})`,
+        total: b.score,
+        mods: sql<number>`coalesce(${replays.mods}, 0)`,
+        accuracy: b.accuracy,
+        fc: b.fc,
+        played: b.played,
+        status: replays.status,
+        timing: replays.timing,
+        player: NAME,
+      })
+      .from(b)
+      .leftJoin(replays, eq(replays.sha256, b.sha256))
+      .innerJoin(players, eq(players.key, b.key))
+      .where(on)
+      .orderBy(desc(b.score), b.played, b.created)
+      .limit(limit)
+      .offset(offset),
+    db.select({ count: count() }).from(b).innerJoin(players, eq(players.key, b.key)).where(on),
+  ]);
   const plays = rows.map((row, index) => ({
     id: row.sha256 ?? `imported:${row.player.id}`,
     replay: row.sha256,
@@ -270,7 +275,7 @@ export async function chartPlays(
     date: row.played,
   }));
   return { count: total!.count, plays };
-}
+});
 
 /** The place a score takes on a chart counting all plays: one past the listed players above it. */
 export async function placeOf(tx: Tx, song: string, level: string, score: number) {
@@ -316,7 +321,9 @@ export function ranked(scope: Scope, everyone = false) {
       ...NAME,
       unlisted: players.unlisted,
       rks: sql<number>`${rks}`.as("rks"),
-      rank: sql<number>`(row_number() over (order by ${rks} desc, ${at}))::int`.as("rank"),
+      rank: sql<number>`(row_number() over (order by ${rks} desc, ${at}, ${players.key}))::int`.as(
+        "rank",
+      ),
     })
     .from(players)
     .where(and(gt(rks, 0), everyone ? undefined : listed))
@@ -327,28 +334,29 @@ export function ranked(scope: Scope, everyone = false) {
  * Players by RKS, those matching a search if there's one: part of the name, then "#0042" for a number. Admins see
  * everyone, the unlisted said so.
  */
-export async function playerRanking(
+export const playerRanking = cached(async function playerRanking(
   scope: Scope,
   limit: number,
   offset: number,
-  search = "",
-  everyone = false,
+  search: string,
+  everyone: boolean,
 ): Promise<PlayerRanking> {
   const [name = "", number = ""] = search.trim().split("#");
   const wanted = Number.parseInt(number, 10) || 0;
   const all = ranked(scope, everyone);
-  const found = and(
-    like(all.fold, `%${fold(name).replace(/[\\%_]/g, "\\$&")}%`),
-    wanted ? eq(all.number, wanted) : undefined,
-  );
-  const rows = await db
-    .select()
-    .from(all)
-    .where(found)
-    .orderBy(all.rank)
-    .limit(limit)
-    .offset(offset);
-  const [total] = await db.select({ count: count() }).from(all).where(found);
+  const matching = (of: { fold: AnyPgColumn; number: AnyPgColumn }) =>
+    and(
+      like(of.fold, `%${fold(name).replace(/[\\%_]/g, "\\$&")}%`),
+      wanted ? eq(of.number, wanted) : undefined,
+    );
+  // the count needs no ranks
+  const [rows, [total]] = await Promise.all([
+    db.select().from(all).where(matching(all)).orderBy(all.rank).limit(limit).offset(offset),
+    db
+      .select({ count: count() })
+      .from(players)
+      .where(and(gt(RKS[scope]!.rks, 0), everyone ? undefined : listed, matching(players))),
+  ]);
   const listing = rows.map(({ rank, rks, id, name, number, avatar, unlisted }) => ({
     rank,
     player: { id, name, number, avatar },
@@ -356,27 +364,29 @@ export async function playerRanking(
     ...(unlisted && { unlisted }),
   }));
   return { count: total!.count, players: listing };
-}
+});
 
-const cached: ({ at: number; charts: Promise<ChartCount[]> } | undefined)[] = [];
+// names and listings show on the rankings and boards, and announce the ranking (server/routes/api/profile.put.ts)
+whenChanged("ranking", () => {
+  playerRanking.clear();
+  chartPlays.clear();
+  infoOf.clear();
+});
+whenChanged("chart:", (chart) =>
+  chartPlays.drop((_board, song, level) => `${song}:${level}` === chart),
+);
 
 /** Every chart with a best on the board, most players first. Counted at most once a minute, as it reads every best. */
-export function chartCounts(board: Board): Promise<ChartCount[]> {
-  const known = cached[board];
-  if (known && Date.now() - known.at < 60_000) return known.charts;
-  const { b, scoped } = BOARDS[board]!;
-  const charts = db
-    .select({ song: b.song, level: b.level, count: count() })
-    .from(b)
-    .innerJoin(players, eq(players.key, b.key))
-    .where(and(scoped, listed))
-    .groupBy(b.song, b.level)
-    .orderBy(desc(count()), b.song, b.level)
-    .then((rows) => rows);
-  // the answer is kept as it's asked for, so pages loading at once count once. one that failed isn't kept
-  cached[board] = { at: Date.now(), charts };
-  charts.catch(() => {
-    cached[board] = undefined;
-  });
-  return charts;
-}
+export const chartCounts = cached(
+  async (board: Board): Promise<ChartCount[]> => {
+    const { b, scoped } = BOARDS[board]!;
+    return db
+      .select({ song: b.song, level: b.level, count: count() })
+      .from(b)
+      .innerJoin(players, eq(players.key, b.key))
+      .where(and(scoped, listed))
+      .groupBy(b.song, b.level)
+      .orderBy(desc(count()), b.song, b.level);
+  },
+  { ttl: 60_000, always: true },
+);
