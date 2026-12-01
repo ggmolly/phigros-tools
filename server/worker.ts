@@ -21,10 +21,9 @@ import { replays } from "./schema";
 
 // judges uploaded replays like the game did, with the modifiers they were played with, and marks them verified when
 // the game's recorded result is what their touches give, unverified otherwise (with both results). only a verified
-// one counts on the leaderboard. it also keeps
-// the players' daily RKS history. a replay of a game version whose charts the site doesn't
-// have stays pending. it also keeps the mod catalog and what patches the ios game up to date. run beside the server:
-// bun worker.mjs
+// one counts on the leaderboard. a replay of another game version than the site's counts when it matches the chart
+// the site has, and stays pending otherwise: its chart may have changed since. it also keeps the players' daily RKS
+// history, the mod catalog and what patches the ios game up to date. run beside the server: bun worker.mjs
 loadGame();
 const CHARTS = `${GAME_DIR}/chart-data`;
 const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", "late"] as const;
@@ -47,8 +46,8 @@ async function verify(sha256: string) {
   );
   const chart = `${CHARTS}/${row.song}/${row.level}.phc`;
   const { key, song, level } = row;
-  if (header.game !== catalogManifest.gameVersion || !existsSync(chart))
-    return log.info("replay.skipped", { sha256, song, difficulty: level, game: header.game });
+  const skipped = () => log.info("replay.skipped", { sha256, song, difficulty: level, game: header.game });
+  if (!existsSync(chart)) return skipped();
   const { mods, seed, mirror } = header;
   const played = modChart(decodePhc(new Uint8Array(readFileSync(chart))), mods, seed, mirror === 1);
   const judged = judge(played, frames, header);
@@ -61,6 +60,7 @@ async function verify(sha256: string) {
     (mods & Mod.PF && judged.good + judged.bad + judged.miss) ||
     (mods && Math.abs(pace(frames) / rateOf(mods) - 1) > PACE);
   const same = !broken && RESULT.every((field) => recorded[field] === replayed[field]);
+  if (!same && header.game !== catalogManifest.gameVersion) return skipped();
   const status = same ? "verified" : "unverified";
   const timing = timingAccuracy(judged.hits, mods);
   // judged and counted at once: a replay marked verified is on the leaderboard
