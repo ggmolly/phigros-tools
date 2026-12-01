@@ -448,8 +448,9 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
         }
       }
 
-      // JudgeControl: fingers measured against the lines as they were last frame, then taps and flicks
-      if (now >= 0) {
+      // JudgeControl: fingers measured against the lines as they were last frame, then taps and flicks. it waits while
+      // the music doesn't play, so the notes judge themselves with the fingers it last measured
+      if (now >= 0 && !frame.still) {
         // JudgeControl.CheckBlocks: a live touch in an enabled area loses its finger
         if (areas.length) {
           for (const touch of frame.touches) {

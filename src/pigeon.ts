@@ -128,6 +128,8 @@ export interface ReplayFrame {
   t: number;
   dt: number;
   touches: ReplayTouch[];
+  /** the song stands still, counting down to play again after a pause */
+  still?: boolean;
 }
 
 // the decoder of mod/phigrospp/lua/replayfile.lua, read alongside it: the same adaptive binary range coder, the same
@@ -356,6 +358,15 @@ export function decodeReplay(
       })),
     });
     t1 = t;
+  }
+  // the pauses: the frames recorded before each pause or resume, and when it happened (unused). after a resume the
+  // song stands still through the game's 3, 2, 1
+  let at = 0;
+  for (let k = c.int("events"); k > 0; k--) {
+    const resume = c.int("kind") === 2;
+    at += c.int("at");
+    c.int("when");
+    for (let i = at; resume && i < frames.length && frames[i]!.t === frames[at]!.t; i++) frames[i]!.still = true;
   }
   return { header, frames };
 }
