@@ -210,8 +210,6 @@ export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefi
     bad: header.bad,
     miss: header.miss,
     phigrospp: header.phigrospp,
-    // "mods/hud.lua:1a2b3c4d,core/sync.lua:..." without the hashes
-    files: header.files ? header.files.split(",").map((file) => file.replace(/:[^:]*$/, "")) : [],
   };
 });
 

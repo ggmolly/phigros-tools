@@ -269,7 +269,6 @@ export const ms = {
     pageOf: (page: string, pages: string) => `Halaman ${page} daripada ${pages}`,
     noPlays: "Belum ada sesiapa yang memainkan carta ini",
     playedWith: (version: string) => `Dimainkan dengan Phigros++ ${version}`,
-    addedFiles: (files: string) => `fail tambahan: ${files}`,
     illustratedBy: (name: string) => `Ilustrasi oleh ${name}`,
     moreFrom: (chapter: string) => `Lagi daripada ${chapter}`,
     moreBy: (artist: string) => `Lagi oleh ${artist}`,

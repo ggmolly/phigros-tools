@@ -266,7 +266,6 @@ export const es = {
     pageOf: (page: string, pages: string) => `Página ${page} de ${pages}`,
     noPlays: "Nadie ha jugado este chart todavía",
     playedWith: (version: string) => `Jugada con Phigros++ ${version}`,
-    addedFiles: (files: string) => `archivos añadidos: ${files}`,
     illustratedBy: (name: string) => `Ilustración de ${name}`,
     moreFrom: (chapter: string) => `Más de ${chapter}`,
     moreBy: (artist: string) => `Más de ${artist}`,

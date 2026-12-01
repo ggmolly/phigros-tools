@@ -65,9 +65,8 @@ export interface ReplayInfo extends Modded {
   good: number;
   bad: number;
   miss: number;
-  /** The Phigros++ version it was played with, and the files the player added to its mods/ and core/ folders. */
+  /** The Phigros++ version it was played with. */
   phigrospp: string;
-  files: string[];
 }
 
 /** How many players a chart has and the best ones. */
