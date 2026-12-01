@@ -121,6 +121,7 @@ export const updateRks = async (tx: Tx, key: Uint8Array) =>
 /** Keeps an uploaded replay, pending until the worker judged it (server/worker.ts). */
 export async function addReplay(
   sha256: string,
+  play: string,
   key: Uint8Array,
   song: string,
   header: ReplayHeader,
@@ -129,6 +130,7 @@ export async function addReplay(
     .insert(replays)
     .values({
       sha256,
+      play,
       key,
       song,
       level: header.difficulty,
@@ -175,6 +177,15 @@ export async function countReplay(
   }
   const raised = await raiseBests(tx, key, [{ ...best, score, played }]);
   return { raised: raised.length > 0, moved: await updateRks(tx, key) };
+}
+
+/** The replay of a play, signed by any key, and the player who sent it. */
+export async function playedBy(play: string) {
+  const [row] = await db
+    .select({ sha256: replays.sha256, key: replays.key })
+    .from(replays)
+    .where(eq(replays.play, play));
+  return row;
 }
 
 /** Who played a replay and what they got. A pending one isn't kept, as the worker's verdict changes it. */

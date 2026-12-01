@@ -210,10 +210,11 @@ async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boole
     score: cheat ? score : judged.score,
     accuracy: Math.fround(accuracy),
   });
-  const body = new Uint8Array([...encodeReplay(header, frames), ...new Uint8Array(REPLAY_SIGNED)]);
+  const data = encodeReplay(header, frames);
+  const body = new Uint8Array([...data, ...new Uint8Array(REPLAY_SIGNED)]);
   const sha256 = createHash("sha256").update(body).digest("hex");
   await Bun.write(`${REPLAY_DIR}/${sha256}.pigeon`, body);
-  await addReplay(sha256, key, chart.song, header);
+  await addReplay(sha256, createHash("sha256").update(data).digest("hex"), key, chart.song, header);
   await queueVerify(sha256);
   return play(chart, { ...counts, score: header.score, accuracy }, header.date);
 }

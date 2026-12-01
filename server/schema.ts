@@ -128,11 +128,13 @@ export const declared = pgTable("declared", record, (t) => [
 ]);
 
 // song is the catalog's id, status is pending until the re-simulation verifies the result or finds it unverified
-// (with both results). timing is the accuracy of its touches (timingAccuracy), mods the modifiers it was played with
+// (with both results). timing is the accuracy of its touches (timingAccuracy), mods the modifiers it was played with.
+// play is the sha256 of the replay without its signature: a play is anyone's to sign, it counts for who sent it first
 export const replays = pgTable(
   "replays",
   {
     sha256: text().primaryKey(),
+    play: text().unique(),
     key: owner(),
     song: text().notNull(),
     level: text().notNull(),
