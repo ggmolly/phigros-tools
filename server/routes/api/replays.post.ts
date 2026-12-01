@@ -8,10 +8,11 @@ import { signed, verifySignature } from "../../auth";
 import { note } from "../../log";
 import { player } from "../../players";
 import { announce, queueVerify } from "../../queue";
-import { addReplay, REPLAY_DIR } from "../../replays";
+import { addReplay, playedBy, REPLAY_DIR } from "../../replays";
 
 // a registered player's replay that beat or tied their record, signed by the device that sent it. a verified one
-// replaces an imported record of the same score. sending it again changes nothing
+// replaces an imported record of the same score. sending it again changes nothing, and a play another player sent
+// first is theirs
 export default defineHandler(async (event) => {
   const { key, device, body } = await signed(event);
   const found = await player(key);
@@ -36,9 +37,13 @@ export default defineHandler(async (event) => {
   // site doesn't have yet)
   if (!isLevel(header.difficulty) || /[/\\]|^\.{0,2}$/.test(song))
     throw HTTPError.status(400, "Not a ranked chart");
+  const play = createHash("sha256").update(data).digest("hex");
+  const first = await playedBy(play);
+  if (first && !Buffer.from(first.key).equals(key)) throw HTTPError.status(409, "Sent by another player");
+  if (first) return { id: first.sha256 };
   const sha256 = createHash("sha256").update(body).digest("hex");
   await Bun.write(`${REPLAY_DIR}/${sha256}.pigeon`, body);
-  await addReplay(sha256, key, song, header);
+  await addReplay(sha256, play, key, song, header);
   // the versions a player's problem happened on, in the request's log line
   note(event, { phigrospp: header.phigrospp, game: header.game });
   await queueVerify(sha256);
