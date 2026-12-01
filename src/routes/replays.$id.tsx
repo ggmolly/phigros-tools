@@ -136,7 +136,6 @@ function ReplayPage() {
               </p>
               <p className="meta">
                 <PlayStatusLabel status={info.status} /> · {t.song.playedWith(info.phigrospp)}
-                {info.files.length > 0 && ` · ${t.song.addedFiles(info.files.join(", "))}`}
               </p>
             </SongHeading>
             <p className="replay-result">

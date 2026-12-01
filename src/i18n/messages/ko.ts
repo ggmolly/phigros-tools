@@ -264,7 +264,6 @@ export const ko = {
     pageOf: (page: string, pages: string) => `${pages}페이지 중 ${page}페이지`,
     noPlays: "아직 아무도 이 채보를 플레이하지 않았습니다",
     playedWith: (version: string) => `Phigros++ ${version}(으)로 플레이`,
-    addedFiles: (files: string) => `추가된 파일: ${files}`,
     illustratedBy: (name: string) => `일러스트: ${name}`,
     moreFrom: (chapter: string) => `${chapter}의 다른 곡`,
     moreBy: (artist: string) => `${artist}의 다른 곡`,

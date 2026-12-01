@@ -265,7 +265,6 @@ export const ja = {
     pageOf: (page: string, pages: string) => `${page} / ${pages} ページ`,
     noPlays: "この譜面はまだ誰もプレイしていません",
     playedWith: (version: string) => `Phigros++ ${version} でプレイ`,
-    addedFiles: (files: string) => `追加されたファイル: ${files}`,
     illustratedBy: (name: string) => `イラスト：${name}`,
     moreFrom: (chapter: string) => `${chapter} の他の楽曲`,
     moreBy: (artist: string) => `${artist} の他の楽曲`,
