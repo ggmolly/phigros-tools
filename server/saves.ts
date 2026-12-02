@@ -74,12 +74,13 @@ export async function storeSave(id: string, body: Uint8Array, slot: Slot = "save
  * The player's uploaded save for their game to load (CloudSaveManager.LoadFromFolder), packed like it was sent: when
  * it was uploaded (ms), its summary when it came with one, and its module files. Undefined when there's none.
  */
-export async function savedSaveFiles(id: string, slot: Slot = "saves") {
+export async function savedSaveFiles(id: string, typed: string, slot: Slot = "saves") {
   const row = await stored(slot, id);
   if (!row) return undefined;
   const encoder = new TextEncoder();
   return pack({
     updated: encoder.encode(String(row.updated)),
+    typed: encoder.encode(typed),
     ...(row.summary ? { summary: encoder.encode(row.summary) } : {}),
     ...unzipSync(readFileSync(path(slot, id))),
   });

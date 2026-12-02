@@ -10,11 +10,14 @@ export default defineHandler(async (event) => {
   const { key, body } = await signed(event);
   const found = await player(key);
   if (!found) throw HTTPError.status(403, "Not registered");
-  const { count, raised, moved, better } = await importRecords(key, new TextDecoder().decode(body));
+  const { count, raised, moved, better, typed } = await importRecords(
+    key,
+    new TextDecoder().decode(body),
+  );
   await Promise.all([
     announce(topics.player(found.id)),
     ...raised.map(({ song, level }) => announce(topics.chart(song, level))),
     moved && announce(topics.ranking),
   ]);
-  return { count, better };
+  return { count, better, typed };
 });
