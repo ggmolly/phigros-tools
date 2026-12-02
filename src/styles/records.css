@@ -32,10 +32,10 @@
 .seg-option:hover::before {
   background: rgb(0 0 0 / 0.95);
 }
-.seg-option[aria-pressed="true"] {
+.seg-option:is([aria-pressed="true"], [aria-current]) {
   color: var(--ink);
 }
-.seg-option[aria-pressed="true"]::before {
+.seg-option:is([aria-pressed="true"], [aria-current])::before {
   background: var(--white);
 }
 .seg-ez[aria-pressed="true"]::before {
