@@ -54,6 +54,43 @@
     scrollbar-width: none;
   }
 }
+/* the tab strip fades out on the sides that have more tabs to scroll to */
+@property --tabs-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tabs-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@supports (animation-timeline: scroll()) {
+  .tabs {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--tabs-left),
+      #000 calc(100% - var(--tabs-right)),
+      transparent
+    );
+    animation: tabs-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@keyframes tabs-edges {
+  from {
+    --tabs-right: 3rem;
+  }
+  10%,
+  90% {
+    --tabs-left: 3rem;
+    --tabs-right: 3rem;
+  }
+  to {
+    --tabs-left: 3rem;
+  }
+}
 @media (max-width: 68.75em) {
   .select-screen {
     grid-template-columns: 1fr;

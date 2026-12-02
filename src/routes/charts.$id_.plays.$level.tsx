@@ -105,14 +105,14 @@ function PlaysPage() {
           </div>
           <PlaysFrom />
           <div className="chart-stats-scroll">
-            <table className="song-diff-table">
+            <table className="song-diff-table plays-table">
               <PlayHeadings after={[t.song.played, ""]} />
               <tbody>
                 {chart.plays.map((play) => (
                   <tr key={play.id}>
                     <PlayCells play={play} />
                     <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
-                    <td>
+                    <td className="play-watch">
                       {play.replay && (
                         <Link
                           to="/replays/$id"

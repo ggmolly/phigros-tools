@@ -1,10 +1,12 @@
 import { Link, useLoaderData, useRouterState } from "@tanstack/react-router";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
 import { setLocale, useFormat, useLocale, useT } from "../i18n";
 import { isLocale, LOCALE_NAME, LOCALES } from "../i18n/locales";
+import { calculateRanking } from "../metrics";
 import { report } from "../report";
 import { useSave } from "../save-context";
 import { DOCS } from "../seo";
+import { Avatar } from "./primitives";
 
 /** Positions (x%, y%, size) for the drifting bokeh dots, shared by the dashboard and the static reference pages. */
 const BOKEH: [number, number, number][] = [
@@ -120,11 +122,48 @@ export function toolTabs(hasSave: boolean, signedIn: boolean): TabId[] {
   return signedIn ? ["/", "/records", "/friends", "/devices"] : ["/", "/records"];
 }
 
-/** Every page's header: brand mark, the tabs (the tool's sections plus Charts), the page's own actions, then the Discord and GitHub links at the far right. */
+/** The open save's player, as the game shows it at the top of every screen: a Phigros++ profile's leads to it. */
+function PlayerTag({ signedIn }: { signedIn: boolean }) {
+  const { loaded, credentials } = useSave();
+  const t = useT();
+  if (!loaded) return null;
+  const name = credentials.find((c) => c.playerId === loaded.playerId)?.nickname ?? loaded.playerId;
+  const tag = (
+    <>
+      <Avatar
+        className="player-avatar"
+        name={loaded.document.profile?.avatar || loaded.document.summary?.avatar || ""}
+      />
+      <span className="player-name">{name || t.tool.localSave}</span>
+      <span className="player-rks">
+        <span className="sr-only">RKS </span>
+        {calculateRanking(loaded.document).rankingScore.toFixed(2)}
+      </span>
+    </>
+  );
+  return signedIn ? (
+    <Link to="/" className="player-tag">
+      {tag}
+    </Link>
+  ) : (
+    <div
+      className="player-tag"
+      title={loaded.playerId ? t.tool.player(loaded.playerId) : undefined}
+    >
+      {tag}
+    </div>
+  );
+}
+
+/**
+ * Every page's header: the tabs (the tool's sections plus Charts), the open save's player and the page's own
+ * actions, then the Discord and GitHub links at the far right.
+ */
 export function SiteHeader({ children }: { children?: React.ReactNode }) {
   const { loaded, account, home } = useSave();
   const t = useT();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const tabs = useRef<HTMLElement>(null);
   const signedIn = !!account && account === loaded?.playerId;
   const tabIds = [
     ...toolTabs(!!loaded, signedIn),
@@ -152,9 +191,16 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
               : (tabIds.find((id) => id === pathname) ??
                 // no tab leads to the admin's page or to the release notes
                 (/^\/(admin|releases)\b/.test(pathname) ? undefined : "/"));
+  // on phones the strip scrolls: bring the current tab to its middle
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new current tab moves the strip, not every render.
+  useLayoutEffect(() => {
+    const nav = tabs.current!;
+    const tab = nav.querySelector<HTMLElement>("[aria-current]");
+    if (tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [activeTab]);
   return (
     <header className="topbar">
-      <nav className="tabs" aria-label={t.tabs.label}>
+      <nav ref={tabs} className="tabs" aria-label={t.tabs.label}>
         {tabIds.map((id) => (
           <Link
             key={id}
@@ -186,7 +232,12 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
           </Link>
         )}
       </nav>
-      {children}
+      {(loaded || children) && (
+        <div className="player-area">
+          <PlayerTag signedIn={signedIn} />
+          {children}
+        </div>
+      )}
       <HeaderLinks />
     </header>
   );

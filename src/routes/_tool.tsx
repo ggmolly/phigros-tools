@@ -1,11 +1,9 @@
-import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { SiteHeader, type TabId, toolTabs } from "../components/chrome";
 import { ImportOptions } from "../components/import";
 import { SignInDialog } from "../components/phigrospp";
-import { Avatar } from "../components/primitives";
 import { useT } from "../i18n";
-import { calculateRanking } from "../metrics";
 import { useSave } from "../save-context";
 import { headT, pageLinks } from "../seo";
 
@@ -25,17 +23,14 @@ function download(name: string, value: string | Uint8Array, type = "application/
 /** The four tabs share one layout (topbar, import band, dialogs); each tab's own content is a real child
  * route (see _tool.*.tsx). The loaded save lives in <SaveProvider> at the root, so it survives visiting /charts. */
 function ToolLayout() {
-  const { loaded, account, credentials, log, unsupportedZip, storageReady, fileInput, openFile } =
-    useSave();
+  const { loaded, account, log, unsupportedZip, storageReady, fileInput, openFile } = useSave();
   const t = useT();
   const navigate = useNavigate();
   const importDialog = useRef<HTMLDialogElement>(null);
   const openImport = () => importDialog.current?.showModal();
   const pathname = useRouterState({ select: (state) => state.location.pathname as TabId });
-  const loadedCredential = loaded && credentials.find((c) => c.playerId === loaded.playerId);
   // the open save is the signed-in Phigros++ profile's, known from the page's cookie before storage is read
-  const profileSave = !!loaded && account === loaded.playerId;
-  const playerName = loaded && (loadedCredential?.nickname ?? loaded.playerId);
+  const profileSave = !!account && account === loaded?.playerId;
   const tabIds = toolTabs(!!loaded, profileSave);
   const activeTab = tabIds.includes(pathname) ? pathname : "/";
   // A tab that can't show anything yet (e.g. /records after a reload, before a save is opened) goes back to "/".
@@ -46,48 +41,17 @@ function ToolLayout() {
     if (storageReady && anyTab.includes(pathname) && pathname !== activeTab)
       void navigate({ to: activeTab, replace: true });
   }, [storageReady, pathname, activeTab]);
-  const tag = loaded && (
-    <>
-      <Avatar
-        className="player-avatar"
-        name={loaded.document.profile?.avatar || loaded.document.summary?.avatar || ""}
-      />
-      <span className="player-name">{playerName || t.tool.localSave}</span>
-      <span className="player-rks">
-        <span className="sr-only">RKS </span>
-        {calculateRanking(loaded.document).rankingScore.toFixed(2)}
-      </span>
-    </>
-  );
   return (
     <>
       <a className="skip-link" href="#results">
         {t.tool.skip}
       </a>
       <SiteHeader>
-        {loaded && (
-          <div className="player-area">
-            {/* Overview's hero is this same profile strip, larger; one is enough per screen. A Phigros++ profile's
-             * leads back to it, and has no Import: its save comes from the game. */}
-            {activeTab !== "/" &&
-              (profileSave ? (
-                <Link to="/" className="player-tag">
-                  {tag}
-                </Link>
-              ) : (
-                <div
-                  className="player-tag"
-                  title={loaded.playerId ? t.tool.player(loaded.playerId) : undefined}
-                >
-                  {tag}
-                </div>
-              ))}
-            {!profileSave && (
-              <button type="button" className="btn btn-ghost import-open" onClick={openImport}>
-                {t.menu.import}
-              </button>
-            )}
-          </div>
+        {/* a Phigros++ profile has no Import: its save comes from the game */}
+        {loaded && !profileSave && (
+          <button type="button" className="btn btn-ghost import-open" onClick={openImport}>
+            {t.menu.import}
+          </button>
         )}
       </SiteHeader>
       <main id="overview" className="app-shell">
