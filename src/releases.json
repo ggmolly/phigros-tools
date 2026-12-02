@@ -7,6 +7,7 @@
   "summary": "Phigros++ runs on the newest Phigros from both stores: 4.1.0.1 on Google Play and 4.0.5 on the App Store, which is the same game.",
   "shown": {
    "poster": "e88744c8bf2c.jpg",
+   "small": "e88744c8bf2c-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -23,6 +24,7 @@
    },
    {
     "poster": "e88744c8bf2c.jpg",
+    "small": "e88744c8bf2c-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -117,6 +119,7 @@
   "summary": "On iPhone and iPad, this update needs the game patched again: if you updated in the game, Phigros++ is gone until you patch it on the Phigros++ page. On Android, it updates in the game as usual.",
   "shown": {
    "poster": "b25069e0fad1.jpg",
+   "small": "b25069e0fad1-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -140,6 +143,7 @@
    },
    {
     "poster": "b25069e0fad1.jpg",
+    "small": "b25069e0fad1-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -234,6 +238,7 @@
   "summary": "Your friends now show in the game with the chart they are on, and a tap watches their play live. Rooms also keep a queue of charts that anyone can add to.",
   "shown": {
    "poster": "c789cedba9bb.jpg",
+   "small": "c789cedba9bb-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -250,6 +255,7 @@
    },
    {
     "poster": "c789cedba9bb.jpg",
+    "small": "c789cedba9bb-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -266,6 +272,7 @@
    },
    {
     "poster": "0295fc4dccc3.jpg",
+    "small": "0295fc4dccc3-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -346,6 +353,7 @@
    },
    {
     "poster": "738490272f45.jpg",
+    "small": "738490272f45-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -362,6 +370,7 @@
    },
    {
     "poster": "69153c777a23.jpg",
+    "small": "69153c777a23-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -457,6 +466,7 @@
   "summary": "Phigros++ now runs on iOS, with everything it has on Android. phigros.tools patches your copy of the game in your browser, and nothing is uploaded.",
   "shown": {
    "poster": "9ad890d7b276.jpg",
+   "small": "9ad890d7b276-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -473,6 +483,7 @@
    },
    {
     "poster": "9ad890d7b276.jpg",
+    "small": "9ad890d7b276-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -489,6 +500,7 @@
    },
    {
     "poster": "ca2904898931.jpg",
+    "small": "ca2904898931-704.jpg",
     "width": 1280,
     "height": 1040,
     "kind": "media",
@@ -548,6 +560,7 @@
   "summary": "Everyone in a room plays the same chart at the same time, with each other's scores on screen as the song goes.",
   "shown": {
    "poster": "c2939a3b4d51.jpg",
+   "small": "c2939a3b4d51-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -564,6 +577,7 @@
    },
    {
     "poster": "c2939a3b4d51.jpg",
+    "small": "c2939a3b4d51-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -580,6 +594,7 @@
    },
    {
     "poster": "006bdb2b773e.jpg",
+    "small": "006bdb2b773e-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -637,6 +652,7 @@
    },
    {
     "poster": "69153c777a23.jpg",
+    "small": "69153c777a23-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -692,6 +708,7 @@
   "summary": "Play any chart easier, harder, faster or in the dark. A Modifiers switch on the song list opens nine of them, each with what it gives the score.",
   "shown": {
    "poster": "e3eb338f8e74.jpg",
+   "small": "e3eb338f8e74-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -708,6 +725,7 @@
    },
    {
     "poster": "e3eb338f8e74.jpg",
+    "small": "e3eb338f8e74-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -724,6 +742,7 @@
    },
    {
     "poster": "95b7bd001fda.jpg",
+    "small": "95b7bd001fda-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -838,6 +857,7 @@
    },
    {
     "poster": "f1f1ff4e29ac.jpg",
+    "small": "f1f1ff4e29ac-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -883,6 +903,7 @@
   "summary": "Restarting a song no longer goes through a loading screen: it starts again where you are. The HUD also counts your judgements under the combo.",
   "shown": {
    "poster": "5866454b69e3.jpg",
+   "small": "5866454b69e3-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -899,6 +920,7 @@
    },
    {
     "poster": "5866454b69e3.jpg",
+    "small": "5866454b69e3-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -915,6 +937,7 @@
    },
    {
     "poster": "09de0449db3f.jpg",
+    "small": "09de0449db3f-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -961,6 +984,7 @@
    },
    {
     "poster": "ac881aade6d3.jpg",
+    "small": "ac881aade6d3-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -1028,6 +1052,7 @@
   "summary": "The settings have a Mods tab: the mods players published, each with what it shows and what it does, installed and updated with one tap.",
   "shown": {
    "poster": "95e15781d247.jpg",
+   "small": "95e15781d247-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -1044,6 +1069,7 @@
    },
    {
     "poster": "95e15781d247.jpg",
+    "small": "95e15781d247-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -1060,6 +1086,7 @@
    },
    {
     "poster": "389a44d479d3.jpg",
+    "small": "389a44d479d3-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -1124,6 +1151,7 @@
    },
    {
     "poster": "144b549abac9.jpg",
+    "small": "144b549abac9-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -1184,6 +1212,7 @@
   "summary": "Every play is recorded and can be watched again, yours and the 50 best of each chart on phigros.tools. A trophy on the chapter screen opens the players ranked by RKS.",
   "shown": {
    "poster": "b2970aed2971.jpg",
+   "small": "b2970aed2971-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -1200,6 +1229,7 @@
    },
    {
     "poster": "b2970aed2971.jpg",
+    "small": "b2970aed2971-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -1216,6 +1246,7 @@
    },
    {
     "poster": "624bb0e464ec.jpg",
+    "small": "624bb0e464ec-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -1272,6 +1303,7 @@
    },
    {
     "poster": "a946112acb9c.jpg",
+    "small": "a946112acb9c-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -1311,6 +1343,7 @@
   "summary": "Turn on Sync to phigros.tools in the game's Profile settings and your save, records and replays follow you to phigros.tools, under your Phigros name and a number of your own.",
   "shown": {
    "poster": "b6c8a50b148e.jpg",
+   "small": "b6c8a50b148e-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -1341,6 +1374,7 @@
    },
    {
     "poster": "b6c8a50b148e.jpg",
+    "small": "b6c8a50b148e-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -1357,6 +1391,7 @@
    },
    {
     "poster": "1bbbd5e28546.jpg",
+    "small": "1bbbd5e28546-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -1417,6 +1452,7 @@
    },
    {
     "poster": "fac8ea2118c5.jpg",
+    "small": "fac8ea2118c5-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",

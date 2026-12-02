@@ -147,6 +147,7 @@ async function media(repo: string, src: string): Promise<Media | undefined> {
       src,
       etag,
       poster: `${repo}/${made.poster}`,
+      small: made.small && `${repo}/${made.small}`,
       clip: made.clip && `${repo}/${made.clip}`,
     }
   );

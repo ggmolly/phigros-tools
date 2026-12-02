@@ -14,12 +14,17 @@ export interface Span {
 }
 
 /** Something a README shows, under /catalog/: a poster, and a short muted clip of a video or a GIF. */
+/** The width of a poster's smaller copy, enough for where it's shown beside text. */
+export const SMALL = 704;
+
 export interface Media {
   kind: "media";
   /** Where the README has it and the tag that address gave it, so it's only made again when it changes. */
   src: string;
   etag?: string;
   poster: string;
+  /** The poster `SMALL` wide (server/media.ts), when it's wider. */
+  small?: string;
   clip?: string;
   width: number;
   height: number;
