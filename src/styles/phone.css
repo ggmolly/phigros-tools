@@ -9,12 +9,6 @@
     width: calc(100% - 1.5rem);
     padding-top: 0.75rem;
   }
-  .corner {
-    padding: 0 2rem 0 1.125rem;
-  }
-  .brand-name {
-    font-size: 1.3125rem;
-  }
   .player-avatar {
     width: 3rem;
     height: 2.375rem;
@@ -29,8 +23,13 @@
   .player-rks {
     font-size: 1rem;
   }
-  /* Its own line under the brand: the player tag left, the actions right, clear of the tab strip. */
+  /* its own line under the tabs: the player tag left, the actions right */
+  .topbar {
+    flex-wrap: wrap;
+    height: auto;
+  }
   .player-area {
+    order: 2;
     justify-content: space-between;
     gap: 0.75rem;
     width: 100%;
@@ -43,6 +42,8 @@
     margin-bottom: 0;
   }
   .tabs {
+    flex: 1 1 0;
+    height: var(--topbar);
     padding: 0 0.75rem;
   }
   .tab {
