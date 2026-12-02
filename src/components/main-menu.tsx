@@ -12,10 +12,17 @@ import { Arrow } from "./arrow";
 import { ModMedia } from "./mods";
 import { Stat } from "./primitives";
 
-function MenuArt({ song }: { song?: string }) {
+function MenuArt({ song, open }: { song?: string; open?: boolean }) {
   return (
     <span className="menu-art" aria-hidden="true">
-      {song && <img key={song} src={gameFile(`/covers/${song}.avif`)} alt="" />}
+      {song && (
+        <img
+          key={song}
+          src={gameFile(`/covers/${song}.avif`)}
+          alt=""
+          fetchPriority={open ? "high" : undefined}
+        />
+      )}
     </span>
   );
 }
@@ -24,17 +31,11 @@ function MenuArt({ song }: { song?: string }) {
  * The no-save state, laid out like the game's main menu: a carousel of Phigros++ and one entry per remembered player
  * (most recently synced first), then Charts. Only the open entry is expanded; the others are retracted to slanted
  * slivers, Charts' leading straight to the chart list. On phones the same entries stack vertically. The ways to open
- * a save without Phigros++ are the links under it.
+ * a save without Phigros++ are the links under it. `songs` are the two covers shown when no player's best is.
  */
-export function MainMenu() {
+export function MainMenu({ songs }: { songs: string[] }) {
   const { credentials, snapshots, setChartKey, openSignIn, fileInput } = useSave();
   const t = useT();
-  const [randomSongs, setRandomSongs] = useState<string[]>([]);
-  // Picked after hydration so the server and client render the same markup.
-  useEffect(() => {
-    const pick = () => catalogSongs[Math.floor(Math.random() * catalogSongs.length)]!.id;
-    setRandomSongs([pick(), pick()]);
-  }, []);
   // snapshots are newest first, so a player's first match is their latest.
   const players = credentials
     .map((credential) => {
@@ -51,7 +52,7 @@ export function MainMenu() {
 
   const art = (key: string) => {
     const best = players.find((p) => p.credential.playerId === key)?.ranking?.best[0];
-    return best ? canonicalSongId(best.songId) : randomSongs[0];
+    return best ? canonicalSongId(best.songId) : songs[0];
   };
   const openArt = art(open);
   // The fog takes the open entry's colours, like it does for the selected chart once a save is open.
@@ -114,7 +115,7 @@ export function MainMenu() {
                 if (e.target === e.currentTarget && e.propertyName === "flex-basis") reveal();
               }}
             >
-              <MenuArt song={art(key)} />
+              <MenuArt song={art(key)} open />
               {player ? (
                 <PlayerCard player={player} />
               ) : (
@@ -147,7 +148,7 @@ export function MainMenu() {
           );
         })}
         <section className="menu-entry">
-          <MenuArt song={randomSongs[1]} />
+          <MenuArt song={songs[1]} />
           <Link to="/charts" className="menu-sliver">
             <Sliver label={t.tabs.charts} sub={t.menu.songs(catalogSongs.length)} />
           </Link>
