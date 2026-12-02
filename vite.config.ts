@@ -23,8 +23,9 @@ export default defineConfig({
       routeRules: {
         // what an admin sees is kept by no cache, the browser's included
         "/api/admin/**": { headers: { "cache-control": "private, no-store" } },
-        // named by their content (server/media.ts)
-        "/releases/**": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
+        // named by their content (server/media.ts). only the media: the notes' pages are under /releases/ too
+        "/releases/*.jpg": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
+        "/releases/*.mp4": { headers: { "cache-control": "public, max-age=31536000, immutable" } },
         "/**": {
           headers: {
             "strict-transport-security": "max-age=31536000",
