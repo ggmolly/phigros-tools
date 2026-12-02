@@ -225,7 +225,6 @@ export const zh = {
     backToList: "返回谱面列表",
     difficulty: "难度",
     constant: "定数",
-    charter: "谱师",
     score: "分数",
     acc: "ACC",
     rank: "评级",
@@ -272,6 +271,19 @@ export const zh = {
     next: "下一首",
     chordOne: (n: number) => `${n} 个音符`,
     chordMany: (n: number) => `${n} 个音符`,
+    chartConstant: "谱面定数",
+    topPlays: "最佳成绩",
+    fullLeaderboards: "每张谱面的最佳成绩。完整排行榜：",
+    recordsCta:
+      "用 Phigros++ 同步存档后，可以在这里看到你在每张谱面上的分数、准确率和 RKS，以及每次游玩在你的最佳成绩中排第几。",
+    notesLine: (notes: string, nps: string) => `${notes} 个音符 · 每秒 ${nps} 个`,
+    mixed: "音符类型均衡",
+    heavy: {
+      tap: (percent: number) => `以 Tap 为主，占 ${percent}%`,
+      drag: (percent: number) => `以 Drag 为主，占 ${percent}%`,
+      hold: (percent: number) => `以 Hold 为主，占 ${percent}%`,
+      flick: (percent: number) => `Flick 较多，占 ${percent}%`,
+    },
     stats: {
       notes: "物量",
       tap: "Tap",

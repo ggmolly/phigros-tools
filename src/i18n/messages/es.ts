@@ -228,7 +228,6 @@ export const es = {
     backToList: "Volver a la lista de charts",
     difficulty: "Dificultad",
     constant: "Constante",
-    charter: "Charter",
     score: "Puntuación",
     acc: "Prec.",
     rank: "Rango",
@@ -277,6 +276,19 @@ export const es = {
     next: "Siguiente",
     chordOne: (n: number) => `${n} nota`,
     chordMany: (n: number) => `${n} notas`,
+    chartConstant: "constante del chart",
+    topPlays: "Mejores jugadas",
+    fullLeaderboards: "La mejor jugada de cada chart. Clasificaciones completas:",
+    recordsCta:
+      "Sincroniza tu partida con Phigros++ para ver aquí tu puntuación, precisión y RKS en cada chart, y en qué puesto queda cada jugada entre las mejores tuyas.",
+    notesLine: (notes: string, nps: string) => `${notes} notas · ${nps} notas/s`,
+    mixed: "Tipos de nota variados",
+    heavy: {
+      tap: (percent: number) => `Sobre todo taps, ${percent} %`,
+      drag: (percent: number) => `Sobre todo drags, ${percent} %`,
+      hold: (percent: number) => `Sobre todo holds, ${percent} %`,
+      flick: (percent: number) => `Muchos flicks, ${percent} %`,
+    },
     stats: {
       notes: "Notas",
       tap: "Tap",

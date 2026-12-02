@@ -230,7 +230,6 @@ export const id = {
     backToList: "Kembali ke daftar chart",
     difficulty: "Kesulitan",
     constant: "Konstanta",
-    charter: "Charter",
     score: "Skor",
     acc: "Acc",
     rank: "Peringkat",
@@ -279,6 +278,19 @@ export const id = {
     next: "Berikutnya",
     chordOne: (n: number) => `${n} not`,
     chordMany: (n: number) => `${n} not`,
+    chartConstant: "konstanta chart",
+    topPlays: "Permainan Terbaik",
+    fullLeaderboards: "Permainan terbaik di setiap chart. Papan peringkat lengkap:",
+    recordsCta:
+      "Sinkronkan save-mu dengan Phigros++ untuk melihat skor, akurasi, dan RKS-mu di setiap chart di sini, serta peringkat tiap permainan di antara yang terbaikmu.",
+    notesLine: (notes: string, nps: string) => `${notes} not · ${nps} not/dtk`,
+    mixed: "Jenis not campuran",
+    heavy: {
+      tap: (percent: number) => `Didominasi tap, ${percent}%`,
+      drag: (percent: number) => `Didominasi drag, ${percent}%`,
+      hold: (percent: number) => `Didominasi hold, ${percent}%`,
+      flick: (percent: number) => `Banyak flick, ${percent}%`,
+    },
     stats: {
       notes: "Not",
       tap: "Tap",

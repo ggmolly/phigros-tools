@@ -231,7 +231,6 @@ export const ms = {
     backToList: "Kembali ke senarai chart",
     difficulty: "Kesukaran",
     constant: "Pemalar",
-    charter: "Charter",
     score: "Skor",
     acc: "Acc",
     rank: "Pangkat",
@@ -280,6 +279,19 @@ export const ms = {
     next: "Seterusnya",
     chordOne: (n: number) => `${n} not`,
     chordMany: (n: number) => `${n} not`,
+    chartConstant: "pemalar chart",
+    topPlays: "Permainan Terbaik",
+    fullLeaderboards: "Permainan terbaik pada setiap chart. Papan pendahulu penuh:",
+    recordsCta:
+      "Segerakkan simpanan anda dengan Phigros++ untuk melihat skor, ketepatan dan RKS anda pada setiap chart di sini, serta kedudukan setiap permainan antara yang terbaik anda.",
+    notesLine: (notes: string, nps: string) => `${notes} not · ${nps} not/s`,
+    mixed: "Jenis not bercampur",
+    heavy: {
+      tap: (percent: number) => `Kebanyakan tap, ${percent}%`,
+      drag: (percent: number) => `Kebanyakan drag, ${percent}%`,
+      hold: (percent: number) => `Kebanyakan hold, ${percent}%`,
+      flick: (percent: number) => `Banyak flick, ${percent}%`,
+    },
     stats: {
       notes: "Not",
       tap: "Tap",
