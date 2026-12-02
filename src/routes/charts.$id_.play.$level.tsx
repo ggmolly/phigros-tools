@@ -6,8 +6,6 @@ import { getSongDetails } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
 import { SiteHeader } from "../components/chrome";
-import { SongHeading } from "../components/plays";
-import { Difficulty } from "../components/primitives";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS, type LevelName } from "../modules";
@@ -113,31 +111,42 @@ function PlayPage() {
     <>
       <SiteHeader />
       <main className="app-shell">
-        <div className="chart-player-bar">
-          <Link to="/charts/$id" params={{ id: song.id }} className="btn btn-ghost">
+        <div className="player-head">
+          <Link
+            to="/charts/$id"
+            params={{ id: song.id }}
+            className="btn btn-ghost"
+            aria-label={t.player.back}
+          >
             <span className="chart-player-back">
               <Arrow />
             </span>
-            {t.player.back}
           </Link>
-          <SongHeading song={song}>
+          <div className="player-heading">
+            <h1>
+              <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
+                {song.title}
+              </Link>
+            </h1>
             <p className="meta">
-              {song.artist} · {level} {constant.toFixed(1)}
+              {song.artist}
               {charter && ` · ${t.player.chartedBy(charter)}`}
             </p>
-          </SongHeading>
-          <span className="chart-player-levels">
+          </div>
+          <nav className="seg player-levels" aria-label={t.common.difficulty}>
             {levels.map((name) => (
               <Link
                 key={name}
                 to="/charts/$id/play/$level"
                 params={{ id: song.id, level: name }}
+                className={`num seg-option player-level-${name.toLowerCase()}`}
                 aria-current={name === level ? "page" : undefined}
               >
-                <Difficulty level={name} />
+                <small>{name}</small>
+                {song.constants[LEVELS.indexOf(name)]?.toFixed(1)}
               </Link>
             ))}
-          </span>
+          </nav>
         </div>
         {error && <p className="meta">{error}</p>}
         {chart ? (

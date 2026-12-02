@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode, Ref } from "react";
+import type { CSSProperties } from "react";
 import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
@@ -213,39 +213,30 @@ export function Slider({
   label,
   onChange,
   className = "",
-  boxRef,
-  inputRef,
-  children,
 }: {
-  value?: number;
+  value: number;
   min: number;
   max: number;
-  step: number | "any";
+  step: number;
   label: string;
   onChange: (value: number) => void;
   className?: string;
-  boxRef?: Ref<HTMLDivElement>;
-  inputRef?: Ref<HTMLInputElement>;
-  /** drawn on the track, under the thumb */
-  children?: ReactNode;
 }) {
-  const style =
-    value === undefined ? undefined : ({ "--p": (value - min) / (max - min) } as CSSProperties);
   return (
-    <div ref={boxRef} className={`slider ${className}`} style={style}>
+    <div
+      className={`slider ${className}`}
+      style={{ "--p": (value - min) / (max - min) } as CSSProperties}
+    >
       <input
-        ref={inputRef}
         type="range"
         min={min}
         max={max}
         step={step}
         value={value}
-        defaultValue={value === undefined ? min : undefined}
         aria-label={label}
         onChange={(event) => onChange(Number(event.currentTarget.value))}
       />
       <span className="slider-fill" aria-hidden="true" />
-      {children}
       <span className="slider-thumb" aria-hidden="true" />
     </div>
   );

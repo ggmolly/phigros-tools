@@ -363,16 +363,17 @@ main > .seg {
   gap: 0.875rem;
   margin-left: auto;
   font-family: "Saira HUD", Saira, sans-serif;
-  font-size: 2.75rem;
+  font-size: 2.375rem;
   line-height: 1;
 }
 .replay-result .meta {
-  font-size: 1.3125rem;
+  font-size: 1.125rem;
+  white-space: nowrap;
 }
 .replay-result .rank {
-  font-size: 2.75rem;
+  font-size: 2.375rem;
 }
-.song-heading .difficulty {
+:is(.song-heading, .player-heading) .difficulty {
   vertical-align: 1px;
 }
 
