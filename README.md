@@ -164,9 +164,29 @@ image is what the feed, link previews and Discord show, so it's an illustration 
 images name files of the game by their path here (`data/game/covers/...`, `data/game/avatars/...`,
 `public/player/...`) and whose text is drawn in the game's lettering.
 `bun scripts/build-releases.ts` builds every note into `src/releases.json` and `public/releases/`. A note written ahead
-for a release of Phigros++ only shows once that release is out. The worker then posts the newest note Discord hasn't
-seen to the webhook `discord_releases` of `data/config.toml`, once: what it posted is kept in `data/releases/`, so a
-deploy without a new note posts nothing.
+for a release of Phigros++ only shows once that release is out. The worker then has the Discord bot post the newest note Discord
+hasn't seen, once: what it posted is kept in `data/releases/`, so a deploy without a new note posts nothing.
+
+## Discord bot
+
+`bot/` is the site's Discord bot ([discord.js](https://discord.js.org)), a process of its own: `bun run bot`, built
+into `.output/bot/`. It shows the players with an RKS, the notes hit and the hours played as the names of three
+channels or categories, answers `/player`, `/chart` and `/rooms` with the pages' own cards, and posts the new top 10
+places and the release notes.
+
+It reads no database and no file of the site's. It asks the site (`POST /api/bot/<what>`, `server/bot.ts`) with
+requests signed like the game's, by a key the site knows as `bot_key`, and the site seals each answer with its own key
+(`site_secret`). The site tells it what to post and what moved the totals through RabbitMQ (`server/tell.ts`), sealed
+the same way: the bot acts on nothing the site didn't sign, and the site answers no one but the bot. What they say to
+each other is typed once, in `src/bot.ts`. The totals are read when the bot starts and every hour, and moved in
+between by what the site counts; Discord lets a channel be renamed twice in 10 minutes, so a name follows within 6.
+
+To set it up: `bun bot/keys.ts` twice, for the site's pair and the bot's. The site's secret and the bot's public key go
+in `data/config.toml` (`config.example.toml`), the other halves in the bot's environment with its token and the ids of
+its server and channels (`bot.example.env`, read from `data/bot.env` by `bun run bot`). On Discord the bot needs no
+intent, Manage Channels on what it renames, and Send Messages, Embed Links, Attach Files and Mention Everyone where it
+posts. In production it's a container that mounts `.output/bot/` alone and is given `SITE_URL` (the app inside the
+stack), `AMQP_URL` and `LOGS_URL`.
 
 ## Data
 

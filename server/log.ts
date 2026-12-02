@@ -14,8 +14,9 @@ const BATCH = 500; // lines sent at once
 const KEPT = 10_000; // lines waiting while VictoriaLogs is away, the oldest dropped past it
 // the replay worker is started as worker.mjs, or server/worker.ts from the sources. vite runs the server in a
 // thread of that name
-const worker = Bun.isMainThread && /^worker\.(mjs|ts)$/.test(basename(Bun.main));
-const proc = worker ? "worker" : "app";
+const main = Bun.isMainThread && /^(worker|bot)\.(mjs|ts)$/.exec(basename(Bun.main));
+/** Which of them says it: the app, the worker or the Discord bot (bot/bot.ts). */
+export const proc = main ? main[1]! : "app";
 /** The commit the server was built from (`bun run build`), "dev" otherwise. */
 export const build = existsSync("./build") ? readFileSync("./build", "utf8").trim() : "dev";
 

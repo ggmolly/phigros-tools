@@ -1,7 +1,8 @@
 import { LOCALES, type Locale, withLocale } from "./i18n/locales";
 import { messagesOf } from "./i18n/messages";
+import { SITE } from "./site";
 
-export const SITE = "https://phigros.tools";
+export { SITE };
 /** Where the Phigros++ docs are read: the app's /docs pages on their own host (router.tsx). */
 export const DOCS = "https://docs.phigros.tools";
 export const SITE_NAME = "Phigros Tools";

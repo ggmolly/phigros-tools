@@ -3,6 +3,7 @@ hash_secret = "replace-with-a-long-random-value"
 # admins = ["0123..."]
 # optional: a GitHub token (no scope needed) for the mod catalog, which is limited to 60 requests an hour without
 # github_token = "github_pat_..."
-# optional: Discord webhooks, one for the new top 10 chart places and one for the release notes
-# discord_webhook = "https://discord.com/api/webhooks/..."
-# discord_releases = "https://discord.com/api/webhooks/..."
+# optional: the Discord bot (bot.example.env). the site's own key and the bot's public key, both in hex:
+# `bun bot/keys.ts` makes a pair, whose other halves are the bot's
+# site_secret = "302e..."
+# bot_key = "0123..."
