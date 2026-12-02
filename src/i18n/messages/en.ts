@@ -226,7 +226,6 @@ export const en = {
     backToList: "Back to the chart list",
     difficulty: "Difficulty",
     constant: "Constant",
-    charter: "Charter",
     score: "Score",
     acc: "Acc",
     rank: "Rank",
@@ -275,6 +274,19 @@ export const en = {
     next: "Next",
     chordOne: (n: number) => `${n} note`,
     chordMany: (n: number) => `${n} notes`,
+    chartConstant: "chart constant",
+    topPlays: "Top Plays",
+    fullLeaderboards: "The best play on each chart. Full leaderboards:",
+    recordsCta:
+      "Sync your save with Phigros++ to see your score, accuracy and RKS on each chart here, and where each play ranks among your best.",
+    notesLine: (notes: string, nps: string) => `${notes} notes · ${nps} notes/s`,
+    mixed: "Mixed note types",
+    heavy: {
+      tap: (percent: number) => `Tap-heavy, ${percent}% taps`,
+      drag: (percent: number) => `Drag-heavy, ${percent}% drags`,
+      hold: (percent: number) => `Hold-heavy, ${percent}% holds`,
+      flick: (percent: number) => `Flick-heavy, ${percent}% flicks`,
+    },
     stats: {
       notes: "Notes",
       tap: "Tap",

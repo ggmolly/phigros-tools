@@ -227,7 +227,6 @@ export const ja = {
     backToList: "譜面一覧に戻る",
     difficulty: "難易度",
     constant: "定数",
-    charter: "譜面製作者",
     score: "スコア",
     acc: "精度",
     rank: "ランク",
@@ -276,6 +275,19 @@ export const ja = {
     next: "次へ",
     chordOne: (n: number) => `${n} ノーツ`,
     chordMany: (n: number) => `${n} ノーツ`,
+    chartConstant: "譜面定数",
+    topPlays: "トッププレイ",
+    fullLeaderboards: "各譜面のベストプレイ。ランキング全体：",
+    recordsCta:
+      "Phigros++ でセーブを同期すると、各譜面のスコア・精度・RKS と、それぞれのプレイがベストの中で何位かをここで確認できます。",
+    notesLine: (notes: string, nps: string) => `${notes} ノーツ · 毎秒 ${nps} ノーツ`,
+    mixed: "ノーツの種類がバランス型",
+    heavy: {
+      tap: (percent: number) => `Tap 中心、${percent}%`,
+      drag: (percent: number) => `Drag 中心、${percent}%`,
+      hold: (percent: number) => `Hold 中心、${percent}%`,
+      flick: (percent: number) => `Flick 多め、${percent}%`,
+    },
     stats: {
       notes: "ノーツ数",
       tap: "Tap",

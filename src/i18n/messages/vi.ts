@@ -228,7 +228,6 @@ export const vi = {
     backToList: "Quay lại danh sách chart",
     difficulty: "Độ khó",
     constant: "Hằng số",
-    charter: "Charter",
     score: "Điểm",
     acc: "Acc",
     rank: "Hạng",
@@ -277,6 +276,19 @@ export const vi = {
     next: "Tiếp",
     chordOne: (n: number) => `${n} nốt`,
     chordMany: (n: number) => `${n} nốt`,
+    chartConstant: "hằng số chart",
+    topPlays: "Lượt chơi cao nhất",
+    fullLeaderboards: "Lượt chơi tốt nhất trên mỗi chart. Bảng xếp hạng đầy đủ:",
+    recordsCta:
+      "Đồng bộ save của bạn với Phigros++ để xem điểm, độ chính xác và RKS của bạn trên từng chart tại đây, cùng thứ hạng của mỗi lượt chơi trong các lượt tốt nhất của bạn.",
+    notesLine: (notes: string, nps: string) => `${notes} nốt · ${nps} nốt/giây`,
+    mixed: "Nhiều loại nốt",
+    heavy: {
+      tap: (percent: number) => `Chủ yếu tap, ${percent}%`,
+      drag: (percent: number) => `Chủ yếu drag, ${percent}%`,
+      hold: (percent: number) => `Chủ yếu hold, ${percent}%`,
+      flick: (percent: number) => `Nhiều flick, ${percent}%`,
+    },
     stats: {
       notes: "Số nốt",
       tap: "Tap",

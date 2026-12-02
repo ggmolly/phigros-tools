@@ -9,6 +9,7 @@ import {
 } from "../catalog";
 import { type ChartStats, getSongDetails } from "../chartStats";
 import { Arrow } from "../components/arrow";
+import { ChartGlance, chartsOf, mmss } from "../components/chart-overview";
 import { SiteHeader } from "../components/chrome";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
@@ -31,12 +32,6 @@ import {
   SITE,
 } from "../seo";
 
-function mmss(totalSeconds: number) {
-  const m = Math.floor(totalSeconds / 60);
-  const s = Math.round(totalSeconds % 60);
-  return `${m}:${String(s).padStart(2, "0")}`;
-}
-
 /** Stat key + formatter (+ whether it has a "(?)" explanation) for the chart-stats table; every field comes from the game's own chart files (see scripts/build-chart-stats.ts). */
 const STAT_ROWS: [
   keyof Messages["song"]["stats"],
@@ -49,29 +44,31 @@ const STAT_ROWS: [
   ["hold", (s) => String(s.hold)],
   ["flick", (s) => String(s.flick)],
   ["length", (s) => mmss(s.lengthSec)],
+  ["bpm", (s) => (s.bpmMin === s.bpmMax ? String(s.bpm) : `${s.bpmMin}–${s.bpmMax}`)],
   ["avgDensity", (s) => `${s.avgNps.toFixed(1)}/s`, true],
   ["peakDensity", (s) => `${s.peakNps}/s`, true],
-  [
-    "largestChord",
-    (s, t) => (s.maxChord === 1 ? t.song.chordOne : t.song.chordMany)(s.maxChord),
-    true,
-  ],
-  ["chords", (s) => String(s.chordCount), true],
+  ["longestGap", (s) => `${s.longestGapSec.toFixed(1)}s`, true],
   [
     "holdTime",
     (s) =>
       `${mmss(s.holdSec)} (${s.lengthSec > 0 ? Math.round((s.holdSec / s.lengthSec) * 100) : 0}%)`,
     true,
   ],
-  ["longestGap", (s) => `${s.longestGapSec.toFixed(1)}s`, true],
+  ["chords", (s) => String(s.chordCount), true],
+  [
+    "largestChord",
+    (s, t) => (s.maxChord === 1 ? t.song.chordOne : t.song.chordMany)(s.maxChord),
+    true,
+  ],
   ["notesPerLine", (s) => (s.notes / s.lines).toFixed(1), true],
-  ["bpm", (s) => (s.bpmMin === s.bpmMax ? String(s.bpm) : `${s.bpmMin}–${s.bpmMax}`)],
-  ["scrollSpeed", (s) => `${s.speedMin}×–${s.speedMax}×`, true],
-  ["speedChanges", (s) => String(s.speedChanges), true],
   ["judgeLines", (s) => String(s.lines), true],
   ["aboveBelow", (s) => `${s.above} / ${s.below}`, true],
+  ["speedChanges", (s) => String(s.speedChanges), true],
+  ["scrollSpeed", (s) => `${s.speedMin}×–${s.speedMax}×`, true],
   ["motionEvents", (s) => String(s.motionEvents), true],
 ];
+/** The rows that start a group of the table: timing, chords, judge lines. */
+const GROUP_STARTS = new Set(["length", "chords", "notesPerLine"]);
 
 /** "a", "a and b", "a, b and c", in the page's language. */
 const list = (items: string[], locale: Locale) =>
@@ -130,7 +127,7 @@ function describe(
   );
 }
 
-const TOP_PLAYS = 10;
+const TOP_PLAYS = 1;
 
 const songPath = (song: CatalogSong) => `/charts/${encodeURIComponent(song.id)}`;
 
@@ -272,29 +269,37 @@ function SongLinks({ heading, songs }: { heading: string; songs: CatalogSong[] }
   );
 }
 
-/** Each of this song's charts: constant, charter and a link to its preview, plus the player's record on it once
- * a save is loaded. */
-function SongCharts({ song }: { song: CatalogSong }) {
+/** The player's record on each of this song's charts once a save is loaded, else the way to have one. */
+function YourRecords({ song }: { song: CatalogSong }) {
   const { loaded } = useSave();
   const t = useT();
-  const ranking = loaded && calculateRanking(loaded.document);
-  const bestIndex = new Map(
-    ranking ? ranking.best.map((chart, index) => [chart.key, index + 1]) : [],
-  );
-  const records = ranking
-    ? ranking.charts.filter((chart) => canonicalSongId(chart.songId) === song.id)
-    : [];
+  if (!loaded)
+    return (
+      <section className="panel records-cta">
+        <div>
+          <h2 className="panel-title">{t.song.yourRecords}</h2>
+          <p className="meta">{t.song.recordsCta}</p>
+        </div>
+        <Link to="/phigrospp" className="btn">
+          {t.ppp.get}
+        </Link>
+      </section>
+    );
+  const ranking = calculateRanking(loaded.document);
+  const bestIndex = new Map(ranking.best.map((chart, index) => [chart.key, index + 1]));
+  const records = ranking.charts.filter((chart) => canonicalSongId(chart.songId) === song.id);
   const columns = [
     t.song.difficulty,
     t.song.constant,
-    t.song.charter,
-    ...(ranking ? [t.song.score, t.song.acc, t.song.rank, "RKS"] : []),
-    "",
+    t.song.score,
+    t.song.acc,
+    t.song.rank,
+    "RKS",
   ];
   return (
     <section className="panel your-records">
       <div className="panel-head">
-        <h2 className="panel-title">{ranking ? t.song.yourRecords : t.tabs.charts}</h2>
+        <h2 className="panel-title">{t.song.yourRecords}</h2>
       </div>
       <div className="chart-stats-scroll">
         <table className="song-diff-table">
@@ -302,7 +307,7 @@ function SongCharts({ song }: { song: CatalogSong }) {
             <tr>
               {columns.map((name) => (
                 <th key={name} scope="col">
-                  {name || <span className="sr-only">{t.song.preview}</span>}
+                  {name}
                 </th>
               ))}
             </tr>
@@ -318,41 +323,23 @@ function SongCharts({ song }: { song: CatalogSong }) {
                     <Difficulty level={level} />
                   </td>
                   <td className="num">{song.constants[levelIndex]!.toFixed(1)}</td>
-                  <td className="meta">{song.charters[levelIndex] ?? "-"}</td>
-                  {ranking &&
-                    (record ? (
-                      <>
-                        <td className="num record-score">{score7(record.score)}</td>
-                        <td className="num">{record.accuracy.toFixed(2)}%</td>
-                        <td>
-                          <Rank score={record.score} fc={record.fc} />
-                        </td>
-                        <td className="num">
-                          {record.rks.toFixed(2)}
-                          {best && <span className="meta"> · {t.song.best(best)}</span>}
-                        </td>
-                      </>
-                    ) : (
-                      <td className="meta" colSpan={4}>
-                        {t.song.notPlayed}
+                  {record ? (
+                    <>
+                      <td className="num record-score">{score7(record.score)}</td>
+                      <td className="num">{record.accuracy.toFixed(2)}%</td>
+                      <td>
+                        <Rank score={record.score} fc={record.fc} />
                       </td>
-                    ))}
-                  <td className="chart-links">
-                    <Link
-                      to="/charts/$id/play/$level"
-                      params={{ id: song.id, level }}
-                      className="link-button"
-                    >
-                      {t.song.preview}
-                    </Link>
-                    <Link
-                      to="/charts/$id/plays/$level"
-                      params={{ id: song.id, level }}
-                      className="link-button"
-                    >
-                      {t.tabs.leaderboard}
-                    </Link>
-                  </td>
+                      <td className="num">
+                        {record.rks.toFixed(2)}
+                        {best && <span className="meta"> · {t.song.best(best)}</span>}
+                      </td>
+                    </>
+                  ) : (
+                    <td className="meta" colSpan={4}>
+                      {t.song.notPlayed}
+                    </td>
+                  )}
                 </tr>
               );
             })}
@@ -377,8 +364,19 @@ function TopPlays({ id, tops }: { id: string; tops: { level: LevelName; plays: P
   return (
     <section className="panel">
       <div className="panel-head">
-        <h2 className="panel-title">{t.tabs.leaderboard}</h2>
+        <h2 className="panel-title">{t.song.topPlays}</h2>
       </div>
+      <p className="meta">
+        {t.song.fullLeaderboards}{" "}
+        {tops.map(({ level }, index) => (
+          <span key={level}>
+            {index > 0 && " · "}
+            <Link to="/charts/$id/plays/$level" params={{ id, level }} className="text-link">
+              {level}
+            </Link>
+          </span>
+        ))}
+      </p>
       <PlaysFrom />
       <div className="chart-stats-scroll">
         <table className="song-diff-table">
@@ -407,6 +405,8 @@ function SongPage() {
   const { id } = Route.useParams();
   const song = catalogSong(id)!; // the loader 404s unknown IDs
   const { stats, tops } = Route.useLoaderData();
+  const charts = chartsOf(song, stats);
+  const { loaded } = useSave();
   const index = catalogSongs.findIndex((entry) => entry.id === song.id);
   const previous = catalogSongs[(index - 1 + catalogSongs.length) % catalogSongs.length]!;
   const next = catalogSongs[(index + 1) % catalogSongs.length]!;
@@ -486,8 +486,8 @@ function SongPage() {
           </div>
           <div className="song-side">
             <section className="song-scroll" aria-label={t.song.scrollLabel}>
-              <SongCharts song={song} />
-              <TopPlays id={song.id} tops={tops} />
+              {loaded && <YourRecords song={song} />}
+              <ChartGlance id={song.id} charts={charts} />
               {stats && (
                 <section className="panel chart-stats">
                   <div className="panel-head">
@@ -512,7 +512,7 @@ function SongPage() {
                       </thead>
                       <tbody>
                         {STAT_ROWS.map(([key, format, help]) => (
-                          <tr key={key}>
+                          <tr key={key} className={GROUP_STARTS.has(key) ? "row-group" : undefined}>
                             <td className="meta">
                               {t.song.stats[key]}
                               {help && (
@@ -539,6 +539,8 @@ function SongPage() {
                   </div>
                 </section>
               )}
+              <TopPlays id={song.id} tops={tops} />
+              {!loaded && <YourRecords song={song} />}
             </section>
             {/* Outside the scroll area so it stays put from one song to the next (← and → follow it too). */}
             <nav className="song-pager" aria-label={t.song.adjacent}>

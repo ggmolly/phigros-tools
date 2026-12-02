@@ -226,7 +226,6 @@ export const ko = {
     backToList: "채보 목록으로 돌아가기",
     difficulty: "난이도",
     constant: "상수",
-    charter: "채보가",
     score: "점수",
     acc: "정확도",
     rank: "랭크",
@@ -275,6 +274,19 @@ export const ko = {
     next: "다음",
     chordOne: (n: number) => `노트 ${n}개`,
     chordMany: (n: number) => `노트 ${n}개`,
+    chartConstant: "채보 상수",
+    topPlays: "최고 플레이",
+    fullLeaderboards: "채보별 최고 플레이입니다. 전체 순위:",
+    recordsCta:
+      "Phigros++로 세이브를 동기화하면 각 채보의 점수, 정확도, RKS와 각 플레이가 내 베스트 중 몇 위인지 여기서 볼 수 있습니다.",
+    notesLine: (notes: string, nps: string) => `노트 ${notes}개 · 초당 ${nps}개`,
+    mixed: "노트 종류가 고르게 섞임",
+    heavy: {
+      tap: (percent: number) => `Tap 위주, ${percent}%`,
+      drag: (percent: number) => `Drag 위주, ${percent}%`,
+      hold: (percent: number) => `Hold 위주, ${percent}%`,
+      flick: (percent: number) => `Flick 많음, ${percent}%`,
+    },
     stats: {
       notes: "노트 수",
       tap: "Tap",

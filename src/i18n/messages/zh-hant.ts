@@ -225,7 +225,6 @@ export const zhHant = {
     backToList: "返回譜面列表",
     difficulty: "難度",
     constant: "定數",
-    charter: "譜師",
     score: "分數",
     acc: "ACC",
     rank: "評級",
@@ -272,6 +271,19 @@ export const zhHant = {
     next: "下一首",
     chordOne: (n: number) => `${n} 個音符`,
     chordMany: (n: number) => `${n} 個音符`,
+    chartConstant: "譜面定數",
+    topPlays: "最佳成績",
+    fullLeaderboards: "每張譜面的最佳成績。完整排行榜：",
+    recordsCta:
+      "用 Phigros++ 同步存檔後，可以在這裡看到你在每張譜面上的分數、準確率和 RKS，以及每次遊玩在你的最佳成績中排第幾。",
+    notesLine: (notes: string, nps: string) => `${notes} 個音符 · 每秒 ${nps} 個`,
+    mixed: "音符類型均衡",
+    heavy: {
+      tap: (percent: number) => `以 Tap 為主，佔 ${percent}%`,
+      drag: (percent: number) => `以 Drag 為主，佔 ${percent}%`,
+      hold: (percent: number) => `以 Hold 為主，佔 ${percent}%`,
+      flick: (percent: number) => `Flick 較多，佔 ${percent}%`,
+    },
     stats: {
       notes: "物量",
       tap: "Tap",
