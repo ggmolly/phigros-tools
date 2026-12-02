@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, Fragment, useEffect, useRef } from "react";
 import { useFormat, useT } from "../i18n";
-import type { Block, Media, Mod, Span } from "../mods";
+import { type Block, type Media, type Mod, SMALL, type Span } from "../mods";
 import { DOCS, SITE } from "../seo";
 import { Lua } from "./code";
 
@@ -53,6 +53,7 @@ export function ModFacts({ mod }: { mod: Mod }) {
  */
 export function ModMedia({
   poster,
+  small,
   clip,
   width,
   height,
@@ -61,6 +62,7 @@ export function ModMedia({
   folder = "/catalog/",
 }: {
   poster: string;
+  small?: string;
   clip?: string;
   width: number;
   height: number;
@@ -105,6 +107,9 @@ export function ModMedia({
     <img
       {...shared}
       src={folder + poster}
+      // the browser measures a lazy image before picking, else it takes the screen's width
+      srcSet={small && `${folder + small} ${SMALL}w, ${folder + poster} ${width}w`}
+      sizes={small && (eager ? "100vw" : "auto, 100vw")}
       alt=""
       loading={eager ? undefined : "lazy"}
       fetchPriority={eager ? "high" : undefined}

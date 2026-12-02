@@ -11,6 +11,7 @@ import type { CSSProperties } from "react";
 import { useEffect } from "react";
 import { Backdrop, SiteFooter, SiteHeader } from "../components/chrome";
 import { ASKING } from "../components/question";
+import saira from "../fonts/Saira.woff2?url";
 import { game } from "../game";
 import { getHome } from "../home";
 import { getTimeZone, I18nProvider, useT } from "../i18n";
@@ -32,17 +33,14 @@ function Analytics() {
   });
   useEffect(watchErrors, []);
   useEffect(() => {
-    const ref = document.referrer;
-    let referrer: string | null = null;
-    try {
-      if (ref && new URL(ref).hostname !== location.hostname) referrer = new URL(ref).hostname;
-    } catch {}
+    const host = document.referrer && new URL(document.referrer).hostname;
+    const referrer = host && host !== location.hostname ? host : null;
     fetch("/api/beacon", {
       method: "POST",
       headers: { "content-type": "application/json" },
       keepalive: true,
       body: JSON.stringify({ path: pathname + answers, referrer }),
-    }).catch(() => {});
+    }).catch(() => undefined);
   }, [pathname, answers]);
   return null;
 }
@@ -99,7 +97,7 @@ export const Route = createRootRouteWithContext<{ i18n: { locale: Locale } }>()(
       },
       {
         rel: "preload",
-        href: "/fonts/Saira.woff2",
+        href: saira,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",

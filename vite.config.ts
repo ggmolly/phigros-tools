@@ -5,6 +5,8 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
 export default defineConfig({
+  // a font inlined in the render-blocking CSS would be downloaded by pages that never show it
+  build: { assetsInlineLimit: 0 },
   plugins: [
     tanstackStart(),
     react(),

@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { SMALL } from "../src/mods";
 
 // what ffmpeg reads each type as. naming it stops ffmpeg from guessing a playlist that opens other files
 const FORMATS: Record<string, string> = {
@@ -14,7 +15,8 @@ const FORMATS: Record<string, string> = {
 
 /**
  * A poster of an image or a video in `dir`, and a short muted clip of a video or a GIF, at most `width` wide: their
- * file names and the poster's size. Nothing for a type ffmpeg isn't given here, or without ffmpeg.
+ * file names and the poster's size. A still image wider than `SMALL` also gets a copy that wide, for where it's shown
+ * small. Nothing for a type ffmpeg isn't given here, or without ffmpeg.
  */
 export async function shown(dir: string, data: Uint8Array, type: string, width: number) {
   const format = FORMATS[type];
@@ -68,7 +70,6 @@ export async function shown(dir: string, data: Uint8Array, type: string, width: 
       `${dir}/${name}.mp4`,
     );
   await ffmpeg("-frames:v", "1", "-vf", scale, poster);
-  rmSync(source);
   const probe = Bun.spawn(
     [
       "ffprobe",
@@ -85,8 +86,12 @@ export async function shown(dir: string, data: Uint8Array, type: string, width: 
     { stderr: "inherit" },
   );
   const [wide, high] = (await new Response(probe.stdout).text()).trim().split(",").map(Number);
+  const small = !moving && wide! > SMALL ? `${name}-${SMALL}.jpg` : undefined;
+  if (small) await ffmpeg("-frames:v", "1", "-vf", `scale=${SMALL}:-2`, `${dir}/${small}`);
+  rmSync(source);
   return {
     poster: `${name}.jpg`,
+    small,
     clip: moving ? `${name}.mp4` : undefined,
     width: wide!,
     height: high!,

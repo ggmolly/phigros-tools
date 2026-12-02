@@ -33,11 +33,16 @@ body {
   width: min(102.5rem, calc(100% - 3rem));
   margin: 0 auto;
   padding: 1.625rem 0.25rem 1.375rem;
-  color: var(--faint);
+  color: var(--dim);
   font-size: 0.8125rem;
 }
 .site-footer a {
-  color: var(--dim);
+  color: var(--text);
+}
+/* a link inside a sentence is told apart by more than its color */
+.footer-group > span > a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .footer-group {
   display: flex;
