@@ -3,10 +3,10 @@ import * as v from "valibot";
 
 const configSchema = v.object({
   hash_secret: v.optional(v.string(), "dev-secret"),
-  // where new top 10 chart places are posted (server/discord.ts), none in dev
-  discord_webhook: v.optional(v.string()),
-  // where the release notes are posted, a channel of their own
-  discord_releases: v.optional(v.string()),
+  // the site's own ed25519 key (hex), which signs what it tells and answers its Discord bot, and the public key
+  // (hex) the bot signs what it asks with (server/bot.ts). `bun bot/keys.ts` makes a pair
+  site_secret: v.optional(v.string()),
+  bot_key: v.optional(v.string()),
   // lets the worker ask GitHub about the catalog's mods more than 60 times an hour (server/mods.ts)
   github_token: v.optional(v.string()),
   // the public keys (hex) of the players who see /admin (server/admin.ts)

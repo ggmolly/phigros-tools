@@ -1,5 +1,6 @@
 import { UAParser } from "ua-parser-js";
 import { AppError } from "./i18n/errors";
+import { concat, type Signer, signedRequest } from "./signing";
 import WORDS from "./words.txt?raw";
 
 /**
@@ -33,24 +34,10 @@ export interface Me {
   offer: number | null;
 }
 
-export interface Signer {
-  key: CryptoKey;
-  public: Uint8Array;
-}
+export type { Signer };
 
-const DOMAIN = "phigros.tools request v1\0";
 const PHRASE = 16;
 const words = WORDS.split("\n").filter(Boolean);
-
-const concat = (parts: Uint8Array[]) => {
-  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
-  let at = 0;
-  for (const part of parts) {
-    out.set(part, at);
-    at += part.length;
-  }
-  return out;
-};
 
 // the stamp only goes forward per key, like the game's (see server/auth.ts)
 let stamp = 0;
@@ -65,14 +52,9 @@ export async function call(
   const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
   for (let again = false; ; again = true) {
     stamp = Math.max(Date.now(), stamp + 1);
-    const message = new Uint8Array(8 + bytes.length);
-    new DataView(message.buffer).setBigInt64(0, BigInt(stamp), true);
-    message.set(bytes, 8);
-    const signed = concat([new TextEncoder().encode(`${DOMAIN}${method} ${path}\n`), message]);
-    const signature = new Uint8Array(await crypto.subtle.sign("Ed25519", signer.key, signed));
     const response = await fetch(path, {
       method,
-      body: concat([signer.public, signature, message]),
+      body: await signedRequest(signer, method, path, bytes, stamp),
     });
     if (response.status !== 409 || again) return response;
     // a 409 without the last stamp is the server's answer, not a stamp to catch up with

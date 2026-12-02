@@ -1,0 +1,21 @@
+import * as v from "valibot";
+
+// the bot's settings are its environment (bot.example.env): it reads no file of the site's
+const schema = v.object({
+  DISCORD_TOKEN: v.string(),
+  // the bot's own ed25519 key and the site's public key, in hex (`bun bot/keys.ts`)
+  BOT_SECRET: v.string(),
+  SITE_KEY: v.string(),
+  // where the app answers the bot, inside their stack
+  SITE_URL: v.optional(v.string(), "http://localhost:3000"),
+  GUILD: v.string(),
+  // the channels the new top 10 places and the release notes are posted in
+  RANKS_CHANNEL: v.string(),
+  RELEASES_CHANNEL: v.string(),
+  // the channels or categories renamed to the totals
+  PLAYERS_CHANNEL: v.string(),
+  NOTES_CHANNEL: v.string(),
+  HOURS_CHANNEL: v.string(),
+});
+
+export const config = v.parse(schema, process.env);

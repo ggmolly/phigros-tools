@@ -6,6 +6,7 @@ import { cached, whenChanged } from "./cache";
 import { config } from "./config";
 import { db, lock, type Tx } from "./db";
 import * as t from "./schema";
+import { addTotals } from "./tell";
 
 const seenAt = new Map<string, number>();
 
@@ -176,6 +177,9 @@ export async function setRks(tx: Tx, key: Uint8Array, rks: number, verified: num
     .where(eq(players.key, key))
     .returning({
       moved: sql<boolean>`old.rks <> new.rks or old.rks_verified <> new.rks_verified`,
+      counted: sql<number>`(new.rks > 0)::int - (old.rks > 0)::int`,
     });
+  // told before the transaction is over: one that fails leaves the bot's count wrong until it reads the totals again
+  if (row?.counted) void addTotals({ players: row.counted });
   return !!row?.moved;
 }

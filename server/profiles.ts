@@ -18,6 +18,7 @@ import { db, excluded, type Tx } from "./db";
 import { keyOf, rolesOf } from "./players";
 import { placeOf } from "./replays";
 import * as t from "./schema";
+import { addTotals } from "./tell";
 
 // what a player's page shows besides their bests (the plays, activity and history tables in server/schema.ts)
 const MAX_PLAYS = 500;
@@ -61,7 +62,18 @@ export async function addPlays(key: Uint8Array, text: string): Promise<number> {
       played: Math.round(n("date", 1e11) * 1000),
     };
   });
-  if (sent.length) await db.insert(plays).values(sent).onConflictDoNothing();
+  if (!sent.length) return 0;
+  // only the plays that are new count in the totals the Discord bot shows
+  const added = await db
+    .insert(plays)
+    .values(sent)
+    .onConflictDoNothing()
+    .returning({ perfect: plays.perfect, good: plays.good, duration: plays.duration });
+  if (added.length)
+    void addTotals({
+      notes: added.reduce((sum, play) => sum + play.perfect + play.good, 0),
+      seconds: added.reduce((sum, play) => sum + play.duration, 0),
+    });
   return sent.length;
 }
 

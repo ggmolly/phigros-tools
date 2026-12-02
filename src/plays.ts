@@ -13,6 +13,9 @@ export interface PlayerName {
   avatar: string;
 }
 
+/** A player as name#number, the number on 4 digits. */
+export const tagOf = ({ name, number }: PlayerName) => `${name}#${String(number).padStart(4, "0")}`;
+
 /**
  * What counts on the leaderboard: a verified replay, or a record the player's game sent, with no replay. A declared
  * record was typed by the player on the site: only their own page lists it, and it counts for nothing.

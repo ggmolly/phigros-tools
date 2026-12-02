@@ -9,6 +9,10 @@ export const VERIFY_QUEUE = "replays.verify";
 export const CATALOG_QUEUE = "catalog.refresh";
 /** What changed, from the server or the worker, for the pages following it (server/live.ts). */
 export const EVENTS = "events";
+/** What the Discord bot is to post (bot/posts.ts), kept while it's away. */
+export const POSTS_QUEUE = "discord.posts";
+/** What moved the totals the bot shows (bot/stats.ts): it starts from the totals, so none is kept while it's away. */
+export const COUNTS = "discord.counts";
 const URL = process.env.AMQP_URL ?? "amqp://localhost";
 
 let channel: Promise<ConfirmChannel> | undefined;
@@ -25,6 +29,8 @@ export function openQueue(): Promise<ConfirmChannel> {
       await opened.assertQueue(VERIFY_QUEUE, { durable: true });
       await opened.assertQueue(CATALOG_QUEUE);
       await opened.assertExchange(EVENTS, "fanout", { durable: false });
+      await opened.assertQueue(POSTS_QUEUE, { durable: true });
+      await opened.assertExchange(COUNTS, "fanout", { durable: false });
       opened.on("close", () => {
         channel = undefined;
         log.warn("queue.closed");
