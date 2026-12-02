@@ -152,7 +152,7 @@
   gap: 0.875rem;
   max-width: 52rem;
 }
-.readme :is(h2, h3, h4) {
+.readme :is(h2, h3) {
   margin-top: 0.75rem;
   font-weight: 500;
   line-height: 1.2;
@@ -160,17 +160,10 @@
 .readme > :first-child {
   margin-top: 0;
 }
-/* a line under the biggest, as on github and in the game */
 .readme h2 {
-  padding-bottom: 0.375rem;
-  border-bottom: 1px solid var(--hairline);
-  font-size: 1.5625rem;
-  font-weight: 400;
-}
-.readme h3 {
   font-size: 1.25rem;
 }
-.readme h4 {
+.readme h3 {
   font-size: 1.0625rem;
 }
 .readme strong {

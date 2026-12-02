@@ -167,7 +167,7 @@ function Spans({ spans }: { spans: Span[] }) {
   });
 }
 
-const HEADINGS = ["h2", "h2", "h3", "h4"] as const;
+const HEADINGS = ["h2", "h2", "h2", "h3"] as const;
 
 /** The id a heading has in its page, for a link to it: its text in lowercase, a dash for what isn't a letter or a digit. */
 export const anchorOf = (spans: Span[]) =>

@@ -253,7 +253,9 @@ export function ScopeSwitch({ board, modifiers }: { board: Board; modifiers?: bo
             page: undefined,
           })}
           className="seg-option"
-          aria-pressed={board === option}
+          // the router would also mark "All" as the current page on the other boards, whose search holds more
+          activeOptions={{ exact: true }}
+          aria-current={board === option || undefined}
         >
           {label}
         </Link>

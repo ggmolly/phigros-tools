@@ -100,14 +100,14 @@
   grid-template-columns: minmax(0, 1fr);
   max-width: none;
 }
-.docs-page .readme h4 {
+.docs-page .readme h3 {
   margin-top: 1.5rem;
   padding: 0.5rem 0.75rem;
   border-left: 3px solid var(--glow);
   background: var(--glass-soft);
   overflow-wrap: anywhere;
 }
-.docs-page .readme h4 code {
+.docs-page .readme h3 code {
   background: none;
   font-size: 1rem;
 }
@@ -164,7 +164,7 @@
     top: 4.625rem;
   }
 }
-.docs-page .readme :is(h3, h4) {
+.docs-page .readme :is(h2, h3) {
   scroll-margin-top: 5.5rem;
 }
 
