@@ -1,15 +1,12 @@
-/* ---------- Chart player (/charts/<id>/play/<level>) ---------- */
+/* ---------- Page heads over a song (rankings, rooms, releases, mods) ---------- */
 /* Rows start at the shell's clipped edge: pad them so skewed backgrounds keep their slant. */
-.chart-player-bar,
-.chart-player-transport {
-  padding-inline: 0.625rem;
-}
 .chart-player-bar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 1.375rem;
   align-items: center;
   margin-bottom: 1rem;
+  padding-inline: 0.625rem;
 }
 .chart-player-heading {
   min-width: 0;
@@ -22,11 +19,11 @@
   font-size: 0.9375rem;
 }
 /* the player's tag sits on the line's text, its avatar no taller than the line */
-.chart-player-heading .leaderboard-player {
+:is(.chart-player-heading, .player-heading) .leaderboard-player {
   gap: 0.375rem;
   vertical-align: middle;
 }
-.chart-player-heading .leaderboard-avatar {
+:is(.chart-player-heading, .player-heading) .leaderboard-avatar {
   width: 1.25rem;
   height: 1.25rem;
 }
@@ -46,14 +43,80 @@
 .chart-player-levels a:hover {
   opacity: 1;
 }
+
+/* ---------- The preview's and the replay's head: back, the song, then its levels or the play's result ---------- */
+.player-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1rem;
+  margin-bottom: 0.75rem;
+  padding-inline: 0.625rem;
+}
+.player-head > .btn {
+  min-width: 3.75rem;
+}
+.player-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.875rem;
+  min-width: 0;
+}
+.player-heading h1 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.player-heading .meta {
+  font-size: 0.9375rem;
+}
+.player-by {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+/* each level's colour runs along its tab's top */
+.player-levels {
+  margin-left: auto;
+  padding: 0;
+}
+.player-levels .seg-option {
+  gap: 0.375rem;
+}
+.player-levels .seg-option::before {
+  border-top: 2px solid var(--level);
+}
+.player-levels small {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.player-level-ez {
+  --level: var(--ez);
+}
+.player-level-hd {
+  --level: var(--hd);
+}
+.player-level-in {
+  --level: var(--in);
+}
+.player-level-at {
+  --level: #8a8a96;
+}
+
+/* ---------- The player: its controls lie over the chart and fade once the pointer rests on a playing chart ---------- */
+.chart-player {
+  position: relative;
+  width: min(100%, (100svh - var(--topbar) - 6.5rem) * 16 / 9);
+  margin-inline: auto;
+  box-shadow: 0 1.125rem 3.125rem rgb(0 0 0 / 0.45);
+}
 .chart-player-stage {
   position: relative;
   aspect-ratio: 16 / 9;
-  width: min(100%, (100svh - var(--topbar) - 8.625rem) * 16 / 9);
-  margin-inline: auto;
   overflow: hidden;
   background: #000;
-  box-shadow: 0 1.125rem 3.125rem rgb(0 0 0 / 0.45);
 }
 .chart-player-stage img {
   position: absolute;
@@ -71,35 +134,163 @@
   height: 100%;
   cursor: pointer;
 }
-.chart-player-transport {
+.chart-player[data-idle] canvas {
+  cursor: none;
+}
+.player-bar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem 0.875rem;
+  background: rgb(6 3 8 / 0.88);
+  transition: opacity 0.3s ease;
+}
+.chart-player[data-idle] .player-bar:not(:has(:focus-visible)) {
+  opacity: 0;
+  pointer-events: none;
+}
+.chart-player:fullscreen {
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.chart-player:fullscreen .chart-player-stage {
+  width: min(100vw, 100vh * 16 / 9);
+}
+
+/* The seek bar: a replay's marks over the song's note density, the part played in white */
+.player-timeline {
+  position: relative;
+  height: 2.5rem;
+}
+.player-timeline svg {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.player-marks {
+  top: 0;
+  height: 0.5rem;
+}
+.player-marks path {
+  stroke: #ff5b5b;
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.player-marks .player-mark-good {
+  stroke: rgb(160 225 255);
+}
+.player-density {
+  bottom: 0;
+  height: 1.75rem;
+  fill: rgb(255 255 255 / 0.28);
+}
+.player-played {
+  fill: var(--white);
+  clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0);
+}
+.player-timeline::after {
+  content: "";
+  position: absolute;
+  top: -0.25rem;
+  bottom: 0;
+  left: calc(var(--p, 0) * 100%);
+  width: 3px;
+  translate: -50% 0;
+  background: var(--white);
+  pointer-events: none;
+}
+.player-timeline input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+}
+/* a hairline thumb, so a press lands on the time under it */
+.player-timeline input::-webkit-slider-thumb {
+  width: 1px;
+  height: 2.5rem;
+  appearance: none;
+}
+.player-timeline input::-moz-range-thumb {
+  width: 1px;
+  height: 2.5rem;
+  border: 0;
+}
+.player-timeline:has(input:focus-visible) {
+  outline: 2px solid var(--glow);
+  outline-offset: 3px;
+}
+
+.player-controls {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  width: min(100%, (100svh - var(--topbar) - 8.625rem) * 16 / 9);
-  margin: 1rem auto 0;
+  gap: 0.875rem;
 }
-.chart-player-play {
-  min-width: 6.5rem;
+.player-controls svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
-.chart-player-time {
-  min-width: 3.2em;
+.player-play {
+  min-width: 3.75rem;
+  min-height: 2.5rem;
+  padding: 0;
+}
+.player-text,
+.player-icon {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  font-size: 0.9375rem;
+}
+.player-text {
+  padding: 0 0.625rem;
+  white-space: nowrap;
+}
+.player-icon {
+  width: 2.75rem;
+}
+:is(.player-text, .player-icon)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  transform: skewX(var(--skew));
+  transition: background-color 0.15s ease;
+}
+:is(.player-text, .player-icon):hover::before {
+  background: rgb(255 255 255 / 0.12);
+}
+.player-icon[aria-expanded="true"] {
+  color: var(--ink);
+}
+.player-icon[aria-expanded="true"]::before {
+  background: var(--white);
+}
+.player-clock {
+  margin-right: auto;
   color: var(--dim);
-  text-align: center;
+  font-size: 0.9375rem;
+  white-space: nowrap;
 }
 /* The elapsed time copies a link to that moment (?t=). */
 .chart-player-share {
   position: relative;
   padding: 0.25rem 2px;
-  border: 0;
-  background: none;
-  font: inherit;
-  cursor: pointer;
-  text-decoration: underline dotted rgb(255 255 255 / 0.35);
+  text-decoration: underline dotted rgb(255 255 255 / 0.45);
   text-underline-offset: 0.25rem;
-}
-.chart-player-share:hover,
-.chart-player-share:focus-visible {
-  color: var(--text);
 }
 .chart-player-copied {
   position: absolute;
@@ -149,30 +340,101 @@
     opacity: 1;
   }
 }
-.chart-player-settings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26.25rem), 1fr));
-  gap: 1.625rem 3.5rem;
-  width: min(100%, (100svh - var(--topbar) - 8.625rem) * 16 / 9);
-  margin: 1.375rem auto 0;
-  padding: 1.375rem 1.875rem 1.625rem;
+.player-volume {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+}
+.slider-mini {
+  --thumb: 0.875rem;
+  flex: none;
+  width: 6rem;
+  height: 1.25rem;
+}
+.slider-mini::before,
+.slider-mini .slider-fill {
+  inset-block: 0.5rem;
+  transform: none;
+}
+.slider-mini::before {
+  background: rgb(255 255 255 / 0.25);
+}
+.slider-mini .slider-fill {
+  background: var(--white);
+}
+
+/* The settings, over the controls (a sheet from the bottom on a phone) */
+.player-settings {
+  position: absolute;
+  right: 1.25rem;
+  bottom: calc(100% + 0.75rem);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: min(24rem, calc(100% - 2.5rem));
+  padding: 1.125rem 1.25rem 1.25rem;
+  background: rgb(6 3 8 / 0.92);
+  backdrop-filter: blur(0.75rem);
 }
 .player-setting {
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
-  min-width: 0;
+  gap: 0.5rem;
 }
 .player-setting-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
 }
-.player-setting .stepper .step:disabled {
-  opacity: 0.35;
-  cursor: default;
+.player-setting-head .num {
+  color: var(--dim);
+  font-size: 0.9375rem;
+}
+.player-setting-switch {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.0625rem;
+}
+.player-setting-volume {
+  display: none;
+}
+.player-settings .seg {
+  padding: 0;
+}
+.player-settings .seg-option {
+  flex: 1;
+  min-width: 0;
+  height: 2rem;
+  padding: 0;
+  font-size: 0.875rem;
+}
+.player-settings .stepper {
+  gap: 0.375rem;
+}
+.player-settings .step {
+  width: 2.75rem;
+  height: 2rem;
+  font-size: 1.125rem;
+}
+.player-settings .slider {
+  --thumb: 2.75rem;
+  height: 2rem;
+}
+.player-settings .switch {
+  --w: 6rem;
+  --thumb: 2.75rem;
+  height: 2rem;
+}
+.player-settings .switch-check {
+  width: 1.125rem;
+}
+.player-reset {
+  align-self: flex-start;
+  min-height: 2rem;
 }
 /* The game's volume slider: thin slanted caps at both ends of the track. */
 .slider-caps {
@@ -196,30 +458,66 @@
 .slider-caps::after {
   right: 2px;
 }
-.player-song {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.625rem 1rem;
-}
-.player-song .meta {
-  min-width: 0;
-  font-size: 0.9375rem;
-  overflow-wrap: anywhere;
-}
+
+/* On a phone the controls sit under the chart, never fade, and the volume moves to the settings */
 @media (max-width: 40em) {
-  .chart-player-transport {
-    flex-wrap: wrap;
-    gap: 0.625rem 0.75rem;
+  .player-head > .btn {
+    min-height: 2.75rem;
   }
-  .chart-player-transport .slider {
+  .player-heading {
+    flex: 1;
+  }
+  .player-levels {
     flex: 1 1 100%;
-    order: 1;
+    margin-left: 0;
   }
-  .chart-player-transport .chart-player-time:last-child {
+  .player-levels .seg-option {
+    flex: 1;
+    min-width: 0;
+    height: 2.75rem;
+    padding: 0;
+  }
+  .player-head .replay-result {
+    flex: 1 1 100%;
+    margin-left: 0;
+    font-size: 1.875rem;
+  }
+  .player-head .replay-result .meta {
+    font-size: 0.9375rem;
+  }
+  .player-head .replay-result .rank {
     margin-left: auto;
   }
-  .chart-player-settings {
-    padding: 1.125rem 1rem 1.25rem;
+  .chart-player:not(:fullscreen) .player-bar {
+    position: static;
+    padding: 0.5rem 0.75rem 0.625rem;
+  }
+  /* as specific as the fading rule above, which it follows */
+  .chart-player:not(:fullscreen)[data-idle] .player-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .chart-player:not(:fullscreen) :is(.player-volume, .player-speed) {
+    display: none;
+  }
+  .chart-player:not(:fullscreen) .player-setting-volume {
+    display: flex;
+  }
+  .chart-player:not(:fullscreen) .player-settings {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 10;
+    width: auto;
+    padding: 1rem 1.125rem 1.75rem;
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
+  }
+  .chart-player:not(:fullscreen) .player-settings :is(.seg-option, .step, .slider, .switch) {
+    height: 2.75rem;
+  }
+  .player-controls {
+    gap: 0.25rem;
+  }
+  .player-clock {
+    padding-left: 0.25rem;
   }
 }

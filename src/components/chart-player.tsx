@@ -1,4 +1,4 @@
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n";
 import { Mod, rateOf } from "../modifiers";
 import { type Chart, countUpTo } from "../player/chart";
@@ -8,6 +8,13 @@ import { COPIED_NOTE, shareLink } from "../share";
 import { Slider, Switch } from "./primitives";
 
 const SPEEDS = [0.1, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
+/** the seek bar's note density, in bars */
+const BARS = 64;
+/** how long the controls stay over a playing chart once the pointer rests, in ms */
+const IDLE_AFTER = 2500;
+
+/** where t falls between start and end, from 0 to 1 */
+const along = (t: number, start: number, end: number) => (t - start) / (end - start);
 const VOLUME_KEY = "chart-player-volume"; // for our localStorage thing
 /** the offset stepper's nudge, in ms */
 const OFFSET_STEP = 5;
@@ -65,7 +72,16 @@ export function ChartPlayer({
   const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
   const scrub = useRef<HTMLInputElement>(null);
-  const scrubBox = useRef<HTMLDivElement>(null);
+  const timeline = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const [settings, setSettings] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(false);
+  // the controls fade out over a playing chart once the pointer rests, a touch on the chart brings them back
+  const [idle, setIdle] = useState(false);
+  const idleTimer = useRef(0);
+  const tapWakes = useRef(false);
   const elapsed = useRef<HTMLSpanElement>(null);
   // a replay played with Half Time or Nightcore runs at their speed, under the viewer's own, its pitch following
   const mods = play?.mods ?? 0;
@@ -104,17 +120,28 @@ export function ChartPlayer({
   const duration = Math.max(chart.duration, audioDuration - lead);
   const start = Math.min(0, -lead);
   const offsetRange = Math.max(1000, Math.ceil(Math.abs(offset) / 1000) * 1000);
-  // a replay's goods (blue, like in the game) and its bads and misses, marked on the seek bar where they happened.
-  // a chord's notes judged alike at once share one mark
+  // a replay's bads and misses, then its goods (blue, like in the game), as lines above the seek bar where they happened
   const marks = useMemo(() => {
-    const unique = new Map<string, { at: number; good: boolean }>();
+    const lines = ["", ""];
     for (const note of play?.judged.values() ?? []) {
       if (note.judgement === "perfect") continue;
-      const mark = { at: note.hit ?? note.end, good: note.judgement === "good" };
-      unique.set(`${mark.at}${mark.good}`, mark);
+      const x = along(note.hit ?? note.end, start, duration) * 1000;
+      lines[note.judgement === "good" ? 1 : 0] += `M${x.toFixed(1)} 0V10`;
     }
-    return [...unique];
-  }, [play]);
+    return lines[0] || lines[1] ? lines : undefined;
+  }, [play, start, duration]);
+  // how many notes each stretch of the song holds, drawn as bars under the seek bar
+  const density = useMemo(() => {
+    const counts = new Array<number>(BARS).fill(0);
+    for (const hit of chart.hits) {
+      const slot = Math.min(BARS - 1, Math.floor(along(hit.sec, start, duration) * BARS));
+      counts[slot] = counts[slot]! + 1;
+    }
+    const top = Math.max(...counts);
+    return counts
+      .map((n, i) => (n ? `M${i * 10 + 1} ${100 - (100 * n) / top}h8V100h-8Z` : ""))
+      .join("");
+  }, [chart, start, duration]);
 
   useEffect(() => {
     void loadArt().then(setArt);
@@ -137,9 +164,34 @@ export function ChartPlayer({
     () => () => {
       hitSounds.close();
       window.clearTimeout(copiedTimer.current);
+      window.clearTimeout(idleTimer.current);
     },
     [hitSounds],
   );
+
+  useEffect(() => {
+    setCanFullscreen(document.fullscreenEnabled);
+    const change = () => setFullscreen(document.fullscreenElement === root.current);
+    document.addEventListener("fullscreenchange", change);
+    return () => document.removeEventListener("fullscreenchange", change);
+  }, []);
+
+  // the settings close on a press anywhere but the controls, or on Escape
+  useEffect(() => {
+    if (!settings) return;
+    const press = (event: PointerEvent) => {
+      if (!bar.current?.contains(event.target as Node)) setSettings(false);
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSettings(false);
+    };
+    document.addEventListener("pointerdown", press);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", press);
+      document.removeEventListener("keydown", key);
+    };
+  }, [settings]);
 
   const now = () => {
     if (audio.current && !silent.current) return audio.current.currentTime - leadRef.current;
@@ -234,7 +286,7 @@ export function ChartPlayer({
       // the seek bar and clock follow playback without re-rendering React every frame
       if (scrub.current && document.activeElement !== scrub.current)
         scrub.current.value = String(t);
-      scrubBox.current?.style.setProperty("--p", String((t - start) / (duration - start)));
+      timeline.current?.style.setProperty("--p", String(along(t, start, duration)));
       if (elapsed.current) elapsed.current.textContent = clockTime(t);
     };
     tick();
@@ -252,10 +304,9 @@ export function ChartPlayer({
   };
 
   const changeRate = (speed: number) => {
-    const next = Math.round(Math.min(2, Math.max(0.1, speed)) * 100) / 100;
-    clock.current = { ...clock.current, base: now(), wall: performance.now(), rate: next * base };
-    if (audio.current) audio.current.playbackRate = next * base;
-    setRate(next);
+    clock.current = { ...clock.current, base: now(), wall: performance.now(), rate: speed * base };
+    if (audio.current) audio.current.playbackRate = speed * base;
+    setRate(speed);
   };
 
   const jumpToFirstNote = () => {
@@ -286,100 +337,129 @@ export function ChartPlayer({
     });
   };
 
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    // a phone turns the chart sideways, a desktop refuses the lock
+    else
+      void root.current
+        ?.requestFullscreen()
+        .then(() => screen.orientation.lock("landscape"))
+        .catch(() => undefined);
+  };
+
+  const wake = () => {
+    setIdle(false);
+    window.clearTimeout(idleTimer.current);
+    idleTimer.current = window.setTimeout(() => setIdle(true), IDLE_AFTER);
+  };
+
+  const running = playing && !muted;
+  const toggleSettings = () => setSettings(!settings);
   return (
-    <div className="chart-player">
+    <div
+      ref={root}
+      className="chart-player"
+      data-idle={idle && running && !settings ? "" : undefined}
+      onPointerMove={wake}
+      onPointerDown={wake}
+    >
       <div className="chart-player-stage">
         {/* Flashlight plays in the dark */}
         {!(mods & Mod.FL) && <img src={background} alt="" />}
-        <canvas ref={canvas} onClick={toggle} />
-      </div>
-      <div className="chart-player-transport">
-        <button type="button" className="btn chart-player-play" onClick={toggle}>
-          {playing && !muted ? t.player.pause : t.player.play}
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={jumpToFirstNote}>
-          {t.player.firstNote}
-        </button>
-        <button
-          type="button"
-          className="num chart-player-time chart-player-share"
-          title={t.player.share}
-          onClick={copyLink}
-        >
-          <span ref={elapsed}>0:00</span>
-          <span className="chart-player-copied" role="status">
-            {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
-          </span>
-        </button>
-        <Slider
-          className="slider-thin"
-          min={start}
-          max={duration}
-          step="any"
-          label={t.player.position}
-          boxRef={scrubBox}
-          inputRef={scrub}
-          onChange={(t) => {
-            behind.current = false;
-            seek(t, playing);
+        <canvas
+          ref={canvas}
+          onPointerDown={(event) => {
+            // a touch while the controls are hidden only brings them back
+            tapWakes.current =
+              event.pointerType !== "mouse" && getComputedStyle(bar.current!).opacity === "0";
           }}
-        >
-          {marks.map(([key, mark]) => (
-            <span
-              key={key}
-              className={mark.good ? "seek-mark seek-mark-good" : "seek-mark"}
-              style={{ "--at": (mark.at - start) / (duration - start) } as CSSProperties}
-              aria-hidden="true"
-            />
-          ))}
-        </Slider>
-        <span className="num chart-player-time">{clockTime(duration)}</span>
+          onClick={() => tapWakes.current || toggle()}
+        />
       </div>
-      <section className="panel chart-player-settings" aria-label={t.player.settings}>
-        {/* a live play keeps to its player's speed */}
-        {!live && (
-          <div className="player-setting">
-            <div className="player-setting-head">
-              <span>{t.player.speed}</span>
-              <span className="num">{rate.toFixed(2)}×</span>
-            </div>
-            <div className="stepper">
-              <button
-                type="button"
-                className="step"
-                aria-label={t.player.slower}
-                disabled={rate <= SPEEDS[0]!}
-                onClick={() => changeRate(SPEEDS.findLast((speed) => speed < rate) ?? rate)}
-              >
-                −
-              </button>
-              <Slider
-                value={rate}
-                min={0.1}
-                max={2}
-                step={0.05}
-                label={t.player.speed}
-                onChange={changeRate}
-              />
-              <button
-                type="button"
-                className="step"
-                aria-label={t.player.faster}
-                disabled={rate >= SPEEDS.at(-1)!}
-                onClick={() => changeRate(SPEEDS.find((speed) => speed > rate) ?? rate)}
-              >
-                +
-              </button>
-            </div>
-          </div>
-        )}
-        <div className="player-setting">
-          <div className="player-setting-head">
-            <span>{t.player.musicVolume}</span>
-            <span className="num">{Math.round(volume * 100)}%</span>
-          </div>
-          <div className="slider-caps">
+      <div ref={bar} className="player-bar">
+        <div ref={timeline} className="player-timeline">
+          {marks && (
+            <svg
+              className="player-marks"
+              viewBox="0 0 1000 10"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path className="player-mark-good" d={marks[1]} />
+              <path d={marks[0]} />
+            </svg>
+          )}
+          {["player-density", "player-density player-played"].map((className) => (
+            <svg
+              key={className}
+              className={className}
+              viewBox={`0 0 ${BARS * 10} 100`}
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <path d={density} />
+            </svg>
+          ))}
+          <input
+            ref={scrub}
+            type="range"
+            min={start}
+            max={duration}
+            step="any"
+            defaultValue={start}
+            aria-label={t.player.position}
+            onChange={(event) => {
+              behind.current = false;
+              seek(Number(event.currentTarget.value), playing);
+            }}
+          />
+        </div>
+        <div className="player-controls">
+          <button
+            type="button"
+            className="btn player-play"
+            aria-label={running ? t.player.pause : t.player.play}
+            onClick={toggle}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={running ? "M8 5v14M16 5v14" : "M7 4.5v15l12-7.5z"} />
+            </svg>
+          </button>
+          <button type="button" className="player-text" onClick={jumpToFirstNote}>
+            {t.player.firstNote}
+          </button>
+          <span className="num player-clock">
+            <button
+              type="button"
+              className="chart-player-share"
+              title={t.player.share}
+              onClick={copyLink}
+            >
+              <span ref={elapsed}>0:00</span>
+              <span className="chart-player-copied" role="status">
+                {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
+              </span>
+            </button>
+            / {clockTime(duration)}
+          </span>
+          {/* a live play keeps to its player's speed */}
+          {!live && (
+            <button
+              type="button"
+              className="num player-text player-speed"
+              aria-label={`${t.player.speed} ${rate.toFixed(2)}×`}
+              aria-expanded={settings}
+              onClick={toggleSettings}
+            >
+              {rate.toFixed(2)}×
+            </button>
+          )}
+          <span className="player-volume">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
+            </svg>
             <Slider
+              className="slider-mini"
               value={volume}
               min={0}
               max={1}
@@ -387,62 +467,134 @@ export function ChartPlayer({
               label={t.player.musicVolume}
               onChange={changeVolume}
             />
-          </div>
-        </div>
-        <div className="player-setting">
-          <div className="player-setting-head">
-            <span>{t.player.hitsound}</span>
-            <span className="num">{hitSoundsOn ? t.player.on : t.player.off}</span>
-          </div>
-          <Switch
-            checked={hitSoundsOn}
-            label={t.player.hitsound}
-            onChange={(on) => {
-              hitSounds.enabled = on;
-              setHitSoundsOn(on);
-            }}
-          />
-        </div>
-        <div className="player-setting">
-          <div className="player-setting-head">
-            <span>{t.player.offset}</span>
-            <span className="num">{offset > 0 ? `+${offset}` : offset} ms</span>
-          </div>
-          <div className="stepper">
+          </span>
+          <button
+            type="button"
+            className="player-icon"
+            aria-label={t.player.settings}
+            aria-expanded={settings}
+            onClick={toggleSettings}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
+              <circle cx="16" cy="7" r="2" />
+              <circle cx="10" cy="17" r="2" />
+            </svg>
+          </button>
+          {canFullscreen && (
             <button
               type="button"
-              className="step"
-              aria-label={t.player.earlier}
-              onClick={() => changeOffset(offset - OFFSET_STEP)}
+              className="player-icon"
+              aria-label={fullscreen ? t.player.exitFullscreen : t.player.fullscreen}
+              onClick={toggleFullscreen}
             >
-              −
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d={
+                    fullscreen
+                      ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+                      : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                  }
+                />
+              </svg>
             </button>
-            <Slider
-              value={offset}
-              min={-offsetRange}
-              max={offsetRange}
-              step={1}
-              label={t.player.offset}
-              onChange={changeOffset}
-            />
-            <button
-              type="button"
-              className="step"
-              aria-label={t.player.later}
-              onClick={() => changeOffset(offset + OFFSET_STEP)}
-            >
-              +
-            </button>
-          </div>
-          {offset !== 0 && (
-            <div className="player-song">
-              <button type="button" className="btn btn-ghost" onClick={() => changeOffset(0)}>
-                {t.player.reset}
-              </button>
-            </div>
           )}
         </div>
-      </section>
+        {settings && (
+          <section className="player-settings" aria-label={t.player.settings}>
+            {!live && (
+              <div className="player-setting">
+                <div className="player-setting-head">
+                  <span>{t.player.speed}</span>
+                  <span className="num">{rate.toFixed(2)}×</span>
+                </div>
+                <div className="seg">
+                  {SPEEDS.map((speed) => (
+                    <button
+                      key={speed}
+                      type="button"
+                      className="num seg-option"
+                      aria-pressed={rate === speed}
+                      onClick={() => changeRate(speed)}
+                    >
+                      {speed}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {/* on a phone the volume leaves the controls for here */}
+            <div className="player-setting player-setting-volume">
+              <div className="player-setting-head">
+                <span>{t.player.musicVolume}</span>
+                <span className="num">{Math.round(volume * 100)}%</span>
+              </div>
+              <div className="slider-caps">
+                <Slider
+                  value={volume}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  label={t.player.musicVolume}
+                  onChange={changeVolume}
+                />
+              </div>
+            </div>
+            <div className="player-setting">
+              <div className="player-setting-head">
+                <span>{t.player.offset}</span>
+                <span className="num">{offset > 0 ? `+${offset}` : offset} ms</span>
+              </div>
+              <div className="stepper">
+                <button
+                  type="button"
+                  className="step"
+                  aria-label={t.player.earlier}
+                  onClick={() => changeOffset(offset - OFFSET_STEP)}
+                >
+                  −
+                </button>
+                <Slider
+                  value={offset}
+                  min={-offsetRange}
+                  max={offsetRange}
+                  step={1}
+                  label={t.player.offset}
+                  onChange={changeOffset}
+                />
+                <button
+                  type="button"
+                  className="step"
+                  aria-label={t.player.later}
+                  onClick={() => changeOffset(offset + OFFSET_STEP)}
+                >
+                  +
+                </button>
+              </div>
+              {offset !== 0 && (
+                <button
+                  type="button"
+                  className="btn btn-ghost player-reset"
+                  onClick={() => changeOffset(0)}
+                >
+                  {t.player.reset}
+                </button>
+              )}
+            </div>
+            <div className="player-setting player-setting-switch">
+              <span>{t.player.hitsound}</span>
+              <Switch
+                checked={hitSoundsOn}
+                label={t.player.hitsound}
+                onChange={(on) => {
+                  hitSounds.enabled = on;
+                  setHitSoundsOn(on);
+                }}
+              />
+            </div>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

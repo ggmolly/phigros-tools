@@ -364,12 +364,12 @@
   appearance: none;
 }
 .slider input::-webkit-slider-thumb {
-  width: 4rem;
+  width: var(--thumb);
   height: 3rem;
   appearance: none;
 }
 .slider input::-moz-range-thumb {
-  width: 4rem;
+  width: var(--thumb);
   height: 3rem;
   border: 0;
 }
@@ -383,32 +383,6 @@
 .slider:has(input:focus-visible) .slider-thumb {
   outline: 2px solid var(--glow);
   outline-offset: 3px;
-}
-/* A slimmer slider for the seek bar. */
-.slider-thin {
-  --thumb: 2.125rem;
-  height: 1.875rem;
-}
-/* a replay's bads and misses (red) and goods (blue) on the seek bar, at the thumb's centre for that time */
-.seek-mark {
-  position: absolute;
-  inset: 0.25rem auto;
-  left: calc((100% - var(--thumb)) * var(--at) + var(--thumb) / 2 - 1px);
-  width: 2px;
-  background: #ff5b5b;
-  transform: skewX(var(--skew));
-  pointer-events: none;
-}
-.seek-mark-good {
-  background: rgb(160 225 255);
-}
-.slider-thin input::-webkit-slider-thumb {
-  width: 2.125rem;
-  height: 1.875rem;
-}
-.slider-thin input::-moz-range-thumb {
-  width: 2.125rem;
-  height: 1.875rem;
 }
 /* The game's on/off switch (its "Enable Hitsound" setting): a dark slanted track, a ✓ when on, and a white thumb that slides over. */
 .switch {

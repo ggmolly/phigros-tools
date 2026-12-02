@@ -5,7 +5,7 @@ import { Arrow } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
 import { SiteHeader } from "../components/chrome";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
-import { PlayerTag, PlayStatusLabel, SongHeading, Timing } from "../components/plays";
+import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
@@ -118,26 +118,32 @@ function ReplayPage() {
       <SiteHeader />
       <main className="app-shell">
         {song && (
-          <div className="chart-player-bar">
+          <div className="player-head">
             <Link
               to="/charts/$id/plays/$level"
               params={{ id: song.id, level }}
               className="btn btn-ghost"
+              aria-label={t.tabs.leaderboard}
             >
               <span className="chart-player-back">
                 <Arrow />
               </span>
-              {t.tabs.leaderboard}
             </Link>
-            <SongHeading song={song}>
+            <div className="player-heading">
+              <h1>
+                <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
+                  {song.title}
+                </Link>
+              </h1>
               <p className="meta">
-                <PlayerTag player={info.player} /> · <Difficulty level={level} />{" "}
-                {constant.toFixed(1)} · {format.date(info.date)}
+                <Difficulty level={level} /> {constant.toFixed(1)} · {format.date(info.date)}
               </p>
-              <p className="meta">
-                <PlayStatusLabel status={info.status} /> · {t.song.playedWith(info.phigrospp)}
+              <p className="meta player-by">
+                <PlayerTag player={info.player} />
+                <PlayStatusLabel status={info.status} />
+                {t.song.playedWith(info.phigrospp)}
               </p>
-            </SongHeading>
+            </div>
             <p className="replay-result">
               <span title={info.mods ? score7(info.score) : undefined}>{score7(info.total)}</span>
               {info.mods > 0 && (
