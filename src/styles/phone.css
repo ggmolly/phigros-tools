@@ -23,10 +23,17 @@
   .player-rks {
     font-size: 1rem;
   }
-  /* its own line under the tabs: the player tag left, the actions right */
+  /* its own line under the tabs: the player tag left, the actions right. Two rows would hide too much of a
+   * phone's screen, so the header scrolls away with the page */
   .topbar {
+    position: relative;
     flex-wrap: wrap;
     height: auto;
+  }
+  /* under 16px, iOS zooms the page in when a field takes the focus */
+  .field,
+  .lang-switch {
+    font-size: 1rem;
   }
   .player-area {
     order: 2;
@@ -322,5 +329,12 @@
   /* Too small for the overlay, and touch has no hover: a tap opens the song page instead. */
   .gallery-info {
     display: none;
+  }
+}
+/* finger-sized targets around the small links, without moving anything */
+@media (pointer: coarse) {
+  :is(.link-button, .text-link, .site-footer a, .chart-player-levels a) {
+    padding-block: 0.6875rem;
+    margin-block: -0.6875rem;
   }
 }

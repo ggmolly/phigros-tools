@@ -146,7 +146,7 @@
 }
 .rebuild-stats {
   position: sticky;
-  top: 0;
+  top: var(--topbar);
   z-index: 2;
   display: flex;
   flex-wrap: wrap;
@@ -317,17 +317,27 @@
     flex: 1 1 100%;
     flex-direction: column;
   }
+  /* all four totals on one line, at the top once the header scrolled away */
   .rebuild-stats {
-    gap: 0.5rem 1.25rem;
+    top: 0;
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding-inline: 1rem;
+  }
+  .rebuild-stats .stat-value {
+    font-size: 1.5rem;
   }
   .rebuild-row {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto 3rem;
   }
   .rebuild-song {
-    grid-column: 1 / 4;
+    grid-column: 1 / 3;
   }
   .rebuild-level {
-    grid-column: 4;
+    grid-column: 3 / 5;
     justify-content: flex-end;
   }
   .rebuild-phrase .ppp-words {

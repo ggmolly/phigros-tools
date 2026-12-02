@@ -120,22 +120,28 @@ export function Score({ play }: { play: Modded }) {
   );
 }
 
-/** A play's rank, player, score, accuracy and grade, as cells of a table row. */
+/**
+ * A play's rank, player, score, accuracy and grade, as cells of a table row. On phones a .plays-table row folds in two
+ * lines, where the labels the headings gave go with the numbers (styles/leaderboard.css).
+ */
 export function PlayCells({ play }: { play: Play }) {
+  const t = useT();
   return (
     <>
       <Place rank={play.rank} />
-      <td>
+      <td className="play-player">
         <PlayerTag player={play.player} />
       </td>
       <td className="num record-score">
         <Score play={play} />
       </td>
-      <td className="num">{play.accuracy.toFixed(2)}%</td>
-      <td className="num">
+      <td className="num play-detail" data-label={t.song.acc}>
+        {play.accuracy.toFixed(2)}%
+      </td>
+      <td className="num" data-label={t.song.timing}>
         <Timing timing={play.timing} />
       </td>
-      <td>
+      <td className="play-rank">
         <Rank score={play.score} fc={play.fc} />
       </td>
       <td className="meta">
