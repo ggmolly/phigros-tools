@@ -16,7 +16,6 @@ export const zhHant = {
     label: "欄目",
   },
   header: {
-    home: "phigros.tools 首頁",
     github: "GitHub 上的 phigros-tools",
     language: "語言",
   },

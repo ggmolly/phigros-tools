@@ -154,12 +154,6 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
                 (/^\/(admin|releases)\b/.test(pathname) ? undefined : "/"));
   return (
     <header className="topbar">
-      <Link className="corner brand" to="/" aria-label={t.header.home}>
-        <span className="brand-name">
-          phigros<span className="brand-dot">.</span>
-          <span className="brand-sub">tools</span>
-        </span>
-      </Link>
       <nav className="tabs" aria-label={t.tabs.label}>
         {tabIds.map((id) => (
           <Link

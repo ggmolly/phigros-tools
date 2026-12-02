@@ -1,4 +1,8 @@
-/* ---------- Top bar: black corner block + tab strip + player tag ---------- */
+/* ---------- Top bar: tab strip + player tag + links ---------- */
+/* the pages sized to the window take its height off theirs */
+:root {
+  --topbar: 4.25rem;
+}
 .topbar {
   position: sticky;
   top: 0;
@@ -6,51 +10,11 @@
   display: flex;
   align-items: center;
   gap: 2.25rem;
-  height: 4.25rem;
+  height: var(--topbar);
   padding-right: 1.75rem;
   overflow-x: clip;
   background: linear-gradient(to bottom, rgb(24 14 22 / 0.55), rgb(24 14 22 / 0));
   backdrop-filter: blur(0.75rem);
-}
-.corner {
-  display: flex;
-  align-items: center;
-  align-self: stretch;
-  flex: none;
-  padding: 0 2.875rem 0 1.75rem;
-}
-.corner::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 0 -2.5rem;
-  z-index: -1;
-  background: var(--ink);
-  transform: skewX(var(--skew));
-  transform-origin: bottom;
-}
-.corner::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: -0.875rem;
-  width: 0.4375rem;
-  background: var(--white);
-  transform: skewX(var(--skew));
-  transform-origin: bottom;
-}
-.brand-name {
-  font-size: 1.5625rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-.brand-dot {
-  color: var(--glow);
-  text-shadow: 0 0 0.5rem var(--glow);
-}
-.brand-sub {
-  color: var(--dim);
-  font-weight: 300;
 }
 .header-links {
   display: flex;

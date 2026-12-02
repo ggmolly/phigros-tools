@@ -16,7 +16,6 @@ export const ms = {
     label: "Bahagian",
   },
   header: {
-    home: "Laman utama phigros.tools",
     github: "phigros-tools di GitHub",
     language: "Bahasa",
   },

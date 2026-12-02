@@ -16,7 +16,6 @@ export const ko = {
     label: "섹션",
   },
   header: {
-    home: "phigros.tools 홈",
     github: "GitHub의 phigros-tools",
     language: "언어",
   },

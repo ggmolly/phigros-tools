@@ -16,7 +16,6 @@ export const vi = {
     label: "Mục",
   },
   header: {
-    home: "Trang chủ phigros.tools",
     github: "phigros-tools trên GitHub",
     language: "Ngôn ngữ",
   },

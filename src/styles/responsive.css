@@ -26,8 +26,7 @@
     margin-top: -0.5rem;
   }
 }
-/* Header: a loaded save needs ~1250px for one row (brand, five tabs, player tag, GitHub), so it tightens
- * first, then puts the tabs on their own row. */
+/* Header: the tabs tighten on narrower screens, then scroll */
 @media (max-width: 100em) {
   .topbar {
     gap: 1.5rem;
@@ -39,32 +38,18 @@
     padding: 0 1.25rem;
   }
 }
-/* eight tabs and a player don't share one row below this */
+/* the tabs scroll once they and the player don't fit one row */
 @media (max-width: 107.5em) {
+  :root {
+    --topbar: 3.5rem;
+  }
   .topbar {
-    flex-wrap: wrap;
-    height: auto;
     gap: 0 1.25rem;
-    padding: 0 1rem 0 0;
-  }
-  /* Top row: brand left, Discord and GitHub links right; the player tag follows it, or wraps below on phones. */
-  .corner {
-    height: 3.5rem;
-  }
-  .header-links,
-  .player-area ~ .header-links {
-    order: 1;
-    margin-left: auto;
-  }
-  .player-area {
-    order: 2;
-    margin-left: 0;
+    padding-right: 1rem;
   }
   .tabs {
-    order: 3;
-    width: calc(100% + 1rem);
-    height: 3.125rem;
-    margin: 0.375rem 0 0 0;
+    flex: 0 1 auto;
+    min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
   }

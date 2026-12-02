@@ -16,7 +16,6 @@ export const fr = {
     label: "Sections",
   },
   header: {
-    home: "Accueil phigros.tools",
     github: "phigros-tools sur GitHub",
     language: "Langue",
   },

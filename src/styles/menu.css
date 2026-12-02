@@ -3,7 +3,7 @@
  * upright; upright content is inset by the slant's horizontal travel (--slant = tan × height / 2) at the top and
  * bottom edges. The open entry is a size container, so its layout follows its own width, not the viewport's. */
 .menu {
-  --menu-h: clamp(16.25rem, min(100svh - 15rem, 62vw), 37.5rem);
+  --menu-h: clamp(16.25rem, min(100svh - var(--topbar) - 8rem, 62vw), 37.5rem);
   --slant: calc(var(--menu-h) * var(--tan) / 2);
   --sliver: clamp(4rem, 9vw, 8.5rem);
   --menu-gap: 1.375rem;

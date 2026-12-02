@@ -16,7 +16,6 @@ export const ja = {
     label: "セクション",
   },
   header: {
-    home: "phigros.tools ホーム",
     github: "GitHub の phigros-tools",
     language: "言語",
   },

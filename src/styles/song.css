@@ -115,7 +115,7 @@
     display: grid;
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
     gap: 1.125rem;
-    height: calc(100svh - 12.25rem);
+    height: calc(100svh - var(--topbar) - 5.25rem);
   }
   .song-layout .song-detail {
     grid-template-columns: 1fr;

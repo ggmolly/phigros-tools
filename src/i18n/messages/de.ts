@@ -16,7 +16,6 @@ export const de = {
     label: "Bereiche",
   },
   header: {
-    home: "phigros.tools Startseite",
     github: "phigros-tools auf GitHub",
     language: "Sprache",
   },

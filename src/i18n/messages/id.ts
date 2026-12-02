@@ -16,7 +16,6 @@ export const id = {
     label: "Bagian",
   },
   header: {
-    home: "Beranda phigros.tools",
     github: "phigros-tools di GitHub",
     language: "Bahasa",
   },
