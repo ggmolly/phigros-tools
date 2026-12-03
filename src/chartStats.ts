@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { canonicalSongId } from "./catalog";
+import { canonicalSongId, catalogSongs } from "./catalog";
 import { game } from "./game";
 
 export interface ChartStats {
@@ -40,3 +40,37 @@ export const getSongDetails = createServerFn({ method: "GET" })
       themeColor: game().accents![id], // the cover's dominant colour, see scripts/build-accents.ts
     };
   });
+
+/** A chart's line in a list of charts: what its page's stats table says first. */
+export interface ChartRow {
+  song: string;
+  level: number;
+  notes: number;
+  avgNps: number;
+  peakNps: number;
+  lengthSec: number;
+}
+
+/** The stats of every chart, or of one chapter's, for the pages that list charts by their numbers. */
+export const getChartRows = createServerFn({ method: "GET" })
+  .validator((chapter?: string) => chapter)
+  .handler(({ data: chapter }) =>
+    catalogSongs.flatMap((song) =>
+      chapter && song.chapter !== chapter
+        ? []
+        : (game().chartStats![song.id] ?? []).flatMap((stats, level): ChartRow[] =>
+            stats
+              ? [
+                  {
+                    song: song.id,
+                    level,
+                    notes: stats.notes,
+                    avgNps: stats.avgNps,
+                    peakNps: stats.peakNps,
+                    lengthSec: stats.lengthSec,
+                  },
+                ]
+              : [],
+          ),
+    ),
+  );

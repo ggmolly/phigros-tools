@@ -16,6 +16,7 @@ import { Route as DocsRouteImport } from './routes/docs'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as PhigrosppRouteImport } from './routes/phigrospp'
 import { Route as RebuildRouteImport } from './routes/rebuild'
+import { Route as RksRouteImport } from './routes/rks'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as ToolIndexRouteImport } from './routes/_tool.index'
 import { Route as ToolDevicesRouteImport } from './routes/_tool.devices'
@@ -24,6 +25,7 @@ import { Route as ToolInRouteImport } from './routes/_tool.in'
 import { Route as ToolRecordsRouteImport } from './routes/_tool.records'
 import { Route as ChartsIndexRouteImport } from './routes/charts.index'
 import { Route as ChartsIdRouteImport } from './routes/charts.$id'
+import { Route as ChartsConstantsRouteImport } from './routes/charts.constants'
 import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as DocsSplatRouteImport } from './routes/docs.$'
 import { Route as LeaderboardIndexRouteImport } from './routes/leaderboard.index'
@@ -34,6 +36,7 @@ import { Route as ReleasesSlugRouteImport } from './routes/releases.$slug'
 import { Route as ReplaysIdRouteImport } from './routes/replays.$id'
 import { Route as RoomsIndexRouteImport } from './routes/rooms.index'
 import { Route as RoomsIdRouteImport } from './routes/rooms.$id'
+import { Route as ChartsChaptersChapterRouteImport } from './routes/charts.chapters.$chapter'
 import { Route as ModsOwnerNameRouteImport } from './routes/mods.$owner.$name'
 import { Route as ChartsIdPlayLevelRouteImport } from './routes/charts.$id_.play.$level'
 import { Route as ChartsIdPlaysLevelRouteImport } from './routes/charts.$id_.plays.$level'
@@ -70,6 +73,11 @@ const PhigrosppRoute = PhigrosppRouteImport.update({
 const RebuildRoute = RebuildRouteImport.update({
   id: '/rebuild',
   path: '/rebuild',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RksRoute = RksRouteImport.update({
+  id: '/rks',
+  path: '/rks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StartRoute = StartRouteImport.update({
@@ -110,6 +118,11 @@ const ChartsIndexRoute = ChartsIndexRouteImport.update({
 const ChartsIdRoute = ChartsIdRouteImport.update({
   id: '/charts/$id',
   path: '/charts/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChartsConstantsRoute = ChartsConstantsRouteImport.update({
+  id: '/charts/constants',
+  path: '/charts/constants',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
@@ -162,6 +175,11 @@ const RoomsIdRoute = RoomsIdRouteImport.update({
   path: '/rooms/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ChartsChaptersChapterRoute = ChartsChaptersChapterRouteImport.update({
+  id: '/charts/chapters/$chapter',
+  path: '/charts/chapters/$chapter',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModsOwnerNameRoute = ModsOwnerNameRouteImport.update({
   id: '/mods/$owner/$name',
   path: '/mods/$owner/$name',
@@ -186,12 +204,14 @@ export interface FileRoutesByFullPath {
   '/leaderboard': typeof LeaderboardRouteWithChildren
   '/phigrospp': typeof PhigrosppRoute
   '/rebuild': typeof RebuildRoute
+  '/rks': typeof RksRoute
   '/start': typeof StartRoute
   '/devices': typeof ToolDevicesRoute
   '/friends': typeof ToolFriendsRoute
   '/in': typeof ToolInRoute
   '/records': typeof ToolRecordsRoute
   '/charts/$id': typeof ChartsIdRoute
+  '/charts/constants': typeof ChartsConstantsRoute
   '/docs/$': typeof DocsSplatRoute
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
@@ -203,6 +223,7 @@ export interface FileRoutesByFullPath {
   '/mods/': typeof ModsIndexRoute
   '/releases/': typeof ReleasesIndexRoute
   '/rooms/': typeof RoomsIndexRoute
+  '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
@@ -212,12 +233,14 @@ export interface FileRoutesByTo {
   '/cloud-save': typeof CloudSaveRoute
   '/phigrospp': typeof PhigrosppRoute
   '/rebuild': typeof RebuildRoute
+  '/rks': typeof RksRoute
   '/start': typeof StartRoute
   '/devices': typeof ToolDevicesRoute
   '/friends': typeof ToolFriendsRoute
   '/in': typeof ToolInRoute
   '/records': typeof ToolRecordsRoute
   '/charts/$id': typeof ChartsIdRoute
+  '/charts/constants': typeof ChartsConstantsRoute
   '/docs/$': typeof DocsSplatRoute
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
@@ -230,6 +253,7 @@ export interface FileRoutesByTo {
   '/mods': typeof ModsIndexRoute
   '/releases': typeof ReleasesIndexRoute
   '/rooms': typeof RoomsIndexRoute
+  '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
@@ -243,12 +267,14 @@ export interface FileRoutesById {
   '/leaderboard': typeof LeaderboardRouteWithChildren
   '/phigrospp': typeof PhigrosppRoute
   '/rebuild': typeof RebuildRoute
+  '/rks': typeof RksRoute
   '/start': typeof StartRoute
   '/_tool/devices': typeof ToolDevicesRoute
   '/_tool/friends': typeof ToolFriendsRoute
   '/_tool/in': typeof ToolInRoute
   '/_tool/records': typeof ToolRecordsRoute
   '/charts/$id': typeof ChartsIdRoute
+  '/charts/constants': typeof ChartsConstantsRoute
   '/docs/$': typeof DocsSplatRoute
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
@@ -261,6 +287,7 @@ export interface FileRoutesById {
   '/mods/': typeof ModsIndexRoute
   '/releases/': typeof ReleasesIndexRoute
   '/rooms/': typeof RoomsIndexRoute
+  '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id_/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id_/plays/$level': typeof ChartsIdPlaysLevelRoute
@@ -275,12 +302,14 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/phigrospp'
     | '/rebuild'
+    | '/rks'
     | '/start'
     | '/devices'
     | '/friends'
     | '/in'
     | '/records'
     | '/charts/$id'
+    | '/charts/constants'
     | '/docs/$'
     | '/players/$id'
     | '/releases/$slug'
@@ -292,6 +321,7 @@ export interface FileRouteTypes {
     | '/mods/'
     | '/releases/'
     | '/rooms/'
+    | '/charts/chapters/$chapter'
     | '/mods/$owner/$name'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
@@ -301,12 +331,14 @@ export interface FileRouteTypes {
     | '/cloud-save'
     | '/phigrospp'
     | '/rebuild'
+    | '/rks'
     | '/start'
     | '/devices'
     | '/friends'
     | '/in'
     | '/records'
     | '/charts/$id'
+    | '/charts/constants'
     | '/docs/$'
     | '/players/$id'
     | '/releases/$slug'
@@ -319,6 +351,7 @@ export interface FileRouteTypes {
     | '/mods'
     | '/releases'
     | '/rooms'
+    | '/charts/chapters/$chapter'
     | '/mods/$owner/$name'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
@@ -331,12 +364,14 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/phigrospp'
     | '/rebuild'
+    | '/rks'
     | '/start'
     | '/_tool/devices'
     | '/_tool/friends'
     | '/_tool/in'
     | '/_tool/records'
     | '/charts/$id'
+    | '/charts/constants'
     | '/docs/$'
     | '/players/$id'
     | '/releases/$slug'
@@ -349,6 +384,7 @@ export interface FileRouteTypes {
     | '/mods/'
     | '/releases/'
     | '/rooms/'
+    | '/charts/chapters/$chapter'
     | '/mods/$owner/$name'
     | '/charts/$id_/play/$level'
     | '/charts/$id_/plays/$level'
@@ -362,8 +398,10 @@ export interface RootRouteChildren {
   LeaderboardRoute: typeof LeaderboardRouteWithChildren
   PhigrosppRoute: typeof PhigrosppRoute
   RebuildRoute: typeof RebuildRoute
+  RksRoute: typeof RksRoute
   StartRoute: typeof StartRoute
   ChartsIdRoute: typeof ChartsIdRoute
+  ChartsConstantsRoute: typeof ChartsConstantsRoute
   PlayersIdRoute: typeof PlayersIdRoute
   ReleasesSlugRoute: typeof ReleasesSlugRoute
   ReplaysIdRoute: typeof ReplaysIdRoute
@@ -372,6 +410,7 @@ export interface RootRouteChildren {
   ModsIndexRoute: typeof ModsIndexRoute
   ReleasesIndexRoute: typeof ReleasesIndexRoute
   RoomsIndexRoute: typeof RoomsIndexRoute
+  ChartsChaptersChapterRoute: typeof ChartsChaptersChapterRoute
   ModsOwnerNameRoute: typeof ModsOwnerNameRoute
   ChartsIdPlayLevelRoute: typeof ChartsIdPlayLevelRoute
   ChartsIdPlaysLevelRoute: typeof ChartsIdPlaysLevelRoute
@@ -428,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RebuildRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/rks': {
+      id: '/rks'
+      path: '/rks'
+      fullPath: '/rks'
+      preLoaderRoute: typeof RksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/start': {
       id: '/start'
       path: '/start'
@@ -482,6 +528,13 @@ declare module '@tanstack/react-router' {
       path: '/charts/$id'
       fullPath: '/charts/$id'
       preLoaderRoute: typeof ChartsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/charts/constants': {
+      id: '/charts/constants'
+      path: '/charts/constants'
+      fullPath: '/charts/constants'
+      preLoaderRoute: typeof ChartsConstantsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docs/': {
@@ -552,6 +605,13 @@ declare module '@tanstack/react-router' {
       path: '/rooms/$id'
       fullPath: '/rooms/$id'
       preLoaderRoute: typeof RoomsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/charts/chapters/$chapter': {
+      id: '/charts/chapters/$chapter'
+      path: '/charts/chapters/$chapter'
+      fullPath: '/charts/chapters/$chapter'
+      preLoaderRoute: typeof ChartsChaptersChapterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mods/$owner/$name': {
@@ -628,8 +688,10 @@ const rootRouteChildren: RootRouteChildren = {
   LeaderboardRoute: LeaderboardRouteWithChildren,
   PhigrosppRoute: PhigrosppRoute,
   RebuildRoute: RebuildRoute,
+  RksRoute: RksRoute,
   StartRoute: StartRoute,
   ChartsIdRoute: ChartsIdRoute,
+  ChartsConstantsRoute: ChartsConstantsRoute,
   PlayersIdRoute: PlayersIdRoute,
   ReleasesSlugRoute: ReleasesSlugRoute,
   ReplaysIdRoute: ReplaysIdRoute,
@@ -638,6 +700,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModsIndexRoute: ModsIndexRoute,
   ReleasesIndexRoute: ReleasesIndexRoute,
   RoomsIndexRoute: RoomsIndexRoute,
+  ChartsChaptersChapterRoute: ChartsChaptersChapterRoute,
   ModsOwnerNameRoute: ModsOwnerNameRoute,
   ChartsIdPlayLevelRoute: ChartsIdPlayLevelRoute,
   ChartsIdPlaysLevelRoute: ChartsIdPlaysLevelRoute,

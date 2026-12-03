@@ -134,6 +134,47 @@ export const de = {
     song: "Song",
     songsBy: (artist: string) => `Songs von ${artist} anzeigen`,
   },
+  constants: {
+    title: "Phigros-Chart-Konstanten",
+    description: (charts: string, hardest: string) =>
+      `Die genaue Schwierigkeitskonstante aller ${charts} Phigros-Charts, die schwersten zuerst, mit Noten, Dichte und Länge jedes Charts. Der schwerste ist ${hardest}.`,
+    intro: `Die Konstante eines Charts ist seine genaue Schwierigkeit, feiner als das Level, das das Spiel zeigt. Sie ist auch der höchste Ranking Score (RKS), den der Chart geben kann, erreicht bei 100 % Genauigkeit.`,
+    count: (n: string) => `${n} Charts`,
+    chart: "Chart",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}: Songs und Chart-Konstanten`,
+    songs: (n: number) => `${n} Songs`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} ist ein Phigros-Kapitel mit ${songs} Songs und ${charts} Charts.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `Sein schwerster Chart ist ${chart} mit ${constant}${notes ? ` und ${notes} Noten` : ""}.`,
+    densest: (chart: string, peak: number) =>
+      `Die dichteste Stelle liegt in ${chart}, mit ${peak} Noten pro Sekunde.`,
+    length: (time: string) => `Seine Songs dauern zusammen ${time}.`,
+    others: "Andere Kapitel",
+  },
+  rks: {
+    title: "So funktioniert RKS",
+    description:
+      "Wie Phigros deinen Ranking Score (RKS) berechnet: was jeder Chart bei welcher Genauigkeit gibt, die 27 besten Charts und 3 Phi, über die er mittelt, und was ihn steigen lässt.",
+    intro:
+      "RKS, der Ranking Score neben deinem Namen in Phigros, ist ein Durchschnitt über 30 Charts: deine 27 besten Charts nach dem RKS, den sie geben, und deine 3 besten Charts mit 100 % Genauigkeit (Phi), die dieselben sein können.",
+    legacy: "Vor Phigros 3.11.0 mittelte er deine 19 besten Charts und dein bestes Phi.",
+    chartHeading: "Was ein Chart gibt",
+    chartText:
+      "Ein Chart gibt seine Konstante × ((Genauigkeit − 55) / 45)², und unter 70 % nichts. Bei 100 % gibt er genau seine Konstante, das Höchste, was er geben kann.",
+    accuracy: "Genauigkeit",
+    share: "Anteil der Konstante",
+    onChart: (constant: string) => `Auf einem ${constant}-Chart`,
+    calculator: "Rechner",
+    result: (rks: string) => `Dieser Play gibt ${rks} RKS.`,
+    raiseHeading: "So steigt er",
+    raiseText:
+      "Ein Play hebt deinen RKS, wenn sein Chart danach mehr gibt als dein 27. bester, oder wenn er ein Phi auf einem Chart mit höherer Konstante als dein drittbestes Phi ist. Einen Chart von 99 % auf 100 % zu bringen, kann beides zugleich schaffen.",
+    yours: (rks: string, cutoff: string) =>
+      `Dein RKS ist ${rks}: Ein Chart muss mehr als ${cutoff} geben, dein 27. bester, um ihn zu heben.`,
+  },
   tool: {
     skip: "Zum Inhalt springen",
     player: (id: string) => `Spieler ${id}`,

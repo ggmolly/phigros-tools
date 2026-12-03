@@ -133,6 +133,47 @@ export const en = {
     song: "Song",
     songsBy: (artist: string) => `Show songs by ${artist}`,
   },
+  constants: {
+    title: "Phigros Chart Constants",
+    description: (charts: string, hardest: string) =>
+      `The exact difficulty constant of all ${charts} Phigros charts, hardest first, with each chart's notes, density and length. The hardest is ${hardest}.`,
+    intro: `A chart's constant is its exact difficulty, finer than the level the game shows. It's also the most ranking score (RKS) the chart can give, reached at 100% accuracy.`,
+    count: (n: string) => `${n} charts`,
+    chart: "Chart",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}: Songs and Chart Constants`,
+    songs: (n: number) => `${n} songs`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} is a Phigros chapter of ${songs} songs and ${charts} charts.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `Its hardest chart is ${chart} at ${constant}${notes ? `, with ${notes} notes` : ""}.`,
+    densest: (chart: string, peak: number) =>
+      `The densest moment is in ${chart}, at ${peak} notes per second.`,
+    length: (time: string) => `Its songs last ${time} in all.`,
+    others: "Other chapters",
+  },
+  rks: {
+    title: "How RKS Works",
+    description:
+      "How Phigros calculates your ranking score (RKS): what each chart gives at each accuracy, the 27 best charts and 3 Phi charts it averages, and what raises it.",
+    intro:
+      "RKS, the ranking score beside your name in Phigros, is an average over 30 charts: your 27 best charts by the RKS they give, and your 3 best charts played at 100% accuracy (Phi), which can be the same ones.",
+    legacy: "Before Phigros 3.11.0, it averaged your 19 best charts and your single best Phi.",
+    chartHeading: "What one chart gives",
+    chartText:
+      "A chart gives its constant × ((accuracy − 55) / 45)², and nothing below 70%. At 100% it gives exactly its constant, the most it can give.",
+    accuracy: "Accuracy",
+    share: "Share of the constant",
+    onChart: (constant: string) => `On a ${constant} chart`,
+    calculator: "Calculator",
+    result: (rks: string) => `This play gives ${rks} RKS.`,
+    raiseHeading: "Raising it",
+    raiseText:
+      "A play raises your RKS when its chart then gives more than your 27th best, or when it's a Phi on a chart with a higher constant than your third best Phi. Taking a chart from 99% to 100% can do both at once.",
+    yours: (rks: string, cutoff: string) =>
+      `Your RKS is ${rks}: a chart has to give more than ${cutoff}, your 27th best, to raise it.`,
+  },
   tool: {
     skip: "Skip to content",
     player: (id: string) => `Player ${id}`,

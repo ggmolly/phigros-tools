@@ -51,4 +51,16 @@
   width: 0.25rem;
   background: #f3d36b;
   transform: skewX(var(--skew));
+
+/* links to a page's neighbours, at the end of its heading */
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-left: auto;
+}
+.page-intro {
+  max-width: 52rem;
+  margin-bottom: 1rem;
+}
 }

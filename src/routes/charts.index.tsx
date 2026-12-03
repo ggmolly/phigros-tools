@@ -3,6 +3,7 @@ import { useState } from "react";
 import * as v from "valibot";
 import {
   canonicalChapter,
+  catalogChapters,
   catalogChartTotals,
   catalogManifest,
   catalogSongs,
@@ -12,12 +13,11 @@ import {
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { Difficulty, DifficultyFilter } from "../components/primitives";
+import { SongTable } from "../components/song-table";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { breadcrumbs, chartsImage, headT, jsonLd, localeUrl, pageLinks, pageMeta } from "../seo";
-
-const chapters = () => [...new Set(catalogSongs.map((song) => song.chapter))].sort();
 
 export const Route = createFileRoute("/charts/")({
   // Filters live in the URL, so song pages and artist names can link straight to a filtered list.
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/charts/")({
         v.pipe(
           v.string(),
           v.transform(canonicalChapter),
-          v.check((chapter) => chapters().includes(chapter)),
+          v.check((chapter) => catalogChapters.includes(chapter)),
         ),
       ),
       undefined,
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/charts/")({
         description: t.seo.chartsDescription(
           catalogChartTotals.reduce((sum, total) => sum + total, 0),
           catalogSongs.length,
-          chapters().length,
+          catalogChapters.length,
           String(catalogManifest.gameVersion),
         ),
         path: "/charts",
@@ -119,6 +119,14 @@ function ChartsPage() {
           <div className="panel-head">
             <h1 className="panel-title">{t.seo.chartsTitle}</h1>
             <span className="panel-count">{count}</span>
+            <nav className="page-links">
+              <Link to="/charts/constants" className="btn btn-ghost">
+                {t.constants.title} <Arrow />
+              </Link>
+              <Link to="/rks" className="btn btn-ghost">
+                {t.rks.title} <Arrow />
+              </Link>
+            </nav>
           </div>
           <div className="filters">
             <input
@@ -138,7 +146,7 @@ function ChartsPage() {
                 onChange={(e) => setFilter("chapter", e.target.value)}
               >
                 <option value="">{t.charts.allChapters}</option>
-                {chapters().map((name) => (
+                {catalogChapters.map((name) => (
                   <option key={name} value={name}>
                     {name}
                   </option>
@@ -199,87 +207,7 @@ function ChartsPage() {
               {rows.length === 0 && <li className="meta empty-row">{t.charts.empty}</li>}
             </ul>
           ) : (
-            <>
-              {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to focus this region to scroll it. */}
-              <section className="table-scroll" tabIndex={0} aria-label={t.charts.scrollable}>
-                <table>
-                  <caption className="sr-only">{count}</caption>
-                  <thead>
-                    <tr>
-                      {["", t.charts.song, t.charts.chapter, ...LEVELS].map((name) => (
-                        <th key={name} scope="col">
-                          {name}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((song) => (
-                      <tr key={song.id}>
-                        <td>
-                          <img
-                            className="song-thumb"
-                            src={gameFile(`/covers/${song.id}.thumb.avif`)}
-                            width={48}
-                            height={27}
-                            loading="lazy"
-                            decoding="async"
-                            alt=""
-                          />
-                        </td>
-                        <td>
-                          <div className="record-song">
-                            <Link
-                              to="/charts/$id"
-                              params={{ id: song.id }}
-                              className="record-title record-pick arrow-link"
-                            >
-                              {song.title}
-                              <Arrow />
-                            </Link>
-                            <Link
-                              to="/charts"
-                              search={{ q: song.artist }}
-                              className="record-artist artist-link"
-                              title={t.charts.songsBy(song.artist)}
-                            >
-                              {song.artist}
-                            </Link>
-                          </div>
-                        </td>
-                        <td className="meta">
-                          <Link
-                            to="/charts"
-                            search={{ chapter: song.chapter }}
-                            className="chapter-link"
-                          >
-                            {song.chapter}
-                          </Link>
-                        </td>
-                        {LEVELS.map((level, index) => (
-                          <td key={level} className="num">
-                            {song.constants[index] != null ? (
-                              <>
-                                <Difficulty level={level} /> {song.constants[index]!.toFixed(1)}
-                              </>
-                            ) : (
-                              "-"
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
-                    {rows.length === 0 && (
-                      <tr>
-                        <td colSpan={7} className="meta empty-row">
-                          {t.charts.empty}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </section>
-            </>
+            <SongTable songs={rows} caption={count} />
           )}
         </section>
       </main>

@@ -133,6 +133,46 @@ export const zh = {
     song: "曲目",
     songsBy: (artist: string) => `查看 ${artist} 的曲目`,
   },
+  constants: {
+    title: "Phigros 谱面定数表",
+    description: (charts: string, hardest: string) =>
+      `Phigros 全部 ${charts} 张谱面的准确难度定数，从难到易排列，附每张谱面的物量、密度和时长。最难的是 ${hardest}。`,
+    intro: `谱面的定数是它的准确难度，比游戏里显示的等级更精细。它也是这张谱面能给的最高 RKS，在 100% 准确率时达到。`,
+    count: (n: string) => `${n} 张谱面`,
+    chart: "谱面",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}：曲目与谱面定数`,
+    songs: (n: number) => `${n} 首曲目`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} 是 Phigros 的一个章节，共 ${songs} 首曲目、${charts} 张谱面。`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `最难的谱面是 ${chart}，定数 ${constant}${notes ? `，物量 ${notes}` : ""}。`,
+    densest: (chart: string, peak: number) => `最密集的段落在 ${chart}，每秒 ${peak} 个音符。`,
+    length: (time: string) => `所有曲目总时长 ${time}。`,
+    others: "其他章节",
+  },
+  rks: {
+    title: "RKS 是怎么算的",
+    description:
+      "Phigros 如何计算你的 RKS：每张谱面在不同准确率下给多少、取平均的 27 张最佳谱面和 3 张 Phi，以及怎样提升它。",
+    intro:
+      "RKS 是 Phigros 里显示在你名字旁边的排名分数，是 30 张谱面的平均值：按 RKS 排的 27 张最佳谱面，加上 3 张 100% 准确率（Phi）的最佳谱面，两者可以重复。",
+    legacy: "在 Phigros 3.11.0 之前，它取的是 19 张最佳谱面和 1 张最佳 Phi 的平均值。",
+    chartHeading: "一张谱面给多少",
+    chartText:
+      "一张谱面给出 定数 × ((准确率 − 55) / 45)²，准确率低于 70% 时为 0。100% 时正好等于定数，也就是它能给的最高值。",
+    accuracy: "准确率",
+    share: "占定数的比例",
+    onChart: (constant: string) => `定数 ${constant} 的谱面`,
+    calculator: "计算器",
+    result: (rks: string) => `这次游玩给 ${rks} RKS。`,
+    raiseHeading: "怎样提升",
+    raiseText:
+      "一次游玩能提升你的 RKS，条件是这张谱面之后给的比你第 27 名更多，或者它是一张定数高于你第 3 名 Phi 的谱面上的 Phi。把一张谱面从 99% 打到 100%，可能两者同时做到。",
+    yours: (rks: string, cutoff: string) =>
+      `你的 RKS 是 ${rks}：一张谱面要给出超过 ${cutoff}（你的第 27 名）才能提升它。`,
+  },
   tool: {
     skip: "跳到内容",
     player: (id: string) => `玩家 ${id}`,

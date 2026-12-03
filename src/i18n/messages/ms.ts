@@ -135,6 +135,47 @@ export const ms = {
     song: "Lagu",
     songsBy: (artist: string) => `Tunjukkan lagu oleh ${artist}`,
   },
+  constants: {
+    title: "Pemalar Chart Phigros",
+    description: (charts: string, hardest: string) =>
+      `Pemalar kesukaran tepat bagi semua ${charts} chart Phigros, dari yang paling sukar, bersama bilangan nota, kepadatan dan tempoh setiap chart. Yang paling sukar ialah ${hardest}.`,
+    intro: `Pemalar sesebuah chart ialah kesukaran tepatnya, lebih halus daripada tahap yang dipaparkan oleh permainan. Ia juga ranking score (RKS) tertinggi yang boleh diberikan oleh chart itu, dicapai pada ketepatan 100%.`,
+    count: (n: string) => `${n} chart`,
+    chart: "Chart",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}: Lagu dan Pemalar Chart`,
+    songs: (n: number) => `${n} lagu`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} ialah bab Phigros dengan ${songs} lagu dan ${charts} chart.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `Chart paling sukarnya ialah ${chart} dengan pemalar ${constant}${notes ? ` dan ${notes} nota` : ""}.`,
+    densest: (chart: string, peak: number) =>
+      `Bahagian paling padat terdapat dalam ${chart}, dengan ${peak} nota sesaat.`,
+    length: (time: string) => `Jumlah tempoh lagunya ialah ${time}.`,
+    others: "Bab lain",
+  },
+  rks: {
+    title: "Cara RKS Berfungsi",
+    description:
+      "Cara Phigros mengira ranking score (RKS) anda: nilai yang diberikan setiap chart pada setiap ketepatan, 27 chart terbaik dan 3 Phi yang dipuratakan, dan apa yang menaikkannya.",
+    intro:
+      "RKS, ranking score di sebelah nama anda dalam Phigros, ialah purata 30 chart: 27 chart terbaik anda mengikut RKS yang diberikan, dan 3 chart terbaik anda yang dimainkan pada ketepatan 100% (Phi), yang boleh jadi sama.",
+    legacy: "Sebelum Phigros 3.11.0, ia mempuratakan 19 chart terbaik dan 1 Phi terbaik anda.",
+    chartHeading: "Nilai yang diberikan satu chart",
+    chartText:
+      "Sesebuah chart memberikan pemalarnya × ((ketepatan − 55) / 45)², dan tiada apa-apa di bawah 70%. Pada 100%, ia memberikan tepat nilai pemalarnya, iaitu nilai tertinggi.",
+    accuracy: "Ketepatan",
+    share: "Bahagian daripada pemalar",
+    onChart: (constant: string) => `Pada chart ${constant}`,
+    calculator: "Kalkulator",
+    result: (rks: string) => `Permainan ini memberikan ${rks} RKS.`,
+    raiseHeading: "Cara menaikkannya",
+    raiseText:
+      "Sesuatu permainan menaikkan RKS anda apabila chart itu kemudiannya memberi lebih daripada chart terbaik ke-27 anda, atau apabila ia Phi pada chart dengan pemalar lebih tinggi daripada Phi terbaik ke-3 anda. Menaikkan chart dari 99% ke 100% boleh mencapai kedua-duanya serentak.",
+    yours: (rks: string, cutoff: string) =>
+      `RKS anda ialah ${rks}: sesebuah chart perlu memberi lebih daripada ${cutoff}, chart terbaik ke-27 anda, untuk menaikkannya.`,
+  },
   tool: {
     skip: "Langkau ke kandungan",
     player: (id: string) => `Pemain ${id}`,

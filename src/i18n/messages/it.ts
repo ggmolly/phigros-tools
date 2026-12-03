@@ -133,6 +133,48 @@ export const it = {
     song: "Brano",
     songsBy: (artist: string) => `Mostra i brani di ${artist}`,
   },
+  constants: {
+    title: "Costanti dei chart di Phigros",
+    description: (charts: string, hardest: string) =>
+      `La costante di difficoltà esatta di tutti i ${charts} chart di Phigros, dal più difficile, con note, densità e durata di ciascuno. Il più difficile è ${hardest}.`,
+    intro: `La costante di un chart è la sua difficoltà esatta, più precisa del livello mostrato dal gioco. È anche il ranking score (RKS) massimo che il chart può dare, raggiunto al 100% di precisione.`,
+    count: (n: string) => `${n} chart`,
+    chart: "Chart",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}: brani e costanti dei chart`,
+    songs: (n: number) => `${n} brani`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} è un capitolo di Phigros con ${songs} brani e ${charts} chart.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `Il suo chart più difficile è ${chart}, a ${constant}${notes ? `, con ${notes} note` : ""}.`,
+    densest: (chart: string, peak: number) =>
+      `Il momento più denso è in ${chart}, a ${peak} note al secondo.`,
+    length: (time: string) => `I suoi brani durano ${time} in tutto.`,
+    others: "Altri capitoli",
+  },
+  rks: {
+    title: "Come funziona l'RKS",
+    description:
+      "Come Phigros calcola il tuo ranking score (RKS): quanto dà ogni chart a ogni precisione, i 27 chart migliori e i 3 Phi di cui fa la media, e cosa lo fa salire.",
+    intro:
+      "L'RKS, il ranking score accanto al tuo nome in Phigros, è una media su 30 chart: i tuoi 27 chart migliori per l'RKS che danno, e i tuoi 3 chart migliori giocati al 100% di precisione (Phi), che possono essere gli stessi.",
+    legacy:
+      "Prima di Phigros 3.11.0, faceva la media dei tuoi 19 chart migliori e del tuo Phi migliore.",
+    chartHeading: "Quanto dà un chart",
+    chartText:
+      "Un chart dà la sua costante × ((precisione − 55) / 45)², e niente sotto il 70%. Al 100% dà esattamente la sua costante, il massimo possibile.",
+    accuracy: "Precisione",
+    share: "Quota della costante",
+    onChart: (constant: string) => `Su un chart da ${constant}`,
+    calculator: "Calcolatore",
+    result: (rks: string) => `Questa giocata dà ${rks} di RKS.`,
+    raiseHeading: "Come farlo salire",
+    raiseText:
+      "Una giocata fa salire il tuo RKS quando il suo chart dà poi più del tuo 27º migliore, o quando è un Phi su un chart con una costante più alta del tuo terzo Phi migliore. Portare un chart dal 99% al 100% può fare entrambe le cose insieme.",
+    yours: (rks: string, cutoff: string) =>
+      `Il tuo RKS è ${rks}: un chart deve dare più di ${cutoff}, il tuo 27º migliore, per farlo salire.`,
+  },
   tool: {
     skip: "Vai al contenuto",
     player: (id: string) => `Giocatore ${id}`,

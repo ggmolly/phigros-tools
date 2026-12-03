@@ -134,6 +134,47 @@ export const vi = {
     song: "Bài hát",
     songsBy: (artist: string) => `Xem các bài của ${artist}`,
   },
+  constants: {
+    title: "Hằng số chart Phigros",
+    description: (charts: string, hardest: string) =>
+      `Hằng số độ khó chính xác của tất cả ${charts} chart Phigros, từ khó nhất, kèm số note, mật độ và độ dài của từng chart. Khó nhất là ${hardest}.`,
+    intro: `Hằng số của một chart là độ khó chính xác của nó, chi tiết hơn level mà game hiển thị. Đó cũng là ranking score (RKS) cao nhất chart có thể cho, đạt được ở độ chính xác 100%.`,
+    count: (n: string) => `${n} chart`,
+    chart: "Chart",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}: bài hát và hằng số chart`,
+    songs: (n: number) => `${n} bài`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} là một chương của Phigros gồm ${songs} bài và ${charts} chart.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `Chart khó nhất là ${chart}, hằng số ${constant}${notes ? `, với ${notes} note` : ""}.`,
+    densest: (chart: string, peak: number) =>
+      `Đoạn dày đặc nhất nằm trong ${chart}, với ${peak} note mỗi giây.`,
+    length: (time: string) => `Tổng thời lượng các bài là ${time}.`,
+    others: "Các chương khác",
+  },
+  rks: {
+    title: "RKS hoạt động thế nào",
+    description:
+      "Cách Phigros tính ranking score (RKS) của bạn: mỗi chart cho bao nhiêu ở từng độ chính xác, 27 chart tốt nhất và 3 chart Phi được lấy trung bình, và điều gì làm nó tăng.",
+    intro:
+      "RKS, ranking score bên cạnh tên bạn trong Phigros, là trung bình của 30 chart: 27 chart tốt nhất theo RKS chúng cho, và 3 chart tốt nhất bạn chơi đạt độ chính xác 100% (Phi), có thể trùng nhau.",
+    legacy: "Trước Phigros 3.11.0, nó lấy trung bình 19 chart tốt nhất và 1 Phi tốt nhất của bạn.",
+    chartHeading: "Một chart cho bao nhiêu",
+    chartText:
+      "Một chart cho hằng số × ((độ chính xác − 55) / 45)², và không cho gì dưới 70%. Ở 100%, nó cho đúng bằng hằng số, mức cao nhất có thể.",
+    accuracy: "Độ chính xác",
+    share: "Tỉ lệ so với hằng số",
+    onChart: (constant: string) => `Trên chart ${constant}`,
+    calculator: "Máy tính",
+    result: (rks: string) => `Lượt chơi này cho ${rks} RKS.`,
+    raiseHeading: "Cách tăng RKS",
+    raiseText:
+      "Một lượt chơi làm tăng RKS khi chart đó cho nhiều hơn chart tốt thứ 27 của bạn, hoặc khi đó là một Phi trên chart có hằng số cao hơn Phi tốt thứ 3 của bạn. Đưa một chart từ 99% lên 100% có thể làm được cả hai cùng lúc.",
+    yours: (rks: string, cutoff: string) =>
+      `RKS của bạn là ${rks}: một chart phải cho hơn ${cutoff}, chart tốt thứ 27 của bạn, mới làm nó tăng.`,
+  },
   tool: {
     skip: "Bỏ qua đến nội dung",
     player: (id: string) => `Người chơi ${id}`,

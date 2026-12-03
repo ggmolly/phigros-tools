@@ -134,6 +134,48 @@ export const fr = {
     song: "Morceau",
     songsBy: (artist: string) => `Voir les morceaux de ${artist}`,
   },
+  constants: {
+    title: "Constantes des charts Phigros",
+    description: (charts: string, hardest: string) =>
+      `La constante de difficulté exacte des ${charts} charts de Phigros, de la plus dure à la plus facile, avec les notes, la densité et la durée de chacune. La plus dure est ${hardest}.`,
+    intro: `La constante d'une chart est sa difficulté exacte, plus fine que le niveau affiché par le jeu. C'est aussi le ranking score (RKS) maximal qu'elle peut rapporter, atteint à 100 % de précision.`,
+    count: (n: string) => `${n} charts`,
+    chart: "Chart",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter} : morceaux et constantes des charts`,
+    songs: (n: number) => `${n} morceaux`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} est un chapitre de Phigros de ${songs} morceaux et ${charts} charts.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `Sa chart la plus dure est ${chart}, à ${constant}${notes ? `, avec ${notes} notes` : ""}.`,
+    densest: (chart: string, peak: number) =>
+      `Le passage le plus dense se trouve dans ${chart}, à ${peak} notes par seconde.`,
+    length: (time: string) => `Ses morceaux durent ${time} au total.`,
+    others: "Autres chapitres",
+  },
+  rks: {
+    title: "Comment fonctionne le RKS",
+    description:
+      "Comment Phigros calcule votre ranking score (RKS) : ce que rapporte chaque chart selon la précision, les 27 meilleures charts et les 3 Phi dont il fait la moyenne, et ce qui le fait monter.",
+    intro:
+      "Le RKS, le ranking score affiché à côté de votre nom dans Phigros, est une moyenne sur 30 charts : vos 27 meilleures charts selon le RKS qu'elles rapportent, et vos 3 meilleures charts jouées à 100 % de précision (Phi), qui peuvent être les mêmes.",
+    legacy:
+      "Avant Phigros 3.11.0, il faisait la moyenne de vos 19 meilleures charts et de votre meilleure Phi.",
+    chartHeading: "Ce que rapporte une chart",
+    chartText:
+      "Une chart rapporte sa constante × ((précision − 55) / 45)², et rien en dessous de 70 %. À 100 %, elle rapporte exactement sa constante, le maximum possible.",
+    accuracy: "Précision",
+    share: "Part de la constante",
+    onChart: (constant: string) => `Sur une chart à ${constant}`,
+    calculator: "Calculateur",
+    result: (rks: string) => `Ce play rapporte ${rks} de RKS.`,
+    raiseHeading: "Le faire monter",
+    raiseText:
+      "Un play fait monter votre RKS quand sa chart rapporte alors plus que votre 27e meilleure, ou quand c'est une Phi sur une chart dont la constante dépasse celle de votre 3e meilleure Phi. Passer une chart de 99 % à 100 % peut faire les deux à la fois.",
+    yours: (rks: string, cutoff: string) =>
+      `Votre RKS est de ${rks} : une chart doit rapporter plus de ${cutoff}, votre 27e meilleure, pour le faire monter.`,
+  },
   tool: {
     skip: "Aller au contenu",
     player: (id: string) => `Joueur ${id}`,

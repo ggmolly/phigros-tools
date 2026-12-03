@@ -133,6 +133,47 @@ export const ja = {
     song: "楽曲",
     songsBy: (artist: string) => `${artist} の楽曲を表示`,
   },
+  constants: {
+    title: "Phigros 譜面定数表",
+    description: (charts: string, hardest: string) =>
+      `Phigros の全 ${charts} 譜面の正確な難易度定数を難しい順に、各譜面のノーツ数・密度・長さとともに掲載。最難関は ${hardest} です。`,
+    intro: `譜面の定数は、ゲームに表示されるレベルより細かい正確な難易度です。精度 100% で得られる、その譜面の最大 RKS でもあります。`,
+    count: (n: string) => `${n} 譜面`,
+    chart: "譜面",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}：楽曲と譜面定数`,
+    songs: (n: number) => `${n} 曲`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} は ${songs} 曲・${charts} 譜面からなる Phigros のチャプターです。`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `最も難しい譜面は ${chart}（定数 ${constant}${notes ? `、${notes} ノーツ` : ""}）です。`,
+    densest: (chart: string, peak: number) =>
+      `最も密度が高い場面は ${chart} にあり、毎秒 ${peak} ノーツです。`,
+    length: (time: string) => `収録曲の合計時間は ${time} です。`,
+    others: "ほかのチャプター",
+  },
+  rks: {
+    title: "RKS の仕組み",
+    description:
+      "Phigros の RKS（ランキングスコア）の計算方法：精度ごとに各譜面が与える値、平均される 27 のベスト譜面と 3 つの Phi、そして RKS を上げる方法。",
+    intro:
+      "RKS は Phigros で名前の横に表示されるランキングスコアで、30 譜面の平均です。与える RKS が高い順のベスト 27 譜面と、精度 100%（Phi）のベスト 3 譜面で、両者は重複してもかまいません。",
+    legacy: "Phigros 3.11.0 より前は、ベスト 19 譜面とベスト Phi 1 つの平均でした。",
+    chartHeading: "1 譜面が与える RKS",
+    chartText:
+      "譜面が与える値は 定数 × ((精度 − 55) / 45)² で、精度 70% 未満では 0 です。100% でちょうど定数となり、これが最大値です。",
+    accuracy: "精度",
+    share: "定数に対する割合",
+    onChart: (constant: string) => `定数 ${constant} の譜面`,
+    calculator: "計算機",
+    result: (rks: string) => `このプレイで得られる RKS は ${rks} です。`,
+    raiseHeading: "RKS を上げるには",
+    raiseText:
+      "プレイで RKS が上がるのは、その譜面の値が 27 番目のベストを上回ったとき、または 3 番目のベスト Phi より定数の高い譜面で Phi を取ったときです。99% の譜面を 100% にすると、両方を同時に満たすことがあります。",
+    yours: (rks: string, cutoff: string) =>
+      `あなたの RKS は ${rks} です。上げるには、27 番目のベストである ${cutoff} より多く与える譜面が必要です。`,
+  },
   tool: {
     skip: "本文へスキップ",
     player: (id: string) => `プレイヤー ${id}`,
