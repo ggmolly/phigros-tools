@@ -1,5 +1,474 @@
 [
  {
+  "slug": "chart-editor",
+  "title": "Make your own charts",
+  "date": "2026-12-03",
+  "phigrospp": "1.0.0",
+  "installer": true,
+  "summary": "Phigros++ 1.0.0 comes with a chart editor: make a chart for any song file in the game or on phigros.tools, and pair the two to work on the same chart on both screens at once. It is also the first release that isn't a beta.",
+  "shown": {
+   "poster": "12178f2daa39.jpg",
+   "small": "12178f2daa39-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.0.0 comes with a chart editor: make a chart for any song file in the game or on phigros.tools, and pair the two to work on the same chart on both screens at once. It is also the first release that isn't a beta."
+     }
+    ]
+   },
+   {
+    "poster": "12178f2daa39.jpg",
+    "small": "12178f2daa39-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "In the game"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The pencil next to the leaderboard on the chapter screen opens "
+     },
+     {
+      "bold": true,
+      "text": "My charts"
+     },
+     {
+      "text": ". "
+     },
+     {
+      "bold": true,
+      "text": "New chart"
+     },
+     {
+      "text": " asks for a title, a song file of 8 MB at most and its BPM."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A chart opens paused under the editor. Pick "
+     },
+     {
+      "bold": true,
+      "text": "Tap"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Drag"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Flick"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Hold"
+     },
+     {
+      "text": " and touch the lane to place notes on the beat, on any line of the chart."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Pointer"
+     },
+     {
+      "text": " selects notes to move, flip or mirror them, and "
+     },
+     {
+      "bold": true,
+      "text": "Erase"
+     },
+     {
+      "text": " removes the ones you touch."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Test"
+     },
+     {
+      "text": " plays the chart from two seconds before the playhead, then brings the editor back."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Every chart with a song is in the "
+     },
+     {
+      "bold": true,
+      "text": "My charts"
+     },
+     {
+      "text": " chapter, where it plays like any other song. Nothing of it is told to your friends or to phigros.tools."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "On phigros.tools"
+     }
+    ]
+   },
+   {
+    "poster": "ff17ac67bbb8.jpg",
+    "small": "ff17ac67bbb8-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "browser.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/editor",
+      "text": "chart editor"
+     },
+     {
+      "text": " starts a "
+     },
+     {
+      "bold": true,
+      "text": "New Chart"
+     },
+     {
+      "text": " from your song, or opens a "
+     },
+     {
+      "code": true,
+      "text": ".phc"
+     },
+     {
+      "text": " file with "
+     },
+     {
+      "bold": true,
+      "text": "Open a File"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Each line moves with events on its "
+     },
+     {
+      "bold": true,
+      "text": "X"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Y"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Rotate"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Alpha"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Speed"
+     },
+     {
+      "text": " tracks, each with its own easing."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Timing"
+     },
+     {
+      "text": " holds the tempo points and the offset, and finds a BPM from your taps along with the music."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Check"
+     },
+     {
+      "text": " lists what would go wrong in the game, like a hold that is too short or a note past the end of the song."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Export"
+     },
+     {
+      "text": " gives the chart as a "
+     },
+     {
+      "code": true,
+      "text": ".phc"
+     },
+     {
+      "text": " file, or the whole song folder as a "
+     },
+     {
+      "code": true,
+      "text": ".zip"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Both at once"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Pair"
+     },
+     {
+      "text": ", in the game's editor, lists the browser windows that have the editor open and are signed in to your profile. Pick one, then type in it the 4-digit PIN the game shows."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Once paired, the project open on one end opens on the other, and an edit made on one shows on the other as it's made."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Play, pause and seeking move both ends. The sound comes from the end where you pressed play, and "
+     },
+     {
+      "bold": true,
+      "text": "Hear it here"
+     },
+     {
+      "text": " takes it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A project only goes from your device to your paired browser and back. phigros.tools passes it on and keeps none of it."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Android, open the Phigros++ installer and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, this release needs the game patched again: patch your copy of Phigros on the "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "Phigros++ page"
+     },
+     {
+      "text": ", then install the new "
+     },
+     {
+      "code": true,
+      "text": "Phigros++.ipa"
+     },
+     {
+      "text": " with SideStore or AltStore as before."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros++ can't pick a song file on iPhone and iPad, so a new chart starts on phigros.tools there, in a browser paired with the game."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A play's replay is sent again for a chart whose record came from a rebuilt save, and "
+     },
+     {
+      "bold": true,
+      "text": "Force sync"
+     },
+     {
+      "text": " sends the best one."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A save counts for one profile only: signing in to another profile brings that profile's own save over."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "phigros-4-1-0-1",
   "title": "Phigros++ runs on Phigros 4.1.0.1",
   "date": "2026-11-27",
