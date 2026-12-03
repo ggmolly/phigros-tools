@@ -139,6 +139,11 @@
      "summary": "seeing friends online, watching their plays live, inviting them into a room"
     },
     {
+     "slug": "editor",
+     "title": "Editor",
+     "summary": "making charts in the game, paired live with the editor of phigros.tools"
+    },
+    {
      "slug": "phigros-tools",
      "title": "phigros.tools",
      "summary": "sync, the player's key and what's uploaded"
@@ -261,6 +266,11 @@
    "name": "phigrospp.json.decode(json)",
    "page": "mod-api/timers-toasts-and-files",
    "anchor": "phigrospp-json-decode-json"
+  },
+  {
+   "name": "phigrospp.json.list(list?)",
+   "page": "mod-api/timers-toasts-and-files",
+   "anchor": "phigrospp-json-list-list"
   },
   {
    "name": "phigrospp.write(path, data)",
@@ -493,6 +503,16 @@
    "anchor": "ui-view-name"
   },
   {
+   "name": "ui.touch(shape, on)",
+   "page": "mod-api/screens",
+   "anchor": "ui-touch-shape-on"
+  },
+  {
+   "name": "ui.ask(hint, value)",
+   "page": "mod-api/screens",
+   "anchor": "ui-ask-hint-value"
+  },
+  {
    "name": "ui.toasted(x, y)",
    "page": "mod-api/screens",
    "anchor": "ui-toasted-x-y"
@@ -713,6 +733,26 @@
    "anchor": "phigrospp-speed-x"
   },
   {
+   "name": "phigrospp.rechart(json, line?)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-rechart-json-line"
+  },
+  {
+   "name": "phigrospp.preview(t?, rate?, silent?)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-preview-t-rate-silent"
+  },
+  {
+   "name": "phigrospp.viewport(rect?)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-viewport-rect"
+  },
+  {
+   "name": "phigrospp.leave(scene?)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-leave-scene"
+  },
+  {
    "name": "phigrospp.pauseButton(x, y)",
    "page": "mod-api/playing",
    "anchor": "phigrospp-pausebutton-x-y"
@@ -823,6 +863,21 @@
    "anchor": "chapter-def"
   },
   {
+   "name": "phigrospp.charts.private(id)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-private-id"
+  },
+  {
+   "name": "phigrospp.charts.remove(code)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-remove-code"
+  },
+  {
+   "name": "phigrospp.charts.music(id)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-music-id"
+  },
+  {
    "name": "hitsound(kind, file)",
    "page": "mod-api/cosmetics",
    "anchor": "hitsound-kind-file"
@@ -931,6 +986,11 @@
    "name": "phigrospp.phc(data)",
    "page": "mod-api/helpers",
    "anchor": "phigrospp-phc-data"
+  },
+  {
+   "name": "phigrospp.tophc(json)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-tophc-json"
   },
   {
    "name": "phigrospp.unzip(data)",
@@ -3600,7 +3660,7 @@
       },
       {
        "code": true,
-       "text": "phigros++ <native> <version> <platform>:<game>..."
+       "text": "phigros++ <native> <version> <platform>:<game>... hooks:<version>"
       },
       {
        "text": " line followed by every core file in load order, "
@@ -3689,6 +3749,33 @@
         },
         {
          "text": " per line, each platform's newest last: a bundle runs only on a game it lists for its platform"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "phigrospp/HOOKS"
+        }
+       ],
+       [
+        {
+         "text": "The oldest release whose iOS patch hooks every method this one does: a release hooking a method no older patch can is that release itself ("
+        },
+        {
+         "code": true,
+         "text": "make release"
+        },
+        {
+         "text": " checks it against that release's "
+        },
+        {
+         "code": true,
+         "text": "phigrospp.ios"
+        },
+        {
+         "text": ")"
         }
        ]
       ],
@@ -3899,6 +3986,35 @@
       },
       {
        "text": "), signed like the bundle. phigros.tools keeps the latest release's, and the page checks the release key's signature before patching with it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "On iOS, a game can only hook the methods its patch made room for (the names in the sources when it was patched). The version line ends with "
+      },
+      {
+       "code": true,
+       "text": "hooks:<version>"
+      },
+      {
+       "text": ", from "
+      },
+      {
+       "code": true,
+       "text": "phigrospp/HOOKS"
+      },
+      {
+       "text": ": a game patched with an older release is sent to patch the game again on phigros.tools instead of downloading the bundle. One that downloads it anyway (its updater predates this) steps back to its built-in bundle before anything hooks ("
+      },
+      {
+       "code": true,
+       "text": "ios.lua"
+      },
+      {
+       "text": ")."
       }
      ]
     },
@@ -6150,6 +6266,923 @@
     }
    ]
   },
+  "editor": {
+   "title": "Editor",
+   "summary": "making charts in the game, paired live with the editor of phigros.tools",
+   "blocks": [
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The chart editor makes charts for any song file, in the game and on phigros.tools, and keeps one project the same on both when they're paired. It's a built-in mod ("
+      },
+      {
+       "code": true,
+       "text": "mods/editor/"
+      },
+      {
+       "text": "): "
+      },
+      {
+       "code": true,
+       "text": "projects.lua"
+      },
+      {
+       "text": " keeps the projects, "
+      },
+      {
+       "code": true,
+       "text": "screen.lua"
+      },
+      {
+       "text": " draws the editing screen, "
+      },
+      {
+       "code": true,
+       "text": "link.lua"
+      },
+      {
+       "text": " talks to the browser and "
+      },
+      {
+       "code": true,
+       "text": "pair.lua"
+      },
+      {
+       "text": " draws the pairing panel. A project is the same document in the game and in the browser ("
+      },
+      {
+       "code": true,
+       "text": "model.lua"
+      },
+      {
+       "text": " is a port of "
+      },
+      {
+       "code": true,
+       "text": "web/src/editor/project.ts"
+      },
+      {
+       "text": "), baked into a chart by "
+      },
+      {
+       "code": true,
+       "text": "bake.lua"
+      },
+      {
+       "text": " as the browser bakes it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "In the game"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The pencil next to the chapter screen's leaderboard opens My charts, the player's projects. New chart asks for a title, a song file (8 MB at most) and its BPM. Each project lives in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/editor/<id>/"
+      },
+      {
+       "text": ": "
+      },
+      {
+       "code": true,
+       "text": "project.json"
+      },
+      {
+       "text": " (the document), "
+      },
+      {
+       "code": true,
+       "text": "link.json"
+      },
+      {
+       "text": " (what the pairing knows of it), "
+      },
+      {
+       "code": true,
+       "text": "music.<ext>"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "cover.jpg"
+      },
+      {
+       "text": " and the baked chart ("
+      },
+      {
+       "code": true,
+       "text": "<LEVEL>.phc"
+      },
+      {
+       "text": "). Each one with a song is a song of the private chapter \"My charts\", which is how a project opens and how the player plays it as any other song."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Opening a project starts its level paused, with the editor over it: the stage in the top left, the song's timeline and the tools under it, the lines and the lane of the one edited on the right. Every gesture is a step to undo, the lines it changed are baked again for the stage, and the project is saved 3 seconds after the last one. Test plays the chart from two seconds before the playhead, nothing of it counts nor leaves the device, and the editor comes back when it's paused or the song ends."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Pairing"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Pair, on the editor's top bar and on My charts, opens the pairing panel. It takes a phigros.tools profile ("
+      },
+      {
+       "link": "https://docs.phigros.tools/phigros-tools",
+       "text": "phigros.tools"
+      },
+      {
+       "text": "). Opening the editor on phigros.tools in a browser signed in to the same profile shows that window in the panel: its letter (A to H, the window shows it in large), its device's name as Devices names it, its address, its country and whether it's on the game's network. Picking one shows a 4-digit PIN in the game, and only that window asks for it: 3 tries in 2 minutes, then the window must be picked again. Unpair, on either end, ends the pair."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The button says how the pairing stands: Pair, the PIN while the window is asked for it, Paired, Offline while the browser is away (the pair waits 5 minutes for it to come back), Receiving chart while the project arrives whole, and the song's progress while its file arrives."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Once paired, the project open on one end opens on the other. When both ends have a project open as they meet, the browser asks which one to keep, and which version when the same project changed on both since they last saw each other: the version not kept is saved as a new project on its end, so nothing is lost. The game never asks, it shows that the browser is deciding."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Then edits made on either end show on the other as they're made, through the server, which numbers them: an end applies the other's edits, then its own not yet numbered again over them, so both end up the same. Each project keeps the last number it saw ("
+      },
+      {
+       "code": true,
+       "text": "n"
+      },
+      {
+       "text": ") and whether it has edits the other end never got ("
+      },
+      {
+       "code": true,
+       "text": "dirty"
+      },
+      {
+       "text": "), which decide after a drop or a reload whether the ends go on, one sends the whole project, or the browser asks."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Play, pause, seek and the rate move both ends. The sound only comes from the end where play was pressed, the other follows silently, with Hear it here to take the sound. The game's clock is the reference for both. A test play in the game is followed by the browser, whose controls wait meanwhile. The song's file (8 MB at most) goes to the end that lacks it, checked by its hash."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Nothing of a project leaves the device except to the paired browser of the same profile, through the relay, which keeps nothing."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "The socket"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The game keeps one WebSocket to "
+      },
+      {
+       "code": true,
+       "text": "wss://phigros.tools/api/editor"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.channel"
+      },
+      {
+       "text": ") once the editor was opened, carrying JSON objects named by "
+      },
+      {
+       "code": true,
+       "text": "t"
+      },
+      {
+       "text": " and binary frames for the song. "
+      },
+      {
+       "code": true,
+       "text": "web/server/editor.ts"
+      },
+      {
+       "text": " is the other end and says what each means, "
+      },
+      {
+       "code": true,
+       "text": "web/src/editor-link.ts"
+      },
+      {
+       "text": " is the browser's client, which "
+      },
+      {
+       "code": true,
+       "text": "link.lua"
+      },
+      {
+       "text": " ports message for message: none of them changes alone. The server greets with a nonce, which the game signs with the profile's key ("
+      },
+      {
+       "code": true,
+       "text": "phigros.tools editor v1\\0"
+      },
+      {
+       "text": " before it). A connection that drops is made again after 1 second, twice as long each time up to 30 seconds."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The server keeps, per profile, one game, up to 8 windows, a PIN asked and a pair, all in memory. Once paired and both connected ("
+      },
+      {
+       "code": true,
+       "text": "linked"
+      },
+      {
+       "text": "), it relays what an end says to the other without reading it, and only stamps "
+      },
+      {
+       "code": true,
+       "text": "n"
+      },
+      {
+       "text": " on edits."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "From an end"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "game"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "window"
+        }
+       ],
+       [
+        {
+         "text": "Takes its seat: the game's, or a window's with the "
+        },
+        {
+         "code": true,
+         "text": "id"
+        },
+        {
+         "text": " its tab keeps"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pair"
+        }
+       ],
+       [
+        {
+         "text": "The game's: the "
+        },
+        {
+         "code": true,
+         "text": "window"
+        },
+        {
+         "text": " (letter) to ask for a PIN"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pin"
+        }
+       ],
+       [
+        {
+         "text": "The window's: the "
+        },
+        {
+         "code": true,
+         "text": "pin"
+        },
+        {
+         "text": " typed"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "unpair"
+        }
+       ],
+       [
+        {
+         "text": "Ends the pair, or takes back the PIN asked"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "have"
+        }
+       ],
+       [
+        {
+         "text": "What it holds of its open project: "
+        },
+        {
+         "code": true,
+         "text": "id"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "name"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "edited"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "count"
+        },
+        {
+         "text": " (notes), "
+        },
+        {
+         "code": true,
+         "text": "n"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "dirty"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "ahead"
+        },
+        {
+         "text": " (edits not acked)"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "ops"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "snap"
+        }
+       ],
+       [
+        {
+         "text": "Edits ("
+        },
+        {
+         "code": true,
+         "text": "i"
+        },
+        {
+         "text": ", its own count, and "
+        },
+        {
+         "code": true,
+         "text": "ops"
+        },
+        {
+         "text": "), or a part of the whole project ("
+        },
+        {
+         "code": true,
+         "text": "id"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "first"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "last"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "ops"
+        },
+        {
+         "text": ")"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "keep"
+        }
+       ],
+       [
+        {
+         "text": "The window's answer: "
+        },
+        {
+         "code": true,
+         "text": "game"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "window"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "transport"
+        }
+       ],
+       [
+        {
+         "text": "The whole playback: "
+        },
+        {
+         "code": true,
+         "text": "v"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "playing"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "at"
+        },
+        {
+         "text": " (seconds), "
+        },
+        {
+         "code": true,
+         "text": "time"
+        },
+        {
+         "text": " (the game's clock, ms), "
+        },
+        {
+         "code": true,
+         "text": "rate"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "sound"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "test"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "clock"
+        }
+       ],
+       [
+        {
+         "text": "Where the song is ("
+        },
+        {
+         "code": true,
+         "text": "at"
+        },
+        {
+         "text": ") at "
+        },
+        {
+         "code": true,
+         "text": "time"
+        },
+        {
+         "text": ", from the end that has the sound"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "ping"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "pong"
+        }
+       ],
+       [
+        {
+         "text": "The window's "
+        },
+        {
+         "code": true,
+         "text": "time"
+        },
+        {
+         "text": ", and the game's clock "
+        },
+        {
+         "code": true,
+         "text": "now"
+        },
+        {
+         "text": " when it answered"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "want"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "none"
+        }
+       ],
+       [
+        {
+         "text": "The song of that "
+        },
+        {
+         "code": true,
+         "text": "hash"
+        },
+        {
+         "text": " from byte "
+        },
+        {
+         "code": true,
+         "text": "from"
+        },
+        {
+         "text": ", or this end lacks it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "binary"
+        }
+       ],
+       [
+        {
+         "text": "A part of the song, 32 KB at most, 8 of them after each "
+        },
+        {
+         "code": true,
+         "text": "want"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "From the server"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "hello"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "welcome"
+        }
+       ],
+       [
+        {
+         "text": "The nonce to sign, then the player the key is"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "desk"
+        }
+       ],
+       [
+        {
+         "text": "The game and the windows as the receiver sees them, the window asked, the one "
+        },
+        {
+         "code": true,
+         "text": "paired"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "linked"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pin"
+        }
+       ],
+       [
+        {
+         "text": "To the game: the PIN to show"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "ack"
+        }
+       ],
+       [
+        {
+         "text": "To the sender of "
+        },
+        {
+         "code": true,
+         "text": "ops"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "snap"
+        },
+        {
+         "text": ": its "
+        },
+        {
+         "code": true,
+         "text": "i"
+        },
+        {
+         "text": " and the "
+        },
+        {
+         "code": true,
+         "text": "n"
+        },
+        {
+         "text": " stamped"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "error"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "auth"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "no-profile"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "full"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "elsewhere"
+        },
+        {
+         "text": " (the profile's editor opened on another device), "
+        },
+        {
+         "code": true,
+         "text": "pin"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "tries"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "expired"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "slow"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "budget"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A socket sending more messages a minute than it may is closed, and both ends connect again and say "
+      },
+      {
+       "code": true,
+       "text": "have"
+      },
+      {
+       "text": ". Song parts not asked for are dropped. Past 32 MB relayed in an hour for a profile, its pair ends with "
+      },
+      {
+       "code": true,
+       "text": "budget"
+      },
+      {
+       "text": " and none is made until the hour is over."
+      }
+     ]
+    }
+   ]
+  },
   "phigros-tools": {
    "title": "phigros.tools",
    "summary": "sync, the player's key and what's uploaded",
@@ -6330,6 +7363,21 @@
       },
       {
        "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A save syncs with one profile only, kept in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/save-owner"
+      },
+      {
+       "text": ": the profile that signed up or first signed in with it, or loaded its own into it. Signing out keeps it and drops what waited to be sent. Another profile signing in must bring its own save over, or it's signed out again, and a device holding a profile's save can't sign up a new one. A replay counts for the player who sent it first: the server refuses the same play signed by another key."
       }
      ]
     },
@@ -7289,6 +8337,13 @@
         {
          "code": true,
          "text": "phigrospp.restart"
+        },
+        {
+         "text": "), or a preview became a play ("
+        },
+        {
+         "code": true,
+         "text": "phigrospp.preview(false)"
         },
         {
          "text": ")"
@@ -8979,13 +10034,34 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A table as json, and back. The table is flat: its values are strings, numbers and booleans."
+       "text": "A table as json, and back. Tables nest: one with a "
+      },
+      {
+       "code": true,
+       "text": "[1]"
+      },
+      {
+       "text": " is a list, the others are objects, and a nil value leaves its key out. What "
+      },
+      {
+       "code": true,
+       "text": "decode"
+      },
+      {
+       "text": " makes keeps its empty lists, "
+      },
+      {
+       "code": true,
+       "text": "json.list"
+      },
+      {
+       "text": " makes one by hand. Integers come out as integers and floats so they decode to the same float. An infinite or NaN number isn't json, don't give it."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "print(phigrospp.json.encode({ plays = 3, name = \"hi\" })) --> {\"plays\":3,\"name\":\"hi\"}\nprint(phigrospp.json.decode('{\"version\":\"0.3.0\"}').version) --> 0.3.0",
+     "text": "print(phigrospp.json.encode({ plays = 3, name = \"hi\" })) --> {\"plays\":3,\"name\":\"hi\"}\nprint(phigrospp.json.encode({ tags = phigrospp.json.list(), best = { 0.1 } })) --> {\"tags\":[],\"best\":[0.1]}\nprint(phigrospp.json.decode('{\"version\":\"0.3.0\"}').version) --> 0.3.0",
      "lang": "lua"
     },
     {
@@ -9085,6 +10161,90 @@
       {
        "code": true,
        "text": "any"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.json.list(list?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A list that stays one when empty: "
+      },
+      {
+       "code": true,
+       "text": "json.encode"
+      },
+      {
+       "text": " writes "
+      },
+      {
+       "code": true,
+       "text": "[]"
+      },
+      {
+       "text": " for it, where an empty table is "
+      },
+      {
+       "code": true,
+       "text": "{}"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "list?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "table"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "table"
       }
      ]
     },
@@ -12457,7 +13617,7 @@
        ],
        [
         {
-         "text": "the song's id"
+         "text": "the song's id, a custom song's too"
         }
        ]
       ],
@@ -13302,6 +14462,220 @@
       {
        "code": true,
        "text": "View"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.touch(shape, on)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Fingers on a shape of a canvas "
+      },
+      {
+       "code": true,
+       "text": "ui.screen"
+      },
+      {
+       "text": " made, every one of them: "
+      },
+      {
+       "code": true,
+       "text": "began"
+      },
+      {
+       "text": " runs as one lands on the shape, then "
+      },
+      {
+       "code": true,
+       "text": "moved"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "ended"
+      },
+      {
+       "text": " (lifted or cancelled) follow that finger wherever it goes. "
+      },
+      {
+       "code": true,
+       "text": "x"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "y"
+      },
+      {
+       "text": " are in the shape's units from its bottom left. A finger goes to the shape made last under it, never to one hidden or under a popup or a toast. The functions run like a button's, so they can wait for a popup."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local area = ui.rect(canvas, \"my-pad\", { 100, 100 }, { 600, 400 }, ui.colours.faint)\nui.touch(area, {\n  began = function(x, y, finger) print(\"down\", x, y) end,\n  moved = function(x, y) dot.transform.anchoredPosition = { x, y } end,\n  ended = function(x, y) print(\"up\", x, y) end,\n})",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "shape"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "on"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "{ began?: fun(x: number, y: number, finger: integer), moved?: fun(x: number, y: number, finger: integer), ended?: fun(x: number, y: number, finger: integer) }"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.ask(hint, value)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The system's keyboard holding "
+      },
+      {
+       "code": true,
+       "text": "value"
+      },
+      {
+       "text": ", from a button's function or a coroutine: waits and returns what was typed, a number when "
+      },
+      {
+       "code": true,
+       "text": "value"
+      },
+      {
+       "text": " is one (its keyboard has the digits), nil when the player backs out or types no number."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "button(\"Rename\", function()\n  local name = ui.ask(\"Name\", \"Untitled\")\n  local bpm = ui.ask(\"BPM\", 120)\n  if name and bpm then print(name, bpm) end --> Song\t174\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "hint"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "shown while it's empty"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "value"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string|number"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string\\|number?"
       }
      ]
     },
@@ -14954,10 +16328,14 @@
        [
         {
          "code": true,
-         "text": "fun(text: string)"
+         "text": "fun(data: string, binary: boolean)"
         }
        ],
-       []
+       [
+        {
+         "text": "a whole message, text unless binary"
+        }
+       ]
       ],
       [
        [
@@ -14994,13 +16372,13 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A WebSocket carrying texts."
+       "text": "A WebSocket carrying texts, and bytes as binary messages."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local socket\nsocket = phigrospp.socket(\"wss://example.com/live\", {\n  open = function() socket.send(\"hello\") end,\n  message = function(text) print(text) end,\n  close = function() print(\"closed\") end,\n})",
+     "text": "local socket\nsocket = phigrospp.socket(\"wss://example.com/live\", {\n  open = function() socket.send(\"hello\") end,\n  message = function(data, binary) print(binary and #data .. \" bytes\" or data) end,\n  close = function() print(\"closed\") end,\n})\nsocket.send(phigrospp.read(phigrospp.dir() .. \"cover.png\"), true) -- binary",
      "lang": "lua"
     },
     {
@@ -15059,7 +16437,7 @@
       },
       {
        "code": true,
-       "text": "{ send: fun(text: string), close: fun() }"
+       "text": "{ send: fun(data: string, binary?: boolean), close: fun() }"
       }
      ]
     },
@@ -15102,10 +16480,52 @@
       },
       {
        "code": true,
+       "text": "heard.part(data)"
+      },
+      {
+       "text": " for a binary message, "
+      },
+      {
+       "code": true,
        "text": "closed()"
       },
       {
-       "text": " once it ended."
+       "text": " once it ended. "
+      },
+      {
+       "code": true,
+       "text": "send"
+      },
+      {
+       "text": " takes a table, or a string sent as it is (bytes with "
+      },
+      {
+       "code": true,
+       "text": "binary"
+      },
+      {
+       "text": "). "
+      },
+      {
+       "code": true,
+       "text": "path"
+      },
+      {
+       "text": " may be a whole "
+      },
+      {
+       "code": true,
+       "text": "ws://"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "wss://"
+      },
+      {
+       "text": " url instead."
       }
      ]
     },
@@ -15174,7 +16594,7 @@
        [
         {
          "code": true,
-         "text": "table<string, fun(message: table)>"
+         "text": "table<string, fun(message: table|string)>"
         }
        ],
        []
@@ -15204,7 +16624,7 @@
       },
       {
        "code": true,
-       "text": "{ send: fun(message: table), close: fun() }"
+       "text": "{ send: fun(message: table\\|string, binary?: boolean), close: fun() }"
       }
      ]
     }
@@ -16866,6 +18286,357 @@
      "spans": [
       {
        "code": true,
+       "text": "phigrospp.rechart(json, line?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Gives the song being played another chart: the official json text (formatVersion 3, what "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.phc"
+      },
+      {
+       "text": " returns), or with "
+      },
+      {
+       "code": true,
+       "text": "line"
+      },
+      {
+       "text": " only that line's json, at that index (from 0). The notes from the song's time on come back unjudged. The play no longer counts ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.counts(false)"
+      },
+      {
+       "text": "). Lines are made or removed to match, any number of them."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.rechart(phigrospp.phc(phigrospp.read(phigrospp.dir() .. \"IN.phc\")))\nphigrospp.rechart('{\"bpm\":120,\"notesAbove\":[],...}', 2)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "json"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "line?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.preview(t?, rate?, silent?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Holds the song being played at "
+      },
+      {
+       "code": true,
+       "text": "t"
+      },
+      {
+       "text": " seconds for an editor: paused without the pause menu, touches not judged, the notes from "
+      },
+      {
+       "code": true,
+       "text": "t"
+      },
+      {
+       "text": " on shown with the holds running then, and no end. Given a rate, time runs from "
+      },
+      {
+       "code": true,
+       "text": "t"
+      },
+      {
+       "text": " at that speed and every note is hit Perfect as it comes, with the music unless "
+      },
+      {
+       "code": true,
+       "text": "silent"
+      },
+      {
+       "text": ", until the music's end where it stands again. "
+      },
+      {
+       "code": true,
+       "text": "preview(false)"
+      },
+      {
+       "text": " plays it for real from there, after the game's usual wait, the score fresh. The play no longer counts. "
+      },
+      {
+       "code": true,
+       "text": "preview()"
+      },
+      {
+       "text": " returns the time, the song's length and whether time runs."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.preview(30)          -- stands at 0:30\nphigrospp.preview(30, 0.5)     -- runs from 0:30 at half speed\nphigrospp.preview(30, 1, true) -- runs without the music\nlocal t, length, running = phigrospp.preview()\nphigrospp.preview(false)       -- a test play from there",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "t?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number|false"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "rate?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "silent?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number?, number?, boolean?"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.viewport(rect?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Draws the song being played in a part of the screen, "
+      },
+      {
+       "code": true,
+       "text": "{ x, y, width, height }"
+      },
+      {
+       "text": " from 0 to 1 from its bottom left, score and pause button included, the rest of the screen left to the mod. Without one it takes the whole screen again, as it does once the song is left or the mods reload."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.viewport({ 0, 0.29, 0.62, 0.62 }) -- the top left, as the chart editor shows it\nphigrospp.viewport()",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "rect?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number[]"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.leave(scene?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Leaves the song being played for its song list, or for a scene of the game."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.leave()\nphigrospp.leave(\"ChapterSelector\")",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "scene?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "phigrospp.pauseButton(x, y)"
       }
      ]
@@ -18009,7 +19780,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Starts a chart of the game from any screen as its song list does, with these modifiers (none when left out) instead of the player's picks."
+       "text": "Starts a chart of the game or of a custom song from any screen as its song list does, with these modifiers (none when left out) instead of the player's picks."
       }
      ]
     },
@@ -18410,13 +20181,27 @@
        "text": "{ url =, key = }"
       },
       {
-       "text": "."
+       "text": ". Paths are next to the mod unless absolute. A song's "
+      },
+      {
+       "code": true,
+       "text": "id"
+      },
+      {
+       "text": " stays the same when its title changes. A "
+      },
+      {
+       "code": true,
+       "text": "private"
+      },
+      {
+       "text": " chapter's plays are never told to anyone (friends, phigros.tools)."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "chapter{\n  code = \"MyPack\", title = \"My pack\", cover = \"cover.jpg\",\n  songs = {\n    { folder = \"song\", title = \"Song\", artist = \"Composer\", illustrator = \"Cover artist\",\n      levels = { IN = { difficulty = 13.8, charter = \"Me\" } } },\n  },\n}\nchapter{ url = \"https://example.com/mypack/index.json\", key = \"<hex ed25519 public key>\" }",
+     "text": "chapter{\n  code = \"MyPack\", title = \"My pack\", cover = \"cover.jpg\",\n  songs = {\n    { folder = \"song\", title = \"Song\", artist = \"Composer\", illustrator = \"Cover artist\",\n      levels = { IN = { difficulty = 13.8, charter = \"Me\" } } },\n  },\n}\nchapter{ code = \"Drafts\", title = \"Drafts\", cover = \"/sdcard/cover.jpg\", private = true, songs = {\n  { id = \"draft-1\", folder = \"/sdcard/draft\", title = \"Draft\", artist = \"Me\", illustrator = \"Me\",\n    levels = { EZ = { difficulty = 1, charter = \"Me\" } } } } }\nchapter{ url = \"https://example.com/mypack/index.json\", key = \"<hex ed25519 public key>\" }",
      "lang": "lua"
     },
     {
@@ -18446,6 +20231,200 @@
         {
          "code": true,
          "text": "table"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.private(id)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Whether a song is of a "
+      },
+      {
+       "code": true,
+       "text": "private"
+      },
+      {
+       "text": " chapter."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.charts.private(\"draft-1\")) --> true",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "boolean"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.remove(code)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Takes away a chapter "
+      },
+      {
+       "code": true,
+       "text": "chapter{}"
+      },
+      {
+       "text": " added and its songs, gone from the chapter screen once it starts again: not while its song list is open."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.charts.remove(\"Drafts\")",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "code"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.music(id)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Reads a custom song's music file again, after it changed: the song playing takes it once it's decoded."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.charts.music(\"draft-1\")",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
         }
        ],
        []
@@ -20089,6 +22068,81 @@
         {
          "code": true,
          "text": "data"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.tophc(json)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " file of a chart json (formatVersion 3, as the game reads it), an error when the text isn't one."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.write(phigrospp.dir() .. \"IN.phc\", phigrospp.tophc(json))",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "json"
         }
        ],
        [
