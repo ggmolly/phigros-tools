@@ -12,6 +12,7 @@ export const ja = {
     devices: "デバイス",
     friends: "フレンド",
     phigrospp: "Phigros++",
+    editor: "エディター",
     profile: "プロフィール",
     label: "セクション",
   },
@@ -110,6 +111,9 @@ export const ja = {
     playStats: (notes: string, bpm: string) => `${notes} ノーツ、BPM ${bpm}。`,
     playFallbackTitle: "譜面プレビュー",
     playFallbackDescription: "Phigros の譜面のプレイを見る。",
+    editorTitle: "譜面エディター",
+    editorDescription:
+      "自分の曲で Phigros の譜面をブラウザで作れます。拍に合わせてノーツを置き、ゲームと同じ描画でプレビューし、Phigros++ で遊べる .phc ファイルに書き出せます。",
   },
   footer: {
     docs: "Mod ドキュメント",

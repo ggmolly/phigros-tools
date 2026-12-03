@@ -17,6 +17,7 @@ import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import type { Role } from "../src/roles";
 import { cached, DAY } from "./cache";
 import { db, slow } from "./db";
+import * as editor from "./editor";
 import * as friends from "./friends";
 import * as live from "./live";
 import { build, log, logged } from "./log";
@@ -478,6 +479,7 @@ export async function state() {
     rooms: rooms.gauges(),
     open: rooms.openRooms(),
     friends: friends.gauges(),
+    editor: editor.gauges(),
     live: live.gauges(),
     players: { all: registered!.n, day: active!.n, week: recent!.n },
     matches: played!.n,

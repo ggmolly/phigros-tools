@@ -12,6 +12,7 @@ export const id = {
     devices: "Perangkat",
     friends: "Teman",
     phigrospp: "Phigros++",
+    editor: "Editor",
     profile: "Profil",
     label: "Bagian",
   },
@@ -111,6 +112,9 @@ export const id = {
     playStats: (notes: string, bpm: string) => `${notes} note pada ${bpm} BPM.`,
     playFallbackTitle: "Pratinjau Chart",
     playFallbackDescription: "Tonton chart Phigros dimainkan.",
+    editorTitle: "Editor Chart",
+    editorDescription:
+      "Buat chart Phigros di browser dari lagumu sendiri: taruh not sesuai ketukan, lihat pratinjaunya seperti yang digambar game, lalu ekspor file .phc yang bisa dimainkan di Phigros++.",
   },
   footer: {
     docs: "Dokumentasi mod",

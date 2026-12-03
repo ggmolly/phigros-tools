@@ -1,4 +1,4 @@
-import { randomBytes, randomInt } from "node:crypto";
+import { randomInt } from "node:crypto";
 import type { Peer } from "crossws";
 import { desc, eq, inArray } from "drizzle-orm";
 import * as v from "valibot";
@@ -24,6 +24,7 @@ import { clean, NAME } from "./players";
 import { announce } from "./queue";
 import * as t from "./schema";
 import { serial } from "./serial";
+import { Auth, Base64, count, fail, failed, greet, heard, send, text } from "./socket";
 
 /*
  * Multiplayer rooms. Phigros++ keeps one WebSocket open (routes/api/room.ts) and talks in JSON objects named by `t`.
@@ -63,7 +64,6 @@ const ROOM_CHAT = 200;
 
 const DOMAIN = "phigros.tools rooms v1\0"; // the key signs requests and replays too
 const MAX_ROOMS = 500;
-const MAX_MESSAGE = 16_384; // frames are the longest
 /** What is kept of a play's frames while it's played, a long song takes about a tenth. */
 export const STREAM = 4_000_000;
 const GUESS_PAUSE = 1000; // a wrong password, and the room takes no other for this long
@@ -145,21 +145,10 @@ interface Session {
   turn: ReturnType<typeof serial>;
 }
 
-/** What a socket's turn does when it throws: the game hears it by losing the connection, and connects again. */
-export const failed = (peer?: Peer) => (error: unknown) => {
-  log.error("socket.failed", { error });
-  peer?.close(1011, "Try again");
-};
-
 const rooms = new Map<string, Room>();
 const seated = new Map<string, Seat>(); // by player id: a player sits in one room
 const sessions = new Map<Peer, Session>();
 const watching = new Map<Peer, Watcher>();
-
-// what the game's sockets share (server/friends.ts is the other one)
-export const send = (peer: Peer | undefined, message: object) =>
-  peer?.send(JSON.stringify(message));
-export const fail = (peer: Peer, code: string) => send(peer, { t: "error", code });
 
 function view(room: Room): RoomView {
   return {
@@ -359,19 +348,9 @@ function sit(room: Room, who: Who, peer: Peer, spectating: boolean) {
   push(room);
 }
 
-export const text = (max: number) => v.pipe(v.string(), v.maxLength(max));
-const hex = (bytes: number) => v.pipe(v.string(), v.regex(/^[0-9a-f]*$/), v.length(bytes * 2));
-export const count = (max: number) =>
-  v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(max));
-export const Auth = v.object({ t: v.literal("auth"), key: hex(32), sig: hex(64) });
 const Score = count(1_000_000);
 const Notes = count(100_000);
 const Accuracy = v.pipe(v.number(), v.minValue(0), v.maxValue(100));
-export const Base64 = v.pipe(
-  v.string(),
-  v.regex(/^[A-Za-z0-9+/]*={0,2}$/),
-  v.maxLength(MAX_MESSAGE),
-);
 
 const Message = v.variant("t", [
   Auth,
@@ -696,28 +675,6 @@ function act(seat: Seat, m: Message) {
       if (target.peer) fail(target.peer, "kicked");
       return leave(target);
     }
-  }
-}
-
-/** Greets a socket with the nonce its game signs. */
-export function greet(peer: Peer): string {
-  const nonce = randomBytes(16).toString("hex");
-  send(peer, { t: "hello", nonce });
-  return nonce;
-}
-
-/** What a socket said as its schema reads it. One saying anything else is closed. */
-export function heard<Schema extends v.GenericSchema>(peer: Peer, schema: Schema, raw: string) {
-  try {
-    if (raw.length > MAX_MESSAGE) throw new Error("too long");
-    return v.parse(schema, JSON.parse(raw));
-  } catch {
-    // a game and a server that don't speak the same show here. what it said may hold a password: only its size is kept
-    log.warn("socket.bad", {
-      path: peer.request.url.replace(/^.*?\/api/, "/api"),
-      size: raw.length,
-    });
-    peer.close(1003, "Not a message");
   }
 }
 

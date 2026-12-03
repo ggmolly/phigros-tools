@@ -61,6 +61,42 @@ Watch any chart play out right in the browser from its **Preview** link, no save
 
 ![A dense IN chart mid-playback, with judge lines, combo and score](docs/screenshots/12-play.png)
 
+### Chart editor
+
+**Editor** (`/editor`) makes charts in the browser. A project is one level of one song, kept in this browser's
+IndexedDB with its audio (8 MB at most, never re-encoded) and cover, and saved a second after each change: the server
+never sees it. New starts an empty chart, Open a File imports a `.phc`, an official JSON chart or a song zip.
+
+The editor (`/editor/<id>`) draws the chart as the player does on the left, the active line's lane on the right and
+the whole song's waveform under them, with the transport (rate, beat divisor, undo, metronome, hit sounds, test play,
+export to `.phc` or to the song's `.zip`, pairing). Space plays, the wheel and the arrows move one snap of the divisor,
+Page Up and Down one bar, `[` and `]` change the divisor, Tab picks the next line, Escape takes back the gesture under
+way. **Timing** edits the tempo points (a change keeps the notes on their beats or at their time in seconds), taps a
+BPM with `T` and sets the offset, **Song** sets the credits, the audio, the cover and the difficulty (with an estimate
+from the notes, `src/editor/difficulty.ts`), **Check** lists what the game or the publishing script would refuse, and
+`P` test plays from the playhead, as the game would, until Escape (back where it began) or Enter (here).
+
+Next to the lane, a column per event track (x, y, rotate, alpha, speed) draws the active line's events as bars with
+their curve: drag on empty space to make one, drag one to move it or an edge to resize it, Shift adds to the selection,
+middle click or Shift and right click deletes, Alt skips the snap. Selecting notes or events opens the **Selection**
+tab, which edits them (type, side, x, speed, hold; times, values and ease). On the stage, the active line has a handle
+at its position and one on the line to turn it, which set its x, y and rotate at the playhead (not inside an event).
+
+A browser signed in to a Phigros++ profile pairs with the game's editor like a Bluetooth device: each editor window
+of the profile shows a letter, the game lists them (device, address, country, whether it's on the game's network),
+and the window the player picks asks for the 4-digit PIN the game shows. Paired, both ends edit the same project at
+once and play, pause, seek and change the rate together; the sound comes out where play was pressed (**Hear It Here**
+moves it), and the song's file (8 MB at most) goes to the end that lacks it. When both ends hold changes the other
+never got, the window asks which project or version to keep, and the other is saved as a separate project. Nothing is
+stored on the server: `server/editor.ts` relays between the two ends of a profile (its header comment is the
+protocol), `src/editor-link.ts` is the browser's end and `src/editor-pair.ts` what both share. In development,
+`/editor/<id>?as=game` seats a window as the game, to pair two windows.
+
+The document, its operations, `bake` (to the official format) and `import` are in `src/editor/`, without React or the
+DOM, so the game's editor can port them. The screen is `src/components/editor/` (`context.ts` holds what its parts
+share, `index.tsx` the open project, the link's `Host` and the transport), its stylesheet `src/styles/editor.css` and
+its text `src/editor/messages/`, all loaded by the editor's pages only.
+
 ### Leaderboard
 
 Players who sync from the game with [Phigros++](../mod) are ranked by RKS, and every chart has its own ranking, counting
@@ -132,7 +168,8 @@ Production: `bun run build && bun run start`, with the replay worker beside it: 
 queue (`AMQP_URL`, `amqp://localhost` by default), and the game's data in `GAME_DIR` (`./data/game`, see Data).
 
 Both write one JSON line per event to stdout (`server/log.ts`): each request with its route, status and duration, what
-happens in rooms and between friends, the replays judged, and the errors pages report. A line names a signed-in
+happens in rooms and between friends, the editor's pairs (windows opened, PINs asked and typed, pairs ended, ends
+slowed down), the replays judged, and the errors pages report. A line names a signed-in
 player by their public id at most, never an address, a request's body, a key, a password or a chat line. With
 `LOGS_URL` naming a [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/), the lines are kept there, 90 days
 on phigros.tools.

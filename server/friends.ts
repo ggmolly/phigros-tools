@@ -7,21 +7,10 @@ import { signedPlayer, socketPlayer } from "./auth";
 import { db } from "./db";
 import { log } from "./log";
 import { clean, fold, keyOf, NAME, playerId } from "./players";
-import {
-  Auth,
-  Base64,
-  count,
-  fail,
-  failed,
-  greet,
-  heard,
-  roomOf,
-  STREAM,
-  send,
-  text,
-} from "./rooms";
+import { roomOf, STREAM } from "./rooms";
 import * as t from "./schema";
 import { serial } from "./serial";
+import { Auth, Base64, count, fail, failed, greet, heard, limiter, send, text } from "./socket";
 
 /*
  * Friends. Phigros++ keeps one WebSocket open while it runs (routes/api/friends.ts), signed in like a room's
@@ -53,10 +42,8 @@ const DOMAIN = "phigros.tools friends v1\0"; // the key signs requests, replays 
 const MAX_ASKED = 200; // friends and requests sent
 const AWAY = 30_000; // how long a player whose connection dropped stays online
 const ANNOUNCE = 2000; // a player's friends hear how they are this often at most
-const MINUTE = 60_000;
 /** How many times a minute a player may ask for each of these. */
 const LIMITS = { add: 10, remove: 30, invite: 6, follow: 30 };
-type Limited = keyof typeof LIMITS;
 
 /** A player whose game is open: how they show to their friends, and the play they stream. */
 interface Presence {
@@ -85,12 +72,11 @@ interface Session {
 }
 
 const online = new Map<string, Presence>(); // by player id
-// when each player last asked for each thing that has a limit, within the minute: their game and the site count together
-const asking = new Map<string, number[]>();
 const sessions = new Map<Peer, Session>();
 let plays = 0;
 
 const turn = serial();
+const limited = limiter(LIMITS);
 const { friends, players } = t;
 
 // everyone a player asked or was asked by, and which of the two it is
@@ -146,17 +132,6 @@ async function shout(p: Presence) {
   await Promise.all(
     (await listed(p.key)).map((row) => row.mine && row.theirs && tell(online.get(row.player.id))),
   );
-}
-
-// whether the player asked for this as often as a minute allows, which counts this time otherwise
-function limited(id: string, kind: Limited) {
-  const now = Date.now();
-  const key = `${kind}:${id}`;
-  const times = (asking.get(key) ?? []).filter((time) => now - time < MINUTE);
-  const slow = times.length >= LIMITS[kind];
-  if (!slow) times.push(now);
-  asking.set(key, times);
-  return slow;
 }
 
 function unfollow(p: Presence) {

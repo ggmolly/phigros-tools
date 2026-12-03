@@ -795,6 +795,7 @@ function LiveTab({ first }: { first: Asked["state"] }) {
         ["Browsers watching", data.rooms.watching],
         ["Games connected", data.friends.sockets],
         ["Players online", data.friends.online],
+        ["Editors paired", data.editor.paired],
         ["Topics followed", data.live.topics],
       ],
     ],

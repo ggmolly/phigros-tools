@@ -12,6 +12,7 @@ export const zh = {
     devices: "设备",
     friends: "好友",
     phigrospp: "Phigros++",
+    editor: "编辑器",
     profile: "个人资料",
     label: "栏目",
   },
@@ -110,6 +111,9 @@ export const zh = {
     playStats: (notes: string, bpm: string) => `${notes} 个音符，BPM ${bpm}。`,
     playFallbackTitle: "谱面预览",
     playFallbackDescription: "观看 Phigros 谱面演示。",
+    editorTitle: "谱面编辑器",
+    editorDescription:
+      "在浏览器中用你自己的歌曲制作 Phigros 谱面：按节拍放置音符，像游戏那样预览，并导出 Phigros++ 可以游玩的 .phc 文件。",
   },
   footer: {
     docs: "模组文档",

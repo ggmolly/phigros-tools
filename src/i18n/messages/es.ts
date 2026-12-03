@@ -12,6 +12,7 @@ export const es = {
     devices: "Dispositivos",
     friends: "Amigos",
     phigrospp: "Phigros++",
+    editor: "Editor",
     profile: "Perfil",
     label: "Secciones",
   },
@@ -111,6 +112,9 @@ export const es = {
     playStats: (notes: string, bpm: string) => `${notes} notas a ${bpm} BPM.`,
     playFallbackTitle: "Vista previa de chart",
     playFallbackDescription: "Mira cómo se desarrolla un chart de Phigros.",
+    editorTitle: "Editor de charts",
+    editorDescription:
+      "Crea charts de Phigros en tu navegador a partir de tu propia canción: coloca las notas sobre el ritmo, míralas como las dibuja el juego y exporta un archivo .phc que Phigros++ puede jugar.",
   },
   footer: {
     docs: "Docs de mods",

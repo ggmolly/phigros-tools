@@ -82,6 +82,7 @@ export type TabId =
   | "/leaderboard"
   | "/rooms"
   | "/mods"
+  | "/editor"
   | "/phigrospp";
 /** The tab ids double as their message keys. */
 const TAB_KEY = {
@@ -93,6 +94,7 @@ const TAB_KEY = {
   "/leaderboard": "leaderboard",
   "/rooms": "rooms",
   "/mods": "mods",
+  "/editor": "editor",
   "/phigrospp": "phigrospp",
 } as const satisfies Record<TabId, string>;
 
@@ -171,6 +173,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
     "/leaderboard" as const,
     "/rooms" as const,
     "/mods" as const,
+    "/editor" as const,
     "/phigrospp" as const,
   ];
   // a chart's ranking, a player's page and a replay are reached from the leaderboard
@@ -186,11 +189,13 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
           ? "/mods"
           : pathname.startsWith("/rooms")
             ? "/rooms"
-            : ["/start", "/rebuild", "/cloud-save"].includes(pathname)
-              ? "/phigrospp"
-              : (tabIds.find((id) => id === pathname) ??
-                // no tab leads to the admin's page or to the release notes
-                (/^\/(admin|releases)\b/.test(pathname) ? undefined : "/"));
+            : pathname.startsWith("/editor")
+              ? "/editor"
+              : ["/start", "/rebuild", "/cloud-save"].includes(pathname)
+                ? "/phigrospp"
+                : (tabIds.find((id) => id === pathname) ??
+                  // no tab leads to the admin's page or to the release notes
+                  (/^\/(admin|releases)\b/.test(pathname) ? undefined : "/"));
   // on phones the strip scrolls: bring the current tab to its middle
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new current tab moves the strip, not every render.
   useLayoutEffect(() => {
