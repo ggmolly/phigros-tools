@@ -1,5 +1,204 @@
 [
  {
+  "slug": "beta-channel",
+  "title": "Try new versions early on the Beta channel",
+  "date": "2026-12-03",
+  "phigrospp": "1.0.1",
+  "summary": "Phigros++ 1.0.1 lets you pick where your updates come from: stay on Stable, or switch to Beta to get the next version while it's still being tested.",
+  "shown": {
+   "poster": "91b433efb31b.jpg",
+   "small": "91b433efb31b-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.0.1 lets you pick where your updates come from: stay on Stable, or switch to Beta to get the next version while it's still being tested."
+     }
+    ]
+   },
+   {
+    "poster": "91b433efb31b.jpg",
+    "small": "91b433efb31b-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updates channel"
+     }
+    ]
+   },
+   {
+    "poster": "1d8b931defe7.jpg",
+    "small": "1d8b931defe7-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "channel.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Updates channel"
+     },
+     {
+      "text": ", in the Phigros++ tab of the settings, starts on "
+     },
+     {
+      "bold": true,
+      "text": "Stable"
+     },
+     {
+      "text": " for everyone."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On "
+     },
+     {
+      "bold": true,
+      "text": "Beta"
+     },
+     {
+      "text": ", the game also offers the betas published before a stable release, like 1.1.0-beta.1 today."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A beta that needs the installer, or the game patched again on iPhone and iPad, waits for its stable release."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Going back to "
+     },
+     {
+      "bold": true,
+      "text": "Stable"
+     },
+     {
+      "text": " keeps the beta you have until a stable release replaces it."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Checking for an update"
+     }
+    ]
+   },
+   {
+    "poster": "100ec0734146.jpg",
+    "small": "100ec0734146-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "beta.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The tab shows "
+     },
+     {
+      "bold": true,
+      "text": "Checking for updates"
+     },
+     {
+      "text": " while it asks GitHub, then "
+     },
+     {
+      "bold": true,
+      "text": "Update to Phigros++"
+     },
+     {
+      "text": " and the version when there is one."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Settings with a few choices, like "
+     },
+     {
+      "bold": true,
+      "text": "Monitor corner"
+     },
+     {
+      "text": " or the editor's "
+     },
+     {
+      "bold": true,
+      "text": "After a test play"
+     },
+     {
+      "text": ", open a list to pick from instead of changing on each tap."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The rows of a settings tab are no longer cut off when one of them shows or hides, like the update row."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "chart-editor",
   "title": "Make your own charts",
   "date": "2026-12-03",
