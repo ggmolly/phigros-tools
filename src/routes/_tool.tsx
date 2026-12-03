@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { SiteHeader, type TabId, toolTabs } from "../components/chrome";
 import { ImportOptions } from "../components/import";
 import { SignInDialog } from "../components/phigrospp";
+import { DialogHead } from "../components/primitives";
 import { useT } from "../i18n";
 import { useSave } from "../save-context";
 import { headT, pageLinks } from "../seo";
@@ -72,13 +73,11 @@ function ToolLayout() {
           closedby="any"
           aria-labelledby="import-dialog-heading"
         >
-          <form method="dialog" className="dialog-head">
-            <h2 id="import-dialog-heading">{t.menu.importSave}</h2>
-            {/* biome-ignore lint/a11y/useButtonType: the default submit type is intentional; submitting a method="dialog" form is how this button closes the dialog without JS. */}
-            <button className="dialog-close" aria-label={t.tool.closeImport}>
-              ×
-            </button>
-          </form>
+          <DialogHead
+            id="import-dialog-heading"
+            title={t.menu.importSave}
+            close={t.tool.closeImport}
+          />
           <p className="meta">{t.tool.importDialogText}</p>
           {/* Each option opens its own dialog or picker: close this one first (capture runs before their click). */}
           <div className="import-list" onClickCapture={() => importDialog.current?.close()}>

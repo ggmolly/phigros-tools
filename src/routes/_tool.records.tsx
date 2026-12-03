@@ -8,15 +8,13 @@ export const Route = createFileRoute("/_tool/records")({
   head: ({ match }) => {
     const { locale, t } = headT(match);
     return {
-      meta: [
-        ...pageMeta({
-          title: t.seo.recordsTitle,
-          description: t.seo.recordsDescription,
-          path: "/records",
-          locale,
-        }),
-        { name: "robots", content: "noindex" },
-      ],
+      meta: pageMeta({
+        title: t.seo.recordsTitle,
+        description: t.seo.recordsDescription,
+        path: "/records",
+        locale,
+        noindex: true,
+      }),
     };
   },
   component: RecordsRoute,

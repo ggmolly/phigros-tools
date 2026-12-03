@@ -1,7 +1,5 @@
 /* ---------- Import band (Misc. arrow rows) ---------- */
 .import-band {
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: auto repeat(4, minmax(0, 1fr));
   align-items: center;
@@ -10,16 +8,10 @@
   padding: 0.875rem 4rem;
 }
 .import-band::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--glass);
-  transform: skewX(var(--skew));
 }
 .import-heading h2 {
   font-size: 1.5rem;
-  font-weight: 400;
   line-height: 1.1;
 }
 .import-heading p {

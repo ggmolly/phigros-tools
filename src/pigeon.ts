@@ -8,15 +8,9 @@ const MAGIC = "PIGEON";
 // version 6 added the modifiers, the frames are the same
 const VERSIONS = [5, 6];
 
-export interface ReplayHeader {
-  version: number;
-  id: string;
-  difficulty: string;
-  width: number;
-  height: number;
-  date: number;
+/** What a play scored and how its judgements fell. */
+export interface Tally {
   score: number;
-  accuracy: number;
   maxcombo: number;
   perfect: number;
   good: number;
@@ -24,6 +18,27 @@ export interface ReplayHeader {
   miss: number;
   early: number;
   late: number;
+}
+
+export const NO_TALLY: Tally = {
+  score: 0,
+  maxcombo: 0,
+  perfect: 0,
+  good: 0,
+  bad: 0,
+  miss: 0,
+  early: 0,
+  late: 0,
+};
+
+export interface ReplayHeader extends Tally {
+  version: number;
+  id: string;
+  difficulty: string;
+  width: number;
+  height: number;
+  date: number;
+  accuracy: number;
   duration: number;
   game: number;
   phigrospp: string;
@@ -140,8 +155,11 @@ const MANT = 16;
 const ONE = 1 << BITS;
 const TOP = 2 ** 24;
 const U32 = 2 ** 32;
+export const BEGAN = 0;
 const ENDED = 3;
 const CANCELED = 4;
+/** whether a touch phase is the end of its finger */
+export const lifted = (phase: number) => phase === ENDED || phase === CANCELED;
 
 const float32 = new DataView(new ArrayBuffer(4));
 // f32 <-> an integer ordered like the float
@@ -288,7 +306,7 @@ export function decodeReplay(
     fix += correction;
     const t = unordf(step + fix);
 
-    const alive = fingers.filter((f) => f.phase !== ENDED && f.phase !== CANCELED);
+    const alive = fingers.filter((f) => !lifted(f.phase));
     const used = new Set(alive.map((f) => f.id));
     const order: (Finger | { id: number } | undefined)[] = [];
     if (c.flag("regular") === 1) {
@@ -366,7 +384,8 @@ export function decodeReplay(
     const resume = c.int("kind") === 2;
     at += c.int("at");
     c.int("when");
-    for (let i = at; resume && i < frames.length && frames[i]!.t === frames[at]!.t; i++) frames[i]!.still = true;
+    for (let i = at; resume && i < frames.length && frames[i]!.t === frames[at]!.t; i++)
+      frames[i]!.still = true;
   }
   return { header, frames };
 }
@@ -525,7 +544,7 @@ export function encodeReplay(header: ReplayHeader, frames: ReplayFrame[]): Uint8
     fix2 = fix;
     fix += correction;
 
-    const alive = fingers.filter((f) => f.phase !== ENDED && f.phase !== CANCELED);
+    const alive = fingers.filter((f) => !lifted(f.phase));
     const used = new Set(alive.map((f) => f.id));
     const { touches } = frame;
     const regular = alive.every((f, i) => touches[i]?.id === f.id);

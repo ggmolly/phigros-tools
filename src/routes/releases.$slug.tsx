@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Arrow } from "../components/arrow";
+import { Arrow, BackLink } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { Readme } from "../components/mods";
 import { ReleaseContents, ReleaseFacts } from "../components/releases";
 import { useT } from "../i18n";
 import { getRelease, releaseImage } from "../releases";
-import { headT, jsonLd, localeUrl, pageLinks, pageMeta } from "../seo";
+import { headT, jsonLd, localeUrl, pageHead } from "../seo";
 
 // link previews show the note's title and what it shows first (server/card.tsx)
 export const Route = createFileRoute("/releases/$slug")({
@@ -21,8 +21,7 @@ export const Route = createFileRoute("/releases/$slug")({
     const path = `/releases/${note.slug}`;
     const image = releaseImage(note);
     return {
-      meta: pageMeta({ title: note.title, description: note.summary, path, locale, image }),
-      links: pageLinks(path, locale),
+      ...pageHead({ title: note.title, description: note.summary, path, locale, image }),
       scripts: [
         jsonLd({
           "@type": "BlogPosting",
@@ -50,12 +49,7 @@ function ReleasePage() {
       <SiteHeader />
       <main className="app-shell mods-page mod-page">
         <div className="chart-player-bar">
-          <Link to="/releases" className="btn btn-ghost">
-            <span className="chart-player-back">
-              <Arrow />
-            </span>
-            {t.releasesPage.title}
-          </Link>
+          <BackLink to="/releases">{t.releasesPage.title}</BackLink>
         </div>
         <div className="mod-side">
           <section className="panel mod mod-hero release">

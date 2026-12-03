@@ -101,7 +101,8 @@ function Table({ name, rows }: { name: string; rows: (string | number)[][] }) {
 function Found({ run: { file, log, report: r } }: { run: Run }) {
   const { number } = useFormat();
   const stubbed = r.hooks?.filter(({ stub }) => stub) ?? [];
-  const fit = r.stubs?.reduce((sum, [start, , end]) => sum + Math.floor((end - start) / 24), 0) ?? 0;
+  const fit =
+    r.stubs?.reduce((sum, [start, , end]) => sum + Math.floor((end - start) / 24), 0) ?? 0;
   // what Phigros++ adds to a segment, at its start and at its end
   const added: Record<string, [start?: string | false, end?: string | false]> = {
     __TEXT: [
@@ -252,15 +253,14 @@ function Found({ run: { file, log, report: r } }: { run: Run }) {
             ]}
           />
           <div className="patcher-stubs" aria-hidden="true">
-            {Array.from({ length: fit }, (_, i) => i).map(
-              (i) => (
-                <i
-                  key={i}
-                  data-used={i < stubbed.length || undefined}
-                  title={stubbed[i] && `${hex(stubbed[i].stub)} ${stubbed[i].name}`}
-                />
-              ),
-            )}
+            {Array.from({ length: fit }, (_, i) => (
+              <i
+                // biome-ignore lint/suspicious/noArrayIndexKey: a stub is its slot
+                key={i}
+                data-used={i < stubbed.length || undefined}
+                title={stubbed[i] && `${hex(stubbed[i].stub)} ${stubbed[i].name}`}
+              />
+            ))}
           </div>
           <Table
             name="hooks"

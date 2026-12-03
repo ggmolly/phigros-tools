@@ -65,28 +65,24 @@ export class Reader {
     return this.view.getUint8(this.offset++);
   }
 
-  i16(field?: string): number {
+  private read(size: number, get: (offset: number) => number, field?: string): number {
     this.align();
-    this.need(2, field);
-    const value = this.view.getInt16(this.offset, true);
-    this.offset += 2;
+    this.need(size, field);
+    const value = get(this.offset);
+    this.offset += size;
     return value;
+  }
+
+  i16(field?: string): number {
+    return this.read(2, (at) => this.view.getInt16(at, true), field);
   }
 
   i32(field?: string): number {
-    this.align();
-    this.need(4, field);
-    const value = this.view.getInt32(this.offset, true);
-    this.offset += 4;
-    return value;
+    return this.read(4, (at) => this.view.getInt32(at, true), field);
   }
 
   f32(field?: string): number {
-    this.align();
-    this.need(4, field);
-    const value = this.view.getFloat32(this.offset, true);
-    this.offset += 4;
-    return value;
+    return this.read(4, (at) => this.view.getFloat32(at, true), field);
   }
 
   varshort(field?: string): number {
@@ -162,19 +158,21 @@ export class Writer {
     this.out.push(value & 0xff);
   }
 
+  private put(size: number, set: (view: DataView) => void) {
+    set(this.scratch);
+    this.bytes(new Uint8Array(this.scratch.buffer, 0, size));
+  }
+
   i16(value: number) {
-    this.scratch.setInt16(0, value, true);
-    this.bytes(new Uint8Array(this.scratch.buffer, 0, 2));
+    this.put(2, (view) => view.setInt16(0, value, true));
   }
 
   i32(value: number) {
-    this.scratch.setInt32(0, value, true);
-    this.bytes(new Uint8Array(this.scratch.buffer));
+    this.put(4, (view) => view.setInt32(0, value, true));
   }
 
   f32(value: number) {
-    this.scratch.setFloat32(0, value, true);
-    this.bytes(new Uint8Array(this.scratch.buffer));
+    this.put(4, (view) => view.setFloat32(0, value, true));
   }
 
   varshort(value: number) {

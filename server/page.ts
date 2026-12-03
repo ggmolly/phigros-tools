@@ -10,3 +10,9 @@ export const scopeOf = (event: H3Event) => (getQuery(event).verified === "1" ? 1
 
 /** A chart's board: the one of plays with modifiers from ?mods=1, otherwise the scope's. */
 export const boardOf = (event: H3Event) => (getQuery(event).mods === "1" ? 2 : scopeOf(event));
+
+/** A JPEG answer, kept by browsers for `cache` (an hour by default). */
+export const jpegResponse = (jpeg: Uint8Array, cache = "public, max-age=3600") =>
+  new Response(new Uint8Array(jpeg), {
+    headers: { "content-type": "image/jpeg", "cache-control": cache },
+  });

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { catalogSong, isLevel, songLevels } from "../catalog";
-import { Arrow } from "../components/arrow";
+import { BackLink } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import {
   Pager,
@@ -16,7 +16,7 @@ import { useFormat, useT } from "../i18n";
 import { useLiveReload } from "../live";
 import { LEVELS, type LevelName } from "../modules";
 import { boardOf, CARDS, getChartPlays, PLAYS_PAGE } from "../plays";
-import { headT, pageLinks, pageMeta, SITE } from "../seo";
+import { headT, pageHead, SITE } from "../seo";
 import { topics } from "../topics";
 
 export const Route = createFileRoute("/charts/$id_/plays/$level")({
@@ -34,23 +34,18 @@ export const Route = createFileRoute("/charts/$id_/plays/$level")({
     const song = catalogSong(params.id);
     const path = `/charts/${encodeURIComponent(params.id)}/plays/${params.level}`;
     const title = song ? `${song.title} (${params.level}) · ${t.song.plays}` : t.song.plays;
-    return {
-      meta: [
-        ...pageMeta({
-          title,
-          description: title,
-          path,
-          locale,
-          image: song && {
-            url: `${SITE}/og/plays/${encodeURIComponent(song.id)}/${params.level}.jpg`,
-            ...CARDS.replay,
-            alt: title,
-          },
-        }),
-        { name: "robots", content: "noindex" },
-      ],
-      links: pageLinks(path, locale),
-    };
+    return pageHead({
+      title,
+      description: title,
+      path,
+      locale,
+      image: song && {
+        url: `${SITE}/og/plays/${encodeURIComponent(song.id)}/${params.level}.jpg`,
+        ...CARDS.replay,
+        alt: title,
+      },
+      noindex: true,
+    });
   },
   component: PlaysPage,
 });
@@ -73,12 +68,9 @@ function PlaysPage() {
       <SiteHeader />
       <main className="app-shell">
         <div className="chart-player-bar">
-          <Link to="/leaderboard" search={{ verified: kept.verified }} className="btn btn-ghost">
-            <span className="chart-player-back">
-              <Arrow />
-            </span>
+          <BackLink to="/leaderboard" search={{ verified: kept.verified }}>
             {t.tabs.leaderboard}
-          </Link>
+          </BackLink>
           <SongHeading song={song}>
             <p className="meta">
               {song.artist} · {level} {constant.toFixed(1)}

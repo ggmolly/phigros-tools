@@ -65,11 +65,14 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.admin-line pre {
-  margin: 0 0 0.75rem;
+.admin-line pre,
+.admin-found pre {
   padding: 0.625rem 0.875rem;
   background: rgb(0 0 0 / 0.45);
   font-size: 0.875rem;
+}
+.admin-line pre {
+  margin: 0 0 0.75rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -152,9 +155,6 @@
   font-size: 1.25rem;
 }
 .admin-found pre {
-  padding: 0.625rem 0.875rem;
-  background: rgb(0 0 0 / 0.45);
-  font-size: 0.875rem;
   overflow-x: auto;
 }
 .admin-act {

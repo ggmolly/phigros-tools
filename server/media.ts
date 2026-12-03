@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import sharp from "sharp";
 import { SMALL } from "../src/mods";
 
 // what ffmpeg reads each type as. naming it stops ffmpeg from guessing a playlist that opens other files
@@ -70,22 +71,7 @@ export async function shown(dir: string, data: Uint8Array, type: string, width: 
       `${dir}/${name}.mp4`,
     );
   await ffmpeg("-frames:v", "1", "-vf", scale, poster);
-  const probe = Bun.spawn(
-    [
-      "ffprobe",
-      "-v",
-      "error",
-      "-select_streams",
-      "v:0",
-      "-show_entries",
-      "stream=width,height",
-      "-of",
-      "csv=p=0",
-      poster,
-    ],
-    { stderr: "inherit" },
-  );
-  const [wide, high] = (await new Response(probe.stdout).text()).trim().split(",").map(Number);
+  const { width: wide, height: high } = await sharp(poster).metadata();
   const small = !moving && wide! > SMALL ? `${name}-${SMALL}.jpg` : undefined;
   if (small) await ffmpeg("-frames:v", "1", "-vf", `scale=${SMALL}:-2`, `${dir}/${small}`);
   rmSync(source);

@@ -1,11 +1,6 @@
 /* ---------- Phigros++ ---------- */
 .text-link {
   color: var(--dim);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.text-link:hover {
-  color: var(--glow);
 }
 .small {
   font-size: 0.875rem;
@@ -56,7 +51,6 @@
   height: auto;
   padding: 0.625rem 0.875rem;
   resize: vertical;
-  font: inherit;
 }
 .sign-in-actions {
   justify-content: space-between;
@@ -71,17 +65,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
-}
-.friend-add {
   justify-content: flex-end;
+  gap: 0.75rem;
 }
 .friend-add .field {
   width: 16rem;
   max-width: 100%;
 }
 .friend-bar {
-  justify-content: flex-end;
   margin: 0 0 1.125rem;
 }
 .device-invite {
@@ -99,8 +90,6 @@
   font-size: clamp(1.25rem, 6.4vw, 2.125rem);
 }
 .invite-code b {
-  position: relative;
-  isolation: isolate;
   flex: 0 1 3.25rem;
   min-height: 1.6em;
   font-weight: 500;
@@ -112,12 +101,7 @@
   margin-left: 2.5%;
 }
 .invite-code b::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: rgb(255 255 255 / 0.12);
-  transform: skewX(var(--skew));
 }
 @supports (order: sibling-index()) {
   .invite-code b {
@@ -208,13 +192,9 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
-  padding: 0;
-  list-style: none;
   counter-reset: word;
 }
 .ppp-words li {
-  position: relative;
-  isolation: isolate;
   padding: 0.25rem 0.75rem;
   font-size: 0.9375rem;
   counter-increment: word;
@@ -226,12 +206,7 @@
   font-size: 0.6875rem;
 }
 .ppp-words li::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: rgb(255 255 255 / 0.09);
-  transform: skewX(var(--skew));
 }
 .ppp-lead {
   max-width: 60ch;
@@ -242,14 +217,15 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
   gap: 1.125rem;
-  margin: 1.125rem 0 1.375rem;
 }
+.text-link,
 .guide-steps a,
 .ppp-steps a:not(.btn),
 .ppp-page .meta a {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.text-link:hover,
 .guide-steps a:hover,
 .ppp-steps a:not(.btn):hover,
 .ppp-page .meta a:hover {
@@ -260,7 +236,7 @@
   padding: 0.0625rem 0.3125rem;
   background: var(--glass-strong);
   color: #ffd9a0;
-  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 0.875em;
   overflow-wrap: anywhere;
 }
@@ -269,8 +245,6 @@
   display: grid;
   gap: 0.5rem;
   margin: 0.875rem 0 1.125rem;
-  padding: 0;
-  list-style: none;
   counter-reset: step;
 }
 .ppp-steps > li {
@@ -315,7 +289,6 @@
 /* the ios steps patch the game's ipa in the page: a box to drop it on, then what the patcher finds in it as it goes */
 .patcher {
   --added: #ff4fa8;
-  grid-column: 2;
   container-type: inline-size;
   background: var(--glass-strong);
   outline: 1px dashed var(--faint);
@@ -354,7 +327,6 @@
 .patcher-details > summary {
   padding: 0 1.25rem 1rem;
   color: var(--dim);
-  cursor: pointer;
 }
 .patcher-found {
   display: grid;
@@ -372,16 +344,12 @@
 }
 .patcher-found h3 {
   font-size: 1.1875rem;
-  font-weight: 400;
 }
 .patcher-found :is(dl, table, ol, details, .patcher-map) {
-  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 0.8125rem;
 }
 .patcher-found :is(dl, ol, ul) {
-  margin: 0;
-  padding: 0;
-  list-style: none;
   overflow-wrap: anywhere;
 }
 .patcher-found dl,
@@ -399,12 +367,6 @@
 .patcher-found :is(dt, time, summary) {
   color: var(--dim);
 }
-.patcher-found dd {
-  margin: 0;
-}
-.patcher-found summary {
-  cursor: pointer;
-}
 .patcher-found details > :not(summary) {
   margin-top: 0.5rem;
 }
@@ -417,7 +379,6 @@
 }
 .patcher-map > div {
   position: relative;
-  flex-shrink: 1;
   min-width: 0;
   padding: 0.25rem 0.5rem;
   background: rgb(255 255 255 / 0.12);
@@ -448,9 +409,6 @@
   background: rgb(0 0 0 / 0.3);
   scrollbar-width: thin;
   scrollbar-color: rgb(255 255 255 / 0.35) transparent;
-}
-.patcher-scroll table {
-  min-width: 0;
 }
 .patcher-scroll :is(th, td) {
   padding: 0.25rem 0.75rem;

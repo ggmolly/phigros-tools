@@ -8,8 +8,6 @@ import type { GameKey, GameProgress, SongRecord } from "./modules";
  * first, so whatever it lacks is locked: a record alone doesn't make its chart playable.
  */
 
-/** The kinds of key, in the game's order (Key.kindOfKey). A key's value sits one slot after its kind's index. */
-export const KEY_KINDS = ["song", "collection", "illustration", "avatar"] as const;
 /** keys.json, made by scripts/build-keys.ts */
 export interface KeysFile {
   keys: Record<string, number>[];

@@ -1,4 +1,4 @@
-import { answer, call, type Signer } from "./phigrospp";
+import { request, type Signer } from "./phigrospp";
 import type { PlayerName } from "./plays";
 
 /**
@@ -16,10 +16,10 @@ export interface Friendship {
   playing: { id: string; level: string } | null;
 }
 
-const request = async (signer: Signer, method: string, player = "") =>
-  answer<Friendship[]>(await call(signer, method, "/api/friendships", player));
+const friendships = (signer: Signer, method: string, player = "") =>
+  request<Friendship[]>(signer, method, "/api/friendships", player);
 
-export const listFriends = (signer: Signer) => request(signer, "POST");
+export const listFriends = (signer: Signer) => friendships(signer, "POST");
 /** `player` is an id, or a name#0042 as typed. */
-export const addFriend = (signer: Signer, player: string) => request(signer, "PUT", player);
-export const removeFriend = (signer: Signer, id: string) => request(signer, "DELETE", id);
+export const addFriend = (signer: Signer, player: string) => friendships(signer, "PUT", player);
+export const removeFriend = (signer: Signer, id: string) => friendships(signer, "DELETE", id);

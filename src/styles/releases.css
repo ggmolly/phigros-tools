@@ -62,7 +62,8 @@
     color 0.15s ease,
     border-color 0.15s ease;
 }
-.release-toc a:hover {
+.release-toc a:hover,
+.release-around a:hover {
   color: var(--glow);
 }
 .release-toc a[aria-current] {
@@ -99,9 +100,6 @@ html:has(.release-toc) {
   align-items: center;
   gap: 0.5rem;
   color: var(--dim);
-}
-.release-around a:hover {
-  color: var(--glow);
 }
 .release-around .newer .button-arrow {
   order: -1;

@@ -4,9 +4,8 @@ import { canonicalSongId, isLevel } from "../../../src/catalog";
 import { validMods } from "../../../src/modifiers";
 import { REPLAY_SIGNED, replayDomain, replayHeader } from "../../../src/pigeon";
 import { topics } from "../../../src/topics";
-import { signed, verifySignature } from "../../auth";
+import { signedPlayer, verifySignature } from "../../auth";
 import { note } from "../../log";
-import { player } from "../../players";
 import { announce, queueVerify } from "../../queue";
 import { addReplay, playedBy, REPLAY_DIR } from "../../replays";
 
@@ -14,9 +13,7 @@ import { addReplay, playedBy, REPLAY_DIR } from "../../replays";
 // replaces an imported record of the same score. sending it again changes nothing, and a play another player sent
 // first is theirs
 export default defineHandler(async (event) => {
-  const { key, device, body } = await signed(event);
-  const found = await player(key);
-  if (!found) throw HTTPError.status(403, "Not registered");
+  const { key, device, body, found } = await signedPlayer(event);
   const data = body.subarray(0, -REPLAY_SIGNED);
   const signer = body.subarray(-REPLAY_SIGNED, -64);
   let header: ReturnType<typeof replayHeader>;

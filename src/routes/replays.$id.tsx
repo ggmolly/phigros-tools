@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { catalogSong } from "../catalog";
-import { Arrow } from "../components/arrow";
+import { BackLink } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
 import { SiteHeader } from "../components/chrome";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
@@ -16,7 +16,7 @@ import { LEVELS, type LevelName } from "../modules";
 import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../pigeon";
 import { type Chart, parseChart, type RawChart } from "../player/chart";
 import { decodePhc } from "../player/phc";
-import { CARDS, getReplayInfo } from "../plays";
+import { CARDS, getReplayInfo, tagOf } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/replays/$id")({
     const song = info && catalogSong(info.song);
     if (!info || !song) return {};
     const constant = song.constants[LEVELS.indexOf(info.level as LevelName)] ?? 0;
-    const tag = `${info.player.name}#${String(info.player.number).padStart(4, "0")}`;
+    const tag = tagOf(info.player);
     // EZ and HD are also difficulties, so text names the modifiers in full
     const modifiers = info.mods
       ? ` · ${activeMods(info.mods)
@@ -41,21 +41,19 @@ export const Route = createFileRoute("/replays/$id")({
           .join(", ")} ${multiplierLabel(info.mods)}`
       : "";
     return {
-      meta: [
-        ...pageMeta({
-          title: `${tag} · ${song.title} (${info.level})`,
-          description: `${song.artist} · ${info.level} ${constant.toFixed(1)} · ${score7(info.total)} · ${info.accuracy.toFixed(2)}%${modifiers}`,
-          path: `/replays/${params.id}`,
-          locale,
-          themeColor: info.themeColor,
-          image: {
-            url: `${SITE}/og/replay/${params.id}.jpg`,
-            ...CARDS.replay,
-            alt: `${tag}, ${song.title} (${info.level}), ${score7(info.total)}`,
-          },
-        }),
-        { name: "robots", content: "noindex" },
-      ],
+      meta: pageMeta({
+        title: `${tag} · ${song.title} (${info.level})`,
+        description: `${song.artist} · ${info.level} ${constant.toFixed(1)} · ${score7(info.total)} · ${info.accuracy.toFixed(2)}%${modifiers}`,
+        path: `/replays/${params.id}`,
+        locale,
+        themeColor: info.themeColor,
+        image: {
+          url: `${SITE}/og/replay/${params.id}.jpg`,
+          ...CARDS.replay,
+          alt: `${tag}, ${song.title} (${info.level}), ${score7(info.total)}`,
+        },
+        noindex: true,
+      }),
     };
   },
   component: ReplayPage,
@@ -119,16 +117,11 @@ function ReplayPage() {
       <main className="app-shell">
         {song && (
           <div className="player-head">
-            <Link
+            <BackLink
               to="/charts/$id/plays/$level"
               params={{ id: song.id, level }}
-              className="btn btn-ghost"
               aria-label={t.tabs.leaderboard}
-            >
-              <span className="chart-player-back">
-                <Arrow />
-              </span>
-            </Link>
+            ></BackLink>
             <div className="player-heading">
               <h1>
                 <Link to="/charts/$id" params={{ id: song.id }} className="song-link">

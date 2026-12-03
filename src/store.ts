@@ -99,14 +99,6 @@ export async function listSnapshots(): Promise<SnapshotV1[]> {
   return snapshots.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
 }
 
-export async function deleteSnapshot(id: string): Promise<void> {
-  await transaction(STORE, "readwrite", (store) => store.delete(id));
-}
-
-export async function clearSnapshots(): Promise<void> {
-  await transaction(STORE, "readwrite", (store) => store.clear());
-}
-
 export async function listCredentials(): Promise<Credential[]> {
   return transaction<Credential[]>(CREDENTIALS, "readonly", (store) => store.getAll());
 }

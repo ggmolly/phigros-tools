@@ -23,6 +23,32 @@ export const concat = (parts: Uint8Array[]) => {
   return out;
 };
 
+/** Files one after the other, each a 1 byte name length, the name, a 4 byte LE length and the file. */
+export function unpack(body: Uint8Array): Record<string, Uint8Array> {
+  const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
+  const files: Record<string, Uint8Array> = {};
+  for (let at = 0; at < body.length; ) {
+    const name = new TextDecoder().decode(body.subarray(at + 1, at + 1 + body[at]!));
+    at += 1 + body[at]!;
+    const size = view.getUint32(at, true);
+    files[name] = body.subarray(at + 4, at + 4 + size);
+    at += 4 + size;
+  }
+  return files;
+}
+
+export function pack(files: Record<string, Uint8Array>) {
+  return concat(
+    Object.entries(files).flatMap(([name, data]) => {
+      const head = new Uint8Array(1 + name.length + 4);
+      head[0] = name.length;
+      head.set(text(name), 1);
+      new DataView(head.buffer).setUint32(1 + name.length, data.length, true);
+      return [head, data];
+    }),
+  );
+}
+
 /** The key of its PKCS#8 bytes, as `bun bot/keys.ts` makes them. */
 export async function secretKey(pkcs8: Uint8Array): Promise<Signer> {
   const key = await crypto.subtle.importKey("pkcs8", pkcs8 as BufferSource, "Ed25519", true, [

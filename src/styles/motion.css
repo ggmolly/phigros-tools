@@ -24,7 +24,6 @@
     clip-path: inset(0);
   }
 }
-
 @keyframes pop {
   from {
     opacity: 0;
@@ -56,6 +55,9 @@
 .song-diff-table tbody tr:nth-child(-n + 24),
 .table-scroll tbody tr:nth-child(-n + 24) {
   animation: slide-in 0.55s var(--ease) backwards;
+  @supports (order: sibling-index()) {
+    animation-delay: calc(120ms + min(sibling-index(), 16) * 30ms);
+  }
 }
 @supports (order: sibling-index()) {
   .panel,
@@ -66,16 +68,6 @@
   }
   .gallery-card:nth-child(-n + 24) {
     animation-delay: calc(sibling-index() * 25ms);
-  }
-  .profile-list > li,
-  .song-list > li:nth-child(-n + 30),
-  .target-list > li,
-  .device-list > li,
-  .guide-steps > li,
-  .song-links li,
-  .song-diff-table tbody tr:nth-child(-n + 24),
-  .table-scroll tbody tr:nth-child(-n + 24) {
-    animation-delay: calc(120ms + min(sibling-index(), 16) * 30ms);
   }
 }
 
@@ -106,14 +98,12 @@ dialog[open]::backdrop {
 .topbar {
   view-transition-name: topbar;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  mix-blend-mode: normal;
-}
 ::view-transition-old(root) {
+  mix-blend-mode: normal;
   animation: none;
 }
 ::view-transition-new(root) {
+  mix-blend-mode: normal;
   animation: wipe 0.5s var(--circ);
 }
 @keyframes wipe {

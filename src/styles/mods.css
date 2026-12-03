@@ -15,7 +15,8 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 40rem), 1fr));
   gap: 1.125rem;
 }
-.mods > li {
+.mods > li,
+.mod-side {
   container-type: inline-size;
 }
 
@@ -107,9 +108,6 @@
 .mod-page > .chart-player-bar {
   grid-column: 1 / -1;
   margin-bottom: 0;
-}
-.mod-side {
-  container-type: inline-size;
 }
 @media (min-width: 64em) {
   .mod-page {

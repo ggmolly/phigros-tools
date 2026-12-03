@@ -1,6 +1,7 @@
 import { MOD_COLORS, MOD_PATHS } from "../components/modifiers";
 import { rankOf, score7 } from "../components/primitives";
-import { activeMods, noteAlpha, totalOf } from "../modifiers";
+import type { Judgement } from "../judge";
+import { activeMods, clamp, type ModId, noteAlpha, totalOf } from "../modifiers";
 import { type BlockPose, blockPose, enabled, visible } from "./blocks";
 import {
   type Chart,
@@ -29,13 +30,20 @@ const NOTES = [
 ] as const;
 export type Art = Record<(typeof NOTES)[number], HTMLImageElement>;
 
+// a note's art by its type: plain, then highlighted when another falls with it
+const NOTE_ART = {
+  1: ["tap", "tap-hl"],
+  2: ["drag", "drag-hl"],
+  4: ["flick", "flick-hl"],
+} as Record<number, readonly [(typeof NOTES)[number], (typeof NOTES)[number]]>;
+
 /**
  * A played chart, from a replay's judgement: each note's judgement and when it happened (hit or missed), and the
  * combo and score at a time. Without one, every note is drawn as hit on time.
  */
 export interface Play {
   /** hit: when it was hit (a hold: its head, also when dropped later), end: when its judgement came */
-  judged: Map<Note, { judgement: "perfect" | "good" | "bad" | "miss"; hit?: number; end: number }>;
+  judged: Map<Note, { judgement: Judgement; hit?: number; end: number }>;
   /** counts: the perfects, goods, bads and misses judged so far */
   state: (t: number) => {
     combo: number;
@@ -44,7 +52,7 @@ export interface Play {
     counts: [number, number, number, number];
   };
   /** the hits with a timing (drags and flicks have none) by time: ms late (negative early), and osu!'s running average */
-  timing: { at: number; ms: number; judgement: "perfect" | "good" | "bad"; average: number }[];
+  timing: { at: number; ms: number; judgement: Exclude<Judgement, "miss">; average: number }[];
   /** the perfect, good and bad windows in ms */
   windows: [number, number, number];
   /** the modifiers it was played with (src/modifiers.ts) */
@@ -147,8 +155,6 @@ function noise(seed: number) {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 }
-
-const clamp = (x: number) => Math.min(1, Math.max(0, x));
 
 /**
  * The hit effect, drawn after the game's sheet of 30 frames (in its pixels, `unit` canvas pixels each): a disc that
@@ -333,8 +339,7 @@ export function drawScene(
       const y = (n.fp - floor) * n.speed;
       if (y < -0.001 && !fading) continue;
       ctx.globalAlpha *= shown(y);
-      const name = ({ 1: "tap", 2: "drag", 4: "flick" } as const)[n.type];
-      put(art[n.multi ? (`${name}-hl` as const) : name], x, -y * unitY);
+      put(art[NOTE_ART[n.type]![n.multi ? 1 : 0]], x, -y * unitY);
     }
   }
   ctx.globalAlpha = 1;
@@ -440,9 +445,16 @@ export function drawHud(
     ctx.strokeStyle = "#06202b";
     ctx.lineWidth = 2;
     ctx.lineCap = ctx.lineJoin = "round";
-    ctx.stroke(new Path2D(MOD_PATHS[id]));
+    ctx.stroke(modPath(id));
   });
   ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+// built on first use: Path2D is a browser class
+const modPaths: Partial<Record<ModId, Path2D>> = {};
+function modPath(id: ModId) {
+  modPaths[id] ??= new Path2D(MOD_PATHS[id]);
+  return modPaths[id];
 }
 
 const outQuint = (x: number) => 1 - (1 - x) ** 5;

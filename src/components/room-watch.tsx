@@ -3,6 +3,7 @@ import { catalogSong } from "../catalog";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { createJudge } from "../judge";
+import { wsUrl } from "../live";
 import { modChart } from "../modifiers";
 import { LEVELS, type LevelName } from "../modules";
 import { decodeReplay, type ReplayFrame } from "../pigeon";
@@ -15,6 +16,7 @@ import type { RoomChart, RoomView } from "../rooms";
 import { Arrow } from "./arrow";
 import { ChartPlayer } from "./chart-player";
 import { PlayerTag } from "./plays";
+import { DialogHead } from "./primitives";
 
 const RECONNECT = 2000; // ms before a dropped connection is made again
 
@@ -33,7 +35,7 @@ export function useRoomWatch(id: string) {
   // what a dropped connection takes up again: the password, who's followed and how many of their parts came
   const kept = useRef({ password: "", player: "", parts: 0, over: true });
   const [connect] = useState(() => () => {
-    const ws = new WebSocket(`${location.origin.replace(/^http/, "ws")}/api/room`);
+    const ws = new WebSocket(wsUrl("/api/room"));
     const { player, parts } = kept.current;
     ws.onopen = () => {
       ws.send(JSON.stringify({ t: "watch", room: id, password: kept.current.password }));
@@ -103,13 +105,7 @@ export function WatchDialog({
   }, [open]);
   return (
     <dialog ref={dialog} closedby="any" aria-labelledby="watch-heading" onClose={onClose}>
-      <form method="dialog" className="dialog-head">
-        <h2 id="watch-heading">{t.rooms.watchTitle}</h2>
-        {/* biome-ignore lint/a11y/useButtonType: the default submit type closes the method="dialog" form. */}
-        <button className="dialog-close" aria-label={t.ppp.close}>
-          ×
-        </button>
-      </form>
+      <DialogHead id="watch-heading" title={t.rooms.watchTitle} close={t.ppp.close} />
       <form
         onSubmit={(e) => {
           e.preventDefault();

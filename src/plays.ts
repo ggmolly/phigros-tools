@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { serverFetch } from "nitro/app";
 import { game } from "./game";
+import type { Tally } from "./pigeon";
 import type { Role } from "./roles";
 /** The leaderboard, from players' uploaded bests: `GET /api/players`, `GET /api/charts` and `GET /api/charts/<id>/<level>`. */
 
@@ -13,8 +14,11 @@ export interface PlayerName {
   avatar: string;
 }
 
-/** A player as name#number, the number on 4 digits. */
-export const tagOf = ({ name, number }: PlayerName) => `${name}#${String(number).padStart(4, "0")}`;
+/** A player's number on 4 digits, as their tag shows it. */
+export const tagNumber = (number: number) => String(number).padStart(4, "0");
+
+/** A player as name#number. */
+export const tagOf = ({ name, number }: PlayerName) => `${name}#${tagNumber(number)}`;
 
 /**
  * What counts on the leaderboard: a verified replay, or a record the player's game sent, with no replay. A declared
@@ -52,7 +56,9 @@ export interface Play extends Modded {
 }
 
 /** Who played a replay and what they got, from `GET /api/replays/<id>/info`. */
-export interface ReplayInfo extends Modded {
+export interface ReplayInfo
+  extends Modded,
+    Pick<Tally, "maxcombo" | "perfect" | "good" | "bad" | "miss"> {
   player: PlayerName;
   song: string;
   level: string;
@@ -63,11 +69,6 @@ export interface ReplayInfo extends Modded {
   /** Its timing accuracy (`timingAccuracy` in src/judge.ts), null until the worker judged it. */
   timing: number | null;
   fc: boolean;
-  maxcombo: number;
-  perfect: number;
-  good: number;
-  bad: number;
-  miss: number;
   /** The Phigros++ version it was played with. */
   phigrospp: string;
 }
@@ -113,7 +114,6 @@ export interface PlayedChart extends Modded {
   replay: string | null;
 }
 
-/** A player's page, from `GET /api/players/<id>`: their profile, stats and plays, like an osu! profile. */
 /** Some of a list, and whether more follow. */
 export interface Page<T> {
   items: T[];
@@ -133,6 +133,7 @@ export interface Activity {
 export const LIST_FIRST = 12;
 export const LIST_MORE = 30;
 
+/** A player's page, from `GET /api/players/<id>`: their profile, stats and plays, like an osu! profile. */
 export interface PlayerProfile {
   player: PlayerName;
   /** Each shows as a tag on their card, "admin" opens /admin too. */
@@ -172,7 +173,7 @@ export const PLAYS_PAGE = 50;
 export const CARDS = { player: { width: 1600, height: 900 }, replay: { width: 1200, height: 630 } };
 
 // the API read inside the server, during the server render too, so link previews show what the page does
-async function api<T>(path: string, init?: RequestInit): Promise<T | null> {
+export async function api<T>(path: string, init?: RequestInit): Promise<T | null> {
   const response = await serverFetch(path, init);
   return response.ok ? response.json() : null;
 }

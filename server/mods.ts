@@ -1,7 +1,8 @@
-import { createHash, createPublicKey, verify } from "node:crypto";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { strFromU8, unzipSync } from "fflate";
 import type { Block, Media, Mod } from "../src/mods";
+import { verifySignature } from "./auth";
 import { config } from "./config";
 import { log } from "./log";
 import { shown } from "./media";
@@ -16,7 +17,6 @@ export const MODS_DIR = "./data/catalog";
 const ASSET_CAP = 32 * 1024 * 1024; // as the game refuses bigger ones
 const MEDIA_CAP = 64 * 1024 * 1024;
 const DOMAIN = "phigros++ mod v1\0"; // what mod/scripts/mod.mjs signs under
-const SPKI = Buffer.from("302a300506032b6570032100", "hex"); // a raw ed25519 public key's der prefix
 const WIDTH = 854;
 const MEDIA_MAX = 8; // media of a README, the others aren't shown
 const TEXT_MAX = 12000; // characters of a README
@@ -122,15 +122,10 @@ async function release(repo: string, key: Buffer, { tag_name: tag, assets }: Rel
     Buffer.from(`${DOMAIN}${repo}\0${tag}\0`),
     createHash("sha512").update(data).digest(),
   ]);
-  const publicKey = createPublicKey({
-    key: Buffer.concat([SPKI, key]),
-    format: "der",
-    type: "spki",
-  });
   if (
     signed.length !== 96 ||
     !key.equals(signed.subarray(0, 32)) ||
-    !verify(null, message, publicKey, signed.subarray(32))
+    !verifySignature(key, message, signed.subarray(32))
   )
     throw new Error("its latest release isn't signed by its author's key");
   return { file: asset.name as Mod["file"], size: data.length, hooks: hooksOf(asset.name, data) };
@@ -238,7 +233,7 @@ let listed: { at: number; mods: Mod[] } | undefined;
 
 /** The catalog as it was last written, read again once the worker wrote it again. */
 export function listedMods(): Mod[] {
-  const at = existsSync(INDEX) ? statSync(INDEX).mtimeMs : 0;
+  const at = statSync(INDEX, { throwIfNoEntry: false })?.mtimeMs ?? 0;
   if (listed?.at !== at)
     listed = { at, mods: at ? JSON.parse(readFileSync(INDEX, "utf8")).mods : [] };
   return listed.mods;

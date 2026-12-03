@@ -7,7 +7,7 @@ import { ChartLink, PlaysFrom, RankingSearch, ScopeSwitch } from "../components/
 import { Difficulty } from "../components/primitives";
 import { useFormat, useT } from "../i18n";
 import { getChartCounts } from "../plays";
-import { headT, pageLinks, pageMeta } from "../seo";
+import { headT, pageHead } from "../seo";
 
 // the charts, beside the players (leaderboard.index.tsx) whose search and pages don't reload them. the server counts
 // them once a minute (server/replays.ts), so they're kept as long
@@ -21,15 +21,12 @@ export const Route = createFileRoute("/leaderboard")({
   staleTime: 60_000,
   head: ({ match }) => {
     const { locale, t } = headT(match);
-    return {
-      meta: pageMeta({
-        title: t.tabs.leaderboard,
-        description: t.leaderboard.description,
-        path: "/leaderboard",
-        locale,
-      }),
-      links: pageLinks("/leaderboard", locale),
-    };
+    return pageHead({
+      title: t.tabs.leaderboard,
+      description: t.leaderboard.description,
+      path: "/leaderboard",
+      locale,
+    });
   },
   component: LeaderboardPage,
 });

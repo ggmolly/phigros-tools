@@ -1,6 +1,9 @@
 import { UAParser } from "ua-parser-js";
 import { AppError } from "./i18n/errors";
-import { concat, type Signer, signedRequest } from "./signing";
+import { concat, type Signer, secretKey, signedRequest } from "./signing";
+
+export { pack, unpack } from "./signing";
+
 import WORDS from "./words.txt?raw";
 
 /**
@@ -84,6 +87,14 @@ export async function answer<T>(response: Response): Promise<T> {
   throw new AppError("pppServer", String(response.status));
 }
 
+/** A signed call and its answer's JSON. */
+export const request = async <T>(
+  signer: Signer,
+  method: string,
+  path: string,
+  body?: Uint8Array | string,
+) => answer<T>(await call(signer, method, path, body));
+
 /** A new key for this browser, its private half never leaving WebCrypto. */
 export async function newSigner(): Promise<Signer> {
   const pair = (await crypto.subtle.generateKey("Ed25519", false, [
@@ -125,9 +136,7 @@ export async function seedSigner(seed: Uint8Array): Promise<Signer> {
     Uint8Array.fromHex("302e020100300506032b657004220420"),
     new Uint8Array(hashed, 0, 32),
   ]);
-  const key = await crypto.subtle.importKey("pkcs8", pkcs8, "Ed25519", true, ["sign"]);
-  const { x } = await crypto.subtle.exportKey("jwk", key);
-  return { key, public: Uint8Array.fromBase64(x!, { alphabet: "base64url" }) };
+  return secretKey(pkcs8);
 }
 
 /** This browser as the Devices list names it. */
@@ -139,43 +148,15 @@ export function deviceName(): string {
 /** Joins the profile of a code with a new key for this browser. */
 export async function redeem(code: string): Promise<{ signer: Signer; me: Me }> {
   const signer = await newSigner();
-  await answer(
-    await call(signer, "PUT", "/api/devices", JSON.stringify({ code, name: deviceName() })),
-  );
-  return { signer, me: await answer<Me>(await call(signer, "POST", "/api/me")) };
+  await request(signer, "PUT", "/api/devices", JSON.stringify({ code, name: deviceName() }));
+  return { signer, me: await request<Me>(signer, "POST", "/api/me") };
 }
 
 /** Signs this browser in with the profile's own key: it makes a code, which a new key redeems. */
 export async function joinBrowser(owner: Signer) {
-  const { code } = await answer<{ code: string }>(await call(owner, "POST", "/api/invite"));
+  const { code } = await request<{ code: string }>(owner, "POST", "/api/invite");
   return redeem(code);
 }
 
 export const signInWithPhrase = async (phrase: string) =>
   joinBrowser(await seedSigner(phraseSeed(phrase)));
-
-/** Files one after the other, each a 1 byte name length, the name, a 4 byte LE length and the file. */
-export function unpack(body: Uint8Array): Record<string, Uint8Array> {
-  const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
-  const files: Record<string, Uint8Array> = {};
-  for (let at = 0; at < body.length; ) {
-    const name = new TextDecoder().decode(body.subarray(at + 1, at + 1 + body[at]!));
-    at += 1 + body[at]!;
-    const size = view.getUint32(at, true);
-    files[name] = body.subarray(at + 4, at + 4 + size);
-    at += 4 + size;
-  }
-  return files;
-}
-
-export function pack(files: Record<string, Uint8Array>): Uint8Array {
-  return concat(
-    Object.entries(files).flatMap(([name, data]) => {
-      const head = new Uint8Array(1 + name.length + 4);
-      head[0] = name.length;
-      head.set(new TextEncoder().encode(name), 1);
-      new DataView(head.buffer).setUint32(1 + name.length, data.length, true);
-      return [head, data];
-    }),
-  );
-}

@@ -21,9 +21,12 @@ function sendTopics() {
   });
 }
 
+/** A WebSocket to one of the server's paths. */
+export const wsUrl = (path: string) => `${location.origin.replace(/^http/, "ws")}${path}`;
+
 function connect() {
   retry = undefined;
-  socket = new WebSocket(`${location.origin.replace(/^http/, "ws")}/api/ws`);
+  socket = new WebSocket(wsUrl("/api/ws"));
   socket.onopen = () => {
     sendTopics();
     // what changed while it was gone is fetched again

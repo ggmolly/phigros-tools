@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { ComponentProps, CSSProperties } from "react";
 import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
@@ -61,7 +61,7 @@ export function PhiSlot({ index }: { index: number }) {
 }
 
 export function Difficulty({ level }: { level: string }) {
-  return <span className={`difficulty difficulty-${level.toLowerCase()}`}>{level}</span>;
+  return <span className={`difficulty level-${level.toLowerCase()}`}>{level}</span>;
 }
 
 /** "All / EZ / HD / IN / AT" segmented filter, shared by the Records table and the /charts list. */
@@ -83,7 +83,7 @@ export function DifficultyFilter({
         <button
           key={kind}
           type="button"
-          className={`seg-option seg-${kind!.toLowerCase()}`}
+          className={`seg-option level-${kind!.toLowerCase()}`}
           aria-pressed={value === optionValue}
           onClick={() => onChange(optionValue!)}
         >
@@ -265,5 +265,42 @@ export function Switch({
       </svg>
       <span className="switch-thumb" aria-hidden="true" />
     </button>
+  );
+}
+
+/** A labelled native select: the label sits over the field, `props` go to the <select>. */
+export function Select({ label, ...props }: { label: string } & ComponentProps<"select">) {
+  return (
+    <label className="select">
+      <span className="select-label">{label}</span>
+      <select className="select-field" {...props} />
+    </label>
+  );
+}
+
+export function TableHead({ names }: { names: string[] }) {
+  return (
+    <thead>
+      <tr>
+        {names.map((name) => (
+          <th key={name} scope="col">
+            {name}
+          </th>
+        ))}
+      </tr>
+    </thead>
+  );
+}
+
+/** The heading of a dialog with the × that closes it, as a method="dialog" form. */
+export function DialogHead({ id, title, close }: { id: string; title: string; close: string }) {
+  return (
+    <form method="dialog" className="dialog-head">
+      <h2 id={id}>{title}</h2>
+      {/* biome-ignore lint/a11y/useButtonType: the default submit type closes the method="dialog" form. */}
+      <button className="dialog-close" aria-label={close}>
+        ×
+      </button>
+    </form>
   );
 }

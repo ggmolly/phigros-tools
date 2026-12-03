@@ -8,15 +8,13 @@ export const Route = createFileRoute("/_tool/friends")({
   head: ({ match }) => {
     const { locale, t } = headT(match);
     return {
-      meta: [
-        ...pageMeta({
-          title: t.tabs.friends,
-          description: t.pppPage.description,
-          path: "/friends",
-          locale,
-        }),
-        { name: "robots", content: "noindex" },
-      ],
+      meta: pageMeta({
+        title: t.tabs.friends,
+        description: t.pppPage.description,
+        path: "/friends",
+        locale,
+        noindex: true,
+      }),
     };
   },
   component: FriendsRoute,

@@ -98,6 +98,18 @@ const OG_LOCALE: Record<Locale, string> = {
   ms: "ms_MY",
 };
 
+interface PageMeta {
+  title: string;
+  description: string;
+  path: string;
+  locale: Locale;
+  image?: Image;
+  themeColor?: string;
+  type?: "website" | "music.song";
+  /** Out of search results, as the pages of a signed-in profile are. */
+  noindex?: boolean;
+}
+
 /**
  * Every tag a page needs for search results and link previews (Discord, X, Telegram…). Child routes'
  * tags replace the root's by name/property, so each page passes all of them. `title` is the page's own
@@ -112,15 +124,8 @@ export function pageMeta({
   image = siteImage(locale),
   themeColor = "#8fdcff",
   type = "website",
-}: {
-  title: string;
-  description: string;
-  path: string;
-  locale: Locale;
-  image?: Image;
-  themeColor?: string;
-  type?: "website" | "music.song";
-}) {
+  noindex = false,
+}: PageMeta) {
   return [
     { title: title === SITE_NAME ? title : `${title} · ${SITE_NAME}` },
     { name: "description", content: description },
@@ -136,8 +141,15 @@ export function pageMeta({
     { property: "og:image:height", content: String(image.height) },
     { property: "og:image:alt", content: image.alt },
     { name: "twitter:card", content: "summary_large_image" },
+    ...(noindex ? [{ name: "robots", content: "noindex" }] : []),
   ];
 }
+
+/** A page's tags and its language links, the path written once. */
+export const pageHead = (meta: PageMeta) => ({
+  meta: pageMeta(meta),
+  links: pageLinks(meta.path, meta.locale),
+});
 
 /** A `<script type="application/ld+json">` head entry; "<" is escaped so the JSON can't close the tag. */
 export function jsonLd(data: object) {

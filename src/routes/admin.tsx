@@ -9,6 +9,7 @@ import { Stat } from "../components/primitives";
 import { LinePlot } from "../components/rks-history";
 import { useFormat } from "../i18n";
 import { MODS } from "../modifiers";
+import { tagNumber } from "../plays";
 import styles from "../styles/admin.css?url";
 
 /*
@@ -94,7 +95,13 @@ function Failed({ error }: { error?: string }) {
   return error ? <p className="warning">{error}</p> : null;
 }
 
-function Table({ head, rows }: { head: string[]; rows: (React.ReactNode[] | undefined)[] }) {
+function Table({
+  head,
+  rows,
+}: {
+  head: string[];
+  rows: (React.ReactNode[] | false | undefined)[];
+}) {
   return (
     <div className="chart-stats-scroll">
       <table className="song-diff-table">
@@ -163,7 +170,7 @@ const percent = (part: number, whole: number) =>
 const size = (bytes: number) =>
   bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${(bytes / 1e6).toFixed(1)} MB`;
 const tag = (player: { name: string; number: number }) =>
-  `${player.name}#${String(player.number).padStart(4, "0")}`;
+  `${player.name}#${tagNumber(player.number)}`;
 // a count of each of the last days reads its day, then what the tip adds
 const dated = (day: string) =>
   new Date(day).toLocaleDateString("en-GB", { month: "short", day: "numeric", timeZone: "UTC" });
@@ -185,6 +192,32 @@ function Panel({
       </div>
       {children}
     </section>
+  );
+}
+
+function Daily<Row extends { day: string }>({
+  rows,
+  count,
+  label,
+  tip,
+}: {
+  rows: Row[];
+  count: (row: Row) => number;
+  label: string;
+  tip: (row: Row) => React.ReactNode;
+}) {
+  return (
+    <Bars
+      values={rows.map(count)}
+      label={label}
+      ends={[dated(rows[0]!.day), dated(rows.at(-1)!.day)]}
+      tip={(at) => (
+        <>
+          <span className="meta">{dated(rows[at]!.day)}</span>
+          {tip(rows[at]!)}
+        </>
+      )}
+    />
   );
 }
 
@@ -281,11 +314,7 @@ function TrafficTab() {
     data?.hours.find((cell) => cell.dow === (weekday + 1) % 7 && cell.hour === hour)?.views ?? 0;
   return (
     <>
-      <section className="panel">
-        <div className="panel-head">
-          <h2 className="panel-title">Visitors</h2>
-          <Choice options={DAYS} chosen={days} name="days" />
-        </div>
+      <Panel title="Visitors" side={<Choice options={DAYS} chosen={days} name="days" />}>
         <Failed error={error} />
         {data && (
           <>
@@ -313,7 +342,7 @@ function TrafficTab() {
             />
           </>
         )}
-      </section>
+      </Panel>
       <section className="panel">
         <h2 className="panel-title">On the Way to Phigros++</h2>
         <Table
@@ -322,7 +351,7 @@ function TrafficTab() {
             ...(data?.way ?? []).map((row) => [row.name, row.views, row.visitors]),
             data && ["Profiles made", "", data.profiles],
             data?.downloads != null && ["Installer downloads, all time", "", data.downloads],
-          ].map((row) => row || undefined)}
+          ]}
         />
       </section>
       <Panel title="Pages Seen by Hour, UTC">
@@ -369,29 +398,19 @@ function PlayersTab() {
         />
       </Panel>
       <Panel title="Profiles Made a Day">
-        <Bars
-          values={data.made.map((day) => day.n)}
+        <Daily
+          rows={data.made}
+          count={(day) => day.n}
           label={`Profiles made a day over ${days} days`}
-          ends={[dated(data.made[0]!.day), dated(data.made.at(-1)!.day)]}
-          tip={(at) => (
-            <>
-              <span className="meta">{dated(data.made[at]!.day)}</span>
-              <span>{data.made[at]!.n} made</span>
-            </>
-          )}
+          tip={(day) => <span>{day.n} made</span>}
         />
       </Panel>
       <Panel title="Players Who Played a Day">
-        <Bars
-          values={data.active.map((day) => day.n)}
+        <Daily
+          rows={data.active}
+          count={(day) => day.n}
           label={`Players who played a day over ${days} days`}
-          ends={[dated(data.active[0]!.day), dated(data.active.at(-1)!.day)]}
-          tip={(at) => (
-            <>
-              <span className="meta">{dated(data.active[at]!.day)}</span>
-              <span>{data.active[at]!.n} played</span>
-            </>
-          )}
+          tip={(day) => <span>{day.n} played</span>}
         />
       </Panel>
       <div className="admin-tops">
@@ -460,30 +479,28 @@ function GameTab() {
             ["Players a match", (totals.seats / Math.max(1, totals.matches)).toFixed(1)],
           ]}
         />
-        <Bars
-          values={data.days.map((day) => day.plays)}
+        <Daily
+          rows={data.days}
+          count={(day) => day.plays}
           label={`Songs played a day over ${days} days`}
-          ends={[dated(data.days[0]!.day), dated(data.days.at(-1)!.day)]}
-          tip={(at) => (
+          tip={(day) => (
             <>
-              <span className="meta">{dated(data.days[at]!.day)}</span>
-              <span>{data.days[at]!.plays} songs</span>
-              <span>{data.days[at]!.players} players</span>
-              <span>{data.days[at]!.hours.toFixed(1)} hours</span>
+              <span>{day.plays} songs</span>
+              <span>{day.players} players</span>
+              <span>{day.hours.toFixed(1)} hours</span>
             </>
           )}
         />
       </Panel>
       <Panel title="Replays Sent a Day">
-        <Bars
-          values={data.replays.map((day) => day.n)}
+        <Daily
+          rows={data.replays}
+          count={(day) => day.n}
           label={`Replays sent a day over ${days} days`}
-          ends={[dated(data.replays[0]!.day), dated(data.replays.at(-1)!.day)]}
-          tip={(at) => (
+          tip={(day) => (
             <>
-              <span className="meta">{dated(data.replays[at]!.day)}</span>
-              <span>{data.replays[at]!.n} sent</span>
-              <span>{data.replays[at]!.verified} verified</span>
+              <span>{day.n} sent</span>
+              <span>{day.verified} verified</span>
             </>
           )}
         />
@@ -669,11 +686,7 @@ function ErrorsTab() {
   );
   return (
     <>
-      <section className="panel">
-        <div className="panel-head">
-          <h2 className="panel-title">Server Errors</h2>
-          <Choice options={RANGES} chosen={range} name="range" />
-        </div>
+      <Panel title="Server Errors" side={<Choice options={RANGES} chosen={range} name="range" />}>
         <Failed error={server.error} />
         <Table
           head={["Event", "Error", "Route", "Times", "Last"]}
@@ -691,7 +704,7 @@ function ErrorsTab() {
             when(row.last!),
           ])}
         />
-      </section>
+      </Panel>
       <section className="panel">
         <h2 className="panel-title">Page Errors</h2>
         <Failed error={pages.error} />
@@ -731,11 +744,7 @@ function LogsTab() {
   const { range = "24h", q = "" } = Route.useSearch();
   const { data, error } = useLogs(`_time:${range} ${q || "*"} | sort by (_time) desc`, 200);
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">Logs</h2>
-        <Choice options={RANGES} chosen={range} name="range" />
-      </div>
+    <Panel title="Logs" side={<Choice options={RANGES} chosen={range} name="range" />}>
       <Ask
         name="q"
         value={q}
@@ -769,7 +778,7 @@ function LogsTab() {
         </details>
       ))}
       {data?.length === 0 && <p className="meta">No line matches.</p>}
-    </section>
+    </Panel>
   );
 }
 
@@ -937,7 +946,7 @@ function FoundPlayers({ typed }: { typed: string }) {
                 `Device ${device.name}${device.removed ? ", removed" : ""}`,
                 when(device.added),
               ]),
-            ].map((row) => row || undefined)}
+            ]}
           />
         </div>
       ))}

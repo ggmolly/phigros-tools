@@ -1,5 +1,6 @@
 import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
 import { renderPlayerCard } from "../../../card";
+import { jpegResponse } from "../../../page";
 import { profilePage } from "../../../profiles";
 
 // a player's card, the image of their page's link previews (<id>.jpg)
@@ -8,7 +9,5 @@ export default defineHandler(async (event) => {
   const profile = id && (await profilePage(id));
   if (!profile) throw HTTPError.status(404);
   const jpeg = await renderPlayerCard(profile);
-  return new Response(new Uint8Array(jpeg), {
-    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" },
-  });
+  return jpegResponse(jpeg);
 });

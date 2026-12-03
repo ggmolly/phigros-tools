@@ -1,15 +1,15 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
-import { Arrow } from "../components/arrow";
+import { Arrow, BackLink } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
 import { Lobby, Matches, RoomName, Standings } from "../components/rooms";
 import { useT } from "../i18n";
 import { useLive, useReload } from "../live";
-import { CARDS, type PlayerName } from "../plays";
-import { getRoom, ROOM_PLAYERS, type RoomChart, roomLink } from "../rooms";
+import { CARDS, type PlayerName, tagOf } from "../plays";
+import { getRoom, ROOM_PLAYERS, type RoomChart, type RoomPlayer, roomLink } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
 import { COPIED_NOTE, shareLink } from "../share";
 import { topics } from "../topics";
@@ -31,10 +31,7 @@ export const Route = createFileRoute("/rooms/$id")({
       ? t.rooms.latest(
           `${catalogSong(latest.song)?.title ?? latest.song} (${latest.level})`,
           latest.plays
-            .map(
-              ({ rank, player, total }) =>
-                `${rank}. ${player.name}#${String(player.number).padStart(4, "0")} ${score7(total)}`,
-            )
+            .map(({ rank, player, total }) => `${rank}. ${tagOf(player)} ${score7(total)}`)
             .join(" · "),
         )
       : page.open?.locked
@@ -43,22 +40,20 @@ export const Route = createFileRoute("/rooms/$id")({
           ? t.rooms.players(page.open.players, ROOM_PLAYERS)
           : t.rooms.closed;
     return {
-      meta: [
-        ...pageMeta({
-          title,
-          description,
-          path: `/rooms/${page.id}`,
-          locale,
-          themeColor: page.themeColor,
-          // the query skips any cached card from before the latest match
-          image: {
-            url: `${SITE}/og/room/${page.id}.jpg?${latest?.id ?? 0}`,
-            ...CARDS.replay,
-            alt: title,
-          },
-        }),
-        { name: "robots", content: "noindex" },
-      ],
+      meta: pageMeta({
+        title,
+        description,
+        path: `/rooms/${page.id}`,
+        locale,
+        themeColor: page.themeColor,
+        // the query skips any cached card from before the latest match
+        image: {
+          url: `${SITE}/og/room/${page.id}.jpg?${latest?.id ?? 0}`,
+          ...CARDS.replay,
+          alt: title,
+        },
+        noindex: true,
+      }),
     };
   },
   component: RoomPage,
@@ -120,18 +115,16 @@ function RoomPage() {
   const shown = live ?? room;
   const [asking, setAsking] = useState(false);
   const [followed, setFollowed] = useState<{ player: PlayerName; chart: RoomChart; at: number }>();
-  const follow = (id: string) => {
-    const seat = live?.players.find((each) => each.player.id === id);
+  const followSeat = (seat?: RoomPlayer) => {
     if (live?.chart && seat)
       setFollowed({ player: seat.player, chart: played(live.chart, seat), at: Date.now() });
   };
+  const follow = (id: string) => followSeat(live?.players.find((each) => each.player.id === id));
   // each match starts by following its first player
   const [was, setWas] = useState(false);
   if (live && live.playing !== was) {
     setWas(live.playing);
-    const first = live.players.find((seat) => seat.playing);
-    if (live.playing && live.chart && first)
-      setFollowed({ player: first.player, chart: played(live.chart, first), at: Date.now() });
+    if (live.playing) followSeat(live.players.find((seat) => seat.playing));
   }
   const { follow: hear } = watching;
   useEffect(() => {
@@ -157,12 +150,7 @@ function RoomPage() {
       <SiteHeader />
       <main className="app-shell room-page">
         <div className="chart-player-bar">
-          <Link to="/rooms" className="btn btn-ghost">
-            <span className="chart-player-back">
-              <Arrow />
-            </span>
-            {t.tabs.rooms}
-          </Link>
+          <BackLink to="/rooms">{t.tabs.rooms}</BackLink>
           <div className="chart-player-heading">
             <h1 className="panel-title">
               <RoomName name={shown?.name ?? page.name} locked={!!page.open?.locked} />

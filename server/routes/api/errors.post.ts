@@ -1,6 +1,7 @@
 import { assertBodySize, defineHandler, getCookie } from "nitro/h3";
 import { UAParser } from "ua-parser-js";
 import * as v from "valibot";
+import { today } from "../../cache";
 import { clientOf, countryOf, visitorOf } from "../../client";
 import { log } from "../../log";
 import { SESSION, sessionClaim } from "../../session";
@@ -34,7 +35,7 @@ export default defineHandler(async (event) => {
   assertBodySize(event, 8192);
   const report = v.safeParse(Report, await event.req.json().catch(() => null));
   if (!report.success) return new Response(null, { status: 400 });
-  const day = new Date().toISOString().slice(0, 10);
+  const day = today();
   if (clientOf(event.req) === "bot" || over(visitorOf(event.req, day), EACH) || over("", ALL))
     return new Response(null, { status: 204 });
   const { browser, device } = UAParser(event.req.headers.get("user-agent") ?? "");

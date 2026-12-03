@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import * as v from "valibot";
 import { catalogSong, isLevel, songLevels } from "../catalog";
 import { getSongDetails } from "../chartStats";
-import { Arrow } from "../components/arrow";
+import { BackLink } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
 import { SiteHeader } from "../components/chrome";
 import { gameFile } from "../game";
@@ -11,7 +11,7 @@ import { useT } from "../i18n";
 import { LEVELS, type LevelName } from "../modules";
 import { type Chart, parseChart } from "../player/chart";
 import { decodePhc } from "../player/phc";
-import { headT, pageLinks, pageMeta, SITE } from "../seo";
+import { headT, pageHead, pageMeta, SITE } from "../seo";
 
 const PlaySearch = v.object({
   t: v.fallback(
@@ -35,15 +35,13 @@ export const Route = createFileRoute("/charts/$id_/play/$level")({
     const path = `/charts/${encodeURIComponent(params.id)}/play/${params.level}`;
     if (!song)
       return {
-        meta: [
-          ...pageMeta({
-            title: t.seo.playFallbackTitle,
-            description: t.seo.playFallbackDescription,
-            path,
-            locale,
-          }),
-          { name: "robots", content: "noindex" },
-        ],
+        meta: pageMeta({
+          title: t.seo.playFallbackTitle,
+          description: t.seo.playFallbackDescription,
+          path,
+          locale,
+          noindex: true,
+        }),
       };
     const stats = loaderData?.stats?.[LEVELS.indexOf(params.level as LevelName)];
     const time = match.search.t;
@@ -52,35 +50,30 @@ export const Route = createFileRoute("/charts/$id_/play/$level")({
       : "";
     const bpm =
       stats && (stats.bpmMin === stats.bpmMax ? `${stats.bpm}` : `${stats.bpmMin}–${stats.bpmMax}`);
-    return {
-      meta: [
-        ...pageMeta({
-          title: `${t.seo.playTitle(song.title, params.level)}${at}`,
-          description: [
-            t.seo.playDescription(params.level, song.title, song.artist, at),
-            stats && t.seo.playStats(stats.notes.toLocaleString(locale), bpm!),
-          ]
-            .filter(Boolean)
-            .join(" "),
-          path,
-          locale,
-          themeColor: loaderData?.themeColor,
-          image: {
-            url: `${SITE}/og/chart/${encodeURIComponent(song.id)}/${params.level}.jpg${time ? `?t=${time}` : ""}`,
-            width: 1200,
-            height: 630,
-            alt: [
-              `${song.title} (${params.level} ${song.constants[LEVELS.indexOf(params.level as LevelName)]?.toFixed(1)}) · ${song.artist}`,
-              stats && t.seo.playStats(stats.notes.toLocaleString(locale), bpm!),
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          },
-        }),
-        { name: "robots", content: "noindex" },
-      ],
-      links: pageLinks(path, locale),
-    };
+    return pageHead({
+      title: `${t.seo.playTitle(song.title, params.level)}${at}`,
+      description: [
+        t.seo.playDescription(params.level, song.title, song.artist, at),
+        stats && t.seo.playStats(stats.notes.toLocaleString(locale), bpm!),
+      ]
+        .filter(Boolean)
+        .join(" "),
+      path,
+      locale,
+      themeColor: loaderData?.themeColor,
+      image: {
+        url: `${SITE}/og/chart/${encodeURIComponent(song.id)}/${params.level}.jpg${time ? `?t=${time}` : ""}`,
+        width: 1200,
+        height: 630,
+        alt: [
+          `${song.title} (${params.level} ${song.constants[LEVELS.indexOf(params.level as LevelName)]?.toFixed(1)}) · ${song.artist}`,
+          stats && t.seo.playStats(stats.notes.toLocaleString(locale), bpm!),
+        ]
+          .filter(Boolean)
+          .join(" · "),
+      },
+      noindex: true,
+    });
   },
   component: PlayPage,
 });
@@ -112,16 +105,7 @@ function PlayPage() {
       <SiteHeader />
       <main className="app-shell">
         <div className="player-head">
-          <Link
-            to="/charts/$id"
-            params={{ id: song.id }}
-            className="btn btn-ghost"
-            aria-label={t.player.back}
-          >
-            <span className="chart-player-back">
-              <Arrow />
-            </span>
-          </Link>
+          <BackLink to="/charts/$id" params={{ id: song.id }} aria-label={t.player.back}></BackLink>
           <div className="player-heading">
             <h1>
               <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
@@ -139,7 +123,7 @@ function PlayPage() {
                 key={name}
                 to="/charts/$id/play/$level"
                 params={{ id: song.id, level: name }}
-                className={`num seg-option player-level-${name.toLowerCase()}`}
+                className={`num seg-option level-${name.toLowerCase()}`}
                 aria-current={name === level ? "page" : undefined}
               >
                 <small>{name}</small>

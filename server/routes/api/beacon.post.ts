@@ -2,6 +2,7 @@ import { isbot, isbotMatch } from "isbot";
 import { defineHandler } from "nitro/h3";
 import { UAParser } from "ua-parser-js";
 import * as v from "valibot";
+import { today } from "../../cache";
 import { countryOf, visitorOf } from "../../client";
 import { addEvent } from "../../events";
 
@@ -35,7 +36,7 @@ export default defineHandler(async (event) => {
   if (!beacon.success) return new Response(null, { status: 400 });
   const { path, referrer } = beacon.output;
 
-  const day = new Date().toISOString().slice(0, 10);
+  const day = today();
   const { browser, device } = UAParser(ua);
   addEvent({
     ts: Date.now(),

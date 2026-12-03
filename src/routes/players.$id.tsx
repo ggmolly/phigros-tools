@@ -6,7 +6,7 @@ import { useProfileCredential } from "../components/phigrospp";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
 import { RksHistory } from "../components/rks-history";
 import { useLiveReload } from "../live";
-import { CARDS, getProfile } from "../plays";
+import { CARDS, getProfile, tagOf } from "../plays";
 import { useSave } from "../save-context";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
@@ -27,32 +27,30 @@ export const Route = createFileRoute("/players/$id")({
     const { locale, t } = headT(match);
     if (!profile) return {};
     const { stats } = profile;
-    const tag = `${profile.player.name}#${String(profile.player.number).padStart(4, "0")}`;
+    const tag = tagOf(profile.player);
     const rks = `RKS ${profile.rks.toFixed(3)}`;
     return {
-      meta: [
-        ...pageMeta({
-          title: tag,
-          description: [
-            rks,
-            profile.rank && `${t.profile.globalRank} #${profile.rank}`,
-            `${t.common.cleared} ${stats.cleared} · FC ${stats.fc} · φ ${stats.phi}`,
-            stats.accuracy !== null && `${t.profile.accuracy} ${stats.accuracy.toFixed(2)}%`,
-            profile.intro,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          path: `/players/${params.id}`,
-          locale,
-          themeColor: profile.themeColor,
-          image: {
-            url: `${SITE}/og/player/${params.id}.jpg?rks=${profile.rks.toFixed(3)}`,
-            ...CARDS.player,
-            alt: `${tag}, ${rks}`,
-          },
-        }),
-        { name: "robots", content: "noindex" },
-      ],
+      meta: pageMeta({
+        title: tag,
+        description: [
+          rks,
+          profile.rank && `${t.profile.globalRank} #${profile.rank}`,
+          `${t.common.cleared} ${stats.cleared} · FC ${stats.fc} · φ ${stats.phi}`,
+          stats.accuracy !== null && `${t.profile.accuracy} ${stats.accuracy.toFixed(2)}%`,
+          profile.intro,
+        ]
+          .filter(Boolean)
+          .join(" · "),
+        path: `/players/${params.id}`,
+        locale,
+        themeColor: profile.themeColor,
+        image: {
+          url: `${SITE}/og/player/${params.id}.jpg?rks=${profile.rks.toFixed(3)}`,
+          ...CARDS.player,
+          alt: `${tag}, ${rks}`,
+        },
+        noindex: true,
+      }),
     };
   },
   component: PlayerPage,

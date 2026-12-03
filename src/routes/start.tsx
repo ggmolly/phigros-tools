@@ -2,10 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
-import { Question } from "../components/question";
+import { Outcome, Question } from "../components/question";
 import { Rich, useT } from "../i18n";
 import { useSave } from "../save-context";
-import { headT, pageLinks, pageMeta } from "../seo";
+import { headT, pageHead } from "../seo";
 
 const DEVICES = ["android", "ios", "gone"] as const;
 type Answers = { device?: (typeof DEVICES)[number]; root?: boolean };
@@ -18,15 +18,12 @@ export const Route = createFileRoute("/start")({
   }),
   head: ({ match }) => {
     const { locale, t } = headT(match);
-    return {
-      meta: pageMeta({
-        title: t.pppPage.bring,
-        description: t.start.description,
-        path: "/start",
-        locale,
-      }),
-      links: pageLinks("/start", locale),
-    };
+    return pageHead({
+      title: t.pppPage.bring,
+      description: t.start.description,
+      path: "/start",
+      locale,
+    });
   },
   component: StartPage,
 });
@@ -90,44 +87,32 @@ function StartPage() {
               />
             )}
             {answered && (
-              <div className="start-question">
-                <h2 tabIndex={-1}>{rooted ? s.rootTitle : s.rebuildTitle}</h2>
+              <Outcome
+                rooted={!!rooted}
+                focusable
+                title={rooted ? s.rootTitle : s.rebuildTitle}
+                note={
+                  rooted ? (
+                    <Link
+                      to="/start"
+                      search={{ device, root: false }}
+                      resetScroll={false}
+                      className="text-link"
+                    >
+                      {s.rootFallback}
+                    </Link>
+                  ) : (
+                    s.declared
+                  )
+                }
+              >
                 <p className="meta">
                   <Rich
                     text={rooted ? s.rootText : s[`${device}Text`]}
                     href={device === "ios" ? "/phigrospp?device=ios" : undefined}
                   />
                 </p>
-                <ol className="guide-steps start-steps">
-                  {(rooted
-                    ? [s.root1, s.root2, s.root3, s.root4]
-                    : [s.rebuild1, s.rebuild2, s.rebuild3]
-                  ).map((step) => (
-                    <li key={step}>
-                      <Rich text={step} />
-                    </li>
-                  ))}
-                </ol>
-                <div className="start-next">
-                  <p className="meta">
-                    {rooted ? (
-                      <Link
-                        to="/start"
-                        search={{ device, root: false }}
-                        resetScroll={false}
-                        className="text-link"
-                      >
-                        {s.rootFallback}
-                      </Link>
-                    ) : (
-                      s.declared
-                    )}
-                  </p>
-                  <Link to={rooted ? "/phigrospp" : "/rebuild"} className="btn start-go">
-                    {rooted ? s.install : s.rebuild} <Arrow />
-                  </Link>
-                </div>
-              </div>
+              </Outcome>
             )}
           </div>
         </section>

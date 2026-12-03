@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { type CSSProperties, Fragment, useEffect, useRef } from "react";
 import { useFormat, useT } from "../i18n";
-import { type Block, type Media, type Mod, SMALL, type Span } from "../mods";
+import { type Block, type Media, type Mod, modLink, SMALL, type Span } from "../mods";
 import { DOCS, SITE } from "../seo";
+import { Arrow } from "./arrow";
 import { Lua } from "./code";
 
 const VERIFIED =
@@ -43,6 +44,26 @@ export function ModFacts({ mod }: { mod: Mod }) {
         {format.number(mod.stars)}
       </span>
     </p>
+  );
+}
+
+/** What a mod's card or page ends with: opening it in the game and its source. */
+export function ModLinks({ mod }: { mod: Mod }) {
+  const t = useT();
+  return (
+    <footer>
+      <a className="btn" href={modLink(mod.repo)}>
+        {t.modsPage.open} <Arrow />
+      </a>
+      <a
+        className="text-link"
+        href={`https://github.com/${mod.repo}`}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t.pppPage.source}
+      </a>
+    </footer>
   );
 }
 

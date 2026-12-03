@@ -47,6 +47,8 @@ interface SaveContextValue {
   openSignIn: RefObject<(() => void) | undefined>;
   fileInput: RefObject<HTMLInputElement | null>;
   say: (text: string) => void;
+  /** Says why something failed. */
+  fail: (error: unknown) => void;
   /** Signs this browser in to a Phigros++ profile with a code or the recovery phrase, then opens its save. */
   signIn: (how: { code: string } | { phrase: string }) => Promise<void>;
   signOut: (credential: Credential) => Promise<void>;
@@ -98,18 +100,21 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
   const openSignIn = useRef<() => void>(undefined);
   const fileInput = useRef<HTMLInputElement>(null);
   const say = (text: string) => setLog(text);
+  const fail = (error: unknown) => say(`✗ ${message(error)}`);
   const refresh = async () => {
-    setSnapshots(await listSnapshots());
-    setCredentials(await listCredentials());
+    const [stored, list] = await Promise.all([listSnapshots(), listCredentials()]);
+    setSnapshots(stored);
+    setCredentials(list);
+    return list;
   };
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only effect; refresh/say aren't wrapped in useCallback (the project relies on the React Compiler instead), so listing them would re-run this every render.
   useEffect(() => {
+    // a Phigros++ player signed in before the cookie existed gets it, their save comes from the profile's stream
     void refresh()
       .catch((error) => say(`✗ ${t.save.storageUnavailable(message(error))}`))
-      .finally(() => setStorageReady(true));
-    // a Phigros++ player signed in before the cookie existed gets it, their save comes from the profile's stream
-    void listCredentials()
+      .finally(() => setStorageReady(true))
       .then(async (list) => {
+        if (!list) return;
         const signedIn = list.find((c) => c.signer);
         // a cookie whose key this browser no longer has is forgotten too
         if (!signedIn && home) await fetch("/api/session", { method: "DELETE" });
@@ -224,7 +229,7 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
         await deleteCredential(credential.playerId);
         await refresh();
       }
-      say(`✗ ${message(error)}`);
+      fail(error);
     } finally {
       pulling.current = false;
       setBusy(false);
@@ -245,7 +250,7 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
   /** The cookie the signed-in player's pages render with (server/session.ts). */
   async function startSession(credential: Credential) {
     const ppp = await import("./phigrospp");
-    await ppp.answer(await ppp.call(credential.signer!, "POST", "/api/session"));
+    await ppp.request(credential.signer!, "POST", "/api/session");
   }
   /** This browser's new key on a profile is remembered, and the profile's save opens. */
   async function joined({ signer, me }: { signer: Signer; me: Me }) {
@@ -275,9 +280,7 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
   async function sendToPhigrospp(rawZip: Uint8Array, credential: Credential) {
     const ppp = await import("./phigrospp");
     const { unzipSync } = await import("fflate");
-    await ppp.answer(
-      await ppp.call(credential.signer!, "PUT", "/api/offer", ppp.pack(unzipSync(rawZip))),
-    );
+    await ppp.request(credential.signer!, "PUT", "/api/offer", ppp.pack(unzipSync(rawZip)));
   }
   async function publish(document: SaveDocumentV1, create?: { name: string; seed: Uint8Array }) {
     const ppp = await import("./phigrospp");
@@ -286,8 +289,7 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
     const signer = create
       ? await ppp.seedSigner(create.seed)
       : credentials.find((c) => c.signer)!.signer!;
-    const put = async (path: string, body: Uint8Array | string) =>
-      ppp.answer(await ppp.call(signer, "PUT", path, body));
+    const put = (path: string, body: Uint8Array | string) => ppp.request(signer, "PUT", path, body);
     if (create) {
       const { intro, avatar, background } = document.profile!;
       await put("/api/profile", JSON.stringify({ name: create.name, intro, avatar, background }));
@@ -325,7 +327,7 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
         });
       }
     } catch (error) {
-      say(`✗ ${message(error)}`);
+      fail(error);
     } finally {
       setBusy(false);
     }
@@ -337,7 +339,7 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
         : undefined;
       showSave({ document: snapshot.document, archive, playerId: snapshot.playerId });
     } catch (error) {
-      say(`✗ ${message(error)}`);
+      fail(error);
     }
   }
   const value: SaveContextValue = {
@@ -355,6 +357,7 @@ export function SaveProvider({ children, home }: { children: React.ReactNode; ho
     openSignIn,
     fileInput,
     say,
+    fail,
     signIn,
     signOut,
     sendToPhigrospp,

@@ -2,7 +2,7 @@ import { ParseError, Reader, Writer } from "./binary";
 
 /** The newest module version this build parses. The game only ever appends fields on a version bump, so a
  * newer module is parsed leniently (strict tail check skipped); a version below the minimum can't be read. */
-export const PARSEABLE_VERSIONS: Record<ModuleName, number> = {
+export const PARSEABLE_VERSIONS = {
   gameKey: 3,
   gameProgress: 6,
   gameRecord: 1,
@@ -19,14 +19,8 @@ export const LEVEL_COLORS: Record<string, string> = {
   IN: "#c43a33",
   AT: "#4a4a52",
 };
-export type ModuleName = "gameKey" | "gameProgress" | "gameRecord" | "settings" | "user";
-export const MODULE_NAMES: ModuleName[] = [
-  "gameKey",
-  "gameProgress",
-  "gameRecord",
-  "settings",
-  "user",
-];
+export type ModuleName = keyof typeof PARSEABLE_VERSIONS;
+export const MODULE_NAMES = Object.keys(PARSEABLE_VERSIONS) as ModuleName[];
 
 export interface LevelRecord {
   score: number;
@@ -171,6 +165,8 @@ export function encodeSummary(summary: Summary): string {
 export function parseGameRecord(bytes: Uint8Array, version: number, lenient = false): SongRecord[] {
   supported("gameRecord", version, 1, PARSEABLE_VERSIONS.gameRecord, lenient);
   const r = new Reader(bytes, "gameRecord");
+  const bad = (message: string, field?: string) =>
+    new ParseError(message, "gameRecord", r.offset, field);
   const count = r.varshort("count");
   const songs: SongRecord[] = [];
   const ids = new Set<string>();
@@ -181,26 +177,9 @@ export function parseGameRecord(bytes: Uint8Array, version: number, lenient = fa
     const existing = body.u8("existing");
     const fc = body.u8("fc");
     if (existing & 0xf0)
-      throw new ParseError(
-        `invalid level flags 0x${existing.toString(16)}`,
-        "gameRecord",
-        r.offset,
-        `songs[${index}].existing`,
-      );
-    if (fc & 0xf0)
-      throw new ParseError(
-        `invalid FC flags 0x${fc.toString(16)}`,
-        "gameRecord",
-        r.offset,
-        `songs[${index}].fc`,
-      );
-    if (fc & ~existing)
-      throw new ParseError(
-        "FC flag set for a missing level",
-        "gameRecord",
-        r.offset,
-        `songs[${index}].fc`,
-      );
+      throw bad(`invalid level flags 0x${existing.toString(16)}`, `songs[${index}].existing`);
+    if (fc & 0xf0) throw bad(`invalid FC flags 0x${fc.toString(16)}`, `songs[${index}].fc`);
+    if (fc & ~existing) throw bad("FC flag set for a missing level", `songs[${index}].fc`);
     const levels = LEVELS.map((level, levelIndex) =>
       (existing >> levelIndex) & 1
         ? { score: body.i32(`${level}.score`), accuracy: body.f32(`${level}.accuracy`) }
@@ -208,8 +187,7 @@ export function parseGameRecord(bytes: Uint8Array, version: number, lenient = fa
     ) as SongRecord["levels"];
     body.finish();
     const songId = rawSongId.endsWith(".0") ? rawSongId.slice(0, -2) : rawSongId;
-    if (ids.has(songId))
-      throw new ParseError(`duplicate song ID ${JSON.stringify(songId)}`, "gameRecord", r.offset);
+    if (ids.has(songId)) throw bad(`duplicate song ID ${JSON.stringify(songId)}`);
     ids.add(songId);
     songs.push({ rawSongId, songId, fc, levels });
   }

@@ -1,10 +1,10 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Arrow } from "../components/arrow";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { BackLink } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
-import { ModFacts, ModMedia, Readme } from "../components/mods";
+import { ModFacts, ModLinks, ModMedia, Readme } from "../components/mods";
 import { useT } from "../i18n";
-import { getMod, type Media, modImage, modLink } from "../mods";
-import { headT, pageLinks, pageMeta } from "../seo";
+import { getMod, type Media, modImage } from "../mods";
+import { headT, pageHead } from "../seo";
 
 // link previews show the mod's name, author and what its README shows first (server/card.tsx)
 export const Route = createFileRoute("/mods/$owner/$name")({
@@ -17,16 +17,13 @@ export const Route = createFileRoute("/mods/$owner/$name")({
     if (!loaderData) return {};
     const { locale } = headT(match);
     const { mod } = loaderData;
-    return {
-      meta: pageMeta({
-        title: mod.name,
-        description: mod.description,
-        path: `/mods/${mod.repo}`,
-        locale,
-        image: modImage(mod),
-      }),
-      links: pageLinks(`/mods/${mod.repo}`, locale),
-    };
+    return pageHead({
+      title: mod.name,
+      description: mod.description,
+      path: `/mods/${mod.repo}`,
+      locale,
+      image: modImage(mod),
+    });
   },
   component: ModPage,
 });
@@ -42,12 +39,7 @@ function ModPage() {
       <SiteHeader />
       <main className="app-shell mods-page mod-page">
         <div className="chart-player-bar">
-          <Link to="/mods" className="btn btn-ghost">
-            <span className="chart-player-back">
-              <Arrow />
-            </span>
-            {t.tabs.mods}
-          </Link>
+          <BackLink to="/mods">{t.tabs.mods}</BackLink>
         </div>
         <div className="mod-side">
           <section className="panel mod mod-hero">
@@ -55,19 +47,7 @@ function ModPage() {
             <h1 className="mod-name">{mod.name}</h1>
             <ModFacts mod={mod} />
             <p className="mod-text meta">{p.openNote}</p>
-            <footer>
-              <a className="btn" href={modLink(mod.repo)}>
-                {p.open} <Arrow />
-              </a>
-              <a
-                className="text-link"
-                href={`https://github.com/${mod.repo}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {t.pppPage.source}
-              </a>
-            </footer>
+            <ModLinks mod={mod} />
           </section>
         </div>
         <section className="panel">

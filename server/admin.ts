@@ -15,7 +15,7 @@ import {
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import type { Role } from "../src/roles";
-import { cached } from "./cache";
+import { cached, DAY } from "./cache";
 import { db, slow } from "./db";
 import * as friends from "./friends";
 import * as live from "./live";
@@ -50,7 +50,6 @@ export async function allowed(event: H3Event, role: Role = "admin") {
   return who;
 }
 
-const DAY = 86_400_000;
 const day = (ago: number) => new Date(Date.now() - ago * DAY).toISOString().slice(0, 10);
 const human = eq(events.is_bot, false);
 const seen = { views: count(), visitors: countDistinct(events.visitor_hash) };
@@ -310,36 +309,40 @@ export const played = cached(async (days: number) => {
 
 /** How many files a folder holds, folders inside it too, and their bytes together. */
 async function folder(name: string) {
-  let bytes = 0;
-  let files = 0;
-  for (const entry of await readdir(name, { recursive: true, withFileTypes: true })) {
-    if (!entry.isFile()) continue;
-    bytes += (await stat(`${entry.parentPath}/${entry.name}`)).size;
-    files++;
-  }
-  return { name, bytes, files };
+  const entries = (await readdir(name, { recursive: true, withFileTypes: true })).filter((entry) =>
+    entry.isFile(),
+  );
+  const sizes = await Promise.all(
+    entries.map(async (entry) => (await stat(`${entry.parentPath}/${entry.name}`)).size),
+  );
+  return { name, bytes: sizes.reduce((sum, size) => sum + size, 0), files: entries.length };
 }
 
 /** What the server keeps and where: each table, the folders of files, the disk they're on, and the queues' waits. */
-export async function storage() {
-  const disk = await statfs("./data");
-  const queue = await openQueue().catch(() => undefined);
-  return {
-    tables: await rows<{ name: string; bytes: number; rows: number }>(
+export function storage() {
+  return together({
+    tables: rows<{ name: string; bytes: number; rows: number }>(
       sql`select relname name, pg_total_relation_size(oid)::float bytes, greatest(reltuples, 0)::float rows
         from pg_class where relkind = 'r' and relnamespace = 'public'::regnamespace order by bytes desc`,
     ),
-    folders: await Promise.all(["./data/saves", REPLAY_DIR, MODS_DIR].map(folder)),
-    disk: { free: disk.bavail * disk.bsize, size: disk.blocks * disk.bsize },
-    queues:
-      queue &&
-      (await Promise.all(
-        [VERIFY_QUEUE, CATALOG_QUEUE].map(async (name) => ({
-          name,
-          waiting: (await queue.checkQueue(name)).messageCount,
-        })),
-      )),
-  };
+    folders: Promise.all(["./data/saves", REPLAY_DIR, MODS_DIR].map(folder)),
+    disk: statfs("./data").then((disk) => ({
+      free: disk.bavail * disk.bsize,
+      size: disk.blocks * disk.bsize,
+    })),
+    queues: openQueue()
+      .catch(() => undefined)
+      .then(
+        (queue) =>
+          queue &&
+          Promise.all(
+            [VERIFY_QUEUE, CATALOG_QUEUE].map(async (name) => ({
+              name,
+              waiting: (await queue.checkQueue(name)).messageCount,
+            })),
+          ),
+      ),
+  });
 }
 
 /** The players a name, a `Name#0042` or an id finds, with what the server holds of each. */
@@ -361,24 +364,20 @@ export async function found(typed: string) {
     .limit(10);
   return Promise.all(
     matched.map(async ({ key, fold: _, avatar, background, intro, ...player }) => {
-      const [counts] = await rows<Record<string, number>>(
-        sql`select (select count(*) from plays where key = ${key})::int plays,
+      const { counts, ...rest } = await together({
+        counts: rows<Record<string, number>>(
+          sql`select (select count(*) from plays where key = ${key})::int plays,
             (select count(*) from replays where key = ${key} and status = 'verified')::int verified,
             (select count(*) from replays where key = ${key} and status = 'unverified')::int unverified,
             (select count(*) from replays where key = ${key} and status = 'pending')::int pending,
             (select count(*) from friends where player = ${key})::int friends`,
-      );
-      const [save] = await db
-        .select({ updated: saves.updated, size: saves.size })
-        .from(saves)
-        .where(eq(saves.id, player.id));
-      return {
-        ...player,
-        key: Buffer.from(key).toString("hex"),
-        roles: rolesOf(key),
-        counts: counts!,
-        save,
-        devices: await db
+        ).then(([counts]) => counts!),
+        save: db
+          .select({ updated: saves.updated, size: saves.size })
+          .from(saves)
+          .where(eq(saves.id, player.id))
+          .then(([save]) => save),
+        devices: db
           .select({
             name: sql<string>`coalesce(${labels.name}, ${devices.name})`,
             added: devices.added,
@@ -388,6 +387,13 @@ export async function found(typed: string) {
           .leftJoin(labels, eq(labels.key, devices.key))
           .where(eq(devices.owner, key))
           .orderBy(devices.added),
+      });
+      return {
+        ...player,
+        key: Buffer.from(key).toString("hex"),
+        roles: rolesOf(key),
+        counts,
+        ...rest,
       };
     }),
   );

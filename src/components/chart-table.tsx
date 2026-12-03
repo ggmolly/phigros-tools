@@ -6,7 +6,15 @@ import { useFormat, useT } from "../i18n";
 import { calculateRanking, chartRks, projectAccuracy } from "../metrics";
 import { LEVELS } from "../modules";
 import { Arrow } from "./arrow";
-import { Difficulty, DifficultyFilter, PhiSlot, Rank, score7 } from "./primitives";
+import {
+  Difficulty,
+  DifficultyFilter,
+  PhiSlot,
+  Rank,
+  Select,
+  score7,
+  TableHead,
+} from "./primitives";
 
 function rowsFor(document: SaveDocumentV1) {
   return document.songs.flatMap((song) =>
@@ -96,36 +104,30 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
           onChange={(e) => setSearch(e.target.value)}
         />
         <DifficultyFilter value={difficulty} onChange={setDifficulty} />
-        <label className="select">
-          <span className="select-label">{t.records.status}</span>
-          <select
-            className="select-field"
-            aria-label={t.records.statusLabel}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">{t.records.any}</option>
-            <option value="no-fc">{t.records.notFc}</option>
-            <option value="fc">{t.records.fcNotPhi}</option>
-            <option value="phi">{t.records.phi}</option>
-          </select>
-        </label>
-        <label className="select">
-          <span className="select-label">{t.records.sortBy}</span>
-          <select
-            className="select-field"
-            aria-label={t.records.sortLabel}
-            value={sort}
-            onChange={(e) => setSort(e.target.value)}
-          >
-            <option value="title">{t.records.sortTitle}</option>
-            <option value="accuracy">{t.records.sortAccuracy}</option>
-            <option value="score">{t.records.sortScore}</option>
-            <option value="rks">RKS</option>
-            <option value="constant">{t.records.sortConstant}</option>
-            <option value="gain">{t.records.sortGain}</option>
-          </select>
-        </label>
+        <Select
+          label={t.records.status}
+          aria-label={t.records.statusLabel}
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="">{t.records.any}</option>
+          <option value="no-fc">{t.records.notFc}</option>
+          <option value="fc">{t.records.fcNotPhi}</option>
+          <option value="phi">{t.records.phi}</option>
+        </Select>
+        <Select
+          label={t.records.sortBy}
+          aria-label={t.records.sortLabel}
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+        >
+          <option value="title">{t.records.sortTitle}</option>
+          <option value="accuracy">{t.records.sortAccuracy}</option>
+          <option value="score">{t.records.sortScore}</option>
+          <option value="rks">RKS</option>
+          <option value="constant">{t.records.sortConstant}</option>
+          <option value="gain">{t.records.sortGain}</option>
+        </Select>
       </div>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to focus this region to scroll it. */}
       <section className="table-scroll" tabIndex={0} aria-label={t.records.scrollRegion}>
@@ -133,24 +135,18 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
           <caption className="sr-only">
             {t.records.caption(format.number(rows.length), format.number(all.length))}
           </caption>
-          <thead>
-            <tr>
-              {[
-                "#",
-                t.records.colSong,
-                t.records.colDiff,
-                t.records.colConst,
-                t.records.colScore,
-                t.records.colAcc,
-                t.records.colRank,
-                "RKS",
-              ].map((name) => (
-                <th key={name} scope="col">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <TableHead
+            names={[
+              "#",
+              t.records.colSong,
+              t.records.colDiff,
+              t.records.colConst,
+              t.records.colScore,
+              t.records.colAcc,
+              t.records.colRank,
+              "RKS",
+            ]}
+          />
           <tbody>
             {rows.map((record, index) => {
               const key = `${record.songId}:${LEVELS[record.levelIndex]}`;

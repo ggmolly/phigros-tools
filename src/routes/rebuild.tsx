@@ -8,15 +8,13 @@ export const Route = createFileRoute("/rebuild")({
   head: ({ match }) => {
     const { locale, t } = headT(match);
     return {
-      meta: [
-        ...pageMeta({
-          title: t.rebuild.title,
-          description: t.rebuild.description,
-          path: "/rebuild",
-          locale,
-        }),
-        { name: "robots", content: "noindex" },
-      ],
+      meta: pageMeta({
+        title: t.rebuild.title,
+        description: t.rebuild.description,
+        path: "/rebuild",
+        locale,
+        noindex: true,
+      }),
     };
   },
   component: () => (

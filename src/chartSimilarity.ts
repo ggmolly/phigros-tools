@@ -14,7 +14,7 @@ import { LEVELS } from "./modules";
  */
 
 /** Reads the vectors, or undefined when the file doesn't match this build's catalog. */
-export function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
+function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (new TextDecoder().decode(bytes.subarray(0, 4)) !== "PHSM" || bytes[4] !== 1) return undefined;
   const dims = bytes[5]!;

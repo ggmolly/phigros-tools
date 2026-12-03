@@ -28,9 +28,6 @@
 }
 /* Header: the tabs tighten on narrower screens, then scroll */
 @media (max-width: 100em) {
-  .topbar {
-    gap: 1.5rem;
-  }
   .tabs {
     padding: 0 0.875rem;
   }

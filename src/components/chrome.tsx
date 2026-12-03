@@ -84,7 +84,7 @@ export type TabId =
   | "/mods"
   | "/phigrospp";
 /** The tab ids double as their message keys. */
-export const TAB_KEY = {
+const TAB_KEY = {
   "/": "overview",
   "/records": "records",
   "/friends": "friends",

@@ -588,7 +588,8 @@ function prepatch(data: Bytes, { segments, symbols }: Macho, methods: [number, s
     [32 + d.getUint32(20, true) + 1024, first],
   ].map(([start, end]) => [Math.ceil(start / 16) * 16, Math.ceil(start / 16) * 16, end]);
   for (const [start, , end] of stubs)
-    if (data.subarray(start, end).some(Boolean)) throw new Error(`${hex(start)} to ${hex(end)} isn't free`);
+    if (data.subarray(start, end).some(Boolean))
+      throw new Error(`${hex(start)} to ${hex(end)} isn't free`);
   let slot = Math.ceil(rw.used / 8) * 8;
   const slots = slot;
   const [symoff, nsyms, stroff] = [8, 12, 16].map((field) => d.getUint32(symbols + field, true));
@@ -599,7 +600,8 @@ function prepatch(data: Bytes, { segments, symbols }: Macho, methods: [number, s
   for (const [at, name] of [[u64(d, init + 8), "il2cpp_init"] as const, ...methods]) {
     if (at >= code.used) throw new Error(`${hex(at)} isn't code`);
     const free = stubs.find(([, used, end]) => used + 24 <= end);
-    if (!free || slot + 8 > rw.end) throw new Error("no room for more hooks in UnityFramework (about 900)");
+    if (!free || slot + 8 > rw.end)
+      throw new Error("no room for more hooks in UnityFramework (about 900)");
     const stub = free[1];
     const moved = relocated(d.getUint32(at, true), at, stub + 16);
     if (moved === undefined) {

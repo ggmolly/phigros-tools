@@ -13,7 +13,7 @@ import {
   type PlayerProfile,
   type PlayStatus,
 } from "../src/plays";
-import { cached, whenChanged } from "./cache";
+import { cached, today, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
 import { keyOf, rolesOf } from "./players";
 import { placeOf } from "./replays";
@@ -97,7 +97,7 @@ export async function snapshotHistory() {
       db
         .select({
           key: players.key,
-          day: sql<string>`${new Date().toISOString().slice(0, 10)}::date`.as("day"),
+          day: sql<string>`${today()}::date`.as("day"),
           rks: players.rks,
           rank: sql<number>`(row_number() over (order by ${players.rks} desc, ${players.rks_at}))::int`.as(
             "rank",
@@ -198,10 +198,10 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
   const rank = await rankOf(id);
   // the worker keeps a day hourly (snapshotHistory), today's point follows the RKS shown above it
   const days = [...profile.history];
-  const today = new Date().toISOString().slice(0, 10);
+  const day = today();
   if (rank !== null && row.rks > 0) {
-    if (days.at(-1)?.day === today) days.pop();
-    days.push({ day: today, rks: row.rks, rank });
+    if (days.at(-1)?.day === day) days.pop();
+    days.push({ day, rks: row.rks, rank });
   }
   return { ...profile, rank, history: days };
 }

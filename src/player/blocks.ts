@@ -50,22 +50,25 @@ function current(events: { time: number }[], t: number) {
 
 const safeDiv = (n: number, d: number) => (d === 0 ? 1 : n / d);
 
+// the point mirrored left to right, from another point's x when given
+const flipX = <T extends { x: number }>(point: T, from = point.x): T => ({ ...point, x: 1 - from });
+
 /** Mirror mode flips the areas left to right before anything else (BlockArea.Mirror). */
 export function mirrorBlock(b: RawBlockArea): RawBlockArea {
   return {
     ...b,
-    topRightPercentage: { ...b.topRightPercentage, x: 1 - b.bottomLeftPercentage.x },
-    bottomLeftPercentage: { ...b.bottomLeftPercentage, x: 1 - b.topRightPercentage.x },
+    topRightPercentage: flipX(b.topRightPercentage, b.bottomLeftPercentage.x),
+    bottomLeftPercentage: flipX(b.bottomLeftPercentage, b.topRightPercentage.x),
     rotateEvents: b.rotateEvents.map((e) => ({
       ...e,
-      anchor: { ...e.anchor, x: 1 - e.anchor.x },
+      anchor: flipX(e.anchor),
       rotation: -e.rotation,
     })),
     moveEvents: b.moveEvents.map((e) => ({
       ...e,
-      endPosition: { ...e.endPosition, x: 1 - e.endPosition.x },
+      endPosition: flipX(e.endPosition),
     })),
-    scaleEvents: b.scaleEvents.map((e) => ({ ...e, anchor: { ...e.anchor, x: 1 - e.anchor.x } })),
+    scaleEvents: b.scaleEvents.map((e) => ({ ...e, anchor: flipX(e.anchor) })),
   };
 }
 
