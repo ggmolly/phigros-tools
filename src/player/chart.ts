@@ -40,7 +40,7 @@ export type Chart = {
   blocks: RawBlockArea[];
 };
 
-type RawSegment = {
+export type RawSegment = {
   startTime: number;
   endTime: number;
   start: number;
@@ -48,7 +48,7 @@ type RawSegment = {
   start2?: number;
   end2?: number;
 };
-type RawNote = {
+export type RawNote = {
   type: NoteType;
   time: number;
   positionX: number;
@@ -56,7 +56,7 @@ type RawNote = {
   speed: number;
   floorPosition: number;
 };
-type RawLine = {
+export type RawLine = {
   bpm: number;
   notesAbove: RawNote[];
   notesBelow: RawNote[];

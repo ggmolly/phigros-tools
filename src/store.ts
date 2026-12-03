@@ -20,46 +20,60 @@ export interface Credential {
   signer?: Signer;
 }
 
-const DATABASE = "phigros-web-save";
+/**
+ * An IndexedDB database with its stores, made on its first use: the returned function runs `run` in one transaction
+ * over the named stores (handed in that order) and resolves once it's committed, with the request `run` returned.
+ */
+export function database(
+  name: string,
+  version: number,
+  stores: Record<string, IDBObjectStoreParameters>,
+) {
+  function open(): Promise<IDBDatabase> {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(name, version);
+      request.onupgradeneeded = () => {
+        const db = request.result;
+        for (const [store, options] of Object.entries(stores))
+          if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, options);
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+  }
+
+  return async function transaction<T>(
+    names: string | string[],
+    mode: IDBTransactionMode,
+    run: (...stores: IDBObjectStore[]) => IDBRequest<T> | undefined,
+  ): Promise<T> {
+    const db = await open();
+    try {
+      return await new Promise<T>((resolve, reject) => {
+        const tx = db.transaction(names, mode);
+        const request = run(...[names].flat().map((store) => tx.objectStore(store)));
+        let result: T;
+        if (request)
+          request.onsuccess = () => {
+            result = request.result;
+          };
+        tx.oncomplete = () => resolve(result);
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
+    } finally {
+      db.close();
+    }
+  };
+}
+
 const STORE = "snapshots";
 const CREDENTIALS = "credentials";
 
-function database(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DATABASE, 2);
-    request.onupgradeneeded = () => {
-      const db = request.result;
-      if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: "id" });
-      if (!db.objectStoreNames.contains(CREDENTIALS))
-        db.createObjectStore(CREDENTIALS, { keyPath: "playerId" });
-    };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
-}
-
-async function transaction<T>(
-  storeName: string,
-  mode: IDBTransactionMode,
-  run: (store: IDBObjectStore) => IDBRequest<T>,
-): Promise<T> {
-  const db = await database();
-  try {
-    return await new Promise<T>((resolve, reject) => {
-      const tx = db.transaction(storeName, mode);
-      const request = run(tx.objectStore(storeName));
-      let result: T;
-      request.onsuccess = () => {
-        result = request.result;
-      };
-      tx.oncomplete = () => resolve(result);
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
-  } finally {
-    db.close();
-  }
-}
+const transaction = database("phigros-web-save", 2, {
+  [STORE]: { keyPath: "id" },
+  [CREDENTIALS]: { keyPath: "playerId" },
+});
 
 export async function makeSnapshot(
   document: SaveDocumentV1,

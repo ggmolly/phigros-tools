@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useT } from "../i18n";
 import { Mod, rateOf } from "../modifiers";
-import { type Chart, countUpTo } from "../player/chart";
+import type { Chart } from "../player/chart";
+import { Clock, passed, stepped } from "../player/clock";
 import { HitSounds } from "../player/hit-sounds";
 import { type Art, drawHud, drawScene, loadArt, type Play } from "../player/render";
 import { COPIED_NOTE, shareLink } from "../share";
@@ -86,8 +87,7 @@ export function ChartPlayer({
   // a replay played with Half Time or Nightcore runs at their speed, under the viewer's own, its pitch following
   const mods = play?.mods ?? 0;
   const base = rateOf(mods);
-  const clock = useRef({ base: 0, wall: 0, playing: false, rate: base });
-  const audio = useRef<HTMLAudioElement>(null);
+  const [clock] = useState(() => new Clock(base === 1));
   const [volume, setVolume] = useState(savedVolume);
   const [hitSounds] = useState(() => {
     const sounds = new HitSounds();
@@ -98,8 +98,6 @@ export function ChartPlayer({
   const stalled = useRef(false); // a live play waits for its frames
   const behind = useRef(true); // a live play keeps near its player until the viewer seeks
   const jumped = useRef(Number.NEGATIVE_INFINITY);
-  // the browser refused the music until the page is clicked: time runs on the clock alone, Play brings the music
-  const silent = useRef(false);
   const [muted, setMuted] = useState(false);
   const [art, setArt] = useState<Art>();
   const [playing, setPlaying] = useState(false);
@@ -110,10 +108,9 @@ export function ChartPlayer({
   const [offset, setOffset] = useState(0);
   /** seconds into the song where chart time 0 falls */
   const lead = chart.offset + offset / 1000;
-  const leadRef = useRef(lead); // for the frame loop
   useEffect(() => {
-    leadRef.current = lead;
-  }, [lead]);
+    clock.lead = lead;
+  }, [clock, lead]);
   /** When the last link was copied (0: no note showing); keys the note so each copy replays its animation. */
   const [copied, setCopied] = useState(0);
   const copiedTimer = useRef(0);
@@ -150,14 +147,12 @@ export function ChartPlayer({
   // the player is remounted per song, so its music is made once
   // biome-ignore lint/correctness/useExhaustiveDependencies: volume and rate follow their setters afterwards.
   useEffect(() => {
-    const song = new Audio(music);
-    song.volume = volume;
-    song.defaultPlaybackRate = rate * base;
-    song.preservesPitch = base === 1;
-    song.onloadedmetadata = () => setAudioDuration(song.duration);
-    song.onended = () => setPlaying(false);
-    audio.current = song;
-    return () => song.pause();
+    clock.setVolume(volume);
+    clock.setRate(rate * base);
+    clock.onduration = () => setAudioDuration(clock.duration);
+    clock.onend = () => setPlaying(false);
+    clock.load(music);
+    return () => clock.pause();
   }, [music]);
 
   useEffect(
@@ -193,29 +188,10 @@ export function ChartPlayer({
     };
   }, [settings]);
 
-  const now = () => {
-    if (audio.current && !silent.current) return audio.current.currentTime - leadRef.current;
-    const c = clock.current;
-    return c.playing ? c.base + ((performance.now() - c.wall) / 1000) * c.rate : c.base;
-  };
   const seek = (t: number, play: boolean) => {
-    clock.current = { ...clock.current, base: t, wall: performance.now(), playing: play };
-    const song = audio.current;
-    if (song) {
-      song.currentTime = Math.max(0, t + leadRef.current);
-      if (play)
-        song.play().then(
-          () => {
-            silent.current = false;
-            setMuted(false);
-          },
-          () => {
-            silent.current = true;
-            setMuted(true);
-          },
-        );
-      else song.pause();
-    }
+    clock.seek(t);
+    if (play) void clock.play().then((audible) => setMuted(!audible));
+    else clock.pause();
     setPlaying(play);
   };
 
@@ -226,7 +202,7 @@ export function ChartPlayer({
     seek(startAt, live !== undefined);
   }, [chart, startAt]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: now/seek only read refs; restart the loop per chart.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: seek only reads refs; restart the loop per chart.
   useEffect(() => {
     let frame = 0;
     const tick = () => {
@@ -238,13 +214,13 @@ export function ChartPlayer({
       const W = Math.round(el.clientWidth * dpr);
       const H = Math.round(el.clientHeight * dpr);
       if (el.width !== W || el.height !== H) Object.assign(el, { width: W, height: H });
-      let t = now();
+      let t = clock.now();
       if (t > duration) {
         t = duration;
         seek(t, false);
       }
       const head = live && live() - LIVE_MARGIN;
-      if (head !== undefined && clock.current.playing && t > head) {
+      if (head !== undefined && clock.playing && t > head) {
         t = Math.max(start, head);
         seek(t, false);
         stalled.current = true;
@@ -258,22 +234,16 @@ export function ChartPlayer({
         if (behind.current) {
           t = head + LIVE_MARGIN - LIVE_DELAY;
           jumped.current = t;
-          seek(t, clock.current.playing);
+          seek(t, clock.playing);
         }
       }
       // notes passed since the last frame get their hit sound, unless that jump was a seek
       const prev = lastT.current;
       lastT.current = t;
       const hits = play?.hits ?? chart.hits;
-      if (clock.current.playing && t > prev && t - prev < 0.25)
-        for (
-          let i = countUpTo(hits, prev, (hit) => hit.sec);
-          i < hits.length && hits[i]!.sec <= t;
-          i++
-        )
-          hitSounds.play(hits[i]!.type);
+      if (clock.playing) passed(hits, prev, t, (hit) => hitSounds.play(hit.type));
       // Nightcore's drums, a half beat apart from the chart's start, at the first line's tempo (halved from 300)
-      if (mods & Mod.NC && clock.current.playing && t > prev && t - prev < 0.25) {
+      if (mods & Mod.NC && clock.playing && stepped(prev, t)) {
         let bpm = chart.lines[0]!.bpm;
         while (bpm >= 300) bpm /= 2;
         const half = 30 / bpm;
@@ -299,14 +269,14 @@ export function ChartPlayer({
     stalled.current = false;
     behind.current = true;
     jumped.current = Number.NEGATIVE_INFINITY;
-    const t = live && !muted ? Math.max(start, live() - LIVE_DELAY) : now();
+    const t = live && !muted ? Math.max(start, live() - LIVE_DELAY) : clock.now();
     seek(t >= duration ? 0 : t, muted || !playing);
   };
 
   const changeRate = (speed: number) => {
-    clock.current = { ...clock.current, base: now(), wall: performance.now(), rate: speed * base };
-    if (audio.current) audio.current.playbackRate = speed * base;
-    setRate(speed);
+    const next = Math.round(Math.min(2, Math.max(0.1, speed)) * 100) / 100;
+    clock.setRate(next * base);
+    setRate(next);
   };
 
   const jumpToFirstNote = () => {
@@ -318,7 +288,7 @@ export function ChartPlayer({
 
   const changeVolume = (next: number) => {
     setVolume(next);
-    if (audio.current) audio.current.volume = next;
+    clock.setVolume(next);
     hitSounds.setVolume(next);
     try {
       localStorage.setItem(VOLUME_KEY, String(next));
@@ -328,7 +298,7 @@ export function ChartPlayer({
   const copyLink = () => {
     const url = new URL(window.location.href);
     url.search = "";
-    url.searchParams.set("t", String(Math.max(0, Math.floor(now()))));
+    url.searchParams.set("t", String(Math.max(0, Math.floor(clock.now()))));
     void shareLink(url.toString()).then((wasCopied) => {
       if (!wasCopied) return;
       setCopied(performance.now());

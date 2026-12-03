@@ -59,9 +59,13 @@ export interface Play {
   mods: number;
 }
 
-const NOTE_W = 989;
-const HOLD_CAP = 50;
-const HOLD_BODY_HL_W = 1060;
+/** a note's sprite width, a hold's end cap height and a highlighted hold body's width, in texture pixels */
+export const NOTE_W = 989;
+export const HOLD_CAP = 50;
+export const HOLD_BODY_HL_W = 1060;
+/** a line unit is UNIT_X of the screen's width, which is ART_W texture pixels */
+export const UNIT_X = 0.05625;
+export const ART_W = 8080;
 const LINE_COLOR = "#feffa9";
 const LINE_THICKNESS = 7.5;
 
@@ -243,9 +247,9 @@ export function drawScene(
 ) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  const unitX = W * 0.05625;
+  const unitX = W * UNIT_X;
   const unitY = H * 0.6;
-  const k = W / 8080; // canvas pixels per texture pixel
+  const k = W / ART_W; // canvas pixels per texture pixel
   const noteW = NOTE_W * k;
   const put = (img: HTMLImageElement, x: number, y: number) =>
     ctx.drawImage(

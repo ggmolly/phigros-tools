@@ -36,6 +36,7 @@ export class HitSounds {
   enabled = true;
   private volume = 1;
   private audio?: { ctx: AudioContext; gain: GainNode; buffers: Map<string, AudioBuffer> };
+  private ahead = new Set<AudioBufferSourceNode>();
 
   start() {
     if (this.audio) return void this.audio.ctx.resume();
@@ -62,12 +63,13 @@ export class HitSounds {
     this.audio = undefined;
   }
 
-  play(type: NoteType) {
-    if (this.enabled) this.emit(this.audio?.buffers.get(SOUNDS[type]));
+  /** `delay` seconds from now, to schedule hits ahead of the frame */
+  play(type: NoteType, delay = 0) {
+    if (this.enabled) this.emit(this.audio?.buffers.get(SOUNDS[type]), delay);
   }
 
   /** Nightcore's drum on the song's index-th half beat, whatever the hit sounds' switch says. */
-  drum(index: number) {
+  drum(index: number, delay = 0) {
     if (!this.audio) return;
     const name = BEAT[index % 4]!;
     if (!this.audio.buffers.has(name)) {
@@ -82,14 +84,23 @@ export class HitSounds {
       });
       this.audio.buffers.set(name, buffer);
     }
-    this.emit(this.audio.buffers.get(name));
+    this.emit(this.audio.buffers.get(name), delay);
   }
 
-  private emit(buffer?: AudioBuffer) {
+  /** Takes back the sounds scheduled ahead, as a pause or a seek does. */
+  stop() {
+    for (const source of this.ahead) source.stop();
+    this.ahead.clear();
+  }
+
+  private emit(buffer?: AudioBuffer, delay = 0) {
     if (!this.audio || !buffer) return;
     const source = this.audio.ctx.createBufferSource();
     source.buffer = buffer;
     source.connect(this.audio.gain);
-    source.start();
+    source.start(this.audio.ctx.currentTime + delay);
+    if (!delay) return;
+    this.ahead.add(source);
+    source.onended = () => this.ahead.delete(source);
   }
 }
