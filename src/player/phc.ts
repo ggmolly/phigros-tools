@@ -1,9 +1,10 @@
-import { inflateSync, strFromU8 } from "fflate";
+import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
 import type { NoteType, RawChart } from "./chart";
 
-// Decoder for .phc charts, the lossless chart codec in ../chart-codec (codec.py, whose README describes the format).
-// A port of its decoding path: every step and every float64 operation mirrors codec.py in the same order, so the
-// decoded f32 values match the raw chart JSON exactly (scripts/verify-chart-data.ts checks all of them).
+// .phc charts, the lossless chart codec in ../chart-codec (codec.py, whose README describes the format). A port of
+// it: every step and every float64 operation mirrors codec.py in the same order, and like there one path both codes
+// and decodes. The decoded f32 values match the raw chart JSON exactly and the encoder writes codec.py's own bytes
+// (scripts/build-chart-data.ts checks every chart both ways).
 
 // ---------------------------------------------------------------- probability layout (codec.py's channels)
 const CTX_SIZE = 65; // 6-bit magnitude tree (nodes 1..63) + sign
@@ -54,6 +55,12 @@ function f64ToBits(x: number) {
   const bits = U32[0]!;
   return (bits & 0x7f800000) === 0x7f800000 ? 0 : bits;
 }
+/** The f32 bit pattern of a value to encode, which the coder can't hold when it isn't finite. */
+function bits(x: number) {
+  F32[0] = x;
+  if (!Number.isFinite(F32[0])) throw new Error(`Not a f32: ${x}`);
+  return U32[0]!;
+}
 /** f32 bits -> integer ordered like the float (distinct for -0 and 0). */
 const ordf = (bits: number) => (bits < 0x80000000 ? bits : -1 - (bits - 0x80000000));
 const unordf = (o: number) => (o >= 0 ? o : -1 - o + 0x80000000);
@@ -67,44 +74,73 @@ function bucket(r: number) {
   return n;
 }
 
-// ---------------------------------------------------------------- range decoder (LZMA-style, 16-bit adaptive probabilities)
+// ---------------------------------------------------------------- range coder (LZMA-style, 16-bit adaptive probabilities)
 const PROB_ONE = 65536;
 const PROB_MIN = 32;
 const RATE_LIMIT = 30;
 const TOP = 1 << 24;
 
-class Decoder {
+/** Decodes the buffer it's given, encodes without one: each method then codes the value it's passed and returns it. */
+class Coder {
   private pos = 0;
   private range = 0xffffffff;
   private code = 0;
+  // the encoder's: low passes 32 bits on a carry, which the bytes held back (cache, then `held` - 1 of 0xff) take
+  private low = 0;
+  private cache = 0;
+  private held = 1;
+  private out: number[] = [];
   /** Probabilities of a 0 bit, then how many times each has been updated. */
   private probs = new Int32Array(2 * N_PROBS).fill(PROB_ONE / 2, 0, N_PROBS);
+  readonly enc: boolean;
 
-  constructor(private buf: Uint8Array) {
-    for (let i = 0; i < 5; i++) this.code = ((this.code << 8) | this.byte()) >>> 0;
+  constructor(private buf?: Uint8Array) {
+    this.enc = !buf;
+    if (buf) for (let i = 0; i < 5; i++) this.code = ((this.code << 8) | this.byte()) >>> 0;
   }
 
   private byte() {
-    return this.buf[this.pos++] ?? 0;
+    return this.buf![this.pos++] ?? 0;
+  }
+
+  private shift() {
+    if (this.low < 0xff000000 || this.low >= 2 ** 32) {
+      const carry = this.low >= 2 ** 32 ? 1 : 0;
+      let byte = this.cache;
+      do {
+        this.out.push((byte + carry) & 0xff);
+        byte = 0xff;
+      } while (--this.held);
+      this.cache = Math.floor(this.low / 2 ** 24) & 0xff;
+    }
+    this.held++;
+    this.low = (this.low % 2 ** 24) * 256;
   }
 
   private normalize() {
     while (this.range < TOP) {
       this.range = (this.range << 8) >>> 0;
-      this.code = ((this.code << 8) | this.byte()) >>> 0;
+      if (this.enc) this.shift();
+      else this.code = ((this.code << 8) | this.byte()) >>> 0;
     }
   }
 
-  bit(i: number) {
+  /** The encoded bytes. */
+  finish() {
+    for (let i = 0; i < 5; i++) this.shift();
+    return this.out;
+  }
+
+  bit(i: number, bit = 0) {
     const probs = this.probs;
     let p = probs[i]!;
     const bound = (this.range >>> 16) * p;
-    let bit: number;
-    if (this.code < bound) {
+    if (this.enc ? bit === 0 : this.code < bound) {
       this.range = bound;
       bit = 0;
     } else {
-      this.code -= bound;
+      if (this.enc) this.low += bound;
+      else this.code -= bound;
       this.range -= bound;
       bit = 1;
     }
@@ -118,12 +154,15 @@ class Decoder {
     return bit;
   }
 
-  direct(nbits: number) {
+  direct(nbits: number, value = 0) {
     let out = 0;
-    for (let k = 0; k < nbits; k++) {
+    for (let k = nbits - 1; k >= 0; k--) {
       this.range = this.range >>> 1;
       let bit = 0;
-      if (this.code >= this.range) {
+      if (this.enc) {
+        bit = Math.floor(value / 2 ** k) % 2;
+        if (bit) this.low += this.range;
+      } else if (this.code >= this.range) {
         this.code -= this.range;
         bit = 1;
       }
@@ -134,34 +173,37 @@ class Decoder {
   }
 
   /** A signed residual: magnitude bucket (6-bit tree), sign, 2 adaptive mantissa bits, then raw bits. */
-  res([base, mant]: Channel, ctx: number) {
+  res([base, mant]: Channel, ctx: number, r = 0) {
     const c = base + ctx * CTX_SIZE;
+    const mag = this.enc ? Math.abs(r) : 0;
+    let b = bucket(mag);
     let node = 1;
-    for (let k = 0; k < 6; k++) node = node * 2 + this.bit(c + node);
-    const b = node - 64;
+    for (let k = 5; k >= 0; k--) node = node * 2 + this.bit(c + node, (b >> k) & 1);
+    b = node - 64;
     if (b === 0) return 0;
-    const neg = this.bit(c + 64);
+    const neg = this.bit(c + 64, r < 0 ? 1 : 0);
     const rest = b - 1;
+    const m = Math.max(0, mag - 2 ** rest);
     const top = rest >= 2 ? 2 : rest;
     const low = rest - top;
     let hi = 0;
     let mnode = 1;
-    for (let k = 0; k < top; k++) {
-      const bit = this.bit(mant + b * 4 + mnode);
+    for (let k = top - 1; k >= 0; k--) {
+      const bit = this.bit(mant + b * 4 + mnode, (Math.floor(m / 2 ** low) >> k) & 1);
       mnode = mnode * 2 + bit;
       hi = hi * 2 + bit;
     }
-    const lo = low > 0 ? this.direct(low) : 0;
+    const lo = low > 0 ? this.direct(low, m % 2 ** low) : 0;
     const v = 2 ** rest + hi * 2 ** low + lo;
     return neg ? -v : v;
   }
 
-  int() {
-    return this.res(STRUCT, 0);
+  int(v = 0) {
+    return this.res(STRUCT, 0, v);
   }
 
-  f32bits() {
-    return unordf(this.res(RAW, 0));
+  f32bits(v = 0) {
+    return unordf(this.res(RAW, 0, ordf(v)));
   }
 }
 
@@ -182,6 +224,7 @@ function predict(ht: Float64Array, hv: Float64Array, hn: number, t: number, orde
   return s;
 }
 
+/** An event as f32 bits: its times, then start -> end as a -> b (a2 -> b2 with `shape`), or a speed with its floor in b. */
 type Timed = {
   start: number;
   end: number;
@@ -191,9 +234,10 @@ type Timed = {
   b2: number;
   shape: number;
 };
+const timed = (): Timed => ({ start: 0, end: 0, a: 0, b: 0, a2: 0, b2: 0, shape: 0 });
 
-function decodeTimed(dec: Decoder, kind: number, n: number): Timed[] {
-  const out: Timed[] = [];
+/** Codes the list in place (codec.py's code_timed). */
+function codeTimed(rc: Coder, kind: number, list: Timed[]) {
   const [tjump, dur, traw] = [TJUMP[kind]!, DUR[kind]!, TRAW[kind]!];
   const fl = FLAGS + kind * FLAG_K;
   let prevEnd = 0;
@@ -213,47 +257,50 @@ function decodeTimed(dec: Decoder, kind: number, n: number): Timed[] {
   const vflag = [1, 1];
   const seen = [0, 0];
   const pr = new Float64Array(4);
-  for (let i = 0; i < n; i++) {
-    const ev: Timed = { start: 0, end: 0, a: 0, b: 0, a2: 0, b2: 0, shape: 0 };
+  list.forEach((ev, i) => {
     // times
-    if (i === 0) ev.start = unordf(dec.res(tjump, 0));
+    if (i === 0) ev.start = unordf(rc.res(tjump, 0, ordf(ev.start)));
     else {
-      tflag = dec.bit(fl + tflag);
-      ev.start = tflag ? prevEnd : unordf(ordf(prevEnd) + dec.res(tjump, 0));
+      tflag = rc.bit(fl + tflag, ev.start === prevEnd ? 1 : 0);
+      ev.start = tflag
+        ? prevEnd
+        : unordf(ordf(prevEnd) + rc.res(tjump, 0, ordf(ev.start) - ordf(prevEnd)));
     }
     const ts = bitsToF64(ev.start);
-    dflag = dec.bit(fl + 2 + dflag);
+    // a whole duration goes as its step from the previous one, any other end as raw bits
+    const d = bitsToF64(ev.end) - ts;
+    const whole = d === Math.floor(d) && d >= 0 && d < 4e9 && f64ToBits(ts + d) === ev.end;
+    dflag = rc.bit(fl + 2 + dflag, whole ? 1 : 0);
     if (dflag) {
-      const d = dec.res(dur, dctx);
-      const duration = prevDur + d;
-      dctx = Math.min(bucket(d), CAP - 1);
-      prevDur = duration;
-      ev.end = f64ToBits(ts + duration);
-    } else ev.end = unordf(ordf(ev.start) + dec.res(traw, 0));
+      const r = rc.res(dur, dctx, d - prevDur);
+      dctx = Math.min(bucket(r), CAP - 1);
+      prevDur += r;
+      ev.end = f64ToBits(ts + prevDur);
+    } else ev.end = unordf(ordf(ev.start) + rc.res(traw, 0, ordf(ev.end) - ordf(ev.start)));
     prevEnd = ev.end;
     const te = bitsToF64(ev.end);
     // shape: speed events with floorPosition; judge line events with start2/end2
-    shp = dec.bit(fl + 4 + shp);
+    shp = rc.bit(fl + 4 + shp, ev.shape);
     ev.shape = shp;
     const nch = kind === 0 ? 1 : shp ? 2 : 1;
     for (let c = 0; c < nch; c++) {
       const [vjump, val] = [VJUMP[kind]![c]!, VAL[kind]![c]!];
       if (kind === 0) {
-        const r = dec.res(val, vctx[0]!);
+        const r = rc.res(val, vctx[0]!, ordf(ev.a) - ordf(prevV[0]!));
         ev.a = unordf(ordf(prevV[0]!) + r);
         vctx[0] = Math.min(bucket(r), CAP - 1);
         prevV[0] = ev.a;
         continue;
       }
+      let va = c === 0 ? ev.a : ev.a2;
       let cont = 0;
       if (seen[c]) {
-        cont = dec.bit(fl + 6 + c * 2 + vflag[c]!);
+        cont = rc.bit(fl + 6 + c * 2 + vflag[c]!, va === prevV[c] ? 1 : 0);
         vflag[c] = cont;
       }
-      let va: number;
       if (cont) va = prevV[c]!;
       else {
-        const r = dec.res(vjump, jctx[c]!);
+        const r = rc.res(vjump, jctx[c]!, ordf(va) - ordf(prevV[c]!));
         va = unordf(ordf(prevV[c]!) + r);
         jctx[c] = Math.min(bucket(r), CAP - 1);
         hn[c] = 0;
@@ -273,7 +320,8 @@ function decodeTimed(dec: Decoder, kind: number, n: number): Timed[] {
       let best = 0;
       for (let o = 1; o < 4; o++) if (errs[o]! < errs[best]!) best = o;
       const pb = f64ToBits(pr[best]!);
-      const r = dec.res(val, (best * CAP + vctx[c]!) * 2 + vsign[c]!);
+      const ctx = (best * CAP + vctx[c]!) * 2 + vsign[c]!;
+      const r = rc.res(val, ctx, ordf(c === 0 ? ev.b : ev.b2) - ordf(pb));
       const vb = unordf(ordf(pb) + r);
       vctx[c] = Math.min(bucket(r), CAP - 1);
       vsign[c] = r < 0 ? 1 : 0;
@@ -304,9 +352,7 @@ function decodeTimed(dec: Decoder, kind: number, n: number): Timed[] {
         ev.b2 = vb;
       }
     }
-    out.push(ev);
-  }
-  return out;
+  });
 }
 
 // ---------------------------------------------------------------- notes
@@ -330,10 +376,14 @@ function speedFloor(sp: Timed[], bpm: number, tick: number) {
   return fp;
 }
 
-type RawNote = RawChart["judgeLineList"][number]["notesAbove"][number];
+/** A note with its four floats as f32 bits. */
+const MAX_COUNT = 1 << 24;
 
-function decodeNotes(dec: Decoder, n: number, sp: Timed[], bpm: number): RawNote[] {
-  const notes: RawNote[] = [];
+type Note = { type: number; time: number; pos: number; hold: number; speed: number; fp: number };
+const note = (): Note => ({ type: 0, time: 0, pos: 0, hold: 0, speed: 0, fp: 0 });
+
+/** Codes the notes in place (codec.py's code_notes). */
+function codeNotes(rc: Coder, notes: Note[], sp: Timed[], bpm: number) {
   let prevType = 0;
   let prevTime = 0;
   let prevPos = 0;
@@ -343,65 +393,55 @@ function decodeNotes(dec: Decoder, n: number, sp: Timed[], bpm: number): RawNote
   let cPos = 0;
   let cHold = 0;
   let cFp = 0;
-  const cache = new Array<number>(POS_CACHE).fill(0);
-  let ncache = 0;
+  const cache: number[] = [];
   let hit = 0;
-  for (let i = 0; i < n; i++) {
-    const type = prevType + dec.res(N_TYPE, Math.min(prevType, 4));
-    prevType = type;
-    let r = dec.res(N_TIME, cTime);
-    const time = prevTime + r;
+  for (const q of notes) {
+    q.type = prevType + rc.res(N_TYPE, Math.min(prevType, 4), q.type - prevType);
+    prevType = q.type;
+    if (q.type < 1 || q.type > 4) throw new Error("Broken .phc file");
+    let r = rc.res(N_TIME, cTime, q.time - prevTime);
+    q.time = prevTime + r;
     cTime = Math.min(bucket(r), CAP - 1);
-    prevTime = time;
+    prevTime = q.time;
     // position: a hit in the move-to-front cache of recent positions, or a step from the previous one
-    hit = ncache > 0 ? dec.bit(NOTE_FLAGS + 2 + hit) : 0;
-    let pos: number;
-    let idx: number;
+    let idx = rc.enc ? cache.indexOf(q.pos) : -1;
+    hit = cache.length ? rc.bit(NOTE_FLAGS + 2 + hit, idx < 0 ? 0 : 1) : 0;
     if (hit) {
       let node = 1;
-      for (let k = 0; k < 5; k++) node = node * 2 + dec.bit(NOTE_FLAGS + 8 + node - 1);
+      for (let k = 4; k >= 0; k--)
+        node = node * 2 + rc.bit(NOTE_FLAGS + 8 + node - 1, (idx >> k) & 1);
       idx = node - 32;
-      pos = cache[idx]!;
+      q.pos = cache[idx]!;
+      cache.splice(idx, 1);
     } else {
-      r = dec.res(N_POS, cPos);
-      pos = unordf(ordf(prevPos) + r);
+      r = rc.res(N_POS, cPos, ordf(q.pos) - ordf(prevPos));
+      q.pos = unordf(ordf(prevPos) + r);
       cPos = Math.min(bucket(r), CAP - 1);
-      idx = ncache < POS_CACHE ? ncache : POS_CACHE - 1;
-      if (ncache < POS_CACHE) ncache++;
+      if (cache.length === POS_CACHE) cache.pop();
     }
-    for (let m = idx; m > 0; m--) cache[m] = cache[m - 1]!;
-    cache[0] = pos;
-    prevPos = pos;
+    cache.unshift(q.pos);
+    prevPos = q.pos;
     // hold time: integral ticks (holds relative to the previous hold), else raw bits
-    const isHold = type === 3 ? 1 : 0;
-    let hold: number;
-    if (dec.bit(NOTE_FLAGS + isHold)) {
+    const isHold = q.type === 3 ? 1 : 0;
+    const ticks = bitsToF64(q.hold);
+    const whole = ticks === Math.floor(ticks) && ticks < 4e9 && q.hold < 0x80000000;
+    if (rc.bit(NOTE_FLAGS + isHold, whole ? 1 : 0)) {
       const base = isHold ? prevHold : 0;
-      r = dec.res(N_HOLDI, isHold ? cHold : CAP - 1);
-      const ticks = base + r;
+      r = rc.res(N_HOLDI, isHold ? cHold : CAP - 1, ticks - base);
       if (isHold) {
         cHold = Math.min(bucket(r), CAP - 2);
-        prevHold = ticks;
+        prevHold = base + r;
       }
-      hold = f64ToBits(ticks);
-    } else hold = unordf(dec.res(N_HOLDR, 0));
-    r = dec.res(N_SPEED, isHold);
-    const speed = unordf(ordf(prevSpeed[isHold]!) + r);
-    prevSpeed[isHold] = speed;
-    const pb = f64ToBits(speedFloor(sp, bpm, time));
-    r = dec.res(N_FP, cFp);
-    const fp = unordf(ordf(pb) + r);
+      q.hold = f64ToBits(base + r);
+    } else q.hold = unordf(rc.res(N_HOLDR, 0, ordf(q.hold)));
+    r = rc.res(N_SPEED, isHold, ordf(q.speed) - ordf(prevSpeed[isHold]!));
+    q.speed = unordf(ordf(prevSpeed[isHold]!) + r);
+    prevSpeed[isHold] = q.speed;
+    const pb = f64ToBits(speedFloor(sp, bpm, q.time));
+    r = rc.res(N_FP, cFp, ordf(q.fp) - ordf(pb));
+    q.fp = unordf(ordf(pb) + r);
     cFp = Math.min(bucket(r), CAP - 1);
-    notes.push({
-      type: type as NoteType,
-      time,
-      positionX: bitsToF64(pos),
-      holdTime: bitsToF64(hold),
-      speed: bitsToF64(speed),
-      floorPosition: bitsToF64(fp),
-    });
   }
-  return notes;
 }
 
 // ---------------------------------------------------------------- container
@@ -409,6 +449,7 @@ function readVarint(buf: Uint8Array, at: number): [number, number] {
   let n = 0;
   let scale = 1;
   for (;;) {
+    if (at >= buf.length) throw new Error("Broken .phc file");
     const b = buf[at++]!;
     n += (b & 0x7f) * scale;
     scale *= 128;
@@ -416,11 +457,78 @@ function readVarint(buf: Uint8Array, at: number): [number, number] {
   }
 }
 
+function varint(n: number) {
+  const out: number[] = [];
+  for (; n > 127; n = Math.floor(n / 128)) out.push((n % 128) | 0x80);
+  return [...out, n];
+}
+
 const EVENT_KEYS = [
   "judgeLineMoveEvents",
   "judgeLineRotateEvents",
   "judgeLineDisappearEvents",
 ] as const;
+
+type RawLine = RawChart["judgeLineList"][number];
+/** The note counts some charts carry, at their top and on each line. */
+type Counted = { numOfNotes?: number; numOfNotesAbove?: number; numOfNotesBelow?: number };
+type Head = { shape: number; counts: number[]; bpm: number; sizes: number[] };
+type Body = { sp: Timed[]; notes: Note[][]; events: Timed[][] };
+/** A chart as the coder walks it: `shape` 1 with a note count, 2 with an empty blockAreaList. */
+type Model = {
+  version: number;
+  shape: number;
+  notes: number;
+  offset: number;
+  heads: Head[];
+  lines: Body[];
+};
+
+/** Codes the model, which it fills when decoding (codec.py's code_header, code_lines and code_body). */
+function code(rc: Coder, m: Model) {
+  // lines and list items in all, past MAX_COUNT a file is broken (phc.c's count)
+  let items = 0;
+  const count = (n: number) => {
+    const v = rc.int(n);
+    items += v;
+    if (v < 0 || items > MAX_COUNT) throw new Error("Broken .phc file");
+    return v;
+  };
+  m.version = rc.int(m.version);
+  m.shape = rc.int(m.shape);
+  if (m.shape === 1) m.notes = rc.int(m.notes);
+  m.offset = rc.f32bits(m.offset);
+  const lines = count(m.heads.length);
+  for (let j = 0; j < lines; j++) {
+    m.heads[j] ??= { shape: 0, counts: [0, 0, 0], bpm: 0, sizes: [0, 0, 0, 0, 0, 0] };
+    const h = m.heads[j]!;
+    h.shape = rc.int(h.shape);
+    if (h.shape === 1) h.counts = h.counts.map((n) => rc.int(n));
+    h.bpm = rc.f32bits(h.bpm);
+    h.sizes = h.sizes.map(count);
+  }
+  m.heads.forEach((h, j) => {
+    const [ns, na, nb, ...ne] = h.sizes as [number, number, number, ...number[]];
+    m.lines[j] ??= {
+      sp: range(ns, timed),
+      notes: [range(na, note), range(nb, note)],
+      events: ne.map((n) => range(n, timed)),
+    };
+    const l = m.lines[j]!;
+    codeTimed(rc, 0, l.sp);
+    const bpm = bitsToF64(h.bpm);
+    // the rare speed floor positions, predicted from the integrated speed at the event's start
+    for (const e of l.sp) {
+      if (!e.shape) continue;
+      const pb = f64ToBits(speedFloor(l.sp, bpm, bitsToF64(e.start)));
+      e.b = unordf(ordf(pb) + rc.res(S_FP, 0, ordf(e.b) - ordf(pb)));
+    }
+    for (const notes of l.notes) codeNotes(rc, notes, l.sp, bpm);
+    l.events.forEach((list, kind) => {
+      codeTimed(rc, kind + 1, list);
+    });
+  });
+}
 
 /**
  * Decodes a .phc file into the chart's JSON structure (every value exactly as in the raw file, as f32). Modes 2 and 4
@@ -431,6 +539,7 @@ export function decodePhc(data: Uint8Array): RawChart {
   // the chart without its block areas, then the raw text of its ',"blockAreaList":[...]}' deflated
   if (mode === 5) {
     const [length, at] = readVarint(data, 1);
+    if (!length || data[at] === 5) throw new Error("Broken .phc file");
     const [, tail] = readVarint(data, at + length);
     const text = strFromU8(inflateSync(data.subarray(tail)));
     // as f32, like every other value of the chart
@@ -445,61 +554,122 @@ export function decodePhc(data: Uint8Array): RawChart {
     const [length, at] = readVarint(data, 1);
     payload = data.subarray(at, at + length);
   } else throw new Error(`Unsupported .phc mode ${mode}`);
-  const dec = new Decoder(payload);
-  const formatVersion = dec.int();
-  const topShape = dec.int();
-  const numOfNotes = topShape === 1 ? dec.int() : undefined;
-  const offset = bitsToF64(dec.f32bits());
-  const lineCount = dec.int();
-  const heads = range(lineCount, () => {
-    const shape = dec.int();
-    const counts = shape === 1 ? [dec.int(), dec.int(), dec.int()] : undefined;
-    const bpm = bitsToF64(dec.f32bits());
-    return { shape, counts, bpm, sizes: range(6, () => dec.int()) };
-  });
-  const judgeLineList = heads.map(({ shape, counts, bpm, sizes: [ns, na, nb, ...events] }) => {
-    const sp = decodeTimed(dec, 0, ns!);
-    const speedEvents = sp.map((e) => ({
-      startTime: bitsToF64(e.start),
-      endTime: bitsToF64(e.end),
-      value: bitsToF64(e.a),
-      ...(e.shape ? { floorPosition: 0 } : {}),
+  const m: Model = { version: 0, shape: 0, notes: 0, offset: 0, heads: [], lines: [] };
+  code(new Coder(payload), m);
+  const f = bitsToF64;
+  const times = (e: Timed) => ({ startTime: f(e.start), endTime: f(e.end) });
+  const notes = (list: Note[]) =>
+    list.map((q) => ({
+      type: q.type as NoteType,
+      time: q.time,
+      positionX: f(q.pos),
+      holdTime: f(q.hold),
+      speed: f(q.speed),
+      floorPosition: f(q.fp),
     }));
-    // the rare speed floor positions, predicted from the integrated speed at the event's start
-    sp.forEach((e, i) => {
-      if (!e.shape) return;
-      const pb = f64ToBits(speedFloor(sp, bpm, bitsToF64(e.start)));
-      Object.assign(speedEvents[i]!, {
-        floorPosition: bitsToF64(unordf(ordf(pb) + dec.res(S_FP, 0))),
-      });
-    });
-    const notesAbove = decodeNotes(dec, na!, sp, bpm);
-    const notesBelow = decodeNotes(dec, nb!, sp, bpm);
+  const judgeLineList = m.heads.map(({ shape, counts, bpm }, j) => {
+    const l = m.lines[j]!;
     const line = {
       ...(shape === 1
-        ? { numOfNotes: counts![0], numOfNotesAbove: counts![1], numOfNotesBelow: counts![2] }
+        ? { numOfNotes: counts[0], numOfNotesAbove: counts[1], numOfNotesBelow: counts[2] }
         : {}),
-      bpm,
-      notesAbove,
-      notesBelow,
-      speedEvents,
-    } as RawChart["judgeLineList"][number];
+      bpm: f(bpm),
+      notesAbove: notes(l.notes[0]!),
+      notesBelow: notes(l.notes[1]!),
+      speedEvents: l.sp.map((e) => ({
+        ...times(e),
+        value: f(e.a),
+        ...(e.shape ? { floorPosition: f(e.b) } : {}),
+      })),
+    } as RawLine;
     EVENT_KEYS.forEach((key, kind) => {
-      line[key] = decodeTimed(dec, kind + 1, events[kind]!).map((e) => ({
-        startTime: bitsToF64(e.start),
-        endTime: bitsToF64(e.end),
-        start: bitsToF64(e.a),
-        end: bitsToF64(e.b),
-        ...(e.shape ? { start2: bitsToF64(e.a2), end2: bitsToF64(e.b2) } : {}),
+      line[key] = l.events[kind]!.map((e) => ({
+        ...times(e),
+        start: f(e.a),
+        end: f(e.b),
+        ...(e.shape ? { start2: f(e.a2), end2: f(e.b2) } : {}),
       }));
     });
     return line;
   });
   return {
-    formatVersion,
-    offset,
-    ...(numOfNotes === undefined ? {} : { numOfNotes }),
+    formatVersion: m.version,
+    offset: f(m.offset),
+    ...(m.shape === 1 ? { numOfNotes: m.notes } : {}),
     judgeLineList,
-    ...(topShape === 2 ? { blockAreaList: [] } : {}),
+    ...(m.shape === 2 ? { blockAreaList: [] } : {}),
   } as RawChart;
+}
+
+/**
+ * Encodes a chart as a .phc file, its values rounded to f32: mode 1, or mode 5 around it when the chart has block
+ * areas. What a chart carries beyond its values (note counts, speed floor positions, start2/end2) is kept.
+ */
+export function encodePhc(raw: RawChart): Uint8Array {
+  if (raw.blockAreaList?.length) {
+    const { blockAreaList, ...chart } = raw;
+    const inner = encodePhc(chart);
+    const tail = strToU8(`,"blockAreaList":${JSON.stringify(blockAreaList)}}`);
+    const packed = deflateSync(tail, { level: 9 });
+    return new Uint8Array([
+      5,
+      ...varint(inner.length),
+      ...inner,
+      ...varint(tail.length),
+      ...packed,
+    ]);
+  }
+  const m: Model = {
+    version: raw.formatVersion,
+    shape: "numOfNotes" in raw ? 1 : raw.blockAreaList ? 2 : 0,
+    notes: (raw as Counted).numOfNotes ?? 0,
+    offset: bits(raw.offset),
+    heads: [],
+    lines: [],
+  };
+  for (const line of raw.judgeLineList as (RawLine & Counted)[]) {
+    const body: Body = {
+      sp: line.speedEvents.map(
+        (e: RawLine["speedEvents"][number] & { floorPosition?: number }) => ({
+          ...timed(),
+          start: bits(e.startTime),
+          end: bits(e.endTime),
+          a: bits(e.value),
+          b: bits(e.floorPosition ?? 0),
+          shape: "floorPosition" in e ? 1 : 0,
+        }),
+      ),
+      notes: [line.notesAbove, line.notesBelow].map((list) =>
+        list.map((q) => ({
+          type: q.type,
+          time: q.time,
+          pos: bits(q.positionX),
+          hold: bits(q.holdTime),
+          speed: bits(q.speed),
+          fp: bits(q.floorPosition),
+        })),
+      ),
+      events: EVENT_KEYS.map((key) =>
+        line[key].map((e) => ({
+          start: bits(e.startTime),
+          end: bits(e.endTime),
+          a: bits(e.start),
+          b: bits(e.end),
+          a2: bits(e.start2 ?? 0),
+          b2: bits(e.end2 ?? 0),
+          shape: "start2" in e ? 1 : 0,
+        })),
+      ),
+    };
+    m.heads.push({
+      shape: "numOfNotes" in line ? 1 : 0,
+      counts: [line.numOfNotes ?? 0, line.numOfNotesAbove ?? 0, line.numOfNotesBelow ?? 0],
+      bpm: bits(line.bpm),
+      sizes: [body.sp.length, ...[...body.notes, ...body.events].map((list) => list.length)],
+    });
+    m.lines.push(body);
+  }
+  const rc = new Coder();
+  code(rc, m);
+  return new Uint8Array([1, ...rc.finish()]);
 }
