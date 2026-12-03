@@ -1,4 +1,5 @@
 import { lt, sql } from "drizzle-orm";
+import { today } from "./cache";
 import { db } from "./db";
 import { event_days, events } from "./schema";
 
@@ -30,7 +31,7 @@ export async function flushEvents() {
 
 /** Keeps the totals of each day that's over, and forgets the pages seen more than 90 days ago. */
 export async function expireEvents() {
-  const today = sql`${new Date().toISOString().slice(0, 10)}::date`;
+  const now = sql`${today()}::date`;
   const human = sql`filter (where not ${events.is_bot})`;
   await db
     .insert(event_days)
@@ -45,9 +46,9 @@ export async function expireEvents() {
           bot_views: sql<number>`(count(*) filter (where ${events.is_bot}))::int`.as("bot_views"),
         })
         .from(events)
-        .where(lt(events.day, today))
+        .where(lt(events.day, now))
         .groupBy(events.day),
     )
     .onConflictDoNothing();
-  await db.delete(events).where(lt(events.day, sql`${today} - ${KEPT}::int`));
+  await db.delete(events).where(lt(events.day, sql`${now} - ${KEPT}::int`));
 }

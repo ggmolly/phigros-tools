@@ -6,22 +6,19 @@ import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { useLiveReload } from "../live";
 import { getRooms, ROOM_PLAYERS } from "../rooms";
-import { headT, pageLinks, pageMeta } from "../seo";
+import { headT, pageHead } from "../seo";
 import { topics } from "../topics";
 
 export const Route = createFileRoute("/rooms/")({
   loader: () => getRooms(),
   head: ({ match }) => {
     const { locale, t } = headT(match);
-    return {
-      meta: pageMeta({
-        title: t.tabs.rooms,
-        description: t.rooms.description,
-        path: "/rooms",
-        locale,
-      }),
-      links: pageLinks("/rooms", locale),
-    };
+    return pageHead({
+      title: t.tabs.rooms,
+      description: t.rooms.description,
+      path: "/rooms",
+      locale,
+    });
   },
   component: RoomsPage,
 });

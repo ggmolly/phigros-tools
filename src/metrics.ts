@@ -1,7 +1,7 @@
 import { type CatalogSong, canonicalSongId, catalogSong, catalogSongs } from "./catalog";
 import { LEVELS, type SongRecord, type Summary } from "./modules";
 
-export type Ruleset = "legacy-b19" | "b30";
+type Ruleset = "legacy-b19" | "b30";
 const SLOTS: Record<Ruleset, { best: number; phi: number }> = {
   b30: { best: 27, phi: 3 },
   "legacy-b19": { best: 19, phi: 1 },
@@ -46,7 +46,7 @@ function accuracyForRks(rks: number, constant: number): number | undefined {
   return accuracy <= 100 ? Math.max(70, accuracy) : undefined;
 }
 
-export function rulesetForGameVersion(gameVersion?: number): Ruleset {
+function rulesetForGameVersion(gameVersion?: number): Ruleset {
   // Phigros 3.11.0 is save gameVersion 122 and introduced 3 Phi + B27.
   return gameVersion !== undefined && gameVersion < 122 ? "legacy-b19" : "b30";
 }
@@ -66,13 +66,9 @@ function chartMetrics(document: {
       const constant = metadata.constants[levelIndex];
       if (!record || constant === null || constant === undefined) return;
       charts.push({
+        ...blankChart(metadata, levelIndex, constant),
         key: `${song.songId}:${LEVELS[levelIndex]}`,
         songId: song.songId,
-        title: metadata.title,
-        artist: metadata.artist,
-        level: LEVELS[levelIndex]!,
-        levelIndex,
-        constant,
         score: record.score,
         accuracy: record.accuracy,
         fc: Boolean((song.fc >> levelIndex) & 1),
@@ -225,7 +221,7 @@ function constantModel(charts: readonly ChartMetric[]): (constant: number) => nu
 export type SimilarityFn = (keyA: string, keyB: string) => number | undefined;
 
 /** How the style correction weighs a played chart: similarity^power × a Gaussian of the constant gap (band wide). */
-export const STYLE = {
+const STYLE = {
   power: 2,
   band: 1.5,
   /** pseudo-weight of "no difference" the evidence must outweigh, so a lone lookalike only nudges the estimate */
@@ -236,7 +232,7 @@ export const STYLE = {
   nameAt: 0.4,
 };
 
-export interface Prediction {
+interface Prediction {
   accuracy: number;
   /** the played chart built most like this one, which weighed most in the estimate */
   similarTo?: ChartMetric;
@@ -247,7 +243,7 @@ export interface Prediction {
  * constant ({@link constantModel}); with chart similarity, it's then corrected by how much better or worse than that
  * baseline they did on charts built like this one (a weighted mean of those residuals, shrunk towards zero).
  */
-export function skillModel(
+function skillModel(
   charts: readonly ChartMetric[],
   similarity?: SimilarityFn,
   style = STYLE,

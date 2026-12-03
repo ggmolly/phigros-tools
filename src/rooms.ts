@@ -1,23 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
-import { serverFetch } from "nitro/app";
 import { game } from "./game";
-import type { PlayerName } from "./plays";
+import { api, type PlayerName } from "./plays";
 
 /**
  * Multiplayer rooms of Phigros++ (server/rooms.ts): players of a room play the chart its host picks at the same time.
  * `GET /api/rooms` lists the open ones, `GET /api/rooms/<id>` is a room with the matches it played.
  */
 
-/** What a room's name, players, queue and chat messages are held to. */
-export const ROOM_NAME = 24;
-/** The charts a room queues after the one it's on, and how many of a room's charts may be one player's. */
-export const ROOM_QUEUE = 20;
-export const ROOM_QUEUE_EACH = 3;
 export const ROOM_PLAYERS = 8;
-/** How many may spectate a room from their game, and watch it from a browser. */
-export const ROOM_SPECTATORS = 8;
-export const ROOM_WATCHERS = 64;
-export const ROOM_CHAT = 200;
 
 /**
  * A chart a room plays: the catalog's song id, the game's own (`id`), and the level and modifiers (their bits) it was
@@ -132,11 +122,6 @@ export interface RoomPage {
 
 /** The link that opens Phigros++ in a room. */
 export const roomLink = (id: string) => `phigrospp://room/${id}`;
-
-async function api<T>(path: string): Promise<T | null> {
-  const response = await serverFetch(path);
-  return response.ok ? response.json() : null;
-}
 
 export const getRooms = createServerFn({ method: "GET" }).handler(
   async () => (await api<RoomSummary[]>("/api/rooms")) ?? [],

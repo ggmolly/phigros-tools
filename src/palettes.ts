@@ -40,11 +40,3 @@ export const FOG_LAYOUT: [number, number, number, number][] = [
   [0.5, 1.06, 0.5, 0.5],
   [1, 1, 0.55, 0.6],
 ];
-
-/** The background's current nine colours: the selected song's palette, or the default fog. */
-export function currentPalette(): string[] {
-  const style = document.documentElement.style;
-  return DEFAULT_PALETTE.map(
-    (fallback, index) => style.getPropertyValue(`--fog-${index}`) || fallback,
-  );
-}

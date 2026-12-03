@@ -3,13 +3,13 @@ import { eq, lt } from "drizzle-orm";
 import { assertBodySize, type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
+import { DAY } from "./cache";
 import { db } from "./db";
 import { markSeen, player, playerId } from "./players";
 import * as t from "./schema";
 
 // spki der header of a raw ed25519 public key
 const SPKI = Buffer.from("302a300506032b6570032100", "hex");
-const DAY = 86_400_000;
 const MAX_BODY = 8 * 1024 * 1024;
 // the key also signs replays, so a request's signature is of its own kind
 const DOMAIN = "phigros.tools request v1\0";
@@ -21,6 +21,12 @@ export async function deviceOf(key: Uint8Array) {
     .from(t.devices)
     .where(eq(t.devices.key, key));
   return device;
+}
+
+/** The profile a key signs for: its owner when it's a device, undefined once that device was removed, else itself. */
+export async function ownerOf(key: Uint8Array) {
+  const device = await deviceOf(key);
+  return device ? (device.removed ? undefined : device.owner) : key;
 }
 
 /** Whether `signature` is the ed25519 signature of `message` by the raw public `key`. */
@@ -48,10 +54,9 @@ export async function socketPlayer(
 ): Promise<{ player: PlayerName; key: Uint8Array } | "auth" | "no-profile"> {
   const key = Buffer.from(m.key, "hex");
   if (!verifySignature(key, Buffer.from(domain + nonce), Buffer.from(m.sig, "hex"))) return "auth";
-  const device = await deviceOf(key);
-  const owner = device?.owner ?? key;
-  const found = !device?.removed && (await player(owner));
-  if (!found) return "no-profile";
+  const owner = await ownerOf(key);
+  const found = owner && (await player(owner));
+  if (!owner || !found) return "no-profile";
   await markSeen(owner);
   return { player: found, key: owner };
 }
@@ -97,13 +102,20 @@ export async function signed(
       .where(eq(t.keys.key, key));
     throw new HTTPError({ status: 409, message: "Old time", body: { last } });
   }
-  const device = await deviceOf(key);
-  if (device?.removed) throw new HTTPError({ status: 403, body: { code: "removed" } });
-  const owner = device?.owner ?? key;
+  const owner = await ownerOf(key);
+  if (!owner) throw new HTTPError({ status: 403, body: { code: "removed" } });
   await markSeen(owner);
   // the request's log line names who signed it (server/plugins/log.ts)
   event.context.player = playerId(owner);
   return { key: owner, device: key, body: message.subarray(8) };
+}
+
+/** A signed request of a registered player, a 403 otherwise. */
+export async function signedPlayer(event: H3Event) {
+  const request = await signed(event);
+  const found = await player(request.key);
+  if (!found) throw HTTPError.status(403, "Not registered");
+  return { ...request, found };
 }
 
 /** A signed request's JSON body as the schema reads it, a 400 when it doesn't fit. */

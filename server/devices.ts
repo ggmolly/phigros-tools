@@ -14,6 +14,7 @@ const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const NAME_LENGTH = 64;
 
 const { devices, invites, labels } = t;
+const tidy = (name: string) => name.replace(/\p{C}/gu, "").trim().slice(0, NAME_LENGTH);
 const owned = (owner: Uint8Array, key: Uint8Array) =>
   and(eq(devices.key, key), eq(devices.owner, owner), isNull(devices.removed));
 
@@ -35,7 +36,7 @@ export async function createInvite(owner: Uint8Array): Promise<{ code: string; e
  */
 export async function redeemInvite(key: Uint8Array, typed: string, name: string) {
   const code = typed.toUpperCase().replace(/[^0-9A-Z]/g, "");
-  const cleaned = name.replace(/\p{C}/gu, "").trim().slice(0, NAME_LENGTH) || "?";
+  const cleaned = tidy(name) || "?";
   const owner = await db.transaction(async (tx) => {
     // the same key registering or joining at once waits here (see setName): it becomes one or the other
     await lock(tx, key);
@@ -82,7 +83,7 @@ export async function renameDevice(owner: Uint8Array, key: string, name: string)
   const device = Buffer.from(key, "hex");
   if (!(await db.select().from(devices).where(owned(owner, device))).length)
     throw HTTPError.status(404);
-  const cleaned = name.replace(/\p{C}/gu, "").trim().slice(0, NAME_LENGTH);
+  const cleaned = tidy(name);
   // an empty name goes back to the device's own
   if (cleaned)
     await db

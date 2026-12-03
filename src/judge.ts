@@ -1,5 +1,5 @@
 import { WINDOWS, windowsOf } from "./modifiers";
-import type { ReplayFrame, ReplayHeader } from "./pigeon";
+import { BEGAN, lifted, NO_TALLY, type ReplayFrame, type ReplayHeader, type Tally } from "./pigeon";
 import { blocking, mirrorBlock } from "./player/blocks";
 import type { RawChart } from "./player/chart";
 
@@ -25,7 +25,6 @@ const DRAG_WINDOW = 0.10000000149011612;
 const LAND = 0.004999999888241291; // drags and flicks are scored this close to the line
 // how far a touch must be inside a block area to lose its finger: the level sets 0.05 of the play height (10)
 const INSET = 0.5;
-const BEGAN = 0;
 
 export type Judgement = "perfect" | "good" | "bad" | "miss";
 
@@ -103,18 +102,10 @@ export function timingAccuracy(hits: Hit[], mods = 0): number | null {
   return (sum / timed.length) * 100;
 }
 
-export interface Result {
+export interface Result extends Tally {
   hits: Hit[];
   /** the combo and score after each frame that changed them: [song time, combo, score], for the viewer */
   timeline: [number, number, number][];
-  score: number;
-  maxcombo: number;
-  perfect: number;
-  good: number;
-  bad: number;
-  miss: number;
-  early: number;
-  late: number;
 }
 
 // .NET's unstable introsort (ArraySortHelper), since notes that tie are judged in the order it leaves them
@@ -336,18 +327,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
   const blocked = new Set<number>();
   const length = (v: [number, number]) => f(Math.sqrt(f(f(v[0] * v[0]) + f(v[1] * v[1]))));
 
-  const result: Result = {
-    hits: [],
-    timeline: [],
-    score: 0,
-    maxcombo: 0,
-    perfect: 0,
-    good: 0,
-    bad: 0,
-    miss: 0,
-    early: 0,
-    late: 0,
-  };
+  const result: Result = { hits: [], timeline: [], ...NO_TALLY };
   let combo = 0;
   let now = 0;
   const total = f(byTime.length);
@@ -454,7 +434,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
         // JudgeControl.CheckBlocks: a live touch in an enabled area loses its finger
         if (areas.length) {
           for (const touch of frame.touches) {
-            if (touch.phase === 3 || touch.phase === 4 || blocked.has(touch.id)) continue;
+            if (lifted(touch.phase) || blocked.has(touch.id)) continue;
             const [x, y] = toWorld(touch.x, touch.y);
             if (blocking(areas, now, x, y, areaW, 10, INSET)) blocked.add(touch.id);
           }

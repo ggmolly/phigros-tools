@@ -10,6 +10,7 @@ import {
   type Page,
   type PlayedChart,
   type PlayerProfile,
+  tagNumber,
 } from "../plays";
 import { Modifiers } from "./modifiers";
 import { ChartLink, PlayStatusLabel, Timing } from "./plays";
@@ -47,9 +48,7 @@ export function Card({ profile }: { profile: PlayerProfile }) {
         <h1 className="hero-name">
           <span className="hero-name-text">
             {profile.player.name}
-            <span className="profile-number">
-              #{String(profile.player.number).padStart(4, "0")}
-            </span>
+            <span className="profile-number">#{tagNumber(profile.player.number)}</span>
           </span>
         </h1>
         <p className="hero-rks">

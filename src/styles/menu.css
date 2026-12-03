@@ -17,8 +17,6 @@
   scrollbar-width: none;
 }
 .menu-entry {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex: 0 0 var(--sliver);
   flex-direction: column;
@@ -49,7 +47,6 @@
 }
 .menu-art img {
   position: absolute;
-  top: 0;
   left: calc(-1 * var(--slant));
   width: calc(100% + 2 * var(--slant));
   max-width: none;
@@ -57,7 +54,7 @@
   object-fit: cover;
   transform: skewX(calc(-1 * var(--skew)));
   transition: filter 0.35s ease;
-  animation: menu-fade-in 0.5s ease-out;
+  animation: fade 0.5s ease-out;
 }
 .menu-entry:not(.is-open) .menu-art img {
   filter: blur(0.375rem) brightness(0.45);
@@ -69,18 +66,11 @@
   inset: 0;
   background: linear-gradient(rgb(0 0 0 / 0.55), transparent 32%);
 }
-@keyframes menu-fade-in {
-  from {
-    opacity: 0;
-  }
-}
 /* Retracted entry: the whole sliver is a button; its text sits in a box skewed like the frame, so the
  * bottom-up label leans with the card as in the game. */
 .menu-sliver {
   position: absolute;
   inset: 0;
-  color: var(--text);
-  cursor: pointer;
 }
 .menu-sliver:hover + .menu-art,
 .menu-entry:has(.menu-sliver:hover) .menu-art,
@@ -119,7 +109,7 @@
 }
 .is-open > .menu-head,
 .is-open > .menu-strip {
-  animation: menu-fade-in 0.3s 0.12s ease-out both;
+  animation: fade 0.3s 0.12s ease-out both;
 }
 .menu-head {
   display: flex;
@@ -141,7 +131,6 @@
   margin-left: auto;
   overflow-wrap: anywhere;
   font-size: clamp(2rem, 4.2vw, 3.5rem);
-  font-weight: 400;
   line-height: 1.1;
   text-align: right;
 }
@@ -151,8 +140,6 @@
   font-weight: 500;
 }
 .menu-brand span {
-  position: relative;
-  isolation: isolate;
   display: inline-block;
   margin-left: 0.3em;
   padding: 0 0.42em;
@@ -163,16 +150,9 @@
   vertical-align: 0.95em;
 }
 .menu-brand span::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--white);
-  transform: skewX(var(--skew));
 }
 .menu-strip {
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 1.25rem;
@@ -180,12 +160,7 @@
   padding: 0.625rem 0.625rem 0.625rem 1.75rem;
 }
 .menu-strip::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: rgb(12 8 14 / 0.9);
-  transform: skewX(var(--skew));
 }
 .menu-strip .stat-row {
   flex: 1;

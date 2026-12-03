@@ -38,23 +38,11 @@
 .seg-option:is([aria-pressed="true"], [aria-current])::before {
   background: var(--white);
 }
-.seg-ez[aria-pressed="true"]::before {
-  background: var(--ez);
-}
-.seg-hd[aria-pressed="true"]::before {
-  background: var(--hd);
-}
-.seg-in[aria-pressed="true"]::before {
-  background: var(--in);
-}
-.seg-at[aria-pressed="true"]::before {
-  background: var(--at);
-}
-.seg-ez[aria-pressed="true"],
-.seg-hd[aria-pressed="true"],
-.seg-in[aria-pressed="true"],
-.seg-at[aria-pressed="true"] {
+.seg-option[aria-pressed="true"]:is(.level-ez, .level-hd, .level-in, .level-at) {
   color: #fff;
+}
+.seg-option[aria-pressed="true"]:is(.level-ez, .level-hd, .level-in, .level-at)::before {
+  background: var(--level);
 }
 .seg-option:focus-visible {
   outline: 0;
@@ -159,6 +147,18 @@ tr.b27-edge td {
 }
 .record-rank .rank {
   font-size: 1.375rem;
+}
+.record-rks {
+  font-size: 1.125rem;
+}
+.record-gain {
+  display: block;
+  color: var(--glow);
+  font-size: 0.8125rem;
+}
+.empty-row {
+  padding: 1.375rem 0.875rem;
+}
 
 /* the constants list names each whole constant above its charts */
 .constant-group th {
@@ -172,16 +172,4 @@ tr.b27-edge td {
 .chapter-page .table-scroll {
   min-height: 0;
   max-height: none;
-}
-}
-.record-rks {
-  font-size: 1.125rem;
-}
-.record-gain {
-  display: block;
-  color: var(--glow);
-  font-size: 0.8125rem;
-}
-.empty-row {
-  padding: 1.375rem 0.875rem;
 }

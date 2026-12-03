@@ -7,15 +7,13 @@ export const Route = createFileRoute("/_tool/devices")({
   head: ({ match }) => {
     const { locale, t } = headT(match);
     return {
-      meta: [
-        ...pageMeta({
-          title: t.tabs.devices,
-          description: t.pppPage.description,
-          path: "/devices",
-          locale,
-        }),
-        { name: "robots", content: "noindex" },
-      ],
+      meta: pageMeta({
+        title: t.tabs.devices,
+        description: t.pppPage.description,
+        path: "/devices",
+        locale,
+        noindex: true,
+      }),
     };
   },
   component: DevicesRoute,

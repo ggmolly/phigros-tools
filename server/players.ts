@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
 import type { PlayerName } from "../src/plays";
 import { ROLES, type Role } from "../src/roles";
-import { cached, whenChanged } from "./cache";
+import { cached, DAY, whenChanged } from "./cache";
 import { config } from "./config";
 import { db, lock, type Tx } from "./db";
 import * as t from "./schema";
@@ -77,7 +77,7 @@ export const keyOf = cached(
       .where(eq(t.players.id, id));
     return found?.key;
   },
-  { ttl: 86_400_000, max: 10_000 },
+  { ttl: DAY, max: 10_000 },
 );
 // a player registering announces their id (server/routes/api/profile.put.ts)
 whenChanged("player:", (id) => keyOf.drop((of) => of === id));

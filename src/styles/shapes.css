@@ -13,7 +13,25 @@
 .challenge-badge,
 .difficulty,
 .status,
-.start-tile {
+.start-tile,
+.menu-entry,
+.menu-brand span,
+.menu-strip,
+.song-row,
+.song-level,
+.score-bar,
+.switch,
+.projection-result,
+.player-text,
+.player-icon,
+.docs-nav section > ul > li > a,
+.tabs,
+.role-tag,
+.stat-bar,
+.import-band,
+.invite-code b,
+.ppp-words li,
+.podium-card {
   position: relative;
   isolation: isolate;
 }
@@ -31,7 +49,22 @@
 .challenge-badge::before,
 .difficulty::before,
 .status::before,
-.start-tile::before {
+.start-tile::before,
+.menu-brand span::before,
+.menu-strip::before,
+.song-row::before,
+.song-row.selected .song-level::before,
+.score-bar::before,
+.projection-result::before,
+:is(.player-text, .player-icon)::before,
+.docs-nav section > ul > li > a[aria-current]::before,
+.tabs::before,
+.role-tag::before,
+.stat-bar::before,
+.import-band::before,
+.invite-code b::before,
+.ppp-words li::after,
+.podium-card::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -55,7 +88,8 @@
   font-weight: 500;
   white-space: nowrap;
 }
-.btn::before {
+.btn::before,
+.arrow-chip::before {
   background: var(--white);
 }
 .btn:hover:not(:disabled)::before,
@@ -137,9 +171,6 @@
   height: 2.125rem;
   margin-left: auto;
   color: var(--ink);
-}
-.arrow-chip::before {
-  background: var(--white);
 }
 .arrow-chip .button-arrow {
   width: 1.5rem;

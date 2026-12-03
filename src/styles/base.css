@@ -29,10 +29,6 @@
   li {
     text-wrap: pretty;
   }
-  a {
-    color: inherit;
-    text-decoration: inherit;
-  }
   small {
     font-size: 80%;
   }
@@ -66,9 +62,6 @@
   ::placeholder {
     opacity: 1;
     color: color-mix(in oklab, currentcolor 50%, transparent);
-  }
-  [hidden]:where(:not([hidden="until-found"])) {
-    display: none !important;
   }
   .sr-only {
     position: absolute;
@@ -112,6 +105,7 @@
     --fc: #4f8df5;
     --negative: #ff9d94;
     --glow: #8fdcff;
+    --mono: ui-monospace, "Cascadia Mono", Menlo, monospace;
   }
   html {
     overflow-x: clip;
@@ -119,9 +113,7 @@
   }
   body {
     min-height: 100dvh;
-    margin: 0;
     color: var(--text);
-    background: transparent;
     font:
       400 1rem / 1.45 Saira,
       "Segoe UI",
@@ -130,17 +122,8 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
-  button,
-  input,
-  select {
-    font: inherit;
-    color: inherit;
-  }
   button {
-    background: none;
     border: 0;
-    padding: 0;
-    border-radius: 0;
     cursor: pointer;
   }
   button:disabled {

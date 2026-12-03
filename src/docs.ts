@@ -4,7 +4,7 @@ import type { Block } from "./mods";
 import { DOCS, pageMeta, SITE_NAME } from "./seo";
 
 /** A page of the docs as its group lists it, its slug being its path under the docs. */
-export interface DocLink {
+interface DocLink {
   slug: string;
   title: string;
   summary: string;

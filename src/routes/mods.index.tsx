@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
-import { ModFacts, ModMedia } from "../components/mods";
+import { ModFacts, ModLinks, ModMedia } from "../components/mods";
 import { useT } from "../i18n";
-import { getMods, modImage, modLink } from "../mods";
-import { headT, pageLinks, pageMeta } from "../seo";
+import { getMods, modImage } from "../mods";
+import { headT, pageHead } from "../seo";
 
 const PUBLISH = "https://github.com/ggmolly/PhigrosPlusPlus/wiki/Publishing-a-mod";
 
@@ -12,16 +12,13 @@ export const Route = createFileRoute("/mods/")({
   loader: () => getMods(),
   head: ({ match }) => {
     const { locale, t } = headT(match);
-    return {
-      meta: pageMeta({
-        title: t.tabs.mods,
-        description: t.modsPage.description,
-        path: "/mods",
-        locale,
-        image: modImage(),
-      }),
-      links: pageLinks("/mods", locale),
-    };
+    return pageHead({
+      title: t.tabs.mods,
+      description: t.modsPage.description,
+      path: "/mods",
+      locale,
+      image: modImage(),
+    });
   },
   component: ModsPage,
 });
@@ -67,19 +64,7 @@ function ModsPage() {
                 </h2>
                 <ModFacts mod={mod} />
                 <p className="mod-text">{mod.description}</p>
-                <footer>
-                  <a className="btn" href={modLink(mod.repo)}>
-                    {p.open} <Arrow />
-                  </a>
-                  <a
-                    className="text-link"
-                    href={`https://github.com/${mod.repo}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {t.pppPage.source}
-                  </a>
-                </footer>
+                <ModLinks mod={mod} />
               </article>
             </li>
           ))}

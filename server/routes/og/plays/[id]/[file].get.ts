@@ -1,6 +1,7 @@
 import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
 import { catalogSong, isLevel, songLevels } from "../../../../../src/catalog";
 import { renderPlaysCard } from "../../../../card";
+import { jpegResponse } from "../../../../page";
 import { chartPlays } from "../../../../replays";
 
 // a chart ranking's card, the image of its page's link previews (<LEVEL>.jpg)
@@ -11,7 +12,5 @@ export default defineHandler(async (event) => {
     throw HTTPError.status(404);
   const plays = await chartPlays(0, song.id, level, 8, 0);
   const jpeg = await renderPlaysCard(song.id, level, plays);
-  return new Response(new Uint8Array(jpeg), {
-    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=3600" },
-  });
+  return jpegResponse(jpeg);
 });

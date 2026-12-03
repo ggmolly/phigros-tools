@@ -2,6 +2,11 @@ import { LRUCache } from "lru-cache";
 
 // answers kept in memory until the broker says what they show changed (server/live.ts, src/topics.ts). nothing is
 // kept while the broker isn't heard, as a lost event would leave an answer wrong
+/** A day in ms. */
+export const DAY = 86_400_000;
+/** Today in UTC, as `YYYY-MM-DD`. */
+export const today = () => new Date().toISOString().slice(0, 10);
+
 const caches = new Set<{ clear(): void }>();
 const listeners: [prefix: string, then: (rest: string) => void][] = [];
 let hearing = false;

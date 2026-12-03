@@ -5,6 +5,7 @@ import { catalogSong } from "../catalog";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Board, Modded, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
+import { tagNumber } from "../plays";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
 import { Avatar, Rank, score7 } from "./primitives";
@@ -19,7 +20,7 @@ export function PlayerTag({ player, children }: { player: PlayerName; children?:
       <Avatar name={player.avatar} className="leaderboard-avatar" />
       <span>
         {player.name}
-        <span className="meta">#{String(player.number).padStart(4, "0")}</span>
+        <span className="meta">#{tagNumber(player.number)}</span>
       </span>
       {children}
       <Arrow />
@@ -151,7 +152,6 @@ export function PlayCells({ play }: { play: Play }) {
   );
 }
 
-/** The headings of PlayCells, between those of the table's own columns. */
 /** Where the plays come from, and the way to have one's own among them. */
 export function PlaysFrom() {
   const t = useT();
@@ -165,6 +165,7 @@ export function PlaysFrom() {
   );
 }
 
+/** The headings of PlayCells, between those of the table's own columns. */
 export function PlayHeadings({ before = [], after = [] }: { before?: string[]; after?: string[] }) {
   const t = useT();
   const names = [

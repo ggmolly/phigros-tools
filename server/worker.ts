@@ -46,7 +46,8 @@ async function verify(sha256: string) {
   );
   const chart = `${CHARTS}/${row.song}/${row.level}.phc`;
   const { key, song, level } = row;
-  const skipped = () => log.info("replay.skipped", { sha256, song, difficulty: level, game: header.game });
+  const skipped = () =>
+    log.info("replay.skipped", { sha256, song, difficulty: level, game: header.game });
   if (!existsSync(chart)) return skipped();
   const { mods, seed, mirror } = header;
   const played = modChart(decodePhc(new Uint8Array(readFileSync(chart))), mods, seed, mirror === 1);
@@ -83,9 +84,9 @@ async function verify(sha256: string) {
     );
   if (counted) void announce(topics.chart(song, level));
   if (counted?.moved) void announce(topics.ranking);
-  void announce(topics.player(playerId(key)));
-  const ms = Math.round(performance.now() - began);
   const player = playerId(key);
+  void announce(topics.player(player));
+  const ms = Math.round(performance.now() - began);
   log.info("replay.judged", { sha256, player, song, difficulty: level, status, mods, ms });
 }
 
@@ -146,21 +147,19 @@ await channel.consume(CATALOG_QUEUE, (message) => {
   ask();
 });
 // what was uploaded while no worker ran, then what comes
-const pending = await db
-  .select({ sha256: replays.sha256 })
-  .from(replays)
-  .where(eq(replays.status, "pending"));
-for (const { sha256 } of pending) await attempt(sha256);
-// a game update brings the charts the replays of its version waited for
-followGame(async () => {
-  const waiting = await db
+const drain = async () => {
+  const pending = await db
     .select({ sha256: replays.sha256 })
     .from(replays)
     .where(eq(replays.status, "pending"));
-  for (const { sha256 } of waiting) await attempt(sha256);
-});
+  for (const { sha256 } of pending) await attempt(sha256);
+  return pending.length;
+};
+const pending = await drain();
+// a game update brings the charts the replays of its version waited for
+followGame(drain);
 // one at a time: the next is only handed over once this one is judged
 await channel.consume(VERIFY_QUEUE, (message) => {
   if (message) void attempt(message.content.toString()).then(() => channel.ack(message));
 });
-log.info("start", { queue: VERIFY_QUEUE, pending: pending.length });
+log.info("start", { queue: VERIFY_QUEUE, pending });

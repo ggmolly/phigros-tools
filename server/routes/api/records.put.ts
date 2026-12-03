@@ -1,15 +1,12 @@
-import { defineHandler, HTTPError } from "nitro/h3";
+import { defineHandler } from "nitro/h3";
 import { topics } from "../../../src/topics";
-import { signed } from "../../auth";
-import { player } from "../../players";
+import { signedPlayer } from "../../auth";
 import { announce } from "../../queue";
 import { importRecords } from "../../records";
 
 // a registered player's records as their game has them, marked imported, answered with the bests the game lacks
 export default defineHandler(async (event) => {
-  const { key, body } = await signed(event);
-  const found = await player(key);
-  if (!found) throw HTTPError.status(403, "Not registered");
+  const { key, body, found } = await signedPlayer(event);
   const { count, raised, moved, better, typed } = await importRecords(
     key,
     new TextDecoder().decode(body),

@@ -27,7 +27,7 @@ import { releaseTag } from "../src/release";
 import type { Release } from "../src/releases";
 import type { RoomPage } from "../src/rooms";
 import { songPalette } from "../src/song-palettes";
-import { cached } from "./cache";
+import { cached, today } from "./cache";
 import { siteFile } from "./files";
 
 const { width: W, height: H } = CARDS.player;
@@ -418,19 +418,7 @@ function InfoCard({ player, ranking, songs, date, backdrop, avatar }: CardData) 
   const played = songs.reduce((sum, song) => sum + song.levels.filter(Boolean).length, 0);
   const total = (key: "fc" | "phi") => counts.reduce((sum, count) => sum + count[key], 0);
   return (
-    <div
-      style={{
-        position: "relative",
-        display: "flex",
-        flexDirection: "column",
-        width: W,
-        height: H,
-        ...TEXT,
-        zIndex: 0,
-      }}
-    >
-      <Backdrop src={backdrop} width={W} height={H} />
-      <Header date={date} />
+    <Frame date={date} backdrop={backdrop} width={W} height={H}>
       <div style={{ display: "flex", marginTop: 54, paddingLeft: 40, gap: 54 }}>
         {/* Each block steps right as it goes down, following the skew. */}
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
@@ -472,13 +460,50 @@ function InfoCard({ player, ranking, songs, date, backdrop, avatar }: CardData) 
         </div>
         <BestCharts ranking={ranking} />
       </div>
-      <Disclaimer />
-    </div>
+    </Frame>
   );
 }
 
 const RW = CARDS.replay.width;
 const RH = CARDS.replay.height;
+const defaultFog = () => fogOf(DEFAULT_PALETTE, RW, RH);
+
+/** The site's header over a backdrop and the disclaimer under the card's content. */
+function Frame({
+  date,
+  backdrop,
+  background,
+  width = RW,
+  height = RH,
+  children,
+}: {
+  date: Date;
+  backdrop?: string;
+  background?: string;
+  width?: number;
+  height?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        flexDirection: "column",
+        width,
+        height,
+        ...TEXT,
+        ...(background && { background }),
+        zIndex: 0,
+      }}
+    >
+      {backdrop && <Backdrop src={backdrop} width={width} height={height} />}
+      <Header date={date} />
+      {children}
+      <Disclaimer />
+    </div>
+  );
+}
 const COVER_W = 440;
 const COVER_H = Math.round((COVER_W * 540) / 1024);
 
@@ -508,20 +533,7 @@ function SongCard({
   const constant = song.constants[LEVELS.indexOf(level as (typeof LEVELS)[number])] ?? 0;
   const slant = COVER_H * TAN;
   return (
-    <div
-      style={{
-        position: "relative",
-        display: "flex",
-        flexDirection: "column",
-        width: RW,
-        height: RH,
-        ...TEXT,
-        background: "#14121a",
-        zIndex: 0,
-      }}
-    >
-      {backdrop && <Backdrop src={backdrop} width={RW} height={RH} />}
-      <Header date={date} />
+    <Frame date={date} backdrop={backdrop} background="#14121a">
       <div style={{ display: "flex", marginTop: 32, paddingLeft: 40, gap: 36 }}>
         {children}
         <div style={{ display: "flex", flexDirection: "column", width: COVER_W, marginTop: 8 }}>
@@ -552,8 +564,7 @@ function SongCard({
           </div>
         </div>
       </div>
-      <Disclaimer />
-    </div>
+    </Frame>
   );
 }
 
@@ -803,37 +814,6 @@ function Chip({ children }: { children: React.ReactNode }) {
 const bytes = (size: number) =>
   size < 1e6 ? `${(size / 1e3).toFixed(1)} kB` : `${(size / 1e6).toFixed(1)} MB`;
 
-/** The frame of the mod catalog's cards: the site's header over a picture, or over the fog without one. */
-function ModFrame({
-  date,
-  backdrop,
-  children,
-}: {
-  date: Date;
-  backdrop: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div
-      style={{
-        position: "relative",
-        display: "flex",
-        flexDirection: "column",
-        width: RW,
-        height: RH,
-        ...TEXT,
-        background: "#14121a",
-        zIndex: 0,
-      }}
-    >
-      <Backdrop src={backdrop} width={RW} height={RH} />
-      <Header date={date} />
-      {children}
-      <Disclaimer />
-    </div>
-  );
-}
-
 const POSTER_W = 480;
 const POSTER_H = 270;
 
@@ -863,7 +843,7 @@ function Lead({
   // three lines of it at most, ending on a whole word
   const cut = text.length > 150 ? `${text.slice(0, 150).replace(/\s+\S*$/, "")}…` : text;
   return (
-    <ModFrame date={date} backdrop={backdrop}>
+    <Frame background="#14121a" date={date} backdrop={backdrop}>
       <div style={{ display: "flex", marginTop: 48, paddingLeft: 64, paddingRight: 48, gap: 36 }}>
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
           <span
@@ -895,7 +875,7 @@ function Lead({
           </div>
         )}
       </div>
-    </ModFrame>
+    </Frame>
   );
 }
 
@@ -916,7 +896,7 @@ function ModsCard({
 }) {
   const shown = mods.slice(0, SHOWN);
   return (
-    <ModFrame date={new Date()} backdrop={backdrop}>
+    <Frame background="#14121a" date={new Date()} backdrop={backdrop}>
       <div style={{ display: "flex", flex: 1, paddingLeft: 64, paddingRight: 48 }}>
         <div style={{ display: "flex", flexDirection: "column", width: 470, marginTop: 70 }}>
           <span style={{ fontSize: 112, fontWeight: 300, lineHeight: 1 }}>Mods</span>
@@ -965,7 +945,7 @@ function ModsCard({
           ))}
         </div>
       </div>
-    </ModFrame>
+    </Frame>
   );
 }
 
@@ -1039,7 +1019,6 @@ async function render(card: React.ReactElement, size: { width: number; height: n
 
 // a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day
 const drawn = { always: true, ttl: 86_400_000, max: 128 };
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** A player's card as a JPEG. */
 export const renderPlayerCard = (profile: PlayerProfile) =>
@@ -1071,7 +1050,8 @@ const playerCard = cached(
       if (play.fc) song.fc |= 1 << index;
       songs.set(play.song, song);
     }
-    const ranking = calculateRanking({ songs: [...songs.values()] }, "b30");
+    const all = [...songs.values()];
+    const ranking = calculateRanking({ songs: all }, "b30");
     const palette =
       songPalette(background) ??
       (ranking.best[0] && songPalette(ranking.best[0].songId)) ??
@@ -1084,7 +1064,7 @@ const playerCard = cached(
       <InfoCard
         player={player}
         ranking={ranking}
-        songs={[...songs.values()]}
+        songs={all}
         date={new Date()}
         backdrop={backdrop}
         avatar={avatar}
@@ -1175,9 +1155,9 @@ const roomCard = cached(async (page: RoomPage, _day: string) => {
         {inside}
       </SongCard>
     ) : (
-      <ModFrame date={new Date()} backdrop={await fogOf(DEFAULT_PALETTE, RW, RH)}>
+      <Frame background="#14121a" date={new Date()} backdrop={await defaultFog()}>
         <div style={{ display: "flex", marginTop: 32, paddingLeft: 40 }}>{inside}</div>
-      </ModFrame>
+      </Frame>
     );
   return render(card, CARDS.replay);
 }, drawn);
@@ -1186,12 +1166,17 @@ const roomCard = cached(async (page: RoomPage, _day: string) => {
 const posterOf = (mod: Mod, edit: keyof typeof EDITS) =>
   mod.poster ? picture(`/catalog/${mod.poster}`, edit) : undefined;
 
+// the picture beside a card's text and the one behind it, the fog when there is none
+const imagesOf = async (
+  of: (edit: keyof typeof EDITS) => Promise<string | undefined> | undefined,
+) => {
+  const [poster, behind] = await Promise.all([of("beside"), of("behind")]);
+  return { poster, backdrop: behind ?? (await defaultFog()) };
+};
+
 /** A mod's card as a JPEG: its name, who made it and what it does, beside what its README shows first. */
 export const renderModCard = cached(async (mod: Mod) => {
-  const [poster, backdrop] = await Promise.all([
-    posterOf(mod, "beside"),
-    posterOf(mod, "behind") ?? fogOf(DEFAULT_PALETTE, RW, RH),
-  ]);
+  const images = await imagesOf((edit) => posterOf(mod, edit));
   return render(
     <Lead
       title={mod.name}
@@ -1202,8 +1187,7 @@ export const renderModCard = cached(async (mod: Mod) => {
       text={mod.description}
       chips={[mod.version, bytes(mod.size)]}
       date={new Date(mod.updated)}
-      poster={poster}
-      backdrop={backdrop ?? (await fogOf(DEFAULT_PALETTE, RW, RH))}
+      {...images}
     />,
     CARDS.replay,
   );
@@ -1211,9 +1195,9 @@ export const renderModCard = cached(async (mod: Mod) => {
 
 /** A release note's card as a JPEG: its title, what it's of and how it starts, beside what it shows first. */
 export const renderReleaseCard = cached(async (release: Release) => {
-  const of = (edit: keyof typeof EDITS) =>
-    release.shown ? picture(`/releases/${release.shown.poster}`, edit) : undefined;
-  const [poster, backdrop] = await Promise.all([of("beside"), of("behind")]);
+  const images = await imagesOf((edit) =>
+    release.shown ? picture(`/releases/${release.shown.poster}`, edit) : undefined,
+  );
   return render(
     <Lead
       title={release.title}
@@ -1221,8 +1205,7 @@ export const renderReleaseCard = cached(async (release: Release) => {
       about={releaseTag(release)}
       text={release.summary}
       date={new Date(release.date)}
-      poster={poster}
-      backdrop={backdrop ?? (await fogOf(DEFAULT_PALETTE, RW, RH))}
+      {...images}
     />,
     CARDS.replay,
   );
@@ -1233,7 +1216,7 @@ export const renderModsCard = (mods: Mod[]) => modsCard(mods, today());
 
 const modsCard = cached(async (mods: Mod[], _day: string) => {
   const [backdrop, ...posters] = await Promise.all([
-    fogOf(DEFAULT_PALETTE, RW, RH),
+    defaultFog(),
     ...mods.slice(0, SHOWN).map((mod) => posterOf(mod, "thumb")),
   ]);
   return render(<ModsCard mods={mods} posters={posters} backdrop={backdrop!} />, CARDS.replay);

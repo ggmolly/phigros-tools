@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { SaveDocumentV1 } from "../src/document";
 import { openArchive, parseArchive } from "../src/save";
-import { deviceOf } from "./auth";
+import { ownerOf } from "./auth";
 import { cached, whenChanged } from "./cache";
 import { config } from "./config";
 import { keyOf } from "./players";
@@ -45,8 +45,7 @@ const sessionOf = cached(
     const key = await keyOf(claim.id);
     if (!key) return undefined;
     // the profile's own key, or a device added to it and not removed
-    const added = !claim.device.equals(key) && (await deviceOf(claim.device));
-    const owner = added ? !added.removed && added.owner : key;
+    const owner = await ownerOf(claim.device);
     return owner && Buffer.from(owner).equals(key) ? { id: claim.id, key } : undefined;
   },
   { ttl: 60_000 },

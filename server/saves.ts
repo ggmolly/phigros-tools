@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { unzipSync, zipSync } from "fflate";
 import { HTTPError } from "nitro/h3";
 import { MODULE_NAMES } from "../src/modules";
+import { pack, unpack } from "../src/signing";
 import { cached, whenChanged } from "./cache";
 import { db } from "./db";
 import { offers, saves } from "./schema";
@@ -22,31 +23,6 @@ const path = (slot: Slot, id: string) => `${DIR}/${id}${FILE[slot]}.zip`;
 async function stored(slot: Slot, id: string) {
   const [row] = await db.select().from(TABLES[slot]).where(eq(TABLES[slot].id, id));
   return row;
-}
-
-/** Files one after the other, each a 1 byte name length, the name, a 4 byte LE length and the file. */
-function unpack(body: Uint8Array): Record<string, Uint8Array> {
-  const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
-  const files: Record<string, Uint8Array> = {};
-  for (let at = 0; at < body.length; ) {
-    const name = new TextDecoder().decode(body.subarray(at + 1, at + 1 + body[at]!));
-    at += 1 + body[at]!;
-    const size = view.getUint32(at, true);
-    files[name] = body.subarray(at + 4, at + 4 + size);
-    at += 4 + size;
-  }
-  return files;
-}
-
-function pack(files: Record<string, Uint8Array>) {
-  const parts = Object.entries(files).flatMap(([name, data]) => {
-    const head = new Uint8Array(1 + name.length + 4);
-    head[0] = name.length;
-    head.set(new TextEncoder().encode(name), 1);
-    new DataView(head.buffer).setUint32(1 + name.length, data.length, true);
-    return [head, data];
-  });
-  return Buffer.concat(parts);
 }
 
 /** The game's module files and its summary as Phigros++ sends them (see pack). Returns when it was stored (ms). */

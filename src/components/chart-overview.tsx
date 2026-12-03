@@ -7,7 +7,9 @@ import { Difficulty } from "./primitives";
 
 export function mmss(totalSeconds: number) {
   const seconds = Math.round(totalSeconds);
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  const ss = String(seconds % 60).padStart(2, "0");
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}:${ss}`;
+  return `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${ss}`;
 }
 
 const TYPES = ["tap", "drag", "hold", "flick"] as const;
@@ -60,7 +62,7 @@ export function ChartGlance({ id, charts }: { id: string; charts: Chart[] }) {
       {charts.map(({ level, constant, charter, stats }) => {
         const trait = stats && character(stats);
         return (
-          <div key={level} className={`panel glance-card glance-${level.toLowerCase()}`}>
+          <div key={level} className={`panel glance-card level-${level.toLowerCase()}`}>
             <Difficulty level={level} />
             <span className="glance-constant">{constant.toFixed(1)}</span>
             <span className="meta">{t.song.chartConstant}</span>

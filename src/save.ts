@@ -33,10 +33,8 @@ const MAX_ZIP_SIZE = 10 * MB;
 const MAX_ENTRY_SIZE = 10 * MB;
 const MAX_TOTAL_SIZE = 30 * MB;
 
-export interface SaveArchiveEntry {
-  name: ModuleName;
+interface SaveArchiveEntry {
   version: number;
-  encryptedBytes: Uint8Array;
   plainBytes: Uint8Array;
 }
 
@@ -115,9 +113,8 @@ export async function openArchive(zip: Uint8Array): Promise<SaveArchive> {
       const entry = zipped[name];
       if (entry.byteLength < 17) throw new AppError("entryTooShort", name);
       const version = entry[0]!;
-      const encryptedBytes = new Uint8Array(entry.subarray(1));
-      const plainBytes = await decrypt(name, encryptedBytes);
-      return [name, { name, version, encryptedBytes, plainBytes }] as const;
+      const plainBytes = await decrypt(name, new Uint8Array(entry.subarray(1)));
+      return [name, { version, plainBytes }] as const;
     }),
   );
   return {
@@ -150,31 +147,26 @@ export async function buildSave(document: SaveDocumentV1): Promise<Record<string
     counts: countLevels(document.songs),
   });
   const files: Record<string, Uint8Array> = { summary: new TextEncoder().encode(summary) };
-  for (const name of MODULE_NAMES) {
-    const encrypted = await crypto.subtle.encrypt(
-      { name: "AES-CBC", iv: Uint8Array.fromBase64(SAVE_IV) },
-      await cryptoKey(),
-      new Uint8Array(plain[name]),
-    );
-    files[name] = new Uint8Array([PARSEABLE_VERSIONS[name], ...new Uint8Array(encrypted)]);
-  }
+  const encrypted = await Promise.all(
+    MODULE_NAMES.map(async (name) =>
+      crypto.subtle.encrypt(
+        { name: "AES-CBC", iv: Uint8Array.fromBase64(SAVE_IV) },
+        await cryptoKey(),
+        new Uint8Array(plain[name]),
+      ),
+    ),
+  );
+  MODULE_NAMES.forEach((name, i) => {
+    files[name] = new Uint8Array([PARSEABLE_VERSIONS[name], ...new Uint8Array(encrypted[i]!)]);
+  });
   return files;
 }
 
 /** Stands in for a gameProgress module this build cannot parse, so the rest of the save still loads. */
 const EMPTY_PROGRESS: GameProgress = {
+  ...blankDocument().gameProgress,
   isFirstRun: false,
-  legacyChapterFinished: false,
-  alreadyShowCollectionTip: false,
-  alreadyShowAutoUnlockINTip: false,
-  completed: "",
   songUpdateInfo: 0,
-  challengeModeRank: 0,
-  money: [0, 0, 0, 0, 0],
-  unlockFlagOfSpasmodic: 0,
-  unlockFlagOfIgallta: 0,
-  unlockFlagOfRrharil: 0,
-  flagOfSongRecordKey: 0,
 };
 
 export function parseArchive(

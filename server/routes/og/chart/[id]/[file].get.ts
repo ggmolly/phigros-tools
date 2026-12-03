@@ -4,10 +4,11 @@ import satori from "satori";
 import sharp from "sharp";
 import { catalogSong } from "../../../../../src/catalog";
 import { game } from "../../../../../src/game";
+import { LEVELS } from "../../../../../src/modules";
 import { cached } from "../../../../cache";
 import { siteFile } from "../../../../files";
+import { jpegResponse } from "../../../../page";
 
-const LEVELS = ["EZ", "HD", "IN", "AT"];
 const W = 1200;
 const H = 630;
 const TAN = 0.25;
@@ -42,6 +43,7 @@ const moment = cached(
     const x0 = 128;
     const track = 944;
     const thumb = 30;
+    const filled = Math.max(14, track * p);
     const overlay = await satori(
       box({ left: 0, top: 0, width: W, height: H, fontFamily: "Saira", color: "#fff" }, [
         box({ left: 56, top: 582, width: 64, fontSize: 24 }, mmss(t)),
@@ -56,10 +58,10 @@ const moment = cached(
         box({
           left: x0,
           top: 596,
-          width: Math.max(14, track * p),
+          width: filled,
           height: 14,
           background: "rgba(255,255,255,0.3)",
-          clipPath: slanted(Math.max(14, track * p), 14),
+          clipPath: slanted(filled, 14),
         }),
         box({
           left: x0 + (track - thumb) * p,
@@ -95,17 +97,15 @@ export default defineHandler(async (event) => {
   const { id, file } = event.context.params as { id: string; file: string };
   const song = catalogSong(decodeURIComponent(id));
   const level = /^(EZ|HD|IN|AT)\.jpg$/.exec(file)?.[1];
-  const index = level ? LEVELS.indexOf(level) : -1;
-  if (!song || index < 0 || song.constants[index] == null) throw new HTTPError({ status: 404 });
+  const index = level ? (LEVELS as readonly string[]).indexOf(level) : -1;
+  if (!song || index < 0 || song.constants[index] == null) throw HTTPError.status(404);
   const base = siteFile(`/covers/${song.id}.${level}.og.jpg`);
-  if (!base) throw new HTTPError({ status: 404 });
+  if (!base) throw HTTPError.status(404);
   const length = game().chartStats![song.id]?.[index]?.lengthSec ?? 0;
   const requested = Math.floor(Number(getQuery(event).t));
   const t = Number.isFinite(requested) ? Math.min(Math.max(requested, 0), Math.floor(length)) : 0;
-  return new Response(new Uint8Array(await moment(base, t, length)), {
-    headers: {
-      "content-type": "image/jpeg",
-      "cache-control": "public, max-age=86400, stale-while-revalidate=604800",
-    },
-  });
+  return jpegResponse(
+    await moment(base, t, length),
+    "public, max-age=86400, stale-while-revalidate=604800",
+  );
 });

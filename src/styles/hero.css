@@ -34,12 +34,10 @@
 .hero-name {
   display: flex;
   align-items: center;
-  flex: 0 1 auto;
   min-width: 0;
   height: 7rem;
   padding: 0 5.25rem 0 3.625rem;
   font-size: 2.75rem;
-  font-weight: 400;
   line-height: 1.1;
 }
 .hero-name::before {
@@ -63,9 +61,6 @@
   padding: 0.375rem 1.875rem 0;
   color: var(--ink);
 }
-.hero-rks::before {
-  background: var(--white);
-}
 /* The player's roles, small tags resting on the RKS tag's top edge. */
 .role-tags {
   position: absolute;
@@ -75,8 +70,6 @@
   gap: 0.5rem;
 }
 .role-tag {
-  position: relative;
-  isolation: isolate;
   padding: 0.125rem 0.875rem;
   color: var(--white);
   font-size: 0.875rem;
@@ -85,23 +78,12 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.role-tag::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transform: skewX(var(--skew));
-}
-.role-admin::before {
-  background: var(--in);
-}
 .hero-rks-label {
   font-size: 1.125rem;
   font-weight: 500;
 }
 .ranking-number {
   font-size: 3.125rem;
-  font-weight: 400;
   line-height: 1;
   letter-spacing: 0.02em;
 }
@@ -119,10 +101,14 @@
   font-size: 2.5rem;
   line-height: 1;
 }
-.challenge-white {
+.challenge-white,
+.challenge-gold,
+.challenge-rainbow {
   color: var(--ink);
 }
-.challenge-white::before {
+.hero-rks::before,
+.challenge-white::before,
+.level-switch-option[aria-pressed="true"]::before {
   background: var(--white);
 }
 .challenge-green::before {
@@ -131,17 +117,12 @@
 .challenge-blue::before {
   background: var(--hd);
 }
+.role-admin::before,
 .challenge-red::before {
   background: var(--in);
 }
-.challenge-gold {
-  color: var(--ink);
-}
 .challenge-gold::before {
   background: #f2c65a;
-}
-.challenge-rainbow {
-  color: var(--ink);
 }
 .challenge-rainbow::before {
   background: linear-gradient(100deg, #ff9a9a, #ffd36e, #8cf29a, #8fdcff, #c79bff);
@@ -151,6 +132,7 @@
   flex-wrap: wrap;
   gap: 0.75rem 2.5rem;
   padding-left: 0.5rem;
+  grid-row: 2;
 }
 .hero-stats .stat {
   align-items: flex-start;
@@ -164,9 +146,6 @@
 }
 .hero-stats .stat-label {
   color: var(--dim);
-}
-.hero-stats {
-  grid-row: 2;
 }
 .hero .stat-bar {
   grid-column: 2;
@@ -183,18 +162,12 @@
   white-space: pre-line;
 }
 .stat-bar {
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: stretch;
 }
 .stat-bar::before {
-  content: "";
-  position: absolute;
   inset: 0.5rem 0;
-  z-index: -1;
   background: rgb(20 18 26 / 0.7);
-  transform: skewX(var(--skew));
 }
 .level-switch {
   display: flex;
@@ -214,9 +187,6 @@
   width: 6rem;
   color: var(--ink);
   font-size: 2.125rem;
-}
-.level-switch-option[aria-pressed="true"]::before {
-  background: var(--white);
 }
 .level-switch-option:focus-visible {
   outline: 0;
@@ -239,7 +209,6 @@
 }
 .stat-value {
   font-size: 2.25rem;
-  font-weight: 400;
   line-height: 1.05;
 }
 .stat-total {

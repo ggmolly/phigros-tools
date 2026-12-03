@@ -1,5 +1,6 @@
 @media (max-width: 45em) {
-  body {
+  body,
+  .hero-rks-label {
     font-size: 0.9375rem;
   }
   .site-footer {
@@ -22,6 +23,7 @@
   }
   .player-rks {
     font-size: 1rem;
+    margin-bottom: 0;
   }
   /* its own line under the tabs: the player tag left, the actions right. Two rows would hide too much of a
    * phone's screen, so the header scrolls away with the page */
@@ -45,9 +47,6 @@
   .player-tag {
     align-items: center;
   }
-  .player-rks {
-    margin-bottom: 0;
-  }
   .tabs {
     flex: 1 1 0;
     height: var(--topbar);
@@ -67,9 +66,6 @@
     grid-template-columns: 1fr;
     gap: 2px;
     padding: 0.875rem 1.625rem;
-  }
-  .import-band::before {
-    transform: none;
   }
   .import-heading {
     display: block;
@@ -94,10 +90,12 @@
     min-height: 27.5rem;
     padding: 1.25rem;
   }
+  .import-band::before,
   .menu-art,
   .menu-art img,
   .menu-sliver-text,
-  .menu-strip::before {
+  .menu-strip::before,
+  .projection-result::before {
     transform: none;
   }
   .menu-sliver-text {
@@ -110,7 +108,6 @@
   .menu-sliver-label {
     writing-mode: horizontal-tb;
     rotate: none;
-    font-size: 1.875rem;
   }
   .menu-strip {
     padding: 0.625rem;
@@ -149,9 +146,6 @@
     margin: -0.5rem 0 0;
     padding: 0.25rem 1.25rem 0;
   }
-  .hero-rks-label {
-    font-size: 0.9375rem;
-  }
   /* at the band's right end, clear of the name above */
   .role-tags {
     right: 1rem;
@@ -182,7 +176,8 @@
   .hero-stats .stat-value {
     font-size: 1.625rem;
   }
-  .hero-stats .stat-total {
+  .hero-stats .stat-total,
+  .target-accuracy {
     font-size: 0.875rem;
   }
   .hero-intro {
@@ -206,7 +201,7 @@
     font-size: 1.875rem;
   }
   .panel {
-    padding: 1.125rem 1rem 1.125rem;
+    padding: 1.125rem 1rem;
   }
   .panel-head {
     margin-bottom: 0.875rem;
@@ -271,7 +266,6 @@
   .score-value {
     margin-left: 0;
     padding: 0.75rem 0 0 0.875rem;
-    font-size: 2.125rem;
   }
   .score-accuracy {
     margin-bottom: 0.375rem;
@@ -288,22 +282,15 @@
     gap: 0.5rem;
     font-size: 1rem;
   }
-  .target-accuracy {
-    font-size: 0.875rem;
-  }
   .target-from {
     display: none;
   }
   .simulator-label,
-  .simulator-value,
-  .simulator-value input {
+  .simulator-value {
     font-size: 1.3125rem;
   }
   .projection-result .stat-value {
     font-size: 1.4375rem;
-  }
-  .projection-result::before {
-    transform: none;
   }
   .filters {
     gap: 0.75rem;

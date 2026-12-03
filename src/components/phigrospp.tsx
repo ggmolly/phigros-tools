@@ -8,7 +8,7 @@ import { message, useSave } from "../save-context";
 import type { Credential } from "../store";
 import { topics } from "../topics";
 import { Arrow } from "./arrow";
-import { DATE_TIME } from "./primitives";
+import { DATE_TIME, DialogHead } from "./primitives";
 
 /** The Phigros++ profile this browser is signed in to that the open save belongs to, if any. */
 export function useProfileCredential(): Credential | undefined {
@@ -48,13 +48,11 @@ export function SignInDialog() {
   }
   return (
     <dialog ref={dialog} id="signInDialog" closedby="any" aria-labelledby="sign-in-heading">
-      <form method="dialog" className="dialog-head">
-        <h2 id="sign-in-heading">{phrase ? t.ppp.phraseTitle : t.ppp.signInTitle}</h2>
-        {/* biome-ignore lint/a11y/useButtonType: the default submit type closes the method="dialog" form. */}
-        <button className="dialog-close" aria-label={t.ppp.close}>
-          ×
-        </button>
-      </form>
+      <DialogHead
+        id="sign-in-heading"
+        title={phrase ? t.ppp.phraseTitle : t.ppp.signInTitle}
+        close={t.ppp.close}
+      />
       <form
         className="sign-in"
         onReset={() => setCode("")}
@@ -129,17 +127,14 @@ export function SignInDialog() {
 }
 
 /** Sends a save's original zip to the signed-in Phigros++ profile after asking, or undefined when there's none. */
-export function useSendToPhigrospp(): ((rawZip: Uint8Array) => void) | undefined {
-  const { credentials, sendToPhigrospp, say } = useSave();
+function useSendToPhigrospp(): ((rawZip: Uint8Array) => void) | undefined {
+  const { credentials, sendToPhigrospp, say, fail } = useSave();
   const t = useT();
   const target = credentials.find((c) => c.signer);
   if (!target) return undefined;
   return (rawZip) => {
     if (!confirm(t.ppp.sendConfirm(target.nickname ?? target.playerId))) return;
-    sendToPhigrospp(rawZip, target).then(
-      () => say(`✓ ${t.ppp.sent}`),
-      (e) => say(`✗ ${message(e)}`),
-    );
+    sendToPhigrospp(rawZip, target).then(() => say(`✓ ${t.ppp.sent}`), fail);
   };
 }
 
@@ -208,7 +203,7 @@ export function PhigrosppBar() {
 
 /** The keys signed in to the open profile, with a code to add one and a way to remove each. */
 export function DevicesPanel({ credential }: { credential: Credential }) {
-  const { say, signOut } = useSave();
+  const { fail, signOut } = useSave();
   const t = useT();
   const format = useFormat();
   const [devices, setDevices] = useState<Device[]>();
@@ -216,42 +211,37 @@ export function DevicesPanel({ credential }: { credential: Credential }) {
   const [editing, setEditing] = useState<string>();
   async function load() {
     const ppp = await import("../phigrospp");
-    const listed = await ppp.answer<Device[]>(
-      await ppp.call(credential.signer!, "POST", "/api/devices"),
-    );
+    const listed = await ppp.request<Device[]>(credential.signer!, "POST", "/api/devices");
     // a new device used the code shown
     if (devices && listed.length > devices.length) setInvite(undefined);
     setDevices(listed);
   }
   // biome-ignore lint/correctness/useExhaustiveDependencies: loads once per profile; load isn't wrapped in useCallback (the React Compiler handles memoisation).
   useEffect(() => {
-    load().catch((e) => say(`✗ ${message(e)}`));
+    load().catch(fail);
   }, [credential.playerId]);
   async function addDevice() {
     const ppp = await import("../phigrospp");
-    setInvite(await ppp.answer(await ppp.call(credential.signer!, "POST", "/api/invite")));
+    setInvite(await ppp.request(credential.signer!, "POST", "/api/invite"));
   }
   async function rename(device: Device, name: string) {
     setEditing(undefined);
     if (name.trim() === device.name) return;
     const ppp = await import("../phigrospp");
-    await ppp.answer(
-      await ppp.call(
-        credential.signer!,
-        "PATCH",
-        "/api/devices",
-        JSON.stringify({ key: device.key, name }),
-      ),
+    await ppp.request(
+      credential.signer!,
+      "PATCH",
+      "/api/devices",
+      JSON.stringify({ key: device.key, name }),
     );
     await load();
   }
   async function remove(device: Device) {
     if (!confirm(t.ppp.removeConfirm(device.name))) return;
     const ppp = await import("../phigrospp");
-    await ppp.answer(await ppp.call(credential.signer!, "DELETE", "/api/devices", device.key));
+    await ppp.request(credential.signer!, "DELETE", "/api/devices", device.key);
     await load();
   }
-  const fail = (e: unknown) => say(`✗ ${message(e)}`);
   useLiveReload([topics.player(credential.playerId)], () => void load().catch(fail));
   return (
     <section className="panel" aria-labelledby="devices-heading">

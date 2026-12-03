@@ -74,38 +74,41 @@ export const Route = createRootRouteWithContext<{ i18n: { locale: Locale } }>()(
     return { stars, locale: context.i18n.locale, timeZone, home, phigrospp };
   },
   staleTime: Number.POSITIVE_INFINITY,
-  head: ({ match }) => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      // sizes are in rem, so the page can follow the system's text size (Chrome on Android)
-      { name: "text-scale", content: "scale" },
-      { name: "game", content: game().version },
-      ...pageMeta({
-        title: SITE_NAME,
-        description: headT(match).t.seo.siteDescription,
-        path: "/",
-        locale: headT(match).locale,
-      }),
-    ],
-    links: [
-      {
-        rel: "preload",
-        href: `/game.json?v=${game().version}`,
-        as: "fetch",
-        crossOrigin: "anonymous",
-      },
-      {
-        rel: "preload",
-        href: saira,
-        as: "font",
-        type: "font/woff2",
-        crossOrigin: "anonymous",
-      },
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "stylesheet", href: stylesheet },
-    ],
-  }),
+  head: ({ match }) => {
+    const { locale, t } = headT(match);
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        // sizes are in rem, so the page can follow the system's text size (Chrome on Android)
+        { name: "text-scale", content: "scale" },
+        { name: "game", content: game().version },
+        ...pageMeta({
+          title: SITE_NAME,
+          description: t.seo.siteDescription,
+          path: "/",
+          locale,
+        }),
+      ],
+      links: [
+        {
+          rel: "preload",
+          href: `/game.json?v=${game().version}`,
+          as: "fetch",
+          crossOrigin: "anonymous",
+        },
+        {
+          rel: "preload",
+          href: saira,
+          as: "font",
+          type: "font/woff2",
+          crossOrigin: "anonymous",
+        },
+        { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+        { rel: "stylesheet", href: stylesheet },
+      ],
+    };
+  },
   shellComponent: ({ children }) => <Shell>{children}</Shell>,
   component: Root,
   notFoundComponent: NotFound,

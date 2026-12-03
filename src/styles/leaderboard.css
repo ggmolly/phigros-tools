@@ -90,8 +90,6 @@ main > .seg {
   --place: #e2a877;
 }
 .podium-card {
-  position: relative;
-  isolation: isolate;
   display: grid;
   justify-items: center;
   gap: 0.375rem;
@@ -99,13 +97,8 @@ main > .seg {
   text-align: center;
 }
 .podium-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   border-top: 3px solid var(--place);
   background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03));
-  transform: skewX(var(--skew));
   transition: background-color 0.15s ease;
 }
 .podium-card:hover::before,
@@ -178,7 +171,6 @@ main > .seg {
   }
   .podium li:nth-child(n) .podium-card {
     grid-template-columns: 1.5rem 2.75rem minmax(0, 1fr) auto;
-    align-items: center;
     justify-items: start;
     gap: 0.625rem;
     padding: 0.625rem 1.125rem;
@@ -199,9 +191,6 @@ main > .seg {
   }
   .podium li:nth-child(n) .podium-rks {
     font-size: 1.5rem;
-  }
-  .podium-card .button-arrow {
-    display: none;
   }
   /* the number goes under the name, which keeps the whole width */
   .podium-name {
@@ -230,6 +219,7 @@ main > .seg {
     padding-right: 0.875rem;
   }
   /* the names and titles need the room more than their arrows */
+  .podium-card .button-arrow,
   .chart-stats-scroll .button-arrow {
     display: none;
   }
@@ -284,8 +274,6 @@ main > .seg {
 }
 
 .leaderboard-player {
-  display: inline-flex;
-  align-items: center;
   gap: 0.625rem;
   max-width: 100%;
 }
@@ -406,8 +394,6 @@ main > .seg {
   }
 }
 .chart-link {
-  display: inline-flex;
-  align-items: center;
   gap: 0.75rem;
   min-width: 0;
   max-width: 100%;
@@ -442,7 +428,6 @@ tr:has(.place) {
 }
 .chart-links {
   display: flex;
-  gap: 1.125rem;
 }
 .leaderboard-layout tr:has(.place) .leaderboard-avatar {
   width: 2.5rem;

@@ -9,7 +9,7 @@ import { LEVELS, type LevelRecord, type SongRecord } from "../modules";
 import { message, useSave } from "../save-context";
 import { hasKey, KEYS, lockedChapters, setKey, unlock } from "../unlocks";
 import { Arrow } from "./arrow";
-import { avatarUrl, Difficulty, DifficultyFilter, Stat, Switch } from "./primitives";
+import { avatarUrl, Difficulty, DifficultyFilter, Select, Stat, Switch } from "./primitives";
 
 const DRAFT = "rebuild";
 const PAGE = 40;
@@ -174,7 +174,6 @@ export function Rebuild() {
   const [draft, setDraft] = useState(blankDocument);
   // the fields of a row only read the draft when they appear: a draft from elsewhere shows them again
   const [version, setVersion] = useState(0);
-  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("");
   const [typedOnly, setTypedOnly] = useState(false);
@@ -198,11 +197,10 @@ export function Rebuild() {
       localStorage.removeItem(DRAFT);
     }
     setVersion((v) => v + 1);
-    setReady(true);
   }, [storageReady]);
   useEffect(() => {
-    if (ready && !done) localStorage.setItem(DRAFT, JSON.stringify(draft));
-  }, [draft, ready, done]);
+    if (version && !done) localStorage.setItem(DRAFT, JSON.stringify(draft));
+  }, [draft, version, done]);
 
   const songs = new Map(draft.songs.map((song) => [song.songId, song]));
   const ranking = calculateRanking({ songs: draft.songs });
@@ -268,11 +266,12 @@ export function Rebuild() {
     }
   }
 
+  const sent = profile && !phrase;
   if (done)
     return (
       <section className="panel" role="status">
-        <h1 className="panel-title">{profile && !phrase ? r.sent : r.done}</h1>
-        {profile && !phrase ? (
+        <h1 className="panel-title">{sent ? r.sent : r.done}</h1>
+        {sent ? (
           <p className="meta">{r.sentText}</p>
         ) : (
           <ol className="guide-steps">
@@ -287,7 +286,7 @@ export function Rebuild() {
           <Link to="/" className="btn">
             {r.open} <Arrow />
           </Link>
-          {!(profile && !phrase) && (
+          {!sent && (
             <Link to="/phigrospp" className="btn btn-ghost">
               {t.ppp.get}
             </Link>
@@ -352,60 +351,49 @@ export function Rebuild() {
         <h2 className="panel-title">{r.profile}</h2>
         <div className="rebuild-profile">
           <img src={avatarUrl(userProfile.avatar)} alt="" width="64" height="64" />
-          <label className="select">
-            <span className="select-label">{r.avatar}</span>
-            <select
-              className="select-field"
-              value={userProfile.avatar}
-              onChange={(e) => setProfile({ avatar: e.currentTarget.value })}
-            >
-              <option value="">{r.none}</option>
-              {Object.keys(KEYS[3]!).map((name) => (
-                <option key={name}>{name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="select">
-            <span className="select-label">{r.background}</span>
-            <select
-              className="select-field"
-              value={userProfile.background}
-              onChange={(e) => setProfile({ background: e.currentTarget.value })}
-            >
-              <option value="">{r.none}</option>
-              {/* a save names its background by the song's id */}
-              {catalogSongs.map((song) => (
-                <option key={song.id} value={`${song.id}.0`}>
-                  {song.title}
-                </option>
-              ))}
-              {userProfile.background &&
-                !catalogSongs.some((song) => `${song.id}.0` === userProfile.background) && (
-                  <option>{userProfile.background}</option>
-                )}
-            </select>
-          </label>
-          <label className="select">
-            <span className="select-label">{r.challenge}</span>
-            <select
-              className="select-field"
-              value={rank ? Math.floor(rank / 100) : ""}
-              onChange={(e) =>
-                setRank(
-                  e.currentTarget.value
-                    ? Number(e.currentTarget.value) * 100 + (rank % 100 || 3)
-                    : 0,
-                )
-              }
-            >
-              <option value="">{r.challengeNone}</option>
-              {COLOURS.map((colour, index) => (
-                <option key={colour} value={index}>
-                  {t.common.challenge[colour]}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label={r.avatar}
+            value={userProfile.avatar}
+            onChange={(e) => setProfile({ avatar: e.currentTarget.value })}
+          >
+            <option value="">{r.none}</option>
+            {Object.keys(KEYS[3]!).map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+          </Select>
+          <Select
+            label={r.background}
+            value={userProfile.background}
+            onChange={(e) => setProfile({ background: e.currentTarget.value })}
+          >
+            <option value="">{r.none}</option>
+            {/* a save names its background by the song's id */}
+            {catalogSongs.map((song) => (
+              <option key={song.id} value={`${song.id}.0`}>
+                {song.title}
+              </option>
+            ))}
+            {userProfile.background &&
+              !catalogSongs.some((song) => `${song.id}.0` === userProfile.background) && (
+                <option>{userProfile.background}</option>
+              )}
+          </Select>
+          <Select
+            label={r.challenge}
+            value={rank ? Math.floor(rank / 100) : ""}
+            onChange={(e) =>
+              setRank(
+                e.currentTarget.value ? Number(e.currentTarget.value) * 100 + (rank % 100 || 3) : 0,
+              )
+            }
+          >
+            <option value="">{r.challengeNone}</option>
+            {COLOURS.map((colour, index) => (
+              <option key={colour} value={index}>
+                {t.common.challenge[colour]}
+              </option>
+            ))}
+          </Select>
           {rank > 0 && (
             <label className="select">
               <span className="select-label">{r.level}</span>

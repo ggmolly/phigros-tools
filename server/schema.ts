@@ -193,6 +193,17 @@ export const modded = pgTable(
   ],
 );
 
+// what a play scored, as the game's result screen shows it
+const result = {
+  score: integer().notNull(),
+  accuracy: doublePrecision().notNull(),
+  maxcombo: integer().notNull(),
+  perfect: integer().notNull(),
+  good: integer().notNull(),
+  bad: integer().notNull(),
+  miss: integer().notNull(),
+};
+
 // what a player's page shows besides their bests: every song they finished (a summary sent by the game, no replay),
 // the rank each new best took on its chart, and their RKS and rank once a day
 export const plays = pgTable(
@@ -201,13 +212,7 @@ export const plays = pgTable(
     key: owner(),
     song: text().notNull(),
     level: text().notNull(),
-    score: integer().notNull(),
-    accuracy: doublePrecision().notNull(),
-    maxcombo: integer().notNull(),
-    perfect: integer().notNull(),
-    good: integer().notNull(),
-    bad: integer().notNull(),
-    miss: integer().notNull(),
+    ...result,
     duration: doublePrecision().notNull(),
     played: ms().notNull(),
     mods: integer().notNull().default(0),
@@ -265,13 +270,7 @@ export const match_plays = pgTable(
       .references(() => matches.id, { onDelete: "cascade" }),
     key: owner(),
     place: integer().notNull(),
-    score: integer().notNull(),
-    accuracy: doublePrecision().notNull(),
-    maxcombo: integer().notNull(),
-    perfect: integer().notNull(),
-    good: integer().notNull(),
-    bad: integer().notNull(),
-    miss: integer().notNull(),
+    ...result,
     level: text().notNull(),
     mods: integer().notNull(),
   },

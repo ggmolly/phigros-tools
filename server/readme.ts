@@ -16,6 +16,8 @@ const ENTITIES: Record<string, string> = {
   "#39": "'",
   nbsp: " ",
 };
+// a table's line under its header
+const SEPARATOR = /^[\s|:-]+$/;
 // code, bold (two ways), struck (shown plain), italic (two ways), a link and a bare one
 const INLINE =
   /`([^`]+)`|\*\*(.+?)\*\*|__(.+?)__|~~(.+?)~~|\*([^*\s][^*]*?)\*|(?<!\w)_([^_\s][^_]*?)_(?!\w)|\[([^\]]*)\]\(\s*<?([^)\s>]*)>?[^)]*\)|<(https?:[^>\s]+)>/g;
@@ -132,7 +134,7 @@ export function parse(
       // its rows up to the first line that isn't one, the line under the header left out
       const rows: Span[][][] = [];
       for (; i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i]!); i++)
-        if (!/^[\s|:-]+$/.test(lines[i]!))
+        if (!SEPARATOR.test(lines[i]!))
           rows.push(
             lines[i]!.trim()
               .slice(1, -1)
@@ -146,8 +148,8 @@ export function parse(
       flush();
       // a table's body rows, each "first cell: the others". its header says what the cells are, which the cells show
       const [first, ...rest] = row[1]!.split("|").map((cell) => cell.trim());
-      const header = /^[\s|:-]+$/.test(lines[i + 1] ?? "");
-      if (!header && !/^[\s|:-]+$/.test(row[1]!))
+      const header = SEPARATOR.test(lines[i + 1] ?? "");
+      if (!header && !SEPARATOR.test(row[1]!))
         blocks.push({
           kind: "text",
           spans: [

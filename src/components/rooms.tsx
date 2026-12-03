@@ -200,15 +200,13 @@ export function Lobby({
                 ) : (
                   <td className="meta end">
                     {room.chart && !seat.watching && <Picked play={seat} chart={room.chart} />}{" "}
-                    {seat.watching
-                      ? t.rooms.spectating
-                      : seat.able
-                        ? !host && (
-                            <span className={seat.ready ? "status status-verified" : "status"}>
-                              {seat.ready ? t.rooms.ready : t.rooms.notReady}
-                            </span>
-                          )
-                        : t.rooms.missing}
+                    {seat.able && !seat.watching
+                      ? !host && (
+                          <span className={seat.ready ? "status status-verified" : "status"}>
+                            {seat.ready ? t.rooms.ready : t.rooms.notReady}
+                          </span>
+                        )
+                      : out}
                   </td>
                 )}
                 {picks && (

@@ -9,7 +9,7 @@ import { Question } from "../components/question";
 import { Rich, useT } from "../i18n";
 import type { Media } from "../mods";
 import { getRelease } from "../releases";
-import { headT, localeUrl, pageLinks, pageMeta } from "../seo";
+import { headT, localeUrl, pageHead } from "../seo";
 
 const INSTALLER = "https://github.com/ggmolly/PhigrosPlusPlus-Installer/releases/latest";
 const SOURCE = "https://github.com/ggmolly/PhigrosPlusPlus";
@@ -42,15 +42,12 @@ export const Route = createFileRoute("/phigrospp")({
   loader: () => getRelease({ data: "sync-and-profile" }),
   head: ({ match }) => {
     const { locale, t } = headT(match);
-    return {
-      meta: pageMeta({
-        title: t.tabs.phigrospp,
-        description: t.pppPage.description,
-        path: "/phigrospp",
-        locale,
-      }),
-      links: pageLinks("/phigrospp", locale),
-    };
+    return pageHead({
+      title: t.tabs.phigrospp,
+      description: t.pppPage.description,
+      path: "/phigrospp",
+      locale,
+    });
   },
   component: PhigrosppPage,
 });

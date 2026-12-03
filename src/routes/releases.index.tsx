@@ -5,21 +5,18 @@ import { ModMedia } from "../components/mods";
 import { ReleaseFacts } from "../components/releases";
 import { useT } from "../i18n";
 import { getReleases } from "../releases";
-import { headT, pageLinks, pageMeta } from "../seo";
+import { headT, pageHead } from "../seo";
 
 export const Route = createFileRoute("/releases/")({
   loader: () => getReleases(),
   head: ({ match }) => {
     const { locale, t } = headT(match);
-    return {
-      meta: pageMeta({
-        title: t.releasesPage.title,
-        description: t.releasesPage.description,
-        path: "/releases",
-        locale,
-      }),
-      links: pageLinks("/releases", locale),
-    };
+    return pageHead({
+      title: t.releasesPage.title,
+      description: t.releasesPage.description,
+      path: "/releases",
+      locale,
+    });
   },
   component: ReleasesPage,
 });

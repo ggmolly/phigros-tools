@@ -3,10 +3,10 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
-import { signed, socketPlayer } from "./auth";
+import { signedPlayer, socketPlayer } from "./auth";
 import { db } from "./db";
 import { log } from "./log";
-import { clean, fold, keyOf, NAME, player, playerId } from "./players";
+import { clean, fold, keyOf, NAME, playerId } from "./players";
 import {
   Auth,
   Base64,
@@ -18,10 +18,10 @@ import {
   roomOf,
   STREAM,
   send,
-  serial,
   text,
 } from "./rooms";
 import * as t from "./schema";
+import { serial } from "./serial";
 
 /*
  * Friends. Phigros++ keeps one WebSocket open while it runs (routes/api/friends.ts), signed in like a room's
@@ -86,7 +86,7 @@ interface Session {
 
 const online = new Map<string, Presence>(); // by player id
 // when each player last asked for each thing that has a limit, within the minute: their game and the site count together
-const asking = new Map<string, Partial<Record<Limited, number[]>>>();
+const asking = new Map<string, number[]>();
 const sessions = new Map<Peer, Session>();
 let plays = 0;
 
@@ -127,42 +127,36 @@ const tell = async (p: Presence | undefined) =>
 async function friendOf(p: Presence, other: Presence) {
   const asks = (from: Presence, to: Presence) =>
     and(eq(friends.player, from.key), eq(friends.friend, to.key));
-  const rows = await db
-    .select()
-    .from(friends)
-    .where(or(asks(p, other), asks(other, p)));
-  return rows.length === 2;
+  return (await db.$count(friends, or(asks(p, other), asks(other, p)))) === 2;
 }
 
 // the friends whose game is open hear how the player is now. what changes again within ANNOUNCE goes once it passed,
 // as it is then: a player flipping how they show, or starting songs over, tells their friends at that pace
-async function announce(p: Presence) {
+async function shout(p: Presence) {
   if (p.announcing) return;
   const wait = p.announced + ANNOUNCE - Date.now();
   if (wait > 0) {
     p.announcing = setTimeout(() => {
       p.announcing = undefined;
-      turn(() => announce(p)).catch(failed());
+      turn(() => shout(p)).catch(failed());
     }, wait);
     return;
   }
   p.announced = Date.now();
-  for (const row of await listed(p.key)) {
-    const friend = row.mine && row.theirs && online.get(row.player.id);
-    if (friend) await tell(friend);
-  }
+  await Promise.all(
+    (await listed(p.key)).map((row) => row.mine && row.theirs && tell(online.get(row.player.id))),
+  );
 }
 
 // whether the player asked for this as often as a minute allows, which counts this time otherwise
 function limited(id: string, kind: Limited) {
   const now = Date.now();
-  const asked = asking.get(id) ?? {};
-  const times = (asked[kind] ?? []).filter((time) => now - time < MINUTE);
-  asked[kind] = times;
-  asking.set(id, asked);
-  if (times.length >= LIMITS[kind]) return true;
-  times.push(now);
-  return false;
+  const key = `${kind}:${id}`;
+  const times = (asking.get(key) ?? []).filter((time) => now - time < MINUTE);
+  const slow = times.length >= LIMITS[kind];
+  if (!slow) times.push(now);
+  asking.set(key, times);
+  return slow;
 }
 
 function unfollow(p: Presence) {
@@ -248,8 +242,7 @@ export async function befriend(who: Who, typed: string) {
   const key = await keyFor(typed);
   if (!key) return "unknown";
   if (playerId(key) === who.player.id) return "self";
-  const asked = await db.select().from(friends).where(eq(friends.player, who.key));
-  if (asked.length >= MAX_ASKED) return "full";
+  if ((await db.$count(friends, eq(friends.player, who.key))) >= MAX_ASKED) return "full";
   const added = await db
     .insert(friends)
     .values({ player: who.key, friend: key, added: Date.now() })
@@ -258,8 +251,7 @@ export async function befriend(who: Who, typed: string) {
   // asking again changes nothing, and tells nobody
   if (!added.length) return;
   log.info("friends.add", { player: who.player.id, friend: playerId(key) });
-  await tell(online.get(playerId(key)));
-  await tell(online.get(who.player.id));
+  await Promise.all([tell(online.get(playerId(key))), tell(online.get(who.player.id))]);
 }
 
 /** A player ends a friendship, turns a request down or takes one back. The code of why not, if any. */
@@ -281,8 +273,7 @@ export async function unfriend(who: Who, id: string) {
   const [mine, other] = [online.get(who.player.id), online.get(id)];
   if (mine && other?.follows === mine) unfollow(other);
   if (mine && other && mine.follows === other) unfollow(mine);
-  await tell(other);
-  await tell(mine);
+  await Promise.all([tell(other), tell(mine)]);
 }
 
 // why a change was refused, as the site's requests answer it
@@ -290,9 +281,7 @@ const REFUSED = { unknown: 404, self: 400, full: 400, slow: 429 };
 
 /** A change the site asks for the signed-in profile, with a player in its body: the list as it is after it. */
 export async function changed(event: H3Event, change: typeof befriend) {
-  const { key, body } = await signed(event);
-  const found = await player(key);
-  if (!found) throw HTTPError.status(403, "Not registered");
+  const { key, body, found } = await signedPlayer(event);
   const typed = new TextDecoder().decode(body).slice(0, 64);
   const why = await turn(() => change({ player: found, key }, typed));
   if (why) throw new HTTPError({ status: REFUSED[why], body: { code: why } });
@@ -309,7 +298,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       const changed = p.visible !== m.visible || p.spectating !== m.spectating;
       Object.assign(p, { visible: m.visible, spectating: m.spectating });
       if (!m.visible || !m.spectating) stop(p);
-      if (changed) await announce(p);
+      if (changed) await shout(p);
       return;
     }
     case "add":
@@ -323,7 +312,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       const id = clean(m.song, 128);
       plays += 1;
       p.playing = id ? { id, level: clean(m.level, 16), play: plays } : null;
-      if (p.visible) await announce(p);
+      if (p.visible) await shout(p);
       return;
     }
     case "frames": {
@@ -334,7 +323,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       const told = JSON.stringify({ t: "frames", player: p.player.id, data: m.data });
       for (const watcher of p.watchers) watcher.peer?.send(told);
       // its friends hear that it can be watched
-      if (p.chunks.length === 1) await announce(p);
+      if (p.chunks.length === 1) await shout(p);
       return;
     }
     case "follow": {
@@ -392,7 +381,7 @@ async function leave(p: Presence) {
   online.delete(p.player.id);
   stop(p);
   log.info("friends.offline", { player: p.player.id });
-  if (p.visible) await announce(p);
+  if (p.visible) await shout(p);
 }
 
 /** How many games are connected and how many players show online, for /admin. */

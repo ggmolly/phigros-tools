@@ -27,8 +27,6 @@
   display: none;
 }
 .song-row {
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: 2.125rem minmax(0, 1fr) 2.125rem 5.25rem;
   align-items: center;
@@ -39,17 +37,16 @@
   text-align: left;
 }
 .song-row::before {
-  content: "";
-  position: absolute;
   inset: 0.25rem 0;
-  z-index: -1;
-  transform: skewX(var(--skew));
   transition: background-color 0.15s ease;
 }
 .song-row:hover::before {
   background: rgb(0 0 0 / 0.25);
 }
-.song-row:focus-visible {
+.song-row:focus-visible,
+.level-choice:focus-visible,
+.step:focus-visible,
+.switch:focus-visible {
   outline: 0;
 }
 .song-row:focus-visible::before {
@@ -82,8 +79,6 @@
   white-space: nowrap;
 }
 .song-level {
-  position: relative;
-  isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -91,7 +86,6 @@
 }
 .song-level-number {
   font-size: 1.625rem;
-  font-weight: 400;
   line-height: 1.1;
 }
 .song-level-name {
@@ -122,12 +116,7 @@
   color: var(--ink);
 }
 .song-row.selected .song-level::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--white);
-  transform: skewX(var(--skew));
 }
 .song-row.selected .song-level-number {
   font-size: 2.25rem;
@@ -155,7 +144,6 @@
 .detail-title {
   overflow-wrap: anywhere;
   font-size: clamp(1.875rem, 3vw, 2.75rem);
-  font-weight: 400;
   line-height: 1.12;
 }
 .detail-title a:hover {
@@ -167,8 +155,6 @@
   font-size: 1.125rem;
 }
 .score-bar {
-  position: relative;
-  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 0;
@@ -177,12 +163,8 @@
   padding-right: 2.125rem;
 }
 .score-bar::before {
-  content: "";
-  position: absolute;
   inset: 0.375rem 0;
-  z-index: -1;
   background: rgb(62 58 68 / 0.72);
-  transform: skewX(var(--skew));
 }
 .level-picker {
   display: flex;
@@ -197,7 +179,8 @@
   width: 5rem;
   color: var(--ink);
 }
-.level-choice::before {
+.level-choice::before,
+.step::before {
   background: var(--white);
 }
 .level-choice + .level-choice {
@@ -207,17 +190,8 @@
   z-index: 1;
   color: #fff;
 }
-.level-ez[aria-pressed="true"]::before {
-  background: var(--ez);
-}
-.level-hd[aria-pressed="true"]::before {
-  background: var(--hd);
-}
-.level-in[aria-pressed="true"]::before {
-  background: var(--in);
-}
-.level-at[aria-pressed="true"]::before {
-  background: var(--at);
+.level-choice[aria-pressed="true"]::before {
+  background: var(--level);
 }
 .level-choice.unplayed:not([aria-pressed="true"]) {
   color: rgb(0 0 0 / 0.4);
@@ -227,9 +201,6 @@
 }
 .level-choice:hover:not([aria-pressed="true"])::before {
   background: #e3eef8;
-}
-.level-choice:focus-visible {
-  outline: 0;
 }
 .level-number {
   font-size: 1.875rem;
@@ -243,7 +214,6 @@
   margin-left: auto;
   padding-left: 1.25rem;
   font-size: clamp(2.125rem, 3.3vw, 3rem);
-  font-weight: 400;
   letter-spacing: 0.05em;
   line-height: 1;
 }
@@ -277,12 +247,8 @@
 }
 .simulator-value input {
   width: 4.4em;
-  padding: 0;
   border: 0;
   border-bottom: 1px solid transparent;
-  background: none;
-  color: var(--text);
-  font-size: 1.625rem;
   text-align: right;
   appearance: textfield;
 }
@@ -312,27 +278,26 @@
   color: var(--ink);
   font-size: 1.5rem;
 }
-.step::before {
-  background: var(--white);
-}
 .step:hover::before {
   box-shadow: 0 0 1rem rgb(255 255 255 / 0.5);
 }
-.step:focus-visible {
-  outline: 0;
-}
+/* The game's slider and on/off switch (its "Enable Hitsound" setting): a dark slanted track and a white thumb that slides over, plus a ✓ when the switch is on. */
 .slider {
   --thumb: 4rem;
   position: relative;
   flex: 1;
   height: 3rem;
 }
-.slider::before {
+.slider::before,
+.switch::before {
   content: "";
   position: absolute;
   inset: 0.25rem 0;
   background: rgb(0 0 0 / 0.42);
   transform: skewX(var(--skew));
+}
+.switch::before {
+  z-index: -1;
 }
 .slider-fill {
   position: absolute;
@@ -341,14 +306,17 @@
   background: rgb(255 255 255 / 0.1);
   transform: skewX(var(--skew));
 }
-.slider-thumb {
+.slider-thumb,
+.switch-thumb {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: calc((100% - var(--thumb)) * var(--p));
   width: var(--thumb);
   background: var(--white);
   transform: skewX(var(--skew));
+}
+.slider-thumb {
+  left: calc((100% - var(--thumb)) * var(--p));
   pointer-events: none;
   transition: box-shadow 0.15s ease;
 }
@@ -358,7 +326,6 @@
   z-index: 1;
   width: 100%;
   height: 100%;
-  margin: 0;
   opacity: 0;
   cursor: grab;
   appearance: none;
@@ -377,44 +344,25 @@
   cursor: grabbing;
 }
 .slider:hover .slider-thumb,
-.slider:has(input:focus-visible) .slider-thumb {
+.slider:has(input:focus-visible) .slider-thumb,
+.switch:hover .switch-thumb {
   box-shadow: 0 0 1.125rem rgb(255 255 255 / 0.55);
 }
-.slider:has(input:focus-visible) .slider-thumb {
+.slider:has(input:focus-visible) .slider-thumb,
+.switch:focus-visible .switch-thumb {
   outline: 2px solid var(--glow);
   outline-offset: 3px;
 }
-/* The game's on/off switch (its "Enable Hitsound" setting): a dark slanted track, a ✓ when on, and a white thumb that slides over. */
 .switch {
   --w: 7.75rem;
   --thumb: 3.375rem;
-  position: relative;
-  isolation: isolate;
   flex: none;
   width: var(--w);
   height: 3rem;
-  padding: 0;
-  border: 0;
-  background: none;
   color: var(--text);
-  cursor: pointer;
-}
-.switch::before {
-  content: "";
-  position: absolute;
-  inset: 0.25rem 0;
-  z-index: -1;
-  background: rgb(0 0 0 / 0.42);
-  transform: skewX(var(--skew));
 }
 .switch-thumb {
-  position: absolute;
-  top: 0;
-  bottom: 0;
   left: 0;
-  width: var(--thumb);
-  background: var(--white);
-  transform: skewX(var(--skew));
   transition:
     left 0.18s ease,
     box-shadow 0.15s ease;
@@ -437,28 +385,11 @@
 .switch[aria-checked="true"] .switch-check {
   opacity: 1;
 }
-.switch:hover .switch-thumb {
-  box-shadow: 0 0 1.125rem rgb(255 255 255 / 0.55);
-}
-.switch:focus-visible {
-  outline: 0;
-}
-.switch:focus-visible .switch-thumb {
-  outline: 2px solid var(--glow);
-  outline-offset: 3px;
-}
 .projection-result {
-  position: relative;
-  isolation: isolate;
   margin-top: 1.125rem;
 }
 .projection-result::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: rgb(20 18 26 / 0.7);
-  transform: skewX(var(--skew));
 }
 .projection-result .stat-value {
   font-size: 1.875rem;
@@ -490,7 +421,6 @@
   grid-template-columns: minmax(0, 1fr) auto 10.5em auto;
   gap: 0.875rem;
   padding: 0.4375rem 0.25rem;
-  font-size: 1.125rem;
 }
 .target-song {
   flex: 1;

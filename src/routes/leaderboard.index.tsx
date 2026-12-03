@@ -5,7 +5,7 @@ import { Avatar } from "../components/primitives";
 import { useT } from "../i18n";
 import { getPlayerRanking } from "../leaderboard";
 import { useLiveReload } from "../live";
-import { PLAYS_PAGE } from "../plays";
+import { PLAYS_PAGE, tagNumber } from "../plays";
 import { topics } from "../topics";
 
 export const Route = createFileRoute("/leaderboard/")({
@@ -66,7 +66,7 @@ function Players() {
                 <Avatar name={player.avatar} className="podium-avatar" />
                 <span className="podium-name">
                   {player.name}
-                  <span className="meta">#{String(player.number).padStart(4, "0")}</span>
+                  <span className="meta">#{tagNumber(player.number)}</span>
                 </span>
                 {unlisted && <Unlisted />}
                 <span className="podium-rks">{rks.toFixed(2)}</span>

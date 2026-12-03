@@ -1,6 +1,6 @@
 import { CHALLENGE, type Result } from "./judge";
 import { windowsOf } from "./modifiers";
-import type { ReplayFrame, ReplayHeader } from "./pigeon";
+import { lifted, type ReplayFrame, type ReplayHeader } from "./pigeon";
 import { type Chart, countUpTo, type RawChart } from "./player/chart";
 import type { Play } from "./player/render";
 
@@ -14,19 +14,6 @@ const FADE = 0.35; // seconds of song time
 const TRAIL = 0.2; // how long a finger's path stays behind it
 const LANDED = "255 217 77";
 const HELD = "255 255 255";
-
-/** The index of the last frame at or before song time t (-1 before the first), by halving: frames are in song order. */
-function frameIndex(frames: ReplayFrame[], t: number) {
-  if (!frames.length || frames[0]!.t > t) return -1;
-  let low = 0;
-  let high = frames.length - 1;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (frames[middle]!.t <= t) low = middle;
-    else high = middle - 1;
-  }
-  return low;
-}
 
 /** The fingers at song time t and the ones lifted just before, mapped from the recorded screen (bottom left origin). */
 export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
@@ -46,7 +33,7 @@ export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
       ctx.fillRect(-inner, -inner, inner * 2, inner * 2);
       ctx.restore();
     };
-    const index = frameIndex(frames, t);
+    const index = countUpTo(frames, t, (frame) => frame.t) - 1;
     if (index < 0) return;
     // the path of held fingers over the last TRAIL seconds, one segment per frame, thinner and fainter with age
     let start = index;
@@ -66,7 +53,7 @@ export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
           ctx.lineTo(screenX(x), screenY(y));
           ctx.stroke();
         }
-        if (phase === 3 || phase === 4) last.delete(id);
+        if (lifted(phase)) last.delete(id);
         else last.set(id, { x, y });
       }
     }
@@ -76,13 +63,11 @@ export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
     while (from > 0 && frames[from - 1]!.t > t - FADE) from--;
     for (let i = from; i <= index; i++)
       for (const touch of frames[i]!.touches)
-        if (touch.phase === 3 || touch.phase === 4)
-          diamond(touch.x, touch.y, HELD, 1 - (t - frames[i]!.t) / FADE);
+        if (lifted(touch.phase)) diamond(touch.x, touch.y, HELD, 1 - (t - frames[i]!.t) / FADE);
     const frame = frames[index]!;
     if (t - frame.t > 0.1) return;
     for (const touch of frame.touches)
-      if (touch.phase !== 3 && touch.phase !== 4)
-        diamond(touch.x, touch.y, touch.phase === 0 ? LANDED : HELD, 1);
+      if (!lifted(touch.phase)) diamond(touch.x, touch.y, touch.phase === 0 ? LANDED : HELD, 1);
   };
 }
 

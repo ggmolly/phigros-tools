@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
 import type { Friendship } from "../friends";
 import { useT } from "../i18n";
-import type { PlayerName } from "../plays";
-import { message, useSave } from "../save-context";
+import { type PlayerName, tagOf } from "../plays";
+import { useSave } from "../save-context";
 import type { Credential } from "../store";
 import { Arrow } from "./arrow";
 import { PlayerTag } from "./plays";
@@ -14,12 +14,11 @@ const ORDER = { incoming: 0, friend: 1, outgoing: 3 };
 const place = (f: Friendship) => ORDER[f.state] + (f.state === "friend" && !f.online ? 1 : 0);
 
 /** The signed-in profile's friends while a page shows them, and what changes them (src/friends.ts). */
-export function useFriends(credential: Credential | undefined) {
-  const { say } = useSave();
+function useFriends(credential: Credential | undefined) {
+  const { fail } = useSave();
   const [friends, setFriends] = useState<Friendship[]>();
   const signer = credential?.signer;
-  const fail = (e: unknown) => say(`✗ ${message(e)}`);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (say and the signer are that profile's).
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail and the signer are that profile's).
   useEffect(() => {
     if (!signer) return;
     // a read that fails later leaves the list as it was
@@ -117,11 +116,7 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
           </button>
         </form>
       </div>
-      {me && (
-        <p className="meta">
-          {t.friends.yours(`${me.name}#${String(me.number).padStart(4, "0")}`)}
-        </p>
-      )}
+      {me && <p className="meta">{t.friends.yours(tagOf(me))}</p>}
       {friends?.length === 0 && <p className="meta">{t.friends.empty}</p>}
       <ul className="device-list">
         {friends

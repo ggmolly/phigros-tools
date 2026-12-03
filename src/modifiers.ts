@@ -108,7 +108,7 @@ export function modChart(raw: RawChart, mods: number, seed: number, mirror: bool
   };
 }
 
-const clamp = (x: number) => Math.max(0, Math.min(1, x));
+export const clamp = (x: number) => Math.max(0, Math.min(1, x));
 
 /**
  * How visible a note is `d` screen heights from its line (a hold: its head, 0 once held). Hidden fades it out as it

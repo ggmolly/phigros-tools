@@ -9,13 +9,7 @@ import type { PlayerName } from "../src/plays";
 import {
   type Match,
   type MatchPlay,
-  ROOM_CHAT,
-  ROOM_NAME,
   ROOM_PLAYERS,
-  ROOM_QUEUE,
-  ROOM_QUEUE_EACH,
-  ROOM_SPECTATORS,
-  ROOM_WATCHERS,
   type RoomChart,
   type RoomPage,
   type RoomSummary,
@@ -29,6 +23,7 @@ import { log } from "./log";
 import { clean, NAME } from "./players";
 import { announce } from "./queue";
 import * as t from "./schema";
+import { serial } from "./serial";
 
 /*
  * Multiplayer rooms. Phigros++ keeps one WebSocket open (routes/api/room.ts) and talks in JSON objects named by `t`.
@@ -55,6 +50,16 @@ import * as t from "./schema";
  * A room changes without waiting for the database, so what its players do stays in the order they did it. Only who a
  * socket is and a new room's id are read from it first, each socket's messages waiting their turn meanwhile.
  */
+
+/** What a room's name, players, queue and chat messages are held to. */
+const ROOM_NAME = 24;
+/** The charts a room queues after the one it's on, and how many of a room's charts may be one player's. */
+const ROOM_QUEUE = 20;
+const ROOM_QUEUE_EACH = 3;
+/** How many may spectate a room from their game, and watch it from a browser. */
+const ROOM_SPECTATORS = 8;
+const ROOM_WATCHERS = 64;
+const ROOM_CHAT = 200;
 
 const DOMAIN = "phigros.tools rooms v1\0"; // the key signs requests and replays too
 const MAX_ROOMS = 500;
@@ -131,22 +136,13 @@ interface Room {
   listed: string;
 }
 
+type Who = Exclude<Awaited<ReturnType<typeof socketPlayer>>, string>;
+
 interface Session {
   nonce: string;
-  player?: PlayerName;
-  key?: Uint8Array;
+  who?: Who;
   /** What the socket said runs in the order it said it. */
   turn: ReturnType<typeof serial>;
-}
-
-/** Runs what it's given one after the other, each waiting for the one before to end. */
-export function serial() {
-  let last: Promise<unknown> = Promise.resolve();
-  return <T>(work: () => T | Promise<T>): Promise<T> => {
-    const done = last.then(work);
-    last = done.catch(() => undefined);
-    return done;
-  };
 }
 
 /** What a socket's turn does when it throws: the game hears it by losing the connection, and connects again. */
@@ -206,10 +202,10 @@ function summary(room: Room): RoomSummary {
 }
 
 // the site hears how the room is now, and the list when what it shows of it changed
-function publish(room: Room) {
+function publish(room: Room, shown: RoomView) {
   clearTimeout(room.pushing);
   room.pushing = undefined;
-  if (!room.password) void announce(topics.room(room.id), "room", JSON.stringify(view(room)));
+  if (!room.password) void announce(topics.room(room.id), "room", JSON.stringify(shown));
   const listed = JSON.stringify(summary(room));
   if (listed === room.listed) return;
   room.listed = listed;
@@ -217,9 +213,10 @@ function publish(room: Room) {
 }
 
 function push(room: Room) {
-  const text = JSON.stringify({ t: "room", room: view(room) });
+  const shown = view(room);
+  const text = JSON.stringify({ t: "room", room: shown });
   for (const each of [...room.seats, ...room.watchers]) each.peer?.send(text);
-  publish(room);
+  publish(room, shown);
 }
 
 // what a room plays, for the log: with a password it stays between its players
@@ -340,10 +337,9 @@ async function freeId(): Promise<string> {
   }
 }
 
-function sit(room: Room, session: Session, peer: Peer, spectating: boolean) {
+function sit(room: Room, who: Who, peer: Peer, spectating: boolean) {
   const seat: Seat = {
-    player: session.player!,
-    key: session.key!,
+    ...who,
     room,
     peer,
     ready: false,
@@ -421,8 +417,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
     return fail(peer, who);
   }
   const found = who.player;
-  session.player = found;
-  session.key = who.key;
+  session.who = who;
   send(peer, { t: "welcome", player: found });
   const seat = seated.get(found.id);
   // a game that was in a room hears there whether it still is
@@ -446,17 +441,17 @@ function refuse(peer: Peer, action: string, code: string, room?: Room, player?: 
   fail(peer, code);
 }
 
-async function create(peer: Peer, session: Session, m: Extract<Message, { t: "create" }>) {
+async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>) {
+  const { player } = who;
   const id = await freeId();
-  if (rooms.size >= MAX_ROOMS)
-    return refuse(peer, "create", "rooms", undefined, session.player!.id);
-  const current = seated.get(session.player!.id);
+  if (rooms.size >= MAX_ROOMS) return refuse(peer, "create", "rooms", undefined, player.id);
+  const current = seated.get(player.id);
   if (current) leave(current);
   const room: Room = {
     id,
-    name: nameOf(m.name, session.player!),
+    name: nameOf(m.name, player),
     password: m.password,
-    host: session.player!.id,
+    host: player.id,
     seats: [],
     banned: new Set(),
     chart: null,
@@ -473,7 +468,7 @@ async function create(peer: Peer, session: Session, m: Extract<Message, { t: "cr
   };
   rooms.set(room.id, room);
   log.info("room.create", { room: id, player: room.host, locked: room.password !== "" });
-  sit(room, session, peer, false);
+  sit(room, who, peer, false);
 }
 
 // a room takes one guess a second from anyone, so its password can't be found by trying them all
@@ -485,8 +480,8 @@ function admits(room: Room, password: string) {
   return false;
 }
 
-function join(peer: Peer, session: Session, m: Extract<Message, { t: "join" }>) {
-  const id = session.player!.id;
+function join(peer: Peer, who: Who, m: Extract<Message, { t: "join" }>) {
+  const id = who.player.id;
   const room = rooms.get(m.room.toUpperCase());
   if (!room) return refuse(peer, "join", "gone", room, id);
   const current = seated.get(id);
@@ -499,7 +494,7 @@ function join(peer: Peer, session: Session, m: Extract<Message, { t: "join" }>) 
     return refuse(peer, "join", "full", room, id);
   if (current) leave(current);
   log.info("room.join", { room: room.id, player: id, spectating });
-  sit(room, session, peer, spectating);
+  sit(room, who, peer, spectating);
 }
 
 function unwatch(peer: Peer) {
@@ -738,13 +733,14 @@ export function message(peer: Peer, raw: string) {
       if (!m) return;
       if (m.t === "auth") return auth(peer, session, m);
       // a browser that watches never signs in, and says nothing but who it follows
-      if (m.t === "watch" && !session.player) return watch(peer, m);
+      const { who } = session;
+      if (m.t === "watch" && !who) return watch(peer, m);
       const watcher = watching.get(peer);
       if (watcher) return m.t === "follow" ? follow(watcher, m) : undefined;
-      if (!session.player) return fail(peer, "auth");
-      if (m.t === "create") return create(peer, session, m);
-      if (m.t === "join") return join(peer, session, m);
-      const seat = seated.get(session.player.id);
+      if (!who) return fail(peer, "auth");
+      if (m.t === "create") return create(peer, who, m);
+      if (m.t === "join") return join(peer, who, m);
+      const seat = seated.get(who.player.id);
       if (seat?.peer === peer) act(seat, m);
     })
     .catch(failed(peer));
@@ -757,7 +753,7 @@ export function closed(peer: Peer) {
     ?.turn(() => {
       sessions.delete(peer);
       unwatch(peer);
-      const seat = session.player && seated.get(session.player.id);
+      const seat = session.who && seated.get(session.who.player.id);
       if (!seat || seat.peer !== peer) return;
       seat.peer = undefined;
       seat.away = setTimeout(() => leave(seat), AWAY);

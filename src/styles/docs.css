@@ -20,23 +20,16 @@
   font-weight: 500;
 }
 .docs-nav section > ul > li > a {
-  position: relative;
   display: block;
   padding: 0.25rem 0.75rem;
   color: var(--dim);
-  isolation: isolate;
 }
 .docs-nav section > ul > li > a:hover {
   color: var(--glow);
 }
 /* the page read is a white bar slanted like the game's */
 .docs-nav section > ul > li > a[aria-current]::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
   background: var(--white);
-  transform: skewX(var(--skew));
 }
 .docs-nav section > ul > li > a[aria-current] {
   color: var(--ink);
@@ -80,7 +73,7 @@
 }
 .docs-results code {
   color: #ffd9a0;
-  font-family: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  font-family: var(--mono);
   font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
@@ -155,14 +148,11 @@
 .docs-group h2 {
   margin: 1.5rem 0 0.875rem;
   font-size: 1.5625rem;
-  font-weight: 400;
 }
 
 /* their top bar has no tabs, so the pages stay closer under it */
-@media (min-width: 64em) {
-  .docs > .mod-side {
-    top: 4.625rem;
-  }
+.docs > .mod-side {
+  top: 4.625rem;
 }
 .docs-page .readme :is(h2, h3) {
   scroll-margin-top: 5.5rem;
