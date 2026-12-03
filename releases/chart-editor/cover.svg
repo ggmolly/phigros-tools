@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.6"/><stop offset="1" stop-color="#05070d" stop-opacity="0.86"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/Rrharil.TeamGrimoire.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(-6 800 730)"><rect x="-200" y="724" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="728" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/flick.png" x="1150" y="67.7" width="240" height="48.5" transform="rotate(-6 1270.0 92)"/>
+<text x="300.0" y="170.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >My charts</text>
+<polygon points="358.0,214.0 998.0,214.0 902.0,598.0 262.0,598.0" fill="#000" opacity=".86"/>
+<rect x="270.0" y="565.25" width="640" height="1.5" fill="#5b86e0" opacity="0.7"/>
+<rect x="278.0" y="533.25" width="640" height="1.5" fill="#d0584f" opacity="0.7"/>
+<rect x="286.0" y="501.25" width="640" height="1.5" fill="#5b86e0" opacity="0.7"/>
+<rect x="294.0" y="468.5" width="640" height="3" fill="#fff" opacity="0.9"/>
+<rect x="302.0" y="437.25" width="640" height="1.5" fill="#5b86e0" opacity="0.7"/>
+<rect x="310.0" y="405.25" width="640" height="1.5" fill="#d0584f" opacity="0.7"/>
+<rect x="318.0" y="373.25" width="640" height="1.5" fill="#5b86e0" opacity="0.7"/>
+<rect x="326.0" y="340.5" width="640" height="3" fill="#fff" opacity="0.9"/>
+<rect x="334.0" y="309.25" width="640" height="1.5" fill="#5b86e0" opacity="0.7"/>
+<rect x="342.0" y="277.25" width="640" height="1.5" fill="#d0584f" opacity="0.7"/>
+<rect x="350.0" y="245.25" width="640" height="1.5" fill="#5b86e0" opacity="0.7"/>
+<rect x="263.5" y="590" width="640" height="4" fill="#8fdcff"/>
+<rect x="759.0" y="278" width="130" height="96" fill="#fff" opacity=".8"/>
+<image href="public/player/tap.png" x="348.0" y="526.9" width="140" height="14.2" transform="rotate(0 418.0 534)"/>
+<image href="public/player/tap.png" x="544.0" y="462.9" width="140" height="14.2" transform="rotate(0 614.0 470)"/>
+<image href="public/player/drag.png" x="362.0" y="433.8" width="140" height="8.5" transform="rotate(0 432.0 438)"/>
+<image href="public/player/drag.png" x="430.0" y="401.8" width="140" height="8.5" transform="rotate(0 500.0 406)"/>
+<image href="public/player/hold-head.png" x="754.0" y="370.5" width="140" height="7.1" transform="rotate(0 824.0 374)"/>
+<image href="public/player/flick.png" x="436.0" y="327.8" width="140" height="28.3" transform="rotate(0 506.0 342)"/>
+<image href="public/player/tap.png" x="572.0" y="270.9" width="140" height="14.2" transform="rotate(0 642.0 278)"/>
+<polygon points="174.0,624.0 274.0,624.0 259.5,682.0 159.5,682.0" fill="#000" opacity=".8"/>
+<text x="216.5" y="662.0" font-size="23" font-weight="500" fill="#fff" text-anchor="middle" >Pointer</text>
+<polygon points="282.0,624.0 382.0,624.0 367.5,682.0 267.5,682.0" fill="#8fdcff" opacity="1"/>
+<text x="324.5" y="662.0" font-size="23" font-weight="500" fill="#06202b" text-anchor="middle" >Tap</text>
+<polygon points="390.0,624.0 490.0,624.0 475.5,682.0 375.5,682.0" fill="#000" opacity=".8"/>
+<text x="432.5" y="662.0" font-size="23" font-weight="500" fill="#fff" text-anchor="middle" >Drag</text>
+<polygon points="498.0,624.0 598.0,624.0 583.5,682.0 483.5,682.0" fill="#000" opacity=".8"/>
+<text x="540.5" y="662.0" font-size="23" font-weight="500" fill="#fff" text-anchor="middle" >Flick</text>
+<polygon points="606.0,624.0 706.0,624.0 691.5,682.0 591.5,682.0" fill="#000" opacity=".8"/>
+<text x="648.5" y="662.0" font-size="23" font-weight="500" fill="#fff" text-anchor="middle" >Hold</text>
+<polygon points="714.0,624.0 814.0,624.0 799.5,682.0 699.5,682.0" fill="#000" opacity=".8"/>
+<text x="756.5" y="662.0" font-size="23" font-weight="500" fill="#fff" text-anchor="middle" >Erase</text>
+<rect x="1000" y="206" width="450" height="268" rx="18" fill="#05060a" opacity=".9"/>
+<rect x="1000" y="206" width="450" height="268" rx="18" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="4"/>
+<rect x="1000" y="256" width="450" height="3" fill="#fff" opacity=".5"/>
+<circle cx="1030" cy="232" r="7" fill="#fff" opacity=".5"/><circle cx="1054" cy="232" r="7" fill="#fff" opacity=".5"/><circle cx="1078" cy="232" r="7" fill="#fff" opacity=".5"/>
+<text x="1422.0" y="240.0" font-size="22" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".8">phigros.tools/editor</text>
+<text x="1112.0" y="414.0" font-size="150" font-weight="600" fill="#8fdcff" text-anchor="middle" >A</text>
+<text x="1216.0" y="334.0" font-size="24" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".85">This is window A</text>
+<text x="1216.0" y="396.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >Type the PIN</text>
+<text x="938.5" y="574.0" font-size="30" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".9">Pair with a browser</text>
+<polygon points="1224.5,508.0 1464.5,508.0 1438.5,612.0 1198.5,612.0" fill="#fff"/>
+<text x="1331.5" y="581.0" font-size="60" font-weight="600" fill="#0b0613" text-anchor="middle" letter-spacing="6">4821</text>
+</svg>
