@@ -3,7 +3,6 @@ import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { migrate } from "drizzle-orm/bun-sql/migrator";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { port } from "./sqlite";
 
 // PostgreSQL, through Bun's own client. the tables are in server/schema.ts
 const url = process.env.DATABASE_URL ?? "postgres://phigros@localhost/phigros";
@@ -33,7 +32,6 @@ const boot = await client.reserve();
 await boot`select pg_advisory_lock(1)`;
 try {
   await migrate(db, { migrationsFolder: "./drizzle" });
-  await port(db);
 } finally {
   await boot`select pg_advisory_unlock(1)`;
   boot.release();
