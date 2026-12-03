@@ -25,6 +25,8 @@ export interface CatalogFile {
 export let catalogManifest: CatalogFile["manifest"];
 export let catalogRevision: string;
 export let catalogSongs: CatalogSong[];
+/** Every chapter's label, sorted. */
+export let catalogChapters: string[];
 /** Defined charts per difficulty across the whole catalog. */
 export let catalogChartTotals: number[];
 let aliases: Record<string, string>;
@@ -44,6 +46,7 @@ onGame(({ catalog }) => {
   catalogChartTotals = LEVELS.map(
     (_, level) => catalogSongs.filter((song) => song.constants[level] !== null).length,
   );
+  catalogChapters = [...new Set(catalogSongs.map((song) => song.chapter))].sort();
   aliases = catalog.aliases;
   songs = new Map(catalog.songs.map((song) => [song.id, song]));
   chapterAliases = catalog.chapterAliases ?? {};
@@ -55,6 +58,22 @@ onGame(({ catalog }) => {
 export function canonicalChapter(label: string): string {
   return chapterAliases[label] ?? label;
 }
+/** A chapter's address on its page: "Chapter EX-Immaculée Sekai" is chapter-ex-immaculee-sekai. */
+export const chapterSlug = (label: string) =>
+  label
+    .normalize("NFKD")
+    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/^-|-$/g, "");
+
+export const chapterPath = (label: string) =>
+  `/charts/chapters/${encodeURIComponent(chapterSlug(label))}`;
+
+export const chapterOfSlug = (slug: string) =>
+  catalogChapters.find((label) => chapterSlug(label) === slug);
+
 export function chapterSearchText(label: string): string {
   return chapterSearch.get(label) ?? label;
 }

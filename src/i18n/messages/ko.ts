@@ -133,6 +133,47 @@ export const ko = {
     song: "곡",
     songsBy: (artist: string) => `${artist}의 곡 보기`,
   },
+  constants: {
+    title: "Phigros 채보 상수표",
+    description: (charts: string, hardest: string) =>
+      `Phigros 전체 ${charts}개 채보의 정확한 난이도 상수를 어려운 순으로, 각 채보의 노트 수, 밀도, 길이와 함께 정리했습니다. 가장 어려운 채보는 ${hardest}입니다.`,
+    intro: `채보의 상수는 게임에 표시되는 레벨보다 더 세밀한 정확한 난이도입니다. 정확도 100%에서 얻는, 그 채보의 최대 RKS이기도 합니다.`,
+    count: (n: string) => `채보 ${n}개`,
+    chart: "채보",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}: 곡과 채보 상수`,
+    songs: (n: number) => `${n}곡`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter}은(는) ${songs}곡, 채보 ${charts}개로 이루어진 Phigros 챕터입니다.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `가장 어려운 채보는 ${chart}(상수 ${constant}${notes ? `, 노트 ${notes}개` : ""})입니다.`,
+    densest: (chart: string, peak: number) =>
+      `가장 밀도가 높은 구간은 ${chart}에 있으며, 초당 노트 ${peak}개입니다.`,
+    length: (time: string) => `수록곡의 총 길이는 ${time}입니다.`,
+    others: "다른 챕터",
+  },
+  rks: {
+    title: "RKS 계산 방법",
+    description:
+      "Phigros가 RKS(랭킹 스코어)를 계산하는 방법: 정확도별로 각 채보가 주는 값, 평균을 내는 베스트 27개 채보와 Phi 3개, 그리고 RKS를 올리는 방법.",
+    intro:
+      "RKS는 Phigros에서 이름 옆에 표시되는 랭킹 스코어로, 30개 채보의 평균입니다. 주는 RKS가 높은 베스트 27개 채보와, 정확도 100%(Phi)로 플레이한 베스트 3개 채보이며, 둘은 겹칠 수 있습니다.",
+    legacy: "Phigros 3.11.0 이전에는 베스트 19개 채보와 베스트 Phi 1개의 평균이었습니다.",
+    chartHeading: "채보 하나가 주는 RKS",
+    chartText:
+      "채보는 상수 × ((정확도 − 55) / 45)²를 주며, 정확도 70% 미만에서는 0입니다. 100%에서는 정확히 상수만큼, 즉 최댓값을 줍니다.",
+    accuracy: "정확도",
+    share: "상수 대비 비율",
+    onChart: (constant: string) => `상수 ${constant} 채보에서`,
+    calculator: "계산기",
+    result: (rks: string) => `이 플레이는 RKS ${rks}를 줍니다.`,
+    raiseHeading: "RKS 올리기",
+    raiseText:
+      "플레이로 RKS가 오르는 것은 그 채보가 27번째 베스트보다 더 많이 주게 될 때, 또는 3번째 베스트 Phi보다 상수가 높은 채보에서 Phi를 달성했을 때입니다. 99%인 채보를 100%로 올리면 두 가지를 동시에 이룰 수 있습니다.",
+    yours: (rks: string, cutoff: string) =>
+      `내 RKS는 ${rks}입니다. 올리려면 27번째 베스트인 ${cutoff}보다 더 많이 주는 채보가 필요합니다.`,
+  },
   tool: {
     skip: "본문으로 건너뛰기",
     player: (id: string) => `플레이어 ${id}`,

@@ -134,6 +134,47 @@ export const id = {
     song: "Lagu",
     songsBy: (artist: string) => `Tampilkan lagu dari ${artist}`,
   },
+  constants: {
+    title: "Konstanta Chart Phigros",
+    description: (charts: string, hardest: string) =>
+      `Konstanta kesulitan yang tepat dari semua ${charts} chart Phigros, dari yang tersulit, beserta jumlah note, kepadatan, dan durasi tiap chart. Yang tersulit adalah ${hardest}.`,
+    intro: `Konstanta sebuah chart adalah kesulitan tepatnya, lebih rinci daripada level yang ditampilkan game. Itu juga ranking score (RKS) tertinggi yang bisa diberikan chart tersebut, dicapai pada akurasi 100%.`,
+    count: (n: string) => `${n} chart`,
+    chart: "Chart",
+  },
+  chapter: {
+    title: (chapter: string) => `${chapter}: Lagu dan Konstanta Chart`,
+    songs: (n: number) => `${n} lagu`,
+    intro: (chapter: string, songs: number, charts: number) =>
+      `${chapter} adalah chapter Phigros dengan ${songs} lagu dan ${charts} chart.`,
+    hardest: (chart: string, constant: string, notes?: number) =>
+      `Chart tersulitnya adalah ${chart} dengan konstanta ${constant}${notes ? ` dan ${notes} note` : ""}.`,
+    densest: (chart: string, peak: number) =>
+      `Bagian terpadatnya ada di ${chart}, dengan ${peak} note per detik.`,
+    length: (time: string) => `Total durasi lagunya ${time}.`,
+    others: "Chapter lain",
+  },
+  rks: {
+    title: "Cara Kerja RKS",
+    description:
+      "Cara Phigros menghitung ranking score (RKS)-mu: berapa yang diberikan tiap chart di tiap akurasi, 27 chart terbaik dan 3 Phi yang dirata-ratakan, dan apa yang menaikkannya.",
+    intro:
+      "RKS, ranking score di samping namamu di Phigros, adalah rata-rata dari 30 chart: 27 chart terbaikmu menurut RKS yang diberikan, dan 3 chart terbaikmu yang dimainkan dengan akurasi 100% (Phi), yang boleh sama.",
+    legacy: "Sebelum Phigros 3.11.0, nilainya rata-rata dari 19 chart terbaik dan 1 Phi terbaikmu.",
+    chartHeading: "Yang diberikan satu chart",
+    chartText:
+      "Sebuah chart memberikan konstantanya × ((akurasi − 55) / 45)², dan tidak memberi apa pun di bawah 70%. Pada 100%, ia memberi tepat sebesar konstantanya, nilai tertinggi yang mungkin.",
+    accuracy: "Akurasi",
+    share: "Bagian dari konstanta",
+    onChart: (constant: string) => `Pada chart ${constant}`,
+    calculator: "Kalkulator",
+    result: (rks: string) => `Permainan ini memberi ${rks} RKS.`,
+    raiseHeading: "Cara menaikkannya",
+    raiseText:
+      "Sebuah permainan menaikkan RKS-mu jika chart-nya kemudian memberi lebih dari chart terbaik ke-27-mu, atau jika itu Phi pada chart dengan konstanta lebih tinggi dari Phi terbaik ke-3-mu. Menaikkan chart dari 99% ke 100% bisa melakukan keduanya sekaligus.",
+    yours: (rks: string, cutoff: string) =>
+      `RKS-mu ${rks}: sebuah chart harus memberi lebih dari ${cutoff}, chart terbaik ke-27-mu, untuk menaikkannya.`,
+  },
   tool: {
     skip: "Langsung ke konten",
     player: (id: string) => `Pemain ${id}`,

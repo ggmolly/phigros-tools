@@ -37,3 +37,34 @@
   font-size: 1.75rem;
   font-weight: 400;
 }
+
+/* ---------- How RKS works ---------- */
+.rks-page {
+  display: grid;
+  justify-items: start;
+  gap: 0.875rem;
+}
+.rks-page > p {
+  max-width: 52rem;
+}
+.rks-page h2 {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+.rks-page .chart-stats-scroll {
+  justify-self: stretch;
+}
+.rks-calc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem 1.375rem;
+}
+.rks-calc label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rks-calc .field {
+  width: 8rem;
+}

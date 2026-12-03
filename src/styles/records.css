@@ -159,6 +159,20 @@ tr.b27-edge td {
 }
 .record-rank .rank {
   font-size: 1.375rem;
+
+/* the constants list names each whole constant above its charts */
+.constant-group th {
+  position: static;
+  padding-top: 1.125rem;
+  background: none;
+  color: var(--text);
+  font-size: 0.9375rem;
+}
+/* a chapter's songs need no scroll box of their own */
+.chapter-page .table-scroll {
+  min-height: 0;
+  max-height: none;
+}
 }
 .record-rks {
   font-size: 1.125rem;

@@ -5,6 +5,7 @@ import {
   canonicalSongId,
   catalogSong,
   catalogSongs,
+  chapterPath,
   songLevels,
 } from "../catalog";
 import { type ChartStats, getSongDetails } from "../chartStats";
@@ -13,6 +14,7 @@ import { ChartGlance, chartsOf, mmss } from "../components/chart-overview";
 import { SiteHeader } from "../components/chrome";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
+import { ChapterLink } from "../components/song-table";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
@@ -78,7 +80,7 @@ const list = (items: string[], locale: Locale) =>
  * A few natural sentences about a song for search snippets and link previews: who made it, where it's
  * from, which difficulties exist and who charted them, and what its hardest chart is like.
  */
-function describe(
+function sentences(
   song: CatalogSong,
   songStats: (ChartStats | null)[] | null,
   locale: Locale,
@@ -164,7 +166,7 @@ export const Route = createFileRoute("/charts/$id")({
       };
     const title = `${song.title} — ${song.artist}`;
     const image = gameFile(`${SITE}/covers/${encodeURIComponent(song.id)}.og.jpg`);
-    const description = describe(song, loaderData?.stats ?? null, locale);
+    const description = sentences(song, loaderData?.stats ?? null, locale);
     return {
       meta: [
         ...pageMeta({
@@ -211,7 +213,7 @@ export const Route = createFileRoute("/charts/$id")({
               inAlbum: {
                 "@type": "MusicAlbum",
                 name: song.chapter,
-                url: `${localeUrl("/charts", locale)}?chapter=${encodeURIComponent(song.chapter)}`,
+                url: localeUrl(chapterPath(song.chapter), locale),
               },
             },
           ],
@@ -440,11 +442,8 @@ function SongPage() {
       <SiteHeader />
       <main className="app-shell">
         <p className="meta breadcrumb">
-          <Link to="/charts">{t.tabs.charts}</Link> /{" "}
-          <Link to="/charts" search={{ chapter: song.chapter }}>
-            {song.chapter}
-          </Link>{" "}
-          / {song.title}
+          <Link to="/charts">{t.tabs.charts}</Link> / <ChapterLink chapter={song.chapter} /> /{" "}
+          {song.title}
         </p>
         {/* On wide screens two columns that scroll on their own: the song and its links to other songs on the left,
          * its charts, records and stats on the right. */}
@@ -471,10 +470,7 @@ function SongPage() {
                   <Link to="/charts" search={{ q: song.artist }} className="artist-link">
                     {song.artist}
                   </Link>{" "}
-                  ·{" "}
-                  <Link to="/charts" search={{ chapter: song.chapter }} className="chapter-link">
-                    {song.chapter}
-                  </Link>
+                  · <ChapterLink chapter={song.chapter} className="chapter-link" />
                 </p>
                 {song.illustrator && (
                   <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>
