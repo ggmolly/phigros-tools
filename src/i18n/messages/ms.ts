@@ -12,6 +12,7 @@ export const ms = {
     devices: "Peranti",
     friends: "Rakan",
     phigrospp: "Phigros++",
+    editor: "Editor",
     profile: "Profil",
     label: "Bahagian",
   },
@@ -112,6 +113,9 @@ export const ms = {
     playStats: (notes: string, bpm: string) => `${notes} nota pada ${bpm} BPM.`,
     playFallbackTitle: "Pratonton Chart",
     playFallbackDescription: "Tonton chart Phigros dimainkan.",
+    editorTitle: "Editor Chart",
+    editorDescription:
+      "Hasilkan chart Phigros dalam pelayar daripada lagu anda sendiri: letakkan not mengikut rentak, pratonton seperti yang dilukis oleh permainan, dan eksport fail .phc yang boleh dimainkan dalam Phigros++.",
   },
   footer: {
     docs: "Dokumentasi mod",

@@ -28,6 +28,8 @@ import { Route as ChartsIdRouteImport } from './routes/charts.$id'
 import { Route as ChartsConstantsRouteImport } from './routes/charts.constants'
 import { Route as DocsIndexRouteImport } from './routes/docs.index'
 import { Route as DocsSplatRouteImport } from './routes/docs.$'
+import { Route as EditorIndexRouteImport } from './routes/editor.index'
+import { Route as EditorIdRouteImport } from './routes/editor.$id'
 import { Route as LeaderboardIndexRouteImport } from './routes/leaderboard.index'
 import { Route as ModsIndexRouteImport } from './routes/mods.index'
 import { Route as PlayersIdRouteImport } from './routes/players.$id'
@@ -135,6 +137,16 @@ const DocsSplatRoute = DocsSplatRouteImport.update({
   path: '/$',
   getParentRoute: () => DocsRoute,
 } as any)
+const EditorIndexRoute = EditorIndexRouteImport.update({
+  id: '/editor/',
+  path: '/editor/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditorIdRoute = EditorIdRouteImport.update({
+  id: '/editor/$id',
+  path: '/editor/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LeaderboardIndexRoute = LeaderboardIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -213,12 +225,14 @@ export interface FileRoutesByFullPath {
   '/charts/$id': typeof ChartsIdRoute
   '/charts/constants': typeof ChartsConstantsRoute
   '/docs/$': typeof DocsSplatRoute
+  '/editor/$id': typeof EditorIdRoute
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
   '/replays/$id': typeof ReplaysIdRoute
   '/rooms/$id': typeof RoomsIdRoute
   '/charts/': typeof ChartsIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/editor/': typeof EditorIndexRoute
   '/leaderboard/': typeof LeaderboardIndexRoute
   '/mods/': typeof ModsIndexRoute
   '/releases/': typeof ReleasesIndexRoute
@@ -242,6 +256,7 @@ export interface FileRoutesByTo {
   '/charts/$id': typeof ChartsIdRoute
   '/charts/constants': typeof ChartsConstantsRoute
   '/docs/$': typeof DocsSplatRoute
+  '/editor/$id': typeof EditorIdRoute
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
   '/replays/$id': typeof ReplaysIdRoute
@@ -249,6 +264,7 @@ export interface FileRoutesByTo {
   '/': typeof ToolIndexRoute
   '/charts': typeof ChartsIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/editor': typeof EditorIndexRoute
   '/leaderboard': typeof LeaderboardIndexRoute
   '/mods': typeof ModsIndexRoute
   '/releases': typeof ReleasesIndexRoute
@@ -276,6 +292,7 @@ export interface FileRoutesById {
   '/charts/$id': typeof ChartsIdRoute
   '/charts/constants': typeof ChartsConstantsRoute
   '/docs/$': typeof DocsSplatRoute
+  '/editor/$id': typeof EditorIdRoute
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
   '/replays/$id': typeof ReplaysIdRoute
@@ -283,6 +300,7 @@ export interface FileRoutesById {
   '/_tool/': typeof ToolIndexRoute
   '/charts/': typeof ChartsIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/editor/': typeof EditorIndexRoute
   '/leaderboard/': typeof LeaderboardIndexRoute
   '/mods/': typeof ModsIndexRoute
   '/releases/': typeof ReleasesIndexRoute
@@ -311,12 +329,14 @@ export interface FileRouteTypes {
     | '/charts/$id'
     | '/charts/constants'
     | '/docs/$'
+    | '/editor/$id'
     | '/players/$id'
     | '/releases/$slug'
     | '/replays/$id'
     | '/rooms/$id'
     | '/charts/'
     | '/docs/'
+    | '/editor/'
     | '/leaderboard/'
     | '/mods/'
     | '/releases/'
@@ -340,6 +360,7 @@ export interface FileRouteTypes {
     | '/charts/$id'
     | '/charts/constants'
     | '/docs/$'
+    | '/editor/$id'
     | '/players/$id'
     | '/releases/$slug'
     | '/replays/$id'
@@ -347,6 +368,7 @@ export interface FileRouteTypes {
     | '/'
     | '/charts'
     | '/docs'
+    | '/editor'
     | '/leaderboard'
     | '/mods'
     | '/releases'
@@ -373,6 +395,7 @@ export interface FileRouteTypes {
     | '/charts/$id'
     | '/charts/constants'
     | '/docs/$'
+    | '/editor/$id'
     | '/players/$id'
     | '/releases/$slug'
     | '/replays/$id'
@@ -380,6 +403,7 @@ export interface FileRouteTypes {
     | '/_tool/'
     | '/charts/'
     | '/docs/'
+    | '/editor/'
     | '/leaderboard/'
     | '/mods/'
     | '/releases/'
@@ -402,11 +426,13 @@ export interface RootRouteChildren {
   StartRoute: typeof StartRoute
   ChartsIdRoute: typeof ChartsIdRoute
   ChartsConstantsRoute: typeof ChartsConstantsRoute
+  EditorIdRoute: typeof EditorIdRoute
   PlayersIdRoute: typeof PlayersIdRoute
   ReleasesSlugRoute: typeof ReleasesSlugRoute
   ReplaysIdRoute: typeof ReplaysIdRoute
   RoomsIdRoute: typeof RoomsIdRoute
   ChartsIndexRoute: typeof ChartsIndexRoute
+  EditorIndexRoute: typeof EditorIndexRoute
   ModsIndexRoute: typeof ModsIndexRoute
   ReleasesIndexRoute: typeof ReleasesIndexRoute
   RoomsIndexRoute: typeof RoomsIndexRoute
@@ -551,6 +577,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsSplatRouteImport
       parentRoute: typeof DocsRoute
     }
+    '/editor/': {
+      id: '/editor/'
+      path: '/editor'
+      fullPath: '/editor/'
+      preLoaderRoute: typeof EditorIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/editor/$id': {
+      id: '/editor/$id'
+      path: '/editor/$id'
+      fullPath: '/editor/$id'
+      preLoaderRoute: typeof EditorIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/leaderboard/': {
       id: '/leaderboard/'
       path: '/'
@@ -692,11 +732,13 @@ const rootRouteChildren: RootRouteChildren = {
   StartRoute: StartRoute,
   ChartsIdRoute: ChartsIdRoute,
   ChartsConstantsRoute: ChartsConstantsRoute,
+  EditorIdRoute: EditorIdRoute,
   PlayersIdRoute: PlayersIdRoute,
   ReleasesSlugRoute: ReleasesSlugRoute,
   ReplaysIdRoute: ReplaysIdRoute,
   RoomsIdRoute: RoomsIdRoute,
   ChartsIndexRoute: ChartsIndexRoute,
+  EditorIndexRoute: EditorIndexRoute,
   ModsIndexRoute: ModsIndexRoute,
   ReleasesIndexRoute: ReleasesIndexRoute,
   RoomsIndexRoute: RoomsIndexRoute,

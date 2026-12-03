@@ -12,6 +12,7 @@ export const vi = {
     devices: "Thiết bị",
     friends: "Bạn bè",
     phigrospp: "Phigros++",
+    editor: "Trình soạn",
     profile: "Hồ sơ",
     label: "Mục",
   },
@@ -111,6 +112,9 @@ export const vi = {
     playStats: (notes: string, bpm: string) => `${notes} note ở ${bpm} BPM.`,
     playFallbackTitle: "Xem trước chart",
     playFallbackDescription: "Xem một chart Phigros chạy.",
+    editorTitle: "Trình soạn chart",
+    editorDescription:
+      "Tạo chart Phigros ngay trên trình duyệt từ bài hát của bạn: đặt note theo nhịp, xem trước như trò chơi vẽ và xuất tệp .phc để chơi trên Phigros++.",
   },
   footer: {
     docs: "Tài liệu mod",

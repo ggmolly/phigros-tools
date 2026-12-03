@@ -12,6 +12,7 @@ export const ko = {
     devices: "기기",
     friends: "친구",
     phigrospp: "Phigros++",
+    editor: "에디터",
     profile: "프로필",
     label: "섹션",
   },
@@ -110,6 +111,9 @@ export const ko = {
     playStats: (notes: string, bpm: string) => `노트 ${notes}개, BPM ${bpm}.`,
     playFallbackTitle: "채보 미리보기",
     playFallbackDescription: "Phigros 채보 플레이 보기.",
+    editorTitle: "채보 에디터",
+    editorDescription:
+      "내 곡으로 브라우저에서 Phigros 채보를 만드세요. 박자에 맞춰 노트를 놓고, 게임과 같은 화면으로 미리 보고, Phigros++에서 플레이할 수 있는 .phc 파일로 내보낼 수 있습니다.",
   },
   footer: {
     docs: "모드 문서",

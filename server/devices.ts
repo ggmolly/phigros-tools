@@ -78,6 +78,16 @@ export async function listDevices(owner: Uint8Array, asking: Uint8Array): Promis
   }));
 }
 
+/** A device's name as the Devices page shows it, undefined for a key that's no device. */
+export async function deviceName(key: Uint8Array) {
+  const [device] = await db
+    .select({ name: devices.name, label: labels.name })
+    .from(devices)
+    .leftJoin(labels, eq(labels.key, devices.key))
+    .where(eq(devices.key, key));
+  return device && (device.label ?? device.name);
+}
+
 /** Names a device of the profile as the player wants to see it, "" for its default. */
 export async function renameDevice(owner: Uint8Array, key: string, name: string) {
   const device = Buffer.from(key, "hex");

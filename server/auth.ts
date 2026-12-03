@@ -45,20 +45,21 @@ export function verifySignature(
 
 /**
  * Who holds a socket: the game signs the nonce the server greeted it with, after `domain` so the signature is good for
- * nothing else, with its profile's key or a device's. The code of the refusal when it isn't a profile's.
+ * nothing else, with its profile's key or a device's. The code of the refusal when it isn't a profile's. `key` is the
+ * profile's, `device` the one that signed.
  */
 export async function socketPlayer(
   domain: string,
   nonce: string,
   m: { key: string; sig: string },
-): Promise<{ player: PlayerName; key: Uint8Array } | "auth" | "no-profile"> {
+): Promise<{ player: PlayerName; key: Uint8Array; device: Uint8Array } | "auth" | "no-profile"> {
   const key = Buffer.from(m.key, "hex");
   if (!verifySignature(key, Buffer.from(domain + nonce), Buffer.from(m.sig, "hex"))) return "auth";
   const owner = await ownerOf(key);
   const found = owner && (await player(owner));
   if (!owner || !found) return "no-profile";
   await markSeen(owner);
-  return { player: found, key: owner };
+  return { player: found, key: owner, device: key };
 }
 
 /**
