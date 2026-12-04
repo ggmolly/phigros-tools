@@ -12,10 +12,24 @@ const cut = (length: number) =>
     v.transform((text) => text.slice(0, length)),
   );
 const Report = v.object({
-  kind: v.picklist(["error", "promise", "render"]),
+  kind: v.picklist(["error", "promise", "render", "lua"]),
   message: cut(300),
   stack: cut(4000),
   path: cut(512),
+  // a lua error's (mod/phigrospp/lua/prelude.lua): what ran it ("1.0.3", "android:4.1.0.1", "Android 16"...),
+  // the mods installed from GitHub, and in a song its id ("private" for a private chapter's), difficulty and modifiers
+  phigrospp: v.optional(cut(32)),
+  app: v.optional(cut(32)),
+  native: v.optional(v.number()),
+  game: v.optional(cut(32)),
+  os: v.optional(cut(64)),
+  language: v.optional(cut(32)),
+  screen: v.optional(cut(16)),
+  installed: v.optional(cut(512)),
+  song: v.optional(cut(128)),
+  difficulty: v.optional(cut(8)),
+  replay: v.optional(v.boolean()),
+  modifiers: v.optional(v.number()),
 });
 
 const EACH = 10; // reports a minute from one visitor
@@ -29,8 +43,8 @@ const over = (who: string, most: number) => {
   return counts.get(who)! > most;
 };
 
-// an error a page ran into (src/report.ts), for the log: what broke, on which page and build, in which browser.
-// a page stuck in a loop of them is only heard a few times a minute
+// an error a page (src/report.ts) or the game's own lua (phigrospp.fault, mod/phigrospp/lua/prelude.lua) ran into,
+// for the log: what broke, where (a page, a scene) and in which build. one looping is heard a few times a minute
 export default defineHandler(async (event) => {
   assertBodySize(event, 8192);
   const report = v.safeParse(Report, await event.req.json().catch(() => null));
@@ -38,11 +52,11 @@ export default defineHandler(async (event) => {
   const day = today();
   if (clientOf(event.req) === "bot" || over(visitorOf(event.req, day), EACH) || over("", ALL))
     return new Response(null, { status: 204 });
+  const game = report.output.kind === "lua";
   const { browser, device } = UAParser(event.req.headers.get("user-agent") ?? "");
-  log.warn("client.error", {
+  log.warn(game ? "game.error" : "client.error", {
     ...report.output,
-    browser: browser.name,
-    device: device.type ?? "desktop",
+    ...(!game && { browser: browser.name, device: device.type ?? "desktop" }),
     country: countryOf(event.req) ?? undefined,
     player: sessionClaim(getCookie(event, SESSION))?.id,
   });
