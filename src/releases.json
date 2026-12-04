@@ -1,5 +1,303 @@
 [
  {
+  "slug": "phizone",
+  "title": "Play the community's charts from PhiZone",
+  "date": "2026-12-04",
+  "phigrospp": "1.1.0",
+  "summary": "Phigros++ 1.1.0 brings the charts players share on PhiZone into the game: find one, download it and play it from a chapter of its own.",
+  "shown": {
+   "poster": "0765d3ef38bc.jpg",
+   "small": "0765d3ef38bc-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.1.0 brings the charts players share on "
+     },
+     {
+      "link": "https://www.phi.zone/",
+      "text": "PhiZone"
+     },
+     {
+      "text": " into the game: find one, download it and play it from a chapter of its own."
+     }
+    ]
+   },
+   {
+    "poster": "0765d3ef38bc.jpg",
+    "small": "0765d3ef38bc-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "The PhiZone chapter"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "bold": true,
+      "text": "PhiZone"
+     },
+     {
+      "text": " chapter comes after Legacy and shows before you download anything. Tapping it, or the search button on the chapter screen and in its song list, opens PhiZone's charts, newest first."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Each row shows the song, its artist, the charter and the level. A check marks the charts you have, and "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": " the ones changed on PhiZone since you downloaded them."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Filters"
+     },
+     {
+      "text": " narrows the list by title, charter, level, difficulty and "
+     },
+     {
+      "bold": true,
+      "text": "Ranked only"
+     },
+     {
+      "text": ", sorts it by "
+     },
+     {
+      "bold": true,
+      "text": "Most played"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Most liked"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Best rated"
+     },
+     {
+      "text": " or difficulty, and can "
+     },
+     {
+      "bold": true,
+      "text": "Show"
+     },
+     {
+      "text": " only the charts you have downloaded or not."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tap a chart to "
+     },
+     {
+      "bold": true,
+      "text": "Download"
+     },
+     {
+      "text": " it, then "
+     },
+     {
+      "bold": true,
+      "text": "Play"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Delete"
+     },
+     {
+      "text": " it. Deleting a chart removes its files from your device and keeps its records."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Downloaded charts"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Charts made with Re:PhiEdit or PhiEditor are converted for the game as they download. What the game can't draw, like fake notes, textures and texts, is left out."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Charts come from PhiZone straight to your device: phigros.tools doesn't keep them, and your plays of them aren't shared with your friends or phigros.tools."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Android, Phigros++ updates in the game as usual."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, this release needs the game patched again: patch your copy of Phigros on the "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "Phigros++ page"
+     },
+     {
+      "text": ", then install the new "
+     },
+     {
+      "code": true,
+      "text": "Phigros++.ipa"
+     },
+     {
+      "text": " with SideStore or AltStore as before."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "With "
+     },
+     {
+      "bold": true,
+      "text": "Instant restart"
+     },
+     {
+      "text": " on, tapping Back in Doppelganger's anomaly plays Evanescent again instead of starting Doppelganger over, so Evanescent can be unlocked."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A custom song that starts at once, like a room's, waits for its music before its notes move."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On a custom song, the clock next to Play lists the replays recorded on your device instead of looking for some on phigros.tools, which keeps none."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When Phigros++'s own code runs into an error, it tells phigros.tools what broke, the screen and song you were on and what it ran on (versions, system, language, screen size, mods from GitHub), so it can be fixed without a report. Nothing in it says who you are, your private charts and PhiZone's are never named, and errors of mods from GitHub are never sent."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "beta-channel",
   "title": "Try new versions early on the Beta channel",
   "date": "2026-12-03",
