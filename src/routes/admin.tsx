@@ -677,13 +677,41 @@ function RequestsTab() {
   );
 }
 
+const GROUPED = "count() as n, max(_time) as last | sort by (n) desc | limit 100";
+
+// the errors pages or the game told (server/routes/api/errors.post.ts) by message and the fields of `by`
+function Reported({ title, event, by }: { title: string; event: string; by: [string, string][] }) {
+  const { range = "24h" } = Route.useSearch();
+  const fields = by.map(([, field]) => field);
+  const { data, error } = useLogs(
+    `_time:${range} _msg:="${event}" | stats by (message, ${fields.join(", ")}) ${GROUPED}`,
+  );
+  return (
+    <section className="panel">
+      <h2 className="panel-title">{title}</h2>
+      <Failed error={error} />
+      <Table
+        head={["Message", ...by.map(([label]) => label), "Times", "Last"]}
+        rows={(data ?? []).map((row) => [
+          <Link
+            key="message"
+            to="/admin"
+            search={searching(`_msg:="${event}" message:="${row.message}"`)}
+          >
+            {row.message}
+          </Link>,
+          ...fields.map((field) => row[field]),
+          Number(row.n),
+          when(row.last!),
+        ])}
+      />
+    </section>
+  );
+}
+
 function ErrorsTab() {
   const { range = "24h" } = Route.useSearch();
-  const grouped = "count() as n, max(_time) as last | sort by (n) desc | limit 100";
-  const server = useLogs(`_time:${range} level:=error | stats by (_msg, error, route) ${grouped}`);
-  const pages = useLogs(
-    `_time:${range} _msg:="client.error" | stats by (message, path, build) ${grouped}`,
-  );
+  const server = useLogs(`_time:${range} level:=error | stats by (_msg, error, route) ${GROUPED}`);
   return (
     <>
       <Panel title="Server Errors" side={<Choice options={RANGES} chosen={range} name="range" />}>
@@ -705,26 +733,23 @@ function ErrorsTab() {
           ])}
         />
       </Panel>
-      <section className="panel">
-        <h2 className="panel-title">Page Errors</h2>
-        <Failed error={pages.error} />
-        <Table
-          head={["Message", "Page", "Build", "Times", "Last"]}
-          rows={(pages.data ?? []).map((row) => [
-            <Link
-              key="message"
-              to="/admin"
-              search={searching(`_msg:="client.error" message:="${row.message}"`)}
-            >
-              {row.message}
-            </Link>,
-            row.path,
-            row.build,
-            Number(row.n),
-            when(row.last!),
-          ])}
-        />
-      </section>
+      <Reported
+        title="Page Errors"
+        event="client.error"
+        by={[
+          ["Page", "path"],
+          ["Build", "build"],
+        ]}
+      />
+      <Reported
+        title="Game Errors"
+        event="game.error"
+        by={[
+          ["Scene", "path"],
+          ["Phigros++", "phigrospp"],
+          ["Game", "game"],
+        ]}
+      />
     </>
   );
 }
@@ -734,6 +759,7 @@ const SHORTCUTS = [
   ["Warnings", "level:=warn"],
   ["Requests", "_msg:=http"],
   ["Page errors", '_msg:="client.error"'],
+  ["Game errors", '_msg:="game.error"'],
   ["Rooms", "_msg:room.*"],
   ["Replays", "_msg:replay.*"],
 ] as const;
