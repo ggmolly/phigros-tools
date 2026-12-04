@@ -144,6 +144,11 @@
      "summary": "making charts in the game, paired live with the editor of phigros.tools"
     },
     {
+     "slug": "phizone",
+     "title": "PhiZone",
+     "summary": "community charts listed, downloaded and converted in the game"
+    },
+    {
      "slug": "phigros-tools",
      "title": "phigros.tools",
      "summary": "sync, the player's key and what's uploaded"
@@ -536,6 +541,11 @@
    "name": "ui.fit(rawImage, texture)",
    "page": "mod-api/screens",
    "anchor": "ui-fit-rawimage-texture"
+  },
+  {
+   "name": "ui.spinner(parent, name, pos, size, colour?)",
+   "page": "mod-api/screens",
+   "anchor": "ui-spinner-parent-name-pos-size-colour"
   },
   {
    "name": "ui.checkbox(parent, name, font, pos, size, label, checked, fn)",
@@ -1349,7 +1359,7 @@
     },
     {
      "kind": "code",
-     "text": "local enabled = setting(\"Say hello\", true)                 -- a toggle, on by default\nlocal times = setting(\"Times\", 3, { 1, 10 })               -- a slider from 1 to 10\nlocal mood = setting(\"Mood\", \"happy\", { \"happy\", \"sleepy\" }) -- a choice, a tap picks the next one\n\nbutton(\"Say it now\", function()\n  for _ = 1, times() do toast(\"Hello, I'm \" .. mood()) end\nend)\n\nif enabled() then toast(\"Hello!\") end",
+     "text": "local enabled = setting(\"Say hello\", true)                 -- a toggle, on by default\nlocal times = setting(\"Times\", 3, { 1, 10 })               -- a slider from 1 to 10\nlocal mood = setting(\"Mood\", \"happy\", { \"happy\", \"sleepy\" }) -- a choice, picked in a dropdown\n\nbutton(\"Say it now\", function()\n  for _ = 1, times() do toast(\"Hello, I'm \" .. mood()) end\nend)\n\nif enabled() then toast(\"Hello!\") end",
      "lang": "lua"
     },
     {
@@ -2176,6 +2186,34 @@
       },
       {
        "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "code": true,
+       "text": "songs"
+      },
+      {
+       "text": " may be empty: the card still shows on the chapter screen. Tapping it then runs the chapter's "
+      },
+      {
+       "code": true,
+       "text": "empty"
+      },
+      {
+       "text": ", a function run in a coroutine (so it can open a dialog), instead of opening an empty song list. The PhiZone chapter opens its browser this way ("
+      },
+      {
+       "link": "https://docs.phigros.tools/phizone",
+       "text": "PhiZone"
+      },
+      {
+       "text": ")."
       }
      ]
     },
@@ -3878,6 +3916,21 @@
       },
       {
        "text": "), its bundle's first line. A newer bundle for this app and game is offered in a toast on the chapter screen, which waits on nobody: tapped, it opens a popup whose Update downloads the bundle under a progress bar, then the game reloads into it. A release that needs a newer app (another native, or a newer game) is offered the same way and opens the release page. Skip keeps that version out of the toasts, the Phigros++ tab still offers it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The Updates channel setting of the Phigros++ tab picks where updates come from. Stable follows GitHub's latest release, which is never a pre-release. Beta asks GitHub's API for the newest releases and takes the highest version, a beta ("
+      },
+      {
+       "code": true,
+       "text": "1.1.0-beta.1"
+      },
+      {
+       "text": ", published as a pre-release) or not: it's offered when it runs on this app and game, else the stable one is. A beta needing a newer app waits for its stable release, since the installer and phigros.tools only patch the game with stable ones. A version is never offered over a newer one already installed, so a player going back to Stable from a beta keeps it until a stable release passes it."
       }
      ]
     },
@@ -7183,6 +7236,215 @@
     }
    ]
   },
+  "phizone": {
+   "title": "PhiZone",
+   "summary": "community charts listed, downloaded and converted in the game",
+   "blocks": [
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "link": "https://www.phi.zone/",
+       "text": "PhiZone"
+      },
+      {
+       "text": " hosts charts made by the community. The built-in mod "
+      },
+      {
+       "code": true,
+       "text": "mods/phizone/"
+      },
+      {
+       "text": " lists them in the game and plays the ones the player downloads, in a PhiZone chapter placed after Legacy ("
+      },
+      {
+       "link": "https://docs.phigros.tools/custom-charts",
+       "text": "Custom charts"
+      },
+      {
+       "text": ")."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen and in its song list, opens the browser. Its rows show each chart's song, charter and level, newest first. Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by plays, likes, rating or difficulty, and show only what is downloaded or not. Tapping a row downloads the chart, then plays, updates or deletes it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "What is downloaded"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The game talks to "
+      },
+      {
+       "code": true,
+       "text": "api.phi.zone"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "res.phizone.cn"
+      },
+      {
+       "text": " directly: nothing goes through phigros.tools, which neither keeps nor serves PhiZone's files. A chart lands in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/phizone/<id>/"
+      },
+      {
+       "text": ":"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "code": true,
+       "text": "chart.json"
+      },
+      {
+       "text": ": the chart as PhiZone listed it, for the song list and to tell an update apart"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "code": true,
+       "text": "<LEVEL>.phc"
+      },
+      {
+       "text": ": the chart converted, its level being EZ, HD, IN, AT or SP (every other PhiZone level shows as SP)"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "code": true,
+       "text": "music.ogg"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "cover.jpg"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "blur.jpg"
+      },
+      {
+       "text": ": its song and illustration, made jpg by PhiZone's file host"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Files are written in "
+      },
+      {
+       "code": true,
+       "text": "<id>.part/"
+      },
+      {
+       "text": " first and moved in place once all are there, so a cancelled or failed download leaves nothing behind. Deleting a chart deletes its folder, not its records, which stay with Phigros++'s custom songs and never reach the player's save."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Conversion"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Re:PhiEdit ("
+      },
+      {
+       "code": true,
+       "text": ".json"
+      },
+      {
+       "text": ") and PhiEditor ("
+      },
+      {
+       "code": true,
+       "text": ".pec"
+      },
+      {
+       "text": ") charts are read: "
+      },
+      {
+       "code": true,
+       "text": "pec.lua"
+      },
+      {
+       "text": " reads a PEC chart as RPE, "
+      },
+      {
+       "code": true,
+       "text": "rpe.lua"
+      },
+      {
+       "text": " turns RPE into the official chart format as "
+      },
+      {
+       "code": true,
+       "text": "phira-converter"
+      },
+      {
+       "text": " does, a few lines at a time so the game keeps drawing. Eased events, event layers and parent lines are baked into linear events. Fake notes, textures, texts and UI anchors are dropped, since the game has nothing to draw them with."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Custom songs have no replays on phigros.tools: their clock button shows the ones recorded on the device."
+      }
+     ]
+    }
+   ]
+  },
   "phigros-tools": {
    "title": "phigros.tools",
    "summary": "sync, the player's key and what's uploaded",
@@ -8653,7 +8915,7 @@
     },
     {
      "kind": "code",
-     "text": "local enabled = setting(\"Show the thing\", true)                 -- a toggle in the Phigros++ tab\nlocal other = setting(\"Other thing\", false, \"My mod\")           -- or in a tab of its own\nlocal size = setting(\"Size\", 1.0, { 0.5, 2 })                   -- a slider, whole numbers when the default is one\nlocal offset = setting(\"Offset\", 0, { -100, 100, step = 5, unit = \"ms\", hint = \"*Shown under it\" })\n                                                                -- with a step: - and + buttons, the value on the right\nlocal style = setting(\"Style\", \"osu\", { \"osu\", \"classic\" })     -- a choice, tapping it picks the next one\nif enabled() then end\nenabled(false)",
+     "text": "local enabled = setting(\"Show the thing\", true)                 -- a toggle in the Phigros++ tab\nlocal other = setting(\"Other thing\", false, \"My mod\")           -- or in a tab of its own\nlocal size = setting(\"Size\", 1.0, { 0.5, 2 })                   -- a slider, whole numbers when the default is one\nlocal offset = setting(\"Offset\", 0, { -100, 100, step = 5, unit = \"ms\", hint = \"*Shown under it\" })\n                                                                -- with a step: - and + buttons, the value on the right\nlocal style = setting(\"Style\", \"osu\", { \"osu\", \"classic\" })     -- a choice, picked in a dropdown\nif enabled() then end\nenabled(false)",
      "lang": "lua"
     },
     {
@@ -9128,13 +9390,20 @@
        "text": "area"
       },
       {
-       "text": " is its RectTransform, as wide as the tab's rows."
+       "text": " is its RectTransform, as wide as the tab's rows, "
+      },
+      {
+       "code": true,
+       "text": "font"
+      },
+      {
+       "text": " the game's."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "row(190, function(area)\n  phigrospp.ui.cover(area, \"my-preview\", { 40, 170 }, { 300, 150 }, \"Glaciaxion.SunsetRay.0\")\nend, \"My mod\")",
+     "text": "row(190, function(area, font)\n  phigrospp.ui.cover(area, \"my-preview\", { 40, 170 }, { 300, 150 }, \"Glaciaxion.SunsetRay.0\")\nend, \"My mod\")",
      "lang": "lua"
     },
     {
@@ -9178,7 +9447,7 @@
        [
         {
          "code": true,
-         "text": "fun(area: Unity)"
+         "text": "fun(area: Unity, font: Unity)"
         }
        ],
        []
@@ -15288,6 +15557,141 @@
      "spans": [
       {
        "code": true,
+       "text": "ui.spinner(parent, name, pos, size, colour?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A loading circle turning around its middle at "
+      },
+      {
+       "code": true,
+       "text": "pos"
+      },
+      {
+       "text": " until it's destroyed, white unless given a colour."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local spinner = ui.spinner(parent, \"my-spinner\", { 600, 40 }, 48)\nphigrospp.fetch(\"GET\", url, nil, function() UE.Object.Destroy(spinner.gameObject) end)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "colour?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Colour"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Image"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.checkbox(parent, name, font, pos, size, label, checked, fn)"
       }
      ]
@@ -20195,13 +20599,27 @@
        "text": "private"
       },
       {
-       "text": " chapter's plays are never told to anyone (friends, phigros.tools)."
+       "text": " chapter's plays are never told to anyone (friends, phigros.tools). "
+      },
+      {
+       "code": true,
+       "text": "songs"
+      },
+      {
+       "text": " may be empty: the card still shows, and tapping it runs "
+      },
+      {
+       "code": true,
+       "text": "empty"
+      },
+      {
+       "text": " (in a coroutine) instead of opening a song list."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "chapter{\n  code = \"MyPack\", title = \"My pack\", cover = \"cover.jpg\",\n  songs = {\n    { folder = \"song\", title = \"Song\", artist = \"Composer\", illustrator = \"Cover artist\",\n      levels = { IN = { difficulty = 13.8, charter = \"Me\" } } },\n  },\n}\nchapter{ code = \"Drafts\", title = \"Drafts\", cover = \"/sdcard/cover.jpg\", private = true, songs = {\n  { id = \"draft-1\", folder = \"/sdcard/draft\", title = \"Draft\", artist = \"Me\", illustrator = \"Me\",\n    levels = { EZ = { difficulty = 1, charter = \"Me\" } } } } }\nchapter{ url = \"https://example.com/mypack/index.json\", key = \"<hex ed25519 public key>\" }",
+     "text": "chapter{\n  code = \"MyPack\", title = \"My pack\", cover = \"cover.jpg\",\n  songs = {\n    { folder = \"song\", title = \"Song\", artist = \"Composer\", illustrator = \"Cover artist\",\n      levels = { IN = { difficulty = 13.8, charter = \"Me\" } } },\n  },\n}\nchapter{ code = \"Drafts\", title = \"Drafts\", cover = \"/sdcard/cover.jpg\", private = true, songs = {\n  { id = \"draft-1\", folder = \"/sdcard/draft\", title = \"Draft\", artist = \"Me\", illustrator = \"Me\",\n    levels = { EZ = { difficulty = 1, charter = \"Me\" } } } } }\nchapter{ url = \"https://example.com/mypack/index.json\", key = \"<hex ed25519 public key>\" }\nchapter{ code = \"Inbox\", title = \"Inbox\", cover = \"cover.jpg\", songs = {}, empty = function()\n  toast(\"Nothing downloaded yet\")\nend }",
      "lang": "lua"
     },
     {
