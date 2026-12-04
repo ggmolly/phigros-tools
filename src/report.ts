@@ -12,8 +12,13 @@ type Kind = "error" | "promise" | "render";
 export function report(kind: Kind, error: unknown) {
   if (!(error instanceof Error) || error instanceof AppError || error.name === "AbortError") return;
   const stack = error.stack ?? "";
-  // an extension's script or a request the network dropped isn't the site's to fix
-  if (!stack.includes(location.origin) || /fetch|network|load failed/i.test(error.message)) return;
+  // an extension's script, a request the network dropped or a transition skipped in a hidden tab isn't the site's
+  // to fix
+  if (
+    !stack.includes(`${location.origin}/assets/`) ||
+    /fetch|network|load failed|transition was skipped/i.test(error.message)
+  )
+    return;
   if (told.size >= MOST || told.has(error.message)) return;
   told.add(error.message);
   fetch("/api/errors", {

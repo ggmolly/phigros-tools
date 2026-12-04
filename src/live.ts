@@ -26,7 +26,12 @@ export const wsUrl = (path: string) => `${location.origin.replace(/^http/, "ws")
 
 function connect() {
   retry = undefined;
-  socket = new WebSocket(wsUrl("/api/ws"));
+  // a few browsers refuse to open one, their pages just don't update by themselves
+  try {
+    socket = new WebSocket(wsUrl("/api/ws"));
+  } catch {
+    return;
+  }
   socket.onopen = () => {
     sendTopics();
     // what changed while it was gone is fetched again

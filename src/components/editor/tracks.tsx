@@ -180,11 +180,12 @@ export function Tracks() {
     const box = canvas.current!.getBoundingClientRect();
     const a = axis(view, clock.now(), box.height, 1);
     const y = event.clientY - box.top;
-    const x = event.clientX - box.left;
+    // x may be a fraction of a pixel outside the canvas at its edges
+    const column = Math.floor(((event.clientX - box.left) / box.width) * TRACKS.length);
     return {
       a,
       y,
-      track: TRACKS[Math.min(TRACKS.length - 1, Math.floor((x / box.width) * TRACKS.length))]!,
+      track: TRACKS[Math.max(0, Math.min(TRACKS.length - 1, column))]!,
       tick: tickOf(marks, a.sec(y)),
     };
   };

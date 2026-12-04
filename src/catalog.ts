@@ -58,12 +58,19 @@ onGame(({ catalog }) => {
 export function canonicalChapter(label: string): string {
   return chapterAliases[label] ?? label;
 }
+
+// UC Browser throws "Icu error" on some text, which then stays as it is
+const normalize = (text: string, form: string) => {
+  try {
+    return text.normalize(form);
+  } catch {
+    return text;
+  }
+};
+
 /** A chapter's address on its page: "Chapter EX-Immaculée Sekai" is chapter-ex-immaculee-sekai. */
 export const chapterSlug = (label: string) =>
-  label
-    .normalize("NFKD")
-    .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
-    .normalize("NFC")
+  normalize(normalize(label, "NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1"), "NFC")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
@@ -86,8 +93,7 @@ export function searchFold(...fields: (string | undefined)[]): string {
   return fields
     .filter(Boolean)
     .map((field) =>
-      field!
-        .normalize("NFKD")
+      normalize(field!, "NFKD")
         .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
         .toLocaleLowerCase()
         .replace(/[^\p{L}\p{M}\p{N}]+/gu, ""),
