@@ -1,5 +1,5 @@
 import { baseBpm, officialClock } from "./bake";
-import { endOf, HOLD_MIN, sameSpot, spot, startOf } from "./edit";
+import { endOf, groupBy, HOLD_MIN, sameSpot, spot, startOf } from "./edit";
 import { type Ev, type Id, type Note, type Project, TPB, TRACKS } from "./project";
 import { secOf, tempo, tickOf } from "./time";
 
@@ -67,7 +67,7 @@ export function verify(doc: Project, songSeconds?: number): Issue[] {
     );
     found(
       "duplicate",
-      [...Map.groupBy(notes, spot).values()].flatMap((g) =>
+      [...groupBy(notes, spot).values()].flatMap((g) =>
         g.filter((n) => g.some((o) => o !== n && sameSpot(o, n))),
       ),
       line.id,
