@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.6"/><stop offset="1" stop-color="#05070d" stop-opacity="0.86"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/HorizonBlue.NothingButRequiemfeatAikapinChiyoko.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(-6 800 700)"><rect x="-200" y="694" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="698" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/flick.png" x="1170" y="71.7" width="240" height="48.5" transform="rotate(-6 1290.0 96)"/>
+<image href="public/player/tap.png" x="100" y="778.9" width="220" height="22.2" transform="rotate(-6 210.0 790)"/>
+<text x="300.0" y="170.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >PhiZone</text>
+<text x="548.0" y="166.0" font-size="30" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">Newest</text>
+<polygon points="845.5,122.0 1041.5,122.0 1026.0,184.0 830.0,184.0" fill="#fff"/>
+<text x="936.0" y="165.0" font-size="32" font-weight="500" fill="#0b0613" text-anchor="middle" >Filters</text>
+<polygon points="288.0,220.0 1068.0,220.0 1042.0,324.0 262.0,324.0" fill="#000" opacity=".72"/>
+<clipPath id="cut1"><polygon points="288.0,220.0 474.0,220.0 448.0,324.0 262.0,324.0" /></clipPath><image href="data/game/covers/SIGMA.Kryexe.thumb.avif" x="262.0" y="220.0" width="212.0" height="104.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />
+<text x="498.0" y="268.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >SIGMA</text>
+<text x="488.0" y="302.0" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">Kry.exe · Nacre</text>
+<polygon points="875.0,250.0 1007.0,250.0 996.0,294.0 864.0,294.0" fill="#4a4a52"/>
+<text x="935.5" y="281.0" font-size="24" font-weight="600" fill="#fff" text-anchor="middle" >AT 16.2</text>
+<polyline points="796.0,272 807.0,283 829.0,260" fill="none" stroke="#7fe08a" stroke-width="5"/>
+<polygon points="257.0,344.0 1037.0,344.0 1011.0,448.0 231.0,448.0" fill="#000" opacity=".72"/>
+<clipPath id="cut2"><polygon points="257.0,344.0 443.0,344.0 417.0,448.0 231.0,448.0" /></clipPath><image href="data/game/covers/NickofTime.P4koo.thumb.avif" x="231.0" y="344.0" width="212.0" height="104.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut2)" />
+<text x="467.0" y="392.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >Nick of Time</text>
+<text x="457.0" y="426.0" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">P4koo · Lumi</text>
+<polygon points="844.0,374.0 976.0,374.0 965.0,418.0 833.0,418.0" fill="#c43a33"/>
+<text x="904.5" y="405.0" font-size="24" font-weight="600" fill="#fff" text-anchor="middle" >IN 14.4</text>
+<polygon points="676.0,374.0 826.0,374.0 815.0,418.0 665.0,418.0" fill="#f2c14e"/>
+<text x="745.5" y="405.0" font-size="24" font-weight="600" fill="#0b0613" text-anchor="middle" >Update</text>
+<polygon points="226.0,468.0 1006.0,468.0 980.0,572.0 200.0,572.0" fill="#000" opacity=".72"/>
+<clipPath id="cut3"><polygon points="226.0,468.0 412.0,468.0 386.0,572.0 200.0,572.0" /></clipPath><image href="data/game/covers/GOODWORLD.EBIMAYO.thumb.avif" x="200.0" y="468.0" width="212.0" height="104.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut3)" />
+<text x="436.0" y="516.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >GOODWORLD</text>
+<text x="426.0" y="550.0" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">EBIMAYO · Tobi</text>
+<polygon points="813.0,498.0 945.0,498.0 934.0,542.0 802.0,542.0" fill="#3a78c0"/>
+<text x="873.5" y="529.0" font-size="24" font-weight="600" fill="#fff" text-anchor="middle" >HD 10.8</text>
+<polygon points="195.0,592.0 975.0,592.0 949.0,696.0 169.0,696.0" fill="#000" opacity=".72"/>
+<clipPath id="cut4"><polygon points="195.0,592.0 381.0,592.0 355.0,696.0 169.0,696.0" /></clipPath><image href="data/game/covers/InvertedWorld.ARForest.thumb.avif" x="169.0" y="592.0" width="212.0" height="104.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut4)" />
+<text x="405.0" y="640.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >Inverted World</text>
+<text x="395.0" y="674.0" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">ARForest · Kessa</text>
+<polygon points="782.0,622.0 914.0,622.0 903.0,666.0 771.0,666.0" fill="#4a4a52"/>
+<text x="842.5" y="653.0" font-size="24" font-weight="600" fill="#fff" text-anchor="middle" >SP ?</text>
+<polygon points="1151.5,272.0 1523.5,272.0 1476.0,462.0 1104.0,462.0" fill="#000" opacity=".5" filter="url(#soft)"/>
+<clipPath id="cut5"><polygon points="1157.5,262.0 1517.5,262.0 1470.0,452.0 1110.0,452.0" /></clipPath><image href="releases/phizone/chapter.jpg" x="1110.0" y="262.0" width="407.5" height="190.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut5)" />
+<text x="1098.0" y="508.0" font-size="44" font-weight="500" fill="#fff" text-anchor="start" >PhiZone</text>
+<text x="1088.0" y="548.0" font-size="26" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".7">Community charts</text>
+</svg>
