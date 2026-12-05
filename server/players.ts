@@ -159,11 +159,8 @@ export async function setLook(
   return !!row?.moved;
 }
 
-/**
- * The player's RKS counting all their bests, and counting verified replays only. Each keeps when it last changed, so
- * the earlier player to reach it ranks first. Whether either changed.
- */
-export async function setRks(tx: Tx, key: Uint8Array, rks: number, verified: number) {
+/** The player's RKS, which keeps when it last changed so the earlier player to reach it ranks first. Whether it changed. */
+export async function setRks(tx: Tx, key: Uint8Array, rks: number) {
   const now = Date.now();
   const { players } = t;
   const [row] = await tx
@@ -171,12 +168,10 @@ export async function setRks(tx: Tx, key: Uint8Array, rks: number, verified: num
     .set({
       rks_at: sql`case when ${players.rks} <> ${rks} then ${now} else ${players.rks_at} end`,
       rks,
-      rks_verified_at: sql`case when ${players.rks_verified} <> ${verified} then ${now} else ${players.rks_verified_at} end`,
-      rks_verified: verified,
     })
     .where(eq(players.key, key))
     .returning({
-      moved: sql<boolean>`old.rks <> new.rks or old.rks_verified <> new.rks_verified`,
+      moved: sql<boolean>`old.rks <> new.rks`,
       counted: sql<number>`(new.rks > 0)::int - (old.rks > 0)::int`,
     });
   // told before the transaction is over: one that fails leaves the bot's count wrong until it reads the totals again

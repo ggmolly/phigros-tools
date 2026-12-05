@@ -12,7 +12,6 @@ export const Route = createFileRoute("/leaderboard/")({
   loaderDeps: ({ search }) => ({
     page: search.page ?? 1,
     q: search.q ?? "",
-    verified: search.verified ?? false,
   }),
   loader: ({ deps }) => getPlayerRanking({ data: deps }),
   component: Players,

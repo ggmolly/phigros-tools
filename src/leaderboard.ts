@@ -7,9 +7,9 @@ import { type PlayerRanking, ranking } from "./plays";
  * out of src/plays.ts, which the worker imports and can't bundle `@tanstack/react-start/server`
  */
 export const getPlayerRanking = createServerFn({ method: "GET" })
-  .validator((search: { page: number; q: string; verified: boolean }) => search)
+  .validator((search: { page: number; q: string }) => search)
   .handler(({ data }) =>
-    ranking<PlayerRanking>("/api/players", data.page, data.verified ? 1 : 0, data.q, {
+    ranking<PlayerRanking>("/api/players", data.page, 0, data.q, {
       headers: { cookie: getRequestHeader("cookie") ?? "" },
     }),
   );

@@ -71,6 +71,13 @@
       "when": 1796493594973,
       "tag": "0009_matches-played",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796493731276,
+      "tag": "0010_drop-rks-verified",
+      "breakpoints": true
     }
   ]
 }

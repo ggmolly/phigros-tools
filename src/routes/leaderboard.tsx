@@ -50,6 +50,7 @@ function Charts() {
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">{t.tabs.charts}</h2>
+        <ScopeSwitch board={verified ? 1 : 0} />
         <input
           className="field search-field"
           type="search"
@@ -93,7 +94,6 @@ function Charts() {
 
 function LeaderboardPage() {
   const t = useT();
-  const { verified = false } = Route.useSearch();
   return (
     <>
       <SiteHeader />
@@ -103,7 +103,6 @@ function LeaderboardPage() {
             <h1>{t.tabs.leaderboard}</h1>
             <PlaysFrom />
           </div>
-          <ScopeSwitch board={verified ? 1 : 0} />
         </div>
         <div className="leaderboard-layout">
           <Outlet />

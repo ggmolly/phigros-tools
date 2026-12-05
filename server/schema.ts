@@ -47,17 +47,10 @@ export const players = pgTable(
     unlisted: boolean().notNull().default(false),
     rks: doublePrecision().notNull().default(0),
     rks_at: ms().notNull().default(0),
-    rks_verified: doublePrecision().notNull().default(0),
-    rks_verified_at: ms().notNull().default(0),
     created: ms().notNull(),
     seen: ms().notNull().default(0),
   },
-  (t) => [
-    unique().on(t.fold, t.number),
-    index().on(t.rks.desc(), t.rks_at),
-    index().on(t.rks_verified.desc(), t.rks_verified_at),
-    index().on(t.seen),
-  ],
+  (t) => [unique().on(t.fold, t.number), index().on(t.rks.desc(), t.rks_at), index().on(t.seen)],
 );
 
 // the time of the last request each key signed, which only goes forward (server/auth.ts)
