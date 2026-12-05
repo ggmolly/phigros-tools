@@ -117,13 +117,13 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
   return raised;
 }
 
-/** A player's RKS from their bests in a scope, counted like the game: best 27 plus the 3 best Phi charts. */
-async function rksOf(tx: Tx, key: Uint8Array, scope: Scope) {
+/** A player's RKS from all their bests, counted like the game: best 27 plus the 3 best Phi charts. */
+async function rksOf(tx: Tx, key: Uint8Array) {
   const songs = new Map<string, Pick<SongRecord, "songId" | "fc" | "levels">>();
   const rows = await tx
     .select()
     .from(bests)
-    .where(and(eq(bests.key, key), eq(bests.scope, scope)));
+    .where(and(eq(bests.key, key), eq(bests.scope, 0)));
   for (const best of rows) {
     const song = songs.get(best.song) ?? {
       songId: best.song,
@@ -136,8 +136,7 @@ async function rksOf(tx: Tx, key: Uint8Array, scope: Scope) {
   return calculateRanking({ songs: [...songs.values()] }, "b30").rankingScore;
 }
 
-export const updateRks = async (tx: Tx, key: Uint8Array) =>
-  setRks(tx, key, await rksOf(tx, key, 0), await rksOf(tx, key, 1));
+export const updateRks = async (tx: Tx, key: Uint8Array) => setRks(tx, key, await rksOf(tx, key));
 
 /** Keeps an uploaded replay, pending until the worker judged it (server/worker.ts). */
 export async function addReplay(
@@ -362,14 +361,9 @@ export function passedBy(tx: Tx, song: string, level: string, from: number, to: 
     .limit(PASSED);
 }
 
-const RKS = [
-  { rks: players.rks, at: players.rks_at },
-  { rks: players.rks_verified, at: players.rks_verified_at },
-];
-
-/** The listed players (or everyone) with their rank by the scope's RKS, the earliest to reach it first on a tie. */
-export function ranked(scope: Scope, everyone = false) {
-  const { rks, at } = RKS[scope]!;
+/** The listed players (or everyone) with their rank by RKS, the earliest to reach it first on a tie. */
+export function ranked(everyone = false) {
+  const { rks, rks_at: at } = players;
   return db
     .select({
       key: players.key,
@@ -391,7 +385,6 @@ export function ranked(scope: Scope, everyone = false) {
  * everyone, the unlisted said so.
  */
 export const playerRanking = cached(async function playerRanking(
-  scope: Scope,
   limit: number,
   offset: number,
   search: string,
@@ -399,7 +392,7 @@ export const playerRanking = cached(async function playerRanking(
 ): Promise<PlayerRanking> {
   const [name = "", number = ""] = search.trim().split("#");
   const wanted = Number.parseInt(number, 10) || 0;
-  const all = ranked(scope, everyone);
+  const all = ranked(everyone);
   const matching = (of: { fold: AnyPgColumn; number: AnyPgColumn }) =>
     and(
       like(of.fold, `%${fold(name).replace(/[\\%_]/g, "\\$&")}%`),
@@ -411,7 +404,7 @@ export const playerRanking = cached(async function playerRanking(
     db
       .select({ count: count() })
       .from(players)
-      .where(and(gt(RKS[scope]!.rks, 0), everyone ? undefined : listed, matching(players))),
+      .where(and(gt(players.rks, 0), everyone ? undefined : listed, matching(players))),
   ]);
   const listing = rows.map(({ rank, rks, id, name, number, avatar, unlisted }) => ({
     rank,

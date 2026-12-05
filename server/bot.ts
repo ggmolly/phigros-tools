@@ -26,7 +26,7 @@ const ASKED: { [W in keyof Asked]: (query: Asked[W][0]) => Asked[W][1] | Promise
     return totals as Totals;
   },
   players: async ({ q }) =>
-    (await playerRanking(0, FOUND, 0, String(q).slice(0, 64), false)).players.map(({ player }) => ({
+    (await playerRanking(FOUND, 0, String(q).slice(0, 64), false)).players.map(({ player }) => ({
       id: player.id,
       name: tagOf(player),
     })),

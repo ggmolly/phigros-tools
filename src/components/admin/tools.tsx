@@ -53,7 +53,6 @@ function FoundPlayers({ typed }: { typed: string }) {
           </p>
           <Tiles>
             <Tile label="RKS" value={player.rks.toFixed(2)} />
-            <Tile label="Verified RKS" value={player.rks_verified.toFixed(2)} />
             <Tile label="Songs played" value={player.counts.plays} />
             <Tile label="Replays verified" value={player.counts.verified} />
             <Tile label="Unverified" value={player.counts.unverified} />
