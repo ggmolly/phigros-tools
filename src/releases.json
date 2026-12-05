@@ -3,7 +3,7 @@
   "slug": "challenge-a-friend",
   "title": "Challenge a friend to beat your score",
   "date": "2026-12-05",
-  "phigrospp": "1.2.6",
+  "phigrospp": "1.3.0",
   "summary": "After a new best, you can send your replay to a friend as a challenge: they play the same chart with the same modifiers, and you both hear who came out ahead. You also hear when someone beats one of your bests, and can watch how they did it.",
   "shown": {
    "poster": "4b9869959856.jpg",
@@ -40,6 +40,156 @@
     ]
    },
    {
+    "poster": "03bbaa89f6c4.jpg",
+    "small": "03bbaa89f6c4-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "result-button.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "After a play that sets a new best, the result screen has "
+     },
+     {
+      "bold": true,
+      "text": "Challenge a friend"
+     },
+     {
+      "text": " next to its retry button. Your replay needs to go to phigros.tools, so "
+     },
+     {
+      "bold": true,
+      "text": "Upload replays"
+     },
+     {
+      "text": " must be on in the Profile tab of the settings."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tapping it lists your friends. Tapping one sends them the challenge, and a toast tells you they're challenged to beat your score."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Any older replay works too: on the replays page (the clock next to Play), your own replays have a trophy next to the bin that does the same."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Challenges only go to friends, only on the game's own charts, and only with a replay phigros.tools has verified. A replay that was just played may need a moment to arrive before it can be sent."
+     }
+    ]
+   },
+   {
+    "poster": "d7c8accda455.jpg",
+    "small": "d7c8accda455-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "pick-friend.webp"
+   },
+   {
+    "poster": "e63ecd7757b4.jpg",
+    "small": "e63ecd7757b4-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "challenge-sent.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Your friend gets a toast saying you challenge them, with your score and the chart. If their game was closed, it comes the next time they open it, and if they were in a song, once they're back in a menu."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tapping the toast starts the same chart at the same level with the same modifiers, Random shuffled the same way. They need that chart unlocked, and can't play a challenge while they're in a room."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Their next verified play of it settles the challenge, even when it isn't their best. You both get a toast saying who won and by how much, held until the end of the song if you were playing."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A challenge lasts 7 days, and removing a friend drops the challenges still open between you."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/friends",
+      "text": "Friends"
+     },
+     {
+      "text": " page of phigros.tools lists the challenges still open, sent and received, each with its score, its chart and a "
+     },
+     {
+      "bold": true,
+      "text": "Watch"
+     },
+     {
+      "text": " button to see the replay."
+     }
+    ]
+   },
+   {
+    "poster": "790171ef6f86.jpg",
+    "small": "790171ef6f86-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "challenge-toast.webp"
+   },
+   {
     "poster": "1408b596e81d.jpg",
     "small": "1408b596e81d-704.jpg",
     "width": 1280,
@@ -48,19 +198,28 @@
     "src": "challenge.webp"
    },
    {
+    "poster": "884bc344e26b.jpg",
+    "small": "884bc344e26b-704.jpg",
+    "width": 1280,
+    "height": 1302,
+    "kind": "media",
+    "src": "replays-trophy.webp"
+   },
+   {
+    "poster": "4457dc210439.jpg",
+    "small": "4457dc210439-704.jpg",
+    "width": 1280,
+    "height": 306,
+    "kind": "media",
+    "src": "friends-challenges.webp"
+   },
+   {
     "kind": "item",
     "mark": "•",
     "depth": 0,
     "spans": [
      {
-      "text": "After a new best, the result screen has "
-     },
-     {
-      "bold": true,
-      "text": "Challenge a friend"
-     },
-     {
-      "text": " next to its retry button. On the replays page, the trophy next to the bin does the same for any of your replays."
+      "text": "When phigros.tools verifies a replay that beats your best on a chart, you get a toast saying who beat it and with what score. Tapping it downloads their replay and plays it back in your game, which needs the chart unlocked."
      }
     ]
    },
@@ -69,59 +228,12 @@
     "mark": "•",
     "depth": 0,
     "spans": [
-     {
-      "text": "Your friend gets a toast that starts the chart at the same level, with the same modifiers and the same Random seed. They need the chart unlocked."
-     }
-    ]
-   },
-   {
-    "kind": "item",
-    "mark": "•",
-    "depth": 0,
-    "spans": [
-     {
-      "text": "Once phigros.tools has verified their play, you both get a toast saying who won and by how much."
-     }
-    ]
-   },
-   {
-    "kind": "item",
-    "mark": "•",
-    "depth": 0,
-    "spans": [
-     {
-      "text": "The challenges still open, sent and received, are on the "
-     },
-     {
-      "link": "https://phigros.tools/friends",
-      "text": "Friends"
-     },
-     {
-      "text": " page of phigros.tools, with "
-     },
-     {
-      "bold": true,
-      "text": "Watch"
-     },
-     {
-      "text": " to see the replay."
-     }
-    ]
-   },
-   {
-    "kind": "item",
-    "mark": "•",
-    "depth": 0,
-    "spans": [
-     {
-      "text": "When someone's verified replay beats your best on a chart, a toast tells you, and tapping it watches their play. "
-     },
      {
       "bold": true,
       "text": "Tell me when someone beats my best"
      },
      {
-      "text": ", in the Phigros++ tab of the settings, picks from whom: "
+      "text": ", in the Phigros++ tab of the settings, picks from whom you hear it: "
      },
      {
       "bold": true,
@@ -142,7 +254,7 @@
       "text": "None"
      },
      {
-      "text": "."
+      "text": ". You only hear it while your game is open, never during a song."
      }
     ]
    },
@@ -152,24 +264,16 @@
     "depth": 0,
     "spans": [
      {
-      "text": "A friend sitting in a room without a password shows \"In\" and the room's name in your friends, and tapping them offers "
+      "text": "A friend sitting in a room without a password shows \"In\" and the room's name in your friends list. Tapping them offers "
      },
      {
       "bold": true,
       "text": "Join"
      },
      {
-      "text": "."
+      "text": ", which takes you into their room. Rooms with a password never show there."
      }
     ]
-   },
-   {
-    "poster": "790171ef6f86.jpg",
-    "small": "790171ef6f86-704.jpg",
-    "width": 1280,
-    "height": 854,
-    "kind": "media",
-    "src": "challenge-toast.webp"
    },
    {
     "poster": "b4b1b6a935d8.jpg",
@@ -178,6 +282,14 @@
     "height": 854,
     "kind": "media",
     "src": "beaten.webp"
+   },
+   {
+    "poster": "e01c47970076.jpg",
+    "small": "e01c47970076-704.jpg",
+    "width": 1280,
+    "height": 712,
+    "kind": "media",
+    "src": "friend-room.webp"
    },
    {
     "kind": "heading",
@@ -189,12 +301,12 @@
     ]
    },
    {
-    "poster": "d238a65034ad.jpg",
-    "small": "d238a65034ad-704.jpg",
+    "poster": "099f364fe324.jpg",
+    "small": "099f364fe324-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
-    "src": "favourites.webp"
+    "src": "favourites-star.webp"
    },
    {
     "kind": "item",
@@ -202,7 +314,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "The star on the song list's cover adds the song to your favourites, whatever its level."
+      "text": "On the song list, a small star sits at the top right of the cover. Tapping it adds the song to your favourites, or takes it away, and a toast says which. A song is one favourite whatever its level."
      }
     ]
    },
@@ -216,14 +328,21 @@
       "text": "Favourites"
      },
      {
-      "text": ", in the song list's bar next to "
+      "text": ", in the song list's bar left of "
      },
      {
       "bold": true,
       "text": "Random"
      },
      {
-      "text": ", opens a page with your starred songs, where you pick a level and play it with the modifiers you picked."
+      "text": ", opens a page with your starred songs, the last one starred first. Picking one shows its levels and your record on each. Tapping a level picks it, and "
+     },
+     {
+      "bold": true,
+      "text": "Play"
+     },
+     {
+      "text": " starts it from any chapter, with the modifiers you picked on the song list."
      }
     ]
    },
@@ -233,7 +352,17 @@
     "depth": 0,
     "spans": [
      {
-      "text": "Your favourites follow your profile: chart pages on phigros.tools have a star too, and the "
+      "text": "Your favourites belong to your profile, so they're the same on every device signed in to it. A star given while phigros.tools can't be reached is kept and sent the next time the song list opens."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On phigros.tools, a chart's page has a star too, and the "
      },
      {
       "link": "https://phigros.tools/charts",
@@ -247,9 +376,43 @@
       "text": "Favourites"
      },
      {
-      "text": " switch that keeps only them."
+      "text": " switch that keeps only your starred songs."
      }
     ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Songs of custom chapters and of PhiZone have no star."
+     }
+    ]
+   },
+   {
+    "poster": "d238a65034ad.jpg",
+    "small": "d238a65034ad-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "favourites.webp"
+   },
+   {
+    "poster": "a9f545495050.jpg",
+    "small": "a9f545495050-704.jpg",
+    "width": 1280,
+    "height": 756,
+    "kind": "media",
+    "src": "chart.webp"
+   },
+   {
+    "poster": "6975c87c28b5.jpg",
+    "small": "6975c87c28b5-704.jpg",
+    "width": 1280,
+    "height": 472,
+    "kind": "media",
+    "src": "charts.webp"
    },
    {
     "kind": "item",
@@ -261,7 +424,7 @@
       "text": "Attempts"
      },
      {
-      "text": " counts your tries at a chart under the pause button, until you go back to the song list."
+      "text": " shows \"Attempt 1\" under the pause button when you start a chart. Each retry, from the pause menu, by holding the pause button or from the result screen, counts one more, until you go back to the song list."
      }
     ]
    },
@@ -275,14 +438,14 @@
       "text": "PB pace"
      },
      {
-      "text": " shows under the score how far ahead or behind your best play you are at the same point of the song, and \"PB gone\" once it can't be beaten anymore. With "
+      "text": " races your best play of a chart: under the score, a gold \"+12,340\" says how far ahead of it you are at this point of the song, and a red \"-4,210\" how far behind. \"PB gone\" shows once even a Perfect on every note left can't catch up, and with "
      },
      {
       "bold": true,
       "text": "Restart once the best is out of reach"
      },
      {
-      "text": " on, the song starts again right then."
+      "text": " on, the song starts again right then. It starts showing after your first best with the mod installed."
      }
     ]
    },
@@ -309,12 +472,20 @@
     ]
    },
    {
-    "poster": "6975c87c28b5.jpg",
-    "small": "6975c87c28b5-704.jpg",
-    "width": 1280,
-    "height": 472,
+    "poster": "0b5916c4fb64.jpg",
+    "small": "0b5916c4fb64-704.jpg",
+    "width": 854,
+    "height": 480,
     "kind": "media",
-    "src": "charts.webp"
+    "src": "attempts.webp"
+   },
+   {
+    "poster": "e6693df32032.jpg",
+    "small": "e6693df32032-704.jpg",
+    "width": 854,
+    "height": 480,
+    "kind": "media",
+    "src": "pb-pace.webp"
    },
    {
     "kind": "heading",
@@ -398,7 +569,7 @@
       "text": "Play in game"
      },
      {
-      "text": ", which starts the chart with the replay's modifiers and seed. Each opens Phigros++ on the device."
+      "text": ", which starts the chart with the replay's modifiers and seed. Each opens Phigros++ on the device, and a chart you haven't unlocked is only told in a toast."
      }
     ]
    },
@@ -444,12 +615,320 @@
     ]
    },
    {
+    "poster": "4b7625e1b8b0.jpg",
+    "small": "4b7625e1b8b0-704.jpg",
+    "width": 1280,
+    "height": 114,
+    "kind": "media",
+    "src": "replay-links.webp"
+   },
+   {
     "poster": "283038a783b0.jpg",
     "small": "283038a783b0-704.jpg",
     "width": 1280,
     "height": 516,
     "kind": "media",
     "src": "rooms.webp"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Smaller changes and fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros++ 1.3.0 is much smaller: the library goes from 1.39 MB to 0.89 MB, the in-game update download from 675 KB to 222 KB, and the iPhone and iPad package from 3.98 MB to 2.60 MB. Its bundle changed format, so 1.3.0 comes through the installer: open it and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The in-game update no longer gives up when the download takes more than 30 seconds, and says which server can't be reached when it fails."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The back arrow of the Friends and Rooms screens lines up with the game's own button under it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On phones, the buttons of a friend request on "
+     },
+     {
+      "link": "https://phigros.tools/friends",
+      "text": "Friends"
+     },
+     {
+      "text": " no longer cover the player's name."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "link": "https://phigros.tools/records",
+      "text": "Records"
+     },
+     {
+      "text": " sorts song titles the same way in every browser."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Share cards draw player names written in Korean, Greek or any Chinese or Japanese character."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Replays of 望影の方舟Six's Error charts are now verified."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "For mod authors (all in the "
+     },
+     {
+      "link": "https://phigros.tools/docs/mod-api",
+      "text": "Mod API"
+     },
+     {
+      "text": "):"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Settings are saved per mod, so two mods can both have a \"Size\". The "
+     },
+     {
+      "code": true,
+      "text": "tab"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "shown"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "danger"
+     },
+     {
+      "text": " arguments of "
+     },
+     {
+      "code": true,
+      "text": "setting"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "button"
+     },
+     {
+      "text": " and the other rows became one last options table. The catalog mods Hit bursts 1.3.0 and Practice 1.4.0 use it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.selected()"
+     },
+     {
+      "text": " gives the chart picked on the song list, "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.time()"
+     },
+     {
+      "text": " the song's time and length, and the "
+     },
+     {
+      "code": true,
+      "text": "hit"
+     },
+     {
+      "text": " event carries the note's time ("
+     },
+     {
+      "code": true,
+      "text": "hit.t"
+     },
+     {
+      "text": ") and the play's score with that hit ("
+     },
+     {
+      "code": true,
+      "text": "hit.score"
+     },
+     {
+      "text": ")."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Inside a coroutine, "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.fetch"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.request"
+     },
+     {
+      "text": " without a callback wait and return the status and body, and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.wait"
+     },
+     {
+      "text": " waits on any callback."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.confirm"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "ui.choose"
+     },
+     {
+      "text": " can be called from anywhere, and wait for a menu."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "replaying()"
+     },
+     {
+      "text": " is true from the replay's "
+     },
+     {
+      "code": true,
+      "text": "on(\"song\")"
+     },
+     {
+      "text": " on, before its first frame."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.replay.action(icon, fn)"
+     },
+     {
+      "text": " adds a button to the player's own replays on the replays page."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.play"
+     },
+     {
+      "text": " given no seed shuffles Random the way the song list does."
+     }
+    ]
    }
   ]
  },
