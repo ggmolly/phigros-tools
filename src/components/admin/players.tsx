@@ -22,6 +22,8 @@ import {
 } from "./shared";
 
 type Listed = Asked["players"]["list"][number];
+const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
+
 // what a player does right now, the busiest first when sorted
 const doing = (player: Listed) => (player.playing ? 3 : player.room ? 2 : player.online ? 1 : 0);
 
@@ -49,6 +51,13 @@ export function PlayersTab() {
       rest: (found?.n ?? 0) - (found?.recent ?? 0),
     };
   });
+  // the days seen were only kept from a day on: those of each period are compared by their average
+  const since = shown[0]!.day;
+  const seen = (field: "in_day" | "in_week" | "in_month") => {
+    const now = data.seen.filter((row) => row.day >= since).map((row) => row[field]);
+    const was = data.seen.filter((row) => row.day < since).map((row) => row[field]);
+    return { change: [mean(now), mean(was)] as [number, number], trend: now };
+  };
   const listed = data.list.filter((player) =>
     `${tag(player)} ${player.id}`.toLowerCase().includes(typed.trim().toLowerCase()),
   );
@@ -58,7 +67,13 @@ export function PlayersTab() {
         <Choice options={DAYS} chosen={days} name="days" label="Days" />
       </div>
       <Tiles>
-        <Tile label="Registered" value={totals.registered} trend={registered} />
+        <Tile
+          label="Registered"
+          value={totals.registered}
+          change={[totals.registered, before]}
+          better="more"
+          trend={registered}
+        />
         <Tile
           label="Profiles made"
           value={made.now}
@@ -73,9 +88,9 @@ export function PlayersTab() {
           better="more"
           trend={active.trend}
         />
-        <Tile label="Seen in a day" value={totals.day} />
-        <Tile label="Seen in a week" value={totals.week} />
-        <Tile label="Seen in a month" value={totals.month} />
+        <Tile label="Seen in a day" value={totals.day} better="more" {...seen("in_day")} />
+        <Tile label="Seen in a week" value={totals.week} better="more" {...seen("in_week")} />
+        <Tile label="Seen in a month" value={totals.month} better="more" {...seen("in_month")} />
         <Tile label="Devices signed in" value={totals.devices} />
         <Tile label="Friendships" value={totals.friendships} />
       </Tiles>

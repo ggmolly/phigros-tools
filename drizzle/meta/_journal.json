@@ -43,6 +43,13 @@
       "when": 1796479116113,
       "tag": "0005_match-plays-verified",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796479580472,
+      "tag": "0006_seen-days",
+      "breakpoints": true
     }
   ]
 }
