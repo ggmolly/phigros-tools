@@ -18,6 +18,7 @@ import { ChartLink, PlayStatusLabel, Timing } from "./plays";
 import {
   Avatar,
   challengeRank,
+  DATE_TIME,
   Difficulty,
   dataAmount,
   Rank,
@@ -56,9 +57,17 @@ const sum = (counts: { cleared: number; fc: number; phi: number }[]) =>
 /**
  * The player's card, laid out like the game's profile: who they are with their RKS and Challenge Mode rank, their
  * headline numbers beside the Cleared, Full Combo and Phi bar (of every difficulty or one, from their save), their
- * intro, then the smaller numbers. `money` is the save's Data, which only its owner sees.
+ * intro, then the smaller numbers. Its owner also sees their save's Data (`money`) and when it was `synced`.
  */
-export function Card({ profile, money }: { profile: PlayerProfile; money?: readonly number[] }) {
+export function Card({
+  profile,
+  money,
+  synced,
+}: {
+  profile: PlayerProfile;
+  money?: readonly number[];
+  synced?: string;
+}) {
   const t = useT();
   const format = useFormat();
   const { stats, progress } = profile;
@@ -73,7 +82,9 @@ export function Card({ profile, money }: { profile: PlayerProfile; money?: reado
     [t.profile.notesHit, format.number(stats.notes)],
     [t.profile.maxCombo, format.number(stats.maxcombo)],
     [t.profile.joined, format.date(profile.joined)],
-    [t.profile.seen, format.date(profile.seen)],
+    synced
+      ? [t.profile.synced, format.date(synced, DATE_TIME)]
+      : [t.profile.seen, format.date(profile.seen)],
   ];
   const banner = catalogSong(profile.background);
   return (

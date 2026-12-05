@@ -199,6 +199,7 @@ export const es = {
     showMore: "Ver más",
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `RKS ${rks} desde el ${date}${rank ? `, puesto #${rank[0]} → #${rank[1]}` : ""}`,
+    synced: "Partida sincronizada",
   },
   leaderboard: {
     players: "Jugadores",
