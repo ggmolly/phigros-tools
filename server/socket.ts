@@ -58,17 +58,17 @@ export function heard<Schema extends v.GenericSchema>(
 }
 
 /**
- * Whether a player asked for something as often as a minute allows (`limits` is how many times a minute for each
- * kind), which counts this time otherwise.
+ * Whether a player asked for something as often as a window allows (`limits` is how many times a window, a minute
+ * unless told, for each kind), which counts this time otherwise.
  */
-export function limiter<Kind extends string>(limits: Record<Kind, number>) {
-  // when each player last asked for each thing, within the minute: their game and the site count together
+export function limiter<Kind extends string>(limits: Record<Kind, number>, window = MINUTE) {
+  // when each player last asked for each thing, within the window: their game and the site count together
   type Asked = Partial<Record<Kind, number[]>>;
   const asking = new Map<string, Asked>();
   return (id: string, kind: Kind) => {
     const now = Date.now();
     const asked: Asked = asking.get(id) ?? {};
-    const times = (asked[kind] ?? []).filter((time) => now - time < MINUTE);
+    const times = (asked[kind] ?? []).filter((time) => now - time < window);
     asked[kind] = times;
     asking.set(id, asked);
     if (times.length >= limits[kind]) return true;

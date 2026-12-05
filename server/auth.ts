@@ -4,15 +4,20 @@ import { assertBodySize, type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
 import { DAY } from "./cache";
+import { addressOf } from "./client";
 import { db } from "./db";
 import { markSeen, player, playerId } from "./players";
 import * as t from "./schema";
+import { limiter } from "./socket";
 
 // spki der header of a raw ed25519 public key
 const SPKI = Buffer.from("302a300506032b6570032100", "hex");
 const MAX_BODY = 8 * 1024 * 1024;
 // the key also signs replays, so a request's signature is of its own kind
 const DOMAIN = "phigros.tools request v1\0";
+// every key that signs is kept (t.keys) so its times only go forward: an address brings 10 new ones an hour at most,
+// when a game makes one only to sign up or join a profile
+const keying = limiter({ key: 10 }, 60 * 60_000);
 
 /** The profile a device signs for and when it was removed from it, undefined for a key that's no device. */
 export async function deviceOf(key: Uint8Array) {
@@ -86,6 +91,9 @@ export async function signed(
   ]);
   if (!verifySignature(key, signedBytes, signature)) throw HTTPError.status(401, "Bad signature");
   if (Math.abs(time - Date.now()) > DAY) throw HTTPError.status(401, "Bad time");
+  const [known] = await db.select({ key: t.keys.key }).from(t.keys).where(eq(t.keys.key, key));
+  if (!known && keying(addressOf(event.req), "key"))
+    throw HTTPError.status(429, "Too many new keys");
   // one statement moves the time forward or doesn't: of a request sent twice at once, one finds it moved
   const [moved] = await db
     .insert(t.keys)
