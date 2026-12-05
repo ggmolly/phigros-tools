@@ -3,6 +3,9 @@ import { catalogSong } from "../../catalog";
 import { useT } from "../../i18n";
 import { type ChartMetric, projectAccuracy, type RankingResult } from "../../metrics";
 import { LEVELS } from "../../modules";
+import type { PlayStatus } from "../../plays";
+import { Watch } from "../player";
+import { PlayStatusLabel } from "../plays";
 import { PhiSlot, Rank, Slider, score7, signed } from "../primitives";
 
 const MIN_ACCURACY = 70; // chart RKS is zero below this
@@ -50,7 +53,10 @@ export function ChartDetail({
   accuracy,
   onAccuracy,
   onPick,
+  best,
 }: {
+  /** The chart's best as the server keeps it, with its replay. */
+  best?: { status: PlayStatus; replay: string | null };
   ranking: RankingResult;
   chart: ChartMetric;
   /** Not in the save yet: `ranking` doesn't contain it, so the projection adds it. */
@@ -110,6 +116,12 @@ export function ChartDetail({
         {phiIndex >= 0 && (
           <span className="phi-note">
             φ<PhiSlot index={phiIndex} />
+          </span>
+        )}
+        {best && (
+          <span className="detail-best">
+            <PlayStatusLabel status={best.status} />
+            <Watch replay={best.replay} />
           </span>
         )}
       </p>

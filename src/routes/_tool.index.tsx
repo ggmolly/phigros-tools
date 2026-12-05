@@ -54,8 +54,9 @@ function OverviewRoute() {
     void getProfile({ data: profileId! }).then((found) => setFetched(found ?? undefined));
   // biome-ignore lint/correctness/useExhaustiveDependencies: fetches once per profile; fetch isn't wrapped in useCallback (the React Compiler handles memoisation).
   useEffect(() => {
-    if (profileId && !rendered) fetch();
-  }, [profileId, rendered]);
+    // the page renders without the bests (see home), which the Best list joins
+    if (profileId) fetch();
+  }, [profileId]);
   useLiveReload([profileId && topics.player(profileId), profileId && topics.ranking], fetch);
   const profile = (fetched?.player.id === profileId ? fetched : undefined) ?? rendered;
   const navigate = useNavigate();
