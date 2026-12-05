@@ -199,6 +199,7 @@ export const zhHant = {
       `自 ${date} 起 RKS ${rks}${rank ? `，排名 #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "存檔同步於",
     unlisted: "未公開",
+    asVisitors: "以訪客身分查看",
   },
   leaderboard: {
     players: "玩家",
@@ -237,7 +238,6 @@ export const zhHant = {
     picking: "正在選譜",
     password: "需要密碼",
     join: "在 Phigros++ 中加入",
-    share: "分享",
     closed: "這個房間已關閉",
     private: "這個房間需要密碼，所以它遊玩的譜面和對局只有房間裡的玩家看得到。",
     host: "房主",
@@ -405,6 +405,7 @@ export const zhHant = {
       gold: "金",
       rainbow: "彩",
     },
+    share: "分享",
   },
   records: {
     title: "譜面成績",

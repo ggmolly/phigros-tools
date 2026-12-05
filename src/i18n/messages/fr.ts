@@ -202,6 +202,7 @@ export const fr = {
       `RKS ${rks} depuis le ${date}${rank ? `, rang #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "Sauvegarde synchronisée",
     unlisted: "Non listé",
+    asVisitors: "Voir comme un visiteur",
   },
   leaderboard: {
     players: "Joueurs",
@@ -242,7 +243,6 @@ export const fr = {
     picking: "Choix du chart",
     password: "Mot de passe requis",
     join: "Rejoindre dans Phigros++",
-    share: "Partager",
     closed: "Ce salon est fermé",
     private:
       "Ce salon demande un mot de passe, donc ce qu'il joue et ses matchs restent entre ses joueurs.",
@@ -419,6 +419,7 @@ export const fr = {
       gold: "Or",
       rainbow: "Arc-en-ciel",
     },
+    share: "Partager",
   },
   records: {
     title: "Scores des charts",

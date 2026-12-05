@@ -200,6 +200,7 @@ export const ja = {
       `${date} から RKS ${rks}${rank ? `、順位 #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "セーブ同期",
     unlisted: "非公開",
+    asVisitors: "訪問者として見る",
   },
   leaderboard: {
     players: "プレイヤー",
@@ -238,7 +239,6 @@ export const ja = {
     picking: "譜面を選択中",
     password: "パスワードが必要",
     join: "Phigros++ で参加",
-    share: "共有",
     closed: "このルームは閉じられました",
     private:
       "このルームはパスワードが必要なため、プレイする譜面とマッチはルームのプレイヤーだけに表示されます。",
@@ -413,6 +413,7 @@ export const ja = {
       gold: "金",
       rainbow: "虹",
     },
+    share: "共有",
   },
   records: {
     title: "譜面の記録",

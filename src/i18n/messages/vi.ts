@@ -201,6 +201,7 @@ export const vi = {
       `RKS ${rks} kể từ ${date}${rank ? `, hạng #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "Đồng bộ save",
     unlisted: "Không công khai",
+    asVisitors: "Xem như khách",
   },
   leaderboard: {
     players: "Người chơi",
@@ -240,7 +241,6 @@ export const vi = {
     picking: "Đang chọn chart",
     password: "Cần mật khẩu",
     join: "Vào phòng bằng Phigros++",
-    share: "Chia sẻ",
     closed: "Phòng này đã đóng",
     private:
       "Phòng này cần mật khẩu, nên chart đang chơi và các trận của phòng chỉ người chơi trong phòng thấy được.",
@@ -414,6 +414,7 @@ export const vi = {
       gold: "Vàng",
       rainbow: "Cầu vồng",
     },
+    share: "Chia sẻ",
   },
   records: {
     title: "Kỷ lục chart",

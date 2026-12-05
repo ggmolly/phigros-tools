@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { canonicalSongId, catalogCompatible, catalogSong, unknownSongIds } from "../../catalog";
 import type { SaveDocumentV1 } from "../../document";
@@ -8,6 +9,7 @@ import type { PlayerProfile } from "../../plays";
 import { useSave } from "../../save-context";
 import { FriendsOnline } from "../friends";
 import { Card, RecentActivity, RecentPlays } from "../player";
+import { Share } from "../primitives";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
 import { NextTarget } from "./next-target";
@@ -82,7 +84,17 @@ export function Overview({
             profile={withSave(profile, document, ranking.rankingScore)}
             money={document.gameProgress.money}
             synced={document.source.cloudUpdatedAt}
-          />
+          >
+            <Link
+              to="/players/$id"
+              params={{ id: profile.player.id }}
+              search={{ public: true }}
+              className="link-button"
+            >
+              {t.profile.asVisitors}
+            </Link>
+            <Share path={`/players/${profile.player.id}`} />
+          </Card>
           <div className="profile-latest">
             <RecentPlays profile={profile} />
             <div>

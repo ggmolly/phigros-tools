@@ -201,6 +201,7 @@ export const id = {
       `RKS ${rks} sejak ${date}${rank ? `, peringkat #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "Save disinkronkan",
     unlisted: "Tidak terdaftar",
+    asVisitors: "Lihat sebagai pengunjung",
   },
   leaderboard: {
     players: "Pemain",
@@ -241,7 +242,6 @@ export const id = {
     picking: "Memilih chart",
     password: "Perlu kata sandi",
     join: "Gabung di Phigros++",
-    share: "Bagikan",
     closed: "Ruang ini sudah ditutup",
     private:
       "Ruang ini memerlukan kata sandi, jadi chart yang dimainkan dan pertandingannya hanya terlihat oleh para pemainnya.",
@@ -416,6 +416,7 @@ export const id = {
       gold: "Emas",
       rainbow: "Pelangi",
     },
+    share: "Bagikan",
   },
   records: {
     title: "Rekor Chart",
