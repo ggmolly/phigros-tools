@@ -1,5 +1,8 @@
 import { readFileSync, realpathSync, statSync } from "node:fs";
 import { brotliCompressSync, gzipSync } from "node:zlib";
+import { inArray } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { catalogSongs } from "../src/catalog";
 import { type Game, game, setGame } from "../src/game";
 import { log } from "./log";
 
@@ -9,6 +12,13 @@ import { log } from "./log";
  * points this link at it, so the server and the worker never read a half-written one.
  */
 export const GAME_DIR = process.env.GAME_DIR ?? "./data/game";
+
+/** Rows of the catalog's songs: what a game update brings before the site has it is kept, and shown once it's known. */
+export const known = (song: AnyPgColumn) =>
+  inArray(
+    song,
+    catalogSongs.map((entry) => entry.id),
+  );
 
 const read = (file: string) => JSON.parse(readFileSync(`${GAME_DIR}/${file}`, "utf8"));
 let loaded = "";

@@ -15,6 +15,7 @@ import {
 } from "../src/plays";
 import { cached, today, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
+import { known } from "./game";
 import { keyOf, rolesOf } from "./players";
 import { placeOf } from "./replays";
 import * as t from "./schema";
@@ -143,7 +144,7 @@ async function recentPlays(
     .select({ play: plays, replay: replays.sha256, timing: replays.timing })
     .from(plays)
     .leftJoin(replays, eq(replays.sha256, sql`(${proven})`))
-    .where(eq(plays.key, key))
+    .where(and(eq(plays.key, key), known(plays.song)))
     .orderBy(desc(plays.played))
     .limit(limit + 1)
     .offset(offset);
@@ -168,7 +169,7 @@ async function activities(key: Uint8Array, offset: number, limit: number): Promi
   const rows = await db
     .select()
     .from(activity)
-    .where(eq(activity.key, key))
+    .where(and(eq(activity.key, key), known(activity.song)))
     .orderBy(desc(activity.at), desc(activity.id))
     .limit(limit + 1)
     .offset(offset);
@@ -240,12 +241,12 @@ const pageOf = cached(async (id: string) => {
       .select({ best: bests, status: replays.status, timing: replays.timing })
       .from(bests)
       .leftJoin(replays, eq(replays.sha256, bests.sha256))
-      .where(and(eq(bests.key, row.key), eq(bests.scope, 0)))
+      .where(and(eq(bests.key, row.key), eq(bests.scope, 0), known(bests.song)))
       .orderBy(bests.song, bests.level),
     db
       .select()
       .from(declared)
-      .where(eq(declared.key, row.key))
+      .where(and(eq(declared.key, row.key), known(declared.song)))
       .orderBy(declared.song, declared.level),
     db
       .select({ day: history.day, rks: history.rks, rank: history.rank })
@@ -276,7 +277,10 @@ const pageOf = cached(async (id: string) => {
     })),
   ]
     .map((best) => {
-      const constant = catalogSong(best.song)?.constants[LEVELS.indexOf(best.level as LevelName)];
+      const song = catalogSong(best.song)!;
+      const constant = song.unranked
+        ? null
+        : song.constants[LEVELS.indexOf(best.level as LevelName)];
       return {
         song: best.song,
         level: best.level,
@@ -297,8 +301,9 @@ const pageOf = cached(async (id: string) => {
   // declared records are listed with the bests and count for nothing
   const counting = top.filter((best) => best.status !== "declared");
   // counted like the game's RKS: the 27 best charts, and the 3 best of those with 100% accuracy
-  for (const best of counting.slice(0, BEST)) best.counted = true;
-  for (const best of counting.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted = true;
+  const ranked = counting.filter((best) => !catalogSong(best.song)!.unranked);
+  for (const best of ranked.slice(0, BEST)) best.counted = true;
+  for (const best of ranked.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted = true;
   const profile: Omit<PlayerProfile, "rank"> = {
     player: { id: row.id, name: row.name, number: row.number, avatar: row.avatar },
     roles: rolesOf(row.key),
