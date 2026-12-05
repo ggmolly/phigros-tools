@@ -108,7 +108,7 @@ export function GameTab() {
   const { data, error } = useAdmin("game", `days=${days}`);
   const unverified = useAdmin("replays", "status=unverified");
   if (!data) return <Failed error={error} />;
-  const shown = data.days.slice(days);
+  const shown = data.days.slice(data.days.length / 2);
   const at = (index: number) => dated(shown[index]!.day);
   const plays = halves(data.days, (day) => day.plays);
   const hours = halves(data.days, (day) => day.hours);

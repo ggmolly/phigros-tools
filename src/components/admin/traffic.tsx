@@ -41,7 +41,7 @@ export function TrafficTab() {
   const visitors = halves(data.days, (day) => day.visitors);
   const views = halves(data.days, (day) => day.views);
   const bots = halves(data.days, (day) => day.bot_views);
-  const shown = data.days.slice(days);
+  const shown = data.days.slice(data.days.length / 2);
   const visits = data.depth.reduce((sum, row) => sum + row.visits, 0);
   const alone = data.depth.find((row) => row.pages === 1)?.visits ?? 0;
   // the server counts a week in utc from sunday, the page shows it from monday in the reader's own time

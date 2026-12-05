@@ -34,7 +34,7 @@ export function PlayersTab() {
   const { totals, after, marks } = data;
   const made = halves(data.made, (day) => day.n);
   const active = halves(data.active, (day) => day.n);
-  const shown = data.made.slice(days);
+  const shown = data.made.slice(data.made.length / 2);
   // how many were registered at the end of each day shown
   const before = totals.before + made.was;
   const registered = made.trend.map(
