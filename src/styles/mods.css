@@ -232,8 +232,7 @@
 .readme-item > :first-child {
   color: var(--dim);
 }
+/* a width of its own, as sizes="auto" needs one, no taller than 30rem */
 .readme .mod-media {
-  width: auto;
-  max-width: 100%;
-  max-height: 30rem;
+  max-width: min(100%, 30rem * var(--wide));
 }
