@@ -86,8 +86,8 @@ and the window the player picks asks for the 4-digit PIN the game shows. Paired,
 once and play, pause, seek and change the rate together; the sound comes out where play was pressed (**Hear It Here**
 moves it), and the song's file (8 MB at most) goes to the end that lacks it. When both ends hold changes the other
 never got, the window asks which project or version to keep, and the other is saved as a separate project. Nothing is
-stored on the server: `server/editor.ts` relays between the two ends of a profile (its header comment is the
-protocol), `src/editor-link.ts` is the browser's end and `src/editor-pair.ts` what both share. In development,
+stored on the server: `server/editor.ts` relays between the two ends of a profile (the protocol is in the
+wiki's Editor.md), `src/editor-link.ts` is the browser's end and `src/editor-pair.ts` what both share. In development,
 `/editor/<id>?as=game` seats a window as the game, to pair two windows.
 
 The document, its operations, `bake` (to the official format) and `import` are in `src/editor/`, without React or the
@@ -121,7 +121,7 @@ card (their RKS, counts and best charts), or the replay's (score, rank, accuracy
 ### Rooms
 
 [Phigros++](../mod) plays multiplayer rooms through the site: everyone in a room plays the chart its host picks at the
-same time, over one WebSocket per game (`server/rooms.ts`, which documents the protocol). **Rooms** lists the open
+same time, over one WebSocket per game (`server/rooms.ts`, protocol in the wiki's Rooms.md). **Rooms** lists the open
 ones live, and a room's page shows its players (the host wears a crown), the chart they're on and everyone's score
 while a match is played, with a link that opens the game in the room (`phigrospp://room/<id>`). Under it, the room's
 recap: the standings over its matches, then every match with its players ranked. The recap stays once the room is
@@ -168,8 +168,8 @@ queue (`AMQP_URL`, `amqp://localhost` by default), and the game's data in `GAME_
 Both write one JSON line per event to stdout (`server/log.ts`): each request with its route, status and duration, what
 happens in rooms and between friends, the editor's pairs (windows opened, PINs asked and typed, pairs ended, ends
 slowed down), the replays judged, and the errors pages report. A line names a signed-in
-player by their public id at most, never an address, a request's body, a key, a password or a chat line. With
-`LOGS_URL` naming a [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/), the lines are kept there, 90 days
+player by their public id at most, never an address, a request's body, a key, a password, a room's name or a chat line. With
+`LOGS_URL` naming a [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/), the lines are kept there, 365 days
 on phigros.tools.
 
 ## Release notes
