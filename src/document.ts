@@ -21,7 +21,10 @@ export interface SaveDocumentV1 {
     cloudUpdatedAt?: string;
   };
   moduleVersions: Record<ModuleName, number>;
-  /** Set when a save module is newer than this build parses or couldn't be parsed; shown as a banner. */
+  /**
+   * Set when a save module is newer than this build parses ("newer user 3 2": its version, the newest known) or
+   * couldn't be parsed ("failed user"); shown as a banner. Saves imported before kept English sentences.
+   */
   warnings?: string[];
   summary?: Summary;
   profile?: Profile;

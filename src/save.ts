@@ -195,9 +195,8 @@ export function parseArchive(
       return parse(plain(name), version(name), lenient(name));
     } catch (error) {
       if (!(error instanceof ParseError)) throw error;
-      warnings.push(
-        `${name} could not be parsed (${error.message}); its data is not shown. Try updating phigros.tools.`,
-      );
+      console.warn(`${name}: ${error.message}`);
+      warnings.push(`failed ${name}`);
       failed.add(name);
       return empty;
     }
@@ -224,8 +223,6 @@ export function parseArchive(
   };
   for (const name of MODULE_NAMES)
     if (lenient(name) && !failed.has(name))
-      warnings.push(
-        `${name} v${version(name)} is newer than this build parses (up to v${PARSEABLE_VERSIONS[name]}); its newest fields are unknown, so some info may be missing. Try updating phigros.tools.`,
-      );
+      warnings.push(`newer ${name} ${version(name)} ${PARSEABLE_VERSIONS[name]}`);
   return warnings.length ? { ...document, warnings } : document;
 }

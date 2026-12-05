@@ -5,6 +5,7 @@ import { ImportOptions } from "../components/import";
 import { SignInDialog } from "../components/phigrospp";
 import { DialogHead } from "../components/primitives";
 import { useT } from "../i18n";
+import type { Messages } from "../i18n/messages";
 import { useSave } from "../save-context";
 import { headT, pageLinks } from "../seo";
 
@@ -19,6 +20,14 @@ function download(name: string, value: string | Uint8Array, type = "application/
   );
   Object.assign(document.createElement("a"), { href: url, download: name }).click();
   setTimeout(() => URL.revokeObjectURL(url));
+}
+
+// a save's warning in the reader's language, one kept by an older build as it was written
+function said(warning: string, t: Messages) {
+  const [kind, module = "", version = "", known = ""] = warning.split(" ");
+  if (kind === "failed") return t.tool.moduleFailed(module);
+  if (kind === "newer") return t.tool.moduleNewer(module, version, known);
+  return warning;
 }
 
 /** The four tabs share one layout (topbar, import band, dialogs); each tab's own content is a real child
@@ -103,7 +112,9 @@ function ToolLayout() {
         <div id="results">
           {loaded?.document.warnings?.length ? (
             <div className="panel" role="status">
-              <p className="warning">{loaded.document.warnings.join(" ")}</p>
+              <p className="warning">
+                {loaded.document.warnings.map((warning) => said(warning, t)).join(" ")}
+              </p>
             </div>
           ) : undefined}
           {unsupportedZip ? (
