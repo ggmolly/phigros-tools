@@ -30,40 +30,34 @@ const NOTES = [
 ] as const;
 export type Art = Record<(typeof NOTES)[number], HTMLImageElement>;
 
-// a note's art by its type: plain, then highlighted when another falls with it
+// plain, then highlighted when another note falls at the same time
 const NOTE_ART = {
   1: ["tap", "tap-hl"],
   2: ["drag", "drag-hl"],
   4: ["flick", "flick-hl"],
 } as Record<number, readonly [(typeof NOTES)[number], (typeof NOTES)[number]]>;
 
-/**
- * A played chart, from a replay's judgement: each note's judgement and when it happened (hit or missed), and the
- * combo and score at a time. Without one, every note is drawn as hit on time.
- */
+// a replay's judgement, without one every note is drawn as hit on time
 export interface Play {
-  /** hit: when it was hit (a hold: its head, also when dropped later), end: when its judgement came */
+  // hit: when it was hit (a hold's head, even when dropped later), end: when its judgement came
   judged: Map<Note, { judgement: Judgement; hit?: number; end: number }>;
-  /** counts: the perfects, goods, bads and misses judged so far */
   state: (t: number) => {
     combo: number;
     score: number;
     maxcombo: number;
     counts: [number, number, number, number];
   };
-  /** the hits with a timing (drags and flicks have none) by time: ms late (negative early), and osu!'s running average */
+  // only hits with a timing (not drags and flicks): ms late (negative early) and osu!'s running average
   timing: { at: number; ms: number; judgement: Exclude<Judgement, "miss">; average: number }[];
-  /** the perfect, good and bad windows in ms */
   windows: [number, number, number];
-  /** the modifiers it was played with (src/modifiers.ts) */
   mods: number;
 }
 
-/** a note's sprite width, a hold's end cap height and a highlighted hold body's width, in texture pixels */
+// note sprite width, hold end cap height and highlighted hold body width, in texture pixels
 export const NOTE_W = 989;
 export const HOLD_CAP = 50;
 export const HOLD_BODY_HL_W = 1060;
-/** a line unit is UNIT_X of the screen's width, which is ART_W texture pixels */
+// a line unit is UNIT_X of the screen's width, which is ART_W texture pixels
 export const UNIT_X = 0.05625;
 export const ART_W = 8080;
 const LINE_COLOR = "#feffa9";
@@ -72,7 +66,7 @@ const LINE_THICKNESS = 7.5;
 const HIT_LIFE = 0.5;
 const HIT_FRAMES = 30;
 const HIT_TINT = "255 236 160";
-// the timing bar, like the Phigros++ HUD (mod/mods/hud.lua) scaled to this score font
+// the timing bar of the Phigros++ HUD (mod/mods/hud.lua), scaled to this score font
 const JUDGE_COLORS = { perfect: "#ffeca0", good: "#a2eeff", bad: "#e2696d" };
 const BAR = { length: 510, thickness: 3.6, tick: 19.4, ticks: 50, y: 985 };
 const GOOD_TINT = "160 225 255";
@@ -98,14 +92,13 @@ export function loadArt() {
   return artLoading;
 }
 
-/** Where a line is and how it's turned at t, in canvas pixels. */
 function pose(line: Line, t: number, W: number, H: number) {
   const at = linePose(line, t);
   return { ...at, x: at.x * W, y: at.y * H };
 }
 
-// the game draws them with shaders over the scene: here enabled areas are a veil, normal ones xor subtract ones as
-// their touches go, and the others an outline that fades in as they appear and brightens just before they enable
+// the game uses shaders: here enabled areas are a veil (normal xor subtract, like touches), the others an outline
+// that fades in as they appear and brightens just before they enable
 const BLOCK_VEIL = "rgba(255, 255, 255, 0.22)";
 const BLOCK_EDGE = "255 255 255";
 const BLOCK_READY = 0.5;
@@ -154,17 +147,12 @@ function drawBlocks(
   ctx.drawImage(veil, 0, 0);
 }
 
-// classic noise function for the particules
 function noise(seed: number) {
   const x = Math.sin(seed * 12.9898) * 43758.5453;
   return x - Math.floor(x);
 }
 
-/**
- * The hit effect, drawn after the game's sheet of 30 frames (in its pixels, `unit` canvas pixels each): a disc that
- * shrinks, a diamond and a square that open around two turning arcs, and four squares thrown out. `tint` is the
- * colour's three channels.
- */
+// redraws the game's 30 frame hit effect sheet, in its pixels (`unit` canvas pixels each)
 function drawHit(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -185,7 +173,6 @@ function drawHit(
   };
   const fade = HIT_ALPHA * clamp((HIT_FRAMES - frame) / 8);
   const side = 86 * (1 - Math.exp(-frame / 2.4)) + 0.2 * frame; // half the square's
-  // the diamond's corners, from its centre, and how thick its band is
   const corner = 68 + 44 * (1 - Math.exp((1 - frame) / 1.6)) + 0.2 * (frame - 1);
   const band = frame < 8 ? 68.2 - 6.2 * frame : Math.max(1.5, 18.6 * Math.exp((8 - frame) / 5));
   const hole = Math.max(0, corner - band);
@@ -288,10 +275,9 @@ export function drawScene(
     const floor = lineFloor(line, t);
     const every = 30 / line.bpm; // holds burst every half beat while held
 
-    // god help me please
     for (const n of line.notes) {
       const since = t - n.sec;
-      // played: effects where and when the note was hit, a hold bursts while held, a note never hit fades out
+      // a hold bursts while held, a note never hit fades out
       const judged = play?.judged.get(n);
       const good = judged?.judgement === "good";
       const hit = play ? (judged?.judgement === "bad" ? undefined : judged?.hit) : n.sec;
@@ -315,7 +301,7 @@ export function drawScene(
       )
         continue;
       ctx.globalAlpha = fading ? 1 - since / MISSED_LIFE : 1;
-      // notes below the line are drawn in a frame turned half a turn, so "up" points away from the line (if that makes any sense)
+      // notes below the line are drawn in a frame turned by 180 degrees, so "up" always points away from the line
       const sign = n.above ? 1 : -1;
       const x = sign * n.x * unitX;
       ctx.setTransform(sign * cos, sign * sin, -sign * sin, sign * cos, lx, ly);
@@ -324,7 +310,6 @@ export function drawScene(
         const tail = (since >= 0 ? -since * n.speed : head) + n.holdSec * n.speed;
         if (head < -0.001 && since < 0) continue; // behind its line: hidden until it comes round
         ctx.globalAlpha *= shown(head);
-        // head just below the hit point, the body stretched up to the release point, the end cap above it.
         const bottom = -head * unitY;
         const top = -tail * unitY;
         const cap = HOLD_CAP * k;
@@ -353,7 +338,6 @@ export function drawScene(
   ctx.globalAlpha = 1;
 }
 
-// our cool small watermark
 function drawCredit(ctx: CanvasRenderingContext2D, x: number, baseline: number, size: number) {
   const parts = [
     { text: "phigros", font: `500 ${size}px Saira, sans-serif`, color: "#fff" },
@@ -422,7 +406,7 @@ export function drawHud(
     60.6,
     "right",
   );
-  // title & level stop short of the center (cuz we have our cute watermark here!!)
+  // title and level stop short of the center, where the watermark is
   text(title, 48.4, 1043, 42.7, "left", { maxWidth: right / 2 - 190 });
   text(level, right - 43.2, 1041, 37.75, "right", { maxWidth: right / 2 - 190 });
   drawCredit(ctx, (right / 2) * px, 1041 * px, 30 * px);
@@ -431,7 +415,6 @@ export function drawHud(
     text("combo", right / 2, 117.4, 39, "center", { family: "Saira, sans-serif" });
   }
   if (play && state) drawJudgements(ctx, play, state, t, px, right, text);
-  // the modifiers' plates, top left like the game's
   activeMods(mods).forEach(([, id, , , kind], i) => {
     ctx.setTransform(MOD.size * px, 0, 0, MOD.size * px, (MOD.x + i * MOD.step) * px, MOD.y * px);
     ctx.fillStyle = MOD_COLORS[kind]!;
@@ -463,7 +446,6 @@ function modPath(id: ModId) {
 
 const outQuint = (x: number) => 1 - (1 - x) ** 5;
 
-// a replay's accuracy and the grade it's heading for under the score, and the hits' timings on a bar
 function drawJudgements(
   ctx: CanvasRenderingContext2D,
   play: Play,
@@ -478,7 +460,7 @@ function drawJudgements(
   if (judged > 0) {
     const exact = (perfect + 0.65 * good) / judged;
     const fc = bad + miss === 0;
-    // the grade if the rest of the chart goes like it went so far
+    // the grade if the rest of the chart goes like it did so far
     const pace = 900_000 * exact + (fc ? 100_000 : (100_000 * state.maxcombo) / judged);
     const rank = rankOf(Math.round(pace), fc);
     const accuracy = `${(Math.floor(exact * 10_000) / 100).toFixed(2)}%`;
@@ -514,7 +496,6 @@ function drawJudgements(
     rect(centre + x(hit.ms), BAR.y, BAR.thickness, BAR.tick * length);
   }
   ctx.globalAlpha = 1;
-  // the running average, a small diamond under the bar
   const average = play.timing[shown - 1]?.average ?? 0;
   ctx.fillStyle = "#fff";
   ctx.save();

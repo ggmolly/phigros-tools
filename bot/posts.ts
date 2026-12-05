@@ -1,10 +1,9 @@
 import type { Client, MessageCreateOptions, SendableChannels } from "discord.js";
 import type { ErrorPlace, Post } from "../src/bot";
-import { LEVEL_COLORS } from "../src/modules";
 import { releaseTag } from "../src/release";
 import { SITE } from "../src/site";
 import { config } from "./config";
-import { file } from "./site";
+import { file, levelColour } from "./site";
 
 // what the worker has the bot post (server/discord.ts)
 const GLOW = 0x8fdcff;
@@ -21,7 +20,6 @@ const INSTALLER = {
   value: `On Android, open the Phigros++ Installer and tap Update. On iPhone and iPad, patch the game again on [phigros.tools](${SITE}/phigrospp?device=ios).`,
 };
 
-/** A verified replay that took a better place in a chart's top 10, with the chart's podium card. */
 async function rank(play: Extract<Post, { t: "rank" }>): Promise<MessageCreateOptions> {
   const id = encodeURIComponent(play.song);
   return {
@@ -30,7 +28,7 @@ async function rank(play: Extract<Post, { t: "rank" }>): Promise<MessageCreateOp
         title: `${play.player} took #${play.rank} on ${play.title} [${play.level} ${play.constant.toFixed(1)}]`,
         url: `${SITE}/charts/${id}/plays/${play.level}`,
         description: `${play.was ? `Up from #${play.was} with` : "With"} ${play.score.toLocaleString("en-US")} (${play.accuracy.toFixed(2)}%), [watch the replay](${SITE}/replays/${play.sha256})`,
-        color: Number.parseInt(LEVEL_COLORS[play.level]!.slice(1), 16),
+        color: levelColour(play.level),
         image: { url: "attachment://podium.jpg" },
         footer: { text: "Verified replay" },
         timestamp: new Date(play.date).toISOString(),
@@ -40,10 +38,7 @@ async function rank(play: Extract<Post, { t: "rank" }>): Promise<MessageCreateOp
   };
 }
 
-/**
- * A note as one message that tells everyone: its title, how it starts, its sections and how the release reaches
- * players, over its first images. Embeds of the same url are shown as one, their images side by side.
- */
+// embeds of the same url are shown as one, their images side by side
 async function release(note: Extract<Post, { t: "release" }>): Promise<MessageCreateOptions> {
   const url = `${SITE}/releases/${note.slug}`;
   const [first, ...others] = note.posters.map((poster) => ({
@@ -113,7 +108,6 @@ const shown = (field: keyof ErrorPlace, value: string) =>
         ? value.replaceAll(" ", "\n")
         : value;
 
-/** An error /admin hasn't seen before, or back after a fix, with where it happened and the start of its stack. */
 function error(told: Extract<Post, { t: "error" }>): MessageCreateOptions {
   const { path, ...place } = told.place;
   const where = told.source === "page" ? `[${path}](${SITE}${path})` : path;
@@ -152,7 +146,6 @@ const CHANNELS = {
   error: config.ERRORS_CHANNEL,
 };
 
-/** Posts it in its channel. */
 export async function send(client: Client, post: Post) {
   const message =
     post.t === "rank" ? await rank(post) : post.t === "release" ? await release(post) : error(post);

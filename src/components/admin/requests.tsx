@@ -8,10 +8,10 @@ import {
   Panel,
   Pick,
   percent,
+  perStep,
   quoted,
   RANGES,
   route,
-  STEP,
   searching,
   Table,
   Tile,
@@ -21,7 +21,6 @@ import {
   when,
 } from "./shared";
 
-/** The statuses a request ends with, by their hundreds, as LogsQL picks them. */
 const STATUS = {
   "2xx": "status:<300",
   "3xx": "status:>=300 status:<400",
@@ -29,14 +28,12 @@ const STATUS = {
   "5xx": "status:>=500",
 };
 const INKS = { "4xx": "var(--warn)", "5xx": "var(--bad)" };
-// what a set of requests counts: how many, how they ended, and how long half, 95% and 99% of them took
 const COUNTED = `count() n, ${Object.entries(STATUS)
   .map(([name, picked]) => `count() if (${picked}) as "${name}"`)
   .join(", ")}, quantile(0.5, ms) p50, quantile(0.95, ms) p95, quantile(0.99, ms) p99`;
 const ms = (value: number) => `${Math.round(value).toLocaleString("en")} ms`;
 const number = (row: Line | undefined, field: string) => Number(row?.[field] ?? 0);
 
-/** Who asks, by a field of the requests: pressing one narrows the tab to it, or leads to its lines. */
 function Asking({ field, asked }: { field: "client" | "country" | "player"; asked: string }) {
   const { data = [], error } = useLogs(
     `${asked} ${field}:* | stats by (${field}) count() n | sort by (n) desc | limit 8`,
@@ -62,11 +59,6 @@ function Asking({ field, asked }: { field: "client" | "country" | "player"; aske
   );
 }
 
-/**
- * The requests over a time, narrowed to a route, a kind of status or of client: how many, how they ended and how
- * long they took against the time before, then each route to sort, the slowest and the failed, each leading to its
- * lines.
- */
 export function RequestsTab() {
   const search = route.useSearch();
   const { range = "24h" } = search;
@@ -82,8 +74,8 @@ export function RequestsTab() {
   const asked = `_time:${range} ${picked}`;
   const now = useLogs(`${asked} | stats ${COUNTED}`);
   const before = useLogs(`_time:${range} offset ${range} ${picked} | stats ${COUNTED}`);
-  const over = useLogs(`${asked} | stats by (_time:${STEP[range]}) ${COUNTED}`);
-  // every route, whichever is picked: the list is where one is picked from
+  const over = useLogs(perStep(range, picked, COUNTED));
+  // not narrowed to the picked route, as this list is where a route is picked
   const routes = useLogs(
     `_time:${range} ${narrowed} | stats by (route) ${COUNTED}, sum(ms) spent | sort by (n) desc | limit 400`,
   );
@@ -222,7 +214,6 @@ export function RequestsTab() {
             { name: "95% under", of: (row) => Number(row.p95), show: (row) => ms(Number(row.p95)) },
             { name: "99% under", of: (row) => Number(row.p99), show: (row) => ms(Number(row.p99)) },
             {
-              // where the server's time goes: a route asked often costs more than a slow one asked once
               name: "Time spent",
               of: (row) => Number(row.spent),
               show: (row) => (

@@ -2,13 +2,10 @@ import type { SaveDocumentV1 } from "./document";
 import { onGame } from "./game";
 import type { GameKey, GameProgress, SongRecord } from "./modules";
 
-/**
- * What a save rebuilt on the site unlocks. The game keeps its unlocks as prefs, which a save holds as keys (songs
- * bought, collection items, illustrations, avatars) and as bits of its progress. Loading a save clears every pref
- * first, so whatever it lacks is locked: a record alone doesn't make its chart playable.
- */
+// the game keeps unlocks as prefs, held in a save as keys and progress bits. loading a save clears every pref first,
+// so what a rebuilt save lacks is locked: a record alone doesn't make its chart playable
 
-/** keys.json, made by scripts/build-keys.ts */
+// keys.json, made by scripts/build-keys.ts
 export interface KeysFile {
   keys: Record<string, number>[];
   songKeys: Record<string, string>;
@@ -16,7 +13,6 @@ export interface KeysFile {
   chapters: { songs: string[]; gate: string | number; score: number }[];
   legacy: string[];
 }
-/** Every key of each kind, and how many times it's found to be whole. */
 export let KEYS: KeysFile["keys"];
 let songKeys: KeysFile["songKeys"];
 let gates: KeysFile["gates"];
@@ -27,14 +23,13 @@ onGame(({ keys }) => {
 });
 
 type Save = Pick<SaveDocumentV1, "gameKey" | "gameProgress">;
-/** Where a save holds a pref: the module, its field, and the field's bit (true for a field of its own). */
+// the module, its field and the field's bit, true for a field of its own
 type Place = [keyof Save, keyof GameProgress | keyof GameKey, number | true];
 
-/** The prefs a field holds, one per bit from the lowest. */
 const bits = (field: Place[1], prefs: string[]): [string, Place][] =>
   prefs.map((pref, bit) => [pref, ["gameProgress", field, 1 << bit]]);
 
-/** The songs of chapter 8 in its order, which is the order of their bits. */
+// in the chapter's order, which is the order of their bits
 export const CHAPTER_8 = [
   "C8CraveWaveUnlocked",
   "C8TheChariotREVIIVALUnlocked",
@@ -44,7 +39,6 @@ export const CHAPTER_8 = [
   "C8DistortedFateUnlocked",
 ];
 
-/** Each pref that gates a chart (GameProgressSaveModule and GameKeySaveModule). */
 export const PREFS: Record<string, Place> = Object.fromEntries<Place>([
   ...(["Spasmodic", "Igallta", "Rrharil"] as const).flatMap((song) =>
     bits(
@@ -95,7 +89,6 @@ export const PREFS: Record<string, Place> = Object.fromEntries<Place>([
   ["ReadSideStory4Begin", ["gameKey", "sideStory4BeginReadKey", 1]],
 ]);
 
-/** Sets a pref where the save holds it. */
 export function openPref(save: Save, pref: string) {
   const [module, field, bit] = PREFS[pref]!;
   const fields = save[module] as unknown as Record<string, number | boolean | undefined>;
@@ -107,7 +100,7 @@ const S_GRADE = 920_000;
 export const hasKey = (keys: GameKey, kind: number, name: string) =>
   ((keys.entries.find((entry) => entry.key === name)?.valueFlags ?? 0) & (2 << kind)) !== 0;
 
-/** Gives or takes a key, whole. One entry holds the keys of every kind that share its name. */
+// one entry holds the keys of every kind that share its name
 export function setKey(keys: GameKey, kind: number, name: string, on: boolean) {
   let entry = keys.entries.find((e) => e.key === name);
   if (!entry) {
@@ -120,11 +113,8 @@ export function setKey(keys: GameKey, kind: number, name: string, on: boolean) {
   if (!entry.valueFlags) keys.entries.splice(keys.entries.indexOf(entry), 1);
 }
 
-/**
- * The chapters a save has records in that the game keeps locked. It opens a chapter on scores alone, each time its
- * chapter list shows: a chart of the gate song reaching the score, or as many charts of the Legacy chapter as the gate
- * says. Each comes with one of its songs, and how many charts reach the score so far.
- */
+// chapters with records that the game keeps locked. it opens a chapter on scores alone when its chapter list shows:
+// a chart of the gate song reaching the score, or as many Legacy charts as the gate says
 export function lockedChapters(songs: SongRecord[]) {
   const reaching = (ids: string[], score: number) =>
     songs
@@ -142,11 +132,8 @@ export function lockedChapters(songs: SongRecord[]) {
     .filter(({ gate, have }) => have < (typeof gate === "number" ? gate : 1));
 }
 
-/**
- * The save with what it needs to be played as it reads: the key of each song that has a record, the gates of each
- * chart that has one, and the avatar of the profile (its background is a song's id, and needs no key). What opens a
- * chapter isn't in a save: see lockedChapters.
- */
+// keys of songs with records, gates of charts with one and the profile's avatar. the background is a song id and
+// needs no key
 export function unlock(document: SaveDocumentV1): SaveDocumentV1 {
   const save = structuredClone(document);
   const { gameKey, gameProgress: progress, profile } = save;

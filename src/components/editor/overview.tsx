@@ -6,7 +6,6 @@ const WAVE = "rgb(255 255 255 / 0.32)";
 const BPM = "#8fdcff";
 const PLAYHEAD = "#fff";
 
-/** The whole song: its waveform, where its tempo changes and the playhead. Clicked or dragged, it seeks. */
 export function Overview() {
   const t = useEditorT();
   const { song, marks, state, start, end, playing, play, seek, gesture } = useEditor();

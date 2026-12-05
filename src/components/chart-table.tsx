@@ -11,6 +11,7 @@ import {
   DifficultyFilter,
   PhiSlot,
   Rank,
+  Scroll,
   Select,
   score7,
   TableHead,
@@ -62,7 +63,7 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
         (status === "fc" && row.fc && row.accuracy < 100) ||
         (status === "phi" && row.accuracy >= 100)),
   );
-  // How much the overall RKS would rise if this chart were All Perfect; only computed while sorting by it.
+  // RKS gain if this chart were All Perfect, only computed while sorting by it
   const gain = new Map(
     sort === "gain"
       ? rows.map((row) => {
@@ -129,8 +130,7 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
           <option value="gain">{t.records.sortGain}</option>
         </Select>
       </div>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to focus this region to scroll it. */}
-      <section className="table-scroll" tabIndex={0} aria-label={t.records.scrollRegion}>
+      <Scroll label={t.records.scrollRegion}>
         <table>
           <caption className="sr-only">
             {t.records.caption(format.number(rows.length), format.number(all.length))}
@@ -209,7 +209,7 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
             )}
           </tbody>
         </table>
-      </section>
+      </Scroll>
     </section>
   );
 }

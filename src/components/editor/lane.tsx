@@ -12,6 +12,7 @@ import {
   NOTE_W,
   UNIT_X,
 } from "../../player/render";
+import { Group } from "../primitives";
 import { type Axis, axis, drawGrid } from "./axis";
 import { fit, hold, type Tool, useEditor, useEditorT, useFrame } from "./context";
 
@@ -127,7 +128,6 @@ function drawNote(
   put(art[multi ? "hold-head-hl" : "hold-head"], y + cap / 2);
 }
 
-/** The active line's notes against time, going up past the playhead, and the tools that edit them. */
 export function Lane() {
   const t = useEditorT();
   const { view, setView, marks, state, session, clock, song, gesture: held } = useEditor();
@@ -379,8 +379,7 @@ export function Lane() {
   return (
     <>
       <div className="editor-lane-tools">
-        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset. */}
-        <div className="seg" role="group" aria-label={t.lane.tools}>
+        <Group label={t.lane.tools}>
           {TOOLS.map((tool, i) => (
             <button
               key={tool}
@@ -393,9 +392,8 @@ export function Lane() {
               {t.lane[tool]}
             </button>
           ))}
-        </div>
-        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset. */}
-        <div className="seg" role="group" aria-label={t.lane.side}>
+        </Group>
+        <Group label={t.lane.side}>
           {[true, false].map((above) => (
             <button
               key={String(above)}
@@ -408,7 +406,7 @@ export function Lane() {
               {above ? t.lane.above : t.lane.below}
             </button>
           ))}
-        </div>
+        </Group>
         <div className="seg">
           <button
             type="button"

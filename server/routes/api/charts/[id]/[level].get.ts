@@ -5,7 +5,6 @@ import { unescaped } from "../../../../files";
 import { boardOf, pageOffset } from "../../../../page";
 import { chartPlays } from "../../../../replays";
 
-// one page of a chart's players
 export default defineHandler((event) =>
   chartPlays(
     boardOf(event),

@@ -13,7 +13,6 @@ import { Difficulty } from "../primitives";
 import { EditorText, useEditorT } from "./context";
 import { blank, duplicate, saveOpened } from "./files";
 
-/** The projects of this browser: made, opened from a file, duplicated and deleted here. */
 export function Projects() {
   return (
     <EditorText>

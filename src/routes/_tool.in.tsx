@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "../i18n";
-import { message, useSave } from "../save-context";
+import { errorText } from "../i18n/errors";
+import { useSave } from "../save-context";
 
 export const Route = createFileRoute("/_tool/in")({
   head: () => ({ meta: [{ name: "robots", content: "noindex" }] }),
@@ -23,7 +24,7 @@ function SignInLink() {
     history.replaceState(null, "", location.pathname);
     signIn({ code }).then(
       () => navigate({ to: "/", replace: true }),
-      (e) => setError(message(e)),
+      (e) => setError(errorText(e)),
     );
   }, [storageReady]);
   return (

@@ -16,10 +16,5 @@ export default defineHandler(() => {
     sitemapEntry("/mods", newest),
     ...mods.map((mod) => sitemapEntry(`/mods/${mod.repo}`, day(mod.updated))),
   ];
-  return new Response(sitemap(entries), {
-    headers: {
-      "content-type": "application/xml; charset=utf-8",
-      "cache-control": "public, max-age=3600",
-    },
-  });
+  return sitemap(entries);
 });

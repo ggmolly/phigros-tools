@@ -1,16 +1,16 @@
-import { defineHandler, getQuery, getRouterParam, HTTPError } from "nitro/h3";
+import { defineHandler, getRouterParam } from "nitro/h3";
 import { LIST_MORE } from "../../../../../src/plays";
+import { listOffset, or404 } from "../../../../page";
 import { profileList } from "../../../../profiles";
 
 // more of a player's recent plays or activity: ?offset= is how many are already shown
-export default defineHandler(async (event) => {
-  const offset = Math.max(0, Math.floor(Number(getQuery(event).offset)) || 0);
-  const list = await profileList(
-    getRouterParam(event, "id")!,
-    getRouterParam(event, "list")!,
-    offset,
-    LIST_MORE,
-  );
-  if (!list) throw HTTPError.status(404);
-  return list;
-});
+export default defineHandler(async (event) =>
+  or404(
+    await profileList(
+      getRouterParam(event, "id")!,
+      getRouterParam(event, "list")!,
+      listOffset(event),
+      LIST_MORE,
+    ),
+  ),
+);

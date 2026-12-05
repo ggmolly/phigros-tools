@@ -1,7 +1,5 @@
 import { ParseError, Reader, Writer } from "./binary";
 
-/** The newest module version this build parses. The game only ever appends fields on a version bump, so a
- * newer module is parsed leniently (strict tail check skipped); a version below the minimum can't be read. */
 export const PARSEABLE_VERSIONS = {
   gameKey: 3,
   gameProgress: 6,
@@ -12,7 +10,7 @@ export const PARSEABLE_VERSIONS = {
 
 export const LEVELS = ["EZ", "HD", "IN", "AT"] as const;
 export type LevelName = (typeof LEVELS)[number];
-/** Each level's colour, as `--ez`... in base.css, for what the stylesheet doesn't reach (cards, Discord). */
+// same as `--ez`... in base.css, for what the stylesheet doesn't reach (cards, Discord)
 export const LEVEL_COLORS: Record<string, string> = {
   EZ: "#4aa84a",
   HD: "#3a78c0",
@@ -97,14 +95,14 @@ export interface GameProgress {
   chapter8Passed?: boolean;
   chapter8SongUnlocked?: number;
   flagOfSongRecordKeyTakumi?: number;
-  /** gameProgress v5 (Phigros 4.0.0): the two bools share one byte, and the tiers are nibbles of one byte. */
+  // gameProgress v5 (Phigros 4.0.0): the two bools share one byte, and the tiers are nibbles of one byte
   chapter9UnlockBegin?: boolean;
   chapter9SecretChallengePendingLifeUnlock?: boolean;
   chapter9SongUnlocked?: number;
   chapter9SecretChallengeLifeTier?: number;
   chapter9SecretChallengeSelectedLifeTier?: number;
   chapter9SecretPassword?: string;
-  /** gameProgress v6 (Phigros 4.0.1): the three bools share one byte. */
+  // gameProgress v6 (Phigros 4.0.1): the three bools share one byte
   chapter9Phase2SongUnlocked?: number;
   chapter9Phase2Begin?: boolean;
   chapter9Phase2Passed?: boolean;
@@ -416,7 +414,7 @@ export function writeGameProgress(
   return w.finish();
 }
 
-/** A save's records as Phigros++ sends them, one per line (see server/records.ts). */
+// the same lines Phigros++ sends (see server/records.ts)
 export function recordLines(songs: SongRecord[]): string {
   return songs
     .flatMap((song) =>

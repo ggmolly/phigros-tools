@@ -6,11 +6,9 @@ import { type RankingResult, type TargetSuggestion, targetSuggestions } from "..
 import { Arrow } from "../arrow";
 import { Difficulty } from "../primitives";
 
-/** Within reach, and built like a chart they've already played: the suggestions worth trying first. */
 const recommended = (suggestion: TargetSuggestion) =>
   suggestion.reach === "likely" && suggestion.similarTo !== undefined;
 
-/** Why a suggestion's expected accuracy is what it is, for its tooltip. */
 function expectation(t: Messages, suggestion: TargetSuggestion) {
   const { expectedAccuracy, similarTo, reach } = suggestion;
   if (expectedAccuracy === undefined) return undefined;
@@ -26,7 +24,6 @@ function expectation(t: Messages, suggestion: TargetSuggestion) {
     .join(" ");
 }
 
-/** One-chart ways to reach a target RKS; picking one loads it into the simulator at the needed accuracy. */
 export function NextTarget({
   ranking,
   onPick,

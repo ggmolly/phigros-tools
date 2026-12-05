@@ -3,7 +3,6 @@ import { useT } from "../../i18n";
 import type { RankingResult } from "../../metrics";
 import { PhiSlot, Rank } from "../primitives";
 
-/** The Phi slots then the Best charts, song-select style; picking one selects it in the detail panel. */
 export function BestList({
   ranking,
   selectedKey,
@@ -13,7 +12,6 @@ export function BestList({
   ranking: RankingResult;
   selectedKey: string;
   onPick: (key: string) => void;
-  /** Whether a chart's best (by its key) is a verified replay. */
   verified: (key: string) => boolean;
 }) {
   const t = useT();
@@ -21,8 +19,8 @@ export function BestList({
     ...ranking.phi.map((record, index) => ({ record, slot: `φ${index + 1}`, phi: index })),
     ...ranking.best.map((record, index) => ({ record, slot: String(index + 1).padStart(2, "0") })),
   ];
-  // A φ chart is usually in the Best list too: highlight only the row that was clicked (else its first row),
-  // since white means "the one selected thing".
+  // a φ chart is often in the Best list too: highlight only the clicked row (else its first row)
+  // because white marks the one selected item
   const [pickedSlot, setPickedSlot] = useState<string>();
   const selectedSlot = (
     entries.find(({ record, slot }) => slot === pickedSlot && record.key === selectedKey) ??

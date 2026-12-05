@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef } from "react";
 import { encode } from "uqr";
 import { Arrow } from "../components/arrow";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { ModMedia } from "../components/mods";
 import { Patcher } from "../components/patcher";
 import { Question } from "../components/question";
@@ -19,7 +19,7 @@ const DEVICES = ["android", "ios"] as const;
 // a step's bold words link to its href, and what helps doing it stands under it
 type Step = { text: string; href?: string; under?: ReactNode };
 
-/** The address as a QR code, crisp SVG squares dark on a white tile, which scanners need whatever the theme. */
+// always dark on a white tile, as scanners need, whatever the theme
 function QrCode({ text }: { text: string }) {
   const { data, size } = encode(text, { border: 2 });
   const path = data
@@ -52,7 +52,6 @@ export const Route = createFileRoute("/phigrospp")({
   component: PhigrosppPage,
 });
 
-/** Getting Phigros++ on the player's platform, then on to bringing their save into it. */
 function PhigrosppPage() {
   const t = useT();
   const p = t.pppPage;
@@ -100,70 +99,67 @@ function PhigrosppPage() {
     loaded.current = true;
   }, [device]);
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell ppp-page">
-        <section className="panel" ref={flow}>
-          <h1 className="ppp-title">
-            Phigros<span>++</span>
-          </h1>
-          <p className="ppp-lead">
-            {p.description}{" "}
-            <Link className="text-link" to="/releases">
-              {t.releasesPage.title}
-            </Link>
-          </p>
-          <div className="start-flow">
-            <Question
-              to="/phigrospp"
-              title={p.platform}
-              answer={device && t.start[device]}
-              options={DEVICES.map((option) => ({
-                icon: option,
-                label: t.start[option],
-                search: { device: option },
-              }))}
-              back={{}}
-            />
-            {device && (
-              <div className="start-question">
-                <h2 tabIndex={-1}>{android ? p.install : p.iosTitle}</h2>
-                {android && <p className="meta">{p.downloadNote}</p>}
-                <ol className="ppp-steps">
-                  {steps.map(({ text, href, under }) => (
-                    <li key={text}>
-                      <p>
-                        <Rich text={text} href={href} />
-                      </p>
-                      {under}
-                    </li>
-                  ))}
-                </ol>
-                <div className="start-next">
-                  <p className="meta">
-                    <Rich text={android ? p.installNote : p.iosNote} />
-                    {!android && " "}
-                    {!android && <Rich text={p.iosBuild} href={`${SOURCE}/wiki/Development`} />}
-                  </p>
-                  <div className="ppp-bar-actions">
-                    <a
-                      className="btn start-go"
-                      href={android ? INSTALLER : SOURCE}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {android ? p.download : p.source} <Arrow />
-                    </a>
-                    <Link to="/start" className="btn btn-ghost start-go">
-                      {t.start.cta} <Arrow />
-                    </Link>
-                  </div>
+    <Page className="ppp-page">
+      <section className="panel" ref={flow}>
+        <h1 className="ppp-title">
+          Phigros<span>++</span>
+        </h1>
+        <p className="ppp-lead">
+          {p.description}{" "}
+          <Link className="text-link" to="/releases">
+            {t.releasesPage.title}
+          </Link>
+        </p>
+        <div className="start-flow">
+          <Question
+            to="/phigrospp"
+            title={p.platform}
+            answer={device && t.start[device]}
+            options={DEVICES.map((option) => ({
+              icon: option,
+              label: t.start[option],
+              search: { device: option },
+            }))}
+            back={{}}
+          />
+          {device && (
+            <div className="start-question">
+              <h2 tabIndex={-1}>{android ? p.install : p.iosTitle}</h2>
+              {android && <p className="meta">{p.downloadNote}</p>}
+              <ol className="ppp-steps">
+                {steps.map(({ text, href, under }) => (
+                  <li key={text}>
+                    <p>
+                      <Rich text={text} href={href} />
+                    </p>
+                    {under}
+                  </li>
+                ))}
+              </ol>
+              <div className="start-next">
+                <p className="meta">
+                  <Rich text={android ? p.installNote : p.iosNote} />
+                  {!android && " "}
+                  {!android && <Rich text={p.iosBuild} href={`${SOURCE}/wiki/Development`} />}
+                </p>
+                <div className="ppp-bar-actions">
+                  <a
+                    className="btn start-go"
+                    href={android ? INSTALLER : SOURCE}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {android ? p.download : p.source} <Arrow />
+                  </a>
+                  <Link to="/start" className="btn btn-ghost start-go">
+                    {t.start.cta} <Arrow />
+                  </Link>
                 </div>
               </div>
-            )}
-          </div>
-        </section>
-      </main>
-    </>
+            </div>
+          )}
+        </div>
+      </section>
+    </Page>
   );
 }

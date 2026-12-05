@@ -3,11 +3,7 @@ import { PageError } from "./components/chrome";
 import { type Locale, splitLocale, withLocale } from "./i18n/locales";
 import { routeTree } from "./routeTree.gen";
 
-/**
- * One router per request on the server, one per page load in the browser. The language prefix is taken off
- * every incoming URL (the routes never see it) and put back on every link, so `<Link to="/charts">` stays
- * in the reader's language.
- */
+// the language prefix is taken off every incoming URL and put back on every link, so routes never see it
 const docs = (url: URL) => url.hostname.startsWith("docs.");
 
 export function getRouter() {
@@ -20,7 +16,7 @@ export function getRouter() {
     defaultViewTransition: { types: ({ pathChanged }) => pathChanged && ["page"] },
     rewrite: {
       input: ({ url }) => {
-        // the docs' host (docs.phigros.tools, docs.localhost) shows the /docs pages from its root, in English
+        // the docs host (docs.phigros.tools, docs.localhost) shows the /docs pages from its root, in English
         if (docs(url)) {
           i18n.locale = "en";
           url.pathname = `/docs${url.pathname.replace(/\/$/, "")}`;

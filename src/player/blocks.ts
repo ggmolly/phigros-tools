@@ -1,17 +1,14 @@
 import type { RawBlockArea } from "./chart";
 
-/*
- * Block areas (GameInformation.BlockArea, drawn by PreviewBlockControl): rectangles of the play area, placed in
- * "percentages" of it with y up, which block the touches that land in them while enabled. Times are seconds on the
- * notes' clock.
- */
+// GameInformation.BlockArea and PreviewBlockControl: positions are fractions of the play area with y up, times are
+// seconds on the notes' clock
 
 type Vec = { x: number; y: number };
 export type BlockPose = { x: number; y: number; w: number; h: number; rot: number };
 
 const f = Math.fround;
 
-// GetEase: 15 eases sampled at 101 points, read with linear interpolation. 0 linear, then quad, cubic, quart and
+// GetEase: 15 eases sampled at 101 points, read with linear interpolation. 0 is linear, then quad, cubic, quart and
 // quint as in / out / in-out, 13 holds the start and 14 jumps to the end
 const EASES = (() => {
   const table = Array.from({ length: 15 }, (_, type) =>
@@ -41,7 +38,6 @@ function ease(type: number, progress: number) {
   return v < 0 ? 0 : Math.min(v, 1);
 }
 
-// the last event at or before t, -1 before the first
 function current(events: { time: number }[], t: number) {
   let i = -1;
   while (i + 1 < events.length && events[i + 1]!.time <= t) i++;
@@ -50,10 +46,9 @@ function current(events: { time: number }[], t: number) {
 
 const safeDiv = (n: number, d: number) => (d === 0 ? 1 : n / d);
 
-// the point mirrored left to right, from another point's x when given
 const flipX = <T extends { x: number }>(point: T, from = point.x): T => ({ ...point, x: 1 - from });
 
-/** Mirror mode flips the areas left to right before anything else (BlockArea.Mirror). */
+// BlockArea.Mirror: runs before anything else
 export function mirrorBlock(b: RawBlockArea): RawBlockArea {
   return {
     ...b,
@@ -75,11 +70,8 @@ export function mirrorBlock(b: RawBlockArea): RawBlockArea {
 export const visible = (b: RawBlockArea, t: number) => b.appearTime <= t && t < b.disappearTime;
 export const enabled = (b: RawBlockArea, t: number) => b.enableTime <= t && t < b.disableTime;
 
-/**
- * Where the area is at t in a play area of W by H centered on the origin, y up: its center, its size and its turn in
- * degrees counterclockwise. Scale then rotation move the center around each event's anchor by the change since the
- * previous event only, while the size and the angle are absolute, then the moves set the center.
- */
+// scale and rotation move the center around each event's anchor by the change since the previous event only,
+// while size and angle are absolute. the play area is centered on the origin, y up, angles counterclockwise
 export function blockPose(b: RawBlockArea, t: number, W: number, H: number): BlockPose {
   const world = (p: Vec) => ({ x: (p.x - 0.5) * W, y: (p.y - 0.5) * H });
   const tr = world(b.topRightPercentage);
@@ -156,12 +148,8 @@ export function blockPose(b: RawBlockArea, t: number, W: number, H: number): Blo
   return { x: pos.x, y: pos.y, w: Math.abs(size.x), h: Math.abs(size.y), rot };
 }
 
-/**
- * Whether a touch at (x, y), in the same space as blockPose, lands where an enabled area blocks it
- * (JudgeControl.TryGetBlockingBlock). Subtract areas cut holes in the others by parity, and the test is made twice:
- * on the areas as drawn, and with normal areas shrunk and subtract ones grown by `inset`. Both must block.
- * Areas are enabled at t but stand where they were drawn at `drawn`.
- */
+// JudgeControl.TryGetBlockingBlock: subtract areas cut holes by parity, and both the drawn areas and the ones moved
+// by `inset` (normal shrunk, subtract grown) must block. areas are enabled at t but stand where they were at `drawn`
 export function blocking(
   areas: RawBlockArea[],
   t: number,

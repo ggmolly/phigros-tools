@@ -9,7 +9,7 @@ import {
 } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useEffect } from "react";
-import { Backdrop, SiteFooter, SiteHeader } from "../components/chrome";
+import { Backdrop, Page, SiteFooter } from "../components/chrome";
 import { ASKING } from "../components/question";
 import saira from "../fonts/Saira.woff2?url";
 import { game } from "../game";
@@ -45,8 +45,7 @@ function Analytics() {
   return null;
 }
 
-// Shared by every page (the save-analyzer tabs and the /charts reference pages): the fog backdrop, the
-// footer, and the loaded save, so following a song link and coming back keeps it. The tool's layout is in routes/_tool.tsx.
+// the save is loaded here so it survives following a song link and coming back
 function Root() {
   const { locale, timeZone, home } = Route.useLoaderData();
   return (
@@ -62,8 +61,8 @@ function Root() {
 }
 
 export const Route = createRootRouteWithContext<{ i18n: { locale: Locale } }>()({
-  // Server-rendered with the page; never refetched on client navigation. The language comes from the URL
-  // prefix (see router.tsx); switching it loads the other prefix.
+  // rendered with the page and never refetched on client navigation. the language comes from the URL
+  // prefix (router.tsx), so switching it loads the other prefix
   loader: async ({ context }) => {
     const [stars, timeZone, home, phigrospp] = await Promise.all([
       getStars().catch(() => null),
@@ -117,7 +116,7 @@ export const Route = createRootRouteWithContext<{ i18n: { locale: Locale } }>()(
 function Shell({ children }: { children: React.ReactNode }) {
   const { locale } = Route.useLoaderData();
   return (
-    // The default fog is set inline so the first paint already has it (see DEFAULT_PALETTE).
+    // the default fog is set inline so the first paint already has it
     <html lang={locale} style={fogStyle() as CSSProperties}>
       <head>
         {locale === "en" && (
@@ -136,17 +135,14 @@ function Shell({ children }: { children: React.ReactNode }) {
 function NotFound() {
   const t = useT();
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <section className="panel">
-          <h1 className="panel-title">{t.notFound.title}</h1>
-          <p className="meta">
-            {t.notFound.body} <Link to="/">{t.notFound.openSave}</Link> {t.notFound.or}{" "}
-            <Link to="/charts">{t.notFound.browseCharts}</Link>.
-          </p>
-        </section>
-      </main>
-    </>
+    <Page>
+      <section className="panel">
+        <h1 className="panel-title">{t.notFound.title}</h1>
+        <p className="meta">
+          {t.notFound.body} <Link to="/">{t.notFound.openSave}</Link> {t.notFound.or}{" "}
+          <Link to="/charts">{t.notFound.browseCharts}</Link>.
+        </p>
+      </section>
+    </Page>
   );
 }

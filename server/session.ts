@@ -19,13 +19,12 @@ const mac = (value: string) =>
     .update(DOMAIN + value)
     .digest("base64url");
 
-/** The cookie's value for a player's id and the key of the device that signed in. */
 export const sessionValue = (id: string, device: Uint8Array) => {
   const value = `${id}.${Buffer.from(device).toString("hex")}`;
   return `${value}.${mac(value)}`;
 };
 
-/** What a cookie signed here says: a player's id and the device that signed in, which may have been removed since. */
+// the device may have been removed since
 export function sessionClaim(cookie: string | undefined) {
   const [id, device, signature] = cookie?.split(".") ?? [];
   if (!id || !device || !signature) return undefined;
@@ -35,7 +34,6 @@ export function sessionClaim(cookie: string | undefined) {
   return { id, device: Buffer.from(device, "hex") };
 }
 
-/** The player of a valid cookie: signed here, by a device still signed in to that player. */
 export const sessionPlayer = (cookie: string | undefined) =>
   sessionClaim(cookie) ? sessionOf(cookie!) : Promise.resolve(undefined);
 
@@ -66,10 +64,7 @@ const documentOf = cached(
   { ttl: 3_600_000, max: 32, always: true },
 );
 
-/**
- * What a signed-in player's pages show: their save as the site reads it and their public profile, but its every best
- * (two thirds of it), which only their player page shows and fetches itself.
- */
+// leaves out the profile's bests (two thirds of it), which only the player page shows and fetches itself
 export async function home(id: string) {
   const [page, at] = await Promise.all([profilePage(id), savedAt(id, "saves")]);
   if (!page) return undefined;

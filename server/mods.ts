@@ -8,15 +8,13 @@ import { log } from "./log";
 import { shown } from "./media";
 import { parse } from "./readme";
 
-// the Phigros++ mod catalog. registry.txt (mod/scripts/registry.sh puts it here, signed for the game) lists the mods
-// and their authors' keys, and the worker follows each one on GitHub: its latest release once its author's signature
-// is checked, and its README as blocks the game draws (<repo>/readme.json) with the media it shows. what it found
-// is index.json, read by the game and the Mods page. the game trusts the signed registry and the authors'
-// signatures, never this listing
+// follows the mods of the signed registry.txt on GitHub into index.json and <repo>/readme.json
+// the game trusts the registry and the authors' signatures, never this listing
 export const MODS_DIR = "./data/catalog";
 const ASSET_CAP = 32 * 1024 * 1024; // as the game refuses bigger ones
 const MEDIA_CAP = 64 * 1024 * 1024;
 const DOMAIN = "phigros++ mod v1\0"; // what mod/scripts/mod.mjs signs under
+const AGENT = "phigros.tools";
 const WIDTH = 854;
 const MEDIA_MAX = 8; // media of a README, the others aren't shown
 const TEXT_MAX = 12000; // characters of a README
@@ -37,9 +35,8 @@ interface Repo {
   owner: { login: string };
 }
 
-// what GitHub last answered for each address, with the tag it gave that answer. asked again with the tag, an
-// unchanged answer comes back as a 304, which doesn't count against the hourly limit when asked with a token (it
-// does without one)
+// GitHub's last answer per address with its etag: a 304 to an etag request doesn't count against the hourly
+// limit, but only when asked with a token
 const answers = new Map<string, { etag: string; body: string }>();
 
 export async function github(
@@ -50,7 +47,7 @@ export async function github(
   const response = await fetch(`https://api.github.com/repos/${path}`, {
     headers: {
       Accept: accept,
-      "User-Agent": "phigros.tools",
+      "User-Agent": AGENT,
       ...(known && { "If-None-Match": known.etag }),
       ...(config.github_token && { Authorization: `Bearer ${config.github_token}` }),
     },
@@ -63,8 +60,13 @@ export async function github(
   return body;
 }
 
+export function replaceFile(file: string, data: string | Uint8Array) {
+  writeFileSync(`${file}.new`, data);
+  renameSync(`${file}.new`, file);
+}
+
 export async function download(url: string, cap: number) {
-  const response = await fetch(url, { headers: { "User-Agent": "phigros.tools" } });
+  const response = await fetch(url, { headers: { "User-Agent": AGENT } });
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   if (Number(response.headers.get("content-length") ?? 0) > cap)
     throw new Error(`${url} is too big`);
@@ -89,7 +91,7 @@ function registry() {
   return { authors, repos };
 }
 
-/** The Class.Method of each hook() call in a mod's Lua, null when one isn't written with a class and a method name. */
+// null when a hook() call isn't written with a literal class and method name
 function hooksOf(file: string, data: Uint8Array): string[] | null {
   const sources =
     file === "mod.lua"
@@ -108,7 +110,7 @@ function hooksOf(file: string, data: Uint8Array): string[] | null {
   return [...hooks].sort();
 }
 
-/** A release's asset once its author signed it for this repo and tag: an unsigned or forged one is never listed. */
+// an asset its author didn't sign for this repo and tag is never listed
 async function release(repo: string, key: Buffer, { tag_name: tag, assets }: Release) {
   const asset =
     assets.find(({ name }) => name === "mod.zip") ?? assets.find(({ name }) => name === "mod.lua");
@@ -131,7 +133,7 @@ async function release(repo: string, key: Buffer, { tag_name: tag, assets }: Rel
   return { file: asset.name as Mod["file"], size: data.length, hooks: hooksOf(asset.name, data) };
 }
 
-/** A poster of something a README shows, and a short muted clip of a video or a GIF. Nothing without ffmpeg. */
+// a poster, plus a short muted clip for a video or GIF. nothing without ffmpeg
 async function media(repo: string, src: string): Promise<Media | undefined> {
   const { data, type, etag } = await download(src, MEDIA_CAP);
   const made = await shown(`${MODS_DIR}/${repo}`, data, type, WIDTH);
@@ -148,15 +150,14 @@ async function media(repo: string, src: string): Promise<Media | undefined> {
   );
 }
 
-// whether a medium is still what its address serves. the address is only asked for its tag, and one that doesn't
-// answer is taken as unchanged
+// only the address's etag is asked, and an address that doesn't answer counts as unchanged
 const same = (known: Media) =>
-  fetch(known.src, { method: "HEAD", headers: { "User-Agent": "phigros.tools" } }).then(
+  fetch(known.src, { method: "HEAD", headers: { "User-Agent": AGENT } }).then(
     (response) => !response.ok || response.headers.get("etag") === known.etag,
     () => true,
   );
 
-/** A README as blocks, written to <repo>/readme.json for the mod's page. A medium is made again when it changed. */
+// a medium is made again only when it changed
 async function document(repo: string, readme: string, branch: string): Promise<Block[]> {
   const file = `${MODS_DIR}/${repo}/readme.json`;
   const old: Block[] = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : [];
@@ -186,8 +187,7 @@ async function document(repo: string, readme: string, branch: string): Promise<B
     }
   }
   mkdirSync(`${MODS_DIR}/${repo}`, { recursive: true });
-  writeFileSync(`${file}.new`, JSON.stringify(blocks));
-  renameSync(`${file}.new`, file);
+  replaceFile(file, JSON.stringify(blocks));
   return blocks;
 }
 
@@ -231,7 +231,7 @@ const INDEX = `${MODS_DIR}/index.json`;
 
 let listed: { at: number; mods: Mod[] } | undefined;
 
-/** The catalog as it was last written, read again once the worker wrote it again. */
+// read again once the worker rewrites it
 export function listedMods(): Mod[] {
   const at = statSync(INDEX, { throwIfNoEntry: false })?.mtimeMs ?? 0;
   if (listed?.at !== at)
@@ -239,7 +239,7 @@ export function listedMods(): Mod[] {
   return listed.mods;
 }
 
-/** Follows every mod of the registry. One that can't be read keeps what was known of it, a new one stays unlisted. */
+// a mod that can't be read keeps what was known of it, a new one stays unlisted
 export async function refreshMods() {
   const { authors, repos } = registry();
   const old = listedMods();
@@ -255,6 +255,5 @@ export async function refreshMods() {
   }
   mods.sort((a, b) => b.stars - a.stars);
   mkdirSync(MODS_DIR, { recursive: true });
-  writeFileSync(`${INDEX}.new`, JSON.stringify({ mods }));
-  renameSync(`${INDEX}.new`, INDEX);
+  replaceFile(INDEX, JSON.stringify({ mods }));
 }

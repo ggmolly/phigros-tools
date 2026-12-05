@@ -5,7 +5,7 @@ import { catalogSong, isLevel, songLevels } from "../catalog";
 import { getSongDetails } from "../chartStats";
 import { BackLink } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS, type LevelName } from "../modules";
@@ -28,7 +28,6 @@ export const Route = createFileRoute("/charts/$id_/play/$level")({
     if (!isLevel(params.level) || !songLevels(params.id).includes(params.level)) throw notFound();
     return getSongDetails({ data: params.id });
   },
-  // Link previews like the song page's: the cover card and its accent colour, plus this chart's size and tempo.
   head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
     const song = catalogSong(params.id);
@@ -97,56 +96,52 @@ function PlayPage() {
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));
   }, [song.id, level, t]);
 
-  // Let's cut off the decimal like Phigros do (i think?)
   const constant = song.constants[LEVELS.indexOf(level)] ?? 0;
   const charter = song.charters[LEVELS.indexOf(level)]?.trim();
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <div className="player-head">
-          <BackLink to="/charts/$id" params={{ id: song.id }} aria-label={t.player.back}></BackLink>
-          <div className="player-heading">
-            <h1>
-              <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
-                {song.title}
-              </Link>
-            </h1>
-            <p className="meta">
-              {song.artist}
-              {charter && ` · ${t.player.chartedBy(charter)}`}
-            </p>
-          </div>
-          <nav className="seg player-levels" aria-label={t.common.difficulty}>
-            {levels.map((name) => (
-              <Link
-                key={name}
-                to="/charts/$id/play/$level"
-                params={{ id: song.id, level: name }}
-                className={`num seg-option level-${name.toLowerCase()}`}
-                aria-current={name === level ? "page" : undefined}
-              >
-                <small>{name}</small>
-                {song.constants[LEVELS.indexOf(name)]?.toFixed(1)}
-              </Link>
-            ))}
-          </nav>
+    <Page>
+      <div className="player-head">
+        <BackLink to="/charts/$id" params={{ id: song.id }} aria-label={t.player.back}></BackLink>
+        <div className="player-heading">
+          <h1>
+            <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
+              {song.title}
+            </Link>
+          </h1>
+          <p className="meta">
+            {song.artist}
+            {charter && ` · ${t.player.chartedBy(charter)}`}
+          </p>
         </div>
-        {error && <p className="meta">{error}</p>}
-        {chart ? (
-          <ChartPlayer
-            key={song.id}
-            chart={chart}
-            background={gameFile(`/covers/${song.id}.avif`)}
-            music={gameFile(`/music/${song.id}.webm`)}
-            title={song.title}
-            level={`${level}  Lv.${Math.floor(constant)}`}
-            startAt={startAt}
-          />
-        ) : (
-          !error && <p className="meta">{t.player.loading}</p>
-        )}
-      </main>
-    </>
+        <nav className="seg player-levels" aria-label={t.common.difficulty}>
+          {levels.map((name) => (
+            <Link
+              key={name}
+              to="/charts/$id/play/$level"
+              params={{ id: song.id, level: name }}
+              className={`num seg-option level-${name.toLowerCase()}`}
+              aria-current={name === level ? "page" : undefined}
+            >
+              <small>{name}</small>
+              {song.constants[LEVELS.indexOf(name)]?.toFixed(1)}
+            </Link>
+          ))}
+        </nav>
+      </div>
+      {error && <p className="meta">{error}</p>}
+      {chart ? (
+        <ChartPlayer
+          key={song.id}
+          chart={chart}
+          background={gameFile(`/covers/${song.id}.avif`)}
+          music={gameFile(`/music/${song.id}.webm`)}
+          title={song.title}
+          level={`${level}  Lv.${Math.floor(constant)}`}
+          startAt={startAt}
+        />
+      ) : (
+        !error && <p className="meta">{t.player.loading}</p>
+      )}
+    </Page>
   );
 }

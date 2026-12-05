@@ -4,8 +4,8 @@ import { type CatalogSong, catalogChartTotals, catalogSongs, compareText } from 
 import { type ChartRow, getChartRows } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { mmss } from "../components/chart-overview";
-import { SiteHeader } from "../components/chrome";
-import { Difficulty, DifficultyFilter } from "../components/primitives";
+import { Page } from "../components/chrome";
+import { Difficulty, DifficultyFilter, Scroll, TableHead } from "../components/primitives";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import {
@@ -22,7 +22,6 @@ import {
 
 const PATH = "/charts/constants";
 
-/** Every chart of the catalog, hardest first. */
 const hardestFirst = () =>
   catalogSongs
     .flatMap((song) =>
@@ -108,74 +107,62 @@ function ConstantsPage() {
     t.song.stats.length,
   ];
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <p className="meta breadcrumb">
-          <Link to="/charts">{t.tabs.charts}</Link> / {t.constants.title}
-        </p>
-        <section className="panel min-w-0">
-          <div className="panel-head">
-            <h1 className="panel-title">{t.constants.title}</h1>
-            <span className="panel-count">{count}</span>
-            <nav className="page-links">
-              <Link to="/rks" className="btn btn-ghost">
-                {t.rks.title} <Arrow />
-              </Link>
-            </nav>
-          </div>
-          <p className="meta page-intro">{t.constants.intro}</p>
-          <div className="filters">
-            <DifficultyFilter value={difficulty} onChange={setDifficulty} />
-          </div>
-          {/* biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to focus this region to scroll it. */}
-          <section className="table-scroll" tabIndex={0} aria-label={t.charts.scrollable}>
-            <table>
-              <caption className="sr-only">{count}</caption>
-              <thead>
-                <tr>
-                  {columns.map((name) => (
-                    <th key={name} scope="col">
-                      {name}
-                    </th>
-                  ))}
+    <Page>
+      <p className="meta breadcrumb">
+        <Link to="/charts">{t.tabs.charts}</Link> / {t.constants.title}
+      </p>
+      <section className="panel min-w-0">
+        <div className="panel-head">
+          <h1 className="panel-title">{t.constants.title}</h1>
+          <span className="panel-count">{count}</span>
+          <nav className="page-links">
+            <Link to="/rks" className="btn btn-ghost">
+              {t.rks.title} <Arrow />
+            </Link>
+          </nav>
+        </div>
+        <p className="meta page-intro">{t.constants.intro}</p>
+        <div className="filters">
+          <DifficultyFilter value={difficulty} onChange={setDifficulty} />
+        </div>
+        <Scroll label={t.charts.scrollable}>
+          <table>
+            <caption className="sr-only">{count}</caption>
+            <TableHead names={columns} />
+            {[...groups].map(([whole, group]) => (
+              <tbody key={whole}>
+                <tr className="constant-group">
+                  <th scope="rowgroup" colSpan={columns.length}>
+                    {whole}.0 – {whole}.9
+                  </th>
                 </tr>
-              </thead>
-              {[...groups].map(([whole, group]) => (
-                <tbody key={whole}>
-                  <tr className="constant-group">
-                    <th scope="rowgroup" colSpan={columns.length}>
-                      {whole}.0 – {whole}.9
-                    </th>
+                {group.map(({ song, level, constant, stats }) => (
+                  <tr key={`${song.id}:${level}`}>
+                    <td className="num">{constant.toFixed(1)}</td>
+                    <td>
+                      <div className="record-song">
+                        <Link
+                          to="/charts/$id"
+                          params={{ id: song.id }}
+                          className="record-title record-pick arrow-link"
+                        >
+                          {song.title} <Difficulty level={LEVELS[level]!} />
+                          <Arrow />
+                        </Link>
+                        <span className="record-artist">{song.artist}</span>
+                      </div>
+                    </td>
+                    <td className="num">{stats?.notes ?? "-"}</td>
+                    <td className="num">{stats ? `${stats.avgNps.toFixed(1)}/s` : "-"}</td>
+                    <td className="num">{stats ? `${stats.peakNps}/s` : "-"}</td>
+                    <td className="num">{stats ? mmss(stats.lengthSec) : "-"}</td>
                   </tr>
-                  {group.map(({ song, level, constant, stats }) => (
-                    <tr key={`${song.id}:${level}`}>
-                      <td className="num">{constant.toFixed(1)}</td>
-                      <td>
-                        <div className="record-song">
-                          <Link
-                            to="/charts/$id"
-                            params={{ id: song.id }}
-                            className="record-title record-pick arrow-link"
-                          >
-                            {song.title} <Difficulty level={LEVELS[level]!} />
-                            <Arrow />
-                          </Link>
-                          <span className="record-artist">{song.artist}</span>
-                        </div>
-                      </td>
-                      <td className="num">{stats?.notes ?? "-"}</td>
-                      <td className="num">{stats ? `${stats.avgNps.toFixed(1)}/s` : "-"}</td>
-                      <td className="num">{stats ? `${stats.peakNps}/s` : "-"}</td>
-                      <td className="num">{stats ? mmss(stats.lengthSec) : "-"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              ))}
-            </table>
-          </section>
-        </section>
-      </main>
-    </>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </Scroll>
+      </section>
+    </Page>
   );
 }

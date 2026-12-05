@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { catalogSong } from "../catalog";
 import { BackLink } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
@@ -22,7 +22,7 @@ import { playLink, replayLink } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
 
-// link previews show who played what (server/card.tsx)
+// link previews show who played what (server/cards/)
 export const Route = createFileRoute("/replays/$id")({
   loader: async ({ params }) => {
     const info = await getReplayInfo({ data: params.id });
@@ -113,76 +113,73 @@ function ReplayPage() {
   );
 
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        {song && (
-          <div className="player-head">
-            <BackLink
-              to="/charts/$id/plays/$level"
-              params={{ id: song.id, level }}
-              aria-label={t.tabs.leaderboard}
-            ></BackLink>
-            <div className="player-heading">
-              <h1>
-                <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
-                  {song.title}
-                </Link>
-              </h1>
-              <p className="meta">
-                <Difficulty level={level} /> {constant.toFixed(1)} · {format.date(info.date)}
-              </p>
-              <p className="meta player-by">
-                <PlayerTag player={info.player} />
-                <PlayStatusLabel status={info.status} />
-                {t.song.playedWith(info.phigrospp)}
-                <a href={replayLink(id)} className="link-button">
-                  {t.song.watchInGame}
+    <Page>
+      {song && (
+        <div className="player-head">
+          <BackLink
+            to="/charts/$id/plays/$level"
+            params={{ id: song.id, level }}
+            aria-label={t.tabs.leaderboard}
+          ></BackLink>
+          <div className="player-heading">
+            <h1>
+              <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
+                {song.title}
+              </Link>
+            </h1>
+            <p className="meta">
+              <Difficulty level={level} /> {constant.toFixed(1)} · {format.date(info.date)}
+            </p>
+            <p className="meta player-by">
+              <PlayerTag player={info.player} />
+              <PlayStatusLabel status={info.status} />
+              {t.song.playedWith(info.phigrospp)}
+              <a href={replayLink(id)} className="link-button">
+                {t.song.watchInGame}
+              </a>
+              {replay && (
+                <a
+                  href={playLink(info.song, level, info.mods, replay.header.seed)}
+                  className="link-button"
+                >
+                  {t.song.playInGame}
                 </a>
-                {replay && (
-                  <a
-                    href={playLink(info.song, level, info.mods, replay.header.seed)}
-                    className="link-button"
-                  >
-                    {t.song.playInGame}
-                  </a>
-                )}
-              </p>
-            </div>
-            <p className="replay-result">
-              <span title={info.mods ? score7(info.score) : undefined}>{score7(info.total)}</span>
-              {info.mods > 0 && (
-                <span className="meta">
-                  {multiplierLabel(info.mods)}
-                  <Modifiers mods={info.mods} />
-                </span>
               )}
-              <span className="meta">{info.accuracy.toFixed(2)}%</span>
-              {info.timing !== null && (
-                <span className="meta">
-                  {t.song.timing} <Timing timing={info.timing} />
-                </span>
-              )}
-              <Rank score={info.score} fc={info.fc} />
             </p>
           </div>
-        )}
-        {error && <p className="meta">{error}</p>}
-        {chart && song ? (
-          <ChartPlayer
-            key={id}
-            chart={chart.parsed}
-            background={gameFile(`/covers/${song.id}.avif`)}
-            music={gameFile(`/music/${song.id}.webm`)}
-            title={song.title}
-            level={`${level}  Lv.${Math.floor(constant)}`}
-            overlay={overlay}
-            play={play}
-          />
-        ) : (
-          !error && <p className="meta">{t.player.loading}</p>
-        )}
-      </main>
-    </>
+          <p className="replay-result">
+            <span title={info.mods ? score7(info.score) : undefined}>{score7(info.total)}</span>
+            {info.mods > 0 && (
+              <span className="meta">
+                {multiplierLabel(info.mods)}
+                <Modifiers mods={info.mods} />
+              </span>
+            )}
+            <span className="meta">{info.accuracy.toFixed(2)}%</span>
+            {info.timing !== null && (
+              <span className="meta">
+                {t.song.timing} <Timing timing={info.timing} />
+              </span>
+            )}
+            <Rank score={info.score} fc={info.fc} />
+          </p>
+        </div>
+      )}
+      {error && <p className="meta">{error}</p>}
+      {chart && song ? (
+        <ChartPlayer
+          key={id}
+          chart={chart.parsed}
+          background={gameFile(`/covers/${song.id}.avif`)}
+          music={gameFile(`/music/${song.id}.webm`)}
+          title={song.title}
+          level={`${level}  Lv.${Math.floor(constant)}`}
+          overlay={overlay}
+          play={play}
+        />
+      ) : (
+        !error && <p className="meta">{t.player.loading}</p>
+      )}
+    </Page>
   );
 }

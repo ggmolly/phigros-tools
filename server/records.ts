@@ -1,14 +1,12 @@
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
-import { canonicalSongId } from "../src/catalog";
-import { LEVELS, type LevelName } from "../src/modules";
+import { gameSongId, isLevel } from "../src/catalog";
 import { db, excluded, lock, type Tx } from "./db";
-import { raiseBests, updateRks } from "./replays";
+import { chartKey, raiseBests, updateRks } from "./replays";
 import * as t from "./schema";
 
-// the records a player's game says it has are imported, the ones a player typed on the site are declared (see the
-// tables in server/schema.ts). more of them than the game has charts are refused, which also keeps each insert
-// under the 65535 values a statement takes
+// imported records come from the game, declared ones were typed on the site (server/schema.ts)
+// MAX also keeps each insert under the 65535 values a statement takes
 const MAX = 4000;
 const { bests, declared, imported } = t;
 
@@ -21,17 +19,15 @@ interface Sent {
   typed: boolean;
 }
 
-/** Records, one per line: `<game song id>\t<level>\t<score>\t<accuracy>\t<1 if full combo>`. Levels the site doesn't
- * rank (the game's Legacy charts) are skipped. Two of the game's songs can be one of the site's: the higher stays. */
+// lines of `<game song id>\t<level>\t<score>\t<accuracy>\t<1 if fc>`, Legacy levels skipped
+// two of the game's songs can be one of the site's: the higher record stays
 function parse(text: string) {
-  const lines = text
-    .split("\n")
-    .filter((line) => LEVELS.includes(line.split("\t")[1] as LevelName));
+  const lines = text.split("\n").filter((line) => isLevel(line.split("\t")[1] ?? ""));
   if (lines.length > MAX) throw HTTPError.status(413, "Too many records");
   const read = (line: string) => {
     const [song = "", level = "", score, accuracy, fc, typed] = line.split("\t");
     const record: Sent = {
-      song: canonicalSongId(song.replace(/\.0$/, "")),
+      song: gameSongId(song),
       level,
       score: Number(score),
       accuracy: Number(accuracy),
@@ -49,22 +45,22 @@ function parse(text: string) {
   };
   const records = new Map<string, ReturnType<typeof read>>();
   for (const record of lines.map(read)) {
-    const chart = `${record.song}\t${record.level}`;
+    const chart = chartKey(record);
     if (record.score >= (records.get(chart)?.score ?? 0)) records.set(chart, record);
   }
   return { count: lines.length, records };
 }
 
-/** Declares the records that are above the player's best, a higher one declared before staying. */
+// only records above the player's best, a higher one declared before stays
 async function declare(tx: Tx, key: Uint8Array, records: Sent[]) {
   if (!records.length) return;
   const mine = await tx
     .select()
     .from(bests)
     .where(and(eq(bests.key, key), eq(bests.scope, 0)));
-  const reached = new Map(mine.map((best) => [`${best.song}\t${best.level}`, best.score]));
+  const reached = new Map(mine.map((best) => [chartKey(best), best.score]));
   const above = records
-    .filter((record) => (reached.get(`${record.song}\t${record.level}`) ?? -1) < record.score)
+    .filter((record) => (reached.get(chartKey(record)) ?? -1) < record.score)
     .map(({ typed, ...record }) => ({ ...record, key }));
   if (!above.length) return;
   await tx
@@ -81,19 +77,16 @@ async function declare(tx: Tx, key: Uint8Array, records: Sent[]) {
     });
 }
 
-/** A player's declared records as `<song>\t<level>\t<score>` lines, `among` the records given when there are some. */
 export async function declaredLines(key: Uint8Array, among?: Map<string, Sent>) {
   const rows = await db.select().from(declared).where(eq(declared.key, key));
   return rows
-    .filter((row) => !among || among.get(`${row.song}\t${row.level}`)?.score === row.score)
-    .map((row) => `${row.song}\t${row.level}\t${row.score}`)
+    .filter((row) => !among || among.get(chartKey(row))?.score === row.score)
+    .map((row) => `${chartKey(row)}\t${row.score}`)
     .join("\n");
 }
 
-/**
- * The records a player's game has. How many were read, the ones that became the player's best, and the player's bests
- * that beat what was sent (from another device or install), for the game to take them back.
- */
+// returns how many were read, the ones that became bests, and the bests that beat what was sent
+// (from another device or install) for the game to take back
 export async function importRecords(key: Uint8Array, text: string) {
   const { count, records } = parse(text);
   const sent = [...records.values()];
@@ -133,7 +126,7 @@ export async function importRecords(key: Uint8Array, text: string) {
     .orderBy(bests.song, bests.level);
   const better = mine
     .filter((best) => {
-      const game = records.get(`${best.song}\t${best.level}`);
+      const game = records.get(chartKey(best));
       return (
         !game || best.score > game.score || best.accuracy > game.accuracy || (best.fc && !game.fc)
       );
@@ -149,8 +142,8 @@ export async function importRecords(key: Uint8Array, text: string) {
   return { count, raised, moved, better, typed: await declaredLines(key, records) };
 }
 
-/** The records a player typed on the site, in place of the ones they declared before: each is kept where it's above
- * their best, and counts once a play from the game reaches it (see raiseBests). How many were read. */
+// replaces the declared ones. each is kept where it's above the best, and counts once a play from the game
+// reaches it (see raiseBests)
 export async function declareRecords(key: Uint8Array, text: string) {
   const { count, records } = parse(text);
   await db.transaction(async (tx) => {

@@ -4,10 +4,8 @@ import built from "../src/releases.json";
 import { cached } from "./cache";
 import { IOS_DIR } from "./ios";
 
-// the release notes of Phigros++ and of the site: releases/*.md, built into src/releases.json and public/releases/
-// (scripts/build-releases.ts). the feed and the pages read them through /api/releases, the game too for what an
-// update brings (mod/phigrospp/lua/update.lua), and the worker posts each one to Discord once (server/discord.ts)
-/** The latest release of Phigros++, read in the header of what the worker keeps of it (server/ios.ts). */
+// release notes: see the README's Release notes section
+// the latest Phigros++ release is read from the header of the file the worker keeps (server/ios.ts)
 export const latest = cached(
   async () => {
     const file = Bun.file(`${IOS_DIR}/phigrospp.ios`);
@@ -18,7 +16,7 @@ export const latest = cached(
   { always: true },
 );
 
-/** The notes to read, newest first: one written ahead for a release of Phigros++ waits for that release. */
+// a note written ahead for a Phigros++ release waits for that release
 export async function notes() {
   const version = await latest();
   return (built as Note[]).filter(

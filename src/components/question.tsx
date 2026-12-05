@@ -3,7 +3,6 @@ import type { ReactNode } from "react";
 import { Rich, useT } from "../i18n";
 import { Arrow } from "./arrow";
 
-// the answers drawn like the game's icons, a phone or tablet told apart by what its screen shows
 const PHONE = "M21 5h22v38H21z";
 const BOTH = "M42 10V6H4v28h32M36 10h22v36H36z";
 const ICONS = {
@@ -14,13 +13,12 @@ const ICONS = {
   unrooted: `${PHONE}M26.5 23h11v9.5h-11zM28.5 23v-3.5a3.5 3.5 0 0 1 7 0V23`,
 };
 
-/** The pages made of questions: their answers are their address, so each is seen once per answer. */
+// the answers are in the URL, so each page is seen once per answer
 export const ASKING = ["/start", "/phigrospp"] as const;
 
 type Answers = Record<string, string | boolean | undefined>;
 type Option = { icon: keyof typeof ICONS; label: string; search: Answers };
 
-/** One question of a page whose answers are its address: its answers as tiles, or the one given as a chip leading back to it. */
 export function Question({
   to,
   title,
@@ -62,7 +60,6 @@ export function Question({
   );
 }
 
-/** What a player does once their case is told: the steps to take, then on to Phigros++ (rooted) or to rebuilding. */
 export function Outcome({
   rooted,
   title,

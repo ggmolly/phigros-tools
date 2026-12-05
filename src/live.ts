@@ -4,13 +4,13 @@ import type { LiveEvent } from "./topics";
 
 export type LiveListener = (event: LiveEvent, data: string) => void;
 
-// one WebSocket per page (server/live.ts), following the topics of everything mounted
+// one WebSocket per page (server/live.ts) for the topics of everything mounted
 const listeners = new Map<string, Set<LiveListener>>();
 let socket: WebSocket | undefined;
 let retries = 0;
 let retry: ReturnType<typeof setTimeout> | undefined;
 
-// the server is told the whole list, once per change of the mounted pages
+// the server gets the whole list, once per change of the mounted pages
 let sending = false;
 function sendTopics() {
   if (sending) return;
@@ -21,7 +21,6 @@ function sendTopics() {
   });
 }
 
-/** A WebSocket to one of the server's paths. */
 export const wsUrl = (path: string) => `${location.origin.replace(/^http/, "ws")}${path}`;
 
 function connect() {
@@ -34,7 +33,7 @@ function connect() {
   }
   socket.onopen = () => {
     sendTopics();
-    // what changed while it was gone is fetched again
+    // fetch again what changed while the socket was gone
     if (retries)
       for (const each of listeners.values()) for (const listener of each) listener("change", "");
     retries = 0;
@@ -62,7 +61,6 @@ function follow(topic: string, listener: LiveListener) {
   };
 }
 
-/** Calls the listener with the topics' events while the component is mounted, skipping the falsy ones. */
 export function useLive(topics: (string | false | undefined)[], listener: LiveListener) {
   const onEvent = useEffectEvent(listener);
   const key = topics.filter(Boolean).join("\n");
@@ -75,16 +73,13 @@ export function useLive(topics: (string | false | undefined)[], listener: LiveLi
   }, [key]);
 }
 
-/** What loads the page's own data again, never the root's. */
+// reloads the page's own data, never the root's
 export function useReload() {
   const router = useRouter();
   return () => void router.invalidate({ filter: (match) => match.routeId !== rootRouteId });
 }
 
-/**
- * Reloads once a burst of the topics' events is over (the game sends a few in a row after each song): the page's own
- * data by default.
- */
+// waits for the end of a burst of events, the game sends a few in a row after each song
 export function useLiveReload(topics: (string | false | undefined)[], reload?: () => void) {
   const reloadPage = useReload();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);

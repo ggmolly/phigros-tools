@@ -6,10 +6,6 @@ import { releaseTag } from "../release";
 import type { Release } from "../releases";
 import { anchorOf } from "./mods";
 
-/**
- * What a release note is of and when: the version of Phigros++ it came with, in gold while it's the latest one, or
- * the site, then its day.
- */
 export function ReleaseFacts({ release }: { release: Release }) {
   const format = useFormat();
   const { phigrospp: latest } = useLoaderData({ from: "__root__" });
@@ -28,12 +24,10 @@ export function ReleaseFacts({ release }: { release: Release }) {
   );
 }
 
-const READ = 0.4; // how far down the window a heading starts the section being read
+const READ = 0.4; // share of the window height a heading must pass to become the current section
 
-/**
- * A note's sections, each a link to where it's read. The one being read is marked: the last whose heading came up
- * past the window's upper part, or the last of all at the page's end, which a short one never comes up to.
- */
+// the current section is the last heading past `READ`, or the last one at the page end
+// since a short last section never scrolls up that far
 export function ReleaseContents({ sections, label }: { sections: Span[][]; label: string }) {
   const ids = sections.map(anchorOf);
   const [read, setRead] = useState(-1);

@@ -14,10 +14,10 @@ export function mmss(totalSeconds: number) {
 }
 
 const TYPES = ["tap", "drag", "hold", "flick"] as const;
-// taps are most charts' bulk, so a chart stands out by its share of the other types (thresholds picked on the catalog)
+// taps are the bulk of most charts, so a chart stands out by its share of other types
+// (thresholds tuned on the catalog)
 const STANDS_OUT = { drag: 0.35, hold: 0.3, flick: 0.15 };
 
-/** The note type a chart is built around, or "mixed", with that type's share of its notes. */
 function character(stats: ChartStats) {
   const share = (type: (typeof TYPES)[number]) => stats[type] / stats.notes;
   const standing = (["drag", "hold", "flick"] as const)
@@ -38,7 +38,6 @@ type Chart = {
   stats: ChartStats | null;
 };
 
-/** The song's charts in EZ to AT order, each with its stats when the game's chart file was read. */
 export function chartsOf(song: CatalogSong, stats: (ChartStats | null)[] | null): Chart[] {
   return LEVELS.flatMap((level, index) =>
     song.constants[index] == null
@@ -54,7 +53,6 @@ export function chartsOf(song: CatalogSong, stats: (ChartStats | null)[] | null)
   );
 }
 
-/** One card per chart: its constant, what it's built around, its charter and its pages. */
 export function ChartGlance({ id, charts }: { id: string; charts: Chart[] }) {
   const t = useT();
   const format = useFormat();

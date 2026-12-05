@@ -2,12 +2,8 @@ import { LEVELS, type LevelName } from "../modules";
 import { type Chart, linePose, segmentAt } from "../player/chart";
 import model from "./difficulty.json";
 
-/*
- * Estimates a chart's difficulty constant from its notes alone: how many notes per second the player faces (drags
- * count for little, they need no precise tap), how long the chart is, how hard its notes are to read (they come from
- * below their line among others from above, or show up very early), how many fall between the beats, plus the
- * level's own offset. The numbers are fitted to the game's charts by scripts/build-difficulty.ts into difficulty.json.
- */
+// estimates a chart's constant from note density, length, reading difficulty and off-beat notes
+// the weights are fitted to the game's charts by scripts/build-difficulty.ts into difficulty.json
 
 const WINDOW = 2; // seconds of notes that make the density at an onset
 const CHORD = 0.01; // notes this close in time are one onset
@@ -15,10 +11,9 @@ const SCREEN = 1 / 0.6; // a screen's height in floor units times the note's spe
 const SLOW = 1.5; // seconds from the top of the screen to its line from which a note is seen coming too early
 const BEAT = 32; // chart times in a beat
 
-/** A note's type (0 tap, 1 drag, 2 hold, 3 flick), and 1 where it comes from below its line, is seen too early, is off the beat. */
+/** a note's type (0 tap, 1 drag, 2 hold, 3 flick), then 1 when it comes from below, is seen too early or is off the beat */
 export type Hit = { type: number; below: number; slow: number; off: number };
 
-/** Notes hit together, at the second they land. */
 export type Onset = { sec: number; hits: Hit[] };
 
 export type Model = { weight: number[]; coef: number[] };
@@ -46,11 +41,8 @@ export function onsets(chart: Chart): Onset[] {
   return out;
 }
 
-/**
- * The log of the root mean square of the weighted notes per second, the log of the onset count, then the reading
- * (the share of weighted notes seen too early plus how mixed the notes from below and above are, 0 to 2) and the share
- * of weighted notes off the beat. A chart turned upside down all along reads as easily as one that never is.
- */
+// log RMS of weighted notes per second, log onset count, reading (share seen too early plus the mix
+// from below and above, 0 to 2) and share off the beat; a chart flipped all along reads as unflipped
 export function features(on: Onset[], weight: number[]): number[] {
   const load = on.map((onset) => onset.hits.reduce((sum, h) => sum + weight[h.type]!, 0));
   let window = 0;
@@ -73,7 +65,7 @@ export function features(on: Onset[], weight: number[]): number[] {
   ];
 }
 
-/** A chart's feature row for a level slot: the features, then one 1 for the slot among zeros. */
+/** the features, then a one-hot of the level slot */
 export const row = (on: Onset[], weight: number[], slot: number) => [
   ...features(on, weight),
   ...LEVELS.map((_, i) => +(i === slot)),
@@ -85,7 +77,7 @@ const terms = (m: Model, on: Onset[], slot: number) =>
 export const predict = (m: Model, on: Onset[], slot: number) =>
   terms(m, on, slot).reduce((sum, x) => sum + x, 0);
 
-/** What each input adds to the constant: the notes per second, the length, the reading, the rhythm and the level. */
+/** what each input adds to the constant: notes per second, length, reading, rhythm and level */
 export function parts(chart: Chart, level: LevelName | "SP") {
   const on = onsets(chart);
   if (!on.length) return { density: 0, length: 0, reading: 0, rhythm: 0, level: 0 };
@@ -103,7 +95,7 @@ export function parts(chart: Chart, level: LevelName | "SP") {
   };
 }
 
-/** The constant a chart of this level would get, to a tenth. Special charts are rated like IN. */
+/** rounded to a tenth, special charts are rated like IN */
 export function estimate(chart: Chart, level: LevelName | "SP"): number {
   const sum = Object.values(parts(chart, level)).reduce((a, b) => a + b, 0);
   return Math.max(0, Math.round(sum * 10) / 10);

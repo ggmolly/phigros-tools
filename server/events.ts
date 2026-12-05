@@ -3,20 +3,17 @@ import { today } from "./cache";
 import { db } from "./db";
 import { event_days, events } from "./schema";
 
-/** The days a page seen stays, like the logs. */
 export const KEPT = 90;
 const BATCH = 500;
 
 // the pages seen wait here and go in together, so a visit costs no write of its own
 let waiting: (typeof events.$inferInsert)[] = [];
 
-/** A page was seen. */
 export function addEvent(row: typeof events.$inferInsert) {
   waiting.push(row);
   if (waiting.length >= BATCH) void flushEvents();
 }
 
-/** Writes the pages seen that wait, which the server does before it stops. */
 export async function flushEvents() {
   const batch = waiting;
   waiting = [];
@@ -30,7 +27,6 @@ export async function flushEvents() {
   }
 }
 
-/** Keeps the totals of each day that's over, and forgets the pages seen more than 90 days ago. */
 export async function expireEvents() {
   const now = sql`${today()}::date`;
   const human = sql`filter (where not ${events.is_bot})`;

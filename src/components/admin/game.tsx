@@ -26,7 +26,6 @@ import {
   when,
 } from "./shared";
 
-/** The levels in the game's own colours, and what judging a replay found in the site's. */
 const LEVELS: Record<string, string> = {
   EZ: "var(--ez)",
   HD: "var(--hd)",
@@ -38,16 +37,14 @@ export const STATUSES: Record<string, string> = {
   unverified: "var(--bad)",
   pending: "rgb(255 255 255 / 0.4)",
 };
-// the levels as the game orders them, any other after
+// levels in game order, unknown ones (-1) sort last
 const order = (level: string) => (Object.keys(LEVELS).indexOf(level) + 5) % 5;
 const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", "late"];
 
 type Replay = Asked["replays"][number];
 
-/**
- * Why a replay isn't verified: what the game recorded that its touches don't give when judged again, each as
- * recorded then as judged. With the same result on both sides, it broke its modifiers' rules or ran at another speed.
- */
+// lists what the game recorded that judging the touches again doesn't give, as recorded then judged
+// with equal results, the replay broke its modifiers' rules or ran at another speed
 export function why({ result, mods }: Pick<Replay, "result" | "mods">) {
   if (!result) return "";
   const { recorded, replayed } = result as Record<string, Record<string, number>>;
@@ -57,7 +54,6 @@ export function why({ result, mods }: Pick<Replay, "result" | "mods">) {
   return mods ? "Same result, against its modifiers’ rules or speed" : "Same result";
 }
 
-/** The columns of a list of replays: when, whose, of what, and how it was judged. */
 export const REPLAYS: Column<Replay>[] = [
   {
     name: "Sent",
@@ -102,7 +98,6 @@ export const REPLAYS: Column<Replay>[] = [
   },
 ];
 
-/** What was played against the days before, how, on which charts, and the replays that didn't pass. */
 export function GameTab() {
   const { days = 30 } = route.useSearch();
   const { data, error } = useAdmin("game", `days=${days}`);

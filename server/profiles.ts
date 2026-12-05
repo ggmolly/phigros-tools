@@ -1,9 +1,9 @@
 import { and, count, desc, eq, gt, lt, or, sql } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
-import { canonicalSongId, catalogSong } from "../src/catalog";
+import { catalogSong, constantOf, gameSongId, isLevel } from "../src/catalog";
 import { chartRks } from "../src/metrics";
 import { totalOf, validMods } from "../src/modifiers";
-import { decodeSummary, LEVELS, type LevelName } from "../src/modules";
+import { decodeSummary } from "../src/modules";
 import {
   type Activity,
   type First,
@@ -28,11 +28,8 @@ const MAX_COUNT = 1_000_000; // a note count or a score, far past any chart's
 const FIRSTS = 5;
 const { activity, bests, declared, history, players, plays, replays } = t;
 
-/**
- * Songs a player finished, one JSON object per line as the game sends them. Sending one again changes nothing. Levels
- * the site doesn't rank (the game's Legacy charts) are skipped, and so are modifiers it doesn't know: the game drops
- * a whole batch that's refused.
- */
+// one JSON play per line. Legacy levels and unknown modifiers are skipped, not refused, because the game
+// drops a whole batch that's refused
 export async function addPlays(key: Uint8Array, text: string): Promise<number> {
   const lines = text.split("\n").filter(Boolean);
   if (lines.length > MAX_PLAYS) throw HTTPError.status(413, "Too many plays");
@@ -47,12 +44,12 @@ export async function addPlays(key: Uint8Array, text: string): Promise<number> {
     const whole = (field: string) => Math.round(n(field, MAX_COUNT));
     const level = String(p.level);
     const mods = Number(p.mods ?? 0);
-    if (!LEVELS.includes(level as LevelName) || !validMods(mods, 0)) return [];
+    if (!isLevel(level) || !validMods(mods, 0)) return [];
     return {
       key,
       mods,
       // PostgreSQL keeps no NUL in a text
-      song: canonicalSongId(String(p.song).replaceAll("\0", "").replace(/\.0$/, "")),
+      song: gameSongId(String(p.song).replaceAll("\0", "")),
       level,
       score: whole("score"),
       accuracy: Math.min(100, n("accuracy")),
@@ -80,7 +77,6 @@ export async function addPlays(key: Uint8Array, text: string): Promise<number> {
   return sent.length;
 }
 
-/** A verified replay became the player's best: the rank it took on its chart goes to their activity. */
 export async function addAchievement(
   tx: Tx,
   key: Uint8Array,
@@ -92,7 +88,7 @@ export async function addAchievement(
   await tx.insert(activity).values({ key, song, level, score, rank, at: Date.now() });
 }
 
-/** Keeps today's RKS and rank of every listed player, the last call of a day staying. */
+// the last call of a day wins
 export async function snapshotHistory() {
   await db
     .insert(history)
@@ -115,7 +111,6 @@ export async function snapshotHistory() {
     });
 }
 
-/** How many players were seen within a day, a week and a month, kept for today (/admin's Players tab). */
 export async function snapshotSeen() {
   const now = Date.now();
   const within = (days: number) =>
@@ -180,7 +175,6 @@ async function activities(key: Uint8Array, offset: number, limit: number): Promi
 
 const LISTS = { recent: recentPlays, activity: activities };
 
-/** More of a player's recent plays or activity, after the ones already shown. */
 export async function profileList(id: string, list: string, offset: number, limit: number) {
   const key = await keyOf(id);
   const read = LISTS[list as keyof typeof LISTS];
@@ -190,7 +184,6 @@ export async function profileList(id: string, list: string, offset: number, limi
 const BEST = 27;
 const PHI = 3;
 
-/** A player's page: their card, rank, stats, top and recent plays, activity and RKS history. */
 export async function profilePage(id: string): Promise<PlayerProfile | undefined> {
   const found = await pageOf(id);
   if (!found) return undefined;
@@ -278,9 +271,7 @@ const pageOf = cached(async (id: string) => {
   ]
     .map((best) => {
       const song = catalogSong(best.song)!;
-      const constant = song.unranked
-        ? null
-        : song.constants[LEVELS.indexOf(best.level as LevelName)];
+      const constant = song.unranked ? null : constantOf(song, best.level);
       return {
         song: best.song,
         level: best.level,
@@ -336,7 +327,6 @@ whenChanged("player:", (id) => {
 });
 whenChanged("ranking", () => rankOf.clear());
 
-/** The latest verified replays that took rank 1 on their chart, by listed players. */
 export const latestFirsts = cached(async (): Promise<First[]> => {
   const replay = db
     .select({ sha256: replays.sha256 })

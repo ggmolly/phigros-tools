@@ -18,21 +18,19 @@ import { ChartPlayer } from "./chart-player";
 import { PlayerTag } from "./plays";
 import { DialogHead } from "./primitives";
 
-const RECONNECT = 2000; // ms before a dropped connection is made again
+const RECONNECT = 2000; // ms
 
-/** Hears a player's frames (`data`, a replay of those since the last ones, in base64). Returns what stops it. */
+// `data` is a base64 replay of the frames since the last ones, the return value stops listening
 export type Frames = (listener: (player: string, data: string) => void) => () => void;
 
-/**
- * Watching a room from the browser (server/rooms.ts): a socket that never signs in, gets the room as its players do
- * (without their chat) and the frames of the player it follows. `room` is undefined until watching, null once closed.
- */
+// an anonymous socket to server/rooms.ts that gets the room without chat and the followed player's frames
+// `room` is undefined until watching, null once closed
 export function useRoomWatch(id: string) {
   const [room, setRoom] = useState<RoomView | null>();
   const [error, setError] = useState<string>();
   const socket = useRef<WebSocket>(undefined);
   const listeners = useRef(new Set<(player: string, data: string) => void>());
-  // what a dropped connection takes up again: the password, who's followed and how many of their parts came
+  // what a reconnect resumes: the password, who is followed and how many of their parts arrived
   const kept = useRef({ password: "", player: "", parts: 0, over: true });
   const [connect] = useState(() => () => {
     const ws = new WebSocket(wsUrl("/api/room"));
@@ -85,7 +83,6 @@ export function useRoomWatch(id: string) {
   return { room, error, watch, follow, frames };
 }
 
-/** Asks a room's password, then watches it. */
 export function WatchDialog({
   open,
   error,
@@ -145,10 +142,7 @@ interface Stream {
   live: () => number;
 }
 
-/**
- * A player's play in a room, live: their frames are judged as they come on the chart as they play it (its modifiers
- * and the seed Random shuffled it with come with the frames), and drawn a moment behind them.
- */
+// frames are judged on arrival with the modifiers and Random seed they carry, then drawn a moment behind
 export function RoomWatch({
   chart,
   player,
@@ -164,7 +158,7 @@ export function RoomWatch({
   const [play, setPlay] = useState<Play & { hits: Chart["hits"] }>();
   const [error, setError] = useState<string>();
 
-  // frames heard before the chart loaded wait for it
+  // frames that arrive before the chart loads wait for it
   useEffect(() => {
     let raw: RawChart | undefined;
     let judging: { raw: RawChart; judge: ReturnType<typeof createJudge> } | undefined;

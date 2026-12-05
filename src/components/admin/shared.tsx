@@ -4,9 +4,10 @@ import * as v from "valibot";
 import type { Asked } from "../../admin";
 import { catalogSong } from "../../catalog";
 import { tagNumber } from "../../plays";
-import { Spark } from "../plots";
+import { percent, Spark, sum } from "../plots";
+import { Group } from "../primitives";
 
-/* What the tabs of /admin share (routes/admin.tsx): how they ask the server and the logs, and what they're made of. */
+export { percent, sum };
 
 export const route = getRouteApi("/admin");
 
@@ -20,31 +21,26 @@ export const TABS = [
   "live",
   "tools",
 ] as const;
-/** How far back the tabs read from the logs look, and how wide a column or point of their plots is for each. */
-export const RANGES = ["1h", "24h", "7d", "30d", "90d"] as const;
+export const RANGES = ["1h", "24h", "7d", "30d", "90d", "365d"] as const;
 type Range = (typeof RANGES)[number];
-export const STEP: Record<Range, string> = {
+const STEP: Record<Range, string> = {
   "1h": "1m",
   "24h": "30m",
   "7d": "3h",
   "30d": "12h",
   "90d": "1d",
+  "365d": "5d",
 };
-/** How many days back the tabs read from the database look. */
 export const DAYS = [7, 30, 90, 365] as const;
 
 const text = v.optional(v.string());
-/** What the address of /admin says: the tab, the time it looks back, and what narrows it. */
 export const Search = v.object({
   tab: v.optional(v.picklist(TABS)),
   range: v.optional(v.picklist(RANGES)),
   days: v.optional(v.picklist(DAYS)),
   q: text,
-  // the player and the replay the tools look up
   find: text,
   replay: text,
-  // what narrows the requests, the errors (where they come from, their state, where they happen) and the replays
-  // the tools list
   route: text,
   status: text,
   client: text,
@@ -59,7 +55,7 @@ export const Search = v.object({
 });
 
 const UNITS = { m: 60_000, h: 3_600_000, d: 86_400_000 };
-/** The ms of a time written as the logs do: 15m, 24h, 7d. */
+// ms of a LogsQL duration like 15m, 24h or 7d
 export const span = (written: string) =>
   Number.parseInt(written, 10) * UNITS[written.at(-1) as keyof typeof UNITS];
 
@@ -74,8 +70,7 @@ const lines = async (response: Response) =>
     .filter(Boolean)
     .map((line) => JSON.parse(line) as Line);
 
-// what a path of the admin API answers, asked again when it changes, every `every` ms and when `again` is called.
-// what it last answered stays while it's asked again
+// asks `path` again when it changes, every `every` ms and on `again`, keeping the last answer meanwhile
 function useAsked<T>(path: string, read: (response: Response) => Promise<T>, every = 0) {
   const [loaded, setLoaded] = useState<{ data?: T; error?: string }>({});
   const [asked, setAsked] = useState(0);
@@ -103,11 +98,9 @@ function useAsked<T>(path: string, read: (response: Response) => Promise<T>, eve
   return { ...loaded, again: () => setAsked((times) => times + 1) } as Loaded<T>;
 }
 
-/** What the server answers a name of its admin API (ASKED in server/admin.ts). */
 export const useAdmin = <What extends keyof Asked>(what: What, query = "", every = 0) =>
   useAsked<Asked[What]>(`/api/admin/${what}${query && `?${query}`}`, json, every);
 
-/** The lines a LogsQL query finds, or the rows its stats count. */
 export const useLogs = (query: string, limit = 5000, every = 0) =>
   useAsked(
     `/api/admin/logs/query?${new URLSearchParams({ query, limit: String(limit) })}`,
@@ -115,13 +108,11 @@ export const useLogs = (query: string, limit = 5000, every = 0) =>
     every,
   );
 
-/** A value as LogsQL reads it whole, whatever it holds. */
 export const quoted = (value: string) => JSON.stringify(value);
+export const perStep = (range: Range, filter: string, stats: string, by: readonly string[] = []) =>
+  `_time:${range} ${filter} | stats by (${[`_time:${STEP[range]}`, ...by].join(", ")}) ${stats}`;
 
-/**
- * The times of a range's columns up to now, as `stats by (_time:step)` names them: the logs only answer for those
- * with lines, the others are zeros to draw.
- */
+// `stats by (_time:step)` skips empty steps, so every step is listed to draw them as zeros
 export function buckets(range: Range) {
   const step = span(STEP[range]);
   const last = Math.floor(Date.now() / step) * step;
@@ -130,7 +121,6 @@ export function buckets(range: Range) {
     (_, at) => last - (span(range) / step - 1 - at) * step,
   );
 }
-/** Each column of a range with the row the logs counted for it, if any. */
 export const timed = (range: Range, rows: Line[] = []) => {
   const found = new Map(rows.map((row) => [Date.parse(row._time!), row]));
   return buckets(range).map((time) => ({ time, row: found.get(time) }));
@@ -142,7 +132,6 @@ export function Failed({ error }: { error?: string }) {
 
 export const when = (time: string | number) =>
   time ? new Date(time).toLocaleString("en-GB", { hour12: false }) : "never";
-/** A time as how long ago it was: 4 min, 3 h, 12 d. */
 export function ago(time: string | number) {
   const passed = Date.now() - new Date(time).getTime();
   if (passed < 3_600_000) return `${Math.max(1, Math.round(passed / 60_000))} min ago`;
@@ -150,15 +139,12 @@ export function ago(time: string | number) {
   return `${Math.round(passed / 86_400_000)} d ago`;
 }
 export const searching = (q: string) => ({ tab: "logs" as const, q });
-export const percent = (part: number, whole: number, digits = 0) =>
-  `${((100 * part) / Math.max(1, whole)).toFixed(digits)}%`;
 export const size = (bytes: number) =>
   bytes >= 1e9 ? `${(bytes / 1e9).toFixed(1)} GB` : `${(bytes / 1e6).toFixed(1)} MB`;
 export const tag = (player: { name: string; number: number }) =>
   `${player.name}#${tagNumber(player.number)}`;
 export const dated = (day: string | number) =>
   new Date(day).toLocaleDateString("en-GB", { month: "short", day: "numeric", timeZone: "UTC" });
-/** A column of a range named by its time: the hour within a day, the day beyond. */
 export const clocked = (range: Range, time: number) =>
   new Date(time).toLocaleString(
     "en-GB",
@@ -168,12 +154,8 @@ export const clocked = (range: Range, time: number) =>
   );
 export const chartName = (song: string, level: string) =>
   `${catalogSong(song)?.title ?? song} ${level}`;
-export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-/**
- * The rows of twice a time, read as now against before: the second half's total, the first's, and the second's
- * values to draw.
- */
+// rows over twice the range, split into now and before: both totals and the recent values to draw
 export function halves<Row>(rows: Row[], of: (row: Row) => number) {
   const values = rows.map(of);
   const half = values.length / 2;
@@ -204,10 +186,6 @@ export function Panel({
   );
 }
 
-/**
- * A number on its own slanted tile: its label under it, how much it changed against the time before when `change`
- * gives both, green or red when `better` says which way is good, and its line over the time shown.
- */
 export function Tile({
   label,
   value,
@@ -251,7 +229,6 @@ export function Tiles({ children }: { children: ReactNode }) {
 type Searched = v.InferOutput<typeof Search>;
 type Name = keyof Searched;
 
-/** One of a few values of the address, as the game's segmented switch. */
 export function Choice<Of extends Name>({
   options,
   chosen,
@@ -264,8 +241,7 @@ export function Choice<Of extends Name>({
   label?: string;
 }) {
   return (
-    // biome-ignore lint/a11y/useSemanticElements: like ScopeSwitch, a fieldset would need a style reset
-    <div className="seg" role="group" aria-label={label}>
+    <Group label={label}>
       {options.map((option) => (
         <Link
           key={option}
@@ -277,11 +253,10 @@ export function Choice<Of extends Name>({
           {option}
         </Link>
       ))}
-    </div>
+    </Group>
   );
 }
 
-/** One of many values of the address, or any of them, as a list to pick from. */
 export function Pick({
   name,
   label,
@@ -309,7 +284,7 @@ export function Pick({
         }
       >
         <option value="">{any}</option>
-        {/* what the address asks for stays listed when nothing has it any more */}
+        {/* keeps the chosen value listed even when no row has it any more */}
         {chosen && !listed.some(([value]) => value === chosen) && <option>{chosen}</option>}
         {listed.map(([value, shown]) => (
           <option key={value} value={value}>
@@ -321,8 +296,6 @@ export function Pick({
   );
 }
 
-/** A field that puts what's typed in the address under `name`, so what it finds can be linked. `offers` completes it. */
-/** A search with one more word: a field at a value, or away from it. */
 export function Narrow({ field, value, away }: { field: string; value: string; away?: boolean }) {
   const word = `${away ? "-" : ""}${field}:=${quoted(value)}`;
   return (
@@ -337,10 +310,6 @@ export function Narrow({ field, value, away }: { field: string; value: string; a
   );
 }
 
-/**
- * What the lines found have in common, the most of each field first: each value narrows the search (`q`) to it or
- * away from it.
- */
 export function Common({
   fields,
   rows,
@@ -422,13 +391,12 @@ export const Player = ({ id, children }: { id: string; children: ReactNode }) =>
   </Link>
 );
 
-/** A word on a small slanted chip, coloured by what it says: good, warn, bad, or plain. */
 export const Chip = ({ kind, children }: { kind?: string; children: ReactNode }) => (
   <span className={kind ? `chip ${kind}` : "chip"}>{children}</span>
 );
 
 type Value = string | number;
-/** A column of a table: what a row sorts by in it, which is also what it shows unless `show` draws it. */
+// `of` sorts the column and is shown unless `show` is given
 export type Column<Row> = {
   name: string;
   of: (row: Row) => Value;
@@ -440,11 +408,8 @@ const compare = (a: Value, b: Value) =>
     ? a - b
     : String(a).localeCompare(String(b), "en", { numeric: true });
 
-/**
- * A table sorted by the column whose heading is pressed, from the largest first for numbers, the other way when
- * pressed again. `by` is how it's sorted at first (its rows' own order without it), `first` how many rows show before
- * the rest is asked for, and `more` what a row opens under itself when pressed, `id` then telling the rows apart.
- */
+// `by` is the first sort (rows keep their order without it), `first` how many rows show before "more"
+// `more` is what a pressed row opens under it, rows are then told apart by `id`
 export function Table<Row>({
   columns,
   rows,
@@ -538,7 +503,6 @@ export function Table<Row>({
   );
 }
 
-/** A button asking the server to do something (DONE in server/admin.ts), which then says how it went. */
 export function Act({
   what,
   text = "",
@@ -549,7 +513,7 @@ export function Act({
 }: {
   what: string;
   text?: string;
-  /** What to ask before doing it, for what can't be taken back at once. */
+  // confirmation asked first, for what can't be undone
   sure?: string;
   then?: () => void;
   ghost?: boolean;

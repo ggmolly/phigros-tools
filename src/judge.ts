@@ -3,12 +3,8 @@ import { BEGAN, lifted, NO_TALLY, type ReplayFrame, type ReplayHeader, type Tall
 import { blocking, mirrorBlock } from "./player/blocks";
 import type { RawChart } from "./player/chart";
 
-/**
- * Phigros' judgement, fed a replay's frames: which notes were hit how, the score and the max combo, as the game got
- * them. A port of the game's code (Phigros 4.0.1: FingerManagement, JudgeControl, the note controls and ScoreControl)
- * where every value is an f32 and every operation rounds once, like the game's single precision code. Special songs'
- * effects aren't covered.
- */
+// port of Phigros 4.0.1's judgement (FingerManagement, JudgeControl, note controls, ScoreControl): every value is
+// an f32 and every operation rounds once, like the game. special songs' effects aren't covered
 
 const f = Math.fround;
 const PI = f(Math.PI);
@@ -28,7 +24,7 @@ const INSET = 0.5;
 
 export type Judgement = "perfect" | "good" | "bad" | "miss";
 
-/** A note as the game keeps it (ChartNote), with where it came from in the chart. */
+// the game's ChartNote
 interface Note {
   type: number;
   realTime: number;
@@ -38,7 +34,7 @@ interface Note {
   line: number;
   isJudged: boolean;
   isJudgedForFlick: boolean;
-  /** the index of the note in its line's chart list (above, then below), for the viewer */
+  // its index in its line's list (above, then below), for the viewer
   source: { line: number; below: boolean; index: number };
 }
 
@@ -57,7 +53,7 @@ interface Line {
   rotate: Segment[];
   moveIndex: number;
   rotateIndex: number;
-  /** the line's state from the last update, which this frame's fingers are measured against */
+  // the line's state from the last update, which this frame's fingers are measured against
   x: number;
   y: number;
   theta: number;
@@ -76,24 +72,19 @@ interface Finger {
 }
 
 export interface Hit {
-  /** the note in the chart: its line, list and index there */
   line: number;
   below: boolean;
   index: number;
   judgement: Judgement;
-  /** when it was judged, the frame's song time */
   t: number;
-  /** when it was hit (a hold: its head), even for a hold dropped later and missed */
+  // a hold's head hit, even if the hold is dropped later and missed
   hit?: number;
-  /** seconds late (negative early), for hit taps and holds: drags and flicks are scored on time, they have none */
+  // seconds late, negative when early. drags and flicks are scored on time and have none
   offset?: number;
 }
 
-/**
- * How close to the beat the notes were hit, from 100 for all exactly on time to 0 for all at the edge of a bad: normal
- * play's so challenge mode compares, or the wider one Easy played with. Hits without an offset (drags, flicks,
- * misses) are left out.
- */
+// 100 when all hits are exactly on time, 0 when all are at the edge of a bad. uses normal play's windows so challenge
+// mode compares, or Easy's wider ones. hits without an offset are left out
 export function timingAccuracy(hits: Hit[], mods = 0): number | null {
   const timed = hits.filter((hit) => hit.offset !== undefined);
   if (!timed.length) return null;
@@ -104,7 +95,7 @@ export function timingAccuracy(hits: Hit[], mods = 0): number | null {
 
 export interface Result extends Tally {
   hits: Hit[];
-  /** the combo and score after each frame that changed them: [song time, combo, score], for the viewer */
+  // [song time, combo, score] after each frame that changed them, for the viewer
   timeline: [number, number, number][];
 }
 
@@ -198,7 +189,7 @@ function introsort<T>(a: T[], cmp: (x: T, y: T) => number) {
 const compare = (x: number, y: number) =>
   x < y ? -1 : x > y ? 1 : x === y ? 0 : Number.isNaN(x) ? (Number.isNaN(y) ? 0 : -1) : 1;
 
-/** the line's value at now from its current segment, extrapolated past its ends like the game */
+// extrapolated past the segment's ends like the game
 const lerp = (e: Segment, now: number, from: number, to: number) =>
   f(f(f(f(to - from) * f(now - e.startTime)) / f(e.endTime - e.startTime)) + from);
 
@@ -210,14 +201,13 @@ function eventIndex(list: Segment[], index: number, now: number) {
   return i;
 }
 
-/** Judges a replay's frames on the chart, like the game did when it was played. */
 export function judge(raw: RawChart, frames: ReplayFrame[], screen: ReplayHeader): Result {
   const judging = createJudge(raw, screen);
   judging.feed(frames);
   return judging.result;
 }
 
-/** A judge fed a play's frames as they come, a room's live one: its result is what they gave so far. */
+// fed frames as they come, for a room's live play
 export function createJudge(raw: RawChart, screen: ReplayHeader) {
   let [P, G, B] = windowsOf(screen.mods);
   const lastDeltas: number[] = [];
@@ -352,8 +342,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
     }
   };
 
-  // per note control state, by note
-  // a hold also keeps when its head was hit
+  // per note control state, a hold also keeps when its head was hit
   const control = new Map<
     Note,
     {

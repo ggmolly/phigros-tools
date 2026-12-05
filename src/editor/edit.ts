@@ -75,7 +75,6 @@ export const startOf = (v: Note | Ev) => (isNote(v) ? v.beat : v.start);
 export const endOf = (v: Note | Ev) => (isNote(v) ? v.beat + v.hold : v.end);
 const lineOf = (doc: Project, id: Id) => doc.lines.find((l) => l.id === id)!;
 
-/** the notes and events with these ids */
 function items(doc: Project, ids: Iterable<Id>): Item[] {
   const want = new Set(ids);
   return doc.lines.flatMap((line) =>

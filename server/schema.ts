@@ -14,25 +14,20 @@ import {
 } from "drizzle-orm/pg-core";
 import type { ReplayHeader } from "../src/pigeon";
 
-/*
- * Every table of phigros.tools. `bun run generate` writes what changed here to drizzle/ as SQL, which the server and
- * the worker apply when they start (server/db.ts). Columns are named as the database names them.
- */
+// `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
 
-// a player's or a device's ed25519 public key (32 bytes), read back as a Buffer
+// an ed25519 public key (32 bytes), read back as a Buffer
 const bytes = customType<{ data: Uint8Array; driverData: Buffer }>({ dataType: () => "bytea" });
-// drizzle's own jsonb makes a string of the value, which bun then encodes once more
+// drizzle's own jsonb stringifies the value, then bun encodes it a second time
 const json = <T>() => customType<{ data: T }>({ dataType: () => "jsonb" })();
-// a time in ms, as javascript counts it: the game and the pages are sent these
 const ms = () => bigint({ mode: "number" });
 const owner = () =>
   bytes()
     .notNull()
     .references(() => players.key);
 
-// a player is a key with the name it has in Phigros and a number the server picks, unique per name. fold is the name
-// as compared: case and unicode variants of a name share its numbers. each RKS keeps when it last changed, so the
-// earlier player to reach it ranks first
+// `number` is unique per `fold`, the name with case and unicode variants folded
+// `rks_at` is when RKS last changed, so the first player to reach it ranks first
 export const players = pgTable(
   "players",
   {
@@ -53,11 +48,11 @@ export const players = pgTable(
   (t) => [unique().on(t.fold, t.number), index().on(t.rks.desc(), t.rks_at), index().on(t.seen)],
 );
 
-// the time of the last request each key signed, which only goes forward (server/auth.ts)
+// the time of each key's last signed request, which only goes forward against replays (server/auth.ts)
 export const keys = pgTable("keys", { key: bytes().primaryKey(), last_time: ms().notNull() });
 
-// a device signed in to a profile with a code (see devices.ts) signs with its own key, which acts as the owner's: the
-// key that made the profile, whose recovery phrase always brings it back. a removed device stays, refused
+// a joined device signs with its own key, acting as `owner` (the key whose recovery phrase made the profile)
+// a removed device stays, refused
 export const devices = pgTable(
   "devices",
   {
@@ -70,15 +65,14 @@ export const devices = pgTable(
   (t) => [index().on(t.owner)],
 );
 
-// a signed-in device shows a code, another device types it and joins the profile with its own key: only public keys
-// ever reach the server. a code works once, for 10 minutes, and a profile has one at a time
+// a code shown on a signed-in device lets another join with its own key, only public keys reach the server
+// a code works once for 10 minutes, one per profile at a time
 export const invites = pgTable("invites", {
   code: text().primaryKey(),
   owner: owner().unique(),
   expires: ms().notNull(),
 });
 
-// the names players give their devices, over the model a device was added with
 export const labels = pgTable("labels", {
   key: bytes()
     .primaryKey()
@@ -86,8 +80,8 @@ export const labels = pgTable("labels", {
   name: text().notNull(),
 });
 
-// a player's whole save as their game uploaded it and its summary (CloudSaveSummary, base64), the file itself is in
-// data/saves (server/saves.ts). offers are the saves a player sent from the site, that their game offers to load once
+// the file itself is in data/saves (server/saves.ts), `summary` is a base64 CloudSaveSummary
+// offers are saves sent from the site that the game offers to load once
 const slot = (name: string) =>
   pgTable(name, {
     id: text()
@@ -109,20 +103,19 @@ const record = {
   fc: boolean().notNull(),
 };
 
-// the records a player's game says it has, sent as they are: nothing proves them, the site shows them as imported
+// unproven records sent by the game, shown as imported
 export const imported = pgTable("imported", { ...record, updated: ms().notNull() }, (t) => [
   primaryKey({ columns: [t.key, t.song, t.level] }),
 ]);
 
-// the records a player typed on the site to rebuild their save (see declareRecords): each sits above their best on
-// its chart and counts nowhere, until a play from the game reaches it
+// typed on the site to rebuild a save (see declareRecords), shown above the chart's best
+// but counted nowhere until a play from the game reaches it
 export const declared = pgTable("declared", record, (t) => [
   primaryKey({ columns: [t.key, t.song, t.level] }),
 ]);
 
-// song is the catalog's id, status is pending until the re-simulation verifies the result or finds it unverified
-// (with both results). timing is the accuracy of its touches (timingAccuracy), mods the modifiers it was played with.
-// play is the sha256 of the replay without its signature: a play is anyone's to sign, it counts for who sent it first
+// `play` is the sha256 without the signature: anyone can sign a play, so it counts for whoever sent it first
+// `result` holds both results when the re-simulation finds it unverified
 export const replays = pgTable(
   "replays",
   {
@@ -140,17 +133,14 @@ export const replays = pgTable(
     timing: doublePrecision(),
     mods: integer().notNull().default(0),
   },
-  // a play finds the replay of its result (server/profiles.ts), the worker the pending ones
   (t) => [
     index().on(t.key, t.song, t.level, t.score, t.mods),
     index().on(t.created).where(sql`${t.status} = 'pending'`),
   ],
 );
 
-// each player's best on each chart, so a chart's ranking is read in order from the index: a verified replay (sha256),
-// or a record their game sent (imported, no sha256, no date). a tie goes to the earliest played replay, then to
-// the earliest record (created is when it became the best). the scope is what a leaderboard counts: 0 for all
-// (both), 1 for verified replays only
+// read in ranking order from the index: ties go to the earliest replay, then the earliest record (`created`)
+// `scope` 0 counts verified replays and imported records, 1 verified replays only
 export const bests = pgTable(
   "bests",
   {
@@ -166,9 +156,8 @@ export const bests = pgTable(
   ],
 );
 
-// each player's best with each set of modifiers on each chart (src/modifiers.ts), all verified replays: the board of
-// plays with modifiers, apart from the bests as those are no records of the game's. score is the total the modifiers
-// give it, which the board is ranked by
+// apart from `bests` since modded plays are no game records, verified replays only
+// `score` is the total after modifiers, which the board ranks by
 export const modded = pgTable(
   "modded",
   {
@@ -186,7 +175,6 @@ export const modded = pgTable(
   ],
 );
 
-// what a play scored, as the game's result screen shows it
 const result = {
   score: integer().notNull(),
   accuracy: doublePrecision().notNull(),
@@ -197,8 +185,8 @@ const result = {
   miss: integer().notNull(),
 };
 
-// what a player's page shows besides their bests: every song they finished (a summary sent by the game, no replay),
-// the rank each new best took on its chart, and their RKS and rank once a day
+// plays are summaries the game sends of every song finished, with no replay
+// activity is the rank each new best took, history the RKS and rank once a day
 export const plays = pgTable(
   "plays",
   {
@@ -212,7 +200,7 @@ export const plays = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.key, t.played, t.song, t.level] }),
-    // plays come in about the order they were played: /admin counts days of them from this
+    // rows arrive in about the order they were played, which a brin index needs
     index().using("brin", t.played),
   ],
 );
@@ -227,7 +215,6 @@ export const activity = pgTable(
     rank: integer().notNull(),
     at: ms().notNull(),
   },
-  // the home page lists the latest ranks 1
   (t) => [index().on(t.key, t.at.desc()), index().on(t.at.desc()).where(sql`${t.rank} = 1`)],
 );
 export const history = pgTable(
@@ -241,8 +228,8 @@ export const history = pgTable(
   (t) => [primaryKey({ columns: [t.key, t.day] })],
 );
 
-// the matches of the rooms without a password (server/rooms.ts), and what each player got in them: place is the
-// order they ranked in, so plays that tie keep the order they finished in
+// only rooms without a password keep their matches
+// `place` is the rank order, so tied plays keep the order they finished in
 export const matches = pgTable(
   "matches",
   {
@@ -267,7 +254,7 @@ export const match_plays = pgTable(
     ...result,
     level: text().notNull(),
     mods: integer().notNull(),
-    /** Whether what the player streamed gives the result they told (server/worker.ts), null until judged. */
+    // whether the streamed frames give the told result (server/worker.ts), null until judged
     verified: boolean(),
   },
   (t) => [primaryKey({ columns: [t.match, t.key] })],
@@ -280,8 +267,8 @@ export const friends = pgTable(
   (t) => [primaryKey({ columns: [t.player, t.friend] }), index().on(t.friend)],
 );
 
-// a player challenging a friend to beat one of their replays (server/challenges.ts). told once its replay is verified
-// and the friend's game is open, settled by the friend's next verified play of it (their score), gone once it expires
+// `told` once the replay is verified and the friend's game is open
+// `result` is the score of the friend's next verified play of it
 export const challenges = pgTable(
   "challenges",
   {
@@ -299,15 +286,15 @@ export const challenges = pgTable(
   (t) => [index().on(t.to), index().on(t.from), index().on(t.replay)],
 );
 
-// a song a player starred, in the game or on the site (server/favourites.ts), named as the site names songs
+// `song` is the site's song id
 export const favourites = pgTable(
   "favourites",
   { player: owner(), song: text().notNull(), added: ms().notNull() },
   (t) => [primaryKey({ columns: [t.player, t.song] })],
 );
 
-// a page seen (routes/api/beacon.post.ts): no address, and a visitor's hash changes every day. only the user agent of
-// a bot is kept. they go after 90 days, each day's totals staying in event_days (server/worker.ts)
+// no address is kept, the visitor hash changes daily and only bots keep their user agent
+// rows go after 90 days, daily totals stay in event_days (server/worker.ts)
 export const events = pgTable(
   "events",
   {
@@ -326,8 +313,7 @@ export const events = pgTable(
   },
   (t) => [index().on(t.day), index().on(t.day, t.path), index().on(t.day, t.is_bot)],
 );
-// what an admin said of an error /admin shows (src/components/admin/errors.tsx): read, or fixed in what comes after
-// `version` (a release of Phigros++, a build of the site), where seeing it again brings it back
+// an error marked fixed in `version` (a Phigros++ release or site build) comes back when seen after it
 export const error_marks = pgTable(
   "error_marks",
   {
@@ -340,7 +326,7 @@ export const error_marks = pgTable(
   },
   (t) => [primaryKey({ columns: [t.source, t.message] })],
 );
-// the errors posted to the admins' Discord channel (server/discord.ts), each once, then again once it's back after a fix
+// each error is posted to Discord once, and again if it comes back after a fix
 export const error_posts = pgTable(
   "error_posts",
   {
@@ -350,8 +336,7 @@ export const error_posts = pgTable(
   },
   (t) => [primaryKey({ columns: [t.source, t.message] })],
 );
-// how many players were seen within a day, a week and a month of the day's last hour (server/worker.ts): a player
-// keeps only when they were last seen, so these can't be counted again later
+// players only keep their last seen time, so these counts can't be rebuilt later
 export const seen_days = pgTable("seen_days", {
   day: date().primaryKey(),
   in_day: integer().notNull(),

@@ -1,9 +1,8 @@
-// lua's comments, strings, keywords, numbers and the names called, in that order: the first that matches wins, so a
-// keyword in a string stays the string's. long brackets ([[ ]], [==[ ]==]) end on the same number of =
+// the first alternative that matches wins, so a keyword inside a string stays a string
+// long brackets ([[ ]], [==[ ]==]) close on the same number of =
 const TOKENS =
   /(--\[(=*)\[[\s\S]*?\]\2\]|--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\[(=*)\[[\s\S]*?\]\4\])|\b(and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while)\b|\b(0x[\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\b|([A-Za-z_]\w*)(?=\s*[({"'])/g;
 
-/** Lua code with its parts coloured (styles/mods.css), the rest as it is. */
 export function Lua({ code }: { code: string }) {
   const parts: React.ReactNode[] = [];
   let last = 0;

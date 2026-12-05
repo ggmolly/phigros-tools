@@ -21,10 +21,7 @@ export interface SaveDocumentV1 {
     cloudUpdatedAt?: string;
   };
   moduleVersions: Record<ModuleName, number>;
-  /**
-   * Set when a save module is newer than this build parses ("newer user 3 2": its version, the newest known) or
-   * couldn't be parsed ("failed user"); shown as a banner. Saves imported before kept English sentences.
-   */
+  // "newer user 3 2" (module version, newest known) or "failed user", older imports kept English sentences
   warnings?: string[];
   summary?: Summary;
   profile?: Profile;
@@ -34,14 +31,11 @@ export interface SaveDocumentV1 {
   songs: SongRecord[];
 }
 
-/** The last of the game's song updates a save of 4.0 has applied. The game applies the later ones by itself. */
+// the last song update a 4.0 save has applied, the game applies later ones by itself
 const SONG_UPDATES = 4;
 
-/**
- * The save a rebuild starts from: what the game's modules hold for a pref it never wrote, except what anyone who
- * played has behind them. The tutorial is done, and the game's own changes to old saves are applied: it would
- * otherwise drop the records 3.9.0 reset, and move records as its song updates did.
- */
+// the game's defaults, but with the tutorial done and its migrations of old saves applied, else the game
+// would drop the records 3.9.0 reset and move records again like its song updates did
 export function blankDocument(): SaveDocumentV1 {
   return {
     schema: "phigros-web-save",

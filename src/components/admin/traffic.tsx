@@ -18,14 +18,13 @@ import {
 
 type Seen = Asked["traffic"]["pages"][number];
 const regions = new Intl.DisplayNames(["en"], { type: "region" });
-// a country by its name, or as the server knows it when it's no country's code
+// values that aren't ISO country codes stay as the server wrote them
 const country = (code: string) => (/^[A-Z]{2}$/.test(code) ? (regions.of(code) ?? code) : code);
 const seen = (name: string, shown: (row: Seen) => string = (row) => row.name): Column<Seen>[] => [
   { name, of: shown, show: (row) => <span title={row.name}>{shown(row) || "none"}</span> },
   { name: "Views", of: (row) => row.views },
   { name: "Visitors", of: (row) => row.visitors },
 ];
-// the few values a page is mostly seen with, the rest together
 const most = (rows: Seen[]) => [
   ...rows.slice(0, 5).map((row) => ({ name: row.name || "none", value: row.views })),
   ...(rows.length > 5
@@ -33,7 +32,6 @@ const most = (rows: Seen[]) => [
     : []),
 ];
 
-/** The pages seen: how many and by how many against the days before, the ways to Phigros++, when, what and from where. */
 export function TrafficTab() {
   const { days = 30 } = route.useSearch();
   const { data, error } = useAdmin("traffic", `days=${days}`);
@@ -44,7 +42,7 @@ export function TrafficTab() {
   const shown = data.days.slice(data.days.length / 2);
   const visits = data.depth.reduce((sum, row) => sum + row.visits, 0);
   const alone = data.depth.find((row) => row.pages === 1)?.visits ?? 0;
-  // the server counts a week in utc from sunday, the page shows it from monday in the reader's own time
+  // the server counts weeks in UTC from Sunday, the page shows them from Monday in local time
   const ahead = Math.round(-new Date().getTimezoneOffset() / 60);
   const seenAt = (weekday: number, hour: number) => {
     const utc = (weekday * 24 + hour - ahead + 168) % 168;

@@ -3,23 +3,17 @@ import type { LiveEvent } from "../src/topics";
 import { changed } from "./cache";
 import { log } from "./log";
 
-/** The queue of uploaded replays waiting to be judged (server/worker.ts), by their sha256. */
 export const VERIFY_QUEUE = "replays.verify";
-/** The plays of a room's match to judge (server/worker.ts), from the frames their game streamed. */
 export const MATCH_QUEUE = "matches.verify";
-/** The replays the worker couldn't judge, with why, until an admin retries or drops them (/admin, Tools). */
 export const DEAD_QUEUE = "replays.dead";
-/** Asks for the mod catalog to be read again now (server/mods.ts), as a mod's release came out. */
 export const CATALOG_QUEUE = "catalog.refresh";
-/** What changed, from the server or the worker, for the pages following it (server/live.ts). */
 export const EVENTS = "events";
-/** The topic of a replay passing others on a chart (server/worker.ts), which friends.ts tells and no page hears. */
+// friends.ts tells these to games, no page hears them
 export const RIVALS = "rivals";
-/** The topic of a verdict on a replay sent as a challenge, or of challenges a play settled (server/challenges.ts). */
 export const CHALLENGES = "challenges";
-/** What the Discord bot is to post (bot/posts.ts), kept while it's away. */
+// kept while the bot is away
 export const POSTS_QUEUE = "discord.posts";
-/** What moved the totals the bot shows (bot/stats.ts): it starts from the totals, so none is kept while it's away. */
+// not kept while the bot is away, it starts from the totals
 export const COUNTS = "discord.counts";
 const URL = process.env.AMQP_URL ?? "amqp://localhost";
 
@@ -54,23 +48,26 @@ export function openQueue(): Promise<ConfirmChannel> {
   return channel;
 }
 
-/** Asks the worker to judge a replay. One the broker didn't take still gets judged: the worker starts with every pending one. */
+// resolves once the broker has written them to disk
+export async function keep(queue: string, messages: (string | Buffer)[]) {
+  const opened = await openQueue();
+  for (const message of messages)
+    opened.sendToQueue(queue, Buffer.from(message), { persistent: true });
+  await opened.waitForConfirms();
+}
+
+// a replay the broker lost is still judged, the worker starts with every pending one
 export async function queueVerify(sha256: string) {
   try {
-    const opened = await openQueue();
-    opened.sendToQueue(VERIFY_QUEUE, Buffer.from(sha256), { persistent: true });
-    // resolves once the broker has written it to disk
-    await opened.waitForConfirms();
+    await keep(VERIFY_QUEUE, [sha256]);
   } catch (error) {
     log.error("queue.verify.failed", { sha256, error });
   }
 }
 
-/** A play of a kept match, as the worker judges it: what its player said they scored and what they streamed. */
 export interface MatchPlayed {
   match: number;
   room: string;
-  /** The player's key, in hex. */
   key: string;
   song: string;
   level: string;
@@ -83,32 +80,30 @@ export interface MatchPlayed {
     bad: number;
     miss: number;
   };
-  /** The replays of the frames streamed, each since the one before, in base64. */
+  // base64 replays, each of the frames since the one before
   chunks: string[];
 }
 
-/** Asks the worker to judge the plays of a match. A lost one leaves them unjudged, as matches before judging were. */
+// a lost message leaves the plays unjudged, as before matches were judged
 export async function queueMatch(plays: MatchPlayed[]) {
   try {
-    const opened = await openQueue();
-    for (const play of plays)
-      opened.sendToQueue(MATCH_QUEUE, Buffer.from(JSON.stringify(play)), { persistent: true });
-    await opened.waitForConfirms();
+    await keep(
+      MATCH_QUEUE,
+      plays.map((play) => JSON.stringify(play)),
+    );
   } catch (error) {
     log.error("queue.match.failed", { error });
   }
 }
 
-/** A verified replay whose score passed others' best on a chart, which RIVALS carries. */
 export interface Passed {
-  /** The id of who played it, and whether they're unlisted: only their friends then hear of it. */
+  // an unlisted player's passes are only told to their friends
   player: string;
   unlisted: boolean;
   song: string;
   level: string;
   score: number;
   sha256: string;
-  /** The ids of the players passed, with their best. */
   passed: { id: string; score: number }[];
 }
 
@@ -118,23 +113,15 @@ export interface DeadLetter {
   at: number;
 }
 
-/** Puts a replay the worker couldn't judge aside, with why. */
-export async function deadLetter(sha256: string, reason: string) {
-  const opened = await openQueue();
-  const letter: DeadLetter = { sha256, reason, at: Date.now() };
-  opened.sendToQueue(DEAD_QUEUE, Buffer.from(JSON.stringify(letter)), { persistent: true });
-  await opened.waitForConfirms();
-}
+export const deadLetter = (sha256: string, reason: string) =>
+  keep(DEAD_QUEUE, [JSON.stringify({ sha256, reason, at: Date.now() } satisfies DeadLetter)]);
 
-/**
- * Takes out the dead letters `taken` picks and puts the others back, in their order. With none picked it only reads
- * them: what /admin lists.
- */
+// takes out the letters `taken` picks and puts the others back in order, by default it only reads them
 export async function deadLetters(taken: (letter: DeadLetter) => boolean = () => false) {
   const opened = await openQueue();
   const read: { letter: DeadLetter; take: boolean }[] = [];
   const kept: amqp.GetMessage[] = [];
-  // what's read stays unacknowledged until all are: none comes back before the end
+  // nothing is acked until all are read, so no letter comes back during the loop
   for (let got = await opened.get(DEAD_QUEUE); got; got = await opened.get(DEAD_QUEUE)) {
     const letter = JSON.parse(got.content.toString()) as DeadLetter;
     const take = taken(letter);
@@ -142,12 +129,12 @@ export async function deadLetters(taken: (letter: DeadLetter) => boolean = () =>
     if (take) opened.ack(got);
     else kept.push(got);
   }
-  // one by one: the channel may hold a replay the worker is judging, which isn't theirs to put back
+  // one by one: the channel may also hold a replay the worker is judging, which isn't ours to put back
   for (const message of kept) opened.nack(message, false, true);
   return read;
 }
 
-/** Asks the worker to read the mod catalog again. A lost ask only waits for its next quarter hour. */
+// a lost ask only waits for the next quarter-hour refresh
 export async function queueCatalog() {
   try {
     (await openQueue()).sendToQueue(CATALOG_QUEUE, Buffer.from(""));
@@ -156,9 +143,9 @@ export async function queueCatalog() {
   }
 }
 
-/** Tells the pages following a topic that something changed. A lost one only waits for their next reconnect. */
+// a lost event only waits for the pages' next reconnect
 export async function announce(topic: string, event: LiveEvent = "change", data = "") {
-  // the next request may come before the broker brings it back
+  // the next request may come before the broker echoes it back
   changed(topic);
   try {
     (await openQueue()).publish(EVENTS, "", Buffer.from(JSON.stringify({ topic, event, data })));

@@ -2,19 +2,15 @@ import { LRUCache } from "lru-cache";
 
 // answers kept in memory until the broker says what they show changed (server/live.ts, src/topics.ts). nothing is
 // kept while the broker isn't heard, as a lost event would leave an answer wrong
-/** A day in ms. */
 export const DAY = 86_400_000;
-/** Today in UTC, as `YYYY-MM-DD`. */
 export const today = () => new Date().toISOString().slice(0, 10);
 
 const caches = new Set<{ clear(): void }>();
 const listeners: [prefix: string, then: (rest: string) => void][] = [];
 let hearing = false;
 
-/**
- * `load` answered from memory for `ttl` ms (0: as long as it's kept), calls at once sharing one load, the least
- * recently asked going past `max`. `always` keeps answers while the broker isn't heard too, for those no event changes.
- */
+// `ttl` 0 keeps an answer until it's dropped, calls at once share one load, the least recently asked go past `max`
+// `always` keeps answers while the broker isn't heard too, for those no event changes
 export function cached<A extends unknown[], T>(
   load: (...args: A) => Promise<T>,
   { ttl = 300_000, max = 1000, always = false } = {},
@@ -47,7 +43,6 @@ export function cached<A extends unknown[], T>(
     }
   };
   const cache = {
-    /** Forgets the answers to the arguments `test` picks. */
     drop(test: (...args: A) => boolean) {
       for (const key of [...kept.keys(), ...loading.keys()])
         if (test(...(JSON.parse(key) as A))) kept.delete(key);
@@ -58,7 +53,6 @@ export function cached<A extends unknown[], T>(
   return Object.assign(get, cache);
 }
 
-/** Runs `then` with the rest of each changed topic starting with `prefix`. */
 export function whenChanged(prefix: string, then: (rest: string) => void) {
   listeners.push([prefix, then]);
 }
@@ -68,7 +62,7 @@ export function changed(topic: string) {
     if (topic.startsWith(prefix)) then(topic.slice(prefix.length));
 }
 
-/** Whether the broker is heard. Every cache starts over either way, events may have been missed. */
+// every cache starts over either way, as events may have been missed
 export function heard(now: boolean) {
   hearing = now;
   forgetAll();

@@ -1,9 +1,6 @@
 import { AppError } from "./i18n/errors";
 
-/*
- * Tells the server of an error the page ran into (server/routes/api/errors.post.ts), so it gets fixed: what broke and
- * on which page, never what the page holds. Only what the site's own code threw is sent, a few times per page load.
- */
+// sends what broke and on which page, never what the page holds, and only for the site's own code
 const MOST = 5;
 const told = new Set<string>();
 
@@ -12,8 +9,7 @@ type Kind = "error" | "promise" | "render";
 export function report(kind: Kind, error: unknown) {
   if (!(error instanceof Error) || error instanceof AppError || error.name === "AbortError") return;
   const stack = error.stack ?? "";
-  // an extension's script, a request the network dropped or a transition skipped in a hidden tab isn't the site's
-  // to fix
+  // skips extension scripts, dropped requests and transitions skipped in hidden tabs, the site can't fix them
   if (
     !stack.includes(`${location.origin}/assets/`) ||
     /fetch|network|load failed|transition was skipped/i.test(error.message)
@@ -29,7 +25,6 @@ export function report(kind: Kind, error: unknown) {
   }).catch(() => undefined);
 }
 
-/** Reports what nothing caught, from the page's load on. */
 export function watchErrors() {
   window.addEventListener("error", (event) => report("error", event.error));
   window.addEventListener("unhandledrejection", (event) => report("promise", event.reason));

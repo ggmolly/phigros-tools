@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { Arrow } from "../components/arrow";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { Outcome, Question } from "../components/question";
 import { Rich, useT } from "../i18n";
 import { headT, pageHead } from "../seo";
@@ -27,7 +27,6 @@ export const Route = createFileRoute("/start")({
   component: StartPage,
 });
 
-/** Where a player's save is, then what phigros.tools does for it. */
 function StartPage() {
   const t = useT();
   const s = t.start;
@@ -45,85 +44,82 @@ function StartPage() {
     loaded.current = true;
   }, [device, root]);
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell ppp-page">
-        <section className="panel start" ref={form}>
-          <h1 className="panel-title">{t.pppPage.bring}</h1>
-          <p className="meta">
-            {s.description}{" "}
-            <Link to="/cloud-save" className="text-link">
-              {t.cloudSave.title}
-            </Link>
-          </p>
-          <div className="start-flow">
+    <Page className="ppp-page">
+      <section className="panel start" ref={form}>
+        <h1 className="panel-title">{t.pppPage.bring}</h1>
+        <p className="meta">
+          {s.description}{" "}
+          <Link to="/cloud-save" className="text-link">
+            {t.cloudSave.title}
+          </Link>
+        </p>
+        <div className="start-flow">
+          <Question
+            to="/start"
+            title={s.device}
+            answer={device && s[device]}
+            options={DEVICES.map((option) => ({
+              icon: option,
+              label: s[option],
+              search: { device: option },
+            }))}
+            back={{}}
+          />
+          {asksRoot && (
             <Question
               to="/start"
-              title={s.device}
-              answer={device && s[device]}
-              options={DEVICES.map((option) => ({
-                icon: option,
-                label: s[option],
-                search: { device: option },
-              }))}
-              back={{}}
+              title={s.root}
+              answer={root === undefined ? undefined : root ? s.rooted : s.unrooted}
+              options={[
+                { icon: "rooted", label: s.rooted, search: { device, root: true } },
+                { icon: "unrooted", label: s.unrooted, search: { device, root: false } },
+              ]}
+              back={{ device }}
             />
-            {asksRoot && (
-              <Question
-                to="/start"
-                title={s.root}
-                answer={root === undefined ? undefined : root ? s.rooted : s.unrooted}
-                options={[
-                  { icon: "rooted", label: s.rooted, search: { device, root: true } },
-                  { icon: "unrooted", label: s.unrooted, search: { device, root: false } },
-                ]}
-                back={{ device }}
-              />
-            )}
-            {answered && (
-              <Outcome
-                rooted={!!rooted}
-                focusable
-                title={rooted ? s.rootTitle : s.rebuildTitle}
-                note={
-                  rooted ? (
-                    <Link
-                      to="/start"
-                      search={{ device, root: false }}
-                      resetScroll={false}
-                      className="text-link"
-                    >
-                      {s.rootFallback}
-                    </Link>
-                  ) : (
-                    s.declared
-                  )
-                }
-              >
-                <p className="meta">
-                  <Rich
-                    text={rooted ? s.rootText : s[`${device}Text`]}
-                    href={device === "ios" ? "/phigrospp?device=ios" : undefined}
-                  />
-                </p>
-              </Outcome>
-            )}
-          </div>
-        </section>
-        <section className="ppp-cases start-cases">
-          <div className="panel">
-            <div>
-              <h2>{s.other}</h2>
+          )}
+          {answered && (
+            <Outcome
+              rooted={!!rooted}
+              focusable
+              title={rooted ? s.rootTitle : s.rebuildTitle}
+              note={
+                rooted ? (
+                  <Link
+                    to="/start"
+                    search={{ device, root: false }}
+                    resetScroll={false}
+                    className="text-link"
+                  >
+                    {s.rootFallback}
+                  </Link>
+                ) : (
+                  s.declared
+                )
+              }
+            >
               <p className="meta">
-                <Rich text={s.otherText} />
+                <Rich
+                  text={rooted ? s.rootText : s[`${device}Text`]}
+                  href={device === "ios" ? "/phigrospp?device=ios" : undefined}
+                />
               </p>
-            </div>
-            <Link to="/" className="btn btn-ghost">
-              {t.ppp.signInTitle} <Arrow />
-            </Link>
+            </Outcome>
+          )}
+        </div>
+      </section>
+      <section className="ppp-cases start-cases">
+        <div className="panel">
+          <div>
+            <h2>{s.other}</h2>
+            <p className="meta">
+              <Rich text={s.otherText} />
+            </p>
           </div>
-        </section>
-      </main>
-    </>
+          <Link to="/" className="btn btn-ghost">
+            {t.ppp.signInTitle} <Arrow />
+          </Link>
+        </div>
+      </section>
+    </Page>
   );
 }

@@ -1,22 +1,19 @@
-import { useEffect, useState } from "react";
 import { useT } from "../i18n";
-import { useSave } from "../save-context";
 import type { Credential } from "../store";
+import { useProfileData } from "./primitives";
 
-/** The signed-in profile's favourite songs while a page shows them, and what stars one (src/favourites.ts). */
 export function useFavourites(credential: Credential | undefined) {
-  const { fail } = useSave();
-  const [songs, setSongs] = useState<string[]>();
-  const signer = credential?.signer;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail and the signer are that profile's).
-  useEffect(() => {
-    setSongs(undefined);
-    if (signer)
-      void import("../favourites").then((api) => api.listFavourites(signer)).then(setSongs, fail);
-  }, [credential?.playerId]);
+  const {
+    data: songs,
+    setData: setSongs,
+    signer,
+    fail,
+  } = useProfileData(credential, (signer) =>
+    import("../favourites").then((api) => api.listFavourites(signer)),
+  );
   const star = (song: string, on: boolean) => {
     if (!signer) return;
-    // shown at once, then as the server has it: a refusal puts the star back as it was
+    // optimistic update, a refusal puts the star back
     setSongs((list) => (on ? [song, ...(list ?? [])] : list?.filter((id) => id !== song)));
     void import("../favourites")
       .then((api) => api.starSong(signer, song, on))
@@ -34,7 +31,6 @@ const Star = () => (
   </svg>
 );
 
-/** On a song's page: stars it for the signed-in profile, or takes its star away. */
 export function FavouriteStar({ credential, song }: { credential: Credential; song: string }) {
   const t = useT();
   const { songs, star } = useFavourites(credential);

@@ -11,10 +11,10 @@ import {
 import { type ChartStats, getSongDetails } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { ChartGlance, chartsOf, mmss } from "../components/chart-overview";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { FavouriteStar } from "../components/favourites";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
-import { Difficulty, Rank, score7 } from "../components/primitives";
+import { Difficulty, Rank, score7, TableHead } from "../components/primitives";
 import { ChapterLink } from "../components/song-table";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
@@ -35,7 +35,7 @@ import {
   SITE,
 } from "../seo";
 
-/** Stat key + formatter (+ whether it has a "(?)" explanation) for the chart-stats table; every field comes from the game's own chart files (see scripts/build-chart-stats.ts). */
+// every field comes from the game's own chart files (scripts/build-chart-stats.ts)
 const STAT_ROWS: [
   keyof Messages["song"]["stats"],
   (s: ChartStats, t: Messages) => string,
@@ -70,17 +70,11 @@ const STAT_ROWS: [
   ["scrollSpeed", (s) => `${s.speedMin}×–${s.speedMax}×`, true],
   ["motionEvents", (s) => String(s.motionEvents), true],
 ];
-/** The rows that start a group of the table: timing, chords, judge lines. */
 const GROUP_STARTS = new Set(["length", "chords", "notesPerLine"]);
 
-/** "a", "a and b", "a, b and c", in the page's language. */
 const list = (items: string[], locale: Locale) =>
   new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
 
-/**
- * A few natural sentences about a song for search snippets and link previews: who made it, where it's
- * from, which difficulties exist and who charted them, and what its hardest chart is like.
- */
 function sentences(
   song: CatalogSong,
   songStats: (ChartStats | null)[] | null,
@@ -125,7 +119,7 @@ function sentences(
       song.illustrator && t.coverBy(song.illustrator),
     ]
       .filter(Boolean)
-      // CJK sentences run on without spaces.
+      // CJK sentences run on without spaces
       .join(/^(zh|ja)/.test(locale) ? "" : " ")
   );
 }
@@ -229,21 +223,18 @@ export const Route = createFileRoute("/charts/$id")({
 function SongNotFound() {
   const t = useT();
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <section className="panel">
-          <h1 className="panel-title">{t.seo.songNotFound}</h1>
-          <p className="meta">
-            {t.song.notFoundBody} <Link to="/charts">{t.song.backToList}</Link>
-          </p>
-        </section>
-      </main>
-    </>
+    <Page>
+      <section className="panel">
+        <h1 className="panel-title">{t.seo.songNotFound}</h1>
+        <p className="meta">
+          {t.song.notFoundBody} <Link to="/charts">{t.song.backToList}</Link>
+        </p>
+      </section>
+    </Page>
   );
 }
 
-/** Up to `limit` other songs, starting after `song` in catalog order so neighbouring pages link to different ones. */
+// starts after `song` in catalog order so neighbouring pages link to different songs
 function related(song: CatalogSong, match: (other: CatalogSong) => boolean, limit = 8) {
   const start = catalogSongs.indexOf(song);
   return [...catalogSongs.slice(start + 1), ...catalogSongs.slice(0, start)]
@@ -272,7 +263,6 @@ function SongLinks({ heading, songs }: { heading: string; songs: CatalogSong[] }
   );
 }
 
-/** The player's record on each of this song's charts once a save is loaded, else the way to have one. */
 function YourRecords({ song }: { song: CatalogSong }) {
   const { loaded } = useSave();
   const t = useT();
@@ -306,15 +296,7 @@ function YourRecords({ song }: { song: CatalogSong }) {
       </div>
       <div className="chart-stats-scroll">
         <table className="song-diff-table">
-          <thead>
-            <tr>
-              {columns.map((name) => (
-                <th key={name} scope="col">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <TableHead names={columns} />
           <tbody>
             {LEVELS.map((level, levelIndex) => {
               if (song.constants[levelIndex] == null) return null;
@@ -417,7 +399,7 @@ function SongPage() {
   const sameArtist = related(song, (other) => other.artist === song.artist);
   const navigate = useNavigate();
   const t = useT();
-  // ← / → step through the catalog like the pager below, unless a field or a modified shortcut wants the key.
+  // ← and → step through the catalog like the pager, unless a field or a modified shortcut wants the key
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const step = { ArrowLeft: previous, ArrowRight: next }[event.key];
@@ -439,141 +421,134 @@ function SongPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [navigate, previous, next]);
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <p className="meta breadcrumb">
-          <Link to="/charts">{t.tabs.charts}</Link> / <ChapterLink chapter={song.chapter} /> /{" "}
-          {song.title}
-        </p>
-        {/* On wide screens two columns that scroll on their own: the song and its links to other songs on the left,
-         * its charts, records and stats on the right. */}
-        <div className="song-layout">
-          <div className="song-main">
-            <section className="panel song-detail">
-              <div className="song-detail-media">
-                <img
-                  src={gameFile(`/covers/${song.id}.avif`)}
-                  width={1024}
-                  height={540}
-                  alt={
-                    song.illustrator
-                      ? t.seo.coverAltBy(song.title, song.illustrator)
-                      : t.seo.coverAlt(song.title)
-                  }
-                  decoding="async"
-                  fetchPriority="high"
-                />
-              </div>
-              <div className="song-detail-body">
-                <h1 className="panel-title">{song.title}</h1>
-                <p className="meta">
-                  <Link to="/charts" search={{ q: song.artist }} className="artist-link">
-                    {song.artist}
-                  </Link>{" "}
-                  · <ChapterLink chapter={song.chapter} className="chapter-link" />
-                </p>
-                {song.illustrator && (
-                  <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>
-                )}
-                {credential && (
-                  <FavouriteStar key={credential.playerId} credential={credential} song={song.id} />
-                )}
-              </div>
-            </section>
-            <SongLinks heading={t.song.moreFrom(song.chapter)} songs={sameChapter} />
-            <SongLinks heading={t.song.moreBy(song.artist)} songs={sameArtist} />
-          </div>
-          <div className="song-side">
-            <section className="song-scroll" aria-label={t.song.scrollLabel}>
-              {loaded && <YourRecords song={song} />}
-              <ChartGlance id={song.id} charts={charts} />
-              {stats && (
-                <section className="panel chart-stats">
-                  <div className="panel-head">
-                    <h2 className="panel-title">{t.song.chartStats}</h2>
-                  </div>
-                  <div className="chart-stats-scroll">
-                    <table className="song-diff-table">
-                      <thead>
-                        <tr>
-                          <th scope="col">
-                            <span className="sr-only">{t.song.metric}</span>
-                          </th>
+    <Page>
+      <p className="meta breadcrumb">
+        <Link to="/charts">{t.tabs.charts}</Link> / <ChapterLink chapter={song.chapter} /> /{" "}
+        {song.title}
+      </p>
+      <div className="song-layout">
+        <div className="song-main">
+          <section className="panel song-detail">
+            <div className="song-detail-media">
+              <img
+                src={gameFile(`/covers/${song.id}.avif`)}
+                width={1024}
+                height={540}
+                alt={
+                  song.illustrator
+                    ? t.seo.coverAltBy(song.title, song.illustrator)
+                    : t.seo.coverAlt(song.title)
+                }
+                decoding="async"
+                fetchPriority="high"
+              />
+            </div>
+            <div className="song-detail-body">
+              <h1 className="panel-title">{song.title}</h1>
+              <p className="meta">
+                <Link to="/charts" search={{ q: song.artist }} className="artist-link">
+                  {song.artist}
+                </Link>{" "}
+                · <ChapterLink chapter={song.chapter} className="chapter-link" />
+              </p>
+              {song.illustrator && <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>}
+              {credential && (
+                <FavouriteStar key={credential.playerId} credential={credential} song={song.id} />
+              )}
+            </div>
+          </section>
+          <SongLinks heading={t.song.moreFrom(song.chapter)} songs={sameChapter} />
+          <SongLinks heading={t.song.moreBy(song.artist)} songs={sameArtist} />
+        </div>
+        <div className="song-side">
+          <section className="song-scroll" aria-label={t.song.scrollLabel}>
+            {loaded && <YourRecords song={song} />}
+            <ChartGlance id={song.id} charts={charts} />
+            {stats && (
+              <section className="panel chart-stats">
+                <div className="panel-head">
+                  <h2 className="panel-title">{t.song.chartStats}</h2>
+                </div>
+                <div className="chart-stats-scroll">
+                  <table className="song-diff-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">
+                          <span className="sr-only">{t.song.metric}</span>
+                        </th>
+                        {LEVELS.map(
+                          (level, levelIndex) =>
+                            song.constants[levelIndex] != null && (
+                              <th key={level} scope="col">
+                                <Difficulty level={level} />
+                              </th>
+                            ),
+                        )}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {STAT_ROWS.map(([key, format, help]) => (
+                        <tr key={key} className={GROUP_STARTS.has(key) ? "row-group" : undefined}>
+                          <td className="meta">
+                            {t.song.stats[key]}
+                            {help && (
+                              <abbr
+                                className="stat-help"
+                                title={t.song.help[key as keyof Messages["song"]["help"]]}
+                              >
+                                ?
+                              </abbr>
+                            )}
+                          </td>
                           {LEVELS.map(
                             (level, levelIndex) =>
                               song.constants[levelIndex] != null && (
-                                <th key={level} scope="col">
-                                  <Difficulty level={level} />
-                                </th>
+                                <td key={level} className="num">
+                                  {stats[levelIndex] ? format(stats[levelIndex]!, t) : "-"}
+                                </td>
                               ),
                           )}
                         </tr>
-                      </thead>
-                      <tbody>
-                        {STAT_ROWS.map(([key, format, help]) => (
-                          <tr key={key} className={GROUP_STARTS.has(key) ? "row-group" : undefined}>
-                            <td className="meta">
-                              {t.song.stats[key]}
-                              {help && (
-                                <abbr
-                                  className="stat-help"
-                                  title={t.song.help[key as keyof Messages["song"]["help"]]}
-                                >
-                                  ?
-                                </abbr>
-                              )}
-                            </td>
-                            {LEVELS.map(
-                              (level, levelIndex) =>
-                                song.constants[levelIndex] != null && (
-                                  <td key={level} className="num">
-                                    {stats[levelIndex] ? format(stats[levelIndex]!, t) : "-"}
-                                  </td>
-                                ),
-                            )}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </section>
-              )}
-              <TopPlays id={song.id} tops={tops} />
-              {!loaded && <YourRecords song={song} />}
-            </section>
-            {/* Outside the scroll area so it stays put from one song to the next (← and → follow it too). */}
-            <nav className="song-pager" aria-label={t.song.adjacent}>
-              <Link
-                to="/charts/$id"
-                params={{ id: previous.id }}
-                className="arrow-row import-option song-pager-prev"
-              >
-                <span className="arrow-chip">
-                  <Arrow />
-                </span>
-                <span>
-                  <span className="import-description">{t.song.previous}</span>
-                  <strong>{previous.title}</strong>
-                </span>
-              </Link>
-              <Link
-                to="/charts/$id"
-                params={{ id: next.id }}
-                className="arrow-row import-option song-pager-next"
-              >
-                <span>
-                  <span className="import-description">{t.song.next}</span>
-                  <strong>{next.title}</strong>
-                </span>
-                <span className="arrow-chip">
-                  <Arrow />
-                </span>
-              </Link>
-            </nav>
-          </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            )}
+            <TopPlays id={song.id} tops={tops} />
+            {!loaded && <YourRecords song={song} />}
+          </section>
+          {/* outside the scroll area so it stays in place from one song to the next */}
+          <nav className="song-pager" aria-label={t.song.adjacent}>
+            <Link
+              to="/charts/$id"
+              params={{ id: previous.id }}
+              className="arrow-row import-option song-pager-prev"
+            >
+              <span className="arrow-chip">
+                <Arrow />
+              </span>
+              <span>
+                <span className="import-description">{t.song.previous}</span>
+                <strong>{previous.title}</strong>
+              </span>
+            </Link>
+            <Link
+              to="/charts/$id"
+              params={{ id: next.id }}
+              className="arrow-row import-option song-pager-next"
+            >
+              <span>
+                <span className="import-description">{t.song.next}</span>
+                <strong>{next.title}</strong>
+              </span>
+              <span className="arrow-chip">
+                <Arrow />
+              </span>
+            </Link>
+          </nav>
         </div>
-      </main>
-    </>
+      </div>
+    </Page>
   );
 }

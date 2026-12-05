@@ -1,10 +1,7 @@
 import type { CSSProperties } from "react";
 import { activeMods, type ModId, multiplierOf } from "../modifiers";
 
-/**
- * Each modifier's glyph, path data stroked in a 24 by 24 box: the ones Phigros++ draws in the game
- * (`mod/phigrospp/lua/modifiers.lua`).
- */
+// same glyphs as `mod/phigrospp/lua/modifiers.lua`, stroked in a 24x24 box
 export const MOD_PATHS: Record<ModId, string> = {
   EZ: "M9 7 4 12l5 5M15 7l5 5-5 5M10 12h4",
   HR: "M4 7l5 5-5 5M20 7l-5 5 5 5M12 9v6",
@@ -16,13 +13,11 @@ export const MOD_PATHS: Record<ModId, string> = {
   PF: "M6 12a6 6 0 1 0 12 0a6 6 0 1 0-12 0M12 3v18",
   RD: "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3",
 };
-/** The plates' colours by kind (easier, harder, neither), osu!'s. */
+// osu!'s colours for easier, harder and neutral
 export const MOD_COLORS = ["#b2ff66", "#ff6666", "#8c66ff"];
 
-/** What the modifiers make of the score: ×1.19. */
 export const multiplierLabel = (mods: number) => `×${multiplierOf(mods).toFixed(2)}`;
 
-/** The modifiers a score was played with, a small plate each, named on hover. Nothing without any. */
 export function Modifiers({ mods }: { mods: number }) {
   if (!mods) return null;
   return (

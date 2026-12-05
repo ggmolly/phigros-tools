@@ -1,9 +1,4 @@
-/*
- * What tells one error from another, for /admin (components/admin/errors.tsx) and the posts of new ones
- * (server/discord.ts): the same error on two devices is one, and whether it came back after it was said fixed.
- */
-
-// the same error on two devices differs by the folders its files are in and by the ids in it: they're one
+// drops what differs for the same error on two devices: the folders of its files and the ids in it
 export const shape = (text: string) =>
   text
     .replace(/(^|[\s'"(])(?:\/[^\s/:'"]+){2,}\//g, "$1…/")
@@ -12,10 +7,7 @@ export const shape = (text: string) =>
 export const newer = (version: string, than: string) =>
   version.localeCompare(than, "en", { numeric: true }) > 0;
 
-/**
- * Whether an error said fixed is back, seen in `version` at `at`: after a release of Phigros++, a later one has it.
- * after a build of the site, another one has it since.
- */
+// a Phigros++ error is back when a later release has it, a site error when another build has it after the fix
 export const isBack = (
   source: string,
   mark: { version: string; at: number },

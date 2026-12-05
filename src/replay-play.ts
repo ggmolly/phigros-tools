@@ -4,10 +4,7 @@ import { lifted, type ReplayFrame, type ReplayHeader } from "./pigeon";
 import { type Chart, countUpTo, type RawChart } from "./player/chart";
 import type { Play } from "./player/render";
 
-/** What the chart player draws of a replay, judged or followed live: the fingers, and the play on the chart's notes. */
-
-// the fingers look like the game's taps mod (mod/mods/taps.lua): a diamond on the recorded screen with a dark outline,
-// yellow on the frame it lands, and a lifted finger fading out where it ended
+// like the taps mod (mod/mods/taps.lua): an outlined diamond, yellow on the frame it lands, fading out once lifted
 const TAP = 110;
 const OUTLINE = 14;
 const FADE = 0.35; // seconds of song time
@@ -15,7 +12,7 @@ const TRAIL = 0.2; // how long a finger's path stays behind it
 const LANDED = "255 217 77";
 const HELD = "255 255 255";
 
-/** The fingers at song time t and the ones lifted just before, mapped from the recorded screen (bottom left origin). */
+// the recorded screen has its origin at the bottom left
 export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
   return (ctx: CanvasRenderingContext2D, t: number, W: number, H: number) => {
     const scale = H / header.height;
@@ -35,7 +32,7 @@ export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
     };
     const index = countUpTo(frames, t, (frame) => frame.t) - 1;
     if (index < 0) return;
-    // the path of held fingers over the last TRAIL seconds, one segment per frame, thinner and fainter with age
+    // one segment per frame, thinner and fainter with age
     let start = index;
     while (start > 0 && frames[start - 1]!.t > t - TRAIL) start--;
     const last = new Map<number, { x: number; y: number }>();
@@ -58,7 +55,7 @@ export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
       }
     }
     ctx.globalAlpha = 1;
-    // lifted fingers of the last FADE seconds, oldest first so newer ones draw on top
+    // oldest first so newer ones draw on top
     let from = index;
     while (from > 0 && frames[from - 1]!.t > t - FADE) from--;
     for (let i = from; i <= index; i++)
@@ -71,7 +68,7 @@ export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
   };
 }
 
-/** The judged play laid on the parsed chart's notes: a line's notes are its notes above, then below. */
+// a line's parsed notes are its notes above, then below
 export function toPlay(
   raw: RawChart,
   chart: Chart,
@@ -89,7 +86,6 @@ export function toPlay(
       hits.push({ sec: hit.hit, type: note.type });
   }
   hits.sort((a, b) => a.sec - b.sec);
-  // the judgements in the order they came, each with the counts and the max combo up to it
   const KINDS = ["perfect", "good", "bad", "miss"] as const;
   const byTime = [...result.hits].sort((a, b) => a.t - b.t);
   const counts: [number, number, number, number][] = [];
@@ -110,7 +106,6 @@ export function toPlay(
       counts: counts[countUpTo(byTime, t, (hit) => hit.t) - 1] ?? [0, 0, 0, 0],
     };
   };
-  // drags and flicks are judged on time, they have no timing to show
   const timing: Play["timing"] = [];
   let average = 0;
   for (const hit of [...result.hits].sort((a, b) => (a.hit ?? a.t) - (b.hit ?? b.t))) {

@@ -1,9 +1,7 @@
 import { apply, type Id, type Op, type Project } from "./project";
 
-/** What the editor shows: a new object each time any of it changes. */
 export type State = {
   doc: Project;
-  /** the selected notes and events */
   selection: ReadonlySet<Id>;
   /** the line being edited */
   line?: Id;
@@ -11,12 +9,8 @@ export type State = {
   canRedo: boolean;
 };
 
-/**
- * An open project and its history. A gesture previews its ops as often as it likes (each preview replaces the last,
- * so a drag is always one set of ops from where it started) then commits them as one step to undo. Every committed
- * step, undo and redo included, is told to `heard` as the ops to apply elsewhere; ops applied elsewhere come in
- * through `remote`, under a running gesture and outside the history.
- */
+// a gesture's previews each replace the last, then commit as one undo step. each committed step is
+// told to `heard`, and ops from elsewhere come in through `remote`, outside the history
 export function session(start: Project, heard: (ops: Op[]) => void) {
   let state: State = { doc: start, selection: new Set(), canUndo: false, canRedo: false };
   // the document under the gesture, what the gesture did to it and how to take that back
@@ -62,14 +56,14 @@ export function session(start: Project, heard: (ops: Op[]) => void) {
     get state() {
       return state;
     },
-    /** For useSyncExternalStore, with `state` as the snapshot. */
+    /** for useSyncExternalStore, with `state` as the snapshot */
     subscribe(watcher: () => void) {
       watchers.add(watcher);
       return () => watchers.delete(watcher);
     },
     preview,
     cancel,
-    /** Ends the gesture as one step, of `ops` when given instead of the last preview. */
+    /** ends the gesture as one step, of `ops` when given instead of the last preview */
     commit(ops?: Op[]) {
       if (ops) preview(ops);
       if (!base) return;

@@ -1,9 +1,8 @@
 import { type Chart, countUpTo } from "./chart";
 
-/** time moved forward by less than a jump: it passed, it wasn't a seek */
+// a small step forward means time passed, a bigger one is a seek
 export const stepped = (prev: number, t: number) => t > prev && t - prev < 0.25;
 
-/** Calls `each` for the hits passed since the last frame (prev, t], unless that jump was a seek. */
 export function passed(
   hits: Chart["hits"],
   prev: number,
@@ -15,16 +14,12 @@ export function passed(
     each(hits[i]!);
 }
 
-/**
- * The song's time in seconds: the music's own while it plays. With no music, or when the browser refused it until the
- * page is clicked, time runs on a wall clock at `rate` (play() brings the music back).
- */
+// follows the music while it plays. with no music, or when the browser refuses to play it until a click, time
+// runs on a wall clock at `rate`
 export class Clock {
-  /** seconds into the music where time 0 falls */
   lead = 0;
   playing = false;
   rate = 1;
-  /** called when the music's length is known, and when it ends */
   onduration?: () => void;
   onend?: () => void;
   private audio?: HTMLAudioElement;
@@ -33,19 +28,16 @@ export class Clock {
   private base = 0;
   private wall = 0;
 
-  /** `keepPitch` false lets the pitch follow the rate (Half Time, Nightcore) */
   constructor(private keepPitch = true) {}
 
   get duration() {
     return this.audio?.duration || 0;
   }
 
-  /** true when time doesn't follow music */
   get silent() {
     return !this.audio || this.refused;
   }
 
-  /** Plays `src`, or no music at all. */
   load(src?: string) {
     this.pause();
     this.refused = false;
@@ -74,7 +66,6 @@ export class Clock {
     if (this.audio) this.audio.currentTime = Math.max(0, t + this.lead);
   }
 
-  /** Resolves to whether the music plays: the browser refuses it until the page was clicked. */
   async play() {
     this.base = this.now();
     this.wall = performance.now();

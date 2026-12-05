@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
 import { Arrow, BackLink } from "../components/arrow";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { Share, score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
 import { Lobby, Matches, RoomName, Standings } from "../components/rooms";
@@ -14,7 +14,7 @@ import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
 
 // a room changes all the time and is its players' own, so it stays out of search results. its link previews show its
-// latest match (server/card.tsx)
+// latest match (server/cards/)
 export const Route = createFileRoute("/rooms/$id")({
   loader: async ({ params }) => {
     const page = await getRoom({ data: params.id });
@@ -120,69 +120,62 @@ function RoomPage() {
     ? shown.players.filter((seat) => !seat.watching).length
     : page.open?.players;
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell room-page">
-        <div className="chart-player-bar">
-          <BackLink to="/rooms">{t.tabs.rooms}</BackLink>
-          <div className="chart-player-heading">
-            <h1 className="panel-title">
-              <RoomName name={shown?.name ?? page.name} locked={!!page.open?.locked} />
-            </h1>
-            <p className="meta">
-              {page.open ? t.rooms.players(players ?? 0, ROOM_PLAYERS) : t.rooms.closed}
-              {playing && ` · ${t.rooms.playing}`}
-              {!!shown?.watchers && ` · ${t.rooms.watchers(shown.watchers)}`}
-            </p>
-          </div>
-          <span className="room-actions">
-            {page.open && (
-              <a className="btn" href={roomLink(page.id)}>
-                {t.rooms.join} <Arrow />
-              </a>
-            )}
-            {page.open && !live && (
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => (page.open?.locked ? setAsking(true) : watching.watch(""))}
-              >
-                {t.rooms.watch}
-              </button>
-            )}
-            <Share />
-          </span>
+    <Page className="room-page">
+      <div className="chart-player-bar">
+        <BackLink to="/rooms">{t.tabs.rooms}</BackLink>
+        <div className="chart-player-heading">
+          <h1 className="panel-title">
+            <RoomName name={shown?.name ?? page.name} locked={!!page.open?.locked} />
+          </h1>
+          <p className="meta">
+            {page.open ? t.rooms.players(players ?? 0, ROOM_PLAYERS) : t.rooms.closed}
+            {playing && ` · ${t.rooms.playing}`}
+            {!!shown?.watchers && ` · ${t.rooms.watchers(shown.watchers)}`}
+          </p>
         </div>
-        <WatchDialog
-          open={asking && !live}
-          error={watching.error}
-          onWatch={watching.watch}
-          onClose={() => setAsking(false)}
+        <span className="room-actions">
+          {page.open && (
+            <a className="btn" href={roomLink(page.id)}>
+              {t.rooms.join} <Arrow />
+            </a>
+          )}
+          {page.open && !live && (
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => (page.open?.locked ? setAsking(true) : watching.watch(""))}
+            >
+              {t.rooms.watch}
+            </button>
+          )}
+          <Share />
+        </span>
+      </div>
+      <WatchDialog
+        open={asking && !live}
+        error={watching.error}
+        onWatch={watching.watch}
+        onClose={() => setAsking(false)}
+      />
+      {watching.error === "full" && !asking && <p className="meta">{t.rooms.tooMany}</p>}
+      {page.open?.locked && !live && (
+        <section className="panel">
+          <p className="meta">{t.rooms.private}</p>
+        </section>
+      )}
+      {live && followed && (
+        <RoomWatch
+          key={followed.at}
+          chart={followed.chart}
+          player={followed.player}
+          frames={watching.frames}
         />
-        {watching.error === "full" && !asking && <p className="meta">{t.rooms.tooMany}</p>}
-        {page.open?.locked && !live && (
-          <section className="panel">
-            <p className="meta">{t.rooms.private}</p>
-          </section>
-        )}
-        {live && followed && (
-          <RoomWatch
-            key={followed.at}
-            chart={followed.chart}
-            player={followed.player}
-            frames={watching.frames}
-          />
-        )}
-        {shown && (
-          <Lobby
-            room={shown}
-            following={followed?.player.id}
-            onFollow={live ? follow : undefined}
-          />
-        )}
-        {page.standings.length > 0 && <Standings standings={page.standings} />}
-        {page.matches.length > 0 && <Matches matches={page.matches} />}
-      </main>
-    </>
+      )}
+      {shown && (
+        <Lobby room={shown} following={followed?.player.id} onFollow={live ? follow : undefined} />
+      )}
+      {page.standings.length > 0 && <Standings standings={page.standings} />}
+      {page.matches.length > 0 && <Matches matches={page.matches} />}
+    </Page>
   );
 }

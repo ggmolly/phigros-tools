@@ -1,4 +1,5 @@
 import { eq, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { HTTPError } from "nitro/h3";
 import type { PlayerName } from "../src/plays";
 import { ROLES, type Role } from "../src/roles";
@@ -10,7 +11,6 @@ import { addTotals } from "./tell";
 
 const seenAt = new Map<string, number>();
 
-/** The player was just online: any request their game signed says so, at most once a minute. */
 export async function markSeen(key: Uint8Array) {
   const hex = Buffer.from(key).toString("hex");
   const now = Date.now();
@@ -23,20 +23,17 @@ const NUMBERS = 9999;
 const NAME_LENGTH = 32;
 const INTRO_LENGTH = 500;
 
-/** The public keys (hex) holding each role, as data/config.toml names them. */
 const HOLDERS: Record<Role, string[]> = { admin: config.admins };
 
-/** The roles of a profile's key. */
 export function rolesOf(key: Uint8Array): Role[] {
   const hex = Buffer.from(key).toString("hex");
   return ROLES.filter((role) => HOLDERS[role].includes(hex));
 }
 
-/** The first 12 hex characters of the key: the player's id in URLs. */
 export const playerId = (key: Uint8Array) => Buffer.from(key.subarray(0, 6)).toString("hex");
 
-// spaces (line breaks too) collapse to one, then the other unicode "other" characters (controls, bidi overrides,
-// zero widths) are dropped. curly quotes become straight, the game's font draws them as wide as a CJK character
+// drops unicode "other" characters (controls, bidi overrides, zero widths) and straightens curly quotes,
+// which the game's font draws as wide as a CJK character
 export function clean(name: string, length = NAME_LENGTH): string {
   const cleaned = name
     .normalize("NFC")
@@ -60,15 +57,16 @@ function cleanIntro(intro: string): string {
   return [...cleaned].slice(0, INTRO_LENGTH).join("");
 }
 
-/** A player as every list names them. */
-export const NAME = {
-  id: t.players.id,
-  name: t.players.name,
-  number: t.players.number,
-  avatar: t.players.avatar,
-};
+type Named = "id" | "name" | "number" | "avatar";
+// of the players table or an alias of it
+export const nameIn = <T extends Record<Named, AnyPgColumn>>(of: T): Pick<T, Named> => ({
+  id: of.id,
+  name: of.name,
+  number: of.number,
+  avatar: of.avatar,
+});
+export const NAME = nameIn(t.players);
 
-/** The key of a player's id, undefined for no such player. */
 export const keyOf = cached(
   async (id: string) => {
     const [found] = await db
@@ -82,7 +80,7 @@ export const keyOf = cached(
 // a player registering announces their id (server/routes/api/profile.put.ts)
 whenChanged("player:", (id) => keyOf.drop((of) => of === id));
 
-/** Whether the player of an id may hold a role, without asking the database. */
+// an id is a prefix of the key, so no database read is needed
 export const mayHold = (id: string, role: Role) => HOLDERS[role].some((hex) => hex.startsWith(id));
 
 export async function player(key: Uint8Array): Promise<PlayerName | undefined> {
@@ -90,10 +88,8 @@ export async function player(key: Uint8Array): Promise<PlayerName | undefined> {
   return found;
 }
 
-/**
- * Registers the key under its Phigros name, or follows a rename. The number is kept when it's free for the new name,
- * otherwise a random free one: the client never chooses it. "GUEST" is the name of a guest who never set one.
- */
+// the number stays when it's free for the new name, else a random free one: the client never picks it
+// "GUEST" is the name of a guest who never set one
 export async function setName(key: Uint8Array, raw: string): Promise<PlayerName> {
   const name = clean(raw);
   if (!name || name === "GUEST") throw new HTTPError({ status: 400, body: { code: "no-name" } });
@@ -134,11 +130,8 @@ export async function setName(key: Uint8Array, raw: string): Promise<PlayerName>
   });
 }
 
-/**
- * What the player shows on their Phigros profile: their self-introduction ("" when they kept the game's placeholder or
- * don't share it), avatar and background (the game's keys, "" for its defaults), and whether they're left out of the
- * leaderboards (their page still opens from its link). Whether the leaderboards show them otherwise now.
- */
+// intro is "" for the game's placeholder or when not shared, avatar and background "" for the game's defaults
+// returns whether the leaderboards now show them otherwise
 export async function setLook(
   key: Uint8Array,
   look: { intro: string; avatar: string; background: string; unlisted: boolean },
@@ -159,7 +152,7 @@ export async function setLook(
   return !!row?.moved;
 }
 
-/** The player's RKS, which keeps when it last changed so the earlier player to reach it ranks first. Whether it changed. */
+// rks_at keeps when the RKS last changed, so the earlier player to reach it ranks first
 export async function setRks(tx: Tx, key: Uint8Array, rks: number) {
   const now = Date.now();
   const { players } = t;
@@ -174,7 +167,7 @@ export async function setRks(tx: Tx, key: Uint8Array, rks: number) {
       moved: sql<boolean>`old.rks <> new.rks`,
       counted: sql<number>`(new.rks > 0)::int - (old.rks > 0)::int`,
     });
-  // told before the transaction is over: one that fails leaves the bot's count wrong until it reads the totals again
+  // sent before the transaction ends: if it fails, the bot's count stays wrong until it reads the totals again
   if (row?.counted) void addTotals({ players: row.counted });
   return !!row?.moved;
 }

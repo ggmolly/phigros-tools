@@ -10,9 +10,9 @@ import {
   type Line,
   Narrow,
   Panel,
+  perStep,
   RANGES,
   route,
-  STEP,
   Table,
   timed,
   useLogs,
@@ -33,9 +33,8 @@ const SHORTCUTS = [
   ["Replays", "_msg:replay.*"],
   ["Admins", "_msg:admin.*"],
 ] as const;
-// what a line shows closed, the rest opens with it
+// fields shown on a closed line, the others show when it opens
 const SHOWN = ["method", "route", "status", "ms", "code", "error", "message", "room", "song"];
-/** The fields the lines found are counted by, each value narrowing the search to it or away from it. */
 const COUNTED = [
   ["level", "Level"],
   ["_msg", "Event"],
@@ -49,7 +48,7 @@ const COUNTED = [
 ] as const;
 const LEVELS = { info: "rgb(255 255 255 / 0.5)", warn: "var(--warn)", error: "var(--bad)" };
 const PAGE = 200;
-// the lines' own fields, which say nothing to narrow by
+// VictoriaLogs internal fields, useless to filter by
 const OWN = ["_stream", "_stream_id"];
 
 function Found({ line }: { line: Line }) {
@@ -102,17 +101,14 @@ function Found({ line }: { line: Line }) {
   );
 }
 
-/**
- * The logs to search: a LogsQL query over a time, how many lines it finds over that time by level, what they have
- * in common to narrow by, and the lines, newest first, each opening on its fields. A query that counts
- * (`| stats ...`) shows its rows as a table instead.
- */
+// a query that counts (`| stats ...`) shows its rows as a table instead of lines
 export function LogsTab() {
   const { range = "24h", q = "" } = route.useSearch();
   const [follow, setFollow] = useState(false);
   const [filter = "", ...pipes] = q.split(" | ");
-  const asked = `_time:${range} (${filter.trim() || "*"})`;
-  // the lines shown are those before a time, the newest without it: a new search starts from the newest again
+  const matched = `(${filter.trim() || "*"})`;
+  const asked = `_time:${range} ${matched}`;
+  // `before` pages to older lines but only for the query it was set on, so a new search starts from the newest
   const [older, setOlder] = useState<{ of: string; before: string }>();
   const before = older?.of === asked ? older.before : undefined;
   const setBefore = (time?: string) => setOlder(time ? { of: asked, before: time } : undefined);
@@ -125,9 +121,13 @@ export function LogsTab() {
     follow && !before ? 5000 : 0,
   );
   const over = useLogs(
-    `${asked} | stats by (_time:${STEP[range]}) ${Object.keys(LEVELS)
-      .map((level) => `count() if (level:=${level}) ${level}`)
-      .join(", ")}`,
+    perStep(
+      range,
+      matched,
+      Object.keys(LEVELS)
+        .map((level) => `count() if (level:=${level}) ${level}`)
+        .join(", "),
+    ),
     5000,
     follow ? 5000 : 0,
   );
@@ -197,7 +197,6 @@ export function LogsTab() {
               empty="The query counted nothing."
               columns={fields.map((field) => ({
                 name: field,
-                // a column of numbers sorts as numbers
                 of: (row) =>
                   row[field] !== "" && !Number.isNaN(Number(row[field]))
                     ? Number(row[field])
@@ -208,7 +207,7 @@ export function LogsTab() {
           ) : (
             <>
               {lines.map((line, at) => (
-                // lines of one instant are told apart by their place among them, counted from the oldest
+                // lines with the same `_time` are keyed by their rank among them, counted from the oldest
                 <Found
                   key={`${line._time} ${lines.slice(at).filter((each) => each._time === line._time).length}`}
                   line={line}

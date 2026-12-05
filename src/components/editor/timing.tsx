@@ -11,6 +11,7 @@ import {
 } from "../../editor/edit";
 import { TPB } from "../../editor/project";
 import { tickOf } from "../../editor/time";
+import { Group } from "../primitives";
 import { useEditor, useEditorT, useFrame } from "./context";
 import { Field, numeric } from "./inspector";
 
@@ -31,7 +32,6 @@ function tickOfText(text: string, bar: number) {
   return b && Number(b) >= 1 && Number(n) >= 1 ? Math.round(beats * TPB) : undefined;
 }
 
-/** The tempo points, how a change to them treats the notes, the tap for BPM and the offset. */
 export function Timing() {
   const t = useEditorT().timing;
   const { session, state, marks, clock, seek, taps, tap } = useEditor();
@@ -116,8 +116,7 @@ export function Timing() {
 
       <section>
         <h3 className="field-label">{t.keep}</h3>
-        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset. */}
-        <div className="seg" role="group" aria-label={t.keep}>
+        <Group label={t.keep}>
           {KEEPS.map((k) => (
             <button
               key={k}
@@ -129,7 +128,7 @@ export function Timing() {
               {k === "beat" ? t.keepBeat : t.keepTime}
             </button>
           ))}
-        </div>
+        </Group>
         <p className="meta">{keep === "beat" ? t.keepBeatNote : t.keepTimeNote}</p>
       </section>
 

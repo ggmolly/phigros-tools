@@ -19,7 +19,6 @@ type Files = {
   setCover: (cover: ProjectFile) => void;
 };
 
-/** The project's lines, the selection, tempo, song and checks, a tab each. */
 export function Panels(files: Files) {
   const t = useEditorT();
   const { issues, taps, state } = useEditor();

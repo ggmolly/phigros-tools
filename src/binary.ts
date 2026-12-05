@@ -12,7 +12,6 @@ export class ParseError extends Error {
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
-/** Bounded reader for Phigros' little-endian format. */
 export class Reader {
   private readonly view: DataView;
   private bit = 0;
@@ -132,11 +131,10 @@ export class Reader {
 
 const encoder = new TextEncoder();
 
-/** Writes what Reader reads: the same calls in the same order give the bytes back. */
 export class Writer {
   private readonly out: number[] = [];
   private readonly scratch = new DataView(new ArrayBuffer(4));
-  // 8 when no byte of bools is open
+  // 8 when no byte of packed bools is open
   private bit = 8;
 
   bool(value: boolean) {

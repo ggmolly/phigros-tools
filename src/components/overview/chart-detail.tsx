@@ -6,7 +6,7 @@ import { LEVELS } from "../../modules";
 import type { PlayStatus } from "../../plays";
 import { Watch } from "../player";
 import { PlayStatusLabel } from "../plays";
-import { PhiSlot, Rank, Slider, score7, signed } from "../primitives";
+import { Group, PhiSlot, Rank, Slider, score7, signed } from "../primitives";
 
 const MIN_ACCURACY = 70; // chart RKS is zero below this
 
@@ -45,7 +45,6 @@ function AccuracySlider({ value, onChange }: { value: number; onChange: (value: 
   );
 }
 
-/** The selected chart: its record, the song's other difficulties, and the accuracy simulator. */
 export function ChartDetail({
   ranking,
   chart,
@@ -55,11 +54,10 @@ export function ChartDetail({
   onPick,
   best,
 }: {
-  /** The chart's best as the server keeps it, with its replay. */
   best?: { status: PlayStatus; replay: string | null };
   ranking: RankingResult;
   chart: ChartMetric;
-  /** Not in the save yet: `ranking` doesn't contain it, so the projection adds it. */
+  // not in the save yet: `ranking` lacks it, so the projection adds it
   unplayed: boolean;
   accuracy: string;
   onAccuracy: (value: string) => void;
@@ -126,8 +124,7 @@ export function ChartDetail({
         )}
       </p>
       <div className="score-bar">
-        {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default browser styling (border/padding) would need a reset; role="group" is valid ARIA for a button group. */}
-        <div className="level-picker" role="group" aria-label={t.common.difficulty}>
+        <Group label={t.common.difficulty} className="level-picker">
           {songLevels.map(({ constant, levelIndex, record }) => (
             <button
               key={levelIndex}
@@ -145,7 +142,7 @@ export function ChartDetail({
               <span className="level-name">{LEVELS[levelIndex]}</span>
             </button>
           ))}
-        </div>
+        </Group>
         <p className={`score-value${unplayed ? " muted" : ""}`}>{score7(chart.score)}</p>
         <p className="score-accuracy">
           {unplayed ? t.overview.notPlayed : `${chart.accuracy.toFixed(2)}%`}

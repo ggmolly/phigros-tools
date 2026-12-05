@@ -5,10 +5,9 @@ import type { DeskWindow } from "../../editor-pair";
 import { useFormat, useLocale } from "../../i18n";
 import { useEditorT } from "./context";
 
-/** The link's state, rendered again each time it changes. */
 export const useLink = (link: EditorLink) => useSyncExternalStore(link.subscribe, () => link.state);
 
-/** Whether the pair is linked, and so whether this end hears the sound and may move the playhead. */
+/** whether linked, and so whether this end hears the sound and may move the playhead */
 export function linkedTo(state: LinkState, as: Side) {
   const linked = state.sync !== "idle";
   return {
@@ -21,7 +20,6 @@ export function linkedTo(state: LinkState, as: Side) {
 
 const PANEL = "editor-pair";
 
-/** The transport's Pair button, saying how pairing stands, and the panel it opens. */
 export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signedIn: boolean }) {
   const t = useEditorT().pair;
   const state = useLink(link);
@@ -74,7 +72,7 @@ export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signe
 function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Side }) {
   const t = useEditorT().pair;
   const { desk, error, paired, sync, transport, audio } = state;
-  // slow and budget only refused one request, the window stays
+  // "slow" and "budget" only refused one request, so the window stays
   const said = error && error in t.errors ? t.errors[error as keyof typeof t.errors] : undefined;
   const passing = error === "slow" || error === "budget";
   if (said && !passing) return <p className="warning">{said}</p>;
@@ -139,7 +137,6 @@ function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Si
   );
 }
 
-/** What the game lists about a window: its device, address, country and whether it is on the game's network. */
 function Seat({ window, game }: { window: DeskWindow; game: boolean }) {
   const t = useEditorT().pair;
   const locale = useLocale();
@@ -154,7 +151,7 @@ function Seat({ window, game }: { window: DeskWindow; game: boolean }) {
   );
 }
 
-/** Four digits, sent as soon as the fourth is typed. */
+// sent as soon as the fourth digit is typed
 function Pin({ link, tries, wrong }: { link: EditorLink; tries: number; wrong: boolean }) {
   const t = useEditorT().pair;
   const [typed, setTyped] = useState("");
@@ -181,7 +178,7 @@ function Pin({ link, tries, wrong }: { link: EditorLink; tries: number; wrong: b
   );
 }
 
-/** The game's end, to try pairing with two windows: the windows to pair with and the PIN. Development only. */
+// the game's side, to try pairing with two windows in development
 function GameSeat({ link, state }: { link: EditorLink; state: LinkState }) {
   const { desk, pin } = state;
   return (
@@ -204,7 +201,7 @@ function GameSeat({ link, state }: { link: EditorLink; state: LinkState }) {
   );
 }
 
-/** The window's two questions, which project to edit and which version of it to keep, until one is answered. */
+// asks which project to edit and which version of it to keep, until one is answered
 export function Questions({ link }: { link: EditorLink }) {
   const { question } = useLink(link);
   const dialog = useRef<HTMLDialogElement>(null);

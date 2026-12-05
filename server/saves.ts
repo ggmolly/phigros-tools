@@ -1,16 +1,19 @@
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { unzipSync, zipSync } from "fflate";
-import { HTTPError } from "nitro/h3";
+import { type H3Event, HTTPError } from "nitro/h3";
 import { MODULE_NAMES } from "../src/modules";
 import { pack, unpack } from "../src/signing";
+import { signed } from "./auth";
 import { cached, whenChanged } from "./cache";
 import { db } from "./db";
+import { or404 } from "./page";
+import { player } from "./players";
+import { declaredLines } from "./records";
 import { offers, saves } from "./schema";
 
-// a player's whole save, as their game's cloud save would be: a zip of its modules, each still encrypted the game's way
-// (see src/save.ts), and the game's summary of it (CloudSaveSummary, base64), which says its save version. next to it,
-// the offer: a save the player sent from the site, that their game offers to load once
+// a zip of the save's modules still encrypted the game's way (src/save.ts) and its base64 CloudSaveSummary
+// the offer is a save sent from the site that the game offers to load once
 const DIR = "./data/saves";
 mkdirSync(DIR, { recursive: true });
 
@@ -25,7 +28,7 @@ async function stored(slot: Slot, id: string) {
   return row;
 }
 
-/** The game's module files and its summary as Phigros++ sends them (see pack). Returns when it was stored (ms). */
+// as Phigros++ sends them (see pack)
 export async function storeSave(id: string, body: Uint8Array, slot: Slot = "saves") {
   if (body.length > MAX) throw HTTPError.status(413, "Save too large");
   const { summary, ...files } = unpack(body);
@@ -46,31 +49,27 @@ export async function storeSave(id: string, body: Uint8Array, slot: Slot = "save
   return row.updated;
 }
 
-/**
- * The player's uploaded save for their game to load (CloudSaveManager.LoadFromFolder), packed like it was sent: when
- * it was uploaded (ms), its summary when it came with one, and its module files. Undefined when there's none.
- */
-export async function savedSaveFiles(id: string, typed: string, slot: Slot = "saves") {
-  const row = await stored(slot, id);
-  if (!row) return undefined;
+// packed like it was sent, for the game's CloudSaveManager.LoadFromFolder: only the player who stored it gets it
+export async function sendSave(event: H3Event, slot: Slot) {
+  const { key } = await signed(event);
+  const { id } = or404(await player(key));
+  const row = or404(await stored(slot, id));
   const encoder = new TextEncoder();
-  return pack({
+  const files = pack({
     updated: encoder.encode(String(row.updated)),
-    typed: encoder.encode(typed),
+    typed: encoder.encode(await declaredLines(key)),
     ...(row.summary ? { summary: encoder.encode(row.summary) } : {}),
     ...unzipSync(readFileSync(path(slot, id))),
   });
+  return new Response(files, { headers: { "content-type": "application/octet-stream" } });
 }
 
-/** Where a player's uploaded save is kept, and its summary when it came with one. */
 export const saveFile = (id: string) => path("saves", id);
 export const savedSummary = async (id: string) => (await stored("saves", id))?.summary ?? undefined;
 
-/** When the save of the slot was stored (ms), undefined when there's none. */
 export const savedAt = cached(async (id: string, slot: Slot) => (await stored(slot, id))?.updated);
 whenChanged("player:", (id) => savedAt.drop((of) => of === id));
 
-/** Forgets the offer once the game loaded or declined it. */
 export async function dropOffer(id: string) {
   await db.delete(offers).where(eq(offers.id, id));
   rmSync(path("offers", id), { force: true });

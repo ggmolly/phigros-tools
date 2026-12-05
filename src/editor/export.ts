@@ -18,13 +18,10 @@ const BLUR_FROM = 32;
 
 const base = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
-/** the official chart (format 3) of a project as a `.phc` file */
 export const exportPhc = (doc: Project) => encodePhc(bake(doc));
 
-/**
- * One song folder as a zip, the files the game and `scripts/publish-charts.ts` read: `music.<ext>`, `cover.jpg`,
- * `blur.jpg`, `<LEVEL>.phc` and `song.json`, plus `project.json`, the document itself. Pure, `covers` makes the images.
- */
+// the files the game and `scripts/publish-charts.ts` read, plus `project.json`, the document itself
+// pure: `covers` makes the images
 export function exportZip(
   doc: Project,
   files: { audio?: Stored; cover?: Uint8Array; blur?: Uint8Array },
@@ -100,10 +97,8 @@ function openZip(bytes: Uint8Array): Opened {
   return opened;
 }
 
-/**
- * What a file opens as: a `.phc`, an official chart (format 1 or 3) or a zip `exportZip` made, `project.json` first.
- * It is a new project each time, with the file's name as its title unless the zip says it. Anything else is "unknown".
- */
+// a `.phc`, an official chart (format 1 or 3) or a zip from `exportZip`, always as a new project
+// titled with the file's name unless the zip names it
 export async function openFile(file: File): Promise<Opened | "unknown"> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   try {
@@ -129,7 +124,7 @@ function scaled(from: CanvasImageSource, width: number, height: number) {
   return canvas;
 }
 
-/** Browser only. `cover.jpg` (at most 2048 wide) and `blur.jpg` (512 wide) of an image, the way the publisher makes them. */
+// browser only, makes `cover.jpg` (at most 2048 wide) and `blur.jpg` (512 wide) as the publisher does
 export async function covers(image: Stored) {
   const bitmap = await createImageBitmap(new Blob([image.bytes as BlobPart], { type: image.type }));
   const size = (width: number) =>
@@ -143,7 +138,7 @@ export async function covers(image: Stored) {
   return { cover: await jpeg(cover, 0.9), blur: await jpeg(blur, 0.8) };
 }
 
-/** Browser only. Saves bytes as a file the user picks the place of. */
+// browser only
 export function download(bytes: Uint8Array, name: string, type: string) {
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
   Object.assign(document.createElement("a"), { href: url, download: name }).click();

@@ -2,15 +2,14 @@ import { randomBytes } from "node:crypto";
 import { definePlugin } from "nitro";
 import { getCookie, type H3Event } from "nitro/h3";
 import { splitLocale } from "../../src/i18n/locales";
-import { gauges, kept } from "../admin";
 import { clientOf, countryOf } from "../client";
 import { flushEvents } from "../events";
 import { flush, log } from "../log";
 import { SESSION, sessionClaim } from "../session";
+import { gauges, kept } from "../stats";
 
-// what's asked of the server, a line each (server/log.ts): which route, how it went and how long it took, who asked
-// when they signed in, and never what they sent. files, the pages' own beacons and what a page asks the server
-// while it renders are left out unless they fail
+// a line per request, never with what was sent. files, beacons and what a page asks while it renders
+// are left out unless they fail
 
 // a page's path with what names a player, a chart or a room taken out: /players/*, /charts/*/play/*
 const pageOf = (pathname: string) =>

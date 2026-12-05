@@ -3,7 +3,6 @@ import { secOf } from "../../editor/time";
 import type { Issue } from "../../editor/verify";
 import { useEditor, useEditorT } from "./context";
 
-/** What the checks found, a group per kind with where each is: a click goes to it. */
 export function Check() {
   const t = useEditorT();
   const { issues, session, state, marks, seek } = useEditor();

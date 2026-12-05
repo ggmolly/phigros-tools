@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { catalogSong } from "../catalog";
 import type { Challenge, Friendship } from "../friends";
 import { useT } from "../i18n";
@@ -10,37 +10,29 @@ import type { Credential } from "../store";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
 import { PlayerTag } from "./plays";
+import { useProfileData } from "./primitives";
 
-const POLL = 15_000; // who is online changes without the page asking: an open page reads the list again this often
+const POLL = 15_000; // online status changes on its own, so an open page reloads the list this often
 // the requests to answer first, then the friends who are online, the others, and the requests sent
 const ORDER = { incoming: 0, friend: 1, outgoing: 3 };
 const place = (f: Friendship) => ORDER[f.state] + (f.state === "friend" && !f.online ? 1 : 0);
 
-/** The signed-in profile's friends while a page shows them, and what changes them (src/friends.ts). */
 function useFriends(credential: Credential | undefined) {
-  const { fail } = useSave();
-  const [friends, setFriends] = useState<Friendship[]>();
-  const [challenges, setChallenges] = useState<Challenge[]>();
-  const signer = credential?.signer;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail and the signer are that profile's).
-  useEffect(() => {
-    if (!signer) return;
-    // a read that fails later leaves the list as it was
-    const load = (told: (e: unknown) => void) =>
+  const { data, setData, signer, fail } = useProfileData<[Friendship[], Challenge[]?]>(
+    credential,
+    (signer) =>
       import("../friends").then((api) =>
-        Promise.all([
-          api.listFriends(signer).then(setFriends),
-          api.listChallenges(signer).then(setChallenges),
-        ]).catch(told),
-      );
-    void load(fail);
-    const timer = setInterval(() => void load(() => undefined), POLL);
-    return () => clearInterval(timer);
-  }, [credential?.playerId]);
+        Promise.all([api.listFriends(signer), api.listChallenges(signer)]),
+      ),
+    POLL,
+  );
   const change = (act: "addFriend" | "removeFriend") => (player: string) => {
     if (signer)
-      void import("../friends").then((api) => api[act](signer, player)).then(setFriends, fail);
+      void import("../friends")
+        .then((api) => api[act](signer, player))
+        .then((friends) => setData((was) => [friends, was?.[1]]), fail);
   };
+  const [friends, challenges] = data ?? [];
   return { friends, challenges, add: change("addFriend"), remove: change("removeFriend") };
 }
 
@@ -48,7 +40,6 @@ type Friends = Omit<ReturnType<typeof useFriends>, "challenges">;
 
 const songTitle = (id: string) => catalogSong(id.replace(/\.0$/, ""))?.title ?? id;
 
-/** What a friendship says: a request's way, or whether the friend is online and what they play. */
 function Status({ friendship: { state, online, playing } }: { friendship: Friendship }) {
   const t = useT();
   if (state !== "friend") return state === "incoming" ? t.friends.incoming : t.friends.outgoing;
@@ -58,7 +49,17 @@ function Status({ friendship: { state, online, playing } }: { friendship: Friend
   return <b className="status status-verified">{t.friends.playing(`${title} ${playing.level}`)}</b>;
 }
 
-/** What can be done about a player: accept or decline their request, take one back, or remove a friend. */
+function Friend({ friendship }: { friendship: Friendship }) {
+  return (
+    <span className="device-text">
+      <PlayerTag player={friendship.player} />
+      <span className="meta">
+        <Status friendship={friendship} />
+      </span>
+    </span>
+  );
+}
+
 function Actions({
   friendship,
   add,
@@ -92,7 +93,6 @@ function Actions({
   );
 }
 
-/** The signed-in profile's friends and requests, with a field to add one by name and number. */
 export function FriendsPanel({ credential }: { credential: Credential }) {
   const { home } = useSave();
   const t = useT();
@@ -135,12 +135,7 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
             ?.toSorted((a, b) => place(a) - place(b))
             .map((friendship) => (
               <li key={friendship.player.id}>
-                <span className="device-text">
-                  <PlayerTag player={friendship.player} />
-                  <span className="meta">
-                    <Status friendship={friendship} />
-                  </span>
-                </span>
+                <Friend friendship={friendship} />
                 <span className="friend-actions">
                   <Actions friendship={friendship} add={add} remove={remove} />
                 </span>
@@ -168,7 +163,6 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
   );
 }
 
-/** A challenge still open, with its replay to watch. */
 function ChallengeRow({ challenge }: { challenge: Challenge }) {
   const t = useT();
   const { player, sent, song, level, mods, score, replay } = challenge;
@@ -192,7 +186,6 @@ function ChallengeRow({ challenge }: { challenge: Challenge }) {
   );
 }
 
-/** The signed-in profile's friends who are online and what they play, nothing while none are. */
 export function FriendsOnline({ credential }: { credential: Credential }) {
   const t = useT();
   const online = useFriends(credential).friends?.filter((f) => f.state === "friend" && f.online);
@@ -205,12 +198,7 @@ export function FriendsOnline({ credential }: { credential: Credential }) {
       <ul className="device-list">
         {online.map((friendship) => (
           <li key={friendship.player.id}>
-            <span className="device-text">
-              <PlayerTag player={friendship.player} />
-              <span className="meta">
-                <Status friendship={friendship} />
-              </span>
-            </span>
+            <Friend friendship={friendship} />
           </li>
         ))}
       </ul>
@@ -218,7 +206,6 @@ export function FriendsOnline({ credential }: { credential: Credential }) {
   );
 }
 
-/** On another player's page: asks them to be a friend, or says what they already are with what can be done about it. */
 export function FriendBar({ credential, player }: { credential: Credential; player: PlayerName }) {
   const t = useT();
   const { friends, add, remove } = useFriends(credential);
