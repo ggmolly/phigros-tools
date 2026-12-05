@@ -1,0 +1,446 @@
+// takumi calls the cards' components as plain functions outside React, so the React Compiler must not add hooks
+"use no memo";
+
+import { mkdirSync, readFileSync } from "node:fs";
+import { Renderer } from "@takumi-rs/core";
+import { fromJsx } from "@takumi-rs/helpers/jsx";
+import sharp, { type Sharp } from "sharp";
+import { rankOf } from "../../src/components/primitives";
+import { DEFAULT_PALETTE, FOG_LAYOUT } from "../../src/palettes";
+import { CARDS, type PlayerName } from "../../src/plays";
+import { cached } from "../cache";
+import { siteFile } from "../files";
+import { DRAWN } from "../page";
+
+export const { width: RW, height: RH } = CARDS.replay;
+export const TAN = 0.25; // same slope as --skew in style.css
+const SKEW = `skewX(${(-Math.atan(TAN) * 180) / Math.PI}deg)`;
+export const DIM = "rgba(255,255,255,.7)";
+export const FAINT = "rgba(255,255,255,.45)";
+const RIBBON = 104; // profile ribbon height; the avatar tile is cut to it
+
+export type Style = React.CSSProperties;
+
+export const row: Style = { display: "flex", alignItems: "center" };
+export const baseline: Style = { display: "flex", alignItems: "baseline", lineHeight: 1 };
+export const ellipsis: Style = {
+  overflow: "hidden",
+  whiteSpace: "nowrap",
+  textOverflow: "ellipsis",
+};
+
+export const FONT_FAMILY =
+  "Saira, Phi, DejaVu Sans, Noto Sans SC, Noto Sans KR, Noto Sans Armenian";
+export const TEXT: Style = { color: "#fff", fontFamily: FONT_FAMILY, fontWeight: 400 };
+
+// a box as wide and high as given with its sides following the skew
+export const slanted = (width: number, height: number) =>
+  `polygon(${height * TAN}px 0, ${width}px 0, ${width - height * TAN}px 100%, 0 100%)`;
+
+export const counted = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
+
+export const tag = (player: PlayerName) => `#${String(player.number).padStart(4, "0")}`;
+
+// the skewed shape is its own layer so the content stays upright
+export function Para({
+  fill,
+  edge,
+  style,
+  children,
+}: {
+  fill: string;
+  edge?: string;
+  style?: Style;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{ position: "relative", display: "flex", alignItems: "center", zIndex: 0, ...style }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "100%",
+          zIndex: -1,
+          background: fill,
+          transform: SKEW,
+          ...(edge && { borderTop: `3px solid ${edge}` }),
+        }}
+      />
+      {children}
+    </div>
+  );
+}
+
+const rgb = (colour: string) =>
+  colour
+    .slice(1)
+    .match(/../g)!
+    .map((hex) => Number.parseInt(hex, 16));
+
+// fades to transparent black without premultiplied alpha, which darkens the edges as the cards always had
+const fade = (colour: string) => {
+  const [r, g, b] = rgb(colour);
+  return Array.from({ length: 9 }, (_, k) => {
+    const left = 1 - k / 8;
+    return `rgba(${r! * left},${g! * left},${b! * left},${left}) ${9 * k}%`;
+  }).join(", ");
+};
+
+// same colours and layout as the page's `.backdrop`
+function fog(palette: string[]): Style {
+  const base = rgb(palette[4]!).map((value) => Math.round(value * 0.72));
+  // css paints the first gradient on top: the centre, then edges, then corners
+  const glows = [4, 1, 7, 3, 5, 0, 2, 6, 8].map((index) => {
+    const [x, y, rx, ry] = FOG_LAYOUT[index]!;
+    return `radial-gradient(${rx * 100}% ${ry * 100}% at ${x * 100}% ${y * 100}%, ${fade(palette[index]!)})`;
+  });
+  return { backgroundColor: `rgb(${base.join(",")})`, backgroundImage: glows.join(", ") };
+}
+
+const BOKEH = [
+  [0.03, 0.2, 34],
+  [0.55, 0.05, 16],
+  [0.97, 0.52, 40],
+  [0.62, 0.95, 22],
+] as const;
+
+const dataUrl = (data: Buffer, type: string) =>
+  `data:image/${type};base64,${data.toString("base64")}`;
+
+const FOGS = "./data/fogs";
+mkdirSync(FOGS, { recursive: true });
+
+// kept on disk, one per palette and size
+export const fogOf = cached(
+  async (palette: string[], width: number, height: number) => {
+    const file = Bun.file(`${FOGS}/${Bun.hash(JSON.stringify([palette, width, height]))}.jpg`);
+    if (await file.exists()) return dataUrl(Buffer.from(await file.arrayBuffer()), "jpeg");
+    const jpeg = await (
+      await draw(
+        <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
+          {BOKEH.map(([x, y, r]) => (
+            <div
+              key={`${x}-${y}`}
+              style={{
+                position: "absolute",
+                left: x * width - r,
+                top: y * height - r,
+                width: r * 2,
+                height: r * 2,
+                borderRadius: r,
+                background: "rgba(255,255,255,.22)",
+                boxShadow: "0 0 30px rgba(255,255,255,.35)",
+              }}
+            />
+          ))}
+        </div>,
+        { width, height },
+      )
+    )
+      .jpeg({ quality: 90 })
+      .toBuffer();
+    await Bun.write(file, jpeg);
+    return dataUrl(jpeg, "jpeg");
+  },
+  { always: true, ttl: 0, max: 512 },
+);
+
+export const defaultFog = () => fogOf(DEFAULT_PALETTE, RW, RH);
+
+function Header({ date }: { date: Date }) {
+  return (
+    <div style={{ ...row, height: 96 }}>
+      <Para fill="#000" style={{ width: 520, height: "100%", marginLeft: -60, paddingLeft: 116 }}>
+        <span style={{ fontSize: 44, fontWeight: 500 }}>phigros</span>
+        <span
+          style={{
+            fontSize: 44,
+            fontWeight: 500,
+            color: "#8fdcff",
+            textShadow: "0 0 15px #8fdcff",
+          }}
+        >
+          .
+        </span>
+        <span style={{ fontSize: 44, fontWeight: 300, color: DIM }}>tools</span>
+      </Para>
+      <Para fill="#fff" style={{ width: 11, height: "100%", marginLeft: 10 }} />
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-end",
+          gap: 4,
+          marginLeft: "auto",
+          marginRight: 64,
+        }}
+      >
+        <span style={{ fontSize: 26, color: DIM }}>
+          {date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+        </span>
+        {/* chat apps keep a preview for long, this tells how old the one shown is */}
+        <span style={{ fontSize: 16, color: FAINT }}>
+          Last updated at{" "}
+          {new Date().toLocaleString("en-US", {
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+            timeZone: "UTC",
+          })}{" "}
+          UTC
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function Frame({
+  date,
+  backdrop,
+  width = RW,
+  height = RH,
+  children,
+}: {
+  date: Date;
+  backdrop?: string;
+  width?: number;
+  height?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <div
+      style={{
+        position: "relative",
+        display: "flex",
+        flexDirection: "column",
+        width,
+        height,
+        ...TEXT,
+        background: "#14121a",
+        zIndex: 0,
+      }}
+    >
+      {backdrop && (
+        <img
+          src={backdrop}
+          alt=""
+          width={width}
+          height={height}
+          style={{ position: "absolute", zIndex: -1 }}
+        />
+      )}
+      <Header date={date} />
+      {children}
+      <span style={{ position: "absolute", left: 64, bottom: 30, fontSize: 18, color: FAINT }}>
+        Unofficial fan-made tool · Not affiliated with Pigeon Games
+      </span>
+    </div>
+  );
+}
+
+export function Slanted({
+  src,
+  width,
+  height,
+  style,
+}: {
+  src: string;
+  width: number;
+  height: number;
+  style?: Style;
+}) {
+  return (
+    <img
+      src={src}
+      alt=""
+      width={width}
+      height={height}
+      style={{ objectFit: "cover", clipPath: slanted(width, height), ...style }}
+    />
+  );
+}
+
+export function Ribbon({
+  player,
+  avatar,
+  width = 740,
+  size = 56,
+}: {
+  player: PlayerName;
+  avatar?: string;
+  width?: number;
+  size?: number;
+}) {
+  const slant = (RIBBON * TAN) / 2; // how far the top and bottom edges sit off the centre line
+  return (
+    <Para fill="#000" style={{ width, height: RIBBON }}>
+      {avatar && (
+        <Slanted
+          src={avatar}
+          width={132 + 2 * slant}
+          height={RIBBON}
+          style={{ marginLeft: -slant }}
+        />
+      )}
+      <div
+        style={{
+          ...baseline,
+          maxWidth: width - (avatar ? 220 : 140),
+          marginLeft: avatar ? 19 : 64,
+        }}
+      >
+        <span style={{ ...ellipsis, fontSize: size }}>{player.name}</span>
+        <span style={{ fontSize: 30, color: FAINT }}>{tag(player)}</span>
+      </div>
+    </Para>
+  );
+}
+
+export function Stat({
+  label,
+  value,
+  total,
+  small,
+}: {
+  label: string;
+  value: number;
+  total?: number;
+  small?: boolean;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1 }}>
+      <div style={baseline}>
+        <span style={{ fontSize: small ? 34 : 60 }}>{value}</span>
+        {total !== undefined && <span style={{ fontSize: 26 }}>/{total}</span>}
+      </div>
+      <span style={{ fontSize: small ? 18 : 22, ...(small && { color: DIM }) }}>{label}</span>
+    </div>
+  );
+}
+
+export function RankGlyph({ score, fc }: { score: number; fc: boolean }) {
+  const rank = rankOf(score, fc);
+  const [color, glow] =
+    rank === "φ"
+      ? ["#f5f25b", "rgba(245,242,91,.9)"]
+      : fc
+        ? ["#4f8df5", "rgba(79,141,245,.8)"]
+        : ["#fff", undefined];
+  return (
+    <span style={{ color, fontWeight: 600, ...(glow && { textShadow: `0 0 11px ${glow}` }) }}>
+      {rank}
+    </span>
+  );
+}
+
+export function Icon({ d, size, colour }: { d: string; size: number; colour: string }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={colour}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+    </svg>
+  );
+}
+
+export function Chip({ children }: { children: React.ReactNode }) {
+  return (
+    <Para fill="rgba(8,4,12,.6)" style={{ height: 44, paddingLeft: 24, paddingRight: 24 }}>
+      <span style={{ fontSize: 24 }}>{children}</span>
+    </Para>
+  );
+}
+
+export const COVER_W = 440;
+export const COVER_H = Math.round((COVER_W * 540) / 1024);
+export const POSTER_W = 480;
+export const POSTER_H = 270;
+export const THUMB_W = 256;
+export const THUMB_H = 144;
+
+// how the cards cut each picture, and what keeps it: an avatar may be see-through
+const EDITS = {
+  avatar: [(image: Sharp) => image, "png"],
+  podium: [(image: Sharp) => image.resize(152, 152), "png"],
+  backdrop: [
+    (image: Sharp) => image.resize(RW, RH).blur(24).modulate({ brightness: 0.45 }),
+    "jpeg",
+  ],
+  cover: [(image: Sharp) => image.resize(COVER_W * 2), "jpeg"],
+  beside: [(image: Sharp) => image.resize(POSTER_W * 2, POSTER_H * 2, { fit: "cover" }), "jpeg"],
+  behind: [
+    (image: Sharp) => image.resize(RW, RH, { fit: "cover" }).blur(28).modulate({ brightness: 0.4 }),
+    "jpeg",
+  ],
+  thumb: [(image: Sharp) => image.resize(THUMB_W * 2, THUMB_H * 2, { fit: "cover" }), "jpeg"],
+} as const;
+export type Edit = keyof typeof EDITS;
+
+export const picture = cached(
+  async (url: string, edit: Edit) => {
+    const file = siteFile(url);
+    if (!file) return undefined;
+    const [cut, type] = EDITS[edit];
+    const image = cut(sharp(file));
+    return dataUrl(
+      await (type === "png" ? image.png() : image.jpeg({ quality: 92 })).toBuffer(),
+      type,
+    );
+  },
+  { always: true, ttl: 0, max: 128 },
+);
+
+const FONT_FILES = [
+  ["Saira", 300, "Saira-300.ttf"],
+  ["Saira", 400, "Saira-400.ttf"],
+  ["Saira", 500, "Saira-500.ttf"],
+  ["Saira", 600, "Saira-600.ttf"],
+  ["Phi", 600, "DejaVuSans-Bold-phi.ttf"], // just φ, curly like the site's
+  // what Saira lacks, each character in one of them (scripts/build-card-fonts.ts)
+  ["DejaVu Sans", 400, "DejaVuSans.ttf"],
+  ["Noto Sans SC", 400, "NotoSansSC.ttf"],
+  ["Noto Sans KR", 400, "NotoSansKR.ttf"],
+  ["Noto Sans Armenian", 400, "NotoSansArmenian.ttf"],
+] as const;
+
+// made again with each game, whose data holds the fallback fonts
+const renderer = cached(
+  async () => {
+    const renderer = new Renderer();
+    for (const [name, weight, file] of FONT_FILES)
+      await renderer.registerFont({
+        name,
+        weight,
+        data: readFileSync(siteFile(`/fonts/card/${file}`)!),
+      });
+    return renderer;
+  },
+  { always: true, ttl: 0 },
+);
+
+export async function draw(card: React.ReactElement, size: { width: number; height: number }) {
+  const { node, css } = await fromJsx(card);
+  const raw = await (await renderer()).render(node, { ...size, format: "raw", css });
+  return sharp(raw, { raw: { ...size, channels: 4 } });
+}
+
+export const render = async (card: React.ReactElement, size = CARDS.replay) =>
+  (await draw(card, size)).jpeg({ quality: 86, ...DRAWN }).toBuffer();
+
+// a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day
+export const drawn = { always: true, ttl: 86_400_000, max: 128 };
