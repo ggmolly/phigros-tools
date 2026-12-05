@@ -46,29 +46,37 @@ export const id = {
     file: "Buka file save",
     openRooms: (n: number) => `${n} ruang terbuka`,
     features: {
+      rooms: {
+        title: "Ruang hingga 8 pemain",
+        text: "Semua orang di ruang memainkan chart yang sama pada waktu yang sama, dengan skor satu sama lain di layar selama lagu berjalan. Ruang tanpa kata sandi bisa diikuti langsung di phigros.tools.",
+      },
+      "friends-and-queues": {
+        title: "Tonton teman bermain secara langsung",
+        text: "Teman muncul di game bersama chart yang sedang mereka mainkan, dan satu ketukan menampilkan permainan mereka saat itu juga. Teman juga bisa mengundangmu ke ruang mereka.",
+      },
+      "chart-editor": {
+        title: "Buat chart sendiri",
+        text: "Buat chart untuk lagumu sendiri di editor game, atau pasangkan dengan editor di phigros.tools untuk melihat setiap perubahan di kedua layar saat dibuat.",
+      },
+      phizone: {
+        title: "Mainkan chart komunitas",
+        text: "Bab PhiZone menampilkan chart yang dibagikan pemain di PhiZone, siap diunduh dan dimainkan tanpa keluar dari game.",
+      },
       "replays-and-leaderboard": {
         title: "Tonton ulang permainan apa pun",
-        text: "Setiap permainan direkam dan bisa ditonton ulang, milikmu dan 50 terbaik di setiap chart di phigros.tools.",
-      },
-      rooms: {
-        title: "Room untuk hingga 8 pemain",
-        text: "Semua orang di room memainkan chart yang sama pada waktu yang sama, dengan skor satu sama lain di layar selama lagu berjalan.",
+        text: "Setiap permainan direkam dan bisa ditonton ulang, milikmu dan 50 terbaik dari setiap chart di phigros.tools, tempat setiap replay diputar ulang untuk memverifikasi skornya.",
       },
       modifiers: {
-        title: "Mainkan chart apa pun dengan pengubah",
-        text: "Sembilan pengubah membuat chart lebih mudah, lebih sulit, lebih cepat, atau lebih gelap, masing-masing dengan pengaruhnya pada skor.",
+        title: "Mainkan chart apa pun dengan modifier",
+        text: "Sembilan modifier membuat chart lebih mudah, lebih sulit, lebih cepat, atau lebih gelap, dan skor terbaikmu dengan setiap kombinasinya punya papan peringkat sendiri di phigros.tools.",
       },
       mods: {
         title: "Pasang mod dari pengaturan",
-        text: "Pengaturan menampilkan mod yang diterbitkan pemain, dipasang dan diperbarui dengan satu ketukan.",
+        text: "Pengaturan menampilkan mod yang diterbitkan pemain, masing-masing ditandatangani pembuatnya dan dipasang atau diperbarui dengan satu ketukan.",
       },
-      "friends-and-queues": {
-        title: "Lihat apa yang dimainkan temanmu",
-        text: "Teman muncul di game dengan chart yang sedang mereka mainkan, dan satu ketukan menonton permainan mereka secara langsung.",
-      },
-      "sync-and-profile": {
-        title: "Profilmu di phigros.tools",
-        text: "Save, rekor, dan replay ikut bersamamu ke phigros.tools, tempat permainanmu dihitung di papan peringkat.",
+      ios: {
+        title: "Phigros++ di iPhone dan iPad",
+        text: "Browsermu menambal salinan game-mu menjadi Phigros++ di perangkatmu, tanpa mengunggah apa pun.",
       },
     },
   },

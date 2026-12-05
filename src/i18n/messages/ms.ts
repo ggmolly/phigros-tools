@@ -46,29 +46,37 @@ export const ms = {
     file: "Buka fail save",
     openRooms: (n: number) => `${n} bilik dibuka`,
     features: {
-      "replays-and-leaderboard": {
-        title: "Tonton semula mana-mana permainan",
-        text: "Setiap permainan dirakam dan boleh ditonton semula, milik anda dan 50 terbaik bagi setiap carta di phigros.tools.",
-      },
       rooms: {
         title: "Bilik untuk sehingga 8 pemain",
-        text: "Semua orang dalam bilik memainkan carta yang sama pada masa yang sama, dengan markah satu sama lain di skrin sepanjang lagu.",
-      },
-      modifiers: {
-        title: "Mainkan mana-mana carta dengan pengubah",
-        text: "Sembilan pengubah menjadikan carta lebih mudah, lebih sukar, lebih laju atau lebih gelap, setiap satu dengan kesannya pada markah.",
-      },
-      mods: {
-        title: "Pasang mod daripada tetapan",
-        text: "Tetapan menyenaraikan mod yang diterbitkan pemain, dipasang dan dikemas kini dengan satu ketikan.",
+        text: "Semua orang dalam bilik memainkan chart yang sama pada masa yang sama, dengan skor satu sama lain di skrin sepanjang lagu. Bilik tanpa kata laluan boleh diikuti secara langsung di phigros.tools.",
       },
       "friends-and-queues": {
-        title: "Lihat apa yang rakan anda mainkan",
-        text: "Rakan muncul dalam permainan dengan carta yang sedang mereka mainkan, dan satu ketikan menonton permainan mereka secara langsung.",
+        title: "Tonton rakan bermain secara langsung",
+        text: "Rakan dipaparkan dalam permainan bersama chart yang sedang mereka mainkan, dan satu ketikan menunjukkan permainan mereka ketika ia berlaku. Rakan juga boleh menjemput anda ke bilik mereka.",
       },
-      "sync-and-profile": {
-        title: "Profil anda di phigros.tools",
-        text: "Save, rekod dan main semula anda mengikut anda ke phigros.tools, tempat permainan anda dikira di papan pendahulu.",
+      "chart-editor": {
+        title: "Cipta chart anda sendiri",
+        text: "Buat chart untuk lagu anda sendiri dalam editor permainan, atau pasangkannya dengan editor di phigros.tools untuk melihat setiap suntingan pada kedua-dua skrin ketika ia dibuat.",
+      },
+      phizone: {
+        title: "Mainkan chart komuniti",
+        text: "Bab PhiZone menyenaraikan chart yang dikongsi pemain di PhiZone, sedia untuk dimuat turun dan dimainkan tanpa meninggalkan permainan.",
+      },
+      "replays-and-leaderboard": {
+        title: "Tonton semula mana-mana permainan",
+        text: "Setiap permainan dirakam dan boleh ditonton semula, milik anda dan 50 terbaik bagi setiap chart di phigros.tools, tempat setiap replay dimainkan semula untuk mengesahkan skornya.",
+      },
+      modifiers: {
+        title: "Mainkan mana-mana chart dengan modifier",
+        text: "Sembilan modifier menjadikan chart lebih mudah, lebih sukar, lebih laju atau lebih gelap, dan skor terbaik anda dengan setiap gabungan mempunyai papan pendahulu sendiri di phigros.tools.",
+      },
+      mods: {
+        title: "Pasang mod dari tetapan",
+        text: "Tetapan menyenaraikan mod yang diterbitkan pemain, setiap satu ditandatangani pembuatnya dan dipasang atau dikemas kini dengan satu ketikan.",
+      },
+      ios: {
+        title: "Phigros++ di iPhone dan iPad",
+        text: "Pelayar anda menampal salinan permainan anda menjadi Phigros++ pada peranti anda, tanpa memuat naik apa-apa.",
       },
     },
   },
