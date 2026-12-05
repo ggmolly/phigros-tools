@@ -1,5 +1,209 @@
 [
  {
+  "slug": "phizone-songs",
+  "title": "PhiZone songs load right away",
+  "date": "2026-12-05",
+  "phigrospp": "1.2.0",
+  "installer": true,
+  "summary": "Phigros++ 1.2.0 reads the songs of PhiZone's charts itself instead of leaving them to the system. They now play on iPhone and iPad, where they never loaded, and load about twenty times faster on Android.",
+  "shown": {
+   "poster": "5ec0da076c16.jpg",
+   "small": "5ec0da076c16-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.2.0 reads the songs of PhiZone's charts itself instead of leaving them to the system. They now play on iPhone and iPad, where they never loaded, and load about twenty times faster on Android."
+     }
+    ]
+   },
+   {
+    "poster": "5ec0da076c16.jpg",
+    "small": "5ec0da076c16-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "PhiZone songs"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, a chart downloaded from PhiZone never loaded, however long you waited. Its song now loads like any other."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Android, a PhiZone song took from ten seconds to a minute to load. A four-minute song that took 17 seconds on our tablet now takes less than one."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, the "
+     },
+     {
+      "bold": true,
+      "text": "Phira skins"
+     },
+     {
+      "text": " mod plays a skin's own hit sounds instead of the game's."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "In the PhiZone chapter's song list, "
+     },
+     {
+      "bold": true,
+      "text": "Search"
+     },
+     {
+      "text": " moved to the top bar, next to "
+     },
+     {
+      "bold": true,
+      "text": "Random"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Settings"
+     },
+     {
+      "text": ". Next to Play, the "
+     },
+     {
+      "bold": true,
+      "text": "Modifiers"
+     },
+     {
+      "text": " switch covered it on some screens."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Android, open the Phigros++ installer and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, this release needs the game patched again: patch your copy of Phigros on the "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "Phigros++ page"
+     },
+     {
+      "text": ", then install the new "
+     },
+     {
+      "code": true,
+      "text": "Phigros++.ipa"
+     },
+     {
+      "text": " with SideStore or AltStore as before."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tapping a button twice in a row, like "
+     },
+     {
+      "bold": true,
+      "text": "Sign in another device"
+     },
+     {
+      "text": ", opened two popups and left one that no button could close. A button now waits for what it started, and every popup closes on its own."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tapping Back twice while leaving the chart editor, or deleting the chart a paired browser had just opened, no longer raises an error."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "phizone",
   "title": "Play the community's charts from PhiZone",
   "date": "2026-12-04",

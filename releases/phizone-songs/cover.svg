@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.6"/><stop offset="1" stop-color="#05070d" stop-opacity="0.86"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/MARENOL.LeaF.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(5 800 716)"><rect x="-200" y="710" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="714" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/tap.png" x="1190" y="84.4" width="230" height="23.3" transform="rotate(5 1305.0 96)"/>
+<image href="public/player/drag.png" x="96" y="799.3" width="220" height="13.3" transform="rotate(5 206.0 806)"/>
+<polygon points="319.0,150.0 1099.0,150.0 1070.0,266.0 290.0,266.0" fill="#000" opacity=".74"/>
+<text x="362.0" y="196.0" font-size="24" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".8">Sort by</text>
+<text x="362.0" y="240.0" font-size="36" font-weight="500" fill="#fff" text-anchor="start" >Default</text>
+<text x="984.0" y="246.0" font-size="24" font-weight="400" fill="#fff" text-anchor="middle" >Settings</text>
+<line x1="964" y1="180" x2="1004" y2="180" stroke="#fff" stroke-width="2.5"/><circle cx="992" cy="180" r="5" fill="#0c0a10" stroke="#fff" stroke-width="2.5"/>
+<line x1="964" y1="192" x2="1004" y2="192" stroke="#fff" stroke-width="2.5"/><circle cx="976" cy="192" r="5" fill="#0c0a10" stroke="#fff" stroke-width="2.5"/>
+<line x1="964" y1="204" x2="1004" y2="204" stroke="#fff" stroke-width="2.5"/><circle cx="996" cy="204" r="5" fill="#0c0a10" stroke="#fff" stroke-width="2.5"/>
+<text x="834.0" y="246.0" font-size="24" font-weight="400" fill="#fff" text-anchor="middle" >Random</text>
+<line x1="916" y1="180" x2="902" y2="236" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<text x="834.0" y="205.0" font-size="38" font-weight="600" fill="#fff" text-anchor="middle" >?</text>
+<polyline points="818,182 806,194 818,206" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/><polyline points="850,182 862,194 850,206" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+<text x="684.0" y="246.0" font-size="24" font-weight="500" fill="#8fdcff" text-anchor="middle" >Search</text>
+<line x1="766" y1="180" x2="752" y2="236" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<circle cx="681" cy="189" r="13" fill="none" stroke="#8fdcff" stroke-width="3.5"/><line x1="691" y1="199" x2="701" y2="209" stroke="#8fdcff" stroke-width="3.5"/>
+<polygon points="229.0,372.0 789.0,372.0 750.0,528.0 190.0,528.0" fill="#000" opacity=".78"/>
+<text x="276.0" y="448.0" font-size="42" font-weight="500" fill="#fff" text-anchor="start" >Khronostasis Katharsis</text>
+<text x="268.0" y="492.0" font-size="26" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".7">Halv</text>
+<polygon points="769.0,360.0 937.0,360.0 892.0,540.0 724.0,540.0" fill="#fff"/>
+<text x="830.0" y="464.0" font-size="78" font-weight="600" fill="#0b0613" text-anchor="middle" >14</text>
+<text x="820.0" y="504.0" font-size="26" font-weight="600" fill="#0b0613" text-anchor="middle" >IN</text>
+<polygon points="962.5,342.0 1478.5,342.0 1408.0,624.0 892.0,624.0" fill="#000" opacity=".55" filter="url(#soft)"/>
+<clipPath id="cut1"><polygon points="970.5,330.0 1470.5,330.0 1400.0,612.0 900.0,612.0" /></clipPath><image href="data/game/covers/KhronostasisKatharsis.Halv.avif" x="900.0" y="330.0" width="570.5" height="282.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />
+</svg>
