@@ -5137,7 +5137,7 @@
        "text": "web/server/rooms.ts"
       },
       {
-       "text": " is the other end and says what each means. The server greets with a nonce, which the game signs with the profile's key ("
+       "text": " is the other end, and the tables below say what each means. The server greets with a nonce, which the game signs with the profile's key ("
       },
       {
        "code": true,
@@ -6151,7 +6151,7 @@
        "text": "web/server/friends.ts"
       },
       {
-       "text": " is the other end and says what each means. It signs in like a room's socket, with "
+       "text": " is the other end, and the tables below say what each means. It signs in like a room's socket, with "
       },
       {
        "code": true,
@@ -7301,7 +7301,7 @@
        "text": "web/server/editor.ts"
       },
       {
-       "text": " is the other end and says what each means, "
+       "text": " is the other end (the tables below say what each means), "
       },
       {
        "code": true,
