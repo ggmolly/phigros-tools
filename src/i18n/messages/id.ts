@@ -232,6 +232,11 @@ export const id = {
     removeConfirm: (name: string) => `Hapus ${name} dari teman Anda?`,
     addFriend: "Tambah teman",
     friend: "Teman",
+    challengesTitle: "Tantangan",
+    challengedThem: (score: string, chart: string) =>
+      `Kamu menantangnya mengalahkan ${score} di ${chart}`,
+    challengesYou: (score: string, chart: string) => `Menantangmu mengalahkan ${score} di ${chart}`,
+    watch: "Tonton",
   },
   rooms: {
     description:

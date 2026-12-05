@@ -231,6 +231,11 @@ export const it = {
     removeConfirm: (name: string) => `Rimuovere ${name} dai tuoi amici?`,
     addFriend: "Aggiungi amico",
     friend: "Amico",
+    challengesTitle: "Sfide",
+    challengedThem: (score: string, chart: string) =>
+      `L'hai sfidato a battere ${score} su ${chart}`,
+    challengesYou: (score: string, chart: string) => `Ti sfida a battere ${score} su ${chart}`,
+    watch: "Guarda",
   },
   rooms: {
     description:

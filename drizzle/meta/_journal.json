@@ -78,6 +78,13 @@
       "when": 1796493731276,
       "tag": "0010_drop-rks-verified",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796494797103,
+      "tag": "0011_challenges",
+      "breakpoints": true
     }
   ]
 }

@@ -15,6 +15,8 @@ export const CATALOG_QUEUE = "catalog.refresh";
 export const EVENTS = "events";
 /** The topic of a replay passing others on a chart (server/worker.ts), which friends.ts tells and no page hears. */
 export const RIVALS = "rivals";
+/** The topic of a verdict on a replay sent as a challenge, or of challenges a play settled (server/challenges.ts). */
+export const CHALLENGES = "challenges";
 /** What the Discord bot is to post (bot/posts.ts), kept while it's away. */
 export const POSTS_QUEUE = "discord.posts";
 /** What moved the totals the bot shows (bot/stats.ts): it starts from the totals, so none is kept while it's away. */

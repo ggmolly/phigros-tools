@@ -1,11 +1,14 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
-import type { Friendship } from "../friends";
+import type { Challenge, Friendship } from "../friends";
 import { useT } from "../i18n";
+import { totalOf } from "../modifiers";
 import { type PlayerName, tagOf } from "../plays";
 import { useSave } from "../save-context";
 import type { Credential } from "../store";
 import { Arrow } from "./arrow";
+import { Modifiers } from "./modifiers";
 import { PlayerTag } from "./plays";
 
 const POLL = 15_000; // who is online changes without the page asking: an open page reads the list again this often
@@ -17,13 +20,19 @@ const place = (f: Friendship) => ORDER[f.state] + (f.state === "friend" && !f.on
 function useFriends(credential: Credential | undefined) {
   const { fail } = useSave();
   const [friends, setFriends] = useState<Friendship[]>();
+  const [challenges, setChallenges] = useState<Challenge[]>();
   const signer = credential?.signer;
   // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail and the signer are that profile's).
   useEffect(() => {
     if (!signer) return;
     // a read that fails later leaves the list as it was
     const load = (told: (e: unknown) => void) =>
-      import("../friends").then((api) => api.listFriends(signer)).then(setFriends, told);
+      import("../friends").then((api) =>
+        Promise.all([
+          api.listFriends(signer).then(setFriends),
+          api.listChallenges(signer).then(setChallenges),
+        ]).catch(told),
+      );
     void load(fail);
     const timer = setInterval(() => void load(() => undefined), POLL);
     return () => clearInterval(timer);
@@ -32,10 +41,12 @@ function useFriends(credential: Credential | undefined) {
     if (signer)
       void import("../friends").then((api) => api[act](signer, player)).then(setFriends, fail);
   };
-  return { friends, add: change("addFriend"), remove: change("removeFriend") };
+  return { friends, challenges, add: change("addFriend"), remove: change("removeFriend") };
 }
 
-type Friends = ReturnType<typeof useFriends>;
+type Friends = Omit<ReturnType<typeof useFriends>, "challenges">;
+
+const songTitle = (id: string) => catalogSong(id.replace(/\.0$/, ""))?.title ?? id;
 
 /** What a friendship says: a request's way, or whether the friend is online and what they play. */
 function Status({ friendship: { state, online, playing } }: { friendship: Friendship }) {
@@ -43,7 +54,7 @@ function Status({ friendship: { state, online, playing } }: { friendship: Friend
   if (state !== "friend") return state === "incoming" ? t.friends.incoming : t.friends.outgoing;
   if (!online) return t.friends.offline;
   if (!playing) return <b className="status status-verified">{t.friends.online}</b>;
-  const title = catalogSong(playing.id.replace(/\.0$/, ""))?.title ?? playing.id;
+  const title = songTitle(playing.id);
   return <b className="status status-verified">{t.friends.playing(`${title} ${playing.level}`)}</b>;
 }
 
@@ -85,57 +96,99 @@ function Actions({
 export function FriendsPanel({ credential }: { credential: Credential }) {
   const { home } = useSave();
   const t = useT();
-  const { friends, add, remove } = useFriends(credential);
+  const { friends, challenges, add, remove } = useFriends(credential);
   const [typed, setTyped] = useState("");
   const me = home?.profile.player;
   return (
-    <section className="panel" aria-labelledby="friends-heading">
-      <div className="panel-head devices-head">
-        <h2 id="friends-heading" className="panel-title">
-          {t.tabs.friends}
-        </h2>
-        <form
-          className="friend-add"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!typed.trim()) return;
-            add(typed);
-            setTyped("");
-          }}
-        >
-          <input
-            className="field"
-            value={typed}
-            onChange={(event) => setTyped(event.currentTarget.value)}
-            placeholder="Name#0042"
-            aria-label={t.friends.add}
-            maxLength={64}
-          />
-          <button type="submit" className="btn">
-            {t.friends.add} <Arrow />
-          </button>
-        </form>
-      </div>
-      {me && <p className="meta">{t.friends.yours(tagOf(me))}</p>}
-      {friends?.length === 0 && <p className="meta">{t.friends.empty}</p>}
-      <ul className="device-list">
-        {friends
-          ?.toSorted((a, b) => place(a) - place(b))
-          .map((friendship) => (
-            <li key={friendship.player.id}>
-              <span className="device-text">
-                <PlayerTag player={friendship.player} />
-                <span className="meta">
-                  <Status friendship={friendship} />
+    <>
+      <section className="panel" aria-labelledby="friends-heading">
+        <div className="panel-head devices-head">
+          <h2 id="friends-heading" className="panel-title">
+            {t.tabs.friends}
+          </h2>
+          <form
+            className="friend-add"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!typed.trim()) return;
+              add(typed);
+              setTyped("");
+            }}
+          >
+            <input
+              className="field"
+              value={typed}
+              onChange={(event) => setTyped(event.currentTarget.value)}
+              placeholder="Name#0042"
+              aria-label={t.friends.add}
+              maxLength={64}
+            />
+            <button type="submit" className="btn">
+              {t.friends.add} <Arrow />
+            </button>
+          </form>
+        </div>
+        {me && <p className="meta">{t.friends.yours(tagOf(me))}</p>}
+        {friends?.length === 0 && <p className="meta">{t.friends.empty}</p>}
+        <ul className="device-list">
+          {friends
+            ?.toSorted((a, b) => place(a) - place(b))
+            .map((friendship) => (
+              <li key={friendship.player.id}>
+                <span className="device-text">
+                  <PlayerTag player={friendship.player} />
+                  <span className="meta">
+                    <Status friendship={friendship} />
+                  </span>
                 </span>
-              </span>
-              <span className="friend-actions">
-                <Actions friendship={friendship} add={add} remove={remove} />
-              </span>
-            </li>
-          ))}
-      </ul>
-    </section>
+                <span className="friend-actions">
+                  <Actions friendship={friendship} add={add} remove={remove} />
+                </span>
+              </li>
+            ))}
+        </ul>
+      </section>
+      {!!challenges?.length && (
+        <section className="panel" aria-labelledby="challenges-heading">
+          <div className="panel-head">
+            <h2 id="challenges-heading" className="panel-title">
+              {t.friends.challengesTitle}
+            </h2>
+          </div>
+          <ul className="device-list">
+            {challenges.map((challenge) => (
+              <li key={`${challenge.replay} ${challenge.player.id}`}>
+                <ChallengeRow challenge={challenge} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  );
+}
+
+/** A challenge still open, with its replay to watch. */
+function ChallengeRow({ challenge }: { challenge: Challenge }) {
+  const t = useT();
+  const { player, sent, song, level, mods, score, replay } = challenge;
+  const chart = `${songTitle(song)} ${level}`;
+  const total = totalOf(score, mods).toLocaleString();
+  return (
+    <>
+      <span className="device-text">
+        <PlayerTag player={player} />
+        <span className="meta">
+          {sent ? t.friends.challengedThem(total, chart) : t.friends.challengesYou(total, chart)}{" "}
+          <Modifiers mods={mods} />
+        </span>
+      </span>
+      <span className="friend-actions">
+        <Link to="/replays/$id" params={{ id: replay }} className="btn btn-ghost">
+          {t.friends.watch}
+        </Link>
+      </span>
+    </>
   );
 }
 

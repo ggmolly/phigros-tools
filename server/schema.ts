@@ -280,6 +280,25 @@ export const friends = pgTable(
   (t) => [primaryKey({ columns: [t.player, t.friend] }), index().on(t.friend)],
 );
 
+// a player challenging a friend to beat one of their replays (server/challenges.ts). told once its replay is verified
+// and the friend's game is open, settled by the friend's next verified play of it (their score), gone once it expires
+export const challenges = pgTable(
+  "challenges",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    from: owner(),
+    to: owner(),
+    replay: text()
+      .notNull()
+      .references(() => replays.sha256, { onDelete: "cascade" }),
+    created: ms().notNull(),
+    expires: ms().notNull(),
+    told: boolean().notNull().default(false),
+    result: integer(),
+  },
+  (t) => [index().on(t.to), index().on(t.from), index().on(t.replay)],
+);
+
 // a page seen (routes/api/beacon.post.ts): no address, and a visitor's hash changes every day. only the user agent of
 // a bot is kept. they go after 90 days, each day's totals staying in event_days (server/worker.ts)
 export const events = pgTable(

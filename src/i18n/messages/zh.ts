@@ -228,6 +228,10 @@ export const zh = {
     removeConfirm: (name: string) => `要将 ${name} 从好友中删除吗？`,
     addFriend: "添加好友",
     friend: "好友",
+    challengesTitle: "挑战",
+    challengedThem: (score: string, chart: string) => `你向对方发起挑战：在 ${chart} 超过 ${score}`,
+    challengesYou: (score: string, chart: string) => `向你发起挑战：在 ${chart} 超过 ${score}`,
+    watch: "观看",
   },
   rooms: {
     description:

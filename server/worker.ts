@@ -6,6 +6,7 @@ import { Mod, modChart, rateOf } from "../src/modifiers";
 import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../src/pigeon";
 import { decodePhc } from "../src/player/phc";
 import { topics } from "../src/topics";
+import { challenging, expireChallenges, settle } from "./challenges";
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
@@ -18,6 +19,7 @@ import { addAchievement, snapshotHistory, snapshotSeen } from "./profiles";
 import {
   announce,
   CATALOG_QUEUE,
+  CHALLENGES,
   deadLetter,
   deadLetters,
   MATCH_QUEUE,
@@ -124,6 +126,14 @@ async function verify(sha256: string): Promise<string | undefined> {
     const told: Passed = { player, unlisted, song, level, score: header.score, sha256, passed };
     void announce(RIVALS, "change", JSON.stringify(told));
   }
+  // the challenges sent with it, and those it settles, are told to the players' games (server/friends.ts)
+  const settled = same ? await settle(sha256) : [];
+  if (settled.length || (await challenging(sha256)))
+    void announce(
+      CHALLENGES,
+      "change",
+      JSON.stringify({ replay: sha256, verified: same, settled }),
+    );
   if (counted) void announce(topics.chart(song, level));
   if (counted?.moved) void announce(topics.ranking);
   void announce(topics.player(player));
@@ -168,11 +178,11 @@ const attempt = (sha256: string) =>
     .catch((error) => log.error("replay.dead.failed", { sha256, error }));
 
 // every player's RKS and rank of the day, and how many were seen, kept hourly so the day's last one stays. and the
-// pages seen keep 90 days
+// pages seen keep 90 days, challenges a week (server/challenges.ts)
 const HOUR = 3_600_000;
 const hourly = () =>
-  Promise.all([snapshotHistory(), snapshotSeen(), expireEvents()]).catch((error) =>
-    log.error("hourly.failed", { error }),
+  Promise.all([snapshotHistory(), snapshotSeen(), expireEvents(), expireChallenges()]).catch(
+    (error) => log.error("hourly.failed", { error }),
   );
 void hourly();
 setInterval(hourly, HOUR);
