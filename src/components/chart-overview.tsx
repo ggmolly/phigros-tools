@@ -3,6 +3,7 @@ import type { CatalogSong } from "../catalog";
 import type { ChartStats } from "../chartStats";
 import { useFormat, useT } from "../i18n";
 import { LEVELS, type LevelName } from "../modules";
+import { playLink } from "../rooms";
 import { Difficulty } from "./primitives";
 
 export function mmss(totalSeconds: number) {
@@ -63,7 +64,12 @@ export function ChartGlance({ id, charts }: { id: string; charts: Chart[] }) {
         const trait = stats && character(stats);
         return (
           <div key={level} className={`panel glance-card level-${level.toLowerCase()}`}>
-            <Difficulty level={level} />
+            <span className="glance-head">
+              <Difficulty level={level} />
+              <a href={playLink(id, level)} className="link-button">
+                {t.song.playInGame}
+              </a>
+            </span>
             <span className="glance-constant">{constant.toFixed(1)}</span>
             <span className="meta">{t.song.chartConstant}</span>
             {trait && (

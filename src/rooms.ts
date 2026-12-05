@@ -138,6 +138,13 @@ export interface PlayedRoom {
 /** The link that opens Phigros++ in a room. */
 export const roomLink = (id: string) => `phigrospp://room/${id}`;
 
+/** The link that starts a chart in Phigros++, with modifiers (their bits) and the seed shuffling them. */
+export const playLink = (song: string, level: string, mods = 0, seed = 0) =>
+  `phigrospp://play/${encodeURIComponent(song)}/${level}${mods ? `?mods=${mods}&seed=${seed}` : ""}`;
+
+/** The link that watches a replay of phigros.tools in Phigros++. */
+export const replayLink = (sha256: string) => `phigrospp://replay/${sha256}`;
+
 /** The rooms that played, after the first `offset` of them. */
 export const fetchPlayedRooms = (offset: number): Promise<Page<PlayedRoom>> =>
   fetch(`/api/rooms/past?offset=${offset}`).then((response) => response.json());

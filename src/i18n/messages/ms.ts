@@ -293,6 +293,8 @@ export const ms = {
     rank: "Pangkat",
     yourRecords: "Rekod Anda",
     preview: "Pratonton",
+    playInGame: "Main dalam game",
+    watchInGame: "Tonton dalam game",
     best: (n: number) => `Best #${n}`,
     notPlayed: "Belum dimainkan",
     plays: "Permainan",

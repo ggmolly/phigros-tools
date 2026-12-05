@@ -288,6 +288,8 @@ export const ko = {
     rank: "랭크",
     yourRecords: "내 기록",
     preview: "미리보기",
+    playInGame: "게임에서 플레이",
+    watchInGame: "게임에서 보기",
     best: (n: number) => `Best #${n}`,
     notPlayed: "플레이 안 함",
     plays: "플레이",

@@ -290,6 +290,8 @@ export const es = {
     rank: "Rango",
     yourRecords: "Tus récords",
     preview: "Vista previa",
+    playInGame: "Jugar en el juego",
+    watchInGame: "Ver en el juego",
     best: (n: number) => `Best n.º ${n}`,
     notPlayed: "Sin jugar",
     plays: "Partidas",

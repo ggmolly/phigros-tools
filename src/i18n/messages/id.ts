@@ -292,6 +292,8 @@ export const id = {
     rank: "Peringkat",
     yourRecords: "Rekor Kamu",
     preview: "Pratinjau",
+    playInGame: "Main di game",
+    watchInGame: "Tonton di game",
     best: (n: number) => `Best #${n}`,
     notPlayed: "Belum dimainkan",
     plays: "Permainan",
