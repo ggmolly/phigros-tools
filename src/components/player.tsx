@@ -63,10 +63,13 @@ export function Card({
   profile,
   money,
   synced,
+  children,
 }: {
   profile: PlayerProfile;
   money?: readonly number[];
   synced?: string;
+  /** Actions at the end of the details row. */
+  children?: React.ReactNode;
 }) {
   const t = useT();
   const format = useFormat();
@@ -166,14 +169,17 @@ export function Card({
         </div>
       </div>
       {profile.intro && <p className="hero-intro">{profile.intro}</p>}
-      <dl className="profile-details">
-        {details.map(([label, value]) => (
-          <div key={label}>
-            <dt>{label}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="profile-details">
+        <dl>
+          {details.map(([label, value]) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        {children && <div className="profile-actions">{children}</div>}
+      </div>
     </section>
   );
 }

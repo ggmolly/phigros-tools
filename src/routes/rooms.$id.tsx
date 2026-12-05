@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
 import { Arrow, BackLink } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
-import { score7 } from "../components/primitives";
+import { Share, score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
 import { Lobby, Matches, RoomName, Standings } from "../components/rooms";
 import { useT } from "../i18n";
@@ -11,7 +11,6 @@ import { useLive, useReload } from "../live";
 import { CARDS, type PlayerName, tagOf } from "../plays";
 import { getRoom, ROOM_PLAYERS, type RoomChart, type RoomPlayer, roomLink } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
-import { COPIED_NOTE, shareLink } from "../share";
 import { topics } from "../topics";
 
 // a room changes all the time and is its players' own, so it stays out of search results. its link previews show its
@@ -60,31 +59,6 @@ export const Route = createFileRoute("/rooms/$id")({
 });
 
 const MATCH_SHOWN = 3000; // ms a followed play stays once its match is over
-
-/** Shares the page's link, saying so once it's copied. */
-function Share() {
-  const t = useT();
-  const [copied, setCopied] = useState(0);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(0), COPIED_NOTE);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  return (
-    <button
-      type="button"
-      className="btn btn-ghost"
-      onClick={() =>
-        void shareLink(location.href).then((done) => done && setCopied(performance.now()))
-      }
-    >
-      {t.rooms.share}
-      <span className="chart-player-copied" role="status">
-        {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
-      </span>
-    </button>
-  );
-}
 
 // the room's chart as a player plays it: at the level and with the modifiers they picked
 const played = (chart: RoomChart, seat: { level: string; mods: number }): RoomChart => ({

@@ -1,8 +1,9 @@
-import type { ComponentProps, CSSProperties } from "react";
+import { type ComponentProps, type CSSProperties, useEffect, useState } from "react";
 import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import type { Role } from "../roles";
+import { COPIED_NOTE, shareLink } from "../share";
 
 // toLocaleDateString rejects timeStyle, so the time is asked for field by field.
 export const DATE_TIME: Intl.DateTimeFormatOptions = {
@@ -284,5 +285,32 @@ export function DialogHead({ id, title, close }: { id: string; title: string; cl
         ×
       </button>
     </form>
+  );
+}
+
+/** Shares a link to `path`, the page by default, saying so once it's copied. */
+export function Share({ path = "" }: { path?: string }) {
+  const t = useT();
+  const [copied, setCopied] = useState(0);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(0), COPIED_NOTE);
+    return () => clearTimeout(timer);
+  }, [copied]);
+  return (
+    <button
+      type="button"
+      className="btn btn-ghost"
+      onClick={() =>
+        void shareLink(new URL(path, location.href).href).then(
+          (done) => done && setCopied(performance.now()),
+        )
+      }
+    >
+      {t.common.share}
+      <span className="chart-player-copied" role="status">
+        {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
+      </span>
+    </button>
   );
 }

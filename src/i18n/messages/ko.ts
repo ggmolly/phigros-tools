@@ -200,6 +200,7 @@ export const ko = {
       `${date} 이후 RKS ${rks}${rank ? `, 순위 #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "세이브 동기화",
     unlisted: "비공개",
+    asVisitors: "방문자로 보기",
   },
   leaderboard: {
     players: "플레이어",
@@ -239,7 +240,6 @@ export const ko = {
     picking: "채보 고르는 중",
     password: "비밀번호 필요",
     join: "Phigros++에서 참가",
-    share: "공유",
     closed: "이 방은 닫혔습니다",
     private: "이 방은 비밀번호가 필요해서, 플레이하는 채보와 매치는 방의 플레이어에게만 보입니다.",
     host: "방장",
@@ -412,6 +412,7 @@ export const ko = {
       gold: "골드",
       rainbow: "레인보우",
     },
+    share: "공유",
   },
   records: {
     title: "채보 기록",
