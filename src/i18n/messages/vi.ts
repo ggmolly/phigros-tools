@@ -265,6 +265,8 @@ export const vi = {
     standings: "Bảng thành tích",
     wins: "Thắng",
     matches: "Trận",
+    played: "Chơi gần đây",
+    matchCount: (n: number) => `${n} trận`,
     total: "Tổng điểm",
     latest: (chart: string, ranking: string) => `Trận gần nhất, ${chart}: ${ranking}`,
     watch: "Xem",

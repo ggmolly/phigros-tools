@@ -266,6 +266,8 @@ export const id = {
     standings: "Klasemen",
     wins: "Menang",
     matches: "Pertandingan",
+    played: "Baru dimainkan",
+    matchCount: (n: number) => `${n} pertandingan`,
     total: "Total",
     latest: (chart: string, ranking: string) => `Pertandingan terakhir, ${chart}: ${ranking}`,
     watch: "Tonton",

@@ -265,6 +265,8 @@ export const de = {
     standings: "Tabelle",
     wins: "Siege",
     matches: "Matches",
+    played: "Zuletzt gespielt",
+    matchCount: (n: number) => (n === 1 ? "1 Match" : `${n} Matches`),
     total: "Gesamt",
     latest: (chart: string, ranking: string) => `Letztes Match, ${chart}: ${ranking}`,
     watch: "Zuschauen",

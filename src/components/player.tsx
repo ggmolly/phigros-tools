@@ -128,6 +128,44 @@ function Result({ play }: { play: PlayedChart }) {
   );
 }
 
+/** A paged list's first page, then more on each `more()` while there are, from the first again when `from` changes. */
+export function usePages<T>(
+  from: unknown,
+  first: Page<T>,
+  load: (offset: number) => Promise<Page<T>>,
+) {
+  const [shown, setShown] = useState(first);
+  const [loading, setLoading] = useState(false);
+  const [of, setOf] = useState(from);
+  if (of !== from) {
+    setOf(from);
+    setShown(first);
+  }
+  const more = () => {
+    setLoading(true);
+    void load(shown.items.length)
+      .then((next) => setShown({ items: [...shown.items, ...next.items], more: next.more }))
+      .finally(() => setLoading(false));
+  };
+  return { shown, loading, more };
+}
+
+/** The "Show more" button of a paged list, while more follow. */
+export function ShowMore({ pages }: { pages: ReturnType<typeof usePages> }) {
+  const t = useT();
+  if (!pages.shown.more) return null;
+  return (
+    <button
+      type="button"
+      className="btn btn-ghost profile-more"
+      disabled={pages.loading}
+      onClick={pages.more}
+    >
+      {t.profile.showMore}
+    </button>
+  );
+}
+
 /** A panel listing the first page, and more on each "Show more" while there are. */
 function List<T>({
   title,
@@ -144,38 +182,16 @@ function List<T>({
   className: string;
   row: (item: T) => React.ReactNode;
 }) {
-  const t = useT();
-  const [shown, setShown] = useState(first);
-  const [loading, setLoading] = useState(false);
   // a live update brings a new profile: start again from its first page
-  const [from, setFrom] = useState(profile);
-  if (from !== profile) {
-    setFrom(profile);
-    setShown(first);
-  }
-  if (!shown.items.length) return null;
-  const more = () => {
-    setLoading(true);
-    load(shown.items.length)
-      .then((next) => setShown({ items: [...shown.items, ...next.items], more: next.more }))
-      .finally(() => setLoading(false));
-  };
+  const pages = usePages(profile, first, load);
+  if (!pages.shown.items.length) return null;
   return (
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">{title}</h2>
       </div>
-      <ol className={`profile-list ${className}`}>{shown.items.map(row)}</ol>
-      {shown.more && (
-        <button
-          type="button"
-          className="btn btn-ghost profile-more"
-          disabled={loading}
-          onClick={more}
-        >
-          {t.profile.showMore}
-        </button>
-      )}
+      <ol className={`profile-list ${className}`}>{pages.shown.items.map(row)}</ol>
+      <ShowMore pages={pages} />
     </section>
   );
 }
