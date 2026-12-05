@@ -18,6 +18,7 @@ import {
 } from "../src/rooms";
 import { topics } from "../src/topics";
 import { socketPlayer } from "./auth";
+import { addressOf } from "./client";
 import { db } from "./db";
 import { log } from "./log";
 import { clean, NAME } from "./players";
@@ -66,7 +67,7 @@ const DOMAIN = "phigros.tools rooms v1\0"; // the key signs requests and replays
 const MAX_ROOMS = 500;
 /** What is kept of a play's frames while it's played, a long song takes about a tenth. */
 export const STREAM = 4_000_000;
-const GUESS_PAUSE = 1000; // a wrong password, and the room takes no other for this long
+const GUESS_PAUSE = 1000; // a wrong password, and its sender's address may guess no other for this long
 const AWAY = 30_000; // how long a player whose connection dropped keeps their place
 const MATCH_LIMIT = 20 * 60_000; // a match nobody ends is over after this
 const SCORES_PUSH = 1000; // the room and the site hear of scores this often at most
@@ -128,8 +129,6 @@ interface Room {
   /** The frames of the match being played by player id, for whoever follows one late. */
   streams: Map<string, { chunks: string[]; size: number }>;
   watchers: Set<Watcher>;
-  /** When it was last given a wrong password. */
-  guessed: number;
   limit?: Timer;
   /** A push to the site that waits, and the summary the list last heard. */
   pushing?: Timer;
@@ -442,7 +441,6 @@ async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>
     results: [],
     streams: new Map(),
     watchers: new Set(),
-    guessed: 0,
     listed: "",
   };
   rooms.set(room.id, room);
@@ -450,12 +448,21 @@ async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>
   sit(room, who, peer, false);
 }
 
-// a room takes one guess a second from anyone, so its password can't be found by trying them all
-function admits(room: Room, password: string) {
-  if (!room.password) return true;
+// when each address last gave a wrong password: one guess a second from an address, so a password can't be found by
+// trying them all, and one who keeps guessing wrong locks nobody else out
+const guessed = new Map<string, number>();
+setInterval(() => {
   const now = Date.now();
-  if (password === room.password && now - room.guessed >= GUESS_PAUSE) return true;
-  room.guessed = now;
+  for (const [address, time] of guessed) if (now - time >= GUESS_PAUSE) guessed.delete(address);
+}, 60_000).unref();
+
+function admits(room: Room, peer: Peer, password: string) {
+  if (!room.password) return true;
+  const address = addressOf(peer.request) || peer.remoteAddress || "";
+  const now = Date.now();
+  if (now - (guessed.get(address) ?? 0) < GUESS_PAUSE) return false;
+  if (password === room.password) return true;
+  guessed.set(address, now);
   return false;
 }
 
@@ -466,7 +473,7 @@ function join(peer: Peer, who: Who, m: Extract<Message, { t: "join" }>) {
   const current = seated.get(id);
   if (current?.room === room) return send(peer, { t: "room", room: view(room) });
   if (room.banned.has(id)) return refuse(peer, "join", "kicked", room, id);
-  if (!admits(room, m.password)) return refuse(peer, "join", "password", room, id);
+  if (!admits(room, peer, m.password)) return refuse(peer, "join", "password", room, id);
   // a room full of players still takes spectators
   const spectating = players(room) >= ROOM_PLAYERS;
   if (spectating && room.seats.length >= ROOM_PLAYERS + ROOM_SPECTATORS)
@@ -487,7 +494,7 @@ function unwatch(peer: Peer) {
 function watch(peer: Peer, m: Extract<Message, { t: "watch" }>) {
   const room = rooms.get(m.room.toUpperCase());
   if (!room) return refuse(peer, "watch", "gone");
-  if (!admits(room, m.password)) return refuse(peer, "watch", "password", room);
+  if (!admits(room, peer, m.password)) return refuse(peer, "watch", "password", room);
   if (room.watchers.size >= ROOM_WATCHERS) return refuse(peer, "watch", "full", room);
   unwatch(peer);
   const watcher = { peer, room, follows: "" };
