@@ -15,14 +15,15 @@ import { flush, log } from "./log";
 import { refreshMods } from "./mods";
 import { playerId } from "./players";
 import { addAchievement, snapshotHistory } from "./profiles";
-import { announce, CATALOG_QUEUE, openQueue, VERIFY_QUEUE } from "./queue";
+import { announce, CATALOG_QUEUE, deadLetter, deadLetters, openQueue, VERIFY_QUEUE } from "./queue";
 import { chartPlace, countReplay, REPLAY_DIR } from "./replays";
 import { replays } from "./schema";
 
 // judges uploaded replays like the game did, with the modifiers they were played with, and marks them verified when
 // the game's recorded result is what their touches give, unverified otherwise (with both results). only a verified
 // one counts on the leaderboard. a replay of another game version than the site's counts when it matches the chart
-// the site has, and stays pending otherwise: its chart may have changed since. it also keeps the players' daily RKS
+// the site has, and stays pending otherwise: its chart may have changed since. one it can't judge waits among the
+// dead letters (queue.ts), until a game update or an admin sends it back, or an admin drops it. it also keeps the players' daily RKS
 // history, the mod catalog and what patches the ios game up to date. run beside the server: bun worker.mjs
 loadGame();
 const CHARTS = `${GAME_DIR}/chart-data`;
@@ -36,19 +37,18 @@ function pace(frames: ReplayFrame[]) {
 }
 const PACE = 0.02; // how far from its modifiers' speed a replay may run
 
-async function verify(sha256: string) {
+/** Judges a replay, or says why it can't be yet. */
+async function verify(sha256: string): Promise<string | undefined> {
   const [row] = await db.select().from(replays).where(eq(replays.sha256, sha256));
   if (row?.status !== "pending") return;
+  const { key, song, level } = row;
+  const chart = `${CHARTS}/${song}/${level}.phc`;
+  if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
   const began = performance.now();
   const { header, frames } = decodeReplay(
     new Uint8Array(readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`)),
     true,
   );
-  const chart = `${CHARTS}/${row.song}/${row.level}.phc`;
-  const { key, song, level } = row;
-  const skipped = () =>
-    log.info("replay.skipped", { sha256, song, difficulty: level, game: header.game });
-  if (!existsSync(chart)) return skipped();
   const { mods, seed, mirror } = header;
   const played = modChart(decodePhc(new Uint8Array(readFileSync(chart))), mods, seed, mirror === 1);
   const judged = judge(played, frames, header);
@@ -61,7 +61,8 @@ async function verify(sha256: string) {
     (mods & Mod.PF && judged.good + judged.bad + judged.miss) ||
     (mods && Math.abs(pace(frames) / rateOf(mods) - 1) > PACE);
   const same = !broken && RESULT.every((field) => recorded[field] === replayed[field]);
-  if (!same && header.game !== catalogManifest.gameVersion) return skipped();
+  if (!same && header.game !== catalogManifest.gameVersion)
+    return `Played on game ${header.game}, its result differs on the site's ${catalogManifest.gameVersion}`;
   const status = same ? "verified" : "unverified";
   const timing = timingAccuracy(judged.hits, mods);
   // judged and counted at once: a replay marked verified is on the leaderboard
@@ -91,7 +92,17 @@ async function verify(sha256: string) {
 }
 
 const attempt = (sha256: string) =>
-  verify(sha256).catch((error) => log.error("replay.failed", { sha256, error }));
+  verify(sha256)
+    .catch((error: Error) => {
+      log.error("replay.failed", { sha256, error });
+      return error.message;
+    })
+    .then(async (reason) => {
+      if (!reason) return;
+      log.info("replay.dead", { sha256, reason });
+      await deadLetter(sha256, reason);
+    })
+    .catch((error) => log.error("replay.dead.failed", { sha256, error }));
 
 // every player's RKS and rank of the day, kept hourly so the day's last one stays. and the pages seen keep 90 days
 const HOUR = 3_600_000;
@@ -146,18 +157,24 @@ await channel.consume(CATALOG_QUEUE, (message) => {
   channel.ack(message);
   ask();
 });
-// what was uploaded while no worker ran, then what comes
+// what was uploaded while no worker ran, then what comes. the dead letters wait for what can judge them
 const drain = async () => {
+  const dead = new Set((await deadLetters()).map(({ letter }) => letter.sha256));
   const pending = await db
     .select({ sha256: replays.sha256 })
     .from(replays)
     .where(eq(replays.status, "pending"));
-  for (const { sha256 } of pending) await attempt(sha256);
-  return pending.length;
+  const waiting = pending.filter(({ sha256 }) => !dead.has(sha256));
+  for (const { sha256 } of waiting) await attempt(sha256);
+  return waiting.length;
 };
 const pending = await drain();
-// a game update brings the charts the replays of its version waited for
-followGame(drain);
+// a game update brings the charts the replays of its version waited for: the dead letters are tried again
+followGame(() =>
+  deadLetters(() => true)
+    .then(drain)
+    .catch((error) => log.error("drain.failed", { error })),
+);
 // one at a time: the next is only handed over once this one is judged
 await channel.consume(VERIFY_QUEUE, (message) => {
   if (message) void attempt(message.content.toString()).then(() => channel.ack(message));

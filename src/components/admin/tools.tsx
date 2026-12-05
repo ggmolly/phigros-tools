@@ -124,6 +124,68 @@ function FoundReplay({ typed }: { typed: string }) {
   );
 }
 
+/** The replays the worker couldn't judge, each to judge again or drop with its file. */
+function DeadLetters() {
+  const { data, error, again } = useAdmin("dead");
+  const letters = data ?? [];
+  return (
+    <Panel
+      title="Dead Letters"
+      side={<span className="panel-count">{letters.length} replays</span>}
+    >
+      <p className="meta">
+        Replays the worker couldn’t judge wait here. A game update judges them again on its own.
+      </p>
+      <Failed error={error} />
+      <Table
+        rows={letters}
+        first={15}
+        id={(letter) => letter.sha256}
+        columns={[
+          ...REPLAYS,
+          { name: "Why", of: (letter) => letter.reason },
+          { name: "Put aside", of: (letter) => letter.at, show: (letter) => when(letter.at) },
+        ]}
+        more={(letter) => (
+          <p className="admin-acts">
+            <Link to="/replays/$id" params={{ id: letter.sha256 }}>
+              Watch
+            </Link>
+            <Act what="retryDead" text={letter.sha256} then={again}>
+              Judge it again
+            </Act>
+            <Act
+              what="dropDead"
+              text={letter.sha256}
+              sure="Drop this replay and its file?"
+              then={again}
+              ghost
+            >
+              Drop it
+            </Act>
+          </p>
+        )}
+        empty="No replay waits here."
+      />
+      {letters.length > 0 && (
+        <p className="admin-acts">
+          <Act what="retryDead" sure={`Judge the ${letters.length} replays again?`} then={again}>
+            Judge all again
+          </Act>
+          <Act
+            what="dropDead"
+            sure={`Drop the ${letters.length} replays and their files?`}
+            then={again}
+            ghost
+          >
+            Drop all
+          </Act>
+        </p>
+      )}
+    </Panel>
+  );
+}
+
 /** A time as the database keeps it (ms) and as the logs write it, each from the other. */
 function Times() {
   const [typed, setTyped] = useState("");
@@ -187,6 +249,7 @@ export function ToolsTab() {
           empty="No replay like this."
         />
       </Panel>
+      <DeadLetters />
       <Panel title="Find a Replay">
         <Ask name="replay" label="Replay" placeholder="sha256 or its page’s address" />
         {replay && <FoundReplay typed={replay} />}
