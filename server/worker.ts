@@ -10,6 +10,7 @@ import { challenging, expireChallenges, settle } from "./challenges";
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
+import { countFan, fanChart, fanPath, pendingFan } from "./fancharts";
 import { chartOf, followGame, GAME_DIR, loadGame } from "./game";
 import { refreshIos } from "./ios";
 import { flush, log } from "./log";
@@ -30,7 +31,7 @@ import {
   VERIFY_QUEUE,
 } from "./queue";
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
-import { match_plays, players, replays } from "./schema";
+import { fan_replays, match_plays, players, replays } from "./schema";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
 // a replay it can't judge yet waits among the dead letters (queue.ts) until a game update or an admin
@@ -47,16 +48,13 @@ function pace(frames: ReplayFrame[]) {
 }
 const PACE = 0.02;
 
-// returns a string when it can't be judged yet
-function replay(
-  song: string,
-  level: string,
+// a replay played again on a chart file, and whether it gives the result its header says
+function replayOn(
+  chart: string,
   header: ReplayHeader,
   frames: ReplayFrame[],
   fields: readonly (typeof RESULT)[number][] = RESULT,
 ) {
-  const chart = `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`;
-  if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
   const { mods, seed, mirror } = header;
   const played = modChart(decodePhc(new Uint8Array(readFileSync(chart))), mods, seed, mirror === 1);
   const judged = judge(played, frames, header);
@@ -69,21 +67,35 @@ function replay(
     (mods & Mod.PF && judged.good + judged.bad + judged.miss) ||
     (mods && Math.abs(pace(frames) / rateOf(mods) - 1) > PACE);
   const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
-  // the chart of another game version may have changed since
-  if (!same && header.game !== catalogManifest.gameVersion)
-    return `Played on game ${header.game}, its result differs on the site's ${catalogManifest.gameVersion}`;
   return { same, recorded, replayed, timing: timingAccuracy(judged.hits, mods) };
 }
+
+// a replay of a chart of the game. returns a string when it can't be judged yet
+function replay(
+  song: string,
+  level: string,
+  header: ReplayHeader,
+  frames: ReplayFrame[],
+  fields?: readonly (typeof RESULT)[number][],
+) {
+  const chart = `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`;
+  if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
+  const judged = replayOn(chart, header, frames, fields);
+  // the chart of another game version may have changed since
+  if (!judged.same && header.game !== catalogManifest.gameVersion)
+    return `Played on game ${header.game}, its result differs on the site's ${catalogManifest.gameVersion}`;
+  return judged;
+}
+
+const read = (sha256: string) =>
+  decodeReplay(new Uint8Array(readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`)), true);
 
 async function verify(sha256: string): Promise<string | undefined> {
   const [row] = await db.select().from(replays).where(eq(replays.sha256, sha256));
   if (row?.status !== "pending") return;
   const { key, song, level } = row;
   const began = performance.now();
-  const { header, frames } = decodeReplay(
-    new Uint8Array(readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`)),
-    true,
-  );
+  const { header, frames } = read(sha256);
   const judged = replay(song, level, header, frames);
   if (typeof judged === "string") return judged;
   const { same, recorded, replayed, timing } = judged;
@@ -133,6 +145,32 @@ async function verify(sha256: string): Promise<string | undefined> {
   log.info("replay.judged", { sha256, player, song, difficulty: level, status, mods, ms });
 }
 
+// a fan chart's replay is judged on the chart its site has, when that's still the file it was played on. a site
+// that can't be reached throws, and the replay waits among the dead letters for the next try
+async function verifyFan(sha256: string) {
+  const [row] = await db.select().from(fan_replays).where(eq(fan_replays.sha256, sha256));
+  if (row?.status !== "pending") return;
+  const { header, frames } = read(sha256);
+  const { board, refused = "" } = await fanChart(header);
+  const judged = board ? replayOn(fanPath(header.hash), header, frames) : undefined;
+  const status = judged?.same ? "verified" : "unverified";
+  const result = judged
+    ? { recorded: judged.recorded, replayed: judged.replayed }
+    : { reason: refused };
+  await db.transaction(async (tx) => {
+    await lock(tx, row.key);
+    const settled = await tx
+      .update(fan_replays)
+      .set({ status, result, timing: judged?.timing })
+      .where(and(eq(fan_replays.sha256, sha256), eq(fan_replays.status, "pending")))
+      .returning({ sha256: fan_replays.sha256 });
+    if (settled.length && judged?.same && board) await countFan(tx, row, board, header);
+  });
+  if (judged?.same && board) void announce(topics.fan(board));
+  const { site, chart } = header;
+  log.info("fan.judged", { sha256, player: playerId(row.key), site, chart, status, ...result });
+}
+
 // a play of another chart or other modifiers than the room's isn't verified
 async function verifyMatch(play: MatchPlayed) {
   const parts = play.chunks.map((chunk) => decodeReplay(Buffer.from(chunk, "base64")));
@@ -154,7 +192,7 @@ async function verifyMatch(play: MatchPlayed) {
 }
 
 const attempt = (sha256: string) =>
-  verify(sha256)
+  (sha256.startsWith("fan:") ? verifyFan(sha256.slice(4)) : verify(sha256))
     .catch((error: Error) => {
       log.error("replay.failed", { sha256, error });
       return error.message;
@@ -229,7 +267,8 @@ const drain = async () => {
     .select({ sha256: replays.sha256 })
     .from(replays)
     .where(eq(replays.status, "pending"));
-  const waiting = pending.filter(({ sha256 }) => !dead.has(sha256));
+  const fans = (await pendingFan()).map(({ sha256 }) => ({ sha256: `fan:${sha256}` }));
+  const waiting = [...pending, ...fans].filter(({ sha256 }) => !dead.has(sha256));
   for (const { sha256 } of waiting) await attempt(sha256);
   return waiting.length;
 };
@@ -239,6 +278,14 @@ followGame(() =>
   deadLetters(() => true)
     .then(drain)
     .catch((error) => log.error("drain.failed", { error })),
+);
+// a fan chart's site that couldn't be reached is tried again
+setInterval(
+  () =>
+    deadLetters(({ sha256 }) => sha256.startsWith("fan:"))
+      .then(drain)
+      .catch((error) => log.error("drain.failed", { error })),
+  900_000,
 );
 // the next replay is only handed over once this one is acked
 await channel.consume(VERIFY_QUEUE, (message) => {

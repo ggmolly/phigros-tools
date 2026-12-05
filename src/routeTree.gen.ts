@@ -39,6 +39,7 @@ import { Route as ReplaysIdRouteImport } from './routes/replays.$id'
 import { Route as RoomsIndexRouteImport } from './routes/rooms.index'
 import { Route as RoomsIdRouteImport } from './routes/rooms.$id'
 import { Route as ChartsChaptersChapterRouteImport } from './routes/charts.chapters.$chapter'
+import { Route as LeaderboardFanIdRouteImport } from './routes/leaderboard_.fan.$id'
 import { Route as ModsOwnerNameRouteImport } from './routes/mods.$owner.$name'
 import { Route as ChartsIdPlayLevelRouteImport } from './routes/charts.$id_.play.$level'
 import { Route as ChartsIdPlaysLevelRouteImport } from './routes/charts.$id_.plays.$level'
@@ -192,6 +193,11 @@ const ChartsChaptersChapterRoute = ChartsChaptersChapterRouteImport.update({
   path: '/charts/chapters/$chapter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LeaderboardFanIdRoute = LeaderboardFanIdRouteImport.update({
+  id: '/leaderboard_/fan/$id',
+  path: '/leaderboard/fan/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ModsOwnerNameRoute = ModsOwnerNameRouteImport.update({
   id: '/mods/$owner/$name',
   path: '/mods/$owner/$name',
@@ -238,6 +244,7 @@ export interface FileRoutesByFullPath {
   '/releases/': typeof ReleasesIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
+  '/leaderboard/fan/$id': typeof LeaderboardFanIdRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
@@ -270,6 +277,7 @@ export interface FileRoutesByTo {
   '/releases': typeof ReleasesIndexRoute
   '/rooms': typeof RoomsIndexRoute
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
+  '/leaderboard/fan/$id': typeof LeaderboardFanIdRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
@@ -306,6 +314,7 @@ export interface FileRoutesById {
   '/releases/': typeof ReleasesIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
+  '/leaderboard_/fan/$id': typeof LeaderboardFanIdRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id_/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id_/plays/$level': typeof ChartsIdPlaysLevelRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
     | '/releases/'
     | '/rooms/'
     | '/charts/chapters/$chapter'
+    | '/leaderboard/fan/$id'
     | '/mods/$owner/$name'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
@@ -374,6 +384,7 @@ export interface FileRouteTypes {
     | '/releases'
     | '/rooms'
     | '/charts/chapters/$chapter'
+    | '/leaderboard/fan/$id'
     | '/mods/$owner/$name'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
@@ -409,6 +420,7 @@ export interface FileRouteTypes {
     | '/releases/'
     | '/rooms/'
     | '/charts/chapters/$chapter'
+    | '/leaderboard_/fan/$id'
     | '/mods/$owner/$name'
     | '/charts/$id_/play/$level'
     | '/charts/$id_/plays/$level'
@@ -437,6 +449,7 @@ export interface RootRouteChildren {
   ReleasesIndexRoute: typeof ReleasesIndexRoute
   RoomsIndexRoute: typeof RoomsIndexRoute
   ChartsChaptersChapterRoute: typeof ChartsChaptersChapterRoute
+  LeaderboardFanIdRoute: typeof LeaderboardFanIdRoute
   ModsOwnerNameRoute: typeof ModsOwnerNameRoute
   ChartsIdPlayLevelRoute: typeof ChartsIdPlayLevelRoute
   ChartsIdPlaysLevelRoute: typeof ChartsIdPlaysLevelRoute
@@ -654,6 +667,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChartsChaptersChapterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/leaderboard_/fan/$id': {
+      id: '/leaderboard_/fan/$id'
+      path: '/leaderboard/fan/$id'
+      fullPath: '/leaderboard/fan/$id'
+      preLoaderRoute: typeof LeaderboardFanIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mods/$owner/$name': {
       id: '/mods/$owner/$name'
       path: '/mods/$owner/$name'
@@ -743,6 +763,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReleasesIndexRoute: ReleasesIndexRoute,
   RoomsIndexRoute: RoomsIndexRoute,
   ChartsChaptersChapterRoute: ChartsChaptersChapterRoute,
+  LeaderboardFanIdRoute: LeaderboardFanIdRoute,
   ModsOwnerNameRoute: ModsOwnerNameRoute,
   ChartsIdPlayLevelRoute: ChartsIdPlayLevelRoute,
   ChartsIdPlaysLevelRoute: ChartsIdPlaysLevelRoute,

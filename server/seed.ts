@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
+import { eq } from "drizzle-orm";
 import { catalogManifest, catalogSongs } from "../src/catalog";
 import { blankDocument } from "../src/document";
 import { game } from "../src/game";
@@ -18,6 +19,8 @@ import { linePose, parseChart, type RawChart } from "../src/player/chart";
 import { decodePhc } from "../src/player/phc";
 import { buildSave } from "../src/save";
 import { KEYS, openPref, PREFS, setKey, unlock } from "../src/unlocks";
+import { db } from "./db";
+import { addFanReplay, fanChart, fanPath } from "./fancharts";
 import { GAME_DIR, loadGame } from "./game";
 import { setLook, setName } from "./players";
 import { addPlays } from "./profiles";
@@ -25,9 +28,11 @@ import { queueVerify } from "./queue";
 import { importRecords } from "./records";
 import { addReplay, REPLAY_DIR } from "./replays";
 import { storeSave } from "./saves";
+import { fan_charts } from "./schema";
 
 // fills a local database for `bun run seed [players]`. a quarter of the bot replays claim more than their touches
 // give, and ggmolly is a maxed save to sign in to with the printed recovery phrase
+// `FAN=<site>:<id>:<sha512 of its file>,...` has a third of the players play those fan charts too
 loadGame();
 const PLAYERS = Number(process.argv[2] ?? 300);
 const W = 1920;
@@ -48,7 +53,26 @@ const charts = catalogSongs.flatMap((song) =>
       : [];
   }),
 );
-type Chart = (typeof charts)[number];
+// a fan chart's level may be SP
+type Chart = Omit<(typeof charts)[number], "level"> & { level: string };
+type Fan = Pick<ReplayHeader, "site" | "chart" | "hash">;
+
+const fans = await Promise.all(
+  (process.env.FAN ?? "")
+    .split(",")
+    .filter(Boolean)
+    .map(async (named) => {
+      const [site = "", chart = "", hash = ""] = named.split(":");
+      const { refused } = await fanChart({ site, chart, hash });
+      if (refused) throw new Error(`${named}: ${refused}`);
+      const [{ level, difficulty }] = await db
+        .select()
+        .from(fan_charts)
+        .where(eq(fan_charts.hash, hash));
+      const as = { song: `${site}-${chart}`, level, constant: difficulty, notes: 0, length: 0 };
+      return { from: { site, chart, hash }, as };
+    }),
+);
 
 function result(chart: Chart, accuracy: number, fc: boolean) {
   const total = chart.notes;
@@ -152,15 +176,14 @@ function bot(raw: RawChart, sigma: number, misses: number): ReplayFrame[] {
   return list;
 }
 
-async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boolean) {
-  const raw = decodePhc(
-    new Uint8Array(readFileSync(`${GAME_DIR}/chart-data/${chart.song}/${chart.level}.phc`)),
-  );
+async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boolean, fan?: Fan) {
+  const file = fan ? fanPath(fan.hash) : `${GAME_DIR}/chart-data/${chart.song}/${chart.level}.phc`;
+  const raw = decodePhc(new Uint8Array(readFileSync(file)));
   const gap = Math.max(0, chart.constant - skill);
   const frames = bot(raw, 0.015 + gap * 0.012, gap * 0.02);
   const header: ReplayHeader = {
-    version: 5,
-    id: `${chart.song}.0`,
+    version: fan ? 7 : 5,
+    id: fan ? chart.song : `${chart.song}.0`,
     difficulty: chart.level,
     width: W,
     height: H,
@@ -181,6 +204,7 @@ async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boole
     challenge: 0,
     mods: 0,
     seed: 0,
+    ...(fan ?? { site: "", chart: "", hash: "" }),
   };
   // the replay is judged as the worker will read it back
   const judged = judge(raw, decodeReplay(encodeReplay(header, frames)).frames, header);
@@ -206,8 +230,10 @@ async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boole
   const body = new Uint8Array([...data, ...new Uint8Array(REPLAY_SIGNED)]);
   const sha256 = createHash("sha256").update(body).digest("hex");
   await Bun.write(`${REPLAY_DIR}/${sha256}.pigeon`, body);
-  await addReplay(sha256, createHash("sha256").update(data).digest("hex"), key, chart.song, header);
-  await queueVerify(sha256);
+  const played = createHash("sha256").update(data).digest("hex");
+  if (fan) await addFanReplay(sha256, played, key, header);
+  else await addReplay(sha256, played, key, chart.song, header);
+  await queueVerify(fan ? `fan:${sha256}` : sha256);
   return play(chart, { ...counts, score: header.score, accuracy }, header.date);
 }
 
@@ -257,6 +283,8 @@ for (let n = 0; n < PLAYERS; n++) {
     replays++;
   }
   await addPlays(key, plays.join("\n"));
+  for (const fan of fans)
+    if (Math.random() < 1 / 3) await replay(key, fan.as, skill, Math.random() < 0.25, fan.from);
 }
 // every chart phi, every key, every gate open and the top challenge rank, uploaded like the game uploads a save
 const phrase = crypto.getRandomValues(new Uint8Array(16));

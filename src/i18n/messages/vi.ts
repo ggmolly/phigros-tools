@@ -208,6 +208,12 @@ export const vi = {
   },
   leaderboard: {
     players: "Người chơi",
+    official: "Chính thức",
+    fanCharts: "Chart của fan",
+    searchFan: "Tìm theo tên bài, nhạc sĩ hoặc charter",
+    noFan:
+      "Chưa có chart của fan nào có lượt chơi. Hãy chơi một chart trong chương Fan charts của Phigros++ để là người đầu tiên.",
+    fanOn: (site: string) => `Xem trên ${site}`,
     searchPlayers: "Tìm tên hoặc tên#0042",
     noPlayers: "Không có người chơi nào tên này",
     noRanked: "Chưa có người chơi nào được xếp hạng",

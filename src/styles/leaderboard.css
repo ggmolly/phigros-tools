@@ -398,6 +398,10 @@ main > .seg {
   min-width: 0;
   max-width: 100%;
 }
+/* a fan chart's charter and site, under its title */
+.chart-link .record-title .meta {
+  display: block;
+}
 .chart-link img {
   flex: none;
   width: 3rem;

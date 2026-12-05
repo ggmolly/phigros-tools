@@ -176,14 +176,23 @@ export function PlayHeadings({ before = [], after = [] }: { before?: string[]; a
   );
 }
 
-export function Pager({ page, pages }: { page: number; pages: number }) {
+// `name` is the search parameter holding the page, for a page with two lists
+export function Pager({
+  page,
+  pages,
+  name = "page",
+}: {
+  page: number;
+  pages: number;
+  name?: "page" | "fpage";
+}) {
   const t = useT();
   const format = useFormat();
   if (pages <= 1) return null;
   return (
     <nav className="plays-pager">
       {page > 1 ? (
-        <Link to="." search={(search) => ({ ...search, page: page - 1 })} className="link-button">
+        <Link to="." search={(search) => ({ ...search, [name]: page - 1 })} className="link-button">
           {t.song.previous}
         </Link>
       ) : (
@@ -191,7 +200,7 @@ export function Pager({ page, pages }: { page: number; pages: number }) {
       )}
       <span className="meta">{t.song.pageOf(format.number(page), format.number(pages))}</span>
       {page < pages ? (
-        <Link to="." search={(search) => ({ ...search, page: page + 1 })} className="link-button">
+        <Link to="." search={(search) => ({ ...search, [name]: page + 1 })} className="link-button">
           {t.song.next}
         </Link>
       ) : (

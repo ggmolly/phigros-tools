@@ -5,6 +5,7 @@ import * as v from "valibot";
 import type { Role } from "../src/roles";
 import { cached } from "./cache";
 import { db } from "./db";
+import { fanBoards, hideFan } from "./fancharts";
 import { log } from "./log";
 import { fold, mayHold, rolesOf } from "./players";
 import { deadLetters, queueCatalog, queueVerify } from "./queue";
@@ -169,6 +170,7 @@ export const ASKED = {
   replays: replaysOf,
   marks: () => db.select().from(error_marks),
   dead,
+  fans: fanBoards,
 };
 
 // an empty text means every dead letter
@@ -202,6 +204,8 @@ export const DONE = {
   judge: (sha256: string) => judge(eq(replays.sha256, sha256)),
   judgeAll: (game: string) => judge(eq(replays.game, Number(game))),
   catalog: () => queueCatalog(),
+  hideFan: (board: string) => hideFan(board, true),
+  showFan: (board: string) => hideFan(board, false),
   async retryDead(sha256: string) {
     await Promise.all((await takeDead(sha256)).map(queueVerify));
   },

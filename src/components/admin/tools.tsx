@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { FAN_SITES, fanSource } from "../../fancharts";
 import { REPLAYS, STATUSES, why } from "./game";
 import {
   Act,
@@ -184,6 +185,44 @@ function DeadLetters() {
   );
 }
 
+function FanCharts() {
+  const { data, error, again } = useAdmin("fans");
+  const charts = data ?? [];
+  return (
+    <Panel title="Fan Charts" side={<span className="panel-count">{charts.length} charts</span>}>
+      <p className="meta">
+        A hidden chart’s leaderboard is neither listed nor shown. Its replays are still judged.
+      </p>
+      <Failed error={error} />
+      <Table
+        rows={charts}
+        first={15}
+        id={(chart) => chart.board}
+        columns={[
+          { name: "Chart", of: (chart) => chart.title },
+          { name: "Charter", of: (chart) => chart.charter },
+          { name: "Site", of: (chart) => FAN_SITES[chart.site] },
+          { name: "Hidden", of: (chart) => (chart.hidden ? "Hidden" : "") },
+        ]}
+        more={(chart) => (
+          <p className="admin-acts">
+            <Link to="/leaderboard/fan/$id" params={{ id: chart.board }}>
+              Leaderboard
+            </Link>
+            <a href={fanSource(chart)} rel="noreferrer" target="_blank">
+              On its site
+            </a>
+            <Act what={chart.hidden ? "showFan" : "hideFan"} text={chart.board} then={again}>
+              {chart.hidden ? "Show it" : "Hide it"}
+            </Act>
+          </p>
+        )}
+        empty="No fan chart has a replay yet."
+      />
+    </Panel>
+  );
+}
+
 // converts between database times (ms) and log times
 function Times() {
   const [typed, setTyped] = useState("");
@@ -247,6 +286,7 @@ export function ToolsTab() {
         />
       </Panel>
       <DeadLetters />
+      <FanCharts />
       <Panel title="Find a Replay">
         <Ask name="replay" label="Replay" placeholder="sha256 or its page’s address" />
         {replay && <FoundReplay typed={replay} />}

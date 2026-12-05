@@ -45,6 +45,10 @@
 .level-at {
   --level: var(--at);
 }
+/* fan charts only: a level their site names its own way, drawn as the game's mod does */
+.level-sp {
+  --level: var(--at);
+}
 .difficulty::before {
   background: var(--level);
 }
