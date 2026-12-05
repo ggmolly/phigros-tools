@@ -14,6 +14,16 @@ const Beacon = v.object({
   referrer: v.fallback(v.optional(v.pipe(v.string(), cut(255))), undefined),
 });
 
+// what a page of questions was answered (src/components/question.tsx) is part of where it was seen, in this order.
+// nothing else of an address is: what a link added to it (utm_source...) would count one page as several
+const ANSWERS = ["device", "root"];
+function seenAt(path: string) {
+  const [page, asked] = path.split("?");
+  const query = new URLSearchParams(asked);
+  const answers = ANSWERS.flatMap((name) => (query.has(name) ? [[name, query.get(name)!]] : []));
+  return answers.length ? `${page}?${new URLSearchParams(answers)}` : page!;
+}
+
 function hostnameOf(value: string): string | null {
   try {
     return new URL(value).hostname || null;
@@ -41,7 +51,7 @@ export default defineHandler(async (event) => {
   addEvent({
     ts: Date.now(),
     day,
-    path,
+    path: seenAt(path),
     referrer_domain: referrer ? hostnameOf(referrer) : null,
     browser: browser.name ?? "Other",
     device: device.type ?? "desktop",
