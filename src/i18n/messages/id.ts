@@ -37,8 +37,6 @@ export const id = {
     import: "Impor",
     songs: (n: number) => `${n} lagu`,
     importSave: "Impor Save",
-    welcomeBack: "Selamat datang kembali",
-    lastSync: (date: string) => `sinkron terakhir ${date}`,
     played: "Dimainkan",
     fullCombo: "Full Combo",
     syncPrompt: "Mainkan satu lagu dengan Phigros++ dan save-mu akan muncul di sini.",
@@ -187,6 +185,10 @@ export const id = {
     closeImport: "Tutup dialog impor",
     importDialogText: "Muat progres yang lebih baru, atau save pemain lain.",
     unsupportedZip: "ZIP ini menggunakan format save yang tidak didukung.",
+    moduleFailed: (module: string) =>
+      `${module} tidak dapat dibaca, jadi datanya tidak ditampilkan. Coba lagi setelah phigros.tools diperbarui.`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} lebih baru dari yang dibaca phigros.tools (hingga v${known}), jadi sebagian datanya mungkin hilang.`,
     downloadZip: "Unduh ZIP asli",
   },
   profile: {
@@ -523,7 +525,7 @@ export const id = {
     pppNameFull: "Sudah terlalu banyak pemain yang memakai nama ini. Pilih nama lain.",
     pppServer: (status: string) => `phigros.tools tidak bisa menjawab (HTTP ${status}). Coba lagi.`,
     friendUnknown: "Tidak ada pemain dengan nama dan nomor ini.",
-    friendSelf: "Itu Anda sendiri.",
+    friendSelf: "Anda tidak bisa menambahkan diri sendiri sebagai teman.",
     friendFull: "Daftar teman Anda penuh: muat 200 teman dan permintaan.",
     friendSlow: "Terlalu banyak dalam waktu singkat. Coba lagi semenit lagi.",
     pppWord: (word: string) => `“${word}” bukan salah satu kata pemulihan.`,
@@ -559,7 +561,7 @@ export const id = {
     send: "Kirim ke Phigros++",
     sendConfirm: (name: string) =>
       `Kirim save ini ke Phigros++ milik ${name}? Saat game dibuka berikutnya, game akan menawarkan untuk memuatnya dan memberi tahu apa yang akan diganti.`,
-    sent: "Terkirim. Buka Phigros++ untuk memuatnya.",
+    sent: "Terkirim, buka Phigros++ untuk memuatnya.",
     moveStep1:
       "Pasang Phigros++ lalu aktifkan **Sync to phigros.tools** di **Pengaturan → Profil**.",
     moveStep2:

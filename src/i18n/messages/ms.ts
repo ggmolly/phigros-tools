@@ -37,8 +37,6 @@ export const ms = {
     import: "Import",
     songs: (n: number) => `${n} lagu`,
     importSave: "Import Save",
-    welcomeBack: "Selamat kembali",
-    lastSync: (date: string) => `segerak terakhir ${date}`,
     played: "Dimainkan",
     fullCombo: "Full Combo",
     syncPrompt: "Mainkan satu lagu dengan Phigros++ dan save anda akan muncul di sini.",
@@ -188,6 +186,10 @@ export const ms = {
     closeImport: "Tutup dialog import",
     importDialogText: "Muatkan kemajuan yang lebih baharu, atau save pemain lain.",
     unsupportedZip: "ZIP ini menggunakan format save yang tidak disokong.",
+    moduleFailed: (module: string) =>
+      `${module} tidak dapat dibaca, jadi datanya tidak ditunjukkan. Cuba lagi selepas phigros.tools dikemas kini.`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} lebih baharu daripada yang dibaca phigros.tools (sehingga v${known}), jadi sebahagian datanya mungkin tiada.`,
     downloadZip: "Muat turun ZIP asal",
   },
   profile: {
@@ -525,7 +527,7 @@ export const ms = {
     pppServer: (status: string) =>
       `phigros.tools tidak dapat menjawab (HTTP ${status}). Cuba lagi.`,
     friendUnknown: "Tiada pemain dengan nama dan nombor ini.",
-    friendSelf: "Itu anda sendiri.",
+    friendSelf: "Anda tidak boleh menambah diri sendiri sebagai rakan.",
     friendFull: "Senarai rakan anda penuh: ia memuatkan 200 rakan dan permintaan.",
     friendSlow: "Terlalu banyak dalam masa singkat. Cuba lagi dalam seminit.",
     pppWord: (word: string) => `“${word}” bukan salah satu perkataan pemulihan.`,
@@ -561,7 +563,7 @@ export const ms = {
     send: "Hantar ke Phigros++",
     sendConfirm: (name: string) =>
       `Hantar save ini ke Phigros++ milik ${name}? Apabila permainan dibuka seterusnya, ia akan menawarkan untuk memuatkannya dan memberitahu apa yang akan diganti.`,
-    sent: "Dihantar. Buka Phigros++ untuk memuatkannya.",
+    sent: "Dihantar, buka Phigros++ untuk memuatkannya.",
     moveStep1:
       "Pasang Phigros++ dan hidupkan **Sync to phigros.tools** dalam **Tetapan → Profil**.",
     moveStep2:

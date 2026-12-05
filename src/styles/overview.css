@@ -135,7 +135,7 @@
 .chart-detail {
   padding: 1.375rem 2rem 1.625rem;
 }
-.detail-kicker {
+.detail-place {
   display: flex;
   align-items: center;
   color: var(--dim);

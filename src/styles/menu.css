@@ -59,7 +59,7 @@
 .menu-entry:not(.is-open) .menu-art img {
   filter: blur(0.375rem) brightness(0.45);
 }
-/* Top scrim so the kicker and title read on any cover */
+/* Top scrim so the title reads on any cover */
 .is-open .menu-art::after {
   content: "";
   position: absolute;
@@ -118,9 +118,6 @@
   justify-content: space-between;
   gap: 0 1.5rem;
   margin-left: var(--slant);
-}
-.menu-kicker {
-  font-size: 1.125rem;
 }
 .menu-title {
   min-width: 0;

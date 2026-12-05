@@ -37,8 +37,6 @@ export const ko = {
     import: "가져오기",
     songs: (n: number) => `${n}곡`,
     importSave: "세이브 가져오기",
-    welcomeBack: "다시 오신 것을 환영합니다",
-    lastSync: (date: string) => `마지막 동기화 ${date}`,
     played: "플레이함",
     fullCombo: "Full Combo",
     syncPrompt: "Phigros++로 한 곡을 플레이하면 세이브가 여기에 표시됩니다.",
@@ -186,6 +184,10 @@ export const ko = {
     closeImport: "가져오기 창 닫기",
     importDialogText: "더 최신 진행 상황이나 다른 플레이어의 세이브를 불러옵니다.",
     unsupportedZip: "이 ZIP은 지원하지 않는 세이브 형식입니다.",
+    moduleFailed: (module: string) =>
+      `${module}을(를) 읽을 수 없어 해당 데이터를 표시하지 않습니다. phigros.tools가 업데이트된 후 다시 시도하세요.`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version}은(는) phigros.tools가 읽을 수 있는 버전(v${known}까지)보다 새로워 일부 데이터가 누락될 수 있습니다.`,
     downloadZip: "원본 ZIP 다운로드",
   },
   profile: {
@@ -516,7 +518,7 @@ export const ko = {
     pppServer: (status: string) =>
       `phigros.tools가 응답하지 못했습니다(HTTP ${status}). 다시 시도하세요.`,
     friendUnknown: "이 이름과 번호의 플레이어가 없습니다.",
-    friendSelf: "본인입니다.",
+    friendSelf: "자기 자신을 친구로 추가할 수 없습니다.",
     friendFull: "친구 목록이 가득 찼습니다. 친구와 요청은 200개까지입니다.",
     friendSlow: "짧은 시간에 너무 많이 요청했습니다. 1분 뒤에 다시 시도하세요.",
     pppWord: (word: string) => `“${word}”은(는) 복구 단어가 아닙니다.`,
@@ -552,7 +554,7 @@ export const ko = {
     send: "Phigros++로 보내기",
     sendConfirm: (name: string) =>
       `이 세이브를 ${name}의 Phigros++로 보낼까요? 다음에 게임을 시작하면 불러올지 묻고, 무엇이 바뀌는지 알려줍니다.`,
-    sent: "보냈습니다. Phigros++를 열어 불러오세요.",
+    sent: "보냈습니다, Phigros++를 열어 불러오세요.",
     moveStep1:
       "Phigros++를 설치하고 **Settings → Profile**에서 **Sync to phigros.tools**를 켜세요.",
     moveStep2:

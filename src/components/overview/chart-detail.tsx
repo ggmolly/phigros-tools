@@ -86,18 +86,6 @@ export function ChartDetail({
   );
   return (
     <section className="panel chart-detail" aria-labelledby="detail-title">
-      <p className="detail-kicker">
-        {unplayed
-          ? t.common.notPlayedYet
-          : bestIndex >= 0
-            ? t.overview.bestRank(bestIndex + 1)
-            : t.overview.outsideBest(ranking.best.length)}
-        {phiIndex >= 0 && (
-          <span className="phi-note">
-            φ<PhiSlot index={phiIndex} />
-          </span>
-        )}
-      </p>
       <h2 id="detail-title" className="detail-title">
         <Link to="/charts/$id" params={{ id: chart.songId }} title={t.common.viewChart}>
           {chart.title}
@@ -112,6 +100,18 @@ export function ChartDetail({
         >
           {chart.artist}
         </Link>
+      </p>
+      <p className="detail-place">
+        {unplayed
+          ? t.common.notPlayedYet
+          : bestIndex >= 0
+            ? t.overview.bestRank(bestIndex + 1)
+            : t.overview.outsideBest(ranking.best.length)}
+        {phiIndex >= 0 && (
+          <span className="phi-note">
+            φ<PhiSlot index={phiIndex} />
+          </span>
+        )}
       </p>
       <div className="score-bar">
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default browser styling (border/padding) would need a reset; role="group" is valid ARIA for a button group. */}

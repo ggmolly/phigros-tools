@@ -37,8 +37,6 @@ export const vi = {
     import: "Nhập",
     songs: (n: number) => `${n} bài`,
     importSave: "Nhập save",
-    welcomeBack: "Chào mừng trở lại",
-    lastSync: (date: string) => `đồng bộ lần cuối ${date}`,
     played: "Đã chơi",
     fullCombo: "Full Combo",
     syncPrompt: "Chơi một bài với Phigros++ và save của bạn sẽ hiện ở đây.",
@@ -187,6 +185,10 @@ export const vi = {
     closeImport: "Đóng hộp thoại nhập",
     importDialogText: "Tải tiến trình mới hơn, hoặc save của người chơi khác.",
     unsupportedZip: "Tệp ZIP này dùng định dạng save không được hỗ trợ.",
+    moduleFailed: (module: string) =>
+      `Không đọc được ${module} nên dữ liệu của nó không được hiển thị. Hãy thử lại khi phigros.tools đã cập nhật.`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} mới hơn phiên bản phigros.tools đọc được (tối đa v${known}) nên có thể thiếu một số dữ liệu.`,
     downloadZip: "Tải xuống ZIP gốc",
   },
   profile: {
@@ -519,7 +521,7 @@ export const vi = {
     pppServer: (status: string) =>
       `phigros.tools không phản hồi được (HTTP ${status}). Hãy thử lại.`,
     friendUnknown: "Không có người chơi nào có tên và số này.",
-    friendSelf: "Đó là bạn.",
+    friendSelf: "Bạn không thể tự kết bạn với chính mình.",
     friendFull: "Danh sách bạn bè đã đầy: tối đa 200 bạn và lời mời.",
     friendSlow: "Quá nhiều thao tác trong thời gian ngắn. Hãy thử lại sau một phút.",
     pppWord: (word: string) => `“${word}” không phải là một từ khôi phục.`,
@@ -555,7 +557,7 @@ export const vi = {
     send: "Gửi sang Phigros++",
     sendConfirm: (name: string) =>
       `Gửi save này sang Phigros++ của ${name}? Lần tới khi khởi động, game sẽ đề nghị tải nó và cho biết nó thay thế những gì.`,
-    sent: "Đã gửi. Hãy mở Phigros++ để tải nó.",
+    sent: "Đã gửi, hãy mở Phigros++ để tải nó.",
     moveStep1: "Cài Phigros++ và bật **Sync to phigros.tools** trong **Settings → Profile**.",
     moveStep2:
       "Tại đó, chọn **Sign in another device** rồi chọn **Open in browser**, hoặc đăng nhập ở đây bằng mã hiện ra.",
