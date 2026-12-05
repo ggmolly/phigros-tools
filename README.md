@@ -234,6 +234,6 @@ publishes within 30 seconds, and the browser gets what it needs of it from `/gam
 
 ## Credits
 
-Saira, Noto Sans SC and Noto Sans Armenian fonts under the OFL, DejaVu Sans under its own license, see `LICENSES/`. The player cards use subsets of all four.
+Saira, Noto Sans SC, Noto Sans KR and Noto Sans Armenian fonts under the OFL, DejaVu Sans under its own license, see `LICENSES/`. The cards use subsets of all five.
 
 Unofficial third-party tool · Not affiliated with Pigeon Games.
