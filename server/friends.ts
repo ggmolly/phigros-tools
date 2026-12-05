@@ -7,6 +7,7 @@ import { signedPlayer, socketPlayer } from "./auth";
 import { db } from "./db";
 import { log } from "./log";
 import { clean, fold, keyOf, NAME, playerId } from "./players";
+import type { Passed } from "./queue";
 import { roomOf, STREAM } from "./rooms";
 import * as t from "./schema";
 import { serial } from "./serial";
@@ -19,10 +20,15 @@ import { Auth, Base64, count, fail, failed, greet, heard, limiter, send, text } 
  * down or takes one back. Each change, and each friend coming, going or playing, sends the player their whole list
  * ({ t: "friends", friends }), a refusal is { t: "error", code }.
  *
- * The game says how its player shows ({ t: "status", visible, spectating }: hidden, their friends see them offline)
- * and what they play ({ t: "playing", song, level }, an empty song for nothing). While friends may spectate, it
- * streams the play as it does in a room ({ t: "frames", data }), which a friend hears from its start ({ t: "follow",
- * player, from }). { t: "invite", player } tells a friend of the room the player sits in.
+ * The game says how its player shows ({ t: "status", visible, spectating, rivals }: hidden, their friends see them
+ * offline) and what they play ({ t: "playing", song, level }, an empty song for nothing). While friends may spectate,
+ * it streams the play as it does in a room ({ t: "frames", data }), which a friend hears from its start ({ t: "follow",
+ * player, from }). { t: "invite", player } tells a friend of the room the player sits in, and a friend who shows sits
+ * in a room without a password lists it ({ id, name }), which they can join.
+ *
+ * A verified replay passing the player's best on a chart (server/worker.ts) is told to them while their game is open
+ * ({ t: "beaten", player, song, level, score, was, replay }), from whom `rivals` says: "everyone", "friends" or
+ * "none" (a game that doesn't say). Nobody hears of a player who doesn't show, nor of an unlisted one but their friends.
  *
  * What a player asks of others is held to a few times a minute (LIMITS, { t: "error", code: "slow" } past them), and
  * their friends hear how they are every ANNOUNCE at most: nobody floods someone else's game.
@@ -54,6 +60,8 @@ interface Presence {
   away?: ReturnType<typeof setTimeout>;
   visible: boolean;
   spectating: boolean;
+  /** Whose replays passing the player's bests they hear of. */
+  rivals: Rivals;
   /** `play` tells a play from the next one of the same chart. */
   playing: { id: string; level: string; play: number } | null;
   /** The frames of that play, for whoever follows it late, and those who do. */
@@ -65,6 +73,9 @@ interface Presence {
   announced: number;
   announcing?: ReturnType<typeof setTimeout>;
 }
+
+const HEARS = ["everyone", "friends", "none"] as const;
+type Rivals = (typeof HEARS)[number];
 
 interface Session {
   nonce: string;
@@ -96,12 +107,14 @@ export async function friendships(key: Uint8Array) {
   return (await listed(key)).map(({ mine, theirs, player }) => {
     const friend = mine && theirs ? online.get(player.id) : undefined;
     const shown = friend?.visible ? friend : undefined;
+    const room = shown && roomOf(player.id);
     return {
       player,
       state: !theirs ? "outgoing" : mine ? "friend" : "incoming",
       online: shown !== undefined,
       playing: shown?.playing ?? null,
       watch: shown !== undefined && shown.chunks.length > 0,
+      room: room && !room.password ? { id: room.id, name: room.name } : null,
     };
   });
 }
@@ -149,7 +162,12 @@ function stop(p: Presence) {
 
 const Message = v.variant("t", [
   Auth,
-  v.object({ t: v.literal("status"), visible: v.boolean(), spectating: v.boolean() }),
+  v.object({
+    t: v.literal("status"),
+    visible: v.boolean(),
+    spectating: v.boolean(),
+    rivals: v.optional(v.picklist(HEARS), "none"),
+  }),
   v.object({ t: v.literal("add"), player: text(64) }),
   v.object({ t: v.literal("remove"), player: text(16) }),
   v.object({ t: v.literal("playing"), song: text(128), level: text(16) }),
@@ -171,6 +189,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
     ...who,
     visible: false,
     spectating: false,
+    rivals: "none",
     playing: null,
     chunks: [],
     size: 0,
@@ -277,7 +296,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
   switch (m.t) {
     case "status": {
       const changed = p.visible !== m.visible || p.spectating !== m.spectating;
-      Object.assign(p, { visible: m.visible, spectating: m.spectating });
+      Object.assign(p, { visible: m.visible, spectating: m.spectating, rivals: m.rivals });
       if (!m.visible || !m.spectating) stop(p);
       if (changed) await shout(p);
       return;
@@ -363,6 +382,37 @@ async function leave(p: Presence) {
   stop(p);
   log.info("friends.offline", { player: p.player.id });
   if (p.visible) await shout(p);
+}
+
+/** A player sat in a room, left it or it was renamed (server/rooms.ts): their friends' lists show it. */
+export function moved(id: string) {
+  turn(async () => {
+    const p = online.get(id);
+    if (p?.visible) await shout(p);
+  }).catch(failed());
+}
+
+/** The worker counted a replay passing others' best (server/worker.ts): those whose game is open and want to hear. */
+export function rivals(m: Passed) {
+  turn(async () => {
+    const beater = online.get(m.player);
+    if (!beater?.visible) return;
+    const { song, level, score: beat, sha256 } = m;
+    for (const { id, score } of m.passed) {
+      const p = online.get(id);
+      if (!p?.peer || p.rivals === "none") continue;
+      if ((p.rivals === "friends" || m.unlisted) && !(await friendOf(p, beater))) continue;
+      send(p.peer, {
+        t: "beaten",
+        player: beater.player,
+        song,
+        level,
+        score: beat,
+        was: score,
+        replay: sha256,
+      });
+    }
+  }).catch(failed());
 }
 
 /** How many games are connected and how many players show online, for /admin. */

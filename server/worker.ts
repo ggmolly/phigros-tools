@@ -23,10 +23,12 @@ import {
   MATCH_QUEUE,
   type MatchPlayed,
   openQueue,
+  type Passed,
+  RIVALS,
   VERIFY_QUEUE,
 } from "./queue";
-import { chartPlace, countReplay, REPLAY_DIR } from "./replays";
-import { match_plays, replays } from "./schema";
+import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
+import { match_plays, players, replays } from "./schema";
 
 // judges uploaded replays like the game did, with the modifiers they were played with, and marks them verified when
 // the game's recorded result is what their touches give, unverified otherwise (with both results). only a verified
@@ -102,16 +104,28 @@ async function verify(sha256: string): Promise<string | undefined> {
     if (!settled.length || !same) return;
     const was = await chartPlace(tx, key, song, level);
     const { raised, moved } = await countReplay(tx, row, header);
-    if (raised) await addAchievement(tx, key, song, level, header.score);
-    return { was, raised, moved };
+    if (!raised) return { was, raised, moved, passed: [] };
+    await addAchievement(tx, key, song, level, header.score);
+    const passed = await passedBy(tx, song, level, was?.score ?? -1, header.score);
+    return { was, raised, moved, passed };
   });
+  const player = playerId(key);
   if (counted?.raised)
-    announceRank(sha256, song, level, counted.was).catch((error) =>
+    announceRank(sha256, song, level, counted.was?.place).catch((error) =>
       log.warn("discord.failed", { sha256, error }),
     );
+  // the players passed whose game is open hear of it (server/friends.ts)
+  if (counted?.passed.length) {
+    const [{ unlisted }] = await db
+      .select({ unlisted: players.unlisted })
+      .from(players)
+      .where(eq(players.key, key));
+    const passed = counted.passed.map((best) => ({ id: playerId(best.key), score: best.score }));
+    const told: Passed = { player, unlisted, song, level, score: header.score, sha256, passed };
+    void announce(RIVALS, "change", JSON.stringify(told));
+  }
   if (counted) void announce(topics.chart(song, level));
   if (counted?.moved) void announce(topics.ranking);
-  const player = playerId(key);
   void announce(topics.player(player));
   const ms = Math.round(performance.now() - began);
   log.info("replay.judged", { sha256, player, song, difficulty: level, status, mods, ms });
