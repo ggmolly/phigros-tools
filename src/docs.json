@@ -56,7 +56,7 @@
     {
      "slug": "mod-api/settings",
      "title": "Settings",
-     "summary": "Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it (Settings). Each function takes the tab's name and a function saying whether the row shows as its last arguments."
+     "summary": "Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it (Settings) under the mod's name and the label, so two mods may both have a \"Size\". Each function takes a last options table: tab = the tab's name, shown = a function saying whether the row shows."
     },
     {
      "slug": "mod-api/timers-toasts-and-files",
@@ -76,7 +76,7 @@
     {
      "slug": "mod-api/network",
      "title": "Network",
-     "summary": "An HTTP request, timeout in seconds (30, 0 for none)."
+     "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead."
     },
     {
      "slug": "mod-api/replays",
@@ -188,29 +188,34 @@
    "anchor": "phigrospp-emit-event"
   },
   {
-   "name": "setting(label, default, options?, tab?, shown?)",
+   "name": "RowOptions",
    "page": "mod-api/settings",
-   "anchor": "setting-label-default-options-tab-shown-setting-label-default-tab-shown"
+   "anchor": "rowoptions"
   },
   {
-   "name": "button(label, fn, tab?, shown?, danger?)",
+   "name": "setting(label, default, options?)",
    "page": "mod-api/settings",
-   "anchor": "button-label-fn-tab-shown-danger"
+   "anchor": "setting-label-default-options"
   },
   {
-   "name": "link(label, fn, tab?, shown?)",
+   "name": "button(label, fn, options?)",
    "page": "mod-api/settings",
-   "anchor": "link-label-fn-tab-shown"
+   "anchor": "button-label-fn-options"
   },
   {
-   "name": "progress(fn, tab?, shown?)",
+   "name": "link(label, fn, options?)",
    "page": "mod-api/settings",
-   "anchor": "progress-fn-tab-shown"
+   "anchor": "link-label-fn-options"
   },
   {
-   "name": "row(height, draw, tab?, shown?)",
+   "name": "progress(fn, options?)",
    "page": "mod-api/settings",
-   "anchor": "row-height-draw-tab-shown"
+   "anchor": "progress-fn-options"
+  },
+  {
+   "name": "row(height, draw, options?)",
+   "page": "mod-api/settings",
+   "anchor": "row-height-draw-options"
   },
   {
    "name": "tab(name, shown?, draw?)",
@@ -473,9 +478,9 @@
    "anchor": "ui-close"
   },
   {
-   "name": "ui.choose(title, choices)",
+   "name": "ui.choose(title, choices, done?)",
    "page": "mod-api/screens",
-   "anchor": "ui-choose-title-choices"
+   "anchor": "ui-choose-title-choices-done"
   },
   {
    "name": "ui.bar(parent, name, pos, size, colour)",
@@ -678,14 +683,19 @@
    "anchor": "phigrospp-hold-on-seconds-fn"
   },
   {
-   "name": "phigrospp.fetch(method, url, body?, done, timeout?)",
+   "name": "phigrospp.fetch(method, url, body?, done?, timeout?)",
    "page": "mod-api/network",
    "anchor": "phigrospp-fetch-method-url-body-done-timeout"
   },
   {
-   "name": "phigrospp.request(method, path, body?, done)",
+   "name": "phigrospp.request(method, path, body?, done?)",
    "page": "mod-api/network",
    "anchor": "phigrospp-request-method-path-body-done"
+  },
+  {
+   "name": "phigrospp.wait(start)",
+   "page": "mod-api/network",
+   "anchor": "phigrospp-wait-start"
   },
   {
    "name": "SocketHandlers",
@@ -818,6 +828,11 @@
    "anchor": "phigrospp-preview-t-rate-silent"
   },
   {
+   "name": "phigrospp.time()",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-time"
+  },
+  {
    "name": "phigrospp.viewport(rect?)",
    "page": "mod-api/playing",
    "anchor": "phigrospp-viewport-rect"
@@ -921,6 +936,11 @@
    "name": "phigrospp.play(id, difficulty, mods?, seed?)",
    "page": "mod-api/songs-and-the-player",
    "anchor": "phigrospp-play-id-difficulty-mods-seed"
+  },
+  {
+   "name": "phigrospp.selected()",
+   "page": "mod-api/songs-and-the-player",
+   "anchor": "phigrospp-selected"
   },
   {
    "name": "rks()",
@@ -1202,7 +1222,7 @@
     },
     {
      "kind": "code",
-     "text": "local loud = setting(\"Say hello\", true, \"hello\")\n\non(\"song\", function(chart)\n  if loud() then toast(\"Good luck on \" .. chart.name) end\nend)",
+     "text": "local loud = setting(\"Say hello\", true, { tab = \"hello\" })\n\non(\"song\", function(chart)\n  if loud() then toast(\"Good luck on \" .. chart.name) end\nend)",
      "lang": "lua"
     },
     {
@@ -1488,7 +1508,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The label is also the name the value is saved under, so it can be used only once across all mods: a second "
+       "text": "The value is saved under the mod's name and the label, so another mod can have a \"Times\" of its own, but a mod can use a label only once: a second "
       },
       {
        "code": true,
@@ -1502,7 +1522,7 @@
        "text": "button"
       },
       {
-       "text": " with the same label stops the mod from loading. Pick labels that say what they do, like \"Say hello\" rather than \"Enabled\"."
+       "text": " of the same mod with the same label stops it from loading. Pick labels that say what they do, like \"Say hello\" rather than \"Enabled\"."
       }
      ]
     },
@@ -1510,13 +1530,13 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Give a last argument to put the rows in a tab of their own, named after your mod:"
+       "text": "Give a last options table to put the rows in a tab of their own, named after your mod:"
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local enabled = setting(\"Say hello\", true, \"My mod\")\nbutton(\"Say it now\", sayIt, \"My mod\")",
+     "text": "local enabled = setting(\"Say hello\", true, { tab = \"My mod\" })\nbutton(\"Say it now\", sayIt, { tab = \"My mod\" })",
      "lang": "lua"
     },
     {
@@ -4246,6 +4266,35 @@
      "kind": "text",
      "spans": [
       {
+       "text": "Pages of phigros.tools open the game: a replay's Watch in game is a "
+      },
+      {
+       "code": true,
+       "text": "phigrospp://replay/<sha256>"
+      },
+      {
+       "text": " link, which downloads that replay and watches it from any screen, and its Play in game a "
+      },
+      {
+       "code": true,
+       "text": "phigrospp://play/<song>/<level>?mods=<bits>&seed=<n>"
+      },
+      {
+       "text": " link (the song's id without its "
+      },
+      {
+       "code": true,
+       "text": ".0"
+      },
+      {
+       "text": "), which starts the chart with the replay's modifiers and seed for the player to play. A chart's page has the same Play in game for each level, without modifiers. On a chart the player hasn't unlocked, either link only says so in a toast: neither unlocks anything, and a watched replay never counts."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
        "text": "A tap during a replay shows the player: a seek bar, restart, 5 seconds back and forward, pause and a speed from 0.25× to 16×. Fast speeds and seeking play the recorded frames several at a time inside one screen frame (as many as fit in 8 ms while seeking), slow ones and the pause hold the game between frames, and going back puts every note back ("
       },
       {
@@ -4901,7 +4950,7 @@
        "text": "Friends"
       },
       {
-       "text": "): a tap sends one a toast that joins the room."
+       "text": "): a tap sends one a toast that joins the room. The friends of a player who shows online also see the room without a password they sit in, with a Join that does the same, and never one with a password."
       }
      ]
     },
@@ -5833,7 +5882,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Under it are the requests to answer, then the friends: those playing first with their chart, those online, those offline, and the requests sent. Tapping a row accepts or declines a request, takes one back, removes a friend, or watches their play. Both checkboxes are settings of the Phigros++ tab too, with \"Tell me when a friend comes online or leaves\"."
+       "text": "Under it are the requests to answer, then the friends: those playing first with their chart or the room without a password they sit in (\"In \"), those online, those offline, and the requests sent. Tapping a row accepts or declines a request, takes one back, removes a friend, watches their play, or joins their room as its "
+      },
+      {
+       "code": true,
+       "text": "phigrospp://room/<id>"
+      },
+      {
+       "text": " link does. Both checkboxes are settings of the Phigros++ tab too, with \"Tell me when a friend comes online or leaves\" and \"Tell me when someone beats my best\" (below)."
       }
      ]
     },
@@ -5925,6 +5981,23 @@
       },
       {
        "text": " past them), and a player's friends hear how they are every 2 seconds at most, so flipping Appear invisible or starting a song over and over reaches them at that pace."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Someone beats your best"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "When phigros.tools verifies a replay whose score passes the player's best on a chart (on the site's ranking of that chart, counting all plays), the player gets a toast while their game is open: \"Name#0042 beat your 0987654 on Song IN\". Tapping it downloads that replay and watches it in game, which needs the chart unlocked, as watching a friend does. \"Tell me when someone beats my best\" picks from whom: Everyone (the default), Friends only, or None, and the game tells the server its choice. Nothing is kept for a player whose game is closed, and a toast is never shown during a song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to their friends."
       }
      ]
     },
@@ -6038,14 +6111,42 @@
          "text": "visible"
         },
         {
-         "text": ", and "
+         "text": ", "
         },
         {
          "code": true,
          "text": "spectating"
         },
         {
-         "text": " (their plays may be watched)"
+         "text": " (their plays may be watched), and from whom they hear of their bests beaten ("
+        },
+        {
+         "code": true,
+         "text": "rivals"
+        },
+        {
+         "text": ": "
+        },
+        {
+         "code": true,
+         "text": "everyone"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "friends"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "none"
+        },
+        {
+         "text": ", which a game that doesn't say gets)"
         }
        ]
       ],
@@ -6285,11 +6386,32 @@
          "text": "playing"
         },
         {
-         "text": " and whether it can be watched ("
+         "text": ", whether it can be watched ("
         },
         {
          "code": true,
          "text": "watch"
+        },
+        {
+         "text": ") and the "
+        },
+        {
+         "code": true,
+         "text": "room"
+        },
+        {
+         "text": " without a password they sit in ("
+        },
+        {
+         "code": true,
+         "text": "id"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "name"
         },
         {
          "text": ")"
@@ -6351,6 +6473,58 @@
         {
          "code": true,
          "text": "name"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "beaten"
+        }
+       ],
+       [
+        {
+         "text": "The "
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": " whose verified replay ("
+        },
+        {
+         "code": true,
+         "text": "replay"
+        },
+        {
+         "text": ", its sha256) of a "
+        },
+        {
+         "code": true,
+         "text": "song"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "level"
+        },
+        {
+         "text": " scored "
+        },
+        {
+         "code": true,
+         "text": "score"
+        },
+        {
+         "text": ", past this player's best "
+        },
+        {
+         "code": true,
+         "text": "was"
         }
        ]
       ],
@@ -6423,7 +6597,21 @@
        "text": "friends"
       },
       {
-       "text": ": a row per request, two players are friends once both asked). Who is online, what they play and their streams live in its memory."
+       "text": ": a row per request, two players are friends once both asked). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through the broker's live events ("
+      },
+      {
+       "code": true,
+       "text": "server/worker.ts"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "server/live.ts"
+      },
+      {
+       "text": "), which no page of the site hears."
       }
      ]
     }
@@ -9033,7 +9221,7 @@
   },
   "mod-api/settings": {
    "title": "Settings",
-   "summary": "Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it (Settings). Each function takes the tab's name and a function saying whether the row shows as its last arguments.",
+   "summary": "Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it (Settings) under the mod's name and the label, so two mods may both have a \"Size\". Each function takes a last options table: tab = the tab's name, shown = a function saying whether the row shows.",
    "blocks": [
     {
      "kind": "text",
@@ -9046,7 +9234,28 @@
        "text": "Settings"
       },
       {
-       "text": "). Each function takes the tab's name and a function saying whether the row shows as its last arguments."
+       "text": ") under the mod's name and the label, so two mods may both have a \"Size\". Each function takes a last "
+      },
+      {
+       "code": true,
+       "text": "options"
+      },
+      {
+       "text": " table: "
+      },
+      {
+       "code": true,
+       "text": "tab ="
+      },
+      {
+       "text": " the tab's name, "
+      },
+      {
+       "code": true,
+       "text": "shown ="
+      },
+      {
+       "text": " a function saying whether the row shows."
       }
      ]
     },
@@ -9056,14 +9265,73 @@
      "spans": [
       {
        "code": true,
-       "text": "setting(label, default, options?, tab?, shown?)"
-      },
-      {
-       "text": " "
-      },
+       "text": "RowOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "tab?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "the tab the row is in, \"Phigros++\" when not given"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "shown?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(): boolean"
+        }
+       ],
+       [
+        {
+         "text": "the row shows only while it returns true"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
       {
        "code": true,
-       "text": "setting(label, default, tab?, shown?)"
+       "text": "setting(label, default, options?)"
       }
      ]
     },
@@ -9077,7 +9345,7 @@
     },
     {
      "kind": "code",
-     "text": "local enabled = setting(\"Show the thing\", true)                 -- a toggle in the Phigros++ tab\nlocal other = setting(\"Other thing\", false, \"My mod\")           -- or in a tab of its own\nlocal size = setting(\"Size\", 1.0, { 0.5, 2 })                   -- a slider, whole numbers when the default is one\nlocal offset = setting(\"Offset\", 0, { -100, 100, step = 5, unit = \"ms\", hint = \"*Shown under it\" })\n                                                                -- with a step: - and + buttons, the value on the right\nlocal style = setting(\"Style\", \"osu\", { \"osu\", \"classic\" })     -- a choice, picked in a dropdown\nif enabled() then end\nenabled(false)",
+     "text": "local enabled = setting(\"Show the thing\", true)                 -- a toggle in the Phigros++ tab\nlocal other = setting(\"Other thing\", false, { tab = \"My mod\" }) -- or in a tab of its own\nlocal size = setting(\"Size\", 1.0, { 0.5, 2 })                   -- a slider, whole numbers when the default is one\nlocal offset = setting(\"Offset\", 0, { -100, 100, step = 5, unit = \"ms\", hint = \"*Shown under it\" })\n                                                                -- with a step: - and + buttons, the value on the right\nlocal style = setting(\"Style\", \"osu\", { \"osu\", \"classic\", shown = enabled }) -- a choice, picked in a dropdown\nif enabled() then end\nenabled(false)",
      "lang": "lua"
     },
     {
@@ -9136,10 +9404,13 @@
        [
         {
          "code": true,
-         "text": "table"
+         "text": "RowOptions|table"
         }
        ],
        [
+        {
+         "text": "also "
+        },
         {
          "code": true,
          "text": "{ min, max, step =, unit =, hint = }"
@@ -9148,36 +9419,6 @@
          "text": " for a slider, the values for a choice"
         }
        ]
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "tab?"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "string"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "shown?"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "fun(): boolean"
-        }
-       ],
-       []
       ]
      ]
     },
@@ -9199,7 +9440,7 @@
      "spans": [
       {
        "code": true,
-       "text": "button(label, fn, tab?, shown?, danger?)"
+       "text": "button(label, fn, options?)"
       }
      ]
     },
@@ -9220,7 +9461,7 @@
     },
     {
      "kind": "code",
-     "text": "button(\"Say hello\", function() toast(\"Hello\") end)\nlocal taps = 0\nbutton(function() return (\"Tapped %d times\"):format(taps) end, function() taps = taps + 1 end, \"My mod\")\nbutton(\"Forget my records\", forget, \"My mod\", nil, true) -- red, for what can't be undone",
+     "text": "button(\"Say hello\", function() toast(\"Hello\") end)\nlocal taps = 0\nbutton(function() return (\"Tapped %d times\"):format(taps) end, function() taps = taps + 1 end, { tab = \"My mod\" })\nbutton(\"Forget my records\", forget, { tab = \"My mod\", danger = true }) -- red, for what can't be undone",
      "lang": "lua"
     },
     {
@@ -9273,43 +9514,13 @@
        [
         {
          "code": true,
-         "text": "tab?"
+         "text": "options?"
         }
        ],
        [
         {
          "code": true,
-         "text": "string"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "shown?"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "fun(): boolean"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "danger?"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "boolean"
+         "text": "RowOptions|{ danger?: boolean }"
         }
        ],
        []
@@ -9322,7 +9533,7 @@
      "spans": [
       {
        "code": true,
-       "text": "link(label, fn, tab?, shown?)"
+       "text": "link(label, fn, options?)"
       }
      ]
     },
@@ -9389,28 +9600,13 @@
        [
         {
          "code": true,
-         "text": "tab?"
+         "text": "options?"
         }
        ],
        [
         {
          "code": true,
-         "text": "string"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "shown?"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "fun(): boolean"
+         "text": "RowOptions"
         }
        ],
        []
@@ -9423,7 +9619,7 @@
      "spans": [
       {
        "code": true,
-       "text": "progress(fn, tab?, shown?)"
+       "text": "progress(fn, options?)"
       }
      ]
     },
@@ -9451,7 +9647,7 @@
     },
     {
      "kind": "code",
-     "text": "progress(function()\n  local done = now() % 5 / 5\n  return done, (\"Downloading, %d%%\"):format(math.floor(done * 100))\nend, \"My mod\")\nprogress(function() return 0.25, { left = \"song.zip\", right = \"10 / 40 MB\" } end, \"My mod\")",
+     "text": "progress(function()\n  local done = now() % 5 / 5\n  return done, (\"Downloading, %d%%\"):format(math.floor(done * 100))\nend, { tab = \"My mod\" })\nprogress(function() return 0.25, { left = \"song.zip\", right = \"10 / 40 MB\" } end, { tab = \"My mod\" })",
      "lang": "lua"
     },
     {
@@ -9489,28 +9685,13 @@
        [
         {
          "code": true,
-         "text": "tab?"
+         "text": "options?"
         }
        ],
        [
         {
          "code": true,
-         "text": "string"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "shown?"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "fun(): boolean"
+         "text": "RowOptions"
         }
        ],
        []
@@ -9523,7 +9704,7 @@
      "spans": [
       {
        "code": true,
-       "text": "row(height, draw, tab?, shown?)"
+       "text": "row(height, draw, options?)"
       }
      ]
     },
@@ -9565,7 +9746,7 @@
     },
     {
      "kind": "code",
-     "text": "row(190, function(area, font)\n  phigrospp.ui.cover(area, \"my-preview\", { 40, 170 }, { 300, 150 }, \"Glaciaxion.SunsetRay.0\")\nend, \"My mod\")",
+     "text": "row(190, function(area, font)\n  phigrospp.ui.cover(area, \"my-preview\", { 40, 170 }, { 300, 150 }, \"Glaciaxion.SunsetRay.0\")\nend, { tab = \"My mod\" })",
      "lang": "lua"
     },
     {
@@ -9618,28 +9799,13 @@
        [
         {
          "code": true,
-         "text": "tab?"
+         "text": "options?"
         }
        ],
        [
         {
          "code": true,
-         "text": "string"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "shown?"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "fun(): boolean"
+         "text": "RowOptions"
         }
        ],
        []
@@ -9694,7 +9860,7 @@
     },
     {
      "kind": "code",
-     "text": "local debug = setting(\"Debug\", false)\ntab(\"Debug tools\", function() return debug() end) -- the tab shows while Debug is on\nbutton(\"Dump the scene\", function() print(scene()) end, \"Debug tools\")\nsetting(\"Show my RKS\", true, \"Profile\")             -- a row on the game's Profile page",
+     "text": "local debug = setting(\"Debug\", false)\ntab(\"Debug tools\", function() return debug() end) -- the tab shows while Debug is on\nbutton(\"Dump the scene\", function() print(scene()) end, { tab = \"Debug tools\" })\nsetting(\"Show my RKS\", true, { tab = \"Profile\" })   -- a row on the game's Profile page",
      "lang": "lua"
     },
     {
@@ -11213,6 +11379,25 @@
        [
         {
          "text": "a bar from 0 to 1 and its message, redrawn"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "done?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(yes: boolean, text: string?)"
+        }
+       ],
+       [
+        {
+         "text": "gets the choice of a popup asked for outside of a coroutine"
         }
        ]
       ]
@@ -13822,13 +14007,27 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The game's popup, from a button's function or a coroutine: waits for the choice and returns true for yes."
+       "text": "The game's popup. From a button's function or a coroutine, it waits for the game's loading screen to go, then for the choice, and returns true for yes. From anywhere else ("
+      },
+      {
+       "code": true,
+       "text": "on(\"update\")"
+      },
+      {
+       "text": ", a socket's message...), it waits for a menu without a popup, one after the other, and gives the choice to "
+      },
+      {
+       "code": true,
+       "text": "done"
+      },
+      {
+       "text": ". The song list is off under it."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "if ui.confirm({ title = \"Delete replay\", message = \"...\", yes = \"Delete\", danger = true }) then end",
+     "text": "if ui.confirm({ title = \"Delete replay\", message = \"...\", yes = \"Delete\", danger = true }) then end\non(\"room\", function(room)\n  if not room then ui.confirm({ title = \"You left the room\", yes = \"OK\", no = false }) end\nend)\nui.confirm({ title = \"Join?\", done = function(yes) if yes then print(\"joining\") end end })",
      "lang": "lua"
     },
     {
@@ -13956,7 +14155,7 @@
      "spans": [
       {
        "code": true,
-       "text": "ui.choose(title, choices)"
+       "text": "ui.choose(title, choices, done?)"
       }
      ]
     },
@@ -13964,7 +14163,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A popup of tiles to pick one of, called like confirm: returns the value of the one tapped, nothing when the player backs out."
+       "text": "A popup of tiles to pick one of, called like confirm: returns the value of the one tapped, nothing when the player backs out. Outside of a coroutine, "
+      },
+      {
+       "code": true,
+       "text": "done"
+      },
+      {
+       "text": " gets it."
       }
      ]
     },
@@ -14015,6 +14221,21 @@
         {
          "code": true,
          "text": "ChooseTile[]"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "done?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(value: any)"
         }
        ],
        []
@@ -17649,7 +17870,7 @@
   },
   "mod-api/network": {
    "title": "Network",
-   "summary": "An HTTP request, timeout in seconds (30, 0 for none).",
+   "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead.",
    "blocks": [
     {
      "kind": "heading",
@@ -17657,7 +17878,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.fetch(method, url, body?, done, timeout?)"
+       "text": "phigrospp.fetch(method, url, body?, done?, timeout?)"
       }
      ]
     },
@@ -17672,13 +17893,41 @@
        "text": "timeout"
       },
       {
-       "text": " in seconds (30, 0 for none)."
+       "text": " in seconds (30, 0 for none, for big files). "
+      },
+      {
+       "code": true,
+       "text": "status"
+      },
+      {
+       "text": " is 0 when the server couldn't be reached. Without "
+      },
+      {
+       "code": true,
+       "text": "done"
+      },
+      {
+       "text": ", in a coroutine (a button's function, "
+      },
+      {
+       "code": true,
+       "text": "ui.confirm"
+      },
+      {
+       "text": "'s caller...), it waits and returns "
+      },
+      {
+       "code": true,
+       "text": "status, body"
+      },
+      {
+       "text": " instead."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "phigrospp.fetch(\"GET\", \"https://phigros.tools/api/releases\", nil, function(status, body)\n  if status ~= 200 then return toast(\"Offline\") end\n  print(phigrospp.json.decode(body).version) --> 0.3.0-beta.17\nend)",
+     "text": "phigrospp.fetch(\"GET\", \"https://phigros.tools/api/releases\", nil, function(status, body)\n  if status ~= 200 then return toast(\"Offline\") end\n  print(phigrospp.json.decode(body).version) --> 0.3.0-beta.17\nend)\nbutton(\"Check\", function()\n  local status, body = phigrospp.fetch(\"GET\", \"https://phigros.tools/api/releases\")\n  toast(status == 200 and phigrospp.json.decode(body).version or \"Offline\")\nend)",
      "lang": "lua"
     },
     {
@@ -17746,7 +17995,7 @@
        [
         {
          "code": true,
-         "text": "done"
+         "text": "done?"
         }
        ],
        [
@@ -17782,7 +18031,7 @@
       },
       {
        "code": true,
-       "text": "UnityWebRequest"
+       "text": "UnityWebRequest\\|integer, string?"
       },
       {
        "text": ": the request, "
@@ -17792,7 +18041,14 @@
        "text": ":Abort()"
       },
       {
-       "text": " cancels it"
+       "text": " cancels it. without "
+      },
+      {
+       "code": true,
+       "text": "done"
+      },
+      {
+       "text": ", status and body"
       }
      ]
     },
@@ -17802,7 +18058,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.request(method, path, body?, done)"
+       "text": "phigrospp.request(method, path, body?, done?)"
       }
      ]
     },
@@ -17814,7 +18070,14 @@
        "text": "phigrospp.fetch"
       },
       {
-       "text": " to a path of phigros.tools."
+       "text": " to a path of phigros.tools, which waits the same without "
+      },
+      {
+       "code": true,
+       "text": "done"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -17888,7 +18151,7 @@
        [
         {
          "code": true,
-         "text": "done"
+         "text": "done?"
         }
        ],
        [
@@ -17899,6 +18162,100 @@
        ],
        []
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "UnityWebRequest\\|integer, string?"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.wait(start)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Waits in a coroutine for what "
+      },
+      {
+       "code": true,
+       "text": "start"
+      },
+      {
+       "text": " gives its callback "
+      },
+      {
+       "code": true,
+       "text": "back"
+      },
+      {
+       "text": ", and returns it: any callback API, waited on."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "button(\"Later\", function()\n  phigrospp.wait(function(back) after(2, back) end)\n  toast(\"Two seconds later\")\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "start"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(back: fun(...))"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "any ..."
+      }
      ]
     },
     {
@@ -18114,7 +18471,7 @@
        "text": "closed()"
       },
       {
-       "text": " once it ended. "
+       "text": " once it dropped. "
       },
       {
        "code": true,
@@ -18128,7 +18485,35 @@
        "text": "binary"
       },
       {
-       "text": "). "
+       "text": "). What's sent before the welcome waits for it, across drops too, and goes right before what "
+      },
+      {
+       "code": true,
+       "text": "heard.welcome"
+      },
+      {
+       "text": " sends. "
+      },
+      {
+       "code": true,
+       "text": "ready()"
+      },
+      {
+       "text": " says whether it went. "
+      },
+      {
+       "code": true,
+       "text": "open()"
+      },
+      {
+       "text": " makes a dropped channel again, "
+      },
+      {
+       "code": true,
+       "text": "close()"
+      },
+      {
+       "text": " ends it and forgets what waited. "
       },
       {
        "code": true,
@@ -18171,14 +18556,7 @@
        "text": "closed(true)"
       },
       {
-       "text": " then. Its "
-      },
-      {
-       "code": true,
-       "text": "send"
-      },
-      {
-       "text": " does nothing while it's down, "
+       "text": " then. "
       },
       {
        "code": true,
@@ -18198,7 +18576,7 @@
     },
     {
      "kind": "code",
-     "text": "local channel = phigrospp.channel(\"/api/room\", \"phigros.tools rooms v1\\0\", {\n  welcome = function(message) print(message.t) end, --> welcome\n}, function() print(\"gone\") end)\nchannel.send({ t = \"join\", room = \"ABCD\" })",
+     "text": "local channel = phigrospp.channel(\"/api/room\", \"phigros.tools rooms v1\\0\", {\n  welcome = function(message) print(message.t) end, --> welcome\n}, function() print(\"gone\") end)\nchannel.send({ t = \"join\", room = \"ABCD\" }) -- goes once the server said welcome",
      "lang": "lua"
     },
     {
@@ -18310,7 +18688,7 @@
       },
       {
        "code": true,
-       "text": "{ send: fun(message: table\\|string, binary?: boolean), close: fun(), open: fun() }"
+       "text": "{ send: fun(message: table\\|string, binary?: boolean), ready: fun(): boolean, close: fun(), open: fun() }"
       }
      ]
     }
@@ -19218,6 +19596,44 @@
        [
         {
          "code": true,
+         "text": "t"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "the note's time in the chart, in seconds"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "score"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "the play's score with this hit"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
          "text": "x"
         }
        ],
@@ -19681,7 +20097,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "True while a replay plays."
+       "text": "True while a replay plays, from its "
+      },
+      {
+       "code": true,
+       "text": "on(\"song\")"
+      },
+      {
+       "text": " (its Preparing screen) on."
       }
      ]
     },
@@ -20149,7 +20572,14 @@
        "text": "preview()"
       },
       {
-       "text": " returns the time, the song's length and whether time runs."
+       "text": " is "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.time()"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -20220,6 +20650,41 @@
        []
       ]
      ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number?, number?, boolean?"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.time()"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The time of the song being played and its length, in seconds, and whether time runs (not paused, or a running preview). Nothing outside of a song."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "every(1, function()\n  local t, length = phigrospp.time()\n  if t then print((\"%d%%\"):format(t / length * 100)) end\nend)",
+     "lang": "lua"
     },
     {
      "kind": "text",
@@ -21928,6 +22393,41 @@
        ],
        []
       ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.selected()"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The chart picked on the song list, nothing elsewhere or while the list is empty."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local id, difficulty = phigrospp.selected()\nif id then print(id, difficulty) end --> Glaciaxion.SunsetRay.0\tIN",
+     "lang": "lua"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string?, Difficulty?"
+      }
      ]
     },
     {
