@@ -6,7 +6,7 @@ import { catalogSong } from "../../../../../src/catalog";
 import { game } from "../../../../../src/game";
 import { LEVELS } from "../../../../../src/modules";
 import { cached } from "../../../../cache";
-import { siteFile } from "../../../../files";
+import { siteFile, unescaped } from "../../../../files";
 import { jpegResponse } from "../../../../page";
 
 const W = 1200;
@@ -95,7 +95,7 @@ const moment = cached(
 
 export default defineHandler(async (event) => {
   const { id, file } = event.context.params as { id: string; file: string };
-  const song = catalogSong(decodeURIComponent(id));
+  const song = catalogSong(unescaped(id));
   const level = /^(EZ|HD|IN|AT)\.jpg$/.exec(file)?.[1];
   const index = level ? (LEVELS as readonly string[]).indexOf(level) : -1;
   if (!song || index < 0 || song.constants[index] == null) throw HTTPError.status(404);
