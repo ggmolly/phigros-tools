@@ -139,6 +139,11 @@
      "summary": "seeing friends online, watching their plays live, inviting them into a room"
     },
     {
+     "slug": "favourites",
+     "title": "Favourites",
+     "summary": "starring songs in the game or on phigros.tools, and playing them from one page"
+    },
+    {
      "slug": "editor",
      "title": "Editor",
      "summary": "making charts in the game, paired live with the editor of phigros.tools"
@@ -5782,7 +5787,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Friends are players of phigros.tools who see each other online and what they play, watch each other's plays live and invite each other into rooms. They live on phigros.tools, so a player needs a profile there ("
+       "text": "Friends are players of phigros.tools who see each other online and what they play, watch each other's plays live, invite each other into rooms and challenge each other to beat a replay. They live on phigros.tools, so a player needs a profile there ("
       },
       {
        "link": "https://docs.phigros.tools/phigros-tools",
@@ -5906,7 +5911,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A browser signed in to the profile has a Friends tab on phigros.tools, next to Devices: the same list, with who is online and what they play, a field to add a friend by name and number, and the requests to accept, decline or take back. Another player's page offers to add them, or says what they already are. The browser signs these requests with its own key, as it does for Devices ("
+       "text": "A browser signed in to the profile has a Friends tab on phigros.tools, next to Devices: the same list, with who is online and what they play, a field to add a friend by name and number, and the requests to accept, decline or take back. Under it are the challenges still open, sent and received, each with its score, chart and modifiers and a Watch button opening its replay ("
+      },
+      {
+       "code": true,
+       "text": "POST /api/challenges"
+      },
+      {
+       "text": "). Another player's page offers to add them, or says what they already are. The browser signs these requests with its own key, as it does for Devices ("
       },
       {
        "code": true,
@@ -5958,7 +5970,7 @@
        "text": "Mod API"
       },
       {
-       "text": ") with the friend's avatar, name and number. The requests that came while the game was closed are told together at launch (\"2 pending friend requests\"), and that toast opens the friends' screen. Nothing is told during a song: no toast shows over one, and what friends did meanwhile is dropped. Tapping a request's toast opens the friends' screen, tapping an invitation's joins the room as its "
+       "text": ") with the friend's avatar, name and number. The requests that came while the game was closed are told together at launch (\"2 pending friend requests\"), and that toast opens the friends' screen. Nothing is told during a song: no toast shows over one, and what friends did meanwhile is dropped, but for challenges (below), which wait for its end. Tapping a request's toast opens the friends' screen, tapping an invitation's joins the room as its "
       },
       {
        "code": true,
@@ -5998,6 +6010,67 @@
      "spans": [
       {
        "text": "When phigros.tools verifies a replay whose score passes the player's best on a chart (on the site's ranking of that chart, counting all plays), the player gets a toast while their game is open: \"Name#0042 beat your 0987654 on Song IN\". Tapping it downloads that replay and watches it in game, which needs the chart unlocked, as watching a friend does. \"Tell me when someone beats my best\" picks from whom: Everyone (the default), Friends only, or None, and the game tells the server its choice. Nothing is kept for a player whose game is closed, and a toast is never shown during a song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to their friends."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Challenges"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A player challenges a friend to beat one of their replays. The result screen of a play whose replay goes to phigros.tools (a best, with Sync uploading replays) has a \"Challenge a friend\" button right of its retry button, and the replays' page (the clock next to Play) has a trophy left of the bin for the player's own replays. Both open the friends' screen showing the friends alone, and tapping one sends the challenge. The server takes it once it has the replay of that result from that player ("
+      },
+      {
+       "code": true,
+       "text": "unsent"
+      },
+      {
+       "text": " until it arrived, "
+      },
+      {
+       "code": true,
+       "text": "unverified"
+      },
+      {
+       "text": " when its touches gave another result)."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The friend hears of it once the worker verified the replay: right away while their game is open, at its next connection otherwise. Their toast reads \"Name#0042 challenges you: 0987654 on Song IN\" (the total the modifiers give) and waits for a menu, where it can be tapped. Tapping it plays the same chart, level, modifiers and seed ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.play"
+      },
+      {
+       "text": "), or says the chart isn't unlocked and starts nothing, as rooms do. That play's replay goes to phigros.tools even when it's no best."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The friend's next verified play of that chart, level, modifiers and seed settles it, and both players hear how it went while their game is open: \"Name#0042 challenged you on Song IN: you beat it by 12,340\" for the one challenged, \"Name#0042 beat your challenge on Song IN by 12,340\" (or fell short, or tied) for the one who sent it. A challenge expires after 7 days, a settled one is never offered again, and a friendship ending drops the challenges still open between the two. Challenges stay between friends: a player who isn't one can't be sent any, and nothing of them shows anywhere else on the site. The server holds them to 6 a minute ("
+      },
+      {
+       "code": true,
+       "text": "slow"
+      },
+      {
+       "text": " past that)."
       }
      ]
     },
@@ -6118,7 +6191,7 @@
          "text": "spectating"
         },
         {
-         "text": " (their plays may be watched), and from whom they hear of their bests beaten ("
+         "text": " (their plays may be watched), from whom they hear of their bests beaten ("
         },
         {
          "code": true,
@@ -6146,7 +6219,14 @@
          "text": "none"
         },
         {
-         "text": ", which a game that doesn't say gets)"
+         "text": ", which a game that doesn't say gets), and whether they hear of challenges ("
+        },
+        {
+         "code": true,
+         "text": "challenges"
+        },
+        {
+         "text": ", false for a game that doesn't say)"
         }
        ]
       ],
@@ -6292,6 +6372,51 @@
         },
         {
          "text": ") into the room this player sits in"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "challenge"
+        }
+       ],
+       [
+        {
+         "text": "Challenges a friend ("
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": ") with this player's replay of a result: its "
+        },
+        {
+         "code": true,
+         "text": "song"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "level"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "mods"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "score"
         }
        ]
       ]
@@ -6532,6 +6657,120 @@
        [
         {
          "code": true,
+         "text": "challenge"
+        }
+       ],
+       [
+        {
+         "text": "The "
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": " challenging, their verified "
+        },
+        {
+         "code": true,
+         "text": "replay"
+        },
+        {
+         "text": " of a "
+        },
+        {
+         "code": true,
+         "text": "song"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "level"
+        },
+        {
+         "text": " with its "
+        },
+        {
+         "code": true,
+         "text": "mods"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "seed"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "score"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "settled"
+        }
+       ],
+       [
+        {
+         "text": "A challenge settled: the other "
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": ", the "
+        },
+        {
+         "code": true,
+         "text": "song"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "level"
+        },
+        {
+         "text": ", the challenge's "
+        },
+        {
+         "code": true,
+         "text": "score"
+        },
+        {
+         "text": ", the "
+        },
+        {
+         "code": true,
+         "text": "result"
+        },
+        {
+         "text": " of the play settling it, and whether this player "
+        },
+        {
+         "code": true,
+         "text": "sent"
+        },
+        {
+         "text": " it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
          "text": "error"
         }
        ],
@@ -6556,6 +6795,20 @@
         },
         {
          "text": " for a friend refused, "
+        },
+        {
+         "code": true,
+         "text": "unsent"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "unverified"
+        },
+        {
+         "text": " for a challenge refused, "
         },
         {
          "code": true,
@@ -6597,7 +6850,14 @@
        "text": "friends"
       },
       {
-       "text": ": a row per request, two players are friends once both asked). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through the broker's live events ("
+       "text": ": a row per request, two players are friends once both asked), and so are the challenges until they expire ("
+      },
+      {
+       "code": true,
+       "text": "challenges"
+      },
+      {
+       "text": ": who sent which replay to whom, whether they heard of it, and the score that settled it). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through the broker's live events ("
       },
       {
        "code": true,
@@ -6611,7 +6871,165 @@
        "text": "server/live.ts"
       },
       {
-       "text": "), which no page of the site hears."
+       "text": "), which no page of the site hears, and settles the challenges a play beats or falls short of ("
+      },
+      {
+       "code": true,
+       "text": "server/challenges.ts"
+      },
+      {
+       "text": ")."
+      }
+     ]
+    }
+   ]
+  },
+  "favourites": {
+   "title": "Favourites",
+   "summary": "starring songs in the game or on phigros.tools, and playing them from one page",
+   "blocks": [
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Favourites are the songs a player starred, one star per song whatever its level, so a song liked for its music stays one entry and its level is picked when it's played. They're a built-in mod ("
+      },
+      {
+       "code": true,
+       "text": "mods/favourites.lua"
+      },
+      {
+       "text": ") and belong to the player's profile on phigros.tools ("
+      },
+      {
+       "link": "https://docs.phigros.tools/phigros-tools",
+       "text": "phigros.tools"
+      },
+      {
+       "text": "), which keeps them the same in every game signed in to it and in a browser."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "In the game"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A small star sits over the top right corner of the song list's cover. Tapping it stars the selected song or takes its star away: it's filled gold while the song is a favourite and an outline otherwise, and a toast says which song was added or removed. Songs of custom chapters and of PhiZone have no star, since phigros.tools only knows the game's own songs."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs, the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the song from any chapter, with no modifiers, once its level is unlocked. The bar has room for one button, so Favourites isn't shown in PhiZone's chapter, where Search takes it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Sync"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The game keeps its copy in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/favourites"
+      },
+      {
+       "text": ", the song ids one per line, so the stars show offline too. A change is written there at once and queued in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/favourites-pending"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "+<id>"
+      },
+      {
+       "text": " stars a song, "
+      },
+      {
+       "code": true,
+       "text": "-<id>"
+      },
+      {
+       "text": " takes its star away), then sent with the profile's key as a signed request ("
+      },
+      {
+       "code": true,
+       "text": "PUT /api/favourites"
+      },
+      {
+       "text": "). phigros.tools answers the whole list, which replaces the copy, with whatever is still queued applied on top. With nothing queued, the game asks for the list ("
+      },
+      {
+       "code": true,
+       "text": "POST /api/favourites"
+      },
+      {
+       "text": ") each time the song list opens, so a star given in a browser shows there next time."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "What changed while phigros.tools couldn't be reached stays queued, after a restart too, and goes the next time the song list opens, in the order it was made. Only a change the server refuses as malformed (400) is dropped, since it would be refused again. Without a profile the stars stay on the device and wait: signing in later adds them to the profile's. Nothing of this touches the player's save."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "On phigros.tools"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A browser signed in to the profile has a star on each song's page ("
+      },
+      {
+       "code": true,
+       "text": "/charts/<id>"
+      },
+      {
+       "text": ") and a Favourites tab next to Friends, listing the starred songs as covers with their titles, each with its star to take it away. It signs the same requests with its own key, as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it. The server keeps a profile's favourites in its database ("
+      },
+      {
+       "code": true,
+       "text": "web/server/favourites.ts"
+      },
+      {
+       "text": "), 1000 at most, and takes 200 changes per request."
       }
      ]
     }
@@ -9011,7 +9429,28 @@
          "text": "phigrospp://"
         },
         {
-         "text": " link"
+         "text": " link (the core plays "
+        },
+        {
+         "code": true,
+         "text": "play/<song>/<level>?mods=&seed="
+        },
+        {
+         "text": " and watches "
+        },
+        {
+         "code": true,
+         "text": "replay/<sha256>"
+        },
+        {
+         "text": " ones, see "
+        },
+        {
+         "link": "https://docs.phigros.tools/replays",
+         "text": "Replays"
+        },
+        {
+         "text": ")"
         }
        ],
        [
