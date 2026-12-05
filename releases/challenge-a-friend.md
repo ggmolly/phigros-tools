@@ -65,10 +65,3 @@ Both are in the catalog of the **Mods** tab of the game's settings, and on [phig
 - A mod's page says when its latest release came out.
 
 ![](rooms.webp)
-
-## Fixes
-
-- The in-game update no longer gives up when the download takes more than 30 seconds, and says which server can't be
-  reached when it fails.
-- Share cards draw player names written in Korean, Greek or any Chinese or Japanese character.
-- Replays of 望影の方舟Six's Error charts are now verified.
