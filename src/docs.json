@@ -3836,7 +3836,7 @@
        "text": "phigros++ <native> <version> <platform>:<game>... hooks:<version>"
       },
       {
-       "text": " line followed by every core file in load order, "
+       "text": " line followed by the size of its files and their raw deflate: every core file in load order, "
       },
       {
        "code": true,
@@ -7022,7 +7022,14 @@
        "text": "/charts/<id>"
       },
       {
-       "text": ") and a Favourites tab next to Friends, listing the starred songs as covers with their titles, each with its star to take it away. It signs the same requests with its own key, as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it. The server keeps a profile's favourites in its database ("
+       "text": "), and a Favourites switch among the filters of the chart list ("
+      },
+      {
+       "code": true,
+       "text": "/charts"
+      },
+      {
+       "text": ") that keeps only the starred songs. It signs the same requests with its own key, as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it. The server keeps a profile's favourites in its database ("
       },
       {
        "code": true,
