@@ -3,8 +3,8 @@
 export const replayDomain = (version: number) => `phigros++ replay v${version}\0`;
 export const REPLAY_SIGNED = 96;
 const MAGIC = "PIGEON";
-// version 6 added the modifiers, the frames are the same
-const VERSIONS = [5, 6];
+// version 6 added the modifiers and 7 where a fan chart is from, the frames are the same
+const VERSIONS = [5, 6, 7];
 
 export interface Tally {
   score: number;
@@ -52,6 +52,11 @@ export interface ReplayHeader extends Tally {
   // `seed` is what Random shuffled the chart from
   mods: number;
   seed: number;
+  // a fan chart's site ("phizone" or "phira"), its id there and the sha512 (hex) of its file as published. all ""
+  // for a chart of the game
+  site: string;
+  chart: string;
+  hash: string;
 }
 
 // the header's fields after the version byte, with their string.pack formats
@@ -84,7 +89,13 @@ const FIELDS: [keyof ReplayHeader, Format][] = [
   ["challenge", "B"],
   ["mods", "I4"],
   ["seed", "I4"],
+  ["site", "s1"],
+  ["chart", "s1"],
+  ["hash", "s1"],
 ];
+// a version's header ends where the next one's additions start
+const fieldsOf = (version: number) =>
+  FIELDS.slice(0, FIELDS.length - (version === 5 ? 5 : version === 6 ? 3 : 0));
 type Format = "B" | "s1" | "s2" | "I2" | "i2" | "I4" | "i4" | "i8" | "f" | "d";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -117,9 +128,15 @@ function readHeader(bytes: Uint8Array): [ReplayHeader, number] {
   const version = text(MAGIC.length) === MAGIC ? read.B() : 0;
   if (!VERSIONS.includes(version as number))
     throw new Error("Not a Phigros++ replay of a version the site reads");
-  const header: Record<string, string | number> = { version, mods: 0, seed: 0 };
-  for (const [name, format] of FIELDS.slice(0, version === 5 ? -2 : undefined))
-    header[name] = read[format]();
+  const header: Record<string, string | number> = {
+    version,
+    mods: 0,
+    seed: 0,
+    site: "",
+    chart: "",
+    hash: "",
+  };
+  for (const [name, format] of fieldsOf(version as number)) header[name] = read[format]();
   return [header as unknown as ReplayHeader, at];
 }
 
@@ -481,7 +498,7 @@ class Encoder {
 // touches are rounded to whole pixels. the other clocks are written as predicted from the delta times, nothing
 // on the site reads them
 export function encodeReplay(header: ReplayHeader, frames: ReplayFrame[]): Uint8Array {
-  const version = header.mods ? 6 : 5;
+  const version = header.site ? 7 : header.mods ? 6 : 5;
   const head: number[] = [...MAGIC].map((char) => char.charCodeAt(0));
   const put = (n: number, write: (view: DataView) => void) => {
     const view = new DataView(new ArrayBuffer(n));
@@ -508,8 +525,7 @@ export function encodeReplay(header: ReplayHeader, frames: ReplayFrame[]): Uint8
     d: (v) => put(8, (view) => view.setFloat64(0, +v, true)),
   };
   write.B(version);
-  for (const [name, format] of FIELDS.slice(0, version === 5 ? -2 : undefined))
-    write[format](header[name]);
+  for (const [name, format] of fieldsOf(version)) write[format](header[name]);
 
   // the steps of frames() in replayfile.lua, with the grid of whole pixels
   const c = new Encoder();

@@ -208,6 +208,12 @@ export const it = {
   },
   leaderboard: {
     players: "Giocatori",
+    official: "Ufficiali",
+    fanCharts: "Chart dei fan",
+    searchFan: "Cerca per titolo, compositore o charter",
+    noFan:
+      "Nessun chart dei fan ha ancora partite. Giocane uno dal capitolo «Fan charts» di Phigros++ per essere il primo.",
+    fanOn: (site: string) => `Vedi su ${site}`,
     searchPlayers: "Cerca un nome o nome#0042",
     noPlayers: "Nessun giocatore ha questo nome",
     noRanked: "Nessun giocatore è ancora in classifica",

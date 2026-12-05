@@ -56,7 +56,8 @@ export async function keep(queue: string, messages: (string | Buffer)[]) {
   await opened.waitForConfirms();
 }
 
-// a replay the broker lost is still judged, the worker starts with every pending one
+// a replay the broker lost is still judged, the worker starts with every pending one. a fan chart's is named
+// `fan:<sha256>`
 export async function queueVerify(sha256: string) {
   try {
     await keep(VERIFY_QUEUE, [sha256]);

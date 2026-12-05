@@ -205,6 +205,11 @@ export const zhHant = {
   },
   leaderboard: {
     players: "玩家",
+    official: "官方",
+    fanCharts: "自製譜面",
+    searchFan: "搜尋曲名、曲師或譜師",
+    noFan: "還沒有自製譜面有遊玩記錄。在 Phigros++ 的 Fan charts 章節玩一首，成為第一個。",
+    fanOn: (site: string) => `在 ${site} 查看`,
     searchPlayers: "搜尋名稱或 名稱#0042",
     noPlayers: "沒有玩家叫這個名字",
     noRanked: "還沒有玩家上榜",

@@ -206,6 +206,12 @@ export const ko = {
   },
   leaderboard: {
     players: "플레이어",
+    official: "공식",
+    fanCharts: "팬 채보",
+    searchFan: "제목, 작곡가, 채보 제작자로 검색",
+    noFan:
+      "아직 플레이 기록이 있는 팬 채보가 없습니다. Phigros++의 Fan charts 챕터에서 플레이해서 첫 번째가 되어 보세요.",
+    fanOn: (site: string) => `${site}에서 보기`,
     searchPlayers: "이름 또는 이름#0042 검색",
     noPlayers: "이 이름의 플레이어가 없습니다",
     noRanked: "아직 순위에 오른 플레이어가 없습니다",

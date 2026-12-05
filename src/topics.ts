@@ -4,6 +4,7 @@ export const topics = {
   ranking: "ranking",
   rooms: "rooms",
   room: (id: string) => `room:${id}`,
+  fan: (board: string) => `fan:${board}`,
 };
 
 // "save" carries the upload time in ms, "room" the room as a RoomView JSON, "change" is for anything else

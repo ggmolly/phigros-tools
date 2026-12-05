@@ -209,6 +209,12 @@ export const ms = {
   },
   leaderboard: {
     players: "Pemain",
+    official: "Rasmi",
+    fanCharts: "Chart peminat",
+    searchFan: "Cari tajuk, komposer atau charter",
+    noFan:
+      "Belum ada chart peminat yang dimainkan. Mainkan satu dari bab Fan charts dalam Phigros++ untuk menjadi yang pertama.",
+    fanOn: (site: string) => `Lihat di ${site}`,
     searchPlayers: "Cari nama atau nama#0042",
     noPlayers: "Tiada pemain dengan nama ini",
     noRanked: "Belum ada pemain yang disenaraikan",

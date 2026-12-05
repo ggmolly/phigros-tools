@@ -92,6 +92,13 @@
       "when": 1796496688112,
       "tag": "0012_favourites",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796511463863,
+      "tag": "0013_fan-charts",
+      "breakpoints": true
     }
   ]
 }

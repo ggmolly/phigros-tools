@@ -12,6 +12,7 @@ import {
   text,
   unique,
 } from "drizzle-orm/pg-core";
+import type { FanSite } from "../src/fancharts";
 import type { ReplayHeader } from "../src/pigeon";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
@@ -172,6 +173,69 @@ export const modded = pgTable(
   (t) => [
     primaryKey({ columns: [t.key, t.song, t.level, t.mods] }),
     index().on(t.song, t.level, t.score.desc(), t.played, t.created),
+  ],
+);
+
+// a fan chart (PhiZone, Phira) a replay named: text and links to its site only, its files are never kept for anyone
+// to download. `hash` is the sha512 of its file as published, `board` a fingerprint of its played notes: files
+// sharing one share a leaderboard. `fold` is what a search looks in
+export const fan_charts = pgTable(
+  "fan_charts",
+  {
+    hash: text().primaryKey(),
+    board: text().notNull(),
+    site: text().$type<FanSite>().notNull(),
+    chart: text().notNull(),
+    title: text().notNull(),
+    composer: text().notNull(),
+    charter: text().notNull(),
+    level: text().notNull(),
+    difficulty: doublePrecision().notNull(),
+    cover: text().notNull(),
+    fold: text().notNull(),
+    hidden: boolean().notNull().default(false),
+    created: ms().notNull(),
+  },
+  (t) => [index().on(t.board, t.created)],
+);
+
+// replays of fan charts, apart from `replays` so they show nowhere but on their leaderboards
+// `result` holds both results of an unverified one, or why its chart couldn't be had
+export const fan_replays = pgTable(
+  "fan_replays",
+  {
+    sha256: text().primaryKey(),
+    play: text().unique(),
+    key: owner(),
+    hash: text().notNull(),
+    score: integer().notNull(),
+    header: json<ReplayHeader>().notNull(),
+    status: text().notNull().default("pending"),
+    result: json<{ recorded: object; replayed: object } | { reason: string }>(),
+    created: ms().notNull(),
+    timing: doublePrecision(),
+  },
+  (t) => [index().on(t.created).where(sql`${t.status} = 'pending'`)],
+);
+
+// each player's best verified replay on a fan chart's board, read in ranking order like `bests`
+export const fan_bests = pgTable(
+  "fan_bests",
+  {
+    key: owner(),
+    board: text().notNull(),
+    score: integer().notNull(),
+    accuracy: doublePrecision().notNull(),
+    fc: boolean().notNull(),
+    played: ms().notNull(),
+    created: ms().notNull(),
+    sha256: text()
+      .notNull()
+      .references(() => fan_replays.sha256),
+  },
+  (t) => [
+    primaryKey({ columns: [t.key, t.board] }),
+    index().on(t.board, t.score.desc(), t.played, t.created),
   ],
 );
 

@@ -206,6 +206,12 @@ export const ja = {
   },
   leaderboard: {
     players: "プレイヤー",
+    official: "公式",
+    fanCharts: "ファンメイド譜面",
+    searchFan: "曲名・作曲者・譜面製作者で検索",
+    noFan:
+      "まだプレイのあるファンメイド譜面がありません。Phigros++ の「Fan charts」チャプターでプレイして最初の一人になりましょう。",
+    fanOn: (site: string) => `${site} で見る`,
     searchPlayers: "名前 または 名前#0042 で検索",
     noPlayers: "この名前のプレイヤーはいません",
     noRanked: "まだランキングにプレイヤーがいません",
