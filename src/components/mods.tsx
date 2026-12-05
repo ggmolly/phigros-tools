@@ -119,6 +119,7 @@ export function ModMedia({
     style: {
       aspectRatio: `${width} / ${height}`,
       "--lean": `${(height / width) * 25}%`,
+      "--wide": width / height,
     } as CSSProperties,
   };
   return clip ? (
