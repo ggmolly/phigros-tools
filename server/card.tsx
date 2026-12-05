@@ -29,6 +29,7 @@ import type { RoomPage } from "../src/rooms";
 import { songPalette } from "../src/song-palettes";
 import { cached, today } from "./cache";
 import { siteFile } from "./files";
+import { DRAWN } from "./page";
 
 const { width: W, height: H } = CARDS.player;
 
@@ -1013,7 +1014,7 @@ async function render(card: React.ReactElement, size: { width: number; height: n
   const { node, css } = await fromJsx(card);
   const raw = await (await renderer()).render(node, { ...size, format: "raw", css });
   return sharp(raw, { raw: { ...size, channels: 4 } })
-    .jpeg({ quality: 86, mozjpeg: true })
+    .jpeg({ quality: 86, ...DRAWN })
     .toBuffer();
 }
 
