@@ -13,6 +13,8 @@ export const DEAD_QUEUE = "replays.dead";
 export const CATALOG_QUEUE = "catalog.refresh";
 /** What changed, from the server or the worker, for the pages following it (server/live.ts). */
 export const EVENTS = "events";
+/** The topic of a replay passing others on a chart (server/worker.ts), which friends.ts tells and no page hears. */
+export const RIVALS = "rivals";
 /** What the Discord bot is to post (bot/posts.ts), kept while it's away. */
 export const POSTS_QUEUE = "discord.posts";
 /** What moved the totals the bot shows (bot/stats.ts): it starts from the totals, so none is kept while it's away. */
@@ -93,6 +95,19 @@ export async function queueMatch(plays: MatchPlayed[]) {
   } catch (error) {
     log.error("queue.match.failed", { error });
   }
+}
+
+/** A verified replay whose score passed others' best on a chart, which RIVALS carries. */
+export interface Passed {
+  /** The id of who played it, and whether they're unlisted: only their friends then hear of it. */
+  player: string;
+  unlisted: boolean;
+  song: string;
+  level: string;
+  score: number;
+  sha256: string;
+  /** The ids of the players passed, with their best. */
+  passed: { id: string; score: number }[];
 }
 
 export interface DeadLetter {

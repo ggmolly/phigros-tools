@@ -1,12 +1,14 @@
 import type { Peer } from "crossws";
 import type { LiveEvent } from "../src/topics";
 import { changed, heard } from "./cache";
+import { rivals } from "./friends";
 import { log } from "./log";
-import { EVENTS, openQueue } from "./queue";
+import { EVENTS, openQueue, RIVALS } from "./queue";
 import { savedAt } from "./saves";
 
 // the pages open on the site, each following the topics it shows (src/topics.ts) through one WebSocket. what changes
-// comes through the broker's EVENTS exchange, so the worker's events reach them too (see announce)
+// comes through the broker's EVENTS exchange, so the worker's events reach them too (see announce). RIVALS goes to
+// the games instead (server/friends.ts)
 const followers = new Map<string, Set<Peer>>();
 
 let consuming = false;
@@ -30,7 +32,12 @@ export function consume() {
         (message) => {
           if (!message) return;
           const text = message.content.toString();
-          const { topic } = JSON.parse(text) as { topic: string; event: LiveEvent; data: string };
+          const { topic, data } = JSON.parse(text) as {
+            topic: string;
+            event: LiveEvent;
+            data: string;
+          };
+          if (topic === RIVALS) return rivals(JSON.parse(data));
           changed(topic);
           for (const peer of followers.get(topic) ?? []) peer.send(text);
         },

@@ -20,6 +20,7 @@ import { topics } from "../src/topics";
 import { socketPlayer } from "./auth";
 import { addressOf } from "./client";
 import { db } from "./db";
+import { moved } from "./friends";
 import { log } from "./log";
 import { clean, NAME } from "./players";
 import { announce, queueMatch } from "./queue";
@@ -46,6 +47,9 @@ import { Auth, Base64, count, fail, failed, greet, heard, send, text } from "./s
  * data }: a replay of the frames since the last one, in base64), and those who spectate or watch hear the stream of the
  * player they follow ({ t: "follow", player, from }), from its start when they follow mid-match, or from the part they
  * miss when their connection dropped.
+ *
+ * A player's friends see the room without a password they sit in (server/friends.ts), which hears when they sit, leave
+ * or the room is renamed.
  *
  * Rooms live in memory, the matches of those without a password are kept: the site shows both (src/rooms.ts). The
  * worker judges a kept match's plays from what their games streamed, and marks each verified or not.
@@ -334,6 +338,7 @@ function leave(seat: Seat) {
   const room = seat.room;
   clearTimeout(seat.away);
   seated.delete(seat.player.id);
+  moved(seat.player.id);
   room.seats.splice(room.seats.indexOf(seat), 1);
   send(seat.peer, { t: "room", room: null });
   if (room.host === seat.player.id && room.seats.length) room.host = room.seats[0]!.player.id;
@@ -368,6 +373,7 @@ function sit(room: Room, who: Who, peer: Peer, spectating: boolean) {
   };
   room.seats.push(seat);
   seated.set(seat.player.id, seat);
+  moved(seat.player.id);
   push(room);
 }
 
@@ -695,6 +701,7 @@ function act(seat: Seat, m: Message) {
     case "rename":
       if (!host) return;
       room.name = nameOf(m.name, seat.player);
+      for (const each of room.seats) moved(each.player.id);
       return push(room);
     case "host":
     case "kick": {
@@ -760,7 +767,7 @@ export const gauges = () => ({
   sockets: sessions.size,
 });
 
-/** The room a player sits in, for an invitation to it (server/friends.ts). */
+/** The room a player sits in, for an invitation to it and their friends' lists (server/friends.ts). */
 export const roomOf = (player: string) => seated.get(player)?.room;
 
 /** The open rooms, the fullest first. */

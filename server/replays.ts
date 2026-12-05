@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { and, count, desc, eq, gt, like, lte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, like, lt, lte, or, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { calculateRanking } from "../src/metrics";
 import { totalOf } from "../src/modifiers";
@@ -306,7 +306,7 @@ export async function placeOf(tx: Tx, song: string, level: string, score: number
   return above + 1;
 }
 
-/** Where a player's best stands on a chart counting all plays, undefined if they have none there. */
+/** A player's best on a chart counting all plays and where it stands, undefined if they have none there. */
 export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: string) {
   const [mine] = await tx
     .select({ score: bests.score })
@@ -314,7 +314,32 @@ export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: s
     .where(
       and(eq(bests.key, key), eq(bests.song, song), eq(bests.level, level), eq(bests.scope, 0)),
     );
-  return mine && placeOf(tx, song, level, mine.score);
+  return mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score) };
+}
+
+const PASSED = 1000; // a first play may pass a whole ranking: only so many hear of it
+
+/**
+ * The listed players a new best passed on a chart counting all plays: their best was above the player's old one (-1
+ * when there was none) and is below the new one. The closest first.
+ */
+export function passedBy(tx: Tx, song: string, level: string, from: number, to: number) {
+  return tx
+    .select({ key: bests.key, score: bests.score })
+    .from(bests)
+    .innerJoin(players, eq(players.key, bests.key))
+    .where(
+      and(
+        eq(bests.scope, 0),
+        eq(bests.song, song),
+        eq(bests.level, level),
+        gt(bests.score, from),
+        lt(bests.score, to),
+        listed,
+      ),
+    )
+    .orderBy(desc(bests.score))
+    .limit(PASSED);
 }
 
 const RKS = [
