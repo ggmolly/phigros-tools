@@ -13,9 +13,18 @@ const TYPES: Record<string, string> = {
   mp4: "video/mp4",
 };
 
+/** Text of an address as it was before it was escaped, a 404 when it holds a broken escape ("%zz") */
+export function unescaped(text: string) {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    throw HTTPError.status(404);
+  }
+}
+
 /** The file of the site's at an address the pages ask for: the game's, the mod catalog's, or one of public/. */
 export function siteFile(url: string) {
-  const path = decodeURIComponent(url.split("?")[0]!);
+  const path = unescaped(url.split("?")[0]!);
   if (path.startsWith("/catalog/")) return `${MODS_DIR}/${path.slice("/catalog/".length)}`;
   return [`${GAME_DIR}${path}`, `./public${path}`].find((file) => existsSync(file));
 }
