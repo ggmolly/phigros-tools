@@ -12,11 +12,9 @@ import {
 } from "../catalog";
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
-import { Difficulty, DifficultyFilter } from "../components/primitives";
-import { SongTable } from "../components/song-table";
-import { gameFile } from "../game";
+import { DifficultyFilter } from "../components/primitives";
+import { SongGallery, SongTable } from "../components/song-table";
 import { useFormat, useT } from "../i18n";
-import { LEVELS } from "../modules";
 import { breadcrumbs, chartsImage, headT, jsonLd, localeUrl, pageLinks, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/charts/")({
@@ -170,42 +168,7 @@ function ChartsPage() {
             </div>
           </div>
           {view === "gallery" ? (
-            <ul className="gallery" aria-label={t.charts.covers}>
-              {rows.map((song) => (
-                <li key={song.id}>
-                  <Link to="/charts/$id" params={{ id: song.id }} className="gallery-card">
-                    <img
-                      src={gameFile(`/covers/${song.id}.thumb.avif`)}
-                      srcSet={`${gameFile(`/covers/${song.id}.thumb.avif`)} 256w, ${gameFile(`/covers/${song.id}.avif`)} 1024w`}
-                      sizes="(max-width: 40em) 50vw, 15rem"
-                      width={256}
-                      height={135}
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                    />
-                    <span className="gallery-info">
-                      <span className="gallery-title">{song.title}</span>
-                      <span className="gallery-line">{song.artist}</span>
-                      {song.illustrator && (
-                        <span className="gallery-line">
-                          {t.charts.illustration(song.illustrator)}
-                        </span>
-                      )}
-                      {LEVELS.map(
-                        (level, index) =>
-                          song.charters[index] && (
-                            <span key={level} className="gallery-line">
-                              <Difficulty level={level} /> {song.charters[index]}
-                            </span>
-                          ),
-                      )}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-              {rows.length === 0 && <li className="meta empty-row">{t.charts.empty}</li>}
-            </ul>
+            <SongGallery songs={rows} label={t.charts.covers} empty={t.charts.empty} />
           ) : (
             <SongTable songs={rows} caption={count} />
           )}

@@ -12,6 +12,7 @@ import { type ChartStats, getSongDetails } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { ChartGlance, chartsOf, mmss } from "../components/chart-overview";
 import { SiteHeader } from "../components/chrome";
+import { FavouriteStar } from "../components/favourites";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
 import { ChapterLink } from "../components/song-table";
@@ -408,7 +409,7 @@ function SongPage() {
   const song = catalogSong(id)!; // the loader 404s unknown IDs
   const { stats, tops } = Route.useLoaderData();
   const charts = chartsOf(song, stats);
-  const { loaded } = useSave();
+  const { loaded, credential } = useSave();
   const index = catalogSongs.findIndex((entry) => entry.id === song.id);
   const previous = catalogSongs[(index - 1 + catalogSongs.length) % catalogSongs.length]!;
   const next = catalogSongs[(index + 1) % catalogSongs.length]!;
@@ -474,6 +475,9 @@ function SongPage() {
                 </p>
                 {song.illustrator && (
                   <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>
+                )}
+                {credential && (
+                  <FavouriteStar key={credential.playerId} credential={credential} song={song.id} />
                 )}
               </div>
             </section>

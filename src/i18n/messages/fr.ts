@@ -11,6 +11,7 @@ export const fr = {
     mods: "Mods",
     devices: "Appareils",
     friends: "Amis",
+    favourites: "Favoris",
     phigrospp: "Phigros++",
     editor: "Éditeur",
     profile: "Profil",
@@ -215,6 +216,13 @@ export const fr = {
     noCharts: "Aucun chart n'a encore de partie. Jouez-en un avec Phigros++ pour être le premier.",
     description:
       "Les joueurs de Phigros classés par RKS, et les meilleures parties de chaque chart, envoyées par les joueurs qui synchronisent avec Phigros++.",
+  },
+  favourites: {
+    star: "Favori",
+    starred: "Dans vos favoris",
+    unstar: (title: string) => `Retirer ${title} de vos favoris`,
+    empty:
+      "Aucun favori pour l'instant. Ajoutez une chanson depuis sa page ici, ou depuis la liste des chansons dans Phigros++.",
   },
   friends: {
     add: "Ajouter un ami",
