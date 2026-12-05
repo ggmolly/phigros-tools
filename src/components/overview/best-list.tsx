@@ -8,10 +8,13 @@ export function BestList({
   ranking,
   selectedKey,
   onPick,
+  verified,
 }: {
   ranking: RankingResult;
   selectedKey: string;
   onPick: (key: string) => void;
+  /** Whether a chart's best (by its key) is a verified replay. */
+  verified: (key: string) => boolean;
 }) {
   const t = useT();
   const entries: { record: (typeof ranking.best)[number]; slot: string; phi?: number }[] = [
@@ -59,7 +62,20 @@ export function BestList({
                   </span>
                 )}
                 <span className="song-name">
-                  <span className="song-title">{record.title}</span>
+                  <span className="song-title">
+                    {verified(record.key) && (
+                      <svg
+                        className="song-verified"
+                        viewBox="0 0 24 24"
+                        role="img"
+                        aria-label={t.song.replayStatus.verified}
+                      >
+                        <title>{t.song.replayStatus.verified}</title>
+                        <path d="M4 12.5l5.5 5.5L20 6.5" />
+                      </svg>
+                    )}
+                    {record.title}
+                  </span>
                   <span className="song-artist">{record.artist}</span>
                 </span>
                 <Rank score={record.score} fc={record.fc} />

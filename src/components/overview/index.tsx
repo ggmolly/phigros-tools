@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { catalogCompatible, catalogSong, unknownSongIds } from "../../catalog";
+import { canonicalSongId, catalogCompatible, catalogSong, unknownSongIds } from "../../catalog";
 import type { SaveDocumentV1 } from "../../document";
 import { useT } from "../../i18n";
 import { blankChart, type ChartMetric, calculateRanking } from "../../metrics";
@@ -51,6 +51,12 @@ export function Overview({
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
   const chart = playedChart ?? unplayed ?? ranking.charts[0];
+  // the server's bests by chart, for their status and replay
+  const bests = new Map(profile?.top.map((best) => [`${best.song}:${best.level}`, best]));
+  const bestOf = (key: string) => {
+    const split = key.lastIndexOf(":");
+    return bests.get(`${canonicalSongId(key.slice(0, split))}${key.slice(split)}`);
+  };
   function pick(key: string, nextAccuracy = "100.00") {
     setChartKey(key);
     setAccuracy(nextAccuracy);
@@ -88,7 +94,12 @@ export function Overview({
 
       {chart ? (
         <div className="select-screen">
-          <BestList ranking={ranking} selectedKey={chart.key} onPick={pick} />
+          <BestList
+            ranking={ranking}
+            selectedKey={chart.key}
+            onPick={pick}
+            verified={(key) => bestOf(key)?.status === "verified"}
+          />
           <div className="detail-column">
             <ChartDetail
               ranking={ranking}
@@ -97,6 +108,7 @@ export function Overview({
               accuracy={accuracy}
               onAccuracy={setAccuracy}
               onPick={pick}
+              best={bestOf(chart.key)}
             />
             <NextTarget ranking={ranking} onPick={pick} />
           </div>

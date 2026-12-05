@@ -71,6 +71,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.song-verified {
+  display: inline;
+  vertical-align: 0;
+  width: 0.75em;
+  height: 0.75em;
+  margin-right: 0.375em;
+  fill: none;
+  stroke: var(--glow);
+  stroke-width: 3;
+}
 .song-artist {
   display: none;
   overflow: hidden;
@@ -140,6 +150,12 @@
   align-items: center;
   color: var(--dim);
   font-size: 0.9375rem;
+}
+.detail-best {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-left: auto;
 }
 .detail-title {
   overflow-wrap: anywhere;
