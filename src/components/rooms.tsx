@@ -6,7 +6,7 @@ import type { PlayerName } from "../plays";
 import type { Match, RoomChart, RoomView, Standing } from "../rooms";
 import { Modifiers } from "./modifiers";
 import { ChartName } from "./player";
-import { Place, PlayerTag } from "./plays";
+import { Place, PlayerTag, PlayStatusLabel } from "./plays";
 import { DATE_TIME, Difficulty, Rank, score7 } from "./primitives";
 
 type Chart = { level: string; mods: number };
@@ -319,7 +319,10 @@ export function Matches({ matches }: { matches: Match[] }) {
                   <Num>{play.bad}</Num>
                   <Num>{play.miss}</Num>
                   <td className="end">
-                    <Rank score={play.score} fc={play.bad + play.miss === 0} />
+                    <Rank score={play.score} fc={play.bad + play.miss === 0} />{" "}
+                    {play.verified != null && (
+                      <PlayStatusLabel status={play.verified ? "verified" : "unverified"} />
+                    )}
                   </td>
                 </tr>
               ))}

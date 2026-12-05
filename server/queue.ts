@@ -5,6 +5,8 @@ import { log } from "./log";
 
 /** The queue of uploaded replays waiting to be judged (server/worker.ts), by their sha256. */
 export const VERIFY_QUEUE = "replays.verify";
+/** The plays of a room's match to judge (server/worker.ts), from the frames their game streamed. */
+export const MATCH_QUEUE = "matches.verify";
 /** The replays the worker couldn't judge, with why, until an admin retries or drops them (/admin, Tools). */
 export const DEAD_QUEUE = "replays.dead";
 /** Asks for the mod catalog to be read again now (server/mods.ts), as a mod's release came out. */
@@ -30,6 +32,7 @@ export function openQueue(): Promise<ConfirmChannel> {
     .then(async (opened) => {
       await opened.assertQueue(VERIFY_QUEUE, { durable: true });
       await opened.assertQueue(DEAD_QUEUE, { durable: true });
+      await opened.assertQueue(MATCH_QUEUE, { durable: true });
       await opened.assertQueue(CATALOG_QUEUE);
       await opened.assertExchange(EVENTS, "fanout", { durable: false });
       await opened.assertQueue(POSTS_QUEUE, { durable: true });
@@ -56,6 +59,39 @@ export async function queueVerify(sha256: string) {
     await opened.waitForConfirms();
   } catch (error) {
     log.error("queue.verify.failed", { sha256, error });
+  }
+}
+
+/** A play of a kept match, as the worker judges it: what its player said they scored and what they streamed. */
+export interface MatchPlayed {
+  match: number;
+  room: string;
+  /** The player's key, in hex. */
+  key: string;
+  song: string;
+  level: string;
+  mods: number;
+  result: {
+    score: number;
+    maxcombo: number;
+    perfect: number;
+    good: number;
+    bad: number;
+    miss: number;
+  };
+  /** The replays of the frames streamed, each since the one before, in base64. */
+  chunks: string[];
+}
+
+/** Asks the worker to judge the plays of a match. A lost one leaves them unjudged, as matches before judging were. */
+export async function queueMatch(plays: MatchPlayed[]) {
+  try {
+    const opened = await openQueue();
+    for (const play of plays)
+      opened.sendToQueue(MATCH_QUEUE, Buffer.from(JSON.stringify(play)), { persistent: true });
+    await opened.waitForConfirms();
+  } catch (error) {
+    log.error("queue.match.failed", { error });
   }
 }
 
