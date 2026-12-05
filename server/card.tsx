@@ -402,7 +402,7 @@ type CardData = {
   avatar?: string;
 };
 
-const FONT_FAMILY = "Saira, Phi, DejaVu Sans, Noto Sans SC, Noto Sans Armenian";
+const FONT_FAMILY = "Saira, Phi, DejaVu Sans, Noto Sans SC, Noto Sans KR, Noto Sans Armenian";
 const TEXT: Style = { color: "#fff", fontFamily: FONT_FAMILY, fontWeight: 400 };
 
 function Disclaimer() {
@@ -510,7 +510,7 @@ const COVER_H = Math.round((COVER_W * 540) / 1024);
 
 /**
  * The frame of a chart's cards: `children` on the left, beside the song's cover over its blur, its title and its
- * level. No artist, the card's fonts only hold the song titles' characters.
+ * level.
  */
 function SongCard({
   song: id,
@@ -956,10 +956,11 @@ const FONT_FILES = [
   ["Saira", 500, "Saira-500.ttf"],
   ["Saira", 600, "Saira-600.ttf"],
   ["Phi", 600, "DejaVuSans-Bold-phi.ttf"], // just φ, curly like the site's
-  // Only the song-title characters Saira lacks (scripts/build-card-fonts.ts): anything else shows as missing.
-  ["DejaVu Sans", 400, "DejaVuSans-titles.ttf"],
-  ["Noto Sans SC", 400, "NotoSansSC-titles.ttf"],
-  ["Noto Sans Armenian", 400, "NotoSansArmenian-titles.ttf"],
+  // what Saira lacks, each character in one of them (scripts/build-card-fonts.ts)
+  ["DejaVu Sans", 400, "DejaVuSans.ttf"],
+  ["Noto Sans SC", 400, "NotoSansSC.ttf"],
+  ["Noto Sans KR", 400, "NotoSansKR.ttf"],
+  ["Noto Sans Armenian", 400, "NotoSansArmenian.ttf"],
 ] as const;
 
 // how the cards cut each picture, and what keeps it: an avatar may be see-through
@@ -994,7 +995,7 @@ const picture = cached(
   { always: true, ttl: 0, max: 128 },
 );
 
-/** Takumi with the cards' fonts, made again with each game for its song titles. */
+/** Takumi with the cards' fonts, made again with each game, which builds the fallbacks. */
 const renderer = cached(
   async () => {
     const renderer = new Renderer();
