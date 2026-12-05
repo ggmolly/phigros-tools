@@ -46,29 +46,37 @@ export const de = {
     file: "Spielstand-Datei öffnen",
     openRooms: (n: number) => (n === 1 ? "1 Raum offen" : `${n} Räume offen`),
     features: {
-      "replays-and-leaderboard": {
-        title: "Jeden Run noch einmal ansehen",
-        text: "Jeder Run wird aufgezeichnet und lässt sich wieder ansehen, deine eigenen und die 50 besten jedes Charts auf phigros.tools.",
-      },
       rooms: {
         title: "Räume für bis zu 8 Spieler",
-        text: "Alle im Raum spielen denselben Chart zur selben Zeit, mit den Punkten der anderen auf dem Bildschirm, während der Song läuft.",
+        text: "Alle im Raum spielen denselben Chart zur selben Zeit, mit den Punktzahlen der anderen auf dem Bildschirm, während der Song läuft. Ein Raum ohne Passwort lässt sich live auf phigros.tools verfolgen.",
+      },
+      "friends-and-queues": {
+        title: "Deinen Freunden live zuschauen",
+        text: "Freunde erscheinen im Spiel mit dem Chart, den sie gerade spielen, und ein Tippen zeigt ihre Runde, während sie läuft. Ein Freund kann dich auch in seinen Raum einladen.",
+      },
+      "chart-editor": {
+        title: "Eigene Charts erstellen",
+        text: "Erstelle im Editor des Spiels einen Chart zu einem eigenen Song, oder koppele ihn mit dem Editor auf phigros.tools und sieh jede Änderung auf beiden Bildschirmen, während sie gemacht wird.",
+      },
+      phizone: {
+        title: "Charts der Community spielen",
+        text: "Das Kapitel PhiZone listet die Charts, die Spieler auf PhiZone teilen, bereit zum Herunterladen und Spielen, ohne das Spiel zu verlassen.",
+      },
+      "replays-and-leaderboard": {
+        title: "Jede Runde noch einmal ansehen",
+        text: "Jede Runde wird aufgezeichnet und lässt sich noch einmal ansehen, deine eigenen und die 50 besten jedes Charts auf phigros.tools, wo jedes Replay abgespielt wird, um seine Punktzahl zu prüfen.",
       },
       modifiers: {
         title: "Jeden Chart mit Modifikatoren spielen",
-        text: "Neun Modifikatoren machen einen Chart leichter, schwerer, schneller oder dunkler, jeder mit dem, was er für die Punktzahl bringt.",
+        text: "Neun Modifikatoren machen einen Chart leichter, schwerer, schneller oder dunkler, und deine Bestleistung mit jeder Kombination hat ihre eigene Rangliste auf phigros.tools.",
       },
       mods: {
-        title: "Mods aus den Einstellungen installieren",
-        text: "Die Einstellungen listen die Mods, die Spieler veröffentlicht haben, mit einem Tipp installiert und aktualisiert.",
+        title: "Mods in den Einstellungen installieren",
+        text: "Die Einstellungen listen die Mods, die Spieler veröffentlicht haben, jede von ihrem Autor signiert und mit einem Tippen installiert oder aktualisiert.",
       },
-      "friends-and-queues": {
-        title: "Sehen, was deine Freunde spielen",
-        text: "Freunde erscheinen im Spiel mit dem Chart, den sie gerade spielen, und ein Tipp zeigt ihren Run live.",
-      },
-      "sync-and-profile": {
-        title: "Dein Profil auf phigros.tools",
-        text: "Dein Spielstand, deine Rekorde und Replays folgen dir zu phigros.tools, wo deine Runs in der Rangliste zählen.",
+      ios: {
+        title: "Phigros++ auf iPhone und iPad",
+        text: "Dein Browser macht aus deiner Kopie des Spiels Phigros++ auf deinem Gerät, und nichts wird hochgeladen.",
       },
     },
   },

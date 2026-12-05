@@ -46,29 +46,37 @@ export const zh = {
     file: "打开存档文件",
     openRooms: (n: number) => `${n} 个房间开放中`,
     features: {
-      "replays-and-leaderboard": {
-        title: "重看任意一次游玩",
-        text: "每次游玩都会被录下并可以重看，包括你自己的和 phigros.tools 上每张谱面的前 50 名。",
-      },
       rooms: {
         title: "最多 8 人的房间",
-        text: "房间里的所有人同时游玩同一张谱面，歌曲进行时屏幕上会显示彼此的分数。",
+        text: "房间里的所有人同时游玩同一张谱面，歌曲进行时屏幕上会显示彼此的分数。没有密码的房间可以在 phigros.tools 上实时观看。",
+      },
+      "friends-and-queues": {
+        title: "实时观看好友游玩",
+        text: "好友会在游戏里显示正在游玩的谱面，点一下即可实时观看。好友还可以邀请你进入他们的房间。",
+      },
+      "chart-editor": {
+        title: "制作你自己的谱面",
+        text: "在游戏的编辑器里为你自己的歌曲写谱，或者把它和 phigros.tools 上的编辑器配对，每次修改都会同时出现在两个屏幕上。",
+      },
+      phizone: {
+        title: "游玩社区谱面",
+        text: "PhiZone 章节列出玩家在 PhiZone 上分享的谱面，不离开游戏就能下载并游玩。",
+      },
+      "replays-and-leaderboard": {
+        title: "重看任意一次游玩",
+        text: "每次游玩都会被录下并可以重看，包括你自己的和 phigros.tools 上每张谱面的前 50 名，每条回放都会被重新播放以验证其分数。",
       },
       modifiers: {
         title: "用修改器游玩任意谱面",
-        text: "九种修改器让谱面更简单、更难、更快或更暗，每种都标明对分数的影响。",
+        text: "九种修改器让谱面更简单、更难、更快或更暗，你在每种组合下的最佳成绩都在 phigros.tools 上有单独的排行榜。",
       },
       mods: {
         title: "在设置中安装模组",
-        text: "设置里列出玩家发布的模组，点一下即可安装和更新。",
+        text: "设置里列出玩家发布的模组，每个都由作者签名，点一下即可安装和更新。",
       },
-      "friends-and-queues": {
-        title: "看看好友在玩什么",
-        text: "好友会在游戏里显示正在游玩的谱面，点一下即可实时观看。",
-      },
-      "sync-and-profile": {
-        title: "你在 phigros.tools 上的个人资料",
-        text: "你的存档、成绩和回放会跟随你到 phigros.tools，你的成绩会计入排行榜。",
+      ios: {
+        title: "iPhone 和 iPad 上的 Phigros++",
+        text: "你的浏览器会在你的设备上把你的游戏副本修补成 Phigros++，不会上传任何东西。",
       },
     },
   },

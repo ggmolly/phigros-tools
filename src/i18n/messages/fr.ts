@@ -46,29 +46,37 @@ export const fr = {
     file: "Ouvrir un fichier de save",
     openRooms: (n: number) => (n === 1 ? "1 salon ouvert" : `${n} salons ouverts`),
     features: {
-      "replays-and-leaderboard": {
-        title: "Revoir n’importe quelle partie",
-        text: "Chaque partie est enregistrée et peut être revue, les vôtres comme les 50 meilleures de chaque chart sur phigros.tools.",
-      },
       rooms: {
         title: "Des salons jusqu’à 8 joueurs",
-        text: "Tout le salon joue le même chart en même temps, avec les scores des autres à l’écran pendant la chanson.",
+        text: "Tout le salon joue le même chart en même temps, avec les scores des autres à l’écran pendant la chanson. Un salon sans mot de passe se suit en direct sur phigros.tools.",
+      },
+      "friends-and-queues": {
+        title: "Regarder vos amis jouer en direct",
+        text: "Vos amis apparaissent dans le jeu avec le chart qu’ils jouent, et un appui montre leur partie pendant qu’elle se joue. Un ami peut aussi vous inviter dans son salon.",
+      },
+      "chart-editor": {
+        title: "Créer vos propres charts",
+        text: "Chartez votre propre chanson dans l’éditeur du jeu, ou associez-le à l’éditeur de phigros.tools pour voir chaque modification sur les deux écrans à mesure qu’elle est faite.",
+      },
+      phizone: {
+        title: "Jouer les charts de la communauté",
+        text: "Le chapitre PhiZone liste les charts que les joueurs partagent sur PhiZone, prêts à être téléchargés et joués sans quitter le jeu.",
+      },
+      "replays-and-leaderboard": {
+        title: "Revoir n’importe quelle partie",
+        text: "Chaque partie est enregistrée et peut être revue, les vôtres comme les 50 meilleures de chaque chart sur phigros.tools, où chaque replay est rejoué pour vérifier son score.",
       },
       modifiers: {
         title: "Jouer n’importe quel chart avec des modificateurs",
-        text: "Neuf modificateurs rendent un chart plus facile, plus dur, plus rapide ou plus sombre, chacun avec ce qu’il rapporte au score.",
+        text: "Neuf modificateurs rendent un chart plus facile, plus dur, plus rapide ou plus sombre, et votre meilleur score avec chaque combinaison a son propre classement sur phigros.tools.",
       },
       mods: {
         title: "Installer des mods depuis les réglages",
-        text: "Les réglages listent les mods publiés par les joueurs, installés et mis à jour d’un seul appui.",
+        text: "Les réglages listent les mods publiés par les joueurs, chacun signé par son auteur, installés et mis à jour d’un seul appui.",
       },
-      "friends-and-queues": {
-        title: "Voir à quoi jouent vos amis",
-        text: "Vos amis apparaissent dans le jeu avec le chart qu’ils jouent, et un appui montre leur partie en direct.",
-      },
-      "sync-and-profile": {
-        title: "Votre profil sur phigros.tools",
-        text: "Votre save, vos records et vos replays vous suivent sur phigros.tools, où vos parties comptent au classement.",
+      ios: {
+        title: "Phigros++ sur iPhone et iPad",
+        text: "Votre navigateur transforme votre copie du jeu en Phigros++ sur votre appareil, sans rien envoyer.",
       },
     },
   },

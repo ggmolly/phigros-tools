@@ -45,29 +45,37 @@ export const en = {
     openRooms: (n: number) => (n === 1 ? "1 room open" : `${n} rooms open`),
     // each by the release note that tells more about it
     features: {
-      "replays-and-leaderboard": {
-        title: "Watch any play again",
-        text: "Every play is recorded and can be watched again, yours and the 50 best of each chart on phigros.tools.",
-      },
       rooms: {
         title: "Rooms for up to 8 players",
-        text: "Everyone in a room plays the same chart at the same time, with each other’s scores on screen as the song goes.",
+        text: "Everyone in a room plays the same chart at the same time, with each other’s scores on screen as the song goes. A room without a password can be followed live on phigros.tools.",
+      },
+      "friends-and-queues": {
+        title: "Watch your friends play live",
+        text: "Friends show in the game with the chart they are on, and a tap watches their play as it happens. A friend can also invite you into their room.",
+      },
+      "chart-editor": {
+        title: "Make your own charts",
+        text: "Chart a song of your own in the game’s editor, or pair it with the editor on phigros.tools to see each edit on both screens as it’s made.",
+      },
+      phizone: {
+        title: "Play the community’s charts",
+        text: "The PhiZone chapter lists the charts players share on PhiZone, ready to download and play without leaving the game.",
+      },
+      "replays-and-leaderboard": {
+        title: "Watch any play again",
+        text: "Every play is recorded and can be watched again, yours and the 50 best of each chart on phigros.tools, where each replay is played back to verify its score.",
       },
       modifiers: {
         title: "Play any chart with modifiers",
-        text: "Nine modifiers make a chart easier, harder, faster or darker, each with what it gives the score.",
+        text: "Nine modifiers make a chart easier, harder, faster or darker, and your best with each set of them has its own leaderboard on phigros.tools.",
       },
       mods: {
         title: "Install mods from the settings",
-        text: "The settings list the mods players published, each installed and updated with one tap.",
+        text: "The settings list the mods players published, each signed by its author and installed or updated with one tap.",
       },
-      "friends-and-queues": {
-        title: "See what your friends are playing",
-        text: "Friends show in the game with the chart they are on, and a tap watches their play live.",
-      },
-      "sync-and-profile": {
-        title: "Your profile on phigros.tools",
-        text: "Your save, records and replays follow you to phigros.tools, where your plays count on the leaderboard.",
+      ios: {
+        title: "Phigros++ on iPhone and iPad",
+        text: "Your browser patches your copy of the game into Phigros++ on your device, and nothing is uploaded.",
       },
     },
   },

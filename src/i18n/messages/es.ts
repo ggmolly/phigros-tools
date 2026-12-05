@@ -46,29 +46,37 @@ export const es = {
     file: "Abrir un archivo de partida",
     openRooms: (n: number) => (n === 1 ? "1 sala abierta" : `${n} salas abiertas`),
     features: {
-      "replays-and-leaderboard": {
-        title: "Vuelve a ver cualquier jugada",
-        text: "Cada jugada se graba y puede volver a verse, las tuyas y las 50 mejores de cada chart en phigros.tools.",
-      },
       rooms: {
         title: "Salas de hasta 8 jugadores",
-        text: "Toda la sala juega el mismo chart a la vez, con las puntuaciones de los demás en pantalla durante la canción.",
+        text: "Todos en la sala juegan el mismo chart a la vez, con las puntuaciones de los demás en pantalla mientras suena la canción. Una sala sin contraseña se puede seguir en directo en phigros.tools.",
+      },
+      "friends-and-queues": {
+        title: "Mira jugar a tus amigos en directo",
+        text: "Tus amigos aparecen en el juego con el chart que están jugando, y un toque te deja ver su partida mientras ocurre. Un amigo también puede invitarte a su sala.",
+      },
+      "chart-editor": {
+        title: "Crea tus propios charts",
+        text: "Haz el chart de una canción tuya en el editor del juego, o vincúlalo con el editor de phigros.tools para ver cada cambio en ambas pantallas a medida que se hace.",
+      },
+      phizone: {
+        title: "Juega los charts de la comunidad",
+        text: "El capítulo PhiZone lista los charts que los jugadores comparten en PhiZone, listos para descargar y jugar sin salir del juego.",
+      },
+      "replays-and-leaderboard": {
+        title: "Vuelve a ver cualquier partida",
+        text: "Cada partida se graba y se puede volver a ver, las tuyas y las 50 mejores de cada chart en phigros.tools, donde cada replay se reproduce para verificar su puntuación.",
       },
       modifiers: {
         title: "Juega cualquier chart con modificadores",
-        text: "Nueve modificadores hacen un chart más fácil, más difícil, más rápido o más oscuro, cada uno con lo que aporta a la puntuación.",
+        text: "Nueve modificadores hacen un chart más fácil, más difícil, más rápido o más oscuro, y tu mejor puntuación con cada combinación tiene su propia clasificación en phigros.tools.",
       },
       mods: {
         title: "Instala mods desde los ajustes",
-        text: "Los ajustes muestran los mods publicados por los jugadores, que se instalan y actualizan con un toque.",
+        text: "Los ajustes listan los mods que publicaron los jugadores, cada uno firmado por su autor e instalado o actualizado con un toque.",
       },
-      "friends-and-queues": {
-        title: "Mira a qué juegan tus amigos",
-        text: "Tus amigos aparecen en el juego con el chart que están jugando, y un toque muestra su jugada en directo.",
-      },
-      "sync-and-profile": {
-        title: "Tu perfil en phigros.tools",
-        text: "Tu partida, tus récords y tus repeticiones te siguen a phigros.tools, donde tus jugadas cuentan en la clasificación.",
+      ios: {
+        title: "Phigros++ en iPhone y iPad",
+        text: "Tu navegador convierte tu copia del juego en Phigros++ en tu dispositivo, sin subir nada.",
       },
     },
   },

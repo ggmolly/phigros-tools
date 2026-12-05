@@ -46,29 +46,37 @@ export const vi = {
     file: "Mở tệp save",
     openRooms: (n: number) => `${n} phòng đang mở`,
     features: {
+      rooms: {
+        title: "Phòng tối đa 8 người chơi",
+        text: "Mọi người trong phòng chơi cùng một chart cùng lúc, với điểm của nhau hiện trên màn hình khi bài hát diễn ra. Phòng không có mật khẩu có thể được theo dõi trực tiếp trên phigros.tools.",
+      },
+      "friends-and-queues": {
+        title: "Xem bạn bè chơi trực tiếp",
+        text: "Bạn bè hiện trong game cùng chart họ đang chơi, và một lần chạm cho bạn xem họ chơi ngay lúc đó. Bạn bè cũng có thể mời bạn vào phòng của họ.",
+      },
+      "chart-editor": {
+        title: "Tự tạo chart của riêng bạn",
+        text: "Làm chart cho bài hát của riêng bạn trong trình chỉnh sửa của game, hoặc ghép nối nó với trình chỉnh sửa trên phigros.tools để thấy mỗi thay đổi trên cả hai màn hình ngay khi thực hiện.",
+      },
+      phizone: {
+        title: "Chơi chart của cộng đồng",
+        text: "Chương PhiZone liệt kê các chart người chơi chia sẻ trên PhiZone, sẵn sàng để tải và chơi mà không rời khỏi game.",
+      },
       "replays-and-leaderboard": {
         title: "Xem lại bất kỳ lượt chơi nào",
-        text: "Mọi lượt chơi đều được ghi lại và có thể xem lại, của bạn và 50 lượt tốt nhất của từng chart trên phigros.tools.",
-      },
-      rooms: {
-        title: "Phòng cho tối đa 8 người chơi",
-        text: "Mọi người trong phòng chơi cùng một chart cùng lúc, với điểm của nhau hiện trên màn hình khi bài hát diễn ra.",
+        text: "Mọi lượt chơi đều được ghi lại và có thể xem lại, của bạn và 50 lượt tốt nhất của mỗi chart trên phigros.tools, nơi mỗi replay được phát lại để xác minh điểm số.",
       },
       modifiers: {
-        title: "Chơi bất kỳ chart nào với bộ điều chỉnh",
-        text: "Chín bộ điều chỉnh làm chart dễ hơn, khó hơn, nhanh hơn hoặc tối hơn, mỗi cái ghi rõ ảnh hưởng tới điểm.",
+        title: "Chơi bất kỳ chart nào với modifier",
+        text: "Chín modifier làm chart dễ hơn, khó hơn, nhanh hơn hoặc tối hơn, và điểm cao nhất của bạn với mỗi tổ hợp có bảng xếp hạng riêng trên phigros.tools.",
       },
       mods: {
         title: "Cài mod từ phần cài đặt",
-        text: "Phần cài đặt liệt kê các mod người chơi đã đăng, cài và cập nhật chỉ với một lần chạm.",
+        text: "Phần cài đặt liệt kê các mod người chơi đã đăng, mỗi mod được tác giả ký và cài đặt hoặc cập nhật chỉ với một lần chạm.",
       },
-      "friends-and-queues": {
-        title: "Xem bạn bè đang chơi gì",
-        text: "Bạn bè hiện trong game cùng chart họ đang chơi, và một lần chạm là xem trực tiếp lượt chơi của họ.",
-      },
-      "sync-and-profile": {
-        title: "Hồ sơ của bạn trên phigros.tools",
-        text: "Save, kỷ lục và replay theo bạn tới phigros.tools, nơi lượt chơi của bạn được tính trên bảng xếp hạng.",
+      ios: {
+        title: "Phigros++ trên iPhone và iPad",
+        text: "Trình duyệt của bạn vá bản game của bạn thành Phigros++ ngay trên thiết bị, không tải lên thứ gì.",
       },
     },
   },
