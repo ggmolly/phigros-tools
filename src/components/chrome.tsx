@@ -118,42 +118,27 @@ function LanguageSwitch() {
   );
 }
 
-/** The save-analyzer tabs that have something to show right now: a save has Records, a Phigros++ profile's Friends and Devices. */
-export function toolTabs(hasSave: boolean, signedIn: boolean): TabId[] {
-  if (!hasSave) return ["/"];
-  return signedIn ? ["/", "/records", "/friends", "/devices"] : ["/", "/records"];
+/** The tool's tabs: a signed-in profile has Records, Friends and Devices beside its Overview. */
+export function toolTabs(signedIn: boolean): TabId[] {
+  return signedIn ? ["/", "/records", "/friends", "/devices"] : ["/"];
 }
 
-/** The open save's player, as the game shows it at the top of every screen: a Phigros++ profile's leads to it. */
-function PlayerTag({ signedIn }: { signedIn: boolean }) {
-  const { loaded, credentials } = useSave();
-  const t = useT();
-  if (!loaded) return null;
-  const name = credentials.find((c) => c.playerId === loaded.playerId)?.nickname ?? loaded.playerId;
-  const tag = (
-    <>
+/** The signed-in player, as the game shows them at the top of every screen, leading to their profile. */
+function PlayerTag() {
+  const { loaded, home } = useSave();
+  if (!loaded || !home) return null;
+  return (
+    <Link to="/" className="player-tag">
       <Avatar
         className="player-avatar"
         name={loaded.document.profile?.avatar || loaded.document.summary?.avatar || ""}
       />
-      <span className="player-name">{name || t.tool.localSave}</span>
+      <span className="player-name">{home.profile.player.name}</span>
       <span className="player-rks">
         <span className="sr-only">RKS </span>
         {calculateRanking(loaded.document).rankingScore.toFixed(2)}
       </span>
-    </>
-  );
-  return signedIn ? (
-    <Link to="/" className="player-tag">
-      {tag}
     </Link>
-  ) : (
-    <div
-      className="player-tag"
-      title={loaded.playerId ? t.tool.player(loaded.playerId) : undefined}
-    >
-      {tag}
-    </div>
   );
 }
 
@@ -161,14 +146,13 @@ function PlayerTag({ signedIn }: { signedIn: boolean }) {
  * Every page's header: the tabs (the tool's sections plus Charts), the open save's player and the page's own
  * actions, then the Discord and GitHub links at the far right.
  */
-export function SiteHeader({ children }: { children?: React.ReactNode }) {
-  const { loaded, account, home } = useSave();
+export function SiteHeader() {
+  const { loaded, home } = useSave();
   const t = useT();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const tabs = useRef<HTMLElement>(null);
-  const signedIn = !!account && account === loaded?.playerId;
   const tabIds = [
-    ...toolTabs(!!loaded, signedIn),
+    ...toolTabs(!!loaded),
     "/charts" as const,
     "/leaderboard" as const,
     "/rooms" as const,
@@ -215,13 +199,13 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
             activeOptions={{ exact: true }}
             aria-current={activeTab === id ? "page" : undefined}
           >
-            {/* a Phigros++ save's Overview is its player's profile, and with no save open it's the home page, which is
+            {/* the signed-in player's Overview is their profile, and signed out it's the home page, which is
              * Phigros++'s: its own tab says what it's for */}
             {id === "/phigrospp"
               ? t.ppp.get
-              : id !== "/" || (loaded && !signedIn)
+              : id !== "/"
                 ? t.tabs[TAB_KEY[id]]
-                : signedIn
+                : loaded
                   ? t.tabs.profile
                   : t.tabs.home}
           </Link>
@@ -237,10 +221,9 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
           </Link>
         )}
       </nav>
-      {(loaded || children) && (
+      {loaded && (
         <div className="player-area">
-          <PlayerTag signedIn={signedIn} />
-          {children}
+          <PlayerTag />
         </div>
       )}
       <HeaderLinks />

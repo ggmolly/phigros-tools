@@ -34,16 +34,12 @@ export const ms = {
   },
   menu: {
     label: "Menu utama",
-    import: "Import",
     songs: (n: number) => `${n} lagu`,
-    importSave: "Import Save",
     played: "Dimainkan",
     fullCombo: "Full Combo",
-    syncPrompt: "Mainkan satu lagu dengan Phigros++ dan save anda akan muncul di sini.",
   },
   home: {
     adds: "Apa yang Phigros++ tambah",
-    file: "Buka fail save",
     openRooms: (n: number) => `${n} bilik dibuka`,
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const ms = {
         text: "Pelayar anda menampal salinan permainan anda menjadi Phigros++ pada peranti anda, tanpa memuat naik apa-apa.",
       },
     },
-  },
-  import: {
-    file: "Fail tempatan",
-    fileDesc: "Pilih fail ZIP atau JSON",
   },
   seo: {
     siteTitle: "Mod Phigros++, berbilang pemain, papan pendahulu dan pemalar carta",
@@ -189,17 +181,10 @@ export const ms = {
   },
   tool: {
     skip: "Langkau ke kandungan",
-    player: (id: string) => `Pemain ${id}`,
-    localSave: "Save setempat",
-    importTagline: "Muatkan kemajuan Phigros anda",
-    closeImport: "Tutup dialog import",
-    importDialogText: "Muatkan kemajuan yang lebih baharu, atau save pemain lain.",
-    unsupportedZip: "ZIP ini menggunakan format save yang tidak disokong.",
     moduleFailed: (module: string) =>
       `${module} tidak dapat dibaca, jadi datanya tidak ditunjukkan. Cuba lagi selepas phigros.tools dikemas kini.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} lebih baharu daripada yang dibaca phigros.tools (sehingga v${known}), jadi sebahagian datanya mungkin tiada.`,
-    downloadZip: "Muat turun ZIP asal",
   },
   profile: {
     globalRank: "Kedudukan global",
@@ -504,18 +489,7 @@ export const ms = {
       "Belum ada peningkatan realistik pada satu chart yang mencapai sasaran itu. Cuba langkah yang lebih kecil.",
   },
   save: {
-    storageUnavailable: (error: string) => `Storan snapshot tidak tersedia: ${error}`,
-    snapshotSaved: "Snapshot disimpan secara setempat dalam IndexedDB.",
-    alreadySaved: "Save ini sudah ada dalam sejarah setempat anda.",
-    noPlayerId: "Save dibuka, tetapi tiada ID pemain ditetapkan, jadi ia tidak diarkibkan.",
-    historyFailed: (error: string) =>
-      `Save dimuatkan, tetapi sejarah setempat tidak dapat disimpan: ${error}`,
-    playerPrompt: "ID pemain untuk save setempat ini (diperlukan untuk mengumpulkan sejarahnya):",
-    playerIdTooLong: "ID pemain terlalu panjang",
-    parseStopped: (error: string) => `Penghuraian save dihentikan: ${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `${songs} lagu dimuatkan daripada ${fingerprint}… Disimpan ke sejarah setempat.`,
-    tooLarge: (size: string) => `Import melebihi had ${size} MB`,
+    storageUnavailable: (error: string) => `Storan pelayar tidak tersedia: ${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}: penyahsulitan gagal`,
@@ -545,14 +519,10 @@ export const ms = {
     friendSlow: "Terlalu banyak dalam masa singkat. Cuba lagi dalam seminit.",
     pppWord: (word: string) => `“${word}” bukan salah satu perkataan pemulihan.`,
     pppWords: (count: string) => `Itu ${count} perkataan, sedangkan frasa pemulihan ada 16.`,
-    pppNoSave:
-      "Phigros++ belum memuat naik save anda. Hidupkan Upload my save dalam Tetapan → Profil permainan.",
     pppUnsupported:
       "Pelayar ini tidak boleh log masuk. Kemas kininya, atau gunakan Chrome, Firefox atau Safari versi terkini.",
   },
   ppp: {
-    profile: "Profil Phigros++",
-    profileDesc: "Log masuk dari permainan untuk membuka save anda",
     get: "Dapatkan Phigros++",
     signInTitle: "Log masuk dari Phigros++",
     signInStep1:
@@ -572,23 +542,6 @@ export const ms = {
     close: "Tutup",
     signOut: "Log keluar",
     signOutConfirm: "Log keluar pelayar ini daripada profil Phigros++ anda?",
-    move: "Save ini hanya wujud dalam pelayar ini. Hantar ke Phigros++ untuk terus memainkannya, dengan main semula dan permainan anda di papan pendahulu.",
-    send: "Hantar ke Phigros++",
-    sendConfirm: (name: string) =>
-      `Hantar save ini ke Phigros++ milik ${name}? Apabila permainan dibuka seterusnya, ia akan menawarkan untuk memuatkannya dan memberitahu apa yang akan diganti.`,
-    sent: "Dihantar, buka Phigros++ untuk memuatkannya.",
-    moveStep1:
-      "Pasang Phigros++ dan hidupkan **Sync to phigros.tools** dalam **Tetapan → Profil**.",
-    moveStep2:
-      "Di situ, pilih **Sign in another device** kemudian **Open in browser**, atau log masuk di sini dengan kod yang dipaparkan.",
-    moveStep3: "Kembali ke save ini dan pilih **Hantar ke Phigros++**.",
-    taptapCard: (date: string) =>
-      `Awan TapTap tidak lagi menjawab, tetapi pelayar ini menyimpan save anda dari ${date}. Bukanya untuk menghantarnya ke Phigros++.`,
-    taptapCardNone: "Awan TapTap tidak lagi menjawab, dan pelayar ini tiada salinan save ini.",
-    openSave: "Buka save saya",
-    olderSave: (date: string, rks: string) =>
-      `Pelayar ini juga menyimpan save dari ${date} dengan RKS ${rks}, yang boleh anda hantar ke Phigros++.`,
-    openIt: "Bukanya",
     devicesTitle: "Peranti",
     addDevice: "Tambah peranti",
     addDeviceText:
@@ -678,8 +631,6 @@ export const ms = {
     description:
       "Save Phigros anda kekal di dalam permainan kerana awan TapTap tidak lagi menjawab. Nyatakan di mana save anda berada untuk melihat cara phigros.tools membawanya ke dalam Phigros++.",
     cta: "Bawa save saya",
-    option: "Save dalam permainan",
-    optionDesc: "Bawa ke dalam Phigros++",
     device: "Di manakah Phigros yang anda mainkan?",
     android: "Pada telefon atau tablet Android",
     ios: "Pada iPhone atau iPad",
@@ -717,9 +668,6 @@ export const ms = {
       "Skor yang anda taip dipaparkan sebagai Diisytiharkan pada profil anda, dan dikira di papan pendahulu sebaik sahaja anda memainkannya dalam Phigros++.",
     rebuild: "Bina semula save saya",
     install: "Dapatkan Phigros++",
-    browser: "Anda pernah membuka save anda di phigros.tools",
-    browserText:
-      "Pelayar ini menyimpan salinannya. Log masuk dari Phigros++, buka save itu dan pilih **Hantar ke Phigros++**: permainan akan menawarkan untuk memuatkannya apabila dibuka seterusnya.",
     other: "Anda sudah menggunakan Phigros++ pada peranti lain",
     otherText:
       "Pilih **Sign in another device** di sana, lalu **Sign in to my profile** pada peranti baharu dan taip kodnya atau 16 perkataan anda. Phigros++ kemudian menawarkan save yang dimuat naik oleh peranti lain anda.",

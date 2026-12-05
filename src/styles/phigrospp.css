@@ -5,22 +5,6 @@
 .small {
   font-size: 0.875rem;
 }
-.ppp-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.875rem 1.75rem;
-  margin-bottom: 1.125rem;
-}
-.ppp-bar-text {
-  flex: 1 1 20rem;
-  font-size: 1.0625rem;
-}
-.ppp-bar-text .guide-steps {
-  margin: 0.625rem 0 0;
-  color: var(--dim);
-  font-size: 0.9375rem;
-}
 .ppp-bar-actions {
   display: flex;
   flex-wrap: wrap;
@@ -157,7 +141,6 @@
   font-size: 0.875rem;
 }
 .ppp-page strong,
-.ppp-bar strong,
 .device-invite strong {
   color: var(--text);
   font-weight: 500;

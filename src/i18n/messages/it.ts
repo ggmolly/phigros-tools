@@ -34,16 +34,12 @@ export const it = {
   },
   menu: {
     label: "Menu principale",
-    import: "Importa",
     songs: (n: number) => `${n} brani`,
-    importSave: "Importa salvataggio",
     played: "Giocati",
     fullCombo: "Full Combo",
-    syncPrompt: "Gioca una canzone con Phigros++ e il tuo salvataggio comparirà qui.",
   },
   home: {
     adds: "Cosa aggiunge Phigros++",
-    file: "Apri un file di salvataggio",
     openRooms: (n: number) => (n === 1 ? "1 stanza aperta" : `${n} stanze aperte`),
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const it = {
         text: "Il tuo browser trasforma la tua copia del gioco in Phigros++ sul tuo dispositivo, senza caricare nulla.",
       },
     },
-  },
-  import: {
-    file: "File locale",
-    fileDesc: "Seleziona un file ZIP o JSON",
   },
   seo: {
     siteTitle: "Mod di Phigros++, multigiocatore, classifica e costanti dei chart",
@@ -188,17 +180,10 @@ export const it = {
   },
   tool: {
     skip: "Vai al contenuto",
-    player: (id: string) => `Giocatore ${id}`,
-    localSave: "Salvataggio locale",
-    importTagline: "Carica i tuoi progressi in Phigros",
-    closeImport: "Chiudi la finestra di importazione",
-    importDialogText: "Carica progressi più recenti, o il salvataggio di un altro giocatore.",
-    unsupportedZip: "Questo ZIP usa un formato di salvataggio non supportato.",
     moduleFailed: (module: string) =>
       `Non è stato possibile leggere ${module}, quindi i suoi dati non vengono mostrati. Riprova quando phigros.tools sarà aggiornato.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} è più recente di quanto phigros.tools legge (fino a v${known}), quindi alcuni suoi dati potrebbero mancare.`,
-    downloadZip: "Scarica lo ZIP originale",
   },
   profile: {
     globalRank: "Classifica globale",
@@ -503,19 +488,8 @@ export const it = {
       "Nessun miglioramento realistico su un solo chart raggiunge ancora quell’obiettivo. Prova un passo più piccolo.",
   },
   save: {
-    storageUnavailable: (error: string) => `Archivio degli snapshot non disponibile: ${error}`,
-    snapshotSaved: "Snapshot salvato localmente in IndexedDB.",
-    alreadySaved: "Questo salvataggio è già nella tua cronologia locale.",
-    noPlayerId: "Salvataggio aperto, ma senza un ID giocatore assegnato non è stato archiviato.",
-    historyFailed: (error: string) =>
-      `Salvataggio caricato, ma non è stato possibile salvare la cronologia locale: ${error}`,
-    playerPrompt:
-      "ID giocatore per questo salvataggio locale (serve per raggrupparne la cronologia):",
-    playerIdTooLong: "L’ID giocatore è troppo lungo",
-    parseStopped: (error: string) => `Analisi del salvataggio interrotta: ${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `Caricati ${songs} brani da ${fingerprint}… Salvato nella cronologia locale.`,
-    tooLarge: (size: string) => `L’importazione supera il limite di ${size} MB`,
+    storageUnavailable: (error: string) =>
+      `Lo spazio di archiviazione del browser non è disponibile: ${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}: decifratura non riuscita`,
@@ -545,14 +519,10 @@ export const it = {
     friendSlow: "Troppe azioni in poco tempo. Riprova tra un minuto.",
     pppWord: (word: string) => `“${word}” non è una delle parole di recupero.`,
     pppWords: (count: string) => `Hai inserito ${count} parole, ma la frase di recupero ne ha 16.`,
-    pppNoSave:
-      "Phigros++ non ha ancora caricato il tuo salvataggio. Attiva Upload my save in Settings → Profile nel gioco.",
     pppUnsupported:
       "Con questo browser non puoi accedere. Aggiornalo, oppure usa una versione recente di Chrome, Firefox o Safari.",
   },
   ppp: {
-    profile: "Profilo Phigros++",
-    profileDesc: "Accedi dal gioco per aprire il tuo salvataggio",
     get: "Ottieni Phigros++",
     signInTitle: "Accedi da Phigros++",
     signInStep1:
@@ -572,23 +542,6 @@ export const it = {
     close: "Chiudi",
     signOut: "Esci",
     signOutConfirm: "Disconnettere questo browser dal tuo profilo Phigros++?",
-    move: "Questo salvataggio esiste solo in questo browser. Invialo a Phigros++ per continuare a giocarci, con i replay e le tue partite in classifica.",
-    send: "Invia a Phigros++",
-    sendConfirm: (name: string) =>
-      `Inviare questo salvataggio al Phigros++ di ${name}? Al prossimo avvio il gioco propone di caricarlo e indica cosa sostituisce.`,
-    sent: "Inviato, apri Phigros++ per caricarlo.",
-    moveStep1: "Installa Phigros++ e attiva **Sync to phigros.tools** in **Settings → Profile**.",
-    moveStep2:
-      "Lì scegli **Sign in another device**, poi **Open in browser**, oppure accedi qui con il codice che compare.",
-    moveStep3: "Torna a questo salvataggio e scegli **Invia a Phigros++**.",
-    taptapCard: (date: string) =>
-      `Il cloud di TapTap non risponde più, ma questo browser ha conservato il tuo salvataggio del ${date}. Aprilo per inviarlo a Phigros++.`,
-    taptapCardNone:
-      "Il cloud di TapTap non risponde più e questo browser non ha alcuna copia di questo salvataggio.",
-    openSave: "Apri il mio salvataggio",
-    olderSave: (date: string, rks: string) =>
-      `Questo browser ha conservato anche un salvataggio del ${date} con RKS ${rks}, che puoi inviare a Phigros++.`,
-    openIt: "Aprilo",
     devicesTitle: "Dispositivi",
     addDevice: "Aggiungi un dispositivo",
     addDeviceText:
@@ -677,8 +630,6 @@ export const it = {
     description:
       "Il tuo salvataggio di Phigros resta dentro il gioco ora che il cloud di TapTap non risponde più. Indica dove si trova il tuo per vedere come phigros.tools lo porta in Phigros++.",
     cta: "Trasferisci il mio salvataggio",
-    option: "Salvataggio nel gioco",
-    optionDesc: "Portalo in Phigros++",
     device: "Dove si trova il Phigros su cui hai giocato?",
     android: "Su un telefono o un tablet Android",
     ios: "Su un iPhone o un iPad",
@@ -715,9 +666,6 @@ export const it = {
       "I punteggi che inserisci compaiono come Dichiarato sul tuo profilo, e contano nelle classifiche una volta che li giochi in Phigros++.",
     rebuild: "Ricostruisci il mio salvataggio",
     install: "Ottieni Phigros++",
-    browser: "Hai già aperto il tuo salvataggio su phigros.tools",
-    browserText:
-      "Questo browser ne ha tenuto una copia. Accedi da Phigros++, apri quel salvataggio e scegli **Invia a Phigros++**: al prossimo avvio il gioco propone di caricarlo.",
     other: "Usi già Phigros++ su un altro dispositivo",
     otherText:
       "Scegli **Sign in another device** su quello, quindi **Sign in to my profile** su quello nuovo e inserisci il suo codice o le tue 16 parole. Phigros++ ti propone poi il salvataggio caricato dall’altro dispositivo.",

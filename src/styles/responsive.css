@@ -1,17 +1,5 @@
 /* ---------- Responsive ---------- */
 @media (max-width: 87.5em) {
-  /* Four import options only fit one row on wide screens; below, a 2×2 grid under the heading. */
-  .import-band {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.5rem 1.75rem;
-    padding: 0.875rem 2.75rem;
-  }
-  .import-heading {
-    grid-column: 1 / -1;
-    display: flex;
-    align-items: baseline;
-    gap: 1.125rem;
-  }
   .hero {
     grid-template-columns: 1fr;
     gap: 1.5rem;

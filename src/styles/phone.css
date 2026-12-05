@@ -62,15 +62,6 @@
   .tab[aria-current] {
     font-size: 1.0625rem;
   }
-  .import-band {
-    grid-template-columns: 1fr;
-    gap: 2px;
-    padding: 0.875rem 1.625rem;
-  }
-  .import-heading {
-    display: block;
-    margin-bottom: 0.375rem;
-  }
   /* Phones: the carousel turns vertical, retracted entries become bands */
   .menu {
     --slant: 0px;
@@ -90,7 +81,6 @@
     min-height: 27.5rem;
     padding: 1.25rem;
   }
-  .import-band::before,
   .menu-art,
   .menu-art img,
   .menu-sliver-text,

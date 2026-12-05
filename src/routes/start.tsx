@@ -4,7 +4,6 @@ import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { Outcome, Question } from "../components/question";
 import { Rich, useT } from "../i18n";
-import { useSave } from "../save-context";
 import { headT, pageHead } from "../seo";
 
 const DEVICES = ["android", "ios", "gone"] as const;
@@ -30,7 +29,6 @@ export const Route = createFileRoute("/start")({
 
 /** Where a player's save is, then what phigros.tools does for it. */
 function StartPage() {
-  const { snapshots, credentials, openSnapshot } = useSave();
   const t = useT();
   const s = t.start;
   const { device, root } = Route.useSearch();
@@ -38,10 +36,6 @@ function StartPage() {
   const asksRoot = device === "android";
   const rooted = asksRoot && root;
   const answered = device && (!asksRoot || root !== undefined);
-  const kept = snapshots.find(
-    (snapshot) =>
-      snapshot.rawZip && !credentials.some((c) => c.signer && c.playerId === snapshot.playerId),
-  );
   // an answer brings what follows it: the next question or the outcome takes the focus the answered tile had
   const form = useRef<HTMLElement>(null);
   const loaded = useRef(false);
@@ -117,23 +111,6 @@ function StartPage() {
           </div>
         </section>
         <section className="ppp-cases start-cases">
-          {kept && (
-            <div className="panel">
-              <div>
-                <h2>{s.browser}</h2>
-                <p className="meta">
-                  <Rich text={s.browserText} />
-                </p>
-              </div>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() => void openSnapshot(kept)}
-              >
-                {t.ppp.openSave} <Arrow />
-              </button>
-            </div>
-          )}
           <div className="panel">
             <div>
               <h2>{s.other}</h2>

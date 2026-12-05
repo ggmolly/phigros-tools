@@ -59,7 +59,6 @@ const documentOf = cached(
     const archive = await openArchive(readFileSync(saveFile(id)));
     const summary = await savedSummary(id);
     return parseArchive(archive, {
-      kind: "phigrospp",
       cloudUpdatedAt: new Date(at).toISOString(),
       ...(summary ? { summary } : {}),
     });
