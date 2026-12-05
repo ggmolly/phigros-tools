@@ -4,6 +4,15 @@ import { type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
 import { signedPlayer, socketPlayer } from "./auth";
+import {
+  dropBetween,
+  dropUnverified,
+  keep,
+  replayOf,
+  type Settled,
+  sentWith,
+  untold,
+} from "./challenges";
 import { db } from "./db";
 import { log } from "./log";
 import { clean, fold, keyOf, NAME, playerId } from "./players";
@@ -30,14 +39,21 @@ import { Auth, Base64, count, fail, failed, greet, heard, limiter, send, text } 
  * ({ t: "beaten", player, song, level, score, was, replay }), from whom `rivals` says: "everyone", "friends" or
  * "none" (a game that doesn't say). Nobody hears of a player who doesn't show, nor of an unlisted one but their friends.
  *
+ * A player challenges a friend with one of their replays ({ t: "challenge", player, song, level, mods, score }: the
+ * result their game kept, a replay the site has of theirs, refused with "unsent" or "unverified" otherwise). The
+ * friend hears of it once it's verified and their game says it hears of challenges ({ t: "status", challenges: true }),
+ * then or at their next connection ({ t: "challenge", player, song, level, mods, seed, score, replay }). Their next
+ * verified play of it settles it (server/worker.ts), which both hear of while their game is open ({ t: "settled",
+ * player, song, level, score, result, sent }, sent for the one who challenged).
+ *
  * What a player asks of others is held to a few times a minute (LIMITS, { t: "error", code: "slow" } past them), and
  * their friends hear how they are every ANNOUNCE at most: nobody floods someone else's game.
  *
  * The site does the same for the profile a browser is signed in to (routes/api/friendships.*.ts): it lists the
  * player's friends, asks, accepts and removes, with the same limits. A browser isn't a game: it never shows online.
  *
- * Who asked whom is kept (a row of friends is a player asking another: they're friends once both asked), who is
- * online only lives in memory.
+ * Who asked whom is kept (a row of friends is a player asking another: they're friends once both asked), and the
+ * challenges between friends until they expire (server/challenges.ts), who is online only lives in memory.
  *
  * What the sockets, the site's requests and the timers do runs one after the other (`turn`), as most of it reads the
  * database before it acts: a friend removed while they ask to watch is told no, and a list never arrives after a
@@ -49,7 +65,7 @@ const MAX_ASKED = 200; // friends and requests sent, and requests a player waits
 const AWAY = 30_000; // how long a player whose connection dropped stays online
 const ANNOUNCE = 2000; // a player's friends hear how they are this often at most
 /** How many times a minute a player may ask for each of these. */
-const LIMITS = { add: 10, remove: 30, invite: 6, follow: 30 };
+const LIMITS = { add: 10, remove: 30, invite: 6, follow: 30, challenge: 6 };
 
 /** A player whose game is open: how they show to their friends, and the play they stream. */
 interface Presence {
@@ -62,6 +78,8 @@ interface Presence {
   spectating: boolean;
   /** Whose replays passing the player's bests they hear of. */
   rivals: Rivals;
+  /** Whether their game hears of challenges: older ones don't. */
+  challenges: boolean;
   /** `play` tells a play from the next one of the same chart. */
   playing: { id: string; level: string; play: number } | null;
   /** The frames of that play, for whoever follows it late, and those who do. */
@@ -123,8 +141,8 @@ const tell = async (p: Presence | undefined) =>
   p && send(p.peer, { t: "friends", friends: await friendships(p.key) });
 
 // both asked the other
-async function friendOf(p: Presence, other: Presence) {
-  const asks = (from: Presence, to: Presence) =>
+async function friendOf(p: { key: Uint8Array }, other: { key: Uint8Array }) {
+  const asks = (from: { key: Uint8Array }, to: { key: Uint8Array }) =>
     and(eq(friends.player, from.key), eq(friends.friend, to.key));
   return (await db.$count(friends, or(asks(p, other), asks(other, p)))) === 2;
 }
@@ -167,6 +185,7 @@ const Message = v.variant("t", [
     visible: v.boolean(),
     spectating: v.boolean(),
     rivals: v.optional(v.picklist(HEARS), "none"),
+    challenges: v.optional(v.boolean(), false),
   }),
   v.object({ t: v.literal("add"), player: text(64) }),
   v.object({ t: v.literal("remove"), player: text(16) }),
@@ -174,6 +193,14 @@ const Message = v.variant("t", [
   v.object({ t: v.literal("frames"), data: Base64 }),
   v.object({ t: v.literal("follow"), player: text(16), from: count(100_000) }),
   v.object({ t: v.literal("invite"), player: text(16) }),
+  v.object({
+    t: v.literal("challenge"),
+    player: text(16),
+    song: text(128),
+    level: text(16),
+    mods: count(2 ** 31),
+    score: count(1_000_000),
+  }),
 ]);
 type Message = v.InferOutput<typeof Message>;
 
@@ -190,6 +217,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
     visible: false,
     spectating: false,
     rivals: "none",
+    challenges: false,
     playing: null,
     chunks: [],
     size: 0,
@@ -269,6 +297,7 @@ export async function unfriend(who: Who, id: string) {
     )
     .returning();
   if (!dropped.length) return;
+  await dropBetween(who.key, key);
   log.info("friends.remove", { player: who.player.id, friend: id });
   const [mine, other] = [online.get(who.player.id), online.get(id)];
   if (mine && other?.follows === mine) unfollow(other);
@@ -289,17 +318,18 @@ export async function changed(event: H3Event, change: typeof befriend) {
 }
 
 async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) {
-  if ((m.t === "invite" || m.t === "follow") && limited(p.player.id, m.t)) {
+  if ((m.t === "invite" || m.t === "follow" || m.t === "challenge") && limited(p.player.id, m.t)) {
     log.warn("friends.limited", { player: p.player.id, kind: m.t });
     return fail(peer, "slow");
   }
   switch (m.t) {
     case "status": {
       const changed = p.visible !== m.visible || p.spectating !== m.spectating;
-      Object.assign(p, { visible: m.visible, spectating: m.spectating, rivals: m.rivals });
+      const { visible, spectating, rivals, challenges } = m;
+      Object.assign(p, { visible, spectating, rivals, challenges });
       if (!m.visible || !m.spectating) stop(p);
       if (changed) await shout(p);
-      return;
+      return offer(p);
     }
     case "add":
     case "remove": {
@@ -344,7 +374,28 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       log.info("friends.invite", { player: p.player.id, friend: m.player, room: room.id });
       return send(friend.peer, { t: "invite", player: p.player, room: room.id, name: room.name });
     }
+    case "challenge": {
+      const key = await keyOf(m.player);
+      if (!key || !(await friendOf(p, { key }))) return;
+      const replay = await replayOf(p.key, m);
+      if (!replay || replay.status === "unverified")
+        return fail(peer, replay ? "unverified" : "unsent");
+      await keep(p.key, key, replay.sha256);
+      log.info("friends.challenge", {
+        player: p.player.id,
+        friend: m.player,
+        replay: replay.sha256,
+      });
+      return offer(online.get(m.player));
+    }
   }
+}
+
+// the challenges a player's game hasn't heard of yet, once it hears of them
+async function offer(p: Presence | undefined) {
+  if (!p?.peer || !p.challenges) return;
+  for (const { id: _, ...challenge } of await untold(p.key))
+    send(p.peer, { t: "challenge", ...challenge });
 }
 
 export function open(peer: Peer) {
@@ -411,6 +462,29 @@ export function rivals(m: Passed) {
         was: score,
         replay: sha256,
       });
+    }
+  }).catch(failed());
+}
+
+/**
+ * The worker judged a replay sent as a challenge, or a play settled challenges (server/worker.ts): the friends
+ * challenged with a verified one hear of it, the player who sent an unverified one hears it's dropped, and both
+ * players of a settled one hear how it went.
+ */
+export function challenged(m: { replay: string; verified: boolean; settled: Settled[] }) {
+  turn(async () => {
+    if (m.verified)
+      for (const { key } of await sentWith(m.replay)) await offer(online.get(playerId(key)));
+    else
+      for (const { from } of await dropUnverified(m.replay)) {
+        const p = online.get(playerId(from));
+        if (p?.challenges) send(p.peer, { t: "error", code: "unverified" });
+      }
+    for (const { from, to, ...told } of m.settled) {
+      const [sender, player] = [online.get(from.id), online.get(to.id)];
+      if (sender?.challenges) send(sender.peer, { t: "settled", player: to, sent: true, ...told });
+      if (player?.challenges)
+        send(player.peer, { t: "settled", player: from, sent: false, ...told });
     }
   }).catch(failed());
 }

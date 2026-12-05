@@ -230,6 +230,12 @@ export const ko = {
     removeConfirm: (name: string) => `${name}님을 친구에서 삭제할까요?`,
     addFriend: "친구 추가",
     friend: "친구",
+    challengesTitle: "도전",
+    challengedThem: (score: string, chart: string) =>
+      `${chart}에서 ${score}점을 넘도록 도전장을 보냈어요`,
+    challengesYou: (score: string, chart: string) =>
+      `${chart}에서 ${score}점을 넘어 보라는 도전장이 왔어요`,
+    watch: "보기",
   },
   rooms: {
     description:

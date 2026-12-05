@@ -233,6 +233,11 @@ export const ms = {
     removeConfirm: (name: string) => `Buang ${name} daripada rakan anda?`,
     addFriend: "Tambah rakan",
     friend: "Rakan",
+    challengesTitle: "Cabaran",
+    challengedThem: (score: string, chart: string) =>
+      `Anda mencabarnya mengatasi ${score} di ${chart}`,
+    challengesYou: (score: string, chart: string) => `Mencabar anda mengatasi ${score} di ${chart}`,
+    watch: "Tonton",
   },
   rooms: {
     description:

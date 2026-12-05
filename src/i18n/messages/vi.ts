@@ -232,6 +232,10 @@ export const vi = {
     removeConfirm: (name: string) => `Xóa ${name} khỏi danh sách bạn bè?`,
     addFriend: "Thêm bạn",
     friend: "Bạn bè",
+    challengesTitle: "Thử thách",
+    challengedThem: (score: string, chart: string) => `Bạn thách họ vượt ${score} ở ${chart}`,
+    challengesYou: (score: string, chart: string) => `Thách bạn vượt ${score} ở ${chart}`,
+    watch: "Xem",
   },
   rooms: {
     description:

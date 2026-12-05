@@ -229,6 +229,12 @@ export const ja = {
     removeConfirm: (name: string) => `${name} をフレンドから削除しますか？`,
     addFriend: "フレンドに追加",
     friend: "フレンド",
+    challengesTitle: "チャレンジ",
+    challengedThem: (score: string, chart: string) =>
+      `${chart} で ${score} を超えるよう挑戦状を送りました`,
+    challengesYou: (score: string, chart: string) =>
+      `${chart} で ${score} を超えるよう挑戦状が届いています`,
+    watch: "見る",
   },
   rooms: {
     description:
