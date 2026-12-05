@@ -62,6 +62,8 @@ export interface ReplayInfo
   player: PlayerName;
   song: string;
   level: string;
+  /** The chart it was played on, its file in chart-data (`chartOf` in server/game.ts): mostly its level. */
+  chart: string;
   status: "pending" | "verified" | "unverified";
   /** When it was played, in ms. */
   date: number;

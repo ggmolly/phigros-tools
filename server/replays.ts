@@ -15,7 +15,7 @@ import type {
 } from "../src/plays";
 import { cached, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
-import { known } from "./game";
+import { chartOf, known } from "./game";
 import { fold, NAME, setRks } from "./players";
 import * as t from "./schema";
 
@@ -208,6 +208,7 @@ export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefi
     player: row.player,
     song,
     level,
+    chart: chartOf(song, level, header),
     status: status as ReplayInfo["status"],
     date: header.date * 1000,
     score: header.score,

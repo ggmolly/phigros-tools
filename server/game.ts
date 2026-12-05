@@ -1,9 +1,11 @@
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { inArray } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { catalogSongs } from "../src/catalog";
 import { type Game, game, setGame } from "../src/game";
+import type { Tally } from "../src/pigeon";
+import { decodePhc } from "../src/player/phc";
 import { log } from "./log";
 
 /**
@@ -12,6 +14,39 @@ import { log } from "./log";
  * points this link at it, so the server and the worker never read a half-written one.
  */
 export const GAME_DIR = process.env.GAME_DIR ?? "./data/game";
+
+const noteCounts = new Map<string, number>();
+const notesOf = (path: string) => {
+  const real = realpathSync(path);
+  let notes = noteCounts.get(real);
+  if (notes === undefined) {
+    const chart = decodePhc(new Uint8Array(readFileSync(real)));
+    notes = chart.judgeLineList.reduce(
+      (n, line) => n + line.notesAbove.length + line.notesBelow.length,
+      0,
+    );
+    noteCounts.set(real, notes);
+  }
+  return notes;
+};
+
+/**
+ * The chart a play was played on, as its file in chart-data without .phc: the level's own, or another the game swaps
+ * in told apart by its note count (望影の方舟Six's <LEVEL>_Error once the Reborn story is done).
+ */
+export function chartOf(
+  song: string,
+  level: string,
+  play: Pick<Tally, "perfect" | "good" | "bad" | "miss">,
+) {
+  const notes = play.perfect + play.good + play.bad + play.miss;
+  const dir = `${GAME_DIR}/chart-data/${song}`;
+  const others = existsSync(dir)
+    ? readdirSync(dir).filter((file) => file.startsWith(`${level}_`))
+    : [];
+  const other = others.find((file) => notesOf(`${dir}/${file}`) === notes);
+  return other ? other.slice(0, -".phc".length) : level;
+}
 
 /** Rows of the catalog's songs: what a game update brings before the site has it is kept, and shown once it's known. */
 export const known = (song: AnyPgColumn) =>
