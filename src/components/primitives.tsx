@@ -122,24 +122,6 @@ export function Stat({
   );
 }
 
-/** Cleared / Full Combo / Phi out of one difficulty's chart total. */
-export function LevelStats({
-  count,
-  total,
-}: {
-  count: { cleared: number; fc: number; phi: number };
-  total: number;
-}) {
-  const t = useT();
-  return (
-    <div className="stat-row">
-      <Stat label={t.common.cleared} value={count.cleared} total={total} />
-      <Stat label={t.menu.fullCombo} value={count.fc} total={total} />
-      <Stat label="Phi" value={count.phi} total={total} />
-    </div>
-  );
-}
-
 const CHALLENGE_COLOURS = ["White", "Green", "Blue", "Red", "Gold", "Rainbow"] as const;
 
 /** Challenge Mode rank as stored in saves: hundreds = colour, rest = level (548 → Rainbow 48). Undefined if never played. */

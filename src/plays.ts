@@ -162,6 +162,7 @@ export interface PlayerProfile {
   rks: number;
   /** Among listed players by RKS, null while unlisted or without RKS. */
   rank: number | null;
+  unlisted: boolean;
   /** When they joined and were last seen, in ms. */
   joined: number;
   seen: number;
@@ -176,6 +177,9 @@ export interface PlayerProfile {
     fc: number;
     phi: number;
   };
+  /** From their uploaded save: the Challenge Mode rank as saves keep it (see challengeRank), and the charts cleared,
+   * full combo and Phi of each difficulty. Null without a save. */
+  progress: { challenge: number; levels: { cleared: number; fc: number; phi: number }[] } | null;
   /** Every best and declared record by its chart RKS, saying which count towards their RKS (best 27, then the 3 best
    * Phi). */
   top: (PlayedChart & { status: PlayStatus; rks: number; counted: boolean })[];

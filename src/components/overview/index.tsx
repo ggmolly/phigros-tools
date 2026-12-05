@@ -10,7 +10,6 @@ import { Card, RecentActivity, RecentPlays } from "../player";
 import { RksHistory } from "../rks-history";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
-import { Hero } from "./hero";
 import { NextTarget } from "./next-target";
 
 /** An empty record for a catalog chart the player hasn't played, so the simulator can project it from zero. */
@@ -24,15 +23,13 @@ function unplayedChart(key: string): ChartMetric | undefined {
     : undefined;
 }
 
-/** The player's card with the save's RKS and counts, as the game shows them, over the server's. */
+/** The player's card with the save's RKS and progress, as the game shows them, over the server's. */
 function withSave(profile: PlayerProfile, document: SaveDocumentV1, rks: number): PlayerProfile {
-  const counts = countLevels(document.songs);
-  const sum = (key: "fc" | "phi") => counts.reduce((total, count) => total + count[key], 0);
-  const cleared = document.songs.reduce(
-    (total, song) => total + song.levels.filter(Boolean).length,
-    0,
-  );
-  return { ...profile, rks, stats: { ...profile.stats, cleared, fc: sum("fc"), phi: sum("phi") } };
+  const progress = {
+    challenge: document.gameProgress.challengeModeRank,
+    levels: countLevels(document.songs),
+  };
+  return { ...profile, rks, progress };
 }
 
 /**
@@ -41,17 +38,15 @@ function withSave(profile: PlayerProfile, document: SaveDocumentV1, rks: number)
  */
 export function Overview({
   document,
-  playerName,
   profile,
 }: {
   document: SaveDocumentV1;
-  playerName?: string;
   profile?: PlayerProfile;
 }) {
   const t = useT();
   const ranking = calculateRanking(document);
   const unknown = unknownSongIds(document.songs.map((song) => song.songId));
-  const { chartKey, setChartKey, home, loaded } = useSave();
+  const { chartKey, setChartKey } = useSave();
   const [accuracy, setAccuracy] = useState("100.00");
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
@@ -75,18 +70,14 @@ export function Overview({
         </p>
       )}
 
-      {profile ? (
+      {profile && (
         <>
-          <Card profile={withSave(profile, document, ranking.rankingScore)} />
+          <Card
+            profile={withSave(profile, document, ranking.rankingScore)}
+            money={document.gameProgress.money}
+          />
           <RksHistory history={profile.history} />
         </>
-      ) : (
-        <Hero
-          ranking={ranking}
-          document={document}
-          playerName={playerName}
-          roles={home && home.id === loaded?.playerId ? home.profile.roles : undefined}
-        />
       )}
 
       {chart ? (

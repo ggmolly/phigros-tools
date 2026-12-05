@@ -35,7 +35,6 @@ export const vi = {
   menu: {
     label: "Menu chính",
     songs: (n: number) => `${n} bài`,
-    played: "Đã chơi",
     fullCombo: "Full Combo",
   },
   home: {
@@ -461,7 +460,6 @@ export const vi = {
     chartRks: "RKS chart",
     projectedRks: "RKS dự kiến",
     change: "Thay đổi",
-    localSave: "Save cục bộ",
     data: "Data",
     completionDifficulty: "Độ khó cho thống kê hoàn thành",
     catalogDiffers:
