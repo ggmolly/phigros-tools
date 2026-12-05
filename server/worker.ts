@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { catalogManifest } from "../src/catalog";
 import { judge, timingAccuracy } from "../src/judge";
 import { Mod, modChart, rateOf } from "../src/modifiers";
-import { decodeReplay, type ReplayFrame } from "../src/pigeon";
+import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../src/pigeon";
 import { decodePhc } from "../src/player/phc";
 import { topics } from "../src/topics";
 import { db, lock } from "./db";
@@ -15,19 +15,31 @@ import { flush, log } from "./log";
 import { refreshMods } from "./mods";
 import { playerId } from "./players";
 import { addAchievement, snapshotHistory } from "./profiles";
-import { announce, CATALOG_QUEUE, deadLetter, deadLetters, openQueue, VERIFY_QUEUE } from "./queue";
+import {
+  announce,
+  CATALOG_QUEUE,
+  deadLetter,
+  deadLetters,
+  MATCH_QUEUE,
+  type MatchPlayed,
+  openQueue,
+  VERIFY_QUEUE,
+} from "./queue";
 import { chartPlace, countReplay, REPLAY_DIR } from "./replays";
-import { replays } from "./schema";
+import { match_plays, replays } from "./schema";
 
 // judges uploaded replays like the game did, with the modifiers they were played with, and marks them verified when
 // the game's recorded result is what their touches give, unverified otherwise (with both results). only a verified
 // one counts on the leaderboard. a replay of another game version than the site's counts when it matches the chart
 // the site has, and stays pending otherwise: its chart may have changed since. one it can't judge waits among the
-// dead letters (queue.ts), until a game update or an admin sends it back, or an admin drops it. it also keeps the players' daily RKS
-// history, the mod catalog and what patches the ios game up to date. run beside the server: bun worker.mjs
+// dead letters (queue.ts), until a game update or an admin sends it back, or an admin drops it. the plays of rooms'
+// matches are judged the same from what their games streamed. it also keeps the players' daily RKS history, the mod
+// catalog and what patches the ios game up to date. run beside the server: bun worker.mjs
 loadGame();
 const CHARTS = `${GAME_DIR}/chart-data`;
 const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", "late"] as const;
+// a room's play is told without its early and late
+const MATCHED = RESULT.slice(0, 6);
 
 // how fast the song ran against real time: the median of what a frame's song time moved over its delta time, which
 // stays within 0.2% of the speed played at on every device seen
@@ -37,34 +49,48 @@ function pace(frames: ReplayFrame[]) {
 }
 const PACE = 0.02; // how far from its modifiers' speed a replay may run
 
-/** Judges a replay, or says why it can't be yet. */
-async function verify(sha256: string): Promise<string | undefined> {
-  const [row] = await db.select().from(replays).where(eq(replays.sha256, sha256));
-  if (row?.status !== "pending") return;
-  const { key, song, level } = row;
+/** What a play's touches give against what its game recorded, or why it can't be judged yet. */
+function replay(
+  song: string,
+  level: string,
+  header: ReplayHeader,
+  frames: ReplayFrame[],
+  fields: readonly (typeof RESULT)[number][] = RESULT,
+) {
   const chart = `${CHARTS}/${song}/${level}.phc`;
   if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
-  const began = performance.now();
-  const { header, frames } = decodeReplay(
-    new Uint8Array(readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`)),
-    true,
-  );
   const { mods, seed, mirror } = header;
   const played = modChart(decodePhc(new Uint8Array(readFileSync(chart))), mods, seed, mirror === 1);
   const judged = judge(played, frames, header);
-  const recorded = Object.fromEntries(RESULT.map((field) => [field, header[field]]));
-  const replayed = Object.fromEntries(RESULT.map((field) => [field, judged[field]]));
+  const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
+  const replayed = Object.fromEntries(fields.map((field) => [field, judged[field]]));
   // Sudden Death ends a play at its first bad or miss and Perfect restarts it at its first good, so neither records
   // a replay that has one. and one with modifiers ran at their speed: Nightcore's score isn't for a song played slower
   const broken =
     (mods & Mod.SD && judged.bad + judged.miss) ||
     (mods & Mod.PF && judged.good + judged.bad + judged.miss) ||
     (mods && Math.abs(pace(frames) / rateOf(mods) - 1) > PACE);
-  const same = !broken && RESULT.every((field) => recorded[field] === replayed[field]);
+  const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
   if (!same && header.game !== catalogManifest.gameVersion)
     return `Played on game ${header.game}, its result differs on the site's ${catalogManifest.gameVersion}`;
+  return { same, recorded, replayed, timing: timingAccuracy(judged.hits, mods) };
+}
+
+/** Judges a replay, or says why it can't be yet. */
+async function verify(sha256: string): Promise<string | undefined> {
+  const [row] = await db.select().from(replays).where(eq(replays.sha256, sha256));
+  if (row?.status !== "pending") return;
+  const { key, song, level } = row;
+  const began = performance.now();
+  const { header, frames } = decodeReplay(
+    new Uint8Array(readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`)),
+    true,
+  );
+  const judged = replay(song, level, header, frames);
+  if (typeof judged === "string") return judged;
+  const { same, recorded, replayed, timing } = judged;
+  const { mods } = header;
   const status = same ? "verified" : "unverified";
-  const timing = timingAccuracy(judged.hits, mods);
   // judged and counted at once: a replay marked verified is on the leaderboard
   const counted = await db.transaction(async (tx) => {
     await lock(tx, key);
@@ -89,6 +115,29 @@ async function verify(sha256: string): Promise<string | undefined> {
   void announce(topics.player(player));
   const ms = Math.round(performance.now() - began);
   log.info("replay.judged", { sha256, player, song, difficulty: level, status, mods, ms });
+}
+
+/**
+ * Judges a play of a room's match from the parts its game streamed, joined, with the result it told: one of another
+ * chart or modifiers than the room's isn't verified, one that can't be judged yet stays unjudged.
+ */
+async function verifyMatch(play: MatchPlayed) {
+  const parts = play.chunks.map((chunk) => decodeReplay(Buffer.from(chunk, "base64")));
+  const header = { ...parts[0]!.header, ...play.result };
+  const frames = parts.flatMap((part) => part.frames);
+  const ours =
+    header.id === play.song && header.difficulty === play.level && header.mods === play.mods;
+  const judged = ours ? replay(play.song, play.level, header, frames, MATCHED) : { same: false };
+  const { match, room } = play;
+  const player = playerId(Buffer.from(play.key, "hex"));
+  if (typeof judged === "string")
+    return log.info("match.skipped", { match, player, reason: judged });
+  await db
+    .update(match_plays)
+    .set({ verified: judged.same })
+    .where(and(eq(match_plays.match, match), eq(match_plays.key, Buffer.from(play.key, "hex"))));
+  log.info("match.judged", { match, player, verified: judged.same });
+  void announce(topics.room(room));
 }
 
 const attempt = (sha256: string) =>
@@ -156,6 +205,14 @@ await channel.consume(CATALOG_QUEUE, (message) => {
   if (!message) return;
   channel.ack(message);
   ask();
+});
+// a play that fails to judge stays unjudged: the room's page shows it as before
+await channel.consume(MATCH_QUEUE, (message) => {
+  if (!message) return;
+  const play = JSON.parse(message.content.toString()) as MatchPlayed;
+  void verifyMatch(play)
+    .catch((error) => log.error("match.failed", { match: play.match, error }))
+    .then(() => channel.ack(message));
 });
 // what was uploaded while no worker ran, then what comes. the dead letters wait for what can judge them
 const drain = async () => {

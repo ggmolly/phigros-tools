@@ -22,7 +22,7 @@ import { addressOf } from "./client";
 import { db } from "./db";
 import { log } from "./log";
 import { clean, NAME } from "./players";
-import { announce } from "./queue";
+import { announce, queueMatch } from "./queue";
 import * as t from "./schema";
 import { serial } from "./serial";
 import { Auth, Base64, count, fail, failed, greet, heard, send, text } from "./socket";
@@ -47,7 +47,8 @@ import { Auth, Base64, count, fail, failed, greet, heard, send, text } from "./s
  * player they follow ({ t: "follow", player, from }), from its start when they follow mid-match, or from the part they
  * miss when their connection dropped.
  *
- * Rooms live in memory, the matches of those without a password are kept: the site shows both (src/rooms.ts).
+ * Rooms live in memory, the matches of those without a password are kept: the site shows both (src/rooms.ts). The
+ * worker judges a kept match's plays from what their games streamed, and marks each verified or not.
  *
  * A room changes without waiting for the database, so what its players do stays in the order they did it. Only who a
  * socket is and a new room's id are read from it first, each socket's messages waiting their turn meanwhile.
@@ -126,8 +127,8 @@ interface Room {
   playing: boolean;
   /** The match being played: its results as they come, and what ends it when it takes too long. */
   results: { seat: Seat; result: Omit<MatchPlay, "player" | "rank"> }[];
-  /** The frames of the match being played by player id, for whoever follows one late. */
-  streams: Map<string, { chunks: string[]; size: number }>;
+  /** The frames of the match being played by player id, for whoever follows one late and to judge it after. */
+  streams: Map<string, Stream>;
   watchers: Set<Watcher>;
   limit?: Timer;
   /** A push to the site that waits, and the summary the list last heard. */
@@ -136,6 +137,8 @@ interface Room {
 }
 
 type Who = Exclude<Awaited<ReturnType<typeof socketPlayer>>, string>;
+/** A play's frames as streamed, cut once past STREAM: the end of a cut one is missing to judge it. */
+type Stream = { chunks: string[]; size: number; cut?: true };
 
 interface Session {
   nonce: string;
@@ -230,6 +233,7 @@ function finish(room: Room) {
   clearTimeout(room.limit);
   room.playing = false;
   for (const seat of room.seats) seat.ready = seat.playing = false;
+  const streams = new Map(room.streams);
   room.streams.clear();
   const results = room.results.sort(
     (a, b) => b.result.total - a.result.total || b.result.accuracy - a.result.accuracy,
@@ -265,8 +269,28 @@ function finish(room: Room) {
     key: seat.key,
     place,
   }));
-  // kept behind the room's back: the site hears of the match once it's there
-  keep(room, match, plays).catch((error) => log.error("room.match.lost", { room: room.id, error }));
+  // kept behind the room's back: the site hears of the match once it's there, then of how its plays were judged
+  keep(room, match, plays)
+    .then(() =>
+      queueMatch(
+        results.flatMap(({ seat, result }) => {
+          const stream = streams.get(seat.player.id);
+          if (!stream?.chunks.length || stream.cut) return [];
+          const { score, maxcombo, perfect, good, bad, miss, level, mods } = result;
+          return {
+            match: match.id,
+            room: room.id,
+            key: Buffer.from(seat.key).toString("hex"),
+            song: chart.song,
+            level,
+            mods,
+            result: { score, maxcombo, perfect, good, bad, miss },
+            chunks: stream.chunks,
+          };
+        }),
+      ),
+    )
+    .catch((error) => log.error("room.match.lost", { room: room.id, error }));
 }
 
 async function keep(
@@ -653,7 +677,10 @@ function act(seat: Seat, m: Message) {
       if (!seat.playing) return;
       const id = seat.player.id;
       const stream = room.streams.get(id) ?? { chunks: [], size: 0 };
-      if (stream.size + m.data.length > STREAM) return;
+      if (stream.cut || stream.size + m.data.length > STREAM) {
+        room.streams.set(id, { ...stream, cut: true });
+        return;
+      }
       stream.chunks.push(m.data);
       stream.size += m.data.length;
       room.streams.set(id, stream);
@@ -773,7 +800,7 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
       };
       matches.push(match);
     }
-    const { score, accuracy, maxcombo, perfect, good, bad, miss, level, mods } = play;
+    const { score, accuracy, maxcombo, perfect, good, bad, miss, level, mods, verified } = play;
     const total = totalOf(score, mods);
     const rank = match.plays.length + 1;
     match.plays.push({
@@ -789,6 +816,7 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
       good,
       bad,
       miss,
+      verified,
     });
     const standing = standings.get(who.id) ?? { player: who, wins: 0, matches: 0, total: 0 };
     standing.wins += rank === 1 ? 1 : 0;

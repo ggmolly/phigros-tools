@@ -1,0 +1,1 @@
+ALTER TABLE "match_plays" ADD COLUMN "verified" boolean;

@@ -273,6 +273,8 @@ export const match_plays = pgTable(
     ...result,
     level: text().notNull(),
     mods: integer().notNull(),
+    /** Whether what the player streamed gives the result they told (server/worker.ts), null until judged. */
+    verified: boolean(),
   },
   (t) => [primaryKey({ columns: [t.match, t.key] })],
 );
