@@ -3,7 +3,8 @@ import { today } from "./cache";
 import { db } from "./db";
 import { event_days, events } from "./schema";
 
-const KEPT = 90; // days a page seen stays, like the logs
+/** The days a page seen stays, like the logs. */
+export const KEPT = 90;
 const BATCH = 500;
 
 // the pages seen wait here and go in together, so a visit costs no write of its own

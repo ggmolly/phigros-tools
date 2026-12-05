@@ -1,4 +1,5 @@
 import { readdir, stat, statfs } from "node:fs/promises";
+import { basename } from "node:path";
 import {
   and,
   count,
@@ -14,10 +15,12 @@ import {
 } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
+import * as v from "valibot";
 import type { Role } from "../src/roles";
 import { cached, DAY } from "./cache";
 import { db, slow } from "./db";
 import * as editor from "./editor";
+import { KEPT } from "./events";
 import * as friends from "./friends";
 import * as live from "./live";
 import { build, log, logged } from "./log";
@@ -26,7 +29,17 @@ import { fold, mayHold, rolesOf } from "./players";
 import { CATALOG_QUEUE, openQueue, queueCatalog, queueVerify, VERIFY_QUEUE } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
 import * as rooms from "./rooms";
-import { devices, event_days, events, labels, matches, players, replays, saves } from "./schema";
+import {
+  devices,
+  error_marks,
+  event_days,
+  events,
+  labels,
+  matches,
+  players,
+  replays,
+  saves,
+} from "./schema";
 import { SESSION, sessionClaim, sessionPlayer } from "./session";
 
 /*
@@ -62,13 +75,57 @@ const dayOf = (column: string) =>
 
 /** A row for each of the last days, `zero` for those a query found nothing on. */
 function daily<T extends { day: string }>(days: number, found: T[], zero: Omit<T, "day">) {
+  const known = new Map(found.map((row) => [row.day, row]));
   return Array.from({ length: days }, (_, at) => {
     const name = day(days - 1 - at);
-    return found.find((row) => row.day === name) ?? ({ day: name, ...zero } as T);
+    return known.get(name) ?? ({ day: name, ...zero } as T);
   });
 }
-// the pages gone through on the way to playing Phigros++, in order
-const WAY = ["/", "/phigrospp", "/start", "/rebuild"];
+
+type Step = { name: string; at: string; parts?: Record<string, string> };
+// the steps toward playing Phigros++ and toward bringing a save over: a visitor is at a step when they saw an
+// address it matches and were at the steps before, and its parts tell the answers given there apart
+const WAYS: Record<"phigrospp" | "save", Step[]> = {
+  phigrospp: [
+    { name: "Saw the home page", at: "^/$" },
+    { name: "Opened Get Phigros++", at: "^/phigrospp" },
+    {
+      name: "Said their device",
+      at: "^/phigrospp\\?device=",
+      parts: { Android: "^/phigrospp\\?device=android", iOS: "^/phigrospp\\?device=ios" },
+    },
+  ],
+  save: [
+    { name: "Opened Bring Your Save Over", at: "^/start" },
+    {
+      name: "Said where their save is",
+      at: "^/start\\?device=",
+      parts: {
+        Android: "^/start\\?device=android",
+        iOS: "^/start\\?device=ios",
+        "No device left": "^/start\\?device=gone",
+      },
+    },
+    {
+      name: "Were told what to do",
+      at: "^/start\\?device=(ios|gone|android&root)",
+      parts: {
+        "Android with root": "^/start\\?.*root=true",
+        "Android without root": "^/start\\?.*root=false",
+        iOS: "^/start\\?device=ios",
+        "No device left": "^/start\\?device=gone",
+      },
+    },
+    { name: "Opened Rebuild", at: "^/rebuild" },
+  ],
+};
+const REACHED = [
+  ...new Set(
+    Object.values(WAYS)
+      .flat()
+      .flatMap((step) => [step.at, ...Object.values(step.parts ?? {})]),
+  ),
+];
 const INSTALLER = "ggmolly/PhigrosPlusPlus-Installer";
 
 /** How many times the installer was downloaded, all its releases together, as GitHub counts them. */
@@ -93,11 +150,13 @@ async function together<T extends Record<string, unknown>>(parts: T) {
 const minutely = { ttl: 60_000, always: true };
 
 /**
- * The pages seen over the last days: each day's totals, what was seen most, by whom and from where, and how far
- * visitors went on the way to Phigros++, a page of questions counted once per answer (its address carries them).
+ * The pages seen: each day's totals over twice the days asked, so they compare with the days before, then over the
+ * days asked (90 at most, as long as the pages themselves are kept) what was seen most, by whom, from where and when,
+ * and how far visitors went on the ways to Phigros++.
  */
 export const traffic = cached(async (days: number) => {
-  const since = gte(events.day, day(days - 1));
+  const start = day(Math.min(days, KEPT) - 1);
+  const since = gte(events.day, start);
   // the most seen values of a column, among people or among bots
   const top = (column: AnyPgColumn, bots = false) =>
     slow
@@ -107,32 +166,39 @@ export const traffic = cached(async (days: number) => {
       .groupBy(column)
       .orderBy(desc(count()))
       .limit(20);
-  const page = sql<string>`split_part(${events.path}, '?', 1)`;
-  const at = (path: string) => WAY.indexOf(path.split("?")[0]!);
-  const start = day(days - 1);
   const hour = (part: string) =>
     sql.raw(`extract(${part} from to_timestamp(ts / 1000.0) at time zone 'utc')::int`);
   const found = await together({
     // the days that are over have their totals kept (server/events.ts), today's are counted as they are now
     over: slow
-      .select()
+      .select({
+        day: event_days.day,
+        views: event_days.views,
+        visitors: event_days.visitors,
+        bot_views: event_days.bot_views,
+      })
       .from(event_days)
-      .where(gte(event_days.day, day(days - 1)))
-      .orderBy(event_days.day),
+      .where(gte(event_days.day, day(2 * days - 1))),
     today: slow
-      .select({ ...seen })
+      .select({
+        visitors: sql<number>`(count(distinct ${events.visitor_hash}) filter (where ${human}))::int`,
+        views: sql<number>`(count(*) filter (where ${human}))::int`,
+        bot_views: sql<number>`(count(*) filter (where ${events.is_bot}))::int`,
+      })
       .from(events)
-      .where(sql`${eq(events.day, day(0))} and ${human}`),
-    way: slow
-      .select({ name: events.path, ...seen })
-      .from(events)
-      .where(sql`${since} and ${human} and ${inArray(page, WAY)}`)
-      .groupBy(events.path)
-      .orderBy(events.path),
+      .where(eq(events.day, day(0))),
+    // how many visitors were at each set of steps, a column for each of REACHED
+    reached: rows<Record<string, boolean> & { n: number }>(
+      sql`select v.*, count(*)::int n from (select ${sql.join(
+        REACHED.map((at, index) => sql`bool_or(path ~ ${at}) ${sql.raw(`r${index}`)}`),
+        sql`, `,
+      )} from events where day >= ${start}::date and not is_bot group by visitor_hash) v
+        group by ${sql.raw(REACHED.map((_, index) => `r${index}`).join(", "))}`,
+    ),
     made: slow
       .select({ n: count() })
       .from(players)
-      .where(gte(players.created, Date.parse(day(days - 1)))),
+      .where(gte(players.created, Date.parse(start))),
     pages: top(events.path),
     referrers: top(events.referrer_domain),
     countries: top(events.country),
@@ -166,24 +232,53 @@ export const traffic = cached(async (days: number) => {
         where day >= ${start}::date and not is_bot group by 1, 2`,
     ),
   });
-  const { over, today, way, made, visits, ...rest } = found;
+  const { over, today, reached, made, visits, ...rest } = found;
+  // the visitors who were at all of these
+  const at = (all: string[]) =>
+    reached
+      .filter((row) => all.every((step) => row[`r${REACHED.indexOf(step)}`]))
+      .reduce((sum, row) => sum + row.n, 0);
+  // a step counts who was at it and at every step before, so each narrows the one above
+  const way = (steps: Step[]) =>
+    steps.map(({ name, parts = {} }, index) => {
+      const before = steps.slice(0, index + 1).map((step) => step.at);
+      return {
+        name,
+        value: at(before),
+        parts: Object.entries(parts).map(([part, of]) => ({
+          name: part,
+          value: at([...before, of]),
+        })),
+      };
+    });
   return {
     ...rest,
-    days: [...over, { day: day(0), ...today[0]!, bot_views: 0 }],
-    way: way.sort((a, b) => at(a.name) - at(b.name)),
-    profiles: made[0]!.n,
+    days: daily(2 * days, [...over, { day: day(0), ...today[0]! }], {
+      views: 0,
+      visitors: 0,
+      bot_views: 0,
+    }),
+    ways: {
+      phigrospp: [...way(WAYS.phigrospp), { name: "Made a profile", value: made[0]!.n, parts: [] }],
+      save: way(WAYS.save),
+    },
     entries: visits[0]?.entries ?? [],
     depth: visits[0]?.depth ?? [],
   };
 }, minutely);
 
-/** Who registered and who came back over the last days, and what profiles went on to do. */
+/**
+ * Who registered and who played each day over twice the days asked, what the profiles made in the days asked went
+ * on to do, how the players spread by RKS, and the 500 last seen.
+ */
 export const people = cached(async (days: number) => {
   const from = Date.parse(day(days - 1));
+  const twice = Date.parse(day(2 * days - 1));
   const now = Date.now();
   const found = await together({
     totals: rows<Record<string, number>>(
       sql`select count(*)::int registered,
+          (count(*) filter (where created < ${twice}))::int before,
           (count(*) filter (where seen >= ${now - DAY}))::int as day,
           (count(*) filter (where seen >= ${now - 7 * DAY}))::int as week,
           (count(*) filter (where seen >= ${now - 30 * DAY}))::int as month,
@@ -207,18 +302,25 @@ export const people = cached(async (days: number) => {
           (count(*) filter (where created <= ${now - 7 * DAY} and p.last >= created + ${7 * DAY}))::int kept
         from players left join (
           select key, count(distinct played / ${DAY}) days, max(played) last from plays group by key
-        ) p using (key)`,
+        ) p using (key) where created >= ${from}`,
     ),
     made: rows<{ day: string; n: number }>(
-      sql`select ${dayOf("created")} as day, count(*)::int n from players where created >= ${from} group by 1`,
+      sql`select ${dayOf("created")} as day, count(*)::int n from players where created >= ${twice} group by 1`,
     ),
     active: rows<{ day: string; n: number }>(
       sql`select ${dayOf("played")} as day, count(distinct key)::int n from plays
-        where played >= ${from} group by 1`,
+        where played >= ${twice} group by 1`,
     ),
-    // how many players have each whole RKS
-    rks: rows<{ rks: number; n: number }>(
-      sql`select floor(rks)::int rks, count(*)::int n from players where rks > 0 group by 1 order by 1`,
+    // how many players have each half of an RKS, and how many of them were seen within a week
+    rks: rows<{ rks: number; n: number; recent: number }>(
+      sql`select floor(rks * 2)::float / 2 rks, count(*)::int n,
+          (count(*) filter (where seen >= ${now - 7 * DAY}))::int recent
+        from players where rks > 0 group by 1 order by 1`,
+    ),
+    // the RKS half, nine tenths and 99 of 100 players are under, and the highest
+    marks: rows<{ marks: number[] | null; top: number | null }>(
+      sql`select to_json(percentile_cont(array[0.5, 0.9, 0.99]) within group (order by rks)) marks,
+          max(rks)::float top from players where rks > 0`,
     ),
     list: rows<{
       id: string;
@@ -236,43 +338,68 @@ export const people = cached(async (days: number) => {
           (select count(*) from devices where owner = players.key and removed is null)::int devices,
           (select count(*) from plays where plays.key = players.key)::int plays,
           (select count(*) from replays where replays.key = players.key)::int replays
-        from players order by seen desc limit 50`,
+        from players order by seen desc limit 500`,
     ),
   });
   return {
     ...found,
     totals: found.totals[0]!,
     after: found.after[0]!,
-    made: daily(days, found.made, { n: 0 }),
-    active: daily(days, found.active, { n: 0 }),
+    marks: found.marks[0]!,
+    made: daily(2 * days, found.made, { n: 0 }),
+    active: daily(2 * days, found.active, { n: 0 }),
   };
 }, minutely);
 
-/** What was played over the last days: the songs finished, the replays sent and how they were judged, the matches. */
+/** The players as `people` lists them, each with what they show right now: online, the chart they play, their room. */
+async function peopleNow(days: number) {
+  const found = await people(days);
+  const online = friends.shown();
+  return {
+    ...found,
+    list: found.list.map((player) => ({
+      ...player,
+      online: online.has(player.id),
+      playing: online.get(player.id) ?? null,
+      room: rooms.roomOf(player.id)?.id ?? null,
+    })),
+  };
+}
+
+/**
+ * What was played: each day's songs, replays and matches over twice the days asked, and over the days asked the
+ * levels, modifiers, accuracies and charts played and how the replays were judged.
+ */
 export const played = cached(async (days: number) => {
   const from = Date.parse(day(days - 1));
+  const twice = Date.parse(day(2 * days - 1));
   const named = (table: string, column: string, time: string) =>
     rows<{ name: string; n: number }>(
       sql`select ${sql.raw(column)}::text name, count(*)::int n from ${sql.raw(table)}
         where ${sql.raw(time)} >= ${from} group by 1 order by n desc`,
     );
   const found = await together({
-    totals: rows<Record<string, number>>(
-      sql`select count(*)::int plays, coalesce(sum(duration), 0)::float / 3600 hours,
-          coalesce(sum(perfect + good), 0)::float notes, coalesce(avg(accuracy), 0)::float accuracy,
-          (select count(*) from matches where played >= ${from})::int matches,
-          (select count(*) from match_plays join matches on matches.id = match
-            where matches.played >= ${from})::int seats
-        from plays where played >= ${from}`,
-    ),
-    days: rows<{ day: string; plays: number; players: number; hours: number }>(
+    // accuracy is the sum of the day's: the average of several days weighs each by its plays
+    days: rows<{
+      day: string;
+      plays: number;
+      players: number;
+      hours: number;
+      notes: number;
+      accuracy: number;
+    }>(
       sql`select ${dayOf("played")} as day, count(*)::int plays, count(distinct key)::int players,
-          sum(duration)::float / 3600 hours from plays where played >= ${from} group by 1`,
+          sum(duration)::float / 3600 hours, sum(perfect + good)::float notes, sum(accuracy)::float accuracy
+        from plays where played >= ${twice} group by 1`,
     ),
     replays: rows<{ day: string; n: number; verified: number }>(
       sql`select ${dayOf("created")} as day, count(*)::int n,
           (count(*) filter (where status = 'verified'))::int verified
-        from replays where created >= ${from} group by 1`,
+        from replays where created >= ${twice} group by 1`,
+    ),
+    matches: rows<{ day: string; n: number; seats: number }>(
+      sql`select ${dayOf("matches.played")} as day, count(distinct matches.id)::int n, count(key)::int seats
+        from matches left join match_plays on match = matches.id where matches.played >= ${twice} group by 1`,
     ),
     levels: named("plays", "level", "played"),
     // by the modifiers' bits (src/modifiers.ts), 0 for a play without any
@@ -288,23 +415,12 @@ export const played = cached(async (days: number) => {
       sql`select song, level, count(*)::int plays, count(distinct key)::int players from plays
         where played >= ${from} group by 1, 2 order by plays desc limit 20`,
     ),
-    unverified: rows<{
-      sha256: string;
-      player: string;
-      song: string;
-      level: string;
-      score: number;
-      created: number;
-    }>(
-      sql`select sha256, (select id from players where key = replays.key) player, song, level, score,
-          created::float from replays where status = 'unverified' order by created desc limit 20`,
-    ),
   });
   return {
     ...found,
-    totals: found.totals[0]!,
-    days: daily(days, found.days, { plays: 0, players: 0, hours: 0 }),
-    replays: daily(days, found.replays, { n: 0, verified: 0 }),
+    days: daily(2 * days, found.days, { plays: 0, players: 0, hours: 0, notes: 0, accuracy: 0 }),
+    replays: daily(2 * days, found.replays, { n: 0, verified: 0 }),
+    matches: daily(2 * days, found.matches, { n: 0, seats: 0 }),
   };
 }, minutely);
 
@@ -346,21 +462,24 @@ export function storage() {
   });
 }
 
+// the players a name, a `Name#0042` or an id names
+function named(typed: string) {
+  const [name = "", number] = typed.trim().split("#");
+  return or(
+    eq(players.id, name),
+    number
+      ? and(eq(players.fold, fold(name)), eq(players.number, Number(number)))
+      : like(players.fold, `${fold(name)}%`),
+  );
+}
+
 /** The players a name, a `Name#0042` or an id finds, with what the server holds of each. */
 export async function found(typed: string) {
-  const [name = "", number] = typed.trim().split("#");
-  if (!name) return [];
+  if (!typed.trim()) return [];
   const matched = await db
     .select()
     .from(players)
-    .where(
-      or(
-        eq(players.id, name),
-        number
-          ? and(eq(players.fold, fold(name)), eq(players.number, Number(number)))
-          : like(players.fold, `${fold(name)}%`),
-      ),
-    )
+    .where(named(typed))
     .orderBy(desc(players.seen))
     .limit(10);
   return Promise.all(
@@ -400,23 +519,27 @@ export async function found(typed: string) {
   );
 }
 
+const REPLAY = {
+  sha256: replays.sha256,
+  player: players.id,
+  name: players.name,
+  number: players.number,
+  song: replays.song,
+  level: replays.level,
+  score: replays.score,
+  game: replays.game,
+  mods: replays.mods,
+  status: replays.status,
+  result: replays.result,
+  timing: replays.timing,
+  created: replays.created,
+};
+
 /** A replay by its sha256 or its page's address, with how it was judged, null for none. */
 export async function replayOf(typed: string) {
   const sha256 = typed.trim().split("/").pop() ?? "";
   const [replay] = await db
-    .select({
-      sha256: replays.sha256,
-      player: players.id,
-      song: replays.song,
-      level: replays.level,
-      score: replays.score,
-      game: replays.game,
-      mods: replays.mods,
-      status: replays.status,
-      result: replays.result,
-      timing: replays.timing,
-      created: replays.created,
-    })
+    .select(REPLAY)
     .from(replays)
     .innerJoin(players, eq(players.key, replays.key))
     .where(eq(replays.sha256, sha256));
@@ -424,41 +547,127 @@ export async function replayOf(typed: string) {
 }
 
 type Asked = Record<string, unknown>;
-// the days a query asks for, as many as the pages seen are kept
-const span = (query: Asked) => Math.min(90, Math.max(1, Math.floor(Number(query.days)) || 30));
+
+/** The last 100 replays of a status, a game version and a player, each only when asked. */
+export const replaysOf = ({ status, game, player }: Asked) =>
+  db
+    .select(REPLAY)
+    .from(replays)
+    .innerJoin(players, eq(players.key, replays.key))
+    .where(
+      and(
+        status ? eq(replays.status, String(status)) : undefined,
+        game ? eq(replays.game, Number(game)) : undefined,
+        player ? named(String(player)) : undefined,
+      ),
+    )
+    .orderBy(desc(replays.created))
+    .limit(100);
+
+/** What the fields of /admin offer to pick from: the players' tags, the last seen first, and the replays' game versions. */
+export const offered = cached(
+  () =>
+    together({
+      players: db
+        .select({ name: players.name, number: players.number })
+        .from(players)
+        .orderBy(desc(players.seen))
+        .limit(2000),
+      games: rows<{ game: number; unverified: number }>(
+        sql`select game, (count(*) filter (where status = 'unverified'))::int unverified
+          from replays group by 1 order by 1 desc`,
+      ),
+    }),
+  minutely,
+);
+
+// the days a query asks for: the days' totals are kept for good, a year of them is the most drawn
+const span = (query: Asked) => Math.min(365, Math.max(1, Math.floor(Number(query.days)) || 30));
 
 /** What /admin asks for by name (routes/api/admin/[what].get.ts), each from the query of its address. */
 export const ASKED = {
   state,
   storage,
+  offered,
   traffic: (query: Asked) => traffic(span(query)),
-  players: (query: Asked) => people(span(query)),
+  players: (query: Asked) => peopleNow(span(query)),
   game: (query: Asked) => played(span(query)),
   player: (query: Asked) => found(String(query.q ?? "")),
   replay: (query: Asked) => replayOf(String(query.q ?? "")),
+  replays: replaysOf,
+  marks: () => db.select().from(error_marks),
 };
+
+const Mark = v.object({
+  source: v.string(),
+  message: v.string(),
+  state: v.picklist(["", "read", "fixed"]),
+  version: v.string(),
+});
+
+// replays are judged again, as after a fix of the judge: verified ones already count
+async function judge(which: SQL | undefined) {
+  const again = await db
+    .update(replays)
+    .set({ status: "pending", result: null })
+    .where(and(which, eq(replays.status, "unverified")))
+    .returning({ sha256: replays.sha256 });
+  if (!again.length) throw HTTPError.status(404);
+  const judged = new Set(again.map(({ sha256 }) => sha256));
+  infoOf.drop((of) => judged.has(of));
+  offered.clear();
+  await Promise.all(again.map(({ sha256 }) => queueVerify(sha256)));
+}
 
 /** What an admin does from /admin (routes/api/admin/[what].post.ts), each with the text sent and logged with who. */
 export const DONE = {
-  // an unverified replay is judged again, as after a fix of the judge: a verified one already counts
-  async judge(sha256: string) {
-    const [again] = await db
-      .update(replays)
-      .set({ status: "pending", result: null })
-      .where(and(eq(replays.sha256, sha256), eq(replays.status, "unverified")))
-      .returning({ sha256: replays.sha256 });
-    if (!again) throw HTTPError.status(404);
-    infoOf.drop((of) => of === sha256);
-    await queueVerify(sha256);
+  judge: (sha256: string) => judge(eq(replays.sha256, sha256)),
+  // every unverified replay of a game version
+  judgeAll: (game: string) => judge(eq(replays.game, Number(game))),
+  catalog: () => queueCatalog(),
+  // says an error is read or fixed (see error_marks in server/schema.ts), an empty state takes that back
+  async mark(text: string, who: { id: string }) {
+    const { state, ...of } = v.parse(Mark, JSON.parse(text));
+    const mark = { ...of, state, at: Date.now(), by: who.id };
+    if (state)
+      await db
+        .insert(error_marks)
+        .values(mark)
+        .onConflictDoUpdate({ target: [error_marks.source, error_marks.message], set: mark });
+    else
+      await db
+        .delete(error_marks)
+        .where(and(eq(error_marks.source, of.source), eq(error_marks.message, of.message)));
   },
-  catalog: queueCatalog,
 };
 export const did = (who: { id: string }, what: string, text: string) =>
   log.info(`admin.${what}`, { player: who.id, text });
 
+/** What the server holds in memory right now, a number each: a line of them every minute is their history. */
+export const gauges = () => ({
+  rooms: rooms.gauges().rooms,
+  seated: rooms.gauges().seated,
+  watching: rooms.gauges().watching,
+  games: friends.gauges().sockets,
+  online: friends.gauges().online,
+  editors: editor.gauges().paired,
+  topics: live.gauges().topics,
+  memory: Math.round(process.memoryUsage.rss() / 1_048_576),
+});
+
+/** The bytes the server keeps, a number each: a line of them every hour is their history. */
+export async function kept() {
+  const { tables, folders, disk } = await storage();
+  return {
+    database: tables.reduce((sum, table) => sum + table.bytes, 0),
+    free: disk.free,
+    ...Object.fromEntries(folders.map(({ name, bytes }) => [basename(name), bytes])),
+  };
+}
+
 /** What the server holds right now, and how much the database does. */
 export async function state() {
-  const [[registered], [active], [recent], [played], judged] = await Promise.all([
+  const [[registered], [active], [recent], [played], judged, online] = await Promise.all([
     db.select({ n: count() }).from(players),
     db
       .select({ n: count() })
@@ -470,17 +679,24 @@ export async function state() {
       .where(gte(players.seen, Date.now() - 7 * DAY)),
     db.select({ n: count() }).from(matches),
     db.select({ status: replays.status, n: count() }).from(replays).groupBy(replays.status),
+    db
+      .select({ id: players.id, name: players.name, number: players.number })
+      .from(players)
+      .where(inArray(players.id, [...friends.shown().keys()])),
   ]);
+  const shown = friends.shown();
   return {
     build,
     uptime: Math.round(process.uptime()),
-    memory: process.memoryUsage.rss(),
     log: logged(),
-    rooms: rooms.gauges(),
+    gauges: gauges(),
     open: rooms.openRooms(),
-    friends: friends.gauges(),
-    editor: editor.gauges(),
-    live: live.gauges(),
+    // who shows online, with the chart they play and the room they sit in
+    online: online.map((player) => ({
+      ...player,
+      playing: shown.get(player.id) ?? null,
+      room: rooms.roomOf(player.id)?.id ?? null,
+    })),
     players: { all: registered!.n, day: active!.n, week: recent!.n },
     matches: played!.n,
     replays: Object.fromEntries(judged.map(({ status, n }) => [status, n])),

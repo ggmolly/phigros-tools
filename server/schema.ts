@@ -304,6 +304,20 @@ export const events = pgTable(
   },
   (t) => [index().on(t.day), index().on(t.day, t.path), index().on(t.day, t.is_bot)],
 );
+// what an admin said of an error /admin shows (src/components/admin/errors.tsx): read, or fixed in what comes after
+// `version` (a release of Phigros++, a build of the site), where seeing it again brings it back
+export const error_marks = pgTable(
+  "error_marks",
+  {
+    source: text().notNull(),
+    message: text().notNull(),
+    state: text().notNull(),
+    version: text().notNull(),
+    at: ms().notNull(),
+    by: text().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.source, t.message] })],
+);
 export const event_days = pgTable("event_days", {
   day: date().primaryKey(),
   views: integer().notNull(),

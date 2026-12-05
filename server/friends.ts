@@ -361,3 +361,11 @@ async function leave(p: Presence) {
 
 /** How many games are connected and how many players show online, for /admin. */
 export const gauges = () => ({ sockets: sessions.size, online: online.size });
+
+/** The chart each player showing online plays, by their id, for /admin: who chose Offline isn't among them. */
+export const shown = () =>
+  new Map(
+    [...online.values()]
+      .filter((p) => p.visible)
+      .map((p) => [p.player.id, p.playing && { song: p.playing.id, level: p.playing.level }]),
+  );

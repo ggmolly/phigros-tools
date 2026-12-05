@@ -3,7 +3,7 @@ import { allowed } from "../../../../admin";
 
 const KINDS = ["query", "hits"];
 const PASSED = ["query", "start", "end", "step", "field"];
-const LIMIT = 1000;
+const LIMIT = 5000;
 
 // a LogsQL query of /admin, asked of VictoriaLogs here: nothing else reaches it. `query` answers with the lines
 // (JSON, one per line), `hits` with how many there were over time

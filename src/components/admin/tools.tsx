@@ -1,0 +1,231 @@
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { REPLAYS, STATUSES, why } from "./game";
+import {
+  Act,
+  Ask,
+  Chip,
+  chartName,
+  Failed,
+  Panel,
+  Pick,
+  Player,
+  route,
+  searching,
+  size,
+  Table,
+  Tile,
+  Tiles,
+  tag,
+  useAdmin,
+  when,
+} from "./shared";
+
+function FoundPlayers({ typed }: { typed: string }) {
+  const { data, error } = useAdmin("player", `q=${encodeURIComponent(typed)}`);
+  return (
+    <>
+      <Failed error={error} />
+      {data?.length === 0 && <p className="meta">No player has this name or id.</p>}
+      {data?.map((player) => (
+        <div key={player.id} className="admin-found">
+          <h3>
+            {tag(player)}{" "}
+            {player.roles.map((role) => (
+              <Chip key={role} kind="new">
+                {role}
+              </Chip>
+            ))}{" "}
+            {player.unlisted && <Chip>Unlisted</Chip>}
+          </h3>
+          <p className="admin-acts">
+            <Link to="/players/$id" params={{ id: player.id }}>
+              Page
+            </Link>
+            <Link to="/admin" search={searching(`player:=${player.id}`)}>
+              Logs
+            </Link>
+            <Link to="/admin" search={{ tab: "tools", player: player.id }}>
+              Replays
+            </Link>
+            <span>id {player.id}</span>
+            <span>key {player.key}</span>
+          </p>
+          <Tiles>
+            <Tile label="RKS" value={player.rks.toFixed(2)} />
+            <Tile label="Verified RKS" value={player.rks_verified.toFixed(2)} />
+            <Tile label="Songs played" value={player.counts.plays} />
+            <Tile label="Replays verified" value={player.counts.verified} />
+            <Tile label="Unverified" value={player.counts.unverified} />
+            <Tile label="Pending" value={player.counts.pending} />
+            <Tile label="Friends asked" value={player.counts.friends} />
+            <Tile label="Save" value={player.save ? size(player.save.size) : "none"} />
+          </Tiles>
+          <Table
+            first={8}
+            columns={[
+              { name: "What", of: ([what]) => what },
+              { name: "When", of: ([, at]) => at, show: ([, at]) => when(at) },
+            ]}
+            rows={[
+              ["Made", player.created] as [string, number],
+              ["Seen", player.seen] as [string, number],
+              ...(player.save ? [["Save uploaded", player.save.updated] as [string, number]] : []),
+              ...player.devices.map((device): [string, number] => [
+                `Device ${device.name}${device.removed ? ", removed" : ""}`,
+                device.added,
+              ]),
+            ]}
+          />
+        </div>
+      ))}
+    </>
+  );
+}
+
+function FoundReplay({ typed }: { typed: string }) {
+  const { data, error, again } = useAdmin("replay", `q=${encodeURIComponent(typed)}`);
+  if (error) return <Failed error={error} />;
+  if (data === undefined) return null;
+  if (!data) return <p className="meta">No replay has this sha256.</p>;
+  return (
+    <div className="admin-found">
+      <h3>
+        {chartName(data.song, data.level)}{" "}
+        <span className="admin-judged">
+          <i style={{ background: STATUSES[data.status] }} />
+          {data.status}
+        </span>
+      </h3>
+      <p className="admin-acts">
+        <Link to="/replays/$id" params={{ id: data.sha256 }}>
+          Watch
+        </Link>
+        <Player id={data.player}>{tag(data)}</Player>
+        <Link to="/admin" search={searching(`sha256:=${data.sha256}`)}>
+          Logs
+        </Link>
+        <span>sent {when(data.created)}</span>
+      </p>
+      <Tiles>
+        <Tile label="Score" value={data.score} />
+        <Tile label="Game version" value={String(data.game)} />
+        <Tile label="Modifiers" value={data.mods} />
+        <Tile label="Timing" value={data.timing?.toFixed(2) ?? "none"} />
+      </Tiles>
+      {data.status === "unverified" && <p className="warning">{why(data)}</p>}
+      {data.result && <pre>{JSON.stringify(data.result, null, 2)}</pre>}
+      {data.status === "unverified" && (
+        <Act what="judge" text={data.sha256} then={again}>
+          Judge it again
+        </Act>
+      )}
+    </div>
+  );
+}
+
+/** A time as the database keeps it (ms) and as the logs write it, each from the other. */
+function Times() {
+  const [typed, setTyped] = useState("");
+  const time = /^\d+$/.test(typed.trim()) ? Number(typed) : Date.parse(typed);
+  return (
+    <>
+      <input
+        className="field admin-time"
+        value={typed}
+        onChange={(event) => setTyped(event.target.value)}
+        aria-label="A time in ms or as a date"
+        placeholder="1795469207808 or 2026-11-28T10:00Z"
+      />
+      {!Number.isNaN(time) && typed && (
+        <p className="admin-acts">
+          <span>{time} ms</span>
+          <span>{new Date(time).toISOString()}</span>
+          <span>{when(time)} here</span>
+        </p>
+      )}
+    </>
+  );
+}
+
+/** What an admin looks up and does: a player, the replays to pick from and one of them, judging again, the mod catalog. */
+export function ToolsTab() {
+  const { find = "", replay = "", status, game, player } = route.useSearch();
+  const offered = useAdmin("offered");
+  const tags = offered.data?.players.map(tag);
+  const replays = useAdmin(
+    "replays",
+    String(new URLSearchParams({ status: status ?? "", game: game ?? "", player: player ?? "" })),
+  );
+  const unverified = (offered.data?.games ?? []).filter((each) => each.unverified > 0);
+  return (
+    <>
+      <Panel title="Find a Player">
+        <Ask name="find" label="Player" placeholder="Name, Name#0042 or id" offers={tags} />
+        {find && <FoundPlayers typed={find} />}
+      </Panel>
+      <Panel title="Replays">
+        <div className="admin-filters">
+          <Pick name="status" label="Judged" options={Object.keys(STATUSES)} />
+          <Pick
+            name="game"
+            label="Game version"
+            options={(offered.data?.games ?? []).map((each) => String(each.game))}
+          />
+          <Ask
+            name="player"
+            label="Player"
+            placeholder="Anyone, or a name, Name#0042 or id"
+            offers={tags}
+          />
+        </div>
+        <Failed error={replays.error} />
+        <Table
+          rows={replays.data ?? []}
+          first={15}
+          columns={REPLAYS}
+          empty="No replay like this."
+        />
+      </Panel>
+      <Panel title="Find a Replay">
+        <Ask name="replay" label="Replay" placeholder="sha256 or its page’s address" />
+        {replay && <FoundReplay typed={replay} />}
+      </Panel>
+      <div className="admin-cols">
+        <Panel title="Judge Again">
+          <p className="meta">
+            After a fix of the judge, the worker judges every unverified replay of a game version
+            again. Verified ones already count and aren’t touched.
+          </p>
+          {unverified.length === 0 && <p className="meta">No replay is unverified.</p>}
+          <p className="admin-acts">
+            {unverified.map((each) => (
+              <Act
+                key={each.game}
+                what="judgeAll"
+                text={String(each.game)}
+                sure={`Judge the ${each.unverified} unverified replays of version ${each.game} again?`}
+                then={() => {
+                  offered.again();
+                  replays.again();
+                }}
+              >
+                {`The ${each.unverified} of version ${each.game}`}
+              </Act>
+            ))}
+          </p>
+        </Panel>
+        <Panel title="Mod Catalog">
+          <p className="meta">
+            The worker reads every listed mod’s repository again, as it does each quarter of an
+            hour.
+          </p>
+          <Act what="catalog">Read it again now</Act>
+        </Panel>
+        <Panel title="Times">
+          <Times />
+        </Panel>
+      </div>
+    </>
+  );
+}

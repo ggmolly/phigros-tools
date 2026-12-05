@@ -1,5 +1,14 @@
 /* ---------- /admin: only its own route links this sheet ---------- */
+/* the inks of its plots (components/plots.tsx) beside white, and what says good, careful and bad. --at-seen is the
+ * AT level's grey, lightened to show on the panels' glass */
 .admin {
+  --c1: #4aa3e6;
+  --c2: #c4951a;
+  --c3: #e5649f;
+  --good: #3fae64;
+  --warn: #c4951a;
+  --bad: #e0554d;
+  --at-seen: #85858f;
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -7,38 +16,673 @@
 .admin-tab {
   text-transform: capitalize;
 }
-.admin .stat-bar + .rks-plot,
-.admin .rks-plot + .chart-stats-scroll {
-  margin-top: 1rem;
+.admin figure {
+  margin: 0;
 }
-/* columns rather than a grid: the short panels stack under each other beside the long ones */
-.admin-tops {
-  columns: 3 24rem;
-  column-gap: 1rem;
+/* what narrows a tab, in one row over everything it narrows */
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.25rem;
 }
-.admin-tops > .panel {
-  break-inside: avoid;
-  margin-bottom: 1rem;
+.admin-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--dim);
+  font-size: 0.875rem;
 }
-/* the name takes what the numbers leave, cut short: the panel never scrolls sideways */
-.admin-tops .chart-stats-scroll table {
+.admin-pick .field {
+  height: 2.25rem;
+  max-width: 15rem;
+  font-size: 0.9375rem;
+}
+.admin-filters .admin-search {
+  flex: 1 1 18rem;
+  margin: 0;
+}
+.admin-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+@media (min-width: 70em) {
+  .admin-cols.wide-first {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+/* side by side, a table gives its first column what its numbers leave, cut short: it never scrolls sideways */
+.admin-cols.tops .admin-table {
   table-layout: fixed;
   width: 100%;
   min-width: 0;
 }
-.admin-tops td:first-child {
+.admin-cols.tops td:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.admin-cols.tops th:not(:first-child) {
+  width: 5.5rem;
+}
+.admin .panel > p + :is(.btn, .admin-act) {
+  margin-top: 0.75rem;
+}
+.admin .panel > .meta:last-child {
+  margin-top: 0.875rem;
+}
+
+/* a number on its own slanted tile: its label under it, how it changed beside it, its line under both */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem 0.75rem;
+  padding: 0 0.5rem;
+}
+.tile {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.625rem 1.25rem 0.5rem;
+}
+.tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--glass-strong);
+  transform: skewX(var(--skew));
+}
+.tile-value {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  font-variant-numeric: normal;
+  white-space: nowrap;
+}
+.tile-value small {
+  margin-left: 0.5rem;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.tile-value .good {
+  color: #86dba0;
+}
+.tile-value .bad {
+  color: var(--negative);
+}
+.tile-label {
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.panel .tiles {
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  margin-top: 1rem;
+}
+.spark {
+  display: block;
+  width: 100%;
+  height: 1.5rem;
+  margin-top: 0.25rem;
+  overflow: visible;
+}
+.spark polyline {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.7);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+td .spark {
+  width: 7rem;
+  margin: 0;
+}
+
+/* a word on a small slanted chip */
+.chip {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.375rem;
+  white-space: nowrap;
+}
+.chip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgb(255 255 255 / 0.16);
+  transform: skewX(var(--skew));
+}
+.chip.good::before {
+  background: #2c7d47;
+}
+.chip.bad::before {
+  background: #b23b34;
+}
+.chip.new {
+  color: var(--ink);
+  font-weight: 500;
+}
+.chip.new::before {
+  background: var(--white);
+}
+
+/* ---------- plots ---------- */
+.plot-box {
+  position: relative;
+  height: 10rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.3);
+}
+.plot-box svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* the scale: a hairline with its number under it */
+.plot-rule {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.09);
+  color: var(--faint);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.plot-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.2rem rgb(255 255 255 / 0.3));
+}
+.plot-area {
+  fill: rgb(255 255 255 / 0.07);
+}
+.plot-cross {
+  stroke: rgb(255 255 255 / 0.45);
+  stroke-width: 1;
+}
+.plot-dot {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #1a141c;
+  translate: -50% -50%;
+  pointer-events: none;
+}
+.plot-box .rks-tip {
+  z-index: 2;
+}
+.rks-tip b {
+  font-weight: 500;
+}
+/* a series' colour before its name, slanted like everything small here */
+.plot-key {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  transform: skewX(var(--skew));
+}
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 1.125rem;
+  margin-top: 0.5rem;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+.plot-legend b {
+  color: var(--text);
+  font-weight: 400;
+}
+.plot-ends,
+.plot-names {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: 0.25rem;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.plot-names span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+}
+/* a column per index, its series stacked from the baseline with the glass showing between them */
+.columns {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;
+}
+.columns > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
+  min-width: 0;
+}
+.columns > div:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+.columns i {
+  min-height: 2px;
+}
+.columns i:last-child {
+  border-radius: 3px 3px 0 0;
+}
+
+/* the steps of a way: a name, a centred strip narrowing step after step, how many, and what the step above kept */
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(5rem, 1fr) max-content max-content;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.steps > li {
+  display: contents;
+}
+.steps > li > span {
+  grid-column: 1;
+}
+.steps-strip {
+  display: flex;
+  gap: 2px;
+  width: max(calc(var(--share) * 100%), 0.375rem);
+  height: 1.75rem;
+  margin-inline: auto;
+  transform: skewX(var(--skew));
+}
+.steps-strip i {
+  flex: 1 0 0;
+  background: #fff;
+}
+.steps > li > b {
+  font-size: 1.125rem;
+  font-weight: 400;
+  text-align: right;
+}
+.steps small,
+.plot-parts small,
+.shares small,
+.fan small,
+.admin-charts small {
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.steps .plot-legend {
+  grid-column: 2;
+  justify-content: center;
+  margin-top: -0.25rem;
+}
+
+/* a whole as a ring, its total in the middle, its parts named beside it */
+.ring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+.ring > div {
+  position: relative;
+  flex: none;
+  width: 9rem;
+}
+.ring svg {
+  display: block;
+}
+.ring circle {
+  fill: none;
+  stroke-width: 5;
+  transition: stroke-width 0.12s ease;
+}
+.ring circle.read {
+  stroke-width: 7;
+}
+.ring p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  pointer-events: none;
+}
+.ring p b {
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.ring p span {
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.plot-parts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content max-content;
+  gap: 0.125rem 0.75rem;
+  min-width: 11rem;
+}
+.plot-parts li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  padding: 0.0625rem 0.25rem;
+}
+.plot-parts li.read {
+  background: rgb(255 255 255 / 0.1);
+}
+.plot-parts .plot-key {
+  margin: 0;
+}
+.plot-parts span,
+.shares span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.admin-tops th:not(:first-child) {
-  width: 5.5rem;
+.plot-parts b,
+.shares b {
+  font-weight: 400;
+  text-align: right;
 }
-/* six numbers don't fit a phone's width: they wrap into rows */
-.admin-stats {
-  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
-  grid-auto-flow: row;
+.plot-parts small,
+.shares small {
+  text-align: right;
 }
+/* a whole as one slanted bar, the glass showing between its parts */
+.parts-bar {
+  display: flex;
+  gap: 2px;
+  height: 1.75rem;
+  margin: 0 0.25rem 0.875rem;
+  transform: skewX(var(--skew));
+}
+.parts-bar i {
+  min-width: 2px;
+}
+/* a name, a bar as long as its share of the largest (or of the whole, with its percent), its number */
+.shares {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(3rem, 1fr) max-content;
+  gap: 0.375rem 0.875rem;
+  align-items: center;
+}
+.shares.of {
+  grid-template-columns: minmax(0, max-content) minmax(3rem, 1fr) max-content max-content;
+}
+.shares li {
+  display: contents;
+}
+.shares i,
+.admin-charts i {
+  height: 0.5rem;
+  background:
+    linear-gradient(#fff, #fff) no-repeat left / calc(var(--share) * 100%) 100%
+    rgb(255 255 255 / 0.08);
+  transform: skewX(var(--skew));
+}
+
+/* a row a weekday, a cell an hour, five steps of one blue: each hour's total over it, each day's beside it */
+.heat > div {
+  display: grid;
+  grid-template-columns: 2.5rem repeat(24, minmax(0, 1fr)) 5.5rem;
+  gap: 2px;
+  margin-bottom: 2px;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.heat > .meta {
+  margin-bottom: 0.625rem;
+}
+.heat .meta b {
+  color: var(--text);
+  font-weight: 400;
+}
+.heat > div > i {
+  height: 1.5rem;
+}
+.heat [data-step="0"] {
+  background: rgb(255 255 255 / 0.05);
+}
+.heat [data-step="1"] {
+  background: #1f4a6b;
+}
+.heat [data-step="2"] {
+  background: #2f77ac;
+}
+.heat [data-step="3"] {
+  background: #58aee6;
+}
+.heat [data-step="4"] {
+  background: #c9ecff;
+}
+.heat i.read {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+.heat > div.read > span {
+  color: var(--text);
+}
+.heat > div > b {
+  align-self: center;
+  margin-left: 0.375rem;
+  padding-left: 0.375rem;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18)) no-repeat left /
+    calc(var(--share) * 100%) 100%;
+  color: var(--text);
+  font-weight: 400;
+}
+.heat > .heat-hours > i {
+  display: flex;
+  align-items: flex-end;
+  height: 2.25rem;
+}
+.heat-hours i i {
+  width: 100%;
+  height: calc(var(--share) * 100%);
+  min-height: 1px;
+  background: rgb(255 255 255 / 0.4);
+}
+.heat-hours .read i {
+  background: #fff;
+}
+.heat-scale {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 0.5rem;
+  color: var(--dim);
+  font-size: 0.75rem;
+}
+.heat-scale i {
+  width: 1.25rem;
+  height: 0.625rem;
+}
+.heat-scale i:first-of-type {
+  margin-left: 0.375rem;
+}
+.heat-scale i:last-of-type {
+  margin-right: 0.375rem;
+}
+
+/* where one thing led: a band to each row, as thick as its share */
+.fan {
+  display: grid;
+  grid-template-columns: max-content 120px minmax(0, 1fr);
+  align-items: center;
+}
+.fan p {
+  padding-right: 0.75rem;
+  color: var(--dim);
+  text-align: right;
+}
+.fan p b {
+  display: block;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+.fan path {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.5);
+}
+.fan path.faint {
+  stroke: rgb(255 157 148 / 0.5);
+}
+.fan li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 2.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  height: 34px;
+  padding-left: 0.625rem;
+}
+.fan li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fan li.faint span {
+  color: var(--negative);
+}
+.fan li b {
+  font-weight: 400;
+}
+.fan li small {
+  text-align: right;
+}
+
+/* ---------- tables ---------- */
+/* a heading sorts by its column: an arrow says which way once it does */
+.admin-table th button {
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.admin-table th button:hover,
+.admin-table th[aria-sort] button {
+  color: var(--text);
+}
+.admin-table th[aria-sort="descending"] button::after {
+  content: " ▾";
+}
+.admin-table th[aria-sort="ascending"] button::after {
+  content: " ▴";
+}
+.admin-table td a,
+.shares a {
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+}
+.admin-table .opens {
+  cursor: pointer;
+}
+.admin-table .opens[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.1);
+}
+.admin-table .opened > td {
+  padding: 1rem 0.875rem 1.25rem;
+  background: rgb(0 0 0 / 0.3);
+  white-space: normal;
+}
+/* what a row opens takes the table's width and never widens it */
+.admin-opened {
+  width: 0;
+  min-width: 100%;
+}
+.admin-counted h3::first-letter {
+  text-transform: uppercase;
+}
+.admin-table .opened:hover {
+  background: none;
+}
+.admin-all {
+  margin: 0.75rem 0.75rem 0;
+}
+/* a long text of a row, cut at what the table can give it */
+.admin-cut {
+  display: inline-block;
+  max-width: min(36rem, 40vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+/* a number of a row over a bar as long as its share of the largest */
+.admin-bar {
+  display: inline-block;
+  min-width: 8rem;
+  padding: 0 0.375rem;
+  background:
+    linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2)) no-repeat left /
+    calc(var(--share) * 100%) 100%;
+}
+.admin-judged {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 400;
+}
+.admin-judged i {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+}
+.admin-narrow {
+  width: 12rem;
+  height: 2.25rem;
+  margin-left: auto;
+}
+
+/* the charts played most: cover, title, level, a bar of its plays */
+.admin-charts {
+  display: grid;
+  grid-template-columns: minmax(0, 24rem) max-content minmax(3rem, 1fr) max-content max-content;
+  align-items: center;
+  gap: 0.375rem 1rem;
+}
+.admin-charts li {
+  display: contents;
+}
+.admin-charts a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.admin-charts a span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-charts img {
+  flex: none;
+  width: 3.5rem;
+  height: 1.875rem;
+  object-fit: cover;
+  clip-path: polygon(0.47rem 0, 100% 0, calc(100% - 0.47rem) 100%, 0 100%);
+}
+.admin-charts b {
+  font-weight: 400;
+  text-align: right;
+}
+
+/* ---------- what's typed and done ---------- */
 .admin-search {
   display: flex;
   gap: 0.625rem;
@@ -47,12 +691,77 @@
 .admin-search .field {
   flex: 1;
 }
-.admin-shortcuts {
+/* links, buttons and facts of one thing, side by side */
+.admin-acts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  align-items: center;
+  gap: 0.375rem 1.125rem;
   margin-bottom: 0.75rem;
   color: var(--dim);
+  overflow-wrap: anywhere;
+}
+.admin-acts a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 3px;
+}
+.admin-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.admin-act .meta:empty {
+  display: none;
+}
+.admin-time {
+  width: 100%;
+  margin-bottom: 0.625rem;
+}
+
+/* ---------- logs ---------- */
+.admin-logs {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+.admin-common + .admin-common {
+  margin-top: 0.875rem;
+}
+.admin-common h3,
+.admin-counted h3 {
+  margin-bottom: 0.25rem;
+  color: var(--dim);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.admin-common li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 1.125rem 1.125rem;
+  gap: 0.375rem;
+  padding: 0.0625rem 0;
+}
+.admin-common li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.admin-common b {
+  color: var(--dim);
+  font-weight: 400;
+}
+/* narrow the search to a value, or away from it */
+:is(.admin-common, .admin-line dl) a {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--dim);
+  line-height: 1.375rem;
+  text-align: center;
+}
+:is(.admin-common, .admin-line dl) a:hover {
+  background: #fff;
+  color: var(--ink);
 }
 .admin-line {
   border-top: 1px solid var(--hairline);
@@ -62,22 +771,41 @@
   flex-wrap: wrap;
   gap: 0.125rem 0.875rem;
   padding: 0.375rem 0;
-  cursor: pointer;
   overflow-wrap: anywhere;
 }
-.admin-line pre,
-.admin-found pre {
+.admin-line summary b {
+  font-weight: 400;
+}
+.admin-line[open] {
+  padding-bottom: 0.75rem;
+}
+.admin-line dl > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr) max-content;
+  gap: 0.75rem;
+  padding: 0.125rem 0.5rem;
+  overflow-wrap: anywhere;
+}
+.admin-line dl > div:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+.admin-line dt {
+  color: var(--dim);
+}
+.admin-line dl span {
+  display: flex;
+  gap: 0.25rem;
+}
+.admin-line dl a {
+  width: 1.375rem;
+}
+:is(.admin-line, .admin-found, .admin-opened) pre {
+  margin: 0.625rem 0 0;
   padding: 0.625rem 0.875rem;
   background: rgb(0 0 0 / 0.45);
   font-size: 0.875rem;
-}
-.admin-line pre {
-  margin: 0 0 0.75rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.admin-level {
-  font-weight: 400;
 }
 .admin-warn {
   color: #ffe7a0;
@@ -85,63 +813,19 @@
 .admin-error {
   color: var(--negative);
 }
-/* the plots of components/plots.tsx. bars stand in LinePlot's box */
-.bar {
-  fill: rgb(255 255 255 / 0.62);
+
+/* ---------- an error opened, a lookup's find ---------- */
+.admin-message {
+  margin-bottom: 0.75rem;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
 }
-.bar.read {
-  fill: #fff;
-}
-/* a name, a bar as long as its share of the largest, its number */
-.shares {
+.admin-counted {
   display: grid;
-  grid-template-columns: minmax(0, max-content) minmax(3rem, 1fr) max-content;
-  gap: 0.375rem 0.875rem;
-  align-items: center;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 1rem 1.5rem;
+  margin-top: 1rem;
 }
-.shares li {
-  display: contents;
-}
-.shares span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.shares i,
-.heat i {
-  background: rgb(255 255 255 / 0.08);
-}
-.shares i {
-  height: 0.5rem;
-  background-image: linear-gradient(#fff, #fff);
-  background-repeat: no-repeat;
-  background-size: calc(var(--share) * 100%) 100%;
-}
-.shares b {
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-.shares + .meta {
-  margin-top: 0.75rem;
-}
-/* a row a weekday, a cell an hour: the more in it the more of the white shows */
-.heat > div {
-  display: grid;
-  grid-template-columns: 2.5rem repeat(24, minmax(0, 1fr));
-  gap: 2px;
-  margin-bottom: 2px;
-  color: var(--dim);
-  font-size: 0.8125rem;
-}
-.heat i {
-  height: 1.375rem;
-  background-image: linear-gradient(
-    rgb(255 255 255 / var(--share)),
-    rgb(255 255 255 / var(--share))
-  );
-}
-/* what a lookup found, one after the other */
 .admin-found {
   display: grid;
   gap: 0.625rem;
@@ -153,24 +837,47 @@
 }
 .admin-found h3 {
   font-size: 1.25rem;
+  font-weight: 400;
 }
-.admin-found pre {
-  overflow-x: auto;
+.admin-found .tiles {
+  margin: 0;
 }
-.admin-act {
-  display: flex;
-  align-items: center;
-  gap: 0.875rem;
-  margin-top: 0.625rem;
-}
-.plot-ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 0.25rem;
-  color: var(--dim);
-  font-size: 0.8125rem;
-}
-.admin-time {
-  width: 100%;
-  margin-bottom: 0.625rem;
+
+@media (max-width: 55em) {
+  .admin-logs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* a step's name over its strip */
+  .steps {
+    grid-template-columns: minmax(3rem, 1fr) max-content max-content;
+  }
+  .steps > li > span {
+    grid-column: 1 / -1;
+    margin-bottom: -0.375rem;
+  }
+  .steps .plot-legend {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .heat > div {
+    grid-template-columns: 2.25rem repeat(24, minmax(0, 1fr));
+  }
+  .heat > div > b {
+    display: none;
+  }
+  .fan {
+    grid-template-columns: 0 60px minmax(0, 1fr);
+  }
+  .fan p {
+    visibility: hidden;
+  }
+  .fan svg {
+    width: 60px;
+  }
+  .admin-charts {
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+  }
+  .admin-charts :is(i, small) {
+    display: none;
+  }
 }

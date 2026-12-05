@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { definePlugin } from "nitro";
 import { getCookie, type H3Event } from "nitro/h3";
 import { splitLocale } from "../../src/i18n/locales";
+import { gauges, kept } from "../admin";
 import { clientOf, countryOf } from "../client";
 import { flushEvents } from "../events";
 import { flush, log } from "../log";
@@ -75,5 +76,14 @@ export default definePlugin((nitro) => {
 
   nitro.hooks.hook("close", () => Promise.all([flushEvents(), flush()]));
   setInterval(() => flushEvents().catch((error) => log.error("events.failed", { error })), 5000);
+  // what the server holds is only known now: these lines are what /admin draws of before (its Live tab)
+  setInterval(() => log.info("gauges", gauges()), 60_000);
+  const keep = () =>
+    kept().then(
+      (bytes) => log.info("kept", bytes),
+      (error) => log.error("kept.failed", { error }),
+    );
+  void keep();
+  setInterval(keep, 3_600_000);
   log.info("start");
 });
