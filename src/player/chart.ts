@@ -14,7 +14,9 @@ export type Note = {
   fp: number;
   above: boolean;
   multi: boolean;
-};
+  /** never judged: it leaves at its time without a hit */
+  fake?: true;
+} & RawLook;
 
 export type Line = {
   bpm: number;
@@ -22,11 +24,29 @@ export type Line = {
   move: Segment[];
   rotate: Segment[];
   alpha: Segment[];
+  /** the real notes as the chart lists them (above then below), then the fakes */
   notes: Note[];
+  /** lines are drawn from the lowest to the highest */
+  z: number;
+  drawn?: Drawn;
+};
+
+/** a line the extras draw in place of the plain one: an image, a text, a part of the HUD, or the line tinted or
+ * sized. times are seconds, a size is 1 without events */
+export type Drawn = {
+  texture?: string;
+  text?: { sec: number; text: string }[];
+  ui?: UiPart;
+  alpha: Segment[];
+  color?: { s: number; e: number; a: number[]; b: number[] }[];
+  scaleX?: Segment[];
+  scaleY?: Segment[];
 };
 
 export type Chart = {
   lines: Line[];
+  /** the lines in the order they are drawn */
+  order: Line[];
   duration: number;
   noteCount: number;
   offset: number;
@@ -74,18 +94,42 @@ export type RawBlockArea = {
   moveEvents: { endPosition: Vec; time: number; easeTypeX: number; easeTypeY: number }[];
   scaleEvents: { anchor: Vec; time: number; easeTypeX: number; easeTypeY: number; scale: Vec }[];
 };
+/** how a note looks when it isn't the default: alpha 0 to 1, `size` times its width, shown from `visibleTime`
+ * seconds before its time only, `yOffset` floor units further from its line */
+export type RawLook = { alpha?: number; size?: number; visibleTime?: number; yOffset?: number };
+export type RawTint = { startTime: number; endTime: number; start: number[]; end: number[] };
+export type UiPart = "pause" | "combonumber" | "combo" | "score" | "bar" | "name" | "level";
+/** what the official format can't say of a line. `looks` name a note by its place in `notesAbove` or
+ * `notesBelow` as written. a line with an `alpha` here is drawn by these keys, its official alpha is 0 */
+export type RawLineExtras = {
+  fakeAbove?: (RawNote & RawLook)[];
+  fakeBelow?: (RawNote & RawLook)[];
+  looks?: (RawLook & { above: 0 | 1; i: number })[];
+  texture?: string;
+  text?: { time: number; text: string }[];
+  ui?: UiPart;
+  z?: number;
+  alpha?: RawSegment[];
+  color?: RawTint[];
+  scaleX?: RawSegment[];
+  scaleY?: RawSegment[];
+};
+/** one entry per line of `judgeLineList`, times in the line's ticks like the chart's own */
+export type RawExtras = { lines: RawLineExtras[] };
 export type RawChart = {
   formatVersion: number;
   offset: number;
   judgeLineList: RawLine[];
   blockAreaList?: RawBlockArea[];
+  extras?: RawExtras;
 };
 
 export function parseChart(raw: RawChart): Chart {
   const { formatVersion } = raw;
   if (formatVersion !== 1 && formatVersion !== 3)
     throw new Error(`Unsupported chart format ${formatVersion}`);
-  const lines = raw.judgeLineList.map((line): Line => {
+  const lines = raw.judgeLineList.map((line, index): Line => {
+    const extra = raw.extras?.lines[index] ?? {};
     // chart times count 32nds of a beat at the line's BPM
     const sec = (time: number) => (time * 1.875) / line.bpm;
     const segments = (list: RawSegment[]) =>
@@ -116,36 +160,64 @@ export function parseChart(raw: RawChart): Chart {
       prev = { s, e: sec(ev.endTime), v: ev.value, fp };
       return prev;
     });
-    const notes = (list: RawNote[], above: boolean) =>
+    const notes = (list: (RawNote & RawLook)[] = [], above: boolean, fake?: true) =>
       list.map(
-        (n): Note => ({
-          type: n.type,
-          sec: sec(n.time),
-          holdSec: sec(n.holdTime),
-          x: n.positionX,
-          speed: n.speed,
-          fp: n.floorPosition,
+        ({ type, time, holdTime, positionX, speed, floorPosition, ...look }): Note => ({
+          type,
+          sec: sec(time),
+          holdSec: sec(holdTime),
+          x: positionX,
+          speed,
+          fp: floorPosition,
           above,
           multi: false,
+          ...look,
+          ...(fake && { fake }),
         }),
       );
+    const sides = [notes(line.notesBelow, false), notes(line.notesAbove, true)];
+    for (const { above, i, ...look } of extra.looks ?? []) Object.assign(sides[above]![i]!, look);
     return {
       bpm: line.bpm,
       speed,
       move: moves(line.judgeLineMoveEvents),
       rotate: segments(line.judgeLineRotateEvents),
       alpha: segments(line.judgeLineDisappearEvents),
-      notes: [...notes(line.notesAbove, true), ...notes(line.notesBelow, false)],
+      notes: [
+        ...sides[1]!,
+        ...sides[0]!,
+        ...notes(extra.fakeAbove, true, true),
+        ...notes(extra.fakeBelow, false, true),
+      ],
+      z: extra.z ?? 0,
+      ...(extra.alpha && {
+        drawn: {
+          texture: extra.texture,
+          text: extra.text?.map(({ time, text }) => ({ sec: sec(time), text })),
+          ui: extra.ui,
+          alpha: segments(extra.alpha),
+          color: extra.color?.map((ev) => ({
+            s: sec(ev.startTime),
+            e: sec(ev.endTime),
+            a: ev.start,
+            b: ev.end,
+          })),
+          scaleX: extra.scaleX && segments(extra.scaleX),
+          scaleY: extra.scaleY && segments(extra.scaleY),
+        },
+      }),
     };
   });
-  const all = lines.flatMap((line) => line.notes);
+  const shown = lines.flatMap((line) => line.notes);
   const perMs = new Map<number, number>();
   const ms = (n: Note) => Math.round(n.sec * 1000);
-  for (const n of all) perMs.set(ms(n), (perMs.get(ms(n)) ?? 0) + 1);
-  for (const n of all) n.multi = perMs.get(ms(n))! > 1;
+  for (const n of shown) perMs.set(ms(n), (perMs.get(ms(n)) ?? 0) + 1);
+  for (const n of shown) n.multi = perMs.get(ms(n))! > 1;
+  const all = shown.filter((n) => !n.fake);
   const judged = all.map((n) => n.sec + n.holdSec).sort((a, b) => a - b);
   return {
     lines,
+    order: lines.toSorted((a, b) => a.z - b.z),
     duration: (judged.at(-1) ?? 0) + 1,
     noteCount: all.length,
     offset: raw.offset,

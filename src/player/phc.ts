@@ -519,17 +519,19 @@ function code(rc: Coder, m: Model) {
 // modes 2 and 4 carry a patch that only restores how numbers were written in the raw text, so it's ignored
 export function decodePhc(data: Uint8Array): RawChart {
   const mode = data[0];
-  // the chart without its block areas, then its ',"blockAreaList":[...]}' text deflated
-  if (mode === 5) {
+  // another mode's chart, then a deflated text: its ',"blockAreaList":[...]}' (5) or its extras' json (6)
+  if (mode === 5 || mode === 6) {
     const [length, at] = readVarint(data, 1);
-    if (!length || data[at] === 5) throw new Error("Broken .phc file");
+    if (!length || data[at]! >= mode) throw new Error("Broken .phc file");
     const [, tail] = readVarint(data, at + length);
     const text = strFromU8(inflateSync(data.subarray(tail)));
+    const chart = decodePhc(data.subarray(at, at + length));
+    if (mode === 6) return { ...chart, extras: JSON.parse(text) };
     // as f32, like every other value of the chart
     const blocks = JSON.parse(`{${text.slice(1)}`, (_, v) =>
       typeof v === "number" ? Math.fround(v) : v,
     );
-    return { ...decodePhc(data.subarray(at, at + length)), ...blocks };
+    return { ...chart, ...blocks };
   }
   let payload: Uint8Array;
   if (mode === 1 || mode === 3) payload = data.subarray(1);
@@ -584,20 +586,27 @@ export function decodePhc(data: Uint8Array): RawChart {
   } as RawChart;
 }
 
-// mode 1, wrapped in mode 5 when the chart has block areas
+function wrap(mode: number, inner: Uint8Array, text: string) {
+  const tail = strToU8(text);
+  const packed = deflateSync(tail, { level: 9 });
+  return new Uint8Array([
+    mode,
+    ...varint(inner.length),
+    ...inner,
+    ...varint(tail.length),
+    ...packed,
+  ]);
+}
+
+// mode 1, wrapped in mode 5 when the chart has block areas, then in mode 6 when it has extras
 export function encodePhc(raw: RawChart): Uint8Array {
+  if (raw.extras) {
+    const { extras, ...chart } = raw;
+    return wrap(6, encodePhc(chart), JSON.stringify(extras));
+  }
   if (raw.blockAreaList?.length) {
     const { blockAreaList, ...chart } = raw;
-    const inner = encodePhc(chart);
-    const tail = strToU8(`,"blockAreaList":${JSON.stringify(blockAreaList)}}`);
-    const packed = deflateSync(tail, { level: 9 });
-    return new Uint8Array([
-      5,
-      ...varint(inner.length),
-      ...inner,
-      ...varint(tail.length),
-      ...packed,
-    ]);
+    return wrap(5, encodePhc(chart), `,"blockAreaList":${JSON.stringify(blockAreaList)}}`);
   }
   const m: Model = {
     version: raw.formatVersion,
