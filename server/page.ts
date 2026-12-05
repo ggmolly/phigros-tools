@@ -12,6 +12,12 @@ export const scopeOf = (event: H3Event) => (getQuery(event).verified === "1" ? 1
 export const boardOf = (event: H3Event) => (getQuery(event).mods === "1" ? 2 : scopeOf(event));
 
 /** A JPEG answer, kept by browsers for `cache` (an hour by default). */
+/**
+ * How a card drawn when asked is encoded: mozjpeg's quantisation table and progressive scans without its trellis, 9%
+ * larger for a fifth of the time. The images made ahead of time keep mozjpeg.
+ */
+export const DRAWN = { quantisationTable: 3, progressive: true } as const;
+
 export const jpegResponse = (jpeg: Uint8Array, cache = "public, max-age=3600") =>
   new Response(new Uint8Array(jpeg), {
     headers: { "content-type": "image/jpeg", "cache-control": cache },

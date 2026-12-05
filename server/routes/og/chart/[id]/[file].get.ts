@@ -8,7 +8,7 @@ import { LEVELS } from "../../../../../src/modules";
 import { cached } from "../../../../cache";
 import { addressOf } from "../../../../client";
 import { siteFile, unescaped } from "../../../../files";
-import { jpegResponse } from "../../../../page";
+import { DRAWN, jpegResponse } from "../../../../page";
 import { limiter } from "../../../../socket";
 
 // a moment of a chart is drawn for each second asked: one address asks for a few, as link previews do
@@ -91,7 +91,7 @@ const moment = cached(
     );
     return sharp(base)
       .composite([{ input: Buffer.from(overlay), top: 0, left: 0 }])
-      .jpeg({ quality: 84, mozjpeg: true })
+      .jpeg({ quality: 84, ...DRAWN })
       .toBuffer();
   },
   { always: true, ttl: 0, max: 256 },
