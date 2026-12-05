@@ -1,5 +1,5 @@
 import type { Client, MessageCreateOptions, SendableChannels } from "discord.js";
-import type { Post } from "../src/bot";
+import type { ErrorPlace, Post } from "../src/bot";
 import { LEVEL_COLORS } from "../src/modules";
 import { releaseTag } from "../src/release";
 import { SITE } from "../src/site";
@@ -73,11 +73,88 @@ async function release(note: Extract<Post, { t: "release" }>): Promise<MessageCr
   };
 }
 
+const NEW = 0xff5c5c;
+const BACK = 0xffa24a;
+const KINDS: Record<string, string> = {
+  error: "Uncaught error",
+  promise: "Unhandled rejection",
+  render: "Render error",
+  lua: "Lua error",
+};
+// where an error happened, in the order shown: those too long to share a row come last
+const PLACES: [keyof ErrorPlace, string][] = [
+  ["phigrospp", "Phigros++"],
+  ["app", "App"],
+  ["game", "Game"],
+  ["os", "System"],
+  ["build", "Build"],
+  ["browser", "Browser"],
+  ["device", "Device"],
+  ["language", "Language"],
+  ["screen", "Screen"],
+  ["country", "Country"],
+  ["player", "Player"],
+  ["song", "Song"],
+  ["installed", "Mods installed"],
+];
+const WIDE = new Set(["song", "installed"]);
+const STACK = 1500; // what's shown of a stack, its first lines being where it broke
+const FENCE = "```";
+
+// a country's code as its flag: each letter has a regional indicator symbol of its own
+const flag = (country: string) =>
+  String.fromCodePoint(...[...country].map((letter) => 0x1f1a5 + letter.charCodeAt(0)));
+const shown = (field: keyof ErrorPlace, value: string) =>
+  field === "player"
+    ? `[${value}](${SITE}/players/${value})`
+    : field === "country"
+      ? `${flag(value)} ${value}`
+      : field === "installed"
+        ? value.replaceAll(" ", "\n")
+        : value;
+
+/** An error /admin hasn't seen before, or back after a fix, with where it happened and the start of its stack. */
+function error(told: Extract<Post, { t: "error" }>): MessageCreateOptions {
+  const { path, ...place } = told.place;
+  const where = told.source === "page" ? `[${path}](${SITE}${path})` : path;
+  // a stack's first line only says again what broke: lua's is "stack traceback:", a browser's the message
+  const [first = "", ...rest] = told.stack.split("\n");
+  const lines =
+    first.includes(told.message) || first === "stack traceback:" ? rest : [first, ...rest];
+  const stack = lines.join("\n").replaceAll("\t", "  ").slice(0, STACK).replaceAll(FENCE, "'''");
+  return {
+    embeds: [
+      {
+        author: {
+          name: `${told.source === "game" ? "Game" : "Page"} error${told.fixed ? `, back after the fix in ${told.fixed}` : ""}`,
+        },
+        title: told.message.split("\n")[0]!.slice(0, 256),
+        url: `${SITE}/admin?tab=errors&source=${told.source}`,
+        description: [path && `On ${where}`, stack && `${FENCE}\n${stack}\n${FENCE}`]
+          .filter(Boolean)
+          .join("\n"),
+        color: told.fixed ? BACK : NEW,
+        fields: PLACES.filter(([field]) => place[field]).map(([field, name]) => ({
+          name,
+          value: shown(field, place[field]!).slice(0, 1024),
+          inline: !WIDE.has(field),
+        })),
+        footer: { text: KINDS[told.kind] ?? told.kind },
+        timestamp: new Date(told.date).toISOString(),
+      },
+    ],
+  };
+}
+
+const CHANNELS = {
+  rank: config.RANKS_CHANNEL,
+  release: config.RELEASES_CHANNEL,
+  error: config.ERRORS_CHANNEL,
+};
+
 /** Posts it in its channel. */
 export async function send(client: Client, post: Post) {
-  const [channel, message] =
-    post.t === "rank"
-      ? [config.RANKS_CHANNEL, await rank(post)]
-      : [config.RELEASES_CHANNEL, await release(post)];
-  await ((await client.channels.fetch(channel)) as SendableChannels).send(message);
+  const message =
+    post.t === "rank" ? await rank(post) : post.t === "release" ? await release(post) : error(post);
+  await ((await client.channels.fetch(CHANNELS[post.t])) as SendableChannels).send(message);
 }

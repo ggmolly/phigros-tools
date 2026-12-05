@@ -1,9 +1,11 @@
 import { assertBodySize, defineHandler, getCookie } from "nitro/h3";
 import { UAParser } from "ua-parser-js";
 import * as v from "valibot";
+import { catalogSong } from "../../../src/catalog";
 import { today } from "../../cache";
 import { clientOf, countryOf, visitorOf } from "../../client";
-import { log } from "../../log";
+import { announceError } from "../../discord";
+import { build, log } from "../../log";
 import { SESSION, sessionClaim } from "../../session";
 
 const cut = (length: number) =>
@@ -52,13 +54,35 @@ export default defineHandler(async (event) => {
   const day = today();
   if (clientOf(event.req) === "bot" || over(visitorOf(event.req, day), EACH) || over("", ALL))
     return new Response(null, { status: 204 });
-  const game = report.output.kind === "lua";
+  const told = report.output;
+  const game = told.kind === "lua";
   const { browser, device } = UAParser(event.req.headers.get("user-agent") ?? "");
-  log.warn(game ? "game.error" : "client.error", {
-    ...report.output,
+  const seen = {
     ...(!game && { browser: browser.name, device: device.type ?? "desktop" }),
     country: countryOf(event.req) ?? undefined,
     player: sessionClaim(getCookie(event, SESSION))?.id,
-  });
+  };
+  log.warn(game ? "game.error" : "client.error", { ...told, ...seen });
+  // what's left once the report's own fields are out is where it happened (path, and what ran the game)
+  const { kind, message, stack, native, modifiers, song, difficulty, replay, ...place } = told;
+  const played = [
+    song && (catalogSong(song)?.title ?? song),
+    difficulty && `[${difficulty}]`,
+    replay && "(replay)",
+  ];
+  void announceError(
+    {
+      source: game ? "game" : "page",
+      kind,
+      message,
+      stack,
+      place: {
+        ...place,
+        ...seen,
+        ...(game ? { song: song && played.filter(Boolean).join(" ") } : { build }),
+      },
+    },
+    (game ? told.phigrospp : build) ?? "",
+  ).catch((error) => log.error("error.post.failed", { error }));
   return new Response(null, { status: 204 });
 });

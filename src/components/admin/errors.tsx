@@ -1,6 +1,7 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { Asked } from "../../admin";
+import { isBack, newer, shape } from "../../errors";
 import { Columns, Shares, Spark } from "../plots";
 import {
   Act,
@@ -102,13 +103,6 @@ const said = (row: Line) =>
     : [row._msg?.endsWith(".error") ? "" : row._msg, row.error || row.message]
         .filter(Boolean)
         .join(": ");
-// the same error on two devices differs by the folders its files are in and by the ids in it: they're one
-const shape = (text: string) =>
-  text
-    .replace(/(^|[\s'"(])(?:\/[^\s/:'"]+){2,}\//g, "$1…/")
-    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f-]{22}/gi, "…");
-const newer = (version: string, than: string) =>
-  version.localeCompare(than, "en", { numeric: true }) > 0;
 
 type Mark = Asked["marks"][number];
 interface Issue {
@@ -303,11 +297,8 @@ export function ErrorsTab() {
     );
     if (!mark) continue;
     issue.mark = mark;
-    // fixed after a release of Phigros++: a later one has it. after a build of the site: another one has it since
     const back = [...issue.versions].some(([version, seen]) =>
-      issue.source === "game"
-        ? newer(version, mark.version)
-        : version !== mark.version && seen.first > mark.at,
+      isBack(issue.source, mark, version, seen.first),
     );
     issue.state = mark.state === "read" ? "read" : back ? "back" : "fixed";
   }

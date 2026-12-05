@@ -16,7 +16,31 @@ export interface Totals {
   seconds: number;
 }
 
-/** A verified replay that took a better place in a chart's top 10, or a release note with what a post shows of it. */
+/** Where an error happened, as told: the build, browser and device of a page, what ran the game's Lua. */
+export type ErrorPlace = Partial<
+  Record<
+    | "path"
+    | "build"
+    | "browser"
+    | "device"
+    | "phigrospp"
+    | "app"
+    | "game"
+    | "os"
+    | "language"
+    | "screen"
+    | "song"
+    | "installed"
+    | "country"
+    | "player",
+    string
+  >
+>;
+
+/**
+ * A verified replay that took a better place in a chart's top 10, a release note with what a post shows of it, or an
+ * error /admin hasn't seen before (or back after a fix) for the admins.
+ */
 export type Post =
   | {
       t: "rank";
@@ -44,6 +68,17 @@ export type Post =
       /** Its headings, and the files of its first images under /releases/. */
       sections: string[];
       posters: string[];
+    }
+  | {
+      t: "error";
+      source: "page" | "game";
+      kind: string;
+      message: string;
+      stack: string;
+      /** The version it was said fixed in, when it's back. */
+      fixed?: string;
+      place: ErrorPlace;
+      date: number;
     };
 
 /** What the broker carries to the bot: `from` is the process that sent it, whose `time` only goes forward. */

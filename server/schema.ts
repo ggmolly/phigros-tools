@@ -320,6 +320,16 @@ export const error_marks = pgTable(
   },
   (t) => [primaryKey({ columns: [t.source, t.message] })],
 );
+// the errors posted to the admins' Discord channel (server/discord.ts), each once, then again once it's back after a fix
+export const error_posts = pgTable(
+  "error_posts",
+  {
+    source: text().notNull(),
+    message: text().notNull(),
+    at: ms().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.source, t.message] })],
+);
 // how many players were seen within a day, a week and a month of the day's last hour (server/worker.ts): a player
 // keeps only when they were last seen, so these can't be counted again later
 export const seen_days = pgTable("seen_days", {
