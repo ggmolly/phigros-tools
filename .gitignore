@@ -12,7 +12,7 @@ public/covers/*.og.jpg
 public/music/
 scripts/
 
-# local SQLite DB + secret config
+# local data + secret config
 data/
 
 # OS / editor
