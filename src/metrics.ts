@@ -1,4 +1,10 @@
-import { type CatalogSong, canonicalSongId, catalogSong, catalogSongs } from "./catalog";
+import {
+  type CatalogSong,
+  canonicalSongId,
+  catalogSong,
+  catalogSongs,
+  compareText,
+} from "./catalog";
 import { LEVELS, type SongRecord, type Summary } from "./modules";
 
 type Ruleset = "legacy-b19" | "b30";
@@ -52,7 +58,7 @@ function rulesetForGameVersion(gameVersion?: number): Ruleset {
 }
 
 function order(a: ChartMetric, b: ChartMetric) {
-  return b.rks - a.rks || a.songId.localeCompare(b.songId) || a.levelIndex - b.levelIndex;
+  return b.rks - a.rks || compareText(a.songId, b.songId) || a.levelIndex - b.levelIndex;
 }
 
 function chartMetrics(document: {
