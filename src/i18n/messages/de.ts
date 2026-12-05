@@ -597,6 +597,7 @@ export const de = {
     description:
       "Von Spielern erstellte Mods für Phigros++. Installiere eine im Tab Mods der Spieleinstellungen oder öffne sie von hier aus im Spiel.",
     by: (author: string) => `von ${author}`,
+    updated: (date: string) => `Aktualisiert am ${date}`,
     verified: "Verifizierter Autor",
     openNote:
       "Die Schaltfläche öffnet die Mod in Phigros++ auf dem Gerät, auf dem diese Seite gelesen wird. Mods laufen mit deinem phigros.tools-Schlüssel, füge also nur Mods hinzu, denen du vertraust.",

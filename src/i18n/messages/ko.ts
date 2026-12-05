@@ -587,6 +587,7 @@ export const ko = {
     description:
       "플레이어가 만든 Phigros++용 모드입니다. 게임 설정의 Mods 탭에서 설치하거나 여기에서 게임으로 열 수 있습니다.",
     by: (author: string) => `제작: ${author}`,
+    updated: (date: string) => `${date} 업데이트`,
     verified: "인증된 제작자",
     openNote:
       "버튼을 누르면 이 페이지를 보고 있는 기기의 Phigros++에서 모드가 열립니다. 모드는 phigros.tools 키로 실행되므로 신뢰하는 모드만 추가하세요.",

@@ -596,6 +596,7 @@ export const ms = {
     description:
       "Mod yang dibuat oleh pemain untuk Phigros++. Pasang dari tab Mods dalam tetapan permainan, atau buka dalam permainan dari sini.",
     by: (author: string) => `oleh ${author}`,
+    updated: (date: string) => `Dikemas kini ${date}`,
     verified: "Pembangun disahkan",
     openNote:
       "Butang ini membuka mod dalam Phigros++ pada peranti tempat halaman ini dibaca. Mod berjalan dengan kunci phigros.tools anda, jadi tambah mod yang anda percayai sahaja.",

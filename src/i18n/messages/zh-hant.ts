@@ -571,6 +571,7 @@ export const zhHant = {
     description:
       "玩家為 Phigros++ 製作的模組。可在遊戲設定的 Mods 分頁中安裝，也可從這裡在遊戲中開啟。",
     by: (author: string) => `作者：${author}`,
+    updated: (date: string) => `更新於 ${date}`,
     verified: "已驗證的作者",
     openNote:
       "按鈕會在瀏覽此頁面的裝置上用 Phigros++ 開啟該模組。模組可以使用你的 phigros.tools 金鑰，請只加入你信任的模組。",

@@ -45,7 +45,7 @@ function ModPage() {
           <section className="panel mod mod-hero">
             {shown && <ModMedia {...shown} slanted />}
             <h1 className="mod-name">{mod.name}</h1>
-            <ModFacts mod={mod} />
+            <ModFacts mod={mod} dated />
             <p className="mod-text meta">{p.openNote}</p>
             <ModLinks mod={mod} />
           </section>
