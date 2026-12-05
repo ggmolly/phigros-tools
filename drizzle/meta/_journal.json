@@ -50,6 +50,13 @@
       "when": 1796479580472,
       "tag": "0006_seen-days",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796489567180,
+      "tag": "0007_error-posts",
+      "breakpoints": true
     }
   ]
 }
