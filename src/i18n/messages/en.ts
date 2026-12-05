@@ -9,6 +9,7 @@ export const en = {
     mods: "Mods",
     devices: "Devices",
     friends: "Friends",
+    favourites: "Favourites",
     phigrospp: "Phigros++",
     editor: "Editor",
     profile: "Profile",
@@ -212,6 +213,12 @@ export const en = {
     noCharts: "No chart has plays yet. Play one with Phigros++ to be the first.",
     description:
       "Phigros players ranked by RKS, and the best plays on each chart, from players who sync their plays with Phigros++.",
+  },
+  favourites: {
+    star: "Favourite",
+    starred: "Favourited",
+    unstar: (title: string) => `Remove ${title} from your favourites`,
+    empty: "No favourite yet. Star a song on its page here, or on the song list in Phigros++.",
   },
   friends: {
     add: "Add a friend",

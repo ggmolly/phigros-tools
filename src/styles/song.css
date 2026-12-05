@@ -197,3 +197,24 @@
 .records-cta > div {
   flex: 1 1 20rem;
 }
+/* the song's star for the signed-in profile, filled once it's a favourite */
+.star-button {
+  align-self: flex-start;
+}
+.star-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+[aria-pressed="true"] > .star-icon {
+  fill: var(--phi);
+  stroke: var(--phi);
+}
+.gallery-star:hover > .star-icon {
+  fill: none;
+  stroke: currentcolor;
+}

@@ -20,6 +20,7 @@ import { Route as RksRouteImport } from './routes/rks'
 import { Route as StartRouteImport } from './routes/start'
 import { Route as ToolIndexRouteImport } from './routes/_tool.index'
 import { Route as ToolDevicesRouteImport } from './routes/_tool.devices'
+import { Route as ToolFavouritesRouteImport } from './routes/_tool.favourites'
 import { Route as ToolFriendsRouteImport } from './routes/_tool.friends'
 import { Route as ToolInRouteImport } from './routes/_tool.in'
 import { Route as ToolRecordsRouteImport } from './routes/_tool.records'
@@ -95,6 +96,11 @@ const ToolIndexRoute = ToolIndexRouteImport.update({
 const ToolDevicesRoute = ToolDevicesRouteImport.update({
   id: '/devices',
   path: '/devices',
+  getParentRoute: () => ToolRoute,
+} as any)
+const ToolFavouritesRoute = ToolFavouritesRouteImport.update({
+  id: '/favourites',
+  path: '/favourites',
   getParentRoute: () => ToolRoute,
 } as any)
 const ToolFriendsRoute = ToolFriendsRouteImport.update({
@@ -219,6 +225,7 @@ export interface FileRoutesByFullPath {
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
   '/devices': typeof ToolDevicesRoute
+  '/favourites': typeof ToolFavouritesRoute
   '/friends': typeof ToolFriendsRoute
   '/in': typeof ToolInRoute
   '/records': typeof ToolRecordsRoute
@@ -250,6 +257,7 @@ export interface FileRoutesByTo {
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
   '/devices': typeof ToolDevicesRoute
+  '/favourites': typeof ToolFavouritesRoute
   '/friends': typeof ToolFriendsRoute
   '/in': typeof ToolInRoute
   '/records': typeof ToolRecordsRoute
@@ -286,6 +294,7 @@ export interface FileRoutesById {
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
   '/_tool/devices': typeof ToolDevicesRoute
+  '/_tool/favourites': typeof ToolFavouritesRoute
   '/_tool/friends': typeof ToolFriendsRoute
   '/_tool/in': typeof ToolInRoute
   '/_tool/records': typeof ToolRecordsRoute
@@ -323,6 +332,7 @@ export interface FileRouteTypes {
     | '/rks'
     | '/start'
     | '/devices'
+    | '/favourites'
     | '/friends'
     | '/in'
     | '/records'
@@ -354,6 +364,7 @@ export interface FileRouteTypes {
     | '/rks'
     | '/start'
     | '/devices'
+    | '/favourites'
     | '/friends'
     | '/in'
     | '/records'
@@ -389,6 +400,7 @@ export interface FileRouteTypes {
     | '/rks'
     | '/start'
     | '/_tool/devices'
+    | '/_tool/favourites'
     | '/_tool/friends'
     | '/_tool/in'
     | '/_tool/records'
@@ -519,6 +531,13 @@ declare module '@tanstack/react-router' {
       path: '/devices'
       fullPath: '/devices'
       preLoaderRoute: typeof ToolDevicesRouteImport
+      parentRoute: typeof ToolRoute
+    }
+    '/_tool/favourites': {
+      id: '/_tool/favourites'
+      path: '/favourites'
+      fullPath: '/favourites'
+      preLoaderRoute: typeof ToolFavouritesRouteImport
       parentRoute: typeof ToolRoute
     }
     '/_tool/friends': {
@@ -680,6 +699,7 @@ declare module '@tanstack/react-router' {
 
 interface ToolRouteChildren {
   ToolDevicesRoute: typeof ToolDevicesRoute
+  ToolFavouritesRoute: typeof ToolFavouritesRoute
   ToolFriendsRoute: typeof ToolFriendsRoute
   ToolInRoute: typeof ToolInRoute
   ToolRecordsRoute: typeof ToolRecordsRoute
@@ -688,6 +708,7 @@ interface ToolRouteChildren {
 
 const ToolRouteChildren: ToolRouteChildren = {
   ToolDevicesRoute: ToolDevicesRoute,
+  ToolFavouritesRoute: ToolFavouritesRoute,
   ToolFriendsRoute: ToolFriendsRoute,
   ToolInRoute: ToolInRoute,
   ToolRecordsRoute: ToolRecordsRoute,

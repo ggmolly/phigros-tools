@@ -109,3 +109,66 @@ export function ChapterLink({ chapter, className }: { chapter: string; className
     </Link>
   );
 }
+
+/**
+ * Songs as their covers, each showing its title, artist, illustrator and charters on hover, with `action` over its
+ * corner. With `captions`, each one's title and artist also stay under it.
+ */
+export function SongGallery({
+  songs,
+  label,
+  empty,
+  captions,
+  action,
+}: {
+  songs: CatalogSong[];
+  label: string;
+  empty?: string;
+  captions?: boolean;
+  action?: (song: CatalogSong) => React.ReactNode;
+}) {
+  const t = useT();
+  return (
+    <ul className="gallery" aria-label={label}>
+      {songs.map((song) => (
+        <li key={song.id}>
+          <Link to="/charts/$id" params={{ id: song.id }} className="gallery-card">
+            <img
+              src={gameFile(`/covers/${song.id}.thumb.avif`)}
+              srcSet={`${gameFile(`/covers/${song.id}.thumb.avif`)} 256w, ${gameFile(`/covers/${song.id}.avif`)} 1024w`}
+              sizes="(max-width: 40em) 50vw, 15rem"
+              width={256}
+              height={135}
+              loading="lazy"
+              decoding="async"
+              alt=""
+            />
+            <span className="gallery-info">
+              <span className="gallery-title">{song.title}</span>
+              <span className="gallery-line">{song.artist}</span>
+              {song.illustrator && (
+                <span className="gallery-line">{t.charts.illustration(song.illustrator)}</span>
+              )}
+              {LEVELS.map(
+                (level, index) =>
+                  song.charters[index] && (
+                    <span key={level} className="gallery-line">
+                      <Difficulty level={level} /> {song.charters[index]}
+                    </span>
+                  ),
+              )}
+            </span>
+          </Link>
+          {captions && (
+            <span className="gallery-caption">
+              <span className="record-title">{song.title}</span>
+              <span className="record-artist">{song.artist}</span>
+            </span>
+          )}
+          {action?.(song)}
+        </li>
+      ))}
+      {empty && songs.length === 0 && <li className="meta empty-row">{empty}</li>}
+    </ul>
+  );
+}

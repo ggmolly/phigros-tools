@@ -299,6 +299,13 @@ export const challenges = pgTable(
   (t) => [index().on(t.to), index().on(t.from), index().on(t.replay)],
 );
 
+// a song a player starred, in the game or on the site (server/favourites.ts), named as the site names songs
+export const favourites = pgTable(
+  "favourites",
+  { player: owner(), song: text().notNull(), added: ms().notNull() },
+  (t) => [primaryKey({ columns: [t.player, t.song] })],
+);
+
 // a page seen (routes/api/beacon.post.ts): no address, and a visitor's hash changes every day. only the user agent of
 // a bot is kept. they go after 90 days, each day's totals staying in event_days (server/worker.ts)
 export const events = pgTable(

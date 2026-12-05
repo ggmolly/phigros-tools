@@ -11,6 +11,7 @@ export const zh = {
     mods: "模组",
     devices: "设备",
     friends: "好友",
+    favourites: "收藏",
     phigrospp: "Phigros++",
     editor: "编辑器",
     profile: "个人资料",
@@ -211,6 +212,12 @@ export const zh = {
     noCharts: "还没有谱面有游玩记录。用 Phigros++ 玩一首，成为第一个。",
     description:
       "按 RKS 排名的 Phigros 玩家，以及每张谱面的最佳成绩，来自使用 Phigros++ 同步的玩家。",
+  },
+  favourites: {
+    star: "收藏",
+    starred: "已收藏",
+    unstar: (title: string) => `从收藏中移除 ${title}`,
+    empty: "还没有收藏。可以在这里的歌曲页面收藏，或在 Phigros++ 的歌曲列表中收藏。",
   },
   friends: {
     add: "添加好友",

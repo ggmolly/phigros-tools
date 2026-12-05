@@ -11,6 +11,7 @@ export const ms = {
     mods: "Mod",
     devices: "Peranti",
     friends: "Rakan",
+    favourites: "Kegemaran",
     phigrospp: "Phigros++",
     editor: "Editor",
     profile: "Profil",
@@ -216,6 +217,13 @@ export const ms = {
       "Belum ada carta yang dimainkan. Mainkan satu dengan Phigros++ untuk menjadi yang pertama.",
     description:
       "Pemain Phigros disusun mengikut RKS dan permainan terbaik bagi setiap carta, daripada pemain yang menyegerak dengan Phigros++.",
+  },
+  favourites: {
+    star: "Kegemaran",
+    starred: "Dalam kegemaran",
+    unstar: (title: string) => `Buang ${title} daripada kegemaran`,
+    empty:
+      "Belum ada kegemaran. Tandakan lagu di halamannya di sini, atau dalam senarai lagu Phigros++.",
   },
   friends: {
     add: "Tambah rakan",

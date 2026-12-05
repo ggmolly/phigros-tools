@@ -11,6 +11,7 @@ export const ko = {
     mods: "모드",
     devices: "기기",
     friends: "친구",
+    favourites: "즐겨찾기",
     phigrospp: "Phigros++",
     editor: "에디터",
     profile: "프로필",
@@ -213,6 +214,13 @@ export const ko = {
       "아직 플레이 기록이 있는 채보가 없습니다. Phigros++로 플레이해서 첫 번째가 되어 보세요.",
     description:
       "RKS 순 Phigros 플레이어 순위와 각 채보의 최고 기록입니다. Phigros++로 동기화하는 플레이어의 기록입니다.",
+  },
+  favourites: {
+    star: "즐겨찾기",
+    starred: "즐겨찾기됨",
+    unstar: (title: string) => `${title}을(를) 즐겨찾기에서 제거`,
+    empty:
+      "아직 즐겨찾기가 없습니다. 여기의 곡 페이지나 Phigros++의 곡 목록에서 곡을 즐겨찾기하세요.",
   },
   friends: {
     add: "친구 추가",

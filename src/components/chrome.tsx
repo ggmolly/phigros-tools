@@ -77,6 +77,7 @@ export type TabId =
   | "/"
   | "/records"
   | "/friends"
+  | "/favourites"
   | "/devices"
   | "/charts"
   | "/leaderboard"
@@ -89,6 +90,7 @@ const TAB_KEY = {
   "/": "overview",
   "/records": "records",
   "/friends": "friends",
+  "/favourites": "favourites",
   "/devices": "devices",
   "/charts": "charts",
   "/leaderboard": "leaderboard",
@@ -118,9 +120,9 @@ function LanguageSwitch() {
   );
 }
 
-/** The tool's tabs: a signed-in profile has Records, Friends and Devices beside its Overview. */
+/** The tool's tabs: a signed-in profile has Records, Friends, Favourites and Devices beside its Overview. */
 export function toolTabs(signedIn: boolean): TabId[] {
-  return signedIn ? ["/", "/records", "/friends", "/devices"] : ["/"];
+  return signedIn ? ["/", "/records", "/friends", "/favourites", "/devices"] : ["/"];
 }
 
 /** The signed-in player, as the game shows them at the top of every screen, leading to their profile. */

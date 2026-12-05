@@ -11,6 +11,7 @@ export const id = {
     mods: "Mod",
     devices: "Perangkat",
     friends: "Teman",
+    favourites: "Favorit",
     phigrospp: "Phigros++",
     editor: "Editor",
     profile: "Profil",
@@ -215,6 +216,12 @@ export const id = {
       "Belum ada chart yang dimainkan. Mainkan satu dengan Phigros++ untuk jadi yang pertama.",
     description:
       "Pemain Phigros diurutkan menurut RKS dan permainan terbaik di setiap chart, dari pemain yang menyinkronkan dengan Phigros++.",
+  },
+  favourites: {
+    star: "Favoritkan",
+    starred: "Difavoritkan",
+    unstar: (title: string) => `Hapus ${title} dari favorit`,
+    empty: "Belum ada favorit. Tandai lagu di halamannya di sini, atau di daftar lagu Phigros++.",
   },
   friends: {
     add: "Tambah teman",
