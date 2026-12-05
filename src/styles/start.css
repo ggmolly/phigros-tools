@@ -154,11 +154,6 @@
   margin-top: 1rem;
   align-items: center;
 }
-.rebuild-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.625rem;
-}
 .rebuild-rows {
   display: grid;
   gap: 0.375rem;

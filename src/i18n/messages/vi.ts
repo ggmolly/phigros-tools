@@ -11,7 +11,6 @@ export const vi = {
     mods: "Mod",
     devices: "Thiết bị",
     friends: "Bạn bè",
-    favourites: "Yêu thích",
     phigrospp: "Phigros++",
     editor: "Trình soạn",
     profile: "Hồ sơ",
@@ -220,7 +219,7 @@ export const vi = {
   favourites: {
     star: "Yêu thích",
     starred: "Đã yêu thích",
-    unstar: (title: string) => `Bỏ ${title} khỏi mục yêu thích`,
+    filter: "Yêu thích",
     empty:
       "Chưa có bài yêu thích nào. Đánh dấu một bài trên trang của nó ở đây, hoặc trong danh sách bài hát của Phigros++.",
   },

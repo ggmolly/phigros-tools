@@ -11,7 +11,6 @@ export const zh = {
     mods: "模组",
     devices: "设备",
     friends: "好友",
-    favourites: "收藏",
     phigrospp: "Phigros++",
     editor: "编辑器",
     profile: "个人资料",
@@ -216,7 +215,7 @@ export const zh = {
   favourites: {
     star: "收藏",
     starred: "已收藏",
-    unstar: (title: string) => `从收藏中移除 ${title}`,
+    filter: "收藏",
     empty: "还没有收藏。可以在这里的歌曲页面收藏，或在 Phigros++ 的歌曲列表中收藏。",
   },
   friends: {

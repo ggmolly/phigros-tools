@@ -45,6 +45,20 @@
   outline-offset: -2px; /* inside the clip-path */
   background: #e8f6ff;
 }
+/* a switch with its label beside it, among a list's filters */
+.switch-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+.filters .switch {
+  --w: 6.5rem;
+  --thumb: 2.875rem;
+  height: 2.5rem;
+}
+.filters .switch-check {
+  width: 1.375rem;
+}
 .select {
   display: inline-flex;
   flex-direction: column;

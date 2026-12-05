@@ -11,7 +11,6 @@ export const ms = {
     mods: "Mod",
     devices: "Peranti",
     friends: "Rakan",
-    favourites: "Kegemaran",
     phigrospp: "Phigros++",
     editor: "Editor",
     profile: "Profil",
@@ -221,7 +220,7 @@ export const ms = {
   favourites: {
     star: "Kegemaran",
     starred: "Dalam kegemaran",
-    unstar: (title: string) => `Buang ${title} daripada kegemaran`,
+    filter: "Kegemaran",
     empty:
       "Belum ada kegemaran. Tandakan lagu di halamannya di sini, atau dalam senarai lagu Phigros++.",
   },

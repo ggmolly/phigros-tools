@@ -11,7 +11,6 @@ export const ja = {
     mods: "Mod",
     devices: "デバイス",
     friends: "フレンド",
-    favourites: "お気に入り",
     phigrospp: "Phigros++",
     editor: "エディター",
     profile: "プロフィール",
@@ -217,7 +216,7 @@ export const ja = {
   favourites: {
     star: "お気に入り",
     starred: "お気に入り済み",
-    unstar: (title: string) => `${title} をお気に入りから外す`,
+    filter: "お気に入り",
     empty:
       "お気に入りはまだありません。ここの曲ページか、Phigros++ の曲リストで曲をお気に入りにできます。",
   },

@@ -11,7 +11,6 @@ export const zhHant = {
     mods: "模組",
     devices: "裝置",
     friends: "好友",
-    favourites: "收藏",
     phigrospp: "Phigros++",
     editor: "編輯器",
     profile: "個人資料",
@@ -216,7 +215,7 @@ export const zhHant = {
   favourites: {
     star: "收藏",
     starred: "已收藏",
-    unstar: (title: string) => `從收藏中移除 ${title}`,
+    filter: "收藏",
     empty: "還沒有收藏。可以在這裡的歌曲頁面收藏，或在 Phigros++ 的歌曲列表中收藏。",
   },
   friends: {

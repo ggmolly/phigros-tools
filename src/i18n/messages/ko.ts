@@ -11,7 +11,6 @@ export const ko = {
     mods: "모드",
     devices: "기기",
     friends: "친구",
-    favourites: "즐겨찾기",
     phigrospp: "Phigros++",
     editor: "에디터",
     profile: "프로필",
@@ -218,7 +217,7 @@ export const ko = {
   favourites: {
     star: "즐겨찾기",
     starred: "즐겨찾기됨",
-    unstar: (title: string) => `${title}을(를) 즐겨찾기에서 제거`,
+    filter: "즐겨찾기",
     empty:
       "아직 즐겨찾기가 없습니다. 여기의 곡 페이지나 Phigros++의 곡 목록에서 곡을 즐겨찾기하세요.",
   },

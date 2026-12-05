@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
-import { catalogSong } from "../catalog";
 import { useT } from "../i18n";
 import { useSave } from "../save-context";
 import type { Credential } from "../store";
-import { SongGallery } from "./song-table";
 
 /** The signed-in profile's favourite songs while a page shows them, and what stars one (src/favourites.ts). */
-function useFavourites(credential: Credential) {
+export function useFavourites(credential: Credential | undefined) {
   const { fail } = useSave();
   const [songs, setSongs] = useState<string[]>();
-  const signer = credential.signer!;
+  const signer = credential?.signer;
   // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail and the signer are that profile's).
   useEffect(() => {
-    void import("../favourites").then((api) => api.listFavourites(signer)).then(setSongs, fail);
-  }, [credential.playerId]);
+    setSongs(undefined);
+    if (signer)
+      void import("../favourites").then((api) => api.listFavourites(signer)).then(setSongs, fail);
+  }, [credential?.playerId]);
   const star = (song: string, on: boolean) => {
+    if (!signer) return;
     // shown at once, then as the server has it: a refusal puts the star back as it was
     setSongs((list) => (on ? [song, ...(list ?? [])] : list?.filter((id) => id !== song)));
     void import("../favourites")
@@ -49,42 +50,5 @@ export function FavouriteStar({ credential, song }: { credential: Credential; so
       <Star />
       {on ? t.favourites.starred : t.favourites.star}
     </button>
-  );
-}
-
-/** The signed-in profile's favourite songs, the last starred first, each with its star to take it away. */
-export function FavouritesPanel({ credential }: { credential: Credential }) {
-  const t = useT();
-  const { songs, star } = useFavourites(credential);
-  // a song the site doesn't know yet (starred in a newer game) waits until it does
-  const known = songs?.flatMap((id) => catalogSong(id) ?? []);
-  return (
-    <section className="panel" aria-labelledby="favourites-heading">
-      <div className="panel-head">
-        <h2 id="favourites-heading" className="panel-title">
-          {t.tabs.favourites}
-        </h2>
-      </div>
-      {known?.length === 0 && <p className="meta">{t.favourites.empty}</p>}
-      {known && (
-        <SongGallery
-          songs={known}
-          label={t.tabs.favourites}
-          captions
-          action={(song) => (
-            <button
-              type="button"
-              className="gallery-star"
-              aria-pressed="true"
-              aria-label={t.favourites.unstar(song.title)}
-              title={t.favourites.unstar(song.title)}
-              onClick={() => star(song.id, false)}
-            >
-              <Star />
-            </button>
-          )}
-        />
-      )}
-    </section>
   );
 }

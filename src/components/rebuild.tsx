@@ -320,7 +320,7 @@ export function Rebuild() {
             }}
           />
           <DifficultyFilter value={level} onChange={setLevel} />
-          <span className="rebuild-switch">
+          <span className="switch-field">
             <Switch checked={typedOnly} label={r.typed} onChange={setTypedOnly} />
             {r.typed}
           </span>
