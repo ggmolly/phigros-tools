@@ -605,6 +605,7 @@ export const ko = {
     ios4: "`Phigros++.ipa`를 기기로 보내고, SideStore를 열어 My Apps의 + 버튼으로 추가하세요. 무료 Apple ID는 7일 동안 서명하며, SideStore가 백그라운드에서 갱신합니다.",
     patchDrop: "복호화된 IPA를 여기에 놓거나 선택하세요.",
     patchChoose: "IPA 선택",
+    patchChannel: "업데이트 채널",
     patchPack: (version: string, games: string) =>
       `Phigros ${games}에서 실행되는 Phigros++ ${version}입니다.`,
     patchWorking: "IPA를 패치하는 중…",

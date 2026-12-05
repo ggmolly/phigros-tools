@@ -35,8 +35,10 @@ function QrCode({ text }: { text: string }) {
 
 export const Route = createFileRoute("/phigrospp")({
   // the answer is the address, so each platform's steps can be linked
-  validateSearch: (search): { device?: (typeof DEVICES)[number] } => ({
+  // the game links the iOS patch of its Updates channel (channel=beta)
+  validateSearch: (search): { device?: (typeof DEVICES)[number]; channel?: "beta" } => ({
     device: DEVICES.find((device) => device === search.device),
+    channel: search.channel === "beta" ? "beta" : undefined,
   }),
   // the release note that shows the game's Profile settings, where the last step happens
   loader: () => getRelease({ data: "sync-and-profile" }),
@@ -55,7 +57,7 @@ export const Route = createFileRoute("/phigrospp")({
 function PhigrosppPage() {
   const t = useT();
   const p = t.pppPage;
-  const { device } = Route.useSearch();
+  const { device, channel } = Route.useSearch();
   const { i18n } = Route.useRouteContext();
   const android = device === "android";
   const profile = Route.useLoaderData()?.note.blocks.find(
@@ -85,7 +87,7 @@ function PhigrosppPage() {
       ]
     : [
         { text: p.ios1 },
-        { text: p.ios2, under: <Patcher /> },
+        { text: p.ios2, under: <Patcher beta={channel === "beta"} /> },
         { text: p.ios3, href: SIDESTORE },
         { text: p.ios4 },
         sync,

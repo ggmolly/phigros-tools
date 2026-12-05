@@ -613,6 +613,7 @@ export const ja = {
     ios4: "`Phigros++.ipa` をデバイスに送り、SideStore を開いて My Apps の + ボタンから追加します。無料の Apple ID の署名は 7 日間有効で、SideStore がバックグラウンドで更新します。",
     patchDrop: "復号済みの IPA をここにドロップするか、選択してください。",
     patchChoose: "IPA を選択",
+    patchChannel: "アップデートチャンネル",
     patchPack: (version: string, games: string) =>
       `Phigros++ ${version} は Phigros ${games} で動作します。`,
     patchWorking: "IPA にパッチを当てています…",

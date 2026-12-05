@@ -610,6 +610,7 @@ export const vi = {
     ios4: "Gửi `Phigros++.ipa` sang thiết bị, mở SideStore và thêm nó từ My Apps bằng nút +. Apple ID miễn phí ký nó trong 7 ngày, và SideStore gia hạn ở chế độ nền.",
     patchDrop: "Thả tệp IPA đã giải mã vào đây, hoặc chọn tệp.",
     patchChoose: "Chọn tệp IPA",
+    patchChannel: "Kênh cập nhật",
     patchPack: (version: string, games: string) =>
       `Phigros++ ${version} chạy trên Phigros ${games}.`,
     patchWorking: "Đang vá tệp IPA…",

@@ -3,7 +3,7 @@ import { useFormat, useT } from "../i18n";
 import type { Bytes, Report, Tell } from "../ipa";
 import { opened } from "../release";
 import { Arrow } from "./arrow";
-import { Scroll, TableHead } from "./primitives";
+import { Group, Scroll, TableHead } from "./primitives";
 
 interface Pack {
   data: Bytes;
@@ -286,10 +286,12 @@ function Found({ run: { file, log, report: r } }: { run: Run }) {
   );
 }
 
-// the library is used only once the release key signature is checked, the IPA never leaves the device
-export function Patcher() {
+// the library is used only once the release key signature is checked, the IPA never leaves the device. Beta patches
+// with the highest version among the newest releases, as the game's Updates channel
+export function Patcher({ beta: asked }: { beta: boolean }) {
   const p = useT().pppPage;
   const { number } = useFormat();
+  const [beta, setBeta] = useState(asked);
   const [pack, setPack] = useState<Pack | Error>();
   const [run, setRun] = useState<Run>();
   const [over, setOver] = useState(false);
@@ -297,14 +299,21 @@ export function Patcher() {
   const busy = run && !run.url && !run.error;
 
   useEffect(() => {
-    (async () => {
-      const response = await fetch("/ios/phigrospp.ios");
+    let current = true;
+    setPack(undefined);
+    void (async () => {
+      const response = await fetch(beta ? "/ios/beta/phigrospp.ios" : "/ios/phigrospp.ios");
       if (!response.ok) throw new Error(`phigros.tools answered ${response.status}`);
       const data = await opened(new Uint8Array(await response.arrayBuffer()));
       const { version, games } = (await import("../ipa")).unpack(data);
-      setPack({ data, version, games });
-    })().catch(setPack);
-  }, []);
+      return { data, version, games };
+    })()
+      .catch((error: Error) => error)
+      .then((found) => current && setPack(found));
+    return () => {
+      current = false;
+    };
+  }, [beta]);
 
   // free the patched IPA when another one is patched or the page is left
   const url = run?.url;
@@ -387,6 +396,20 @@ export function Patcher() {
               ? pack.message
               : pack && p.patchPack(pack.version, pack.games.join(", "))}
           </p>
+          <Group label={p.patchChannel}>
+            {["Stable", "Beta"].map((name) => (
+              <button
+                key={name}
+                type="button"
+                className="seg-option"
+                aria-pressed={beta === (name === "Beta")}
+                disabled={busy}
+                onClick={() => setBeta(name === "Beta")}
+              >
+                {name}
+              </button>
+            ))}
+          </Group>
         </div>
         <div className="ppp-bar-actions">
           {run?.url && (
