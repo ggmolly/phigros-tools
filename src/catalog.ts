@@ -11,6 +11,8 @@ export interface CatalogSong {
   chapter: string;
   constants: (number | null)[];
   charters: (string | null)[];
+  /** A song outside the game's ranked lists (the tutorial's Introduction): played and ranked, never in RKS. */
+  unranked?: true;
 }
 
 /** catalog.json, made by scripts/build-catalog.ts */
@@ -44,7 +46,8 @@ onGame(({ catalog }) => {
   catalogRevision = revisionOf(catalog.manifest);
   catalogSongs = catalog.songs;
   catalogChartTotals = LEVELS.map(
-    (_, level) => catalogSongs.filter((song) => song.constants[level] !== null).length,
+    (_, level) =>
+      catalogSongs.filter((song) => !song.unranked && song.constants[level] !== null).length,
   );
   catalogChapters = [...new Set(catalogSongs.map((song) => song.chapter))].sort();
   aliases = catalog.aliases;

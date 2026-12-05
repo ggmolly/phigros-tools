@@ -15,6 +15,7 @@ import type {
 } from "../src/plays";
 import { cached, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
+import { known } from "./game";
 import { fold, NAME, setRks } from "./players";
 import * as t from "./schema";
 
@@ -393,7 +394,7 @@ export const chartCounts = cached(
       .select({ song: b.song, level: b.level, count: count() })
       .from(b)
       .innerJoin(players, eq(players.key, b.key))
-      .where(and(scoped, listed))
+      .where(and(scoped, listed, known(b.song)))
       .groupBy(b.song, b.level)
       .orderBy(desc(count()), b.song, b.level);
   },

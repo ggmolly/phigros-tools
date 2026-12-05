@@ -61,7 +61,7 @@ function chartMetrics(document: {
   const charts: ChartMetric[] = [];
   for (const song of document.songs) {
     const metadata = catalogSong(song.songId);
-    if (!metadata) continue;
+    if (!metadata || metadata.unranked) continue;
     song.levels.forEach((record, levelIndex) => {
       const constant = metadata.constants[levelIndex];
       if (!record || constant === null || constant === undefined) return;
@@ -155,7 +155,7 @@ function goalCandidates(result: RankingResult, targetRanking: number): GoalCandi
   const pool = result.charts.concat(
     catalogSongs.flatMap((song) =>
       song.constants.flatMap((constant, levelIndex) =>
-        constant === null || played.has(`${song.id}:${levelIndex}`)
+        constant === null || song.unranked || played.has(`${song.id}:${levelIndex}`)
           ? []
           : [blankChart(song, levelIndex, constant)],
       ),
