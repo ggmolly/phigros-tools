@@ -88,12 +88,13 @@
 .tab:focus-visible {
   outline: 0;
 }
+/* the tabs scroll instead of squeezing the player's name */
 .player-area {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 1.375rem;
   margin-left: auto;
-  min-width: 0;
 }
 .player-tag {
   display: flex;
