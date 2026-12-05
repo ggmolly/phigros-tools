@@ -6,12 +6,15 @@ import { type BlockPose, blockPose, enabled, visible } from "./blocks";
 import {
   type Chart,
   countUpTo,
+  type Drawn,
   type Line,
   lineFloor,
   linePose,
   type Note,
   type RawBlockArea,
+  type Segment,
   segmentAt,
+  type UiPart,
   valueAt,
 } from "./chart";
 
@@ -62,6 +65,9 @@ export const UNIT_X = 0.05625;
 export const ART_W = 8080;
 const LINE_COLOR = "#feffa9";
 const LINE_THICKNESS = 7.5;
+// Re:PhiEdit measures a line's image in pixels of a screen this wide, and Phira writes a line's text this high
+const RPE_W = 1350;
+const TEXT_SIZE = 0.04;
 
 const HIT_LIFE = 0.5;
 const HIT_FRAMES = 30;
@@ -95,6 +101,55 @@ export function loadArt() {
 function pose(line: Line, t: number, W: number, H: number) {
   const at = linePose(line, t);
   return { ...at, x: at.x * W, y: at.y * H };
+}
+
+const sized = (events: Segment[] | undefined, t: number) =>
+  events ? valueAt(segmentAt(events, t), t) : 1;
+
+// how a drawn line shows at t: its alpha, its colour when the chart gives one, and its size
+function look(drawn: Drawn, t: number) {
+  const tint = drawn.color && segmentAt(drawn.color, t);
+  const k = tint && tint.e > tint.s ? clamp((t - tint.s) / (tint.e - tint.s)) : 1;
+  const rgb = tint?.a.map((a, i) => Math.round((a + (tint.b[i]! - a) * k) * 255));
+  return {
+    alpha: clamp(valueAt(segmentAt(drawn.alpha, t), t)),
+    color: rgb && `rgb(${rgb.join(" ")})`,
+    sx: sized(drawn.scaleX, t),
+    sy: sized(drawn.scaleY, t),
+  };
+}
+
+// a line's image, its text (the last one that came) or the plain line, in the line's frame
+function drawLine(
+  ctx: CanvasRenderingContext2D,
+  drawn: Drawn,
+  t: number,
+  W: number,
+  H: number,
+  textures?: Map<string, CanvasImageSource & { width: number; height: number }>,
+) {
+  const { alpha, color, sx, sy } = look(drawn, t);
+  if (alpha <= 0 || drawn.ui) return;
+  ctx.globalAlpha = alpha;
+  ctx.scale(sx, sy);
+  ctx.fillStyle = color ?? "#fff";
+  const image = drawn.texture && textures?.get(drawn.texture);
+  if (image) {
+    const [w, h] = [(image.width / RPE_W) * W, (image.height / RPE_W) * W];
+    ctx.drawImage(image, -w / 2, -h / 2, w, h);
+  } else if (drawn.text) {
+    const size = TEXT_SIZE * W;
+    const lines = drawn.text[countUpTo(drawn.text, t, (step) => step.sec) - 1]?.text.split("\n");
+    ctx.font = `${size}px ${HUD_FONT}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const [i, text] of (lines ?? []).entries())
+      ctx.fillText(text, 0, (i - (lines!.length - 1) / 2) * size);
+  } else if (!drawn.texture) {
+    const thickness = (H * LINE_THICKNESS) / 1080;
+    ctx.fillStyle = color ?? LINE_COLOR;
+    ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
+  }
 }
 
 // the game uses shaders: here enabled areas are a veil (normal xor subtract, like touches), the others an outline
@@ -231,19 +286,19 @@ export function drawScene(
   W: number,
   H: number,
   play?: Play,
+  textures?: Parameters<typeof drawLine>[5],
 ) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, W, H);
   const unitX = W * UNIT_X;
   const unitY = H * 0.6;
   const k = W / ART_W; // canvas pixels per texture pixel
-  const noteW = NOTE_W * k;
-  const put = (img: HTMLImageElement, x: number, y: number) =>
+  const put = (img: HTMLImageElement, x: number, y: number, wide: number) =>
     ctx.drawImage(
       img,
-      x - (img.width * k) / 2,
+      x - (img.width * k * wide) / 2,
       y - (img.height * k) / 2,
-      img.width * k,
+      img.width * k * wide,
       img.height * k,
     );
   const hits: { x: number; y: number; p: number; seed: number; good: boolean }[] = [];
@@ -261,16 +316,17 @@ export function drawScene(
   const combo = mods ? play!.state(t).combo : 0;
   // Hidden and Flashlight show a note by how far it is from its line, in screen heights (unitY is 0.6 of one)
   const shown = (y: number) => noteAlpha(mods, y * 0.6, combo);
-  for (const line of chart.lines) {
+  for (const line of chart.order) {
     const { x: lx, y: ly, cos, sin } = pose(line, t, W, H);
     const alpha = Math.max(0, Math.min(1, valueAt(segmentAt(line.alpha, t), t)));
+    ctx.setTransform(cos, sin, -sin, cos, lx, ly);
     if (alpha > 0) {
       const thickness = (H * LINE_THICKNESS) / 1080;
       ctx.globalAlpha = alpha;
-      ctx.setTransform(cos, sin, -sin, cos, lx, ly);
       ctx.fillStyle = LINE_COLOR;
       ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
     }
+    if (line.drawn) drawLine(ctx, line.drawn, t, W, H, textures);
     ctx.globalAlpha = 1;
     const floor = lineFloor(line, t);
     const every = 30 / line.bpm; // holds burst every half beat while held
@@ -280,7 +336,7 @@ export function drawScene(
       // a hold bursts while held, a note never hit fades out
       const judged = play?.judged.get(n);
       const good = judged?.judgement === "good";
-      const hit = play ? (judged?.judgement === "bad" ? undefined : judged?.hit) : n.sec;
+      const hit = play || n.fake ? (judged?.judgement === "bad" ? undefined : judged?.hit) : n.sec;
       const release = Math.min(
         n.sec + n.holdSec,
         judged?.judgement === "miss" ? judged.end : Number.POSITIVE_INFINITY,
@@ -291,16 +347,23 @@ export function drawScene(
           hitAt(line, n, hit + i * every, good);
       } else if (hit !== undefined && n.type !== 3 && t >= hit && t - hit < HIT_LIFE)
         hitAt(line, n, hit, good);
-      const fading = play && hit === undefined && since > 0;
+      const fading = play && !n.fake && hit === undefined && since > 0;
       if (
         fading
           ? since > MISSED_LIFE
           : n.type === 3
             ? since >= n.holdSec
-            : hit !== undefined && t >= hit
+            : n.fake
+              ? since >= 0
+              : hit !== undefined && t >= hit
       )
         continue;
-      ctx.globalAlpha = fading ? 1 - since / MISSED_LIFE : 1;
+      // a note with a visible time shows from that long before its own only
+      const seen = -since > (n.visibleTime ?? Number.POSITIVE_INFINITY) ? 0 : (n.alpha ?? 1);
+      ctx.globalAlpha = (fading ? 1 - since / MISSED_LIFE : 1) * seen;
+      const wide = n.size ?? 1;
+      const noteW = NOTE_W * k * wide;
+      const offset = n.yOffset ?? 0;
       // notes below the line are drawn in a frame turned by 180 degrees, so "up" always points away from the line
       const sign = n.above ? 1 : -1;
       const x = sign * n.x * unitX;
@@ -310,10 +373,10 @@ export function drawScene(
         const tail = (since >= 0 ? -since * n.speed : head) + n.holdSec * n.speed;
         if (head < -0.001 && since < 0) continue; // behind its line: hidden until it comes round
         ctx.globalAlpha *= shown(head);
-        const bottom = -head * unitY;
-        const top = -tail * unitY;
+        const bottom = -(head + offset) * unitY;
+        const top = -(tail + offset) * unitY;
         const cap = HOLD_CAP * k;
-        const bodyW = (n.multi ? HOLD_BODY_HL_W : NOTE_W) * k;
+        const bodyW = (n.multi ? HOLD_BODY_HL_W : NOTE_W) * k * wide;
         ctx.drawImage(
           art[n.multi ? "hold-body-hl" : "hold-body"],
           x - bodyW / 2,
@@ -322,13 +385,13 @@ export function drawScene(
           bottom - top,
         );
         ctx.drawImage(art["hold-end"], x - noteW / 2, top - cap, noteW, cap);
-        if (since < 0) put(art[n.multi ? "hold-head-hl" : "hold-head"], x, bottom + cap / 2);
+        if (since < 0) put(art[n.multi ? "hold-head-hl" : "hold-head"], x, bottom + cap / 2, wide);
         continue;
       }
       const y = (n.fp - floor) * n.speed;
       if (y < -0.001 && !fading) continue;
       ctx.globalAlpha *= shown(y);
-      put(art[NOTE_ART[n.type]![n.multi ? 1 : 0]], x, -y * unitY);
+      put(art[NOTE_ART[n.type]![n.multi ? 1 : 0]], x, -(y + offset) * unitY, wide);
     }
   }
   ctx.globalAlpha = 1;
@@ -375,6 +438,20 @@ export function drawHud(
   const px = H / 1080;
   const right = W / px;
   const state = play?.state(t);
+  // a part of the HUD a line stands for moves, turns, scales and fades with it, around (x, y)
+  const part = (name: UiPart, x: number, y: number, draw: () => void) => {
+    const line = chart.lines.find((l) => l.drawn?.ui === name);
+    if (!line) return draw();
+    const at = linePose(line, t);
+    const { alpha, sx, sy } = look(line.drawn!, t);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate((at.x - 0.5) * W + x * px, (at.y - 0.5) * H + y * px);
+    ctx.transform(at.cos * sx, at.sin * sx, -at.sin * sy, at.cos * sy, 0, 0);
+    ctx.translate(-x * px, -y * px);
+    draw();
+    ctx.restore();
+  };
   const combo = state ? state.combo : countUpTo(chart.judged, t, (x) => x);
   const text = (
     str: string,
@@ -392,27 +469,38 @@ export function drawHud(
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.globalAlpha = 1;
   const progress = W * Math.min(1, Math.max(0, t / duration));
-  ctx.fillStyle = "rgb(145 145 145 / 0.88)";
-  ctx.fillRect(0, 0, progress, 11 * px);
+  part("bar", 0, 5.5, () => {
+    ctx.fillStyle = "rgb(145 145 145 / 0.88)";
+    ctx.fillRect(0, 0, progress, 11 * px);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(progress - 2 * px, 0, 2 * px, 11 * px); // the progress bar's tip
+  });
   ctx.fillStyle = "#fff";
-  ctx.fillRect(progress - 2 * px, 0, 2 * px, 11 * px); // the progress bar's tip
-  ctx.fillRect(30 * px, 1009 * px, 7 * px, 36 * px); // bar before the title
   ctx.textBaseline = "alphabetic";
   const mods = play?.mods ?? 0;
-  text(
-    score7(state ? totalOf(state.score, mods) : (1_000_000 * combo) / chart.noteCount),
-    right - 40.5,
-    79.2,
-    60.6,
-    "right",
+  part("score", right - 40.5, 79.2, () =>
+    text(
+      score7(state ? totalOf(state.score, mods) : (1_000_000 * combo) / chart.noteCount),
+      right - 40.5,
+      79.2,
+      60.6,
+      "right",
+    ),
   );
   // title and level stop short of the center, where the watermark is
-  text(title, 48.4, 1043, 42.7, "left", { maxWidth: right / 2 - 190 });
-  text(level, right - 43.2, 1041, 37.75, "right", { maxWidth: right / 2 - 190 });
+  part("name", 48.4, 1043, () => {
+    ctx.fillRect(30 * px, 1009 * px, 7 * px, 36 * px); // bar before the title
+    text(title, 48.4, 1043, 42.7, "left", { maxWidth: right / 2 - 190 });
+  });
+  part("level", right - 43.2, 1041, () =>
+    text(level, right - 43.2, 1041, 37.75, "right", { maxWidth: right / 2 - 190 }),
+  );
   drawCredit(ctx, (right / 2) * px, 1041 * px, 30 * px);
   if (combo >= 3) {
-    text(String(combo), right / 2, 80, 82, "center");
-    text("combo", right / 2, 117.4, 39, "center", { family: "Saira, sans-serif" });
+    part("combonumber", right / 2, 80, () => text(String(combo), right / 2, 80, 82, "center"));
+    part("combo", right / 2, 117.4, () =>
+      text("combo", right / 2, 117.4, 39, "center", { family: "Saira, sans-serif" }),
+    );
   }
   if (play && state) drawJudgements(ctx, play, state, t, px, right, text);
   activeMods(mods).forEach(([, id, , , kind], i) => {
