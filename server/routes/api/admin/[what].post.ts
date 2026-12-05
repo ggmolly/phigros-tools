@@ -6,8 +6,8 @@ export default defineHandler(async (event) => {
   const who = await allowed(event);
   const what = getRouterParam(event, "what") as keyof typeof DONE;
   if (!Object.hasOwn(DONE, what)) throw HTTPError.status(404);
-  const text = (await event.req.text()).slice(0, 200);
-  await DONE[what](text);
+  const text = (await event.req.text()).slice(0, 2000);
+  await DONE[what](text, who);
   did(who, what, text);
   return { ok: true };
 });
