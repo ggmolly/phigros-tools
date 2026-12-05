@@ -6,9 +6,13 @@ import { catalogSong } from "../../../../../src/catalog";
 import { game } from "../../../../../src/game";
 import { LEVELS } from "../../../../../src/modules";
 import { cached } from "../../../../cache";
+import { addressOf } from "../../../../client";
 import { siteFile, unescaped } from "../../../../files";
 import { jpegResponse } from "../../../../page";
+import { limiter } from "../../../../socket";
 
+// a moment of a chart is drawn for each second asked: one address asks for a few, as link previews do
+const moments = limiter({ moment: 30 });
 const W = 1200;
 const H = 630;
 const TAN = 0.25;
@@ -104,6 +108,7 @@ export default defineHandler(async (event) => {
   const length = game().chartStats![song.id]?.[index]?.lengthSec ?? 0;
   const requested = Math.floor(Number(getQuery(event).t));
   const t = Number.isFinite(requested) ? Math.min(Math.max(requested, 0), Math.floor(length)) : 0;
+  if (t && moments(addressOf(event.req), "moment")) throw HTTPError.status(429);
   return jpegResponse(
     await moment(base, t, length),
     "public, max-age=86400, stale-while-revalidate=604800",

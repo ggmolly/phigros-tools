@@ -65,6 +65,13 @@ export function limiter<Kind extends string>(limits: Record<Kind, number>, windo
   // when each player last asked for each thing, within the window: their game and the site count together
   type Asked = Partial<Record<Kind, number[]>>;
   const asking = new Map<string, Asked>();
+  // who asked nothing within the window is forgotten
+  setInterval(() => {
+    const now = Date.now();
+    for (const [id, asked] of asking)
+      if (Object.values(asked).every((times) => now - ((times as number[]).at(-1) ?? 0) >= window))
+        asking.delete(id);
+  }, window).unref();
   return (id: string, kind: Kind) => {
     const now = Date.now();
     const asked: Asked = asking.get(id) ?? {};
