@@ -202,6 +202,9 @@ export const it = {
     synced: "Salvataggio sincronizzato",
     unlisted: "Non in elenco",
     asVisitors: "Vedi come un visitatore",
+    nothingPlayed:
+      "I tuoi chart migliori e le partite recenti appariranno qui quando giocherai con Phigros++.",
+    neverPlayed: "Questo giocatore non ha ancora giocato nessun chart.",
   },
   leaderboard: {
     players: "Giocatori",
@@ -474,7 +477,6 @@ export const it = {
       "La versione di gioco del catalogo è diversa da questo salvataggio; l’RKS calcolato non è garantito.",
     unknownIdOne: (n: number, ids: string) => `${n} ID sconosciuto nel catalogo: ${ids}`,
     unknownIdMany: (n: number, ids: string) => `${n} ID sconosciuti nel catalogo: ${ids}`,
-    noCharts: "Ancora nessun record su chart con costante nota.",
     nextTarget: "Prossimo obiettivo",
     targetRks: "RKS obiettivo",
     targetRksLabel: "RKS totale obiettivo",

@@ -127,7 +127,7 @@ export function Overview({
           </div>
         </div>
       ) : (
-        <p className="panel meta">{t.overview.noCharts}</p>
+        <p className="panel meta">{t.profile.nothingPlayed}</p>
       )}
     </>
   );

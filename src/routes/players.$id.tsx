@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { SiteHeader } from "../components/chrome";
 import { FriendBar } from "../components/friends";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
+import { useT } from "../i18n";
 import { useLiveReload } from "../live";
 import { CARDS, getProfile, tagOf } from "../plays";
 import { useSave } from "../save-context";
@@ -67,6 +68,7 @@ function PlayerPage() {
   const { loaded, credential } = useSave();
   const navigate = useNavigate();
   useLiveReload([topics.player(profile.player.id), topics.ranking]);
+  const t = useT();
   const asVisitor = Route.useSearch().public;
   const mine = loaded?.playerId === profile.player.id;
   // a player's own page is their Overview, with their save around it
@@ -79,9 +81,15 @@ function PlayerPage() {
       <main className="app-shell">
         <Card profile={profile} />
         {credential && !mine && <FriendBar credential={credential} player={profile.player} />}
-        <TopPlays profile={profile} />
-        <RecentActivity profile={profile} />
-        <RecentPlays profile={profile} />
+        {profile.top.length || profile.recent.items.length ? (
+          <>
+            <TopPlays profile={profile} />
+            <RecentActivity profile={profile} />
+            <RecentPlays profile={profile} />
+          </>
+        ) : (
+          <p className="panel meta">{t.profile.neverPlayed}</p>
+        )}
       </main>
     </>
   );

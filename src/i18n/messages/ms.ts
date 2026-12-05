@@ -203,6 +203,9 @@ export const ms = {
     synced: "Simpanan disegerakkan",
     unlisted: "Tidak tersenarai",
     asVisitors: "Lihat sebagai pelawat",
+    nothingPlayed:
+      "Carta terbaik dan permainan terkini anda akan dipaparkan di sini sebaik sahaja anda bermain dengan Phigros++.",
+    neverPlayed: "Pemain ini belum memainkan sebarang carta.",
   },
   leaderboard: {
     players: "Pemain",
@@ -474,7 +477,6 @@ export const ms = {
       "Versi permainan katalog berbeza daripada save ini; RKS yang dikira tidak muktamad.",
     unknownIdOne: (n: number, ids: string) => `${n} ID katalog tidak diketahui: ${ids}`,
     unknownIdMany: (n: number, ids: string) => `${n} ID katalog tidak diketahui: ${ids}`,
-    noCharts: "Belum ada rekod chart dengan pemalar yang diketahui.",
     nextTarget: "Sasaran Seterusnya",
     targetRks: "RKS Sasaran",
     targetRksLabel: "RKS keseluruhan sasaran",

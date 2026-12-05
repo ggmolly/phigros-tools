@@ -201,6 +201,8 @@ export const en = {
     synced: "Save synced",
     unlisted: "Unlisted",
     asVisitors: "See as visitors",
+    nothingPlayed: "Your best charts and recent plays show here once you play with Phigros++.",
+    neverPlayed: "This player hasn’t played a chart yet.",
   },
   leaderboard: {
     players: "Players",
@@ -469,7 +471,6 @@ export const en = {
       "Catalog game version differs from this save; derived RKS is not authoritative.",
     unknownIdOne: (n: number, ids: string) => `${n} unknown catalog ID: ${ids}`,
     unknownIdMany: (n: number, ids: string) => `${n} unknown catalog IDs: ${ids}`,
-    noCharts: "No chart records with known constants yet.",
     nextTarget: "Next Target",
     targetRks: "Target RKS",
     targetRksLabel: "Target overall RKS",

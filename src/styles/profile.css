@@ -86,7 +86,8 @@
   display: grid;
   gap: 1.125rem;
 }
-.profile-latest > div:empty {
+.profile-latest > div:empty,
+.profile-latest:not(:has(.panel)) {
   display: none;
 }
 /* half as wide, without the timing, and no top plays to line the date up with */

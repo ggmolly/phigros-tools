@@ -202,6 +202,9 @@ export const vi = {
     synced: "Đồng bộ save",
     unlisted: "Không công khai",
     asVisitors: "Xem như khách",
+    nothingPlayed:
+      "Chart tốt nhất và lượt chơi gần đây của bạn sẽ hiện ở đây khi bạn chơi với Phigros++.",
+    neverPlayed: "Người chơi này chưa chơi chart nào.",
   },
   leaderboard: {
     players: "Người chơi",
@@ -470,7 +473,6 @@ export const vi = {
       "Phiên bản game của danh mục khác với save này; RKS tính ra chỉ mang tính tham khảo.",
     unknownIdOne: (n: number, ids: string) => `${n} ID danh mục không xác định: ${ids}`,
     unknownIdMany: (n: number, ids: string) => `${n} ID danh mục không xác định: ${ids}`,
-    noCharts: "Chưa có kỷ lục nào trên chart có hằng số đã biết.",
     nextTarget: "Mục tiêu tiếp theo",
     targetRks: "RKS mục tiêu",
     targetRksLabel: "RKS tổng mục tiêu",
