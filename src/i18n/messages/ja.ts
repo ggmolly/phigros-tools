@@ -594,6 +594,7 @@ export const ja = {
     description:
       "プレイヤーが作った Phigros++ 用の Mod です。ゲームの設定の Mods タブからインストールするか、ここからゲームで開けます。",
     by: (author: string) => `作者：${author}`,
+    updated: (date: string) => `${date} 更新`,
     verified: "認証済みの作者",
     openNote:
       "ボタンを押すと、このページを見ている端末の Phigros++ で Mod が開きます。Mod はあなたの phigros.tools キーで動作するため、信頼できるものだけを追加してください。",

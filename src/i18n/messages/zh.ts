@@ -571,6 +571,7 @@ export const zh = {
     description:
       "玩家为 Phigros++ 制作的模组。可在游戏设置的 Mods 标签页中安装，也可从这里在游戏中打开。",
     by: (author: string) => `作者：${author}`,
+    updated: (date: string) => `更新于 ${date}`,
     verified: "已验证的作者",
     openNote:
       "按钮会在浏览此页面的设备上用 Phigros++ 打开该模组。模组可以使用你的 phigros.tools 密钥，请只添加你信任的模组。",

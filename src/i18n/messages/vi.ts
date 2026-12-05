@@ -590,6 +590,7 @@ export const vi = {
     description:
       "Các mod do người chơi tạo cho Phigros++. Cài đặt từ thẻ Mods trong phần cài đặt của trò chơi, hoặc mở trong trò chơi từ đây.",
     by: (author: string) => `bởi ${author}`,
+    updated: (date: string) => `Cập nhật ${date}`,
     verified: "Tác giả đã xác minh",
     openNote:
       "Nút này mở mod trong Phigros++ trên thiết bị đang xem trang này. Mod chạy với khóa phigros.tools của bạn, vì vậy chỉ thêm những mod bạn tin tưởng.",
