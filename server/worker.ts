@@ -14,7 +14,7 @@ import { refreshIos } from "./ios";
 import { flush, log } from "./log";
 import { refreshMods } from "./mods";
 import { playerId } from "./players";
-import { addAchievement, snapshotHistory } from "./profiles";
+import { addAchievement, snapshotHistory, snapshotSeen } from "./profiles";
 import {
   announce,
   CATALOG_QUEUE,
@@ -153,10 +153,11 @@ const attempt = (sha256: string) =>
     })
     .catch((error) => log.error("replay.dead.failed", { sha256, error }));
 
-// every player's RKS and rank of the day, kept hourly so the day's last one stays. and the pages seen keep 90 days
+// every player's RKS and rank of the day, and how many were seen, kept hourly so the day's last one stays. and the
+// pages seen keep 90 days
 const HOUR = 3_600_000;
 const hourly = () =>
-  Promise.all([snapshotHistory(), expireEvents()]).catch((error) =>
+  Promise.all([snapshotHistory(), snapshotSeen(), expireEvents()]).catch((error) =>
     log.error("hourly.failed", { error }),
   );
 void hourly();

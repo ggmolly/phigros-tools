@@ -13,7 +13,7 @@ import {
   type PlayerProfile,
   type PlayStatus,
 } from "../src/plays";
-import { cached, today, whenChanged } from "./cache";
+import { cached, DAY, today, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
 import { known } from "./game";
 import { keyOf, rolesOf } from "./players";
@@ -111,6 +111,20 @@ export async function snapshotHistory() {
       target: [history.key, history.day],
       set: { rks: excluded(history.rks), rank: excluded(history.rank) },
     });
+}
+
+/** How many players were seen within a day, a week and a month, kept for today (/admin's Players tab). */
+export async function snapshotSeen() {
+  const now = Date.now();
+  const within = (days: number) =>
+    sql<number>`(count(*) filter (where ${players.seen} >= ${now - days * DAY}))::int`;
+  const [seen] = await db
+    .select({ in_day: within(1), in_week: within(7), in_month: within(30) })
+    .from(players);
+  await db
+    .insert(t.seen_days)
+    .values({ day: today(), ...seen! })
+    .onConflictDoUpdate({ target: t.seen_days.day, set: seen! });
 }
 
 // one row past the page tells whether there's another

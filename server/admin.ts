@@ -312,6 +312,10 @@ export const people = cached(async (days: number) => {
           select key, count(distinct played / ${DAY}) days, max(played) last from plays group by key
         ) p using (key) where created >= ${from}`,
     ),
+    seen: rows<{ day: string; in_day: number; in_week: number; in_month: number }>(
+      sql`select day::text, in_day, in_week, in_month from seen_days
+        where day >= ${day(2 * days - 1)}::date order by day`,
+    ),
     made: rows<{ day: string; n: number }>(
       sql`select ${dayOf("created")} as day, count(*)::int n from players where created >= ${twice} group by 1`,
     ),

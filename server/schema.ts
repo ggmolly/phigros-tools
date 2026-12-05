@@ -320,6 +320,14 @@ export const error_marks = pgTable(
   },
   (t) => [primaryKey({ columns: [t.source, t.message] })],
 );
+// how many players were seen within a day, a week and a month of the day's last hour (server/worker.ts): a player
+// keeps only when they were last seen, so these can't be counted again later
+export const seen_days = pgTable("seen_days", {
+  day: date().primaryKey(),
+  in_day: integer().notNull(),
+  in_week: integer().notNull(),
+  in_month: integer().notNull(),
+});
 export const event_days = pgTable("event_days", {
   day: date().primaryKey(),
   views: integer().notNull(),
