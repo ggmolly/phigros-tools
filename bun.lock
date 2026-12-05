@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "phigros-web-save",
+      "name": "phigros-tools",
       "dependencies": {
         "@takumi-rs/core": "2.22.1",
         "@takumi-rs/helpers": "2.22.1",
