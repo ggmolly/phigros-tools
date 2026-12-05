@@ -24,8 +24,7 @@ it and play it from a chapter of its own.
 
 - Charts made with Re:PhiEdit or PhiEditor are converted for the game as they download. What the game can't draw,
   like fake notes, textures and texts, is left out.
-- Charts come from PhiZone straight to your device: phigros.tools doesn't keep them, and your plays of them aren't
-  shared with your friends or phigros.tools.
+- Charts come from PhiZone straight to your device, and your plays of them aren't shared with your friends.
 
 ## Updating
 

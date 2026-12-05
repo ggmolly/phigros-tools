@@ -149,14 +149,9 @@
      "summary": "making charts in the game, paired live with the editor of phigros.tools"
     },
     {
-     "slug": "phizone",
-     "title": "PhiZone",
-     "summary": "community charts listed, downloaded and converted in the game"
-    },
-    {
-     "slug": "phigros-tools",
-     "title": "phigros.tools",
-     "summary": "sync, the player's key and what's uploaded"
+     "slug": "fan-charts",
+     "title": "Fan charts",
+     "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their"
     }
    ]
   }
@@ -988,6 +983,11 @@
    "anchor": "chapter-def"
   },
   {
+   "name": "phigrospp.charts.source(id, level)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-source-id-level"
+  },
+  {
    "name": "phigrospp.charts.private(id)",
    "page": "mod-api/cosmetics",
    "anchor": "phigrospp-charts-private-id"
@@ -1138,14 +1138,24 @@
    "anchor": "phigrospp-phc-data"
   },
   {
-   "name": "phigrospp.tophc(json)",
+   "name": "phigrospp.tophc(json, extras?)",
    "page": "mod-api/helpers",
-   "anchor": "phigrospp-tophc-json"
+   "anchor": "phigrospp-tophc-json-extras"
   },
   {
-   "name": "phigrospp.unzip(data)",
+   "name": "phigrospp.unzip(data, only?)",
    "page": "mod-api/helpers",
-   "anchor": "phigrospp-unzip-data"
+   "anchor": "phigrospp-unzip-data-only"
+  },
+  {
+   "name": "phigrospp.jpg(bytes, width, height, blur?)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-jpg-bytes-width-height-blur"
+  },
+  {
+   "name": "phigrospp.webp(bytes)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-webp-bytes"
   },
   {
    "name": "phigrospp.decode(path)",
@@ -2129,7 +2139,14 @@
        "text": "chapter{}"
       },
       {
-       "text": " adds a chapter of new songs to the chapter screen. Its songs play like the game's own, with the game's song list, level and result screens. The game never learns about them: they stay out of its save, its records and RKS, and phigros.tools. Phigros++ keeps their records and purchases in "
+       "text": " adds a chapter of new songs to the chapter screen. Its songs play like the game's own, with the game's song list, level and result screens. The game never learns about them: they stay out of its save, its records and RKS, and phigros.tools, except a level that says where its chart is from ("
+      },
+      {
+       "code": true,
+       "text": "source"
+      },
+      {
+       "text": " below). Phigros++ keeps their records and purchases in "
       },
       {
        "code": true,
@@ -2297,6 +2314,68 @@
      "depth": 0,
      "spans": [
       {
+       "text": "A "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " can carry extras, what community charts say past the official format (chart-codec's README): notes that are never judged, a note's alpha, size, visible time and offset, and lines drawn as an image, a text, a colour, a size or a part of the screen. The game plays them ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp/lua/extras.lua"
+      },
+      {
+       "text": "), the images being files of the song's folder named by the extras. Fake notes count for nothing: not in the score, the combo or a replay."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "A level with "
+      },
+      {
+       "code": true,
+       "text": "source = { site = \"phira\", id = \"41412\", hash = \"<sha-512 hex of the chart's file there>\" }"
+      },
+      {
+       "text": " is a chart of PhiZone ("
+      },
+      {
+       "code": true,
+       "text": "phizone"
+      },
+      {
+       "text": ") or Phira: its replays go to its leaderboard on phigros.tools ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": "). "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.charts.source(id, level)"
+      },
+      {
+       "text": " reads it back."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
        "text": "Music is Opus in WebM or Ogg Vorbis, which Phigros++ decodes itself, or anything else the device plays. phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png."
       }
      ]
@@ -2346,11 +2425,11 @@
        "text": "empty"
       },
       {
-       "text": ", a function run in a coroutine (so it can open a dialog), instead of opening an empty song list. The PhiZone chapter opens its browser this way ("
+       "text": ", a function run in a coroutine (so it can open a dialog), instead of opening an empty song list. The Fan charts chapter opens its browser this way ("
       },
       {
-       "link": "https://docs.phigros.tools/phizone",
-       "text": "PhiZone"
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
       },
       {
        "text": ")."
@@ -4261,7 +4340,14 @@
        "text": "phigros++ replay v6"
       },
       {
-       "text": ". Any other play stays a version 5 file, so older versions of Phigros++ keep reading it. A clock next to the play button slides in the chart's replays, laid out like the song list: the replays where the songs are, the chosen one's result over its cover and in the record panel, a bin to delete it and the play button to watch it. Every recorded frame is fed back with its touches, song time and delta time, so the game judges exactly what it judged the first time, and a play that jumped in its song ("
+       "text": ". A play of a chart that says where it's from ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": ") is a version 7 file: its header goes on with the site, the chart's id there and the SHA-512 of its file, which phigros.tools judges it against. Any other play stays a version 5 file, so older versions of Phigros++ keep reading it. A clock next to the play button slides in the chart's replays, laid out like the song list: the replays where the songs are, the chosen one's result over its cover and in the record panel, a bin to delete it and the play button to watch it. Every recorded frame is fed back with its touches, song time and delta time, so the game judges exactly what it judged the first time, and a play that jumped in its song ("
       },
       {
        "code": true,
@@ -6928,7 +7014,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A small star sits over the top right corner of the song list's cover. Tapping it stars the selected song or takes its star away: it's filled gold while the song is a favourite and an outline otherwise, and a toast says which song was added or removed. Songs of custom chapters and of PhiZone have no star, since phigros.tools only knows the game's own songs."
+       "text": "A small star sits over the top right corner of the song list's cover. Tapping it stars the selected song or takes its star away: it's filled gold while the song is a favourite and an outline otherwise, and a toast says which song was added or removed. Songs of custom chapters and fan charts have no star, since phigros.tools only knows the game's own songs."
       }
      ]
     },
@@ -6936,7 +7022,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs, the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the song from any chapter, with the modifiers the player picked, once its level is unlocked. The bar has room for one button, so Favourites isn't shown in PhiZone's chapter, where Search takes it."
+       "text": "Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs, the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the song from any chapter, with the modifiers the player picked, once its level is unlocked. The bar has room for one button, so Favourites isn't shown in the Fan charts chapter, where Search takes it."
       }
      ]
     },
@@ -7964,9 +8050,9 @@
     }
    ]
   },
-  "phizone": {
-   "title": "PhiZone",
-   "summary": "community charts listed, downloaded and converted in the game",
+  "fan-charts": {
+   "title": "Fan charts",
+   "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their",
    "blocks": [
     {
      "kind": "text",
@@ -7976,14 +8062,21 @@
        "text": "PhiZone"
       },
       {
-       "text": " hosts charts made by the community. The built-in mod "
+       "text": " and "
+      },
+      {
+       "link": "https://phira.moe/",
+       "text": "Phira"
+      },
+      {
+       "text": " host charts made by the community. The built-in mod "
       },
       {
        "code": true,
-       "text": "mods/phizone/"
+       "text": "mods/fancharts/"
       },
       {
-       "text": " lists them in the game and plays the ones the player downloads, in a PhiZone chapter placed after Legacy ("
+       "text": " lists both in the game and plays the ones the player downloads, in a Fan charts chapter placed after Legacy ("
       },
       {
        "link": "https://docs.phigros.tools/custom-charts",
@@ -7998,7 +8091,15 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen and in its song list, opens the browser. Its rows show each chart's song, charter and level, newest first. Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by plays, likes, rating or difficulty, and show only what is downloaded or not. Tapping a row downloads the chart, then plays, updates or deletes it."
+       "text": "The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen and in its song list, opens the browser. Its rows show each chart's song, charter, level and site, newest first. Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by date, rating or difficulty, show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Tapping a row downloads the chart, then plays, updates or deletes it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "With Both, the two sites are asked at the same time and their rows merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of its regular division whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level or a difficulty, so those two filters are applied on the device, a few pages at a time, and the list ends when several pages in a row had nothing to show. Most played and Most liked sort PhiZone alone, Phira counts neither."
       }
      ]
     },
@@ -8029,11 +8130,25 @@
        "text": "res.phizone.cn"
       },
       {
-       "text": " directly: nothing goes through phigros.tools, which neither keeps nor serves PhiZone's files. A chart lands in "
+       "text": ", or to "
+      },
+      {
+       "code": true,
+       "text": "phira.5wyxi.com"
+      },
+      {
+       "text": " and its file host, directly: nothing goes through phigros.tools, which never serves a chart, a song or a picture of either. A chart lands in "
       },
       {
        "code": true,
        "text": "phigros++/phizone/<id>/"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "phigros++/phira/<id>/"
       },
       {
        "text": ":"
@@ -8050,7 +8165,28 @@
        "text": "chart.json"
       },
       {
-       "text": ": the chart as PhiZone listed it, for the song list and to tell an update apart"
+       "text": ": the chart as its site listed it, for the song list and to tell an update apart"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "code": true,
+       "text": "sha512"
+      },
+      {
+       "text": ": the SHA-512 of the chart's file as its site published it (the "
+      },
+      {
+       "code": true,
+       "text": ".pez"
+      },
+      {
+       "text": " for Phira), which names what was played to a leaderboard"
       }
      ]
     },
@@ -8064,7 +8200,17 @@
        "text": "<LEVEL>.phc"
       },
       {
-       "text": ": the chart converted, its level being EZ, HD, IN, AT or SP (every other PhiZone level shows as SP)"
+       "text": ": the chart converted, its level being EZ, HD, IN, AT or SP (every other level shows as SP)"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "the images its lines are drawn with, under their own names"
       }
      ]
     },
@@ -8075,7 +8221,7 @@
      "spans": [
       {
        "code": true,
-       "text": "music.ogg"
+       "text": "music.<ext>"
       },
       {
        "text": ", "
@@ -8092,7 +8238,57 @@
        "text": "blur.jpg"
       },
       {
-       "text": ": its song and illustration, made jpg by PhiZone's file host"
+       "text": ": its song and illustration. PhiZone's file host makes the two jpg, a Phira illustration is cut and blurred on the device ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.jpg"
+      },
+      {
+       "text": ")"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A Phira chart is a "
+      },
+      {
+       "code": true,
+       "text": ".pez"
+      },
+      {
+       "text": ", a zip: its "
+      },
+      {
+       "code": true,
+       "text": "info.yml"
+      },
+      {
+       "text": " (or "
+      },
+      {
+       "code": true,
+       "text": "info.txt"
+      },
+      {
+       "text": ") names the chart, the song and the illustration, and only those and the lines' images are unpacked, by "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.unzip"
+      },
+      {
+       "text": ". Phira's thumbnails are WebP, which Android reads for the game ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.webp"
+      },
+      {
+       "text": "); on iOS its rows have no picture."
       }
      ]
     },
@@ -8131,14 +8327,14 @@
        "text": ".json"
       },
       {
-       "text": ") and PhiEditor ("
+       "text": "), PhiEditor ("
       },
       {
        "code": true,
        "text": ".pec"
       },
       {
-       "text": ") charts are read: "
+       "text": ") and official charts are read: "
       },
       {
        "code": true,
@@ -8152,389 +8348,180 @@
        "text": "rpe.lua"
       },
       {
-       "text": " turns RPE into the official chart format as "
-      },
-      {
-       "code": true,
-       "text": "phira-converter"
-      },
-      {
-       "text": " does, a few lines at a time so the game keeps drawing. Eased events, event layers and parent lines are baked into linear events. Fake notes, textures, texts and UI anchors are dropped, since the game has nothing to draw them with."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "Custom songs have no replays on phigros.tools: their clock button shows the ones recorded on the device."
-      }
-     ]
-    }
-   ]
-  },
-  "phigros-tools": {
-   "title": "phigros.tools",
-   "summary": "sync, the player's key and what's uploaded",
-   "blocks": [
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "Sync is off until the player turns on \"Sync to phigros.tools\", on the game settings' Profile page, above its TapTap login. Phigros++ then draws 16 random bytes: the player's key on phigros.tools. They are hashed (SHA-512) into an Ed25519 key and shown in a dialog as 16 words of "
-      },
-      {
-       "link": "https://github.com/ggmolly/PhigrosPlusPlus/blob/main/phigrospp/words.txt",
-       "code": true,
-       "text": "phigrospp/words.txt"
-      },
-      {
-       "text": ", one per byte: they are the password that brings the profile to another device. Once the player says they saved them, the key is registered and kept in the app's private folder ("
-      },
-      {
-       "code": true,
-       "text": "phigros++.identity"
-      },
-      {
-       "text": "), which no other app can read. The site reads the same word list."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "The key is registered under the name the player has in Phigros (their TapTap nickname, or the name set on the profile screen), and the server gives it a number: "
-      },
-      {
-       "code": true,
-       "text": "name#0042"
-      },
-      {
-       "text": ", unique per name and never chosen by the game. The first 12 hex characters of the key are the player's ID, and their page is "
-      },
-      {
-       "code": true,
-       "text": "phigros.tools/players/<id>"
-      },
-      {
-       "text": ". Their self-introduction (none when they kept the game's placeholder), avatar and background go along, and any change in the game follows on phigros.tools, a rename keeping the number when it's free."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "Another device joins the profile two ways, both from \"Sign in to my profile\", shown on a device without a profile (\"Sign out\", in red, forgets this device's key and removes it from the profile when it joined with a code). The 16 words bring the profile's own key back: only their first 4 letters count, and the key is checked with the server before it replaces the device's. Or \"Sign in another device\" on a signed-in device (or Devices on phigros.tools) shows an 8 character code, valid once for 10 minutes: the new device types it and joins with a key of its own, named after its model, which the profile's Devices list can remove. Such a device has no recovery phrase to show. A browser signs in the same way, and \"Open in browser\" opens phigros.tools with the code already in."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "While sync is on, the profile card shows the number after the name, a Share button next to the profile's Edit opens Android's share sheet with the profile's link, and the page also shows \"Force sync\" (sends the profile, every record the game has, marked imported on the site since only replays prove a score, any kept replay of a record's exact score, the save if it's uploaded, and what waits in the outbox), the recovery phrase, and what goes to phigros.tools:"
-      }
-     ]
-    },
-    {
-     "kind": "table",
-     "rows": [
-      [
-       [
-        {
-         "text": "Toggle"
-        }
-       ],
-       [
-        {
-         "text": "Default"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "text": "Upload my save"
-        }
-       ],
-       [
-        {
-         "text": "on"
-        }
-       ],
-       [
-        {
-         "text": "The whole save, as the game's cloud save makes it, after each song: phigros.tools reads it like a TapTap one"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "text": "Upload replays"
-        }
-       ],
-       [
-        {
-         "text": "on"
-        }
-       ],
-       [
-        {
-         "text": "The replay of each play beating the chart's record"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "text": "Upload play stats"
-        }
-       ],
-       [
-        {
-         "text": "on"
-        }
-       ],
-       [
-        {
-         "text": "A summary of every finished song (chart, score, judgements, length), for the player's stats on the site"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "text": "Upload over mobile data"
-        }
-       ],
-       [
-        {
-         "text": "on"
-        }
-       ],
-       [
-        {
-         "text": "Off, uploads wait for Wi-Fi. Only on devices with a mobile network"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "text": "Unlisted profile"
-        }
-       ],
-       [
-        {
-         "text": "off"
-        }
-       ],
-       [
-        {
-         "text": "Left out of the leaderboards, the profile's link still opens"
-        }
-       ]
-      ]
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "The profile is kept in "
-      },
-      {
-       "code": true,
-       "text": "phigros++/profile.lua"
-      },
-      {
-       "text": "."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "A save syncs with one profile only, kept in "
-      },
-      {
-       "code": true,
-       "text": "phigros++/save-owner"
-      },
-      {
-       "text": ": the profile that signed up or first signed in with it, or loaded its own into it. Signing out keeps it and drops what waited to be sent. Another profile signing in must bring its own save over, or it's signed out again, and a device holding a profile's save can't sign up a new one. A replay counts for the player who sent it first: the server refuses the same play signed by another key."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "Requests go through the game's "
-      },
-      {
-       "code": true,
-       "text": "UnityWebRequest"
-      },
-      {
-       "text": " ("
-      },
-      {
-       "code": true,
-       "text": "phigrospp/lua/net.lua"
-      },
-      {
-       "text": "). This Unity has no "
-      },
-      {
-       "code": true,
-       "text": "SetRequestHeader"
-      },
-      {
-       "text": ", so a signed request is its body behind the public key, an Ed25519 signature of "
-      },
-      {
-       "code": true,
-       "text": "<METHOD> <path>\\n<time><body>"
-      },
-      {
-       "text": " and the time in ms, which the server checks in "
-      },
-      {
-       "code": true,
-       "text": "web/server/auth.ts"
-      },
-      {
-       "text": "."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "With sync on, a play that beats the chart's record sends its replay to "
-      },
-      {
-       "code": true,
-       "text": "POST /api/replays"
-      },
-      {
-       "text": " ("
-      },
-      {
-       "code": true,
-       "text": "phigrospp/lua/sync.lua"
-      },
-      {
-       "text": "). Every play is still kept on the device, unsigned, and a replay is signed with the player's key when it's sent. A replay the server didn't get waits in "
-      },
-      {
-       "code": true,
-       "text": "phigros++/outbox"
-      },
-      {
-       "text": " and goes again at every scene change."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "The trophy next to the chapter screen's settings shows the leaderboard without sync ("
-      },
-      {
-       "code": true,
-       "text": "GET /api/players"
-      },
-      {
-       "text": ", "
-      },
-      {
-       "code": true,
-       "text": "phigrospp/lua/leaderboard.lua"
-      },
-      {
-       "text": "): the players by RKS 50 at a time, counting every record or verified replays only, and a player's row opens their page."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "The tab next to it lists the rooms players play charts together in ("
-      },
-      {
-       "link": "https://docs.phigros.tools/rooms",
-       "text": "Rooms"
-      },
-      {
-       "text": "), which take a profile."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "Mods run with everything Phigros++ has (the game through il2cpp, files, the key's functions), so a mod can read the key: install only mods you trust."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "The official custom charts are served from "
-      },
-      {
-       "code": true,
-       "text": "phigros.tools/chapters/<code>/"
-      },
-      {
-       "text": " ("
-      },
-      {
-       "code": true,
-       "text": "web/server/routes/chapters/"
-      },
-      {
-       "text": "): a signed manifest, the Opus music, the covers and the "
+       "text": " turns RPE into the official chart format, a few lines at a time so the game keeps drawing. Eased events, event layers and parent lines are baked into linear events. What the official format can't say goes into the "
       },
       {
        "code": true,
        "text": ".phc"
       },
       {
-       "text": " charts, published by "
-      },
-      {
-       "code": true,
-       "text": "web/scripts/publish-charts.ts"
-      },
-      {
-       "text": " into the server's "
-      },
-      {
-       "code": true,
-       "text": "data/chapters/"
-      },
-      {
-       "text": " without a deploy ("
+       "text": " as extras ("
       },
       {
        "link": "https://docs.phigros.tools/custom-charts",
        "text": "Custom charts"
       },
       {
+       "text": "): fake notes, a note's alpha, size, visible time and offset, and lines drawn as an image, a text, a colour, a size or a part of the screen."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "web/src/fan/"
+      },
+      {
+       "text": " is the same conversion for phigros.tools, which judges the replays with it: it must write the same chart, so neither changes alone."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Still ignored: "
+      },
+      {
+       "code": true,
+       "text": "isCover"
+      },
+      {
+       "text": " 0, the controls by distance ("
+      },
+      {
+       "code": true,
+       "text": "posControl"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "alphaControl"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "sizeControl"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "yControl"
+      },
+      {
+       "text": "), "
+      },
+      {
+       "code": true,
+       "text": "inclineEvents"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "paintEvents"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "gifEvents"
+      },
+      {
+       "text": ", a note's own sound, tint and judge area, "
+      },
+      {
+       "code": true,
+       "text": "useRpe170Speed"
+      },
+      {
+       "text": ", and the shaders and videos of "
+      },
+      {
+       "code": true,
+       "text": "extra.json"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Leaderboards"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Every fan chart has a leaderboard on phigros.tools, "
+      },
+      {
+       "link": "https://phigros.tools/leaderboard",
+       "text": "phigros.tools/leaderboard"
+      },
+      {
+       "text": " with Charts on Fan charts, and in the game behind the clock next to the play button, where the other players' plays are listed with the device's replays and watched like any replay ("
+      },
+      {
+       "link": "https://docs.phigros.tools/replays",
+       "text": "Replays"
+      },
+      {
        "text": ")."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "With sync and Upload replays on ("
+      },
+      {
+       "link": "https://docs.phigros.tools/phigros-tools",
+       "text": "phigros.tools"
+      },
+      {
+       "text": "), a play without "
+      },
+      {
+       "link": "https://docs.phigros.tools/modifiers",
+       "text": "Modifiers"
+      },
+      {
+       "text": " that none of the player's replays of the same chart file beats sends its replay, which names the site, the chart's id there and the file's SHA-512. The server downloads that chart from its site the first time it sees it, checks the hash, converts it and plays the replay back with the game's own judge: only a play it finds the same counts. A chart its site changed or removed since can't be checked, and its plays don't count."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Charts that play the same (the same notes at the same times, fakes aside) share a leaderboard, whichever site or version they come from. phigros.tools keeps a chart's title, credits, level, the address of its cover on its site and a link to it, and the converted chart to judge with, which it never serves."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A fan chart's plays show on its leaderboard only: not on the player's page, in their RKS or stats, nor to their friends. Rooms, challenges and favourites stay with the game's own charts. A chart downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs."
       }
      ]
     }
@@ -9420,7 +9407,7 @@
        ],
        [
         {
-         "text": "a recorded play beat or tied the chart's record (with modifiers: the best of the player's replays with the same ones)"
+         "text": "a recorded play beat or tied the chart's record (with modifiers, or on a fan chart: the best of the player's replays with the same ones, of the same file)"
         }
        ],
        [
@@ -23459,6 +23446,103 @@
      "spans": [
       {
        "code": true,
+       "text": "phigrospp.charts.source(id, level)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Where a level's chart is from when its chapter says so with "
+      },
+      {
+       "code": true,
+       "text": "source"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": "): the site, the chart's id there and the sha-512 (hex) of its file as published. Its plays rank on its leaderboard of phigros.tools."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local source = phigrospp.charts.source(\"phira-41412\", \"IN\")\nprint(source.site, source.id) --> phira\t41412",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "level"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Difficulty"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "{ site: string, id: string, hash: string }?"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "phigrospp.charts.private(id)"
       }
      ]
@@ -25628,7 +25712,14 @@
        "text": ".phc"
       },
       {
-       "text": " file."
+       "text": " file, and the json of its extras when it has some: what a community chart says past the official format (notes never judged, how notes look, lines drawn as an image or a text). A song of "
+      },
+      {
+       "code": true,
+       "text": "chapter{}"
+      },
+      {
+       "text": " plays with its extras without any of this."
       }
      ]
     },
@@ -25679,6 +25770,24 @@
       {
        "code": true,
        "text": "string"
+      },
+      {
+       "text": " (json)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string?"
+      },
+      {
+       "text": " (extras)"
       }
      ]
     },
@@ -25688,7 +25797,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.tophc(json)"
+       "text": "phigrospp.tophc(json, extras?)"
       }
      ]
     },
@@ -25703,7 +25812,14 @@
        "text": ".phc"
       },
       {
-       "text": " file of a chart json (formatVersion 3, as the game reads it), an error when the text isn't one."
+       "text": " file of a chart json (formatVersion 3, as the game reads it), an error when the text isn't one. "
+      },
+      {
+       "code": true,
+       "text": "extras"
+      },
+      {
+       "text": " is kept with it as it is."
       }
      ]
     },
@@ -25742,6 +25858,21 @@
         }
        ],
        []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "extras?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
       ]
      ]
     },
@@ -25763,7 +25894,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.unzip(data)"
+       "text": "phigrospp.unzip(data, only?)"
       }
      ]
     },
@@ -25771,13 +25902,20 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The files of a zip, an error for the player when a path leaves the folder or it unpacks to too much."
+       "text": "The files of a zip, an error for the player when a path leaves the folder or it unpacks to too much. With "
+      },
+      {
+       "code": true,
+       "text": "only"
+      },
+      {
+       "text": ", the files it returns true for: the others are neither read nor counted."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local files = phigrospp.unzip(data)\nfor path, bytes in pairs(files) do print(path, #bytes) end --> skin/tap.png\t20431",
+     "text": "local files = phigrospp.unzip(data)\nfor path, bytes in pairs(files) do print(path, #bytes) end --> skin/tap.png\t20431\nlocal info = phigrospp.unzip(data, function(path) return path == \"info.yml\" end)[\"info.yml\"]",
      "lang": "lua"
     },
     {
@@ -25810,6 +25948,21 @@
         }
        ],
        []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "only?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(path: string): boolean"
+        }
+       ],
+       []
       ]
      ]
     },
@@ -25822,6 +25975,229 @@
       {
        "code": true,
        "text": "table<string, string>"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.jpg(bytes, width, height, blur?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A jpg of an image (the bytes of a png or a jpg) "
+      },
+      {
+       "code": true,
+       "text": "width"
+      },
+      {
+       "text": " by "
+      },
+      {
+       "code": true,
+       "text": "height"
+      },
+      {
+       "text": " pixels: scaled to cover them and cut around its middle, never stretched. "
+      },
+      {
+       "code": true,
+       "text": "blur"
+      },
+      {
+       "text": " softens it, for a song's "
+      },
+      {
+       "code": true,
+       "text": "blur.jpg"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.write(folder .. \"/cover.jpg\", phigrospp.jpg(picture, 2048, 1080))\nphigrospp.write(folder .. \"/blur.jpg\", phigrospp.jpg(picture, 512, 270, true))",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "bytes"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "width"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "height"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "blur?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.webp(bytes)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A jpg of an image the system reads and the game doesn't (a webp), for "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.texture"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.jpg"
+      },
+      {
+       "text": ". Nothing when the system can't read it either, and on iOS."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local texture = phigrospp.texture(phigrospp.webp(body) or body)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "bytes"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string?"
       }
      ]
     },

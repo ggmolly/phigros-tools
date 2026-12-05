@@ -114,6 +114,15 @@ a player's best with each set of modifiers, by the total they give the score (up
 the worker judges such a replay with them, and the player shows it at its speed, with its drums, shuffled notes and
 hidden ones.
 
+The leaderboard's Charts panel switches to **Fan charts**: the community charts of PhiZone and Phira that Phigros++
+players played, each with a ranking of its verified plays without modifiers. Such a replay names its site, the chart
+there and the SHA-512 of its file. The worker downloads that file from its site the first time (`server/fancharts.ts`,
+a few hosts only, sizes capped), checks the hash, converts it like the game does (`src/fan/`) and judges the replay
+against it. Charts with the same notes share a ranking. The site keeps a chart's text, a link to it and the converted
+chart in `data/fancharts/`, which it never serves: covers are shown from their own site. Fan plays live in tables of
+their own (`fan_charts`, `fan_replays`, `fan_bests`) and never touch a profile, its RKS or its stats, and an admin can
+hide a chart's ranking.
+
 Links to a player or a replay show a preview on Discord and other apps, coloured like the song's cover: the player's
 card (their RKS, counts and best charts), or the replay's (score, rank, accuracy and judgements), both drawn by
 `server/card.tsx`.
@@ -157,6 +166,7 @@ For replays to be judged, `bun run queue` (RabbitMQ in Docker) and `bun run work
 adds 300 made-up players (or as many as asked) with records, plays and replays a bot played, a quarter of them claiming
 a better result than their touches give: the worker verifies the others and leaves those unverified. It also makes
 ggmolly, a save with every chart φ and everything unlocked, and prints the recovery phrase that signs in to it.
+`FAN=<site>:<id>:<sha512>,...` has a third of them play those fan charts too.
 
 The tables are declared in `server/schema.ts` (Drizzle). After changing them, `bun run generate` writes the change to
 `drizzle/` as SQL, which the server and the worker apply when they start.

@@ -4,6 +4,7 @@
   "title": "Challenge a friend to beat your score",
   "date": "2026-12-05",
   "phigrospp": "1.3.0",
+  "installer": true,
   "summary": "After a new best, you can send your replay to a friend as a challenge: they play the same chart with the same modifiers, and you both hear who came out ahead. You also hear when someone beats one of your bests, and can watch how they did it.",
   "shown": {
    "poster": "4b9869959856.jpg",
@@ -1329,7 +1330,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "Charts come from PhiZone straight to your device: phigros.tools doesn't keep them, and your plays of them aren't shared with your friends or phigros.tools."
+      "text": "Charts come from PhiZone straight to your device, and your plays of them aren't shared with your friends."
      }
     ]
    },
