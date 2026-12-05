@@ -203,6 +203,9 @@ export const fr = {
     synced: "Sauvegarde synchronisée",
     unlisted: "Non listé",
     asVisitors: "Voir comme un visiteur",
+    nothingPlayed:
+      "Vos meilleurs charts et vos parties récentes s’afficheront ici dès que vous jouerez avec Phigros++.",
+    neverPlayed: "Ce joueur n’a encore joué aucun chart.",
   },
   leaderboard: {
     players: "Joueurs",
@@ -475,7 +478,6 @@ export const fr = {
       "La version du jeu du catalogue diffère de cette save ; le RKS calculé n’est pas garanti.",
     unknownIdOne: (n: number, ids: string) => `${n} ID inconnu du catalogue : ${ids}`,
     unknownIdMany: (n: number, ids: string) => `${n} ID inconnus du catalogue : ${ids}`,
-    noCharts: "Aucun score sur un chart à constante connue pour l’instant.",
     nextTarget: "Prochain objectif",
     targetRks: "RKS visé",
     targetRksLabel: "RKS global visé",

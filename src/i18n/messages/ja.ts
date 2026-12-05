@@ -201,6 +201,8 @@ export const ja = {
     synced: "セーブ同期",
     unlisted: "非公開",
     asVisitors: "訪問者として見る",
+    nothingPlayed: "Phigros++ でプレイすると、ベスト譜面と最近のプレイがここに表示されます。",
+    neverPlayed: "このプレイヤーはまだ譜面をプレイしていません。",
   },
   leaderboard: {
     players: "プレイヤー",
@@ -469,7 +471,6 @@ export const ja = {
       "カタログのゲームバージョンがこのセーブと異なるため、算出した RKS は参考値です。",
     unknownIdOne: (n: number, ids: string) => `不明なカタログ ID ${n} 件：${ids}`,
     unknownIdMany: (n: number, ids: string) => `不明なカタログ ID ${n} 件：${ids}`,
-    noCharts: "定数が判明している譜面の記録はまだありません。",
     nextTarget: "次の目標",
     targetRks: "目標 RKS",
     targetRksLabel: "目標の総合 RKS",

@@ -202,6 +202,9 @@ export const id = {
     synced: "Save disinkronkan",
     unlisted: "Tidak terdaftar",
     asVisitors: "Lihat sebagai pengunjung",
+    nothingPlayed:
+      "Chart terbaik dan permainan terbarumu akan muncul di sini setelah kamu bermain dengan Phigros++.",
+    neverPlayed: "Pemain ini belum memainkan chart apa pun.",
   },
   leaderboard: {
     players: "Pemain",
@@ -472,7 +475,6 @@ export const id = {
       "Versi game katalog berbeda dari save ini; RKS yang dihitung belum tentu akurat.",
     unknownIdOne: (n: number, ids: string) => `${n} ID katalog tidak dikenal: ${ids}`,
     unknownIdMany: (n: number, ids: string) => `${n} ID katalog tidak dikenal: ${ids}`,
-    noCharts: "Belum ada rekor chart dengan konstanta yang diketahui.",
     nextTarget: "Target Berikutnya",
     targetRks: "Target RKS",
     targetRksLabel: "Target RKS total",

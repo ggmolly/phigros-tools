@@ -200,6 +200,8 @@ export const zh = {
     synced: "存档同步于",
     unlisted: "未公开",
     asVisitors: "以访客身份查看",
+    nothingPlayed: "用 Phigros++ 游玩后，你的最佳谱面和最近游玩会显示在这里。",
+    neverPlayed: "该玩家还没有游玩过谱面。",
   },
   leaderboard: {
     players: "玩家",
@@ -460,7 +462,6 @@ export const zh = {
     catalogDiffers: "曲库的游戏版本与此存档不同，计算出的 RKS 仅供参考。",
     unknownIdOne: (n: number, ids: string) => `${n} 个未知曲库 ID：${ids}`,
     unknownIdMany: (n: number, ids: string) => `${n} 个未知曲库 ID：${ids}`,
-    noCharts: "还没有已知定数的谱面成绩。",
     nextTarget: "下一个目标",
     targetRks: "目标 RKS",
     targetRksLabel: "目标总 RKS",
