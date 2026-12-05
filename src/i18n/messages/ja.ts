@@ -34,16 +34,12 @@ export const ja = {
   },
   menu: {
     label: "メインメニュー",
-    import: "インポート",
     songs: (n: number) => `${n} 曲`,
-    importSave: "セーブをインポート",
     played: "プレイ済み",
     fullCombo: "Full Combo",
-    syncPrompt: "Phigros++ で1曲プレイすると、セーブがここに表示されます。",
   },
   home: {
     adds: "Phigros++ で追加されるもの",
-    file: "セーブファイルを開く",
     openRooms: (n: number) => `${n} 個のルームが開いています`,
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const ja = {
         text: "ブラウザが端末上でゲームのコピーを Phigros++ にパッチし、何もアップロードされません。",
       },
     },
-  },
-  import: {
-    file: "ローカルファイル",
-    fileDesc: "ZIP または JSON ファイルを選択",
   },
   seo: {
     siteTitle: "Phigros++ の Mod・マルチプレイ・ランキング・譜面定数",
@@ -187,17 +179,10 @@ export const ja = {
   },
   tool: {
     skip: "本文へスキップ",
-    player: (id: string) => `プレイヤー ${id}`,
-    localSave: "ローカルセーブ",
-    importTagline: "Phigros の進捗を読み込みます",
-    closeImport: "インポートダイアログを閉じる",
-    importDialogText: "より新しい進捗や、別のプレイヤーのセーブを読み込めます。",
-    unsupportedZip: "この ZIP は対応していないセーブ形式です。",
     moduleFailed: (module: string) =>
       `${module} を読み込めなかったため、そのデータは表示されません。phigros.tools の更新後にもう一度お試しください。`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} は phigros.tools が読める版（v${known} まで）より新しいため、一部のデータが欠けている可能性があります。`,
-    downloadZip: "元の ZIP をダウンロード",
   },
   profile: {
     globalRank: "世界ランク",
@@ -498,18 +483,7 @@ export const ja = {
       "1 譜面の現実的な伸びでは、まだこの目標に届きません。もう少し小さな目標を試してください。",
   },
   save: {
-    storageUnavailable: (error: string) => `スナップショットの保存領域を利用できません：${error}`,
-    snapshotSaved: "スナップショットを IndexedDB にローカル保存しました。",
-    alreadySaved: "このセーブはすでにローカル履歴にあります。",
-    noPlayerId: "セーブを開きましたが、プレイヤー ID が指定されていないため保存していません。",
-    historyFailed: (error: string) =>
-      `セーブは読み込みましたが、ローカル履歴を保存できませんでした：${error}`,
-    playerPrompt: "このローカルセーブのプレイヤー ID（履歴をまとめるのに必要です）：",
-    playerIdTooLong: "プレイヤー ID が長すぎます",
-    parseStopped: (error: string) => `セーブの解析を中断しました：${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `${fingerprint}… から ${songs} 曲を読み込み、ローカル履歴に保存しました。`,
-    tooLarge: (size: string) => `インポートが上限の ${size} MB を超えています`,
+    storageUnavailable: (error: string) => `ブラウザの保存領域を利用できません：${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}：復号に失敗しました`,
@@ -542,14 +516,10 @@ export const ja = {
     friendSlow: "短時間に操作が多すぎます。1分後にもう一度お試しください。",
     pppWord: (word: string) => `「${word}」はリカバリーワードではありません。`,
     pppWords: (count: string) => `入力されたのは ${count} 語です。リカバリーフレーズは 16 語です。`,
-    pppNoSave:
-      "Phigros++ はまだセーブをアップロードしていません。ゲームの Settings → Profile で Upload my save をオンにしてください。",
     pppUnsupported:
       "このブラウザではサインインできません。ブラウザを更新するか、最新の Chrome、Firefox、Safari を使ってください。",
   },
   ppp: {
-    profile: "Phigros++ プロフィール",
-    profileDesc: "ゲームからサインインしてセーブを開く",
     get: "Phigros++ を入手",
     signInTitle: "Phigros++ からサインイン",
     signInStep1:
@@ -569,24 +539,6 @@ export const ja = {
     close: "閉じる",
     signOut: "サインアウト",
     signOutConfirm: "このブラウザを Phigros++ プロフィールからサインアウトしますか？",
-    move: "このセーブはこのブラウザにしかありません。Phigros++ に送ると、リプレイ付きで続きをプレイでき、プレイがランキングに載ります。",
-    send: "Phigros++ に送る",
-    sendConfirm: (name: string) =>
-      `このセーブを ${name} の Phigros++ に送りますか？次回ゲームを起動したときに読み込むか確認され、何が置き換わるかも表示されます。`,
-    sent: "送信しました、Phigros++ を開いて読み込んでください。",
-    moveStep1:
-      "Phigros++ をインストールし、**Settings → Profile** で **Sync to phigros.tools** をオンにします。",
-    moveStep2:
-      "そこで **Sign in another device** を選び、**Open in browser** を選ぶか、表示されたコードでここからサインインします。",
-    moveStep3: "このセーブに戻り、**Phigros++ に送る** を選びます。",
-    taptapCard: (date: string) =>
-      `TapTap のクラウドはもう応答しませんが、このブラウザには ${date} のセーブが残っています。開いて Phigros++ に送ってください。`,
-    taptapCardNone:
-      "TapTap のクラウドはもう応答せず、このブラウザにもこのセーブのコピーはありません。",
-    openSave: "セーブを開く",
-    olderSave: (date: string, rks: string) =>
-      `このブラウザには ${date} の RKS ${rks} のセーブも残っていて、Phigros++ に送ることができます。`,
-    openIt: "開く",
     devicesTitle: "デバイス",
     addDevice: "デバイスを追加",
     addDeviceText:
@@ -676,8 +628,6 @@ export const ja = {
     description:
       "TapTap のクラウドが応答しなくなったため、Phigros のセーブはゲームの中に残ったままです。セーブがどこにあるかを選ぶと、phigros.tools がそれを Phigros++ に移す方法を確認できます。",
     cta: "セーブを引き継ぐ",
-    option: "ゲーム内のセーブ",
-    optionDesc: "Phigros++ に移す",
     device: "プレイしていた Phigros はどこにありますか？",
     android: "Android のスマートフォンかタブレット",
     ios: "iPhone か iPad",
@@ -713,9 +663,6 @@ export const ja = {
       "入力したスコアはプロフィールに「申告」と表示され、Phigros++ でプレイして出すとランキングに反映されます。",
     rebuild: "セーブを作り直す",
     install: "Phigros++ を入手",
-    browser: "以前 phigros.tools でセーブを開いたことがある場合",
-    browserText:
-      "このブラウザにコピーが残っています。Phigros++ からサインインし、そのセーブを開いて **Phigros++ に送る** を選んでください。次回の起動時にゲームが読み込みを提案します。",
     other: "すでに別のデバイスで Phigros++ を使っている場合",
     otherText:
       "そのデバイスで **Sign in another device** を選び、新しいデバイスで **Sign in to my profile** を選んで、そのコードか 16 語を入力してください。すると Phigros++ が、もう一方のデバイスがアップロードしたセーブを提案します。",

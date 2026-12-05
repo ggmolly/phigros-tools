@@ -32,16 +32,12 @@ export const en = {
   },
   menu: {
     label: "Main menu",
-    import: "Import",
     songs: (n: number) => `${n} songs`,
-    importSave: "Import Save",
     played: "Played",
     fullCombo: "Full Combo",
-    syncPrompt: "Play a song with Phigros++ and your save shows up here.",
   },
   home: {
     adds: "What Phigros++ Adds",
-    file: "Open a save file",
     openRooms: (n: number) => (n === 1 ? "1 room open" : `${n} rooms open`),
     // each by the release note that tells more about it
     features: {
@@ -78,10 +74,6 @@ export const en = {
         text: "Your browser patches your copy of the game into Phigros++ on your device, and nothing is uploaded.",
       },
     },
-  },
-  import: {
-    file: "Local file",
-    fileDesc: "Select ZIP or JSON file",
   },
   seo: {
     siteTitle: "Phigros++ Mods, Multiplayer, Leaderboard and Chart Constants",
@@ -187,17 +179,10 @@ export const en = {
   },
   tool: {
     skip: "Skip to content",
-    player: (id: string) => `Player ${id}`,
-    localSave: "Local save",
-    importTagline: "Load your Phigros progress",
-    closeImport: "Close import dialog",
-    importDialogText: "Load newer progress, or another player’s save.",
-    unsupportedZip: "This ZIP uses an unsupported save format.",
     moduleFailed: (module: string) =>
       `${module} couldn't be read, so its data isn't shown. Try again once phigros.tools has updated.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} is newer than phigros.tools reads (up to v${known}), so some of its data may be missing.`,
-    downloadZip: "Download original ZIP",
   },
   profile: {
     globalRank: "Global rank",
@@ -498,17 +483,7 @@ export const en = {
       "No realistic one-chart improvement reaches that target yet. Try a smaller step.",
   },
   save: {
-    storageUnavailable: (error: string) => `Snapshot storage unavailable: ${error}`,
-    snapshotSaved: "Saved snapshot locally in IndexedDB.",
-    alreadySaved: "This save is already in your local history.",
-    noPlayerId: "Save opened, but no player ID was assigned; it was not archived.",
-    historyFailed: (error: string) => `Save loaded, but local history could not be saved: ${error}`,
-    playerPrompt: "Player ID for this local save (needed to group its history):",
-    playerIdTooLong: "Player ID is too long",
-    parseStopped: (error: string) => `Semantic parsing stopped: ${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `Loaded ${songs} songs from ${fingerprint}… Saved to local history.`,
-    tooLarge: (size: string) => `Import exceeds the ${size} MB limit`,
+    storageUnavailable: (error: string) => `This browser’s storage is unavailable: ${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}: decryption failed`,
@@ -537,14 +512,10 @@ export const en = {
     friendSlow: "That's a lot in a short time. Try again in a minute.",
     pppWord: (word: string) => `“${word}” isn't one of the recovery words.`,
     pppWords: (count: string) => `That's ${count} words, the recovery phrase has 16.`,
-    pppNoSave:
-      "Phigros++ hasn't uploaded your save yet. Turn on Upload my save in the game's Settings → Profile.",
     pppUnsupported:
       "This browser can't sign in. Update it, or use a recent Chrome, Firefox or Safari.",
   },
   ppp: {
-    profile: "Phigros++ profile",
-    profileDesc: "Sign in from the game to open your save",
     get: "Get Phigros++",
     signInTitle: "Sign in from Phigros++",
     signInStep1:
@@ -564,23 +535,6 @@ export const en = {
     close: "Close",
     signOut: "Sign out",
     signOutConfirm: "Sign this browser out of your Phigros++ profile?",
-    move: "This save only lives in this browser. Send it to Phigros++ to keep playing it, with replays and your plays on the leaderboard.",
-    send: "Send to Phigros++",
-    sendConfirm: (name: string) =>
-      `Send this save to ${name}'s Phigros++? Next time the game starts it offers to load it, and says what it replaces.`,
-    sent: "Sent, open Phigros++ to load it.",
-    moveStep1:
-      "Install Phigros++ and turn on **Sync to phigros.tools** in its **Settings → Profile**.",
-    moveStep2:
-      "Choose **Sign in another device** there, then **Open in browser** or sign in here with its code.",
-    moveStep3: "Come back to this save and choose **Send to Phigros++**.",
-    taptapCard: (date: string) =>
-      `TapTap’s cloud no longer answers, but this browser kept your save from ${date}. Open it to send it to Phigros++.`,
-    taptapCardNone: "TapTap’s cloud no longer answers, and this browser has no copy of this save.",
-    openSave: "Open my save",
-    olderSave: (date: string, rks: string) =>
-      `This browser also kept a save from ${date} with RKS ${rks}, which you can send to Phigros++.`,
-    openIt: "Open it",
     devicesTitle: "Devices",
     addDevice: "Add a device",
     addDeviceText:
@@ -666,8 +620,6 @@ export const en = {
     description:
       "Your Phigros save stays inside the game now that TapTap’s cloud no longer answers. Say where yours is to see how phigros.tools brings it into Phigros++.",
     cta: "Bring my save over",
-    option: "Save in the game",
-    optionDesc: "Bring it into Phigros++",
     device: "Where is the Phigros you played on?",
     android: "On an Android phone or tablet",
     ios: "On an iPhone or iPad",
@@ -703,9 +655,6 @@ export const en = {
       "Scores you type show as Declared on your profile, and count on the leaderboards once you play them in Phigros++.",
     rebuild: "Rebuild my save",
     install: "Get Phigros++",
-    browser: "You opened your save on phigros.tools before",
-    browserText:
-      "This browser kept a copy. Sign in from Phigros++, open that save and choose **Send to Phigros++**: the game offers to load it next time it starts.",
     other: "You already use Phigros++ on another device",
     otherText:
       "Choose **Sign in another device** there, then **Sign in to my profile** on the new one and type its code or your 16 words. Phigros++ then offers the save your other device uploaded.",

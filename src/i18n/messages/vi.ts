@@ -34,16 +34,12 @@ export const vi = {
   },
   menu: {
     label: "Menu chính",
-    import: "Nhập",
     songs: (n: number) => `${n} bài`,
-    importSave: "Nhập save",
     played: "Đã chơi",
     fullCombo: "Full Combo",
-    syncPrompt: "Chơi một bài với Phigros++ và save của bạn sẽ hiện ở đây.",
   },
   home: {
     adds: "Phigros++ thêm những gì",
-    file: "Mở tệp save",
     openRooms: (n: number) => `${n} phòng đang mở`,
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const vi = {
         text: "Trình duyệt của bạn vá bản game của bạn thành Phigros++ ngay trên thiết bị, không tải lên thứ gì.",
       },
     },
-  },
-  import: {
-    file: "Tệp trên máy",
-    fileDesc: "Chọn tệp ZIP hoặc JSON",
   },
   seo: {
     siteTitle: "Mod Phigros++, chơi nhiều người, bảng xếp hạng và hằng số chart",
@@ -188,17 +180,10 @@ export const vi = {
   },
   tool: {
     skip: "Bỏ qua đến nội dung",
-    player: (id: string) => `Người chơi ${id}`,
-    localSave: "Save cục bộ",
-    importTagline: "Tải tiến trình Phigros của bạn",
-    closeImport: "Đóng hộp thoại nhập",
-    importDialogText: "Tải tiến trình mới hơn, hoặc save của người chơi khác.",
-    unsupportedZip: "Tệp ZIP này dùng định dạng save không được hỗ trợ.",
     moduleFailed: (module: string) =>
       `Không đọc được ${module} nên dữ liệu của nó không được hiển thị. Hãy thử lại khi phigros.tools đã cập nhật.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} mới hơn phiên bản phigros.tools đọc được (tối đa v${known}) nên có thể thiếu một số dữ liệu.`,
-    downloadZip: "Tải xuống ZIP gốc",
   },
   profile: {
     globalRank: "Hạng toàn cầu",
@@ -500,17 +485,7 @@ export const vi = {
       "Chưa có cải thiện thực tế nào trên một chart đạt được mục tiêu đó. Hãy thử bước nhỏ hơn.",
   },
   save: {
-    storageUnavailable: (error: string) => `Không dùng được bộ nhớ snapshot: ${error}`,
-    snapshotSaved: "Đã lưu snapshot cục bộ trong IndexedDB.",
-    alreadySaved: "Save này đã có trong lịch sử cục bộ của bạn.",
-    noPlayerId: "Đã mở save, nhưng chưa có ID người chơi nên save không được lưu trữ.",
-    historyFailed: (error: string) => `Đã tải save, nhưng không thể lưu lịch sử cục bộ: ${error}`,
-    playerPrompt: "ID người chơi cho save cục bộ này (cần để nhóm lịch sử của nó):",
-    playerIdTooLong: "ID người chơi quá dài",
-    parseStopped: (error: string) => `Đã dừng phân tích save: ${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `Đã tải ${songs} bài hát từ ${fingerprint}… Đã lưu vào lịch sử cục bộ.`,
-    tooLarge: (size: string) => `Tệp nhập vượt quá giới hạn ${size} MB`,
+    storageUnavailable: (error: string) => `Không dùng được bộ nhớ của trình duyệt: ${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}: giải mã thất bại`,
@@ -539,14 +514,10 @@ export const vi = {
     friendSlow: "Quá nhiều thao tác trong thời gian ngắn. Hãy thử lại sau một phút.",
     pppWord: (word: string) => `“${word}” không phải là một từ khôi phục.`,
     pppWords: (count: string) => `Bạn đã nhập ${count} từ, còn cụm từ khôi phục có 16 từ.`,
-    pppNoSave:
-      "Phigros++ chưa tải save của bạn lên. Hãy bật Upload my save trong Settings → Profile của game.",
     pppUnsupported:
       "Trình duyệt này không đăng nhập được. Hãy cập nhật nó, hoặc dùng Chrome, Firefox hay Safari bản mới.",
   },
   ppp: {
-    profile: "Hồ sơ Phigros++",
-    profileDesc: "Đăng nhập từ game để mở save của bạn",
     get: "Tải Phigros++",
     signInTitle: "Đăng nhập từ Phigros++",
     signInStep1:
@@ -566,23 +537,6 @@ export const vi = {
     close: "Đóng",
     signOut: "Đăng xuất",
     signOutConfirm: "Đăng xuất trình duyệt này khỏi hồ sơ Phigros++?",
-    move: "Save này chỉ có trong trình duyệt này. Hãy gửi nó sang Phigros++ để tiếp tục chơi, có replay và lượt chơi được đưa lên bảng xếp hạng.",
-    send: "Gửi sang Phigros++",
-    sendConfirm: (name: string) =>
-      `Gửi save này sang Phigros++ của ${name}? Lần tới khi khởi động, game sẽ đề nghị tải nó và cho biết nó thay thế những gì.`,
-    sent: "Đã gửi, hãy mở Phigros++ để tải nó.",
-    moveStep1: "Cài Phigros++ và bật **Sync to phigros.tools** trong **Settings → Profile**.",
-    moveStep2:
-      "Tại đó, chọn **Sign in another device** rồi chọn **Open in browser**, hoặc đăng nhập ở đây bằng mã hiện ra.",
-    moveStep3: "Quay lại save này và chọn **Gửi sang Phigros++**.",
-    taptapCard: (date: string) =>
-      `Đám mây của TapTap không còn phản hồi, nhưng trình duyệt này vẫn giữ save của bạn lưu ngày ${date}. Hãy mở nó để gửi sang Phigros++.`,
-    taptapCardNone:
-      "Đám mây của TapTap không còn phản hồi, và trình duyệt này không có bản sao nào của save này.",
-    openSave: "Mở save của tôi",
-    olderSave: (date: string, rks: string) =>
-      `Trình duyệt này còn giữ một save lưu ngày ${date} với RKS ${rks}, bạn có thể gửi nó sang Phigros++.`,
-    openIt: "Mở nó",
     devicesTitle: "Thiết bị",
     addDevice: "Thêm thiết bị",
     addDeviceText:
@@ -671,8 +625,6 @@ export const vi = {
     description:
       "Save Phigros của bạn nằm lại trong game vì đám mây của TapTap không còn phản hồi. Hãy cho biết save của bạn ở đâu để xem phigros.tools đưa nó vào Phigros++ như thế nào.",
     cta: "Chuyển save của tôi sang",
-    option: "Save trong game",
-    optionDesc: "Đưa nó vào Phigros++",
     device: "Phigros mà bạn đã chơi nằm ở đâu?",
     android: "Trên điện thoại hoặc máy tính bảng Android",
     ios: "Trên iPhone hoặc iPad",
@@ -708,9 +660,6 @@ export const vi = {
       "Điểm bạn nhập hiện là Tự khai trên hồ sơ của bạn, và được tính trên bảng xếp hạng khi bạn chơi đạt chúng trong Phigros++.",
     rebuild: "Dựng lại save của tôi",
     install: "Tải Phigros++",
-    browser: "Bạn đã từng mở save trên phigros.tools",
-    browserText:
-      "Trình duyệt này đã giữ một bản sao. Hãy đăng nhập từ Phigros++, mở save đó và chọn **Gửi sang Phigros++**: game sẽ đề nghị tải nó ở lần khởi động tới.",
     other: "Bạn đã dùng Phigros++ trên thiết bị khác",
     otherText:
       "Chọn **Sign in another device** trên thiết bị đó, rồi chọn **Sign in to my profile** trên thiết bị mới và nhập mã của nó hoặc 16 từ của bạn. Sau đó Phigros++ sẽ đề nghị save mà thiết bị kia đã tải lên.",

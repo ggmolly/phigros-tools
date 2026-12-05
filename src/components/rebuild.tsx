@@ -167,7 +167,7 @@ function Keys({
 /** A save made by hand for a player whose own stays in the game: their records, their profile and what they had
  * unlocked, then a profile to keep it on, which Phigros++ loads it from. */
 export function Rebuild() {
-  const { credentials, loaded, storageReady, publish } = useSave();
+  const { credential: profile, loaded, storageReady, publish } = useSave();
   const t = useT();
   const format = useFormat();
   const r = t.rebuild;
@@ -182,16 +182,14 @@ export function Rebuild() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  const profile = credentials.find((c) => c.signer);
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once, when the browser's storage has been read
   useEffect(() => {
     if (!storageReady) return;
     const kept = localStorage.getItem(DRAFT);
-    // a signed-in player goes on from the save of their profile
-    const own = loaded?.playerId === profile?.playerId && !loaded?.document.warnings;
     try {
       if (kept) setDraft(parseJsonDocument(kept));
-      else if (profile && own) setDraft(loaded!.document);
+      // a signed-in player goes on from the save of their profile
+      else if (loaded && !loaded.document.warnings) setDraft(loaded.document);
     } catch {
       // a draft an older phigros.tools kept, which this one no longer reads
       localStorage.removeItem(DRAFT);

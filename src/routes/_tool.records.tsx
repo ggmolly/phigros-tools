@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_tool/records")({
 
 function RecordsRoute() {
   const { loaded } = useSave();
-  if (!loaded) return null; // _tool.tsx redirects to "/" when nothing is loaded
+  if (!loaded) return null; // _tool.tsx redirects to "/" when signed out
   return (
     <div className="tab-panel">
       <ChartTable key={loaded.document.source.importedAt} document={loaded.document} />

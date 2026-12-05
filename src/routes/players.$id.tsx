@@ -2,7 +2,6 @@ import { createFileRoute, notFound, redirect, useNavigate } from "@tanstack/reac
 import { useEffect } from "react";
 import { SiteHeader } from "../components/chrome";
 import { FriendBar } from "../components/friends";
-import { useProfileCredential } from "../components/phigrospp";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
 import { RksHistory } from "../components/rks-history";
 import { useLiveReload } from "../live";
@@ -58,15 +57,14 @@ export const Route = createFileRoute("/players/$id")({
 
 function PlayerPage() {
   const profile = Route.useLoaderData();
-  const { loaded } = useSave();
+  const { loaded, credential } = useSave();
   const navigate = useNavigate();
   useLiveReload([topics.player(profile.player.id), topics.ranking]);
-  const credential = useProfileCredential();
-  const mine = credential?.playerId === profile.player.id;
+  const mine = loaded?.playerId === profile.player.id;
   // a player's own page is their Overview, with their save around it
   useEffect(() => {
-    if (mine && loaded) void navigate({ to: "/", replace: true });
-  }, [mine, loaded, navigate]);
+    if (mine) void navigate({ to: "/", replace: true });
+  }, [mine, navigate]);
   return (
     <>
       <SiteHeader />

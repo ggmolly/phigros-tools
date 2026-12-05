@@ -39,8 +39,6 @@ interface SaveArchiveEntry {
 }
 
 export interface SaveArchive {
-  rawZip: Uint8Array;
-  fingerprint: string;
   entries: Record<ModuleName, SaveArchiveEntry>;
 }
 
@@ -64,10 +62,6 @@ async function decrypt(name: string, encrypted: Uint8Array): Promise<Uint8Array>
   } catch {
     throw new AppError("decryptFailed", name);
   }
-}
-
-async function sha256(bytes: Uint8Array): Promise<string> {
-  return new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array(bytes))).toHex();
 }
 
 function unzip(bytes: Uint8Array): Record<ModuleName, Uint8Array> {
@@ -106,8 +100,7 @@ function unzip(bytes: Uint8Array): Record<ModuleName, Uint8Array> {
 }
 
 export async function openArchive(zip: Uint8Array): Promise<SaveArchive> {
-  const rawZip = new Uint8Array(zip);
-  const zipped = unzip(rawZip);
+  const zipped = unzip(zip);
   const pairs = await Promise.all(
     MODULE_NAMES.map(async (name) => {
       const entry = zipped[name];
@@ -118,8 +111,6 @@ export async function openArchive(zip: Uint8Array): Promise<SaveArchive> {
     }),
   );
   return {
-    rawZip,
-    fingerprint: await sha256(rawZip),
     entries: Object.fromEntries(pairs) as Record<ModuleName, SaveArchiveEntry>,
   };
 }
@@ -171,12 +162,7 @@ const EMPTY_PROGRESS: GameProgress = {
 
 export function parseArchive(
   archive: SaveArchive,
-  options: {
-    kind?: "zip" | "phigrospp";
-    name?: string;
-    cloudUpdatedAt?: string;
-    summary?: string;
-  },
+  options: { cloudUpdatedAt: string; summary?: string },
 ): SaveDocumentV1 {
   const warnings: string[] = [];
   const version = (name: ModuleName) => archive.entries[name].version;
@@ -205,10 +191,9 @@ export function parseArchive(
     schema: "phigros-web-save",
     schemaVersion: 1,
     source: {
-      kind: options.kind ?? "zip",
+      kind: "phigrospp",
       importedAt: new Date().toISOString(),
-      ...(options.name ? { name: options.name } : {}),
-      ...(options.cloudUpdatedAt ? { cloudUpdatedAt: options.cloudUpdatedAt } : {}),
+      cloudUpdatedAt: options.cloudUpdatedAt,
     },
     moduleVersions: Object.fromEntries(MODULE_NAMES.map((name) => [name, version(name)])) as Record<
       ModuleName,

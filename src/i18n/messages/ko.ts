@@ -34,16 +34,12 @@ export const ko = {
   },
   menu: {
     label: "메인 메뉴",
-    import: "가져오기",
     songs: (n: number) => `${n}곡`,
-    importSave: "세이브 가져오기",
     played: "플레이함",
     fullCombo: "Full Combo",
-    syncPrompt: "Phigros++로 한 곡을 플레이하면 세이브가 여기에 표시됩니다.",
   },
   home: {
     adds: "Phigros++가 더하는 것",
-    file: "세이브 파일 열기",
     openRooms: (n: number) => `열린 방 ${n}개`,
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const ko = {
         text: "브라우저가 기기에서 게임 사본을 Phigros++로 패치하며, 아무것도 업로드되지 않습니다.",
       },
     },
-  },
-  import: {
-    file: "로컬 파일",
-    fileDesc: "ZIP 또는 JSON 파일 선택",
   },
   seo: {
     siteTitle: "Phigros++ 모드, 멀티플레이, 리더보드와 채보 상수",
@@ -187,17 +179,10 @@ export const ko = {
   },
   tool: {
     skip: "본문으로 건너뛰기",
-    player: (id: string) => `플레이어 ${id}`,
-    localSave: "로컬 세이브",
-    importTagline: "Phigros 진행 상황을 불러옵니다",
-    closeImport: "가져오기 창 닫기",
-    importDialogText: "더 최신 진행 상황이나 다른 플레이어의 세이브를 불러옵니다.",
-    unsupportedZip: "이 ZIP은 지원하지 않는 세이브 형식입니다.",
     moduleFailed: (module: string) =>
       `${module}을(를) 읽을 수 없어 해당 데이터를 표시하지 않습니다. phigros.tools가 업데이트된 후 다시 시도하세요.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version}은(는) phigros.tools가 읽을 수 있는 버전(v${known}까지)보다 새로워 일부 데이터가 누락될 수 있습니다.`,
-    downloadZip: "원본 ZIP 다운로드",
   },
   profile: {
     globalRank: "전체 순위",
@@ -496,18 +481,7 @@ export const ko = {
       "아직 채보 하나의 현실적인 향상으로는 이 목표에 닿지 않습니다. 더 작은 목표를 시도해 보세요.",
   },
   save: {
-    storageUnavailable: (error: string) => `스냅샷 저장소를 사용할 수 없습니다: ${error}`,
-    snapshotSaved: "스냅샷을 IndexedDB에 로컬로 저장했습니다.",
-    alreadySaved: "이 세이브는 이미 로컬 기록에 있습니다.",
-    noPlayerId: "세이브를 열었지만 플레이어 ID가 지정되지 않아 보관하지 않았습니다.",
-    historyFailed: (error: string) =>
-      `세이브를 불러왔지만 로컬 기록을 저장하지 못했습니다: ${error}`,
-    playerPrompt: "이 로컬 세이브의 플레이어 ID (기록을 묶는 데 필요합니다):",
-    playerIdTooLong: "플레이어 ID가 너무 깁니다",
-    parseStopped: (error: string) => `세이브 분석이 중단되었습니다: ${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `${fingerprint}…에서 곡 ${songs}개를 불러와 로컬 기록에 저장했습니다.`,
-    tooLarge: (size: string) => `가져오기 파일이 ${size} MB 제한을 넘습니다`,
+    storageUnavailable: (error: string) => `브라우저 저장소를 사용할 수 없습니다: ${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}: 복호화 실패`,
@@ -536,14 +510,10 @@ export const ko = {
     friendSlow: "짧은 시간에 너무 많이 요청했습니다. 1분 뒤에 다시 시도하세요.",
     pppWord: (word: string) => `“${word}”은(는) 복구 단어가 아닙니다.`,
     pppWords: (count: string) => `입력한 단어는 ${count}개이며, 복구 문구는 16개 단어입니다.`,
-    pppNoSave:
-      "Phigros++가 아직 세이브를 업로드하지 않았습니다. 게임의 Settings → Profile에서 Upload my save를 켜세요.",
     pppUnsupported:
       "이 브라우저로는 로그인할 수 없습니다. 브라우저를 업데이트하거나 최신 Chrome, Firefox, Safari를 사용하세요.",
   },
   ppp: {
-    profile: "Phigros++ 프로필",
-    profileDesc: "게임에서 로그인해 세이브 열기",
     get: "Phigros++ 받기",
     signInTitle: "Phigros++에서 로그인",
     signInStep1:
@@ -563,24 +533,6 @@ export const ko = {
     close: "닫기",
     signOut: "로그아웃",
     signOutConfirm: "이 브라우저를 Phigros++ 프로필에서 로그아웃할까요?",
-    move: "이 세이브는 이 브라우저에만 있습니다. Phigros++로 보내면 리플레이와 함께 계속 플레이할 수 있고 플레이 기록이 리더보드에 올라갑니다.",
-    send: "Phigros++로 보내기",
-    sendConfirm: (name: string) =>
-      `이 세이브를 ${name}의 Phigros++로 보낼까요? 다음에 게임을 시작하면 불러올지 묻고, 무엇이 바뀌는지 알려줍니다.`,
-    sent: "보냈습니다, Phigros++를 열어 불러오세요.",
-    moveStep1:
-      "Phigros++를 설치하고 **Settings → Profile**에서 **Sync to phigros.tools**를 켜세요.",
-    moveStep2:
-      "그곳에서 **Sign in another device**를 선택한 뒤 **Open in browser**를 선택하거나, 표시된 코드로 여기서 로그인하세요.",
-    moveStep3: "이 세이브로 돌아와 **Phigros++로 보내기**를 선택하세요.",
-    taptapCard: (date: string) =>
-      `TapTap 클라우드는 더 이상 응답하지 않지만, 이 브라우저에 ${date}의 세이브가 남아 있습니다. 열어서 Phigros++로 보내세요.`,
-    taptapCardNone:
-      "TapTap 클라우드는 더 이상 응답하지 않으며, 이 브라우저에도 이 세이브의 사본이 없습니다.",
-    openSave: "내 세이브 열기",
-    olderSave: (date: string, rks: string) =>
-      `이 브라우저에는 ${date}의 RKS ${rks} 세이브도 남아 있으며, Phigros++로 보낼 수 있습니다.`,
-    openIt: "열기",
     devicesTitle: "기기",
     addDevice: "기기 추가",
     addDeviceText:
@@ -667,8 +619,6 @@ export const ko = {
     description:
       "TapTap 클라우드가 더 이상 응답하지 않아 Phigros 세이브는 게임 안에만 남아 있습니다. 세이브가 어디에 있는지 알려 주면 phigros.tools가 Phigros++로 옮기는 방법을 볼 수 있습니다.",
     cta: "내 세이브 옮기기",
-    option: "게임 안의 세이브",
-    optionDesc: "Phigros++로 옮기기",
     device: "플레이하던 Phigros는 어디에 있나요?",
     android: "Android 휴대폰이나 태블릿",
     ios: "iPhone이나 iPad",
@@ -703,9 +653,6 @@ export const ko = {
       "입력한 점수는 프로필에 “신고됨”으로 표시되며, Phigros++에서 플레이해 달성하면 리더보드에 반영됩니다.",
     rebuild: "내 세이브 다시 만들기",
     install: "Phigros++ 받기",
-    browser: "전에 phigros.tools에서 세이브를 연 적이 있다면",
-    browserText:
-      "이 브라우저에 사본이 남아 있습니다. Phigros++에서 로그인하고, 그 세이브를 연 다음 **Phigros++로 보내기**를 선택하세요. 다음에 시작할 때 게임이 불러오기를 제안합니다.",
     other: "이미 다른 기기에서 Phigros++를 쓰고 있다면",
     otherText:
       "그 기기에서 **Sign in another device**를 선택한 다음, 새 기기에서 **Sign in to my profile**을 선택하고 그 코드나 16개 단어를 입력하세요. 그러면 Phigros++가 다른 기기에서 업로드한 세이브를 제안합니다.",

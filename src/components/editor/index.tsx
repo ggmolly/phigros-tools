@@ -114,8 +114,7 @@ const read = (id: string) =>
 function Shell({ id }: { id: string }) {
   const t = useEditorT();
   const router = useRouter();
-  const { credentials, storageReady } = useSave();
-  const profile = credentials.find((c) => c.signer);
+  const { credential: profile, storageReady } = useSave();
   // a window can play the game's end in development, to pair two windows
   const [as] = useState<Side>(() =>
     import.meta.env.DEV && new URLSearchParams(location.search).get("as") === "game"

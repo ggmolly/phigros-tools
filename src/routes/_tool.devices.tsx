@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DevicesPanel, useProfileCredential } from "../components/phigrospp";
+import { DevicesPanel } from "../components/phigrospp";
+import { useSave } from "../save-context";
 import { headT, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/_tool/devices")({
@@ -20,8 +21,8 @@ export const Route = createFileRoute("/_tool/devices")({
 });
 
 function DevicesRoute() {
-  const credential = useProfileCredential();
-  if (!credential) return null; // _tool.tsx redirects to "/" when the open save isn't a profile's
+  const { loaded, credential } = useSave();
+  if (!loaded || !credential) return null; // _tool.tsx redirects to "/" when signed out
   return (
     <div className="tab-panel">
       <DevicesPanel key={credential.playerId} credential={credential} />

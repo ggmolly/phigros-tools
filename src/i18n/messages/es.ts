@@ -34,16 +34,12 @@ export const es = {
   },
   menu: {
     label: "Menú principal",
-    import: "Importar",
     songs: (n: number) => `${n} canciones`,
-    importSave: "Importar partida",
     played: "Jugados",
     fullCombo: "Full Combo",
-    syncPrompt: "Juega una canción con Phigros++ y tu partida aparecerá aquí.",
   },
   home: {
     adds: "Lo que añade Phigros++",
-    file: "Abrir un archivo de partida",
     openRooms: (n: number) => (n === 1 ? "1 sala abierta" : `${n} salas abiertas`),
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const es = {
         text: "Tu navegador convierte tu copia del juego en Phigros++ en tu dispositivo, sin subir nada.",
       },
     },
-  },
-  import: {
-    file: "Archivo local",
-    fileDesc: "Selecciona un archivo ZIP o JSON",
   },
   seo: {
     siteTitle: "Mods de Phigros++, multijugador, clasificación y constantes de los charts",
@@ -188,17 +180,10 @@ export const es = {
   },
   tool: {
     skip: "Saltar al contenido",
-    player: (id: string) => `Jugador ${id}`,
-    localSave: "Partida local",
-    importTagline: "Carga tu progreso de Phigros",
-    closeImport: "Cerrar el diálogo de importación",
-    importDialogText: "Carga un progreso más reciente o la partida de otro jugador.",
-    unsupportedZip: "Este ZIP usa un formato de partida no compatible.",
     moduleFailed: (module: string) =>
       `No se pudo leer ${module}, así que sus datos no se muestran. Inténtalo de nuevo cuando phigros.tools se actualice.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} es más nuevo de lo que phigros.tools lee (hasta v${known}), así que pueden faltar algunos de sus datos.`,
-    downloadZip: "Descargar el ZIP original",
   },
   profile: {
     globalRank: "Ranking global",
@@ -501,18 +486,7 @@ export const es = {
   },
   save: {
     storageUnavailable: (error: string) =>
-      `El almacenamiento de instantáneas no está disponible: ${error}`,
-    snapshotSaved: "Instantánea guardada localmente en IndexedDB.",
-    alreadySaved: "Esta partida ya está en tu historial local.",
-    noPlayerId: "Partida abierta, pero no se asignó un ID de jugador, así que no se archivó.",
-    historyFailed: (error: string) =>
-      `Partida cargada, pero no se pudo guardar el historial local: ${error}`,
-    playerPrompt: "ID de jugador para esta partida local (necesario para agrupar su historial):",
-    playerIdTooLong: "El ID de jugador es demasiado largo",
-    parseStopped: (error: string) => `Se detuvo el análisis de la partida: ${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `Se cargaron ${songs} canciones de ${fingerprint}… Guardado en el historial local.`,
-    tooLarge: (size: string) => `La importación supera el límite de ${size} MB`,
+      `El almacenamiento del navegador no está disponible: ${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}: error al descifrar`,
@@ -542,14 +516,10 @@ export const es = {
     pppWord: (word: string) => `“${word}” no es una de las palabras de recuperación.`,
     pppWords: (count: string) =>
       `Has escrito ${count} palabras, y la frase de recuperación tiene 16.`,
-    pppNoSave:
-      "Phigros++ aún no ha subido tu partida. Activa Upload my save en Ajustes → Perfil dentro del juego.",
     pppUnsupported:
       "Este navegador no puede iniciar sesión. Actualízalo o usa una versión reciente de Chrome, Firefox o Safari.",
   },
   ppp: {
-    profile: "Perfil de Phigros++",
-    profileDesc: "Inicia sesión desde el juego para abrir tu partida",
     get: "Consigue Phigros++",
     signInTitle: "Inicia sesión desde Phigros++",
     signInStep1:
@@ -569,23 +539,6 @@ export const es = {
     close: "Cerrar",
     signOut: "Cerrar sesión",
     signOutConfirm: "¿Cerrar la sesión de tu perfil de Phigros++ en este navegador?",
-    move: "Esta partida solo existe en este navegador. Envíala a Phigros++ para seguir jugándola, con repeticiones y tus jugadas en la clasificación.",
-    send: "Enviar a Phigros++",
-    sendConfirm: (name: string) =>
-      `¿Enviar esta partida al Phigros++ de ${name}? La próxima vez que se abra el juego, ofrecerá cargarla y dirá qué reemplaza.`,
-    sent: "Enviada, abre Phigros++ para cargarla.",
-    moveStep1: "Instala Phigros++ y activa **Sync to phigros.tools** en **Ajustes → Perfil**.",
-    moveStep2:
-      "Elige ahí **Sign in another device** y luego **Open in browser**, o inicia sesión aquí con el código que aparece.",
-    moveStep3: "Vuelve a esta partida y elige **Enviar a Phigros++**.",
-    taptapCard: (date: string) =>
-      `La nube de TapTap ya no responde, pero este navegador guardó tu partida del ${date}. Ábrela para enviarla a Phigros++.`,
-    taptapCardNone:
-      "La nube de TapTap ya no responde y este navegador no tiene ninguna copia de esta partida.",
-    openSave: "Abrir mi partida",
-    olderSave: (date: string, rks: string) =>
-      `Este navegador también guardó una partida del ${date} con RKS ${rks}, que puedes enviar a Phigros++.`,
-    openIt: "Abrirla",
     devicesTitle: "Dispositivos",
     addDevice: "Añadir un dispositivo",
     addDeviceText:
@@ -673,8 +626,6 @@ export const es = {
     description:
       "Tu partida de Phigros se queda dentro del juego ahora que la nube de TapTap ya no responde. Indica dónde está la tuya para ver cómo phigros.tools la lleva a Phigros++.",
     cta: "Traer mi partida",
-    option: "Partida en el juego",
-    optionDesc: "Llévala a Phigros++",
     device: "¿Dónde está el Phigros en el que jugabas?",
     android: "En un móvil o una tableta Android",
     ios: "En un iPhone o un iPad",
@@ -711,9 +662,6 @@ export const es = {
       "Las puntuaciones que escribes aparecen como Declarado en tu perfil, y cuentan en las clasificaciones en cuanto las juegas en Phigros++.",
     rebuild: "Reconstruir mi partida",
     install: "Consigue Phigros++",
-    browser: "Ya abriste tu partida en phigros.tools",
-    browserText:
-      "Este navegador guardó una copia. Inicia sesión desde Phigros++, abre esa partida y elige **Enviar a Phigros++**: el juego ofrecerá cargarla la próxima vez que se abra.",
     other: "Ya usas Phigros++ en otro dispositivo",
     otherText:
       "Elige **Sign in another device** allí, luego **Sign in to my profile** en el nuevo y escribe su código o tus 16 palabras. Después, Phigros++ te ofrece la partida que subió tu otro dispositivo.",

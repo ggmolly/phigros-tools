@@ -87,7 +87,7 @@ export function blankDocument(): SaveDocumentV1 {
   };
 }
 
-export const MAX_JSON_SIZE = 20_000_000;
+const MAX_JSON_SIZE = 20_000_000;
 const shortString = v.pipe(v.string(), v.maxLength(512));
 const isoString = v.pipe(v.string(), v.maxLength(64));
 const byte = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(255));

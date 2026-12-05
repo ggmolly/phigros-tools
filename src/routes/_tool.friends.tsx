@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FriendsPanel } from "../components/friends";
-import { useProfileCredential } from "../components/phigrospp";
+import { useSave } from "../save-context";
 import { headT, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/_tool/friends")({
@@ -21,8 +21,8 @@ export const Route = createFileRoute("/_tool/friends")({
 });
 
 function FriendsRoute() {
-  const credential = useProfileCredential();
-  if (!credential) return null; // _tool.tsx redirects to "/" when the open save isn't a profile's
+  const { loaded, credential } = useSave();
+  if (!loaded || !credential) return null; // _tool.tsx redirects to "/" when signed out
   return (
     <div className="tab-panel">
       <FriendsPanel key={credential.playerId} credential={credential} />

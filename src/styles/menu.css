@@ -159,9 +159,6 @@
 .menu-strip::before {
   background: rgb(12 8 14 / 0.9);
 }
-.menu-strip .stat-row {
-  flex: 1;
-}
 .menu-actions {
   display: flex;
   flex-wrap: wrap;
@@ -199,7 +196,6 @@
     flex-wrap: wrap;
     padding: 0.625rem 0.875rem;
   }
-  .menu-strip .stat-row,
   .menu-text {
     flex-basis: 100%;
   }
@@ -207,19 +203,8 @@
     flex: 1;
   }
 }
-@container (max-width: 32.5rem) {
-  .menu-strip .stat {
-    padding-inline: 0.25rem;
-  }
-  .menu-strip .stat-value {
-    font-size: 1.625rem;
-  }
-  .menu-strip .stat-label {
-    font-size: 0.75rem;
-  }
-}
 
-/* the ways to open a save without Phigros++, under the menu and quieter than it */
+/* the way to bring a save over, under the menu and quieter than it */
 .menu-more {
   position: relative; /* over the room the menu keeps under itself for its shadows */
   display: flex;

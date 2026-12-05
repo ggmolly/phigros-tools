@@ -1,20 +1,12 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Rich, useFormat, useT } from "../i18n";
 import { useLiveReload } from "../live";
-import { calculateRanking } from "../metrics";
 import type { Device } from "../phigrospp";
 import { message, useSave } from "../save-context";
 import type { Credential } from "../store";
 import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { DATE_TIME, DialogHead } from "./primitives";
-
-/** The Phigros++ profile this browser is signed in to that the open save belongs to, if any. */
-export function useProfileCredential(): Credential | undefined {
-  const { loaded, credentials } = useSave();
-  return credentials.find((c) => c.signer && c.playerId === loaded?.playerId);
-}
 
 /** Sign in with a code from the game, or with the recovery phrase. One dialog for the tool, opened through `openSignIn`. */
 export function SignInDialog() {
@@ -123,81 +115,6 @@ export function SignInDialog() {
         </div>
       </form>
     </dialog>
-  );
-}
-
-/** Sends a save's original zip to the signed-in Phigros++ profile after asking, or undefined when there's none. */
-function useSendToPhigrospp(): ((rawZip: Uint8Array) => void) | undefined {
-  const { credentials, sendToPhigrospp, say, fail } = useSave();
-  const t = useT();
-  const target = credentials.find((c) => c.signer);
-  if (!target) return undefined;
-  return (rawZip) => {
-    if (!confirm(t.ppp.sendConfirm(target.nickname ?? target.playerId))) return;
-    sendToPhigrospp(rawZip, target).then(() => say(`✓ ${t.ppp.sent}`), fail);
-  };
-}
-
-/** Overview's first band for a save that only lives in this browser: the way to move it to Phigros++, step by step
- * until a profile is signed in. On a Phigros++ save, a line points back to a better one kept here (a TapTap save, say). */
-export function PhigrosppBar() {
-  const { loaded, snapshots, credentials, openSignIn, openSnapshot } = useSave();
-  const credential = useProfileCredential();
-  const send = useSendToPhigrospp();
-  const t = useT();
-  const format = useFormat();
-  if (!loaded) return null;
-  if (credential) {
-    const rks = calculateRanking(loaded.document).rankingScore;
-    const better = snapshots.find(
-      (s) =>
-        s.rawZip &&
-        !credentials.some((c) => c.signer && c.playerId === s.playerId) &&
-        calculateRanking(s.document).rankingScore > rks,
-    );
-    return better ? (
-      <p className="ppp-cta">
-        {t.ppp.olderSave(
-          format.date(better.capturedAt),
-          calculateRanking(better.document).rankingScore.toFixed(2),
-        )}{" "}
-        <button type="button" className="text-link" onClick={() => void openSnapshot(better)}>
-          {t.ppp.openIt}
-        </button>
-      </p>
-    ) : null;
-  }
-  const rawZip = loaded.archive?.rawZip;
-  if (!rawZip) return null;
-  return (
-    <section className="panel ppp-bar">
-      <div className="ppp-bar-text">
-        <p>{t.ppp.move}</p>
-        {!send && (
-          <ol className="guide-steps">
-            {[t.ppp.moveStep1, t.ppp.moveStep2, t.ppp.moveStep3].map((step) => (
-              <li key={step}>
-                <Rich text={step} />
-              </li>
-            ))}
-          </ol>
-        )}
-      </div>
-      {send ? (
-        <button type="button" className="btn" onClick={() => send(rawZip)}>
-          {t.ppp.send} <Arrow />
-        </button>
-      ) : (
-        <div className="ppp-bar-actions">
-          <Link to="/phigrospp" className="btn">
-            {t.ppp.get} <Arrow />
-          </Link>
-          <button type="button" className="btn btn-ghost" onClick={() => openSignIn.current?.()}>
-            {t.ppp.signIn}
-          </button>
-        </div>
-      )}
-    </section>
   );
 }
 

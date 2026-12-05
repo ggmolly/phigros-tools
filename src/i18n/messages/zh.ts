@@ -34,16 +34,12 @@ export const zh = {
   },
   menu: {
     label: "主菜单",
-    import: "导入",
     songs: (n: number) => `${n} 首曲目`,
-    importSave: "导入存档",
     played: "已游玩",
     fullCombo: "Full Combo",
-    syncPrompt: "用 Phigros++ 玩一首歌，你的存档就会出现在这里。",
   },
   home: {
     adds: "Phigros++ 带来了什么",
-    file: "打开存档文件",
     openRooms: (n: number) => `${n} 个房间开放中`,
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const zh = {
         text: "你的浏览器会在你的设备上把你的游戏副本修补成 Phigros++，不会上传任何东西。",
       },
     },
-  },
-  import: {
-    file: "本地文件",
-    fileDesc: "选择 ZIP 或 JSON 文件",
   },
   seo: {
     siteTitle: "Phigros++ 模组、多人游戏、排行榜与谱面定数",
@@ -186,17 +178,10 @@ export const zh = {
   },
   tool: {
     skip: "跳到内容",
-    player: (id: string) => `玩家 ${id}`,
-    localSave: "本地存档",
-    importTagline: "载入你的 Phigros 进度",
-    closeImport: "关闭导入对话框",
-    importDialogText: "载入更新的进度，或其他玩家的存档。",
-    unsupportedZip: "此 ZIP 使用了不受支持的存档格式。",
     moduleFailed: (module: string) =>
       `无法读取 ${module}，因此不显示其数据。请在 phigros.tools 更新后重试。`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} 比 phigros.tools 能读取的版本（最高 v${known}）更新，因此部分数据可能缺失。`,
-    downloadZip: "下载原始 ZIP",
   },
   profile: {
     globalRank: "全球排名",
@@ -488,17 +473,7 @@ export const zh = {
     noImprovement: "目前没有单个谱面的现实提升能达到该目标，试试小一点的目标。",
   },
   save: {
-    storageUnavailable: (error: string) => `快照存储不可用：${error}`,
-    snapshotSaved: "快照已保存到本地 IndexedDB。",
-    alreadySaved: "此存档已在你的本地历史中。",
-    noPlayerId: "存档已打开，但未指定玩家 ID，因此没有归档。",
-    historyFailed: (error: string) => `存档已载入，但无法保存本地历史：${error}`,
-    playerPrompt: "此本地存档的玩家 ID（用于归类其历史）：",
-    playerIdTooLong: "玩家 ID 过长",
-    parseStopped: (error: string) => `存档解析中止：${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `已从 ${fingerprint}… 载入 ${songs} 首歌曲，并保存到本地历史。`,
-    tooLarge: (size: string) => `导入文件超过 ${size} MB 上限`,
+    storageUnavailable: (error: string) => `浏览器存储不可用：${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}：解密失败`,
@@ -525,12 +500,9 @@ export const zh = {
     friendSlow: "短时间内操作过多，请一分钟后再试。",
     pppWord: (word: string) => `“${word}”不是恢复短语中的单词。`,
     pppWords: (count: string) => `你输入了 ${count} 个单词，恢复短语共有 16 个。`,
-    pppNoSave: "Phigros++ 还没有上传你的存档。请在游戏的设置 → 个人资料中开启 Upload my save。",
     pppUnsupported: "此浏览器无法登录。请更新浏览器，或使用较新的 Chrome、Firefox 或 Safari。",
   },
   ppp: {
-    profile: "Phigros++ 资料",
-    profileDesc: "从游戏中登录以打开你的存档",
     get: "获取 Phigros++",
     signInTitle: "从 Phigros++ 登录",
     signInStep1:
@@ -550,22 +522,6 @@ export const zh = {
     close: "关闭",
     signOut: "退出登录",
     signOutConfirm: "要让此浏览器退出你的 Phigros++ 资料吗？",
-    move: "此存档只保存在这个浏览器中。把它发送到 Phigros++ 即可继续游玩，还能录制回放并让你的成绩登上排行榜。",
-    send: "发送到 Phigros++",
-    sendConfirm: (name: string) =>
-      `要把此存档发送到 ${name} 的 Phigros++ 吗？游戏下次启动时会提示载入它，并说明会替换哪些内容。`,
-    sent: "已发送，打开 Phigros++ 即可载入。",
-    moveStep1: "安装 Phigros++，并在**设置 → 个人资料**中开启 **Sync to phigros.tools**。",
-    moveStep2:
-      "在那里选择 **Sign in another device**，然后选择 **Open in browser**，或用它显示的代码在这里登录。",
-    moveStep3: "回到此存档，选择**发送到 Phigros++**。",
-    taptapCard: (date: string) =>
-      `TapTap 云存档已不再响应，但此浏览器保留了你 ${date} 的存档。打开它即可发送到 Phigros++。`,
-    taptapCardNone: "TapTap 云存档已不再响应，此浏览器中也没有这份存档的副本。",
-    openSave: "打开我的存档",
-    olderSave: (date: string, rks: string) =>
-      `此浏览器还保留了一份 ${date} 的存档，RKS 为 ${rks}，你可以把它发送到 Phigros++。`,
-    openIt: "打开",
     devicesTitle: "设备",
     addDevice: "添加设备",
     addDeviceText:
@@ -649,8 +605,6 @@ export const zh = {
     description:
       "TapTap 云已不再响应，你的 Phigros 存档现在只留在游戏里。选择你的存档所在的位置，即可了解 phigros.tools 如何把它转入 Phigros++。",
     cta: "迁移我的存档",
-    option: "存档在游戏中",
-    optionDesc: "把它转入 Phigros++",
     device: "你游玩的 Phigros 在哪里？",
     android: "在 Android 手机或平板上",
     ios: "在 iPhone 或 iPad 上",
@@ -683,9 +637,6 @@ export const zh = {
     declared: "你填写的成绩会在你的资料上显示为“已申报”，在 Phigros++ 中打出后即计入排行榜。",
     rebuild: "重建我的存档",
     install: "获取 Phigros++",
-    browser: "你以前在 phigros.tools 上打开过存档",
-    browserText:
-      "此浏览器保留了一份副本。从 Phigros++ 登录，打开该存档并选择**发送到 Phigros++**，游戏下次启动时会提示载入它。",
     other: "你已经在另一台设备上使用 Phigros++",
     otherText:
       "在那台设备上选择 **Sign in another device**，然后在新设备上选择 **Sign in to my profile**，输入它的代码或你的 16 个单词。之后 Phigros++ 会提供另一台设备上传的存档。",

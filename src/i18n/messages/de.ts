@@ -34,16 +34,12 @@ export const de = {
   },
   menu: {
     label: "Hauptmenü",
-    import: "Importieren",
     songs: (n: number) => `${n} Songs`,
-    importSave: "Spielstand importieren",
     played: "Gespielt",
     fullCombo: "Full Combo",
-    syncPrompt: "Spiele einen Song mit Phigros++ und dein Spielstand erscheint hier.",
   },
   home: {
     adds: "Was Phigros++ hinzufügt",
-    file: "Spielstand-Datei öffnen",
     openRooms: (n: number) => (n === 1 ? "1 Raum offen" : `${n} Räume offen`),
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const de = {
         text: "Dein Browser macht aus deiner Kopie des Spiels Phigros++ auf deinem Gerät, und nichts wird hochgeladen.",
       },
     },
-  },
-  import: {
-    file: "Lokale Datei",
-    fileDesc: "ZIP- oder JSON-Datei auswählen",
   },
   seo: {
     siteTitle: "Phigros++ Mods, Multiplayer, Rangliste und Chart-Konstanten",
@@ -188,17 +180,10 @@ export const de = {
   },
   tool: {
     skip: "Zum Inhalt springen",
-    player: (id: string) => `Spieler ${id}`,
-    localSave: "Lokaler Spielstand",
-    importTagline: "Lade deinen Phigros-Fortschritt",
-    closeImport: "Import-Dialog schließen",
-    importDialogText: "Lade neueren Fortschritt oder den Spielstand eines anderen Spielers.",
-    unsupportedZip: "Dieses ZIP verwendet ein nicht unterstütztes Spielstandformat.",
     moduleFailed: (module: string) =>
       `${module} konnte nicht gelesen werden, daher werden seine Daten nicht angezeigt. Versuche es erneut, sobald phigros.tools aktualisiert wurde.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} ist neuer als das, was phigros.tools liest (bis v${known}), daher können einige seiner Daten fehlen.`,
-    downloadZip: "Original-ZIP herunterladen",
   },
   profile: {
     globalRank: "Globaler Rang",
@@ -502,18 +487,8 @@ export const de = {
       "Noch erreicht keine realistische Verbesserung auf einem einzelnen Chart dieses Ziel. Versuch einen kleineren Schritt.",
   },
   save: {
-    storageUnavailable: (error: string) => `Snapshot-Speicher nicht verfügbar: ${error}`,
-    snapshotSaved: "Snapshot lokal in IndexedDB gespeichert.",
-    alreadySaved: "Dieser Spielstand ist bereits in deinem lokalen Verlauf.",
-    noPlayerId: "Spielstand geöffnet, aber ohne zugewiesene Spieler-ID wurde er nicht archiviert.",
-    historyFailed: (error: string) =>
-      `Spielstand geladen, aber der lokale Verlauf konnte nicht gespeichert werden: ${error}`,
-    playerPrompt: "Spieler-ID für diesen lokalen Spielstand (nötig, um seinen Verlauf zuzuordnen):",
-    playerIdTooLong: "Die Spieler-ID ist zu lang",
-    parseStopped: (error: string) => `Auswertung des Spielstands abgebrochen: ${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `${songs} Songs aus ${fingerprint}… geladen und im lokalen Verlauf gespeichert.`,
-    tooLarge: (size: string) => `Der Import überschreitet das Limit von ${size} MB`,
+    storageUnavailable: (error: string) =>
+      `Der Speicher des Browsers ist nicht verfügbar: ${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}: Entschlüsselung fehlgeschlagen`,
@@ -546,14 +521,10 @@ export const de = {
     pppWord: (word: string) => `„${word}“ ist keines der Wiederherstellungswörter.`,
     pppWords: (count: string) =>
       `Das sind ${count} Wörter, die Wiederherstellungsphrase hat aber 16.`,
-    pppNoSave:
-      "Phigros++ hat deinen Spielstand noch nicht hochgeladen. Aktiviere Upload my save unter Settings → Profile im Spiel.",
     pppUnsupported:
       "Mit diesem Browser kannst du dich nicht anmelden. Aktualisiere ihn oder nutze ein aktuelles Chrome, Firefox oder Safari.",
   },
   ppp: {
-    profile: "Phigros++-Profil",
-    profileDesc: "Melde dich über das Spiel an, um deinen Spielstand zu öffnen",
     get: "Phigros++ holen",
     signInTitle: "Über Phigros++ anmelden",
     signInStep1:
@@ -573,24 +544,6 @@ export const de = {
     close: "Schließen",
     signOut: "Abmelden",
     signOutConfirm: "Diesen Browser von deinem Phigros++-Profil abmelden?",
-    move: "Dieser Spielstand existiert nur in diesem Browser. Schick ihn an Phigros++, um damit weiterzuspielen, mit Replays und deinen Runs in der Rangliste.",
-    send: "An Phigros++ senden",
-    sendConfirm: (name: string) =>
-      `Diesen Spielstand an das Phigros++ von ${name} senden? Beim nächsten Start bietet das Spiel an, ihn zu laden, und sagt, was er ersetzt.`,
-    sent: "Gesendet, öffne Phigros++, um ihn zu laden.",
-    moveStep1:
-      "Installiere Phigros++ und aktiviere **Sync to phigros.tools** unter **Settings → Profile**.",
-    moveStep2:
-      "Wähle dort **Sign in another device** und dann **Open in browser**, oder melde dich hier mit dem angezeigten Code an.",
-    moveStep3: "Komm zu diesem Spielstand zurück und wähle **An Phigros++ senden**.",
-    taptapCard: (date: string) =>
-      `Die Cloud von TapTap antwortet nicht mehr, aber dieser Browser hat deinen Spielstand vom ${date} aufbewahrt. Öffne ihn, um ihn an Phigros++ zu senden.`,
-    taptapCardNone:
-      "Die Cloud von TapTap antwortet nicht mehr, und dieser Browser hat keine Kopie dieses Spielstands.",
-    openSave: "Meinen Spielstand öffnen",
-    olderSave: (date: string, rks: string) =>
-      `Dieser Browser hat außerdem einen Spielstand vom ${date} mit RKS ${rks} aufbewahrt, den du an Phigros++ senden kannst.`,
-    openIt: "Öffnen",
     devicesTitle: "Geräte",
     addDevice: "Gerät hinzufügen",
     addDeviceText:
@@ -679,8 +632,6 @@ export const de = {
     description:
       "Dein Phigros-Spielstand bleibt im Spiel, seit die TapTap-Cloud nicht mehr antwortet. Gib an, wo deiner liegt, um zu sehen, wie phigros.tools ihn in Phigros++ bringt.",
     cta: "Meinen Spielstand mitnehmen",
-    option: "Spielstand im Spiel",
-    optionDesc: "In Phigros++ übernehmen",
     device: "Wo ist das Phigros, auf dem du gespielt hast?",
     android: "Auf einem Android-Handy oder -Tablet",
     ios: "Auf einem iPhone oder iPad",
@@ -718,9 +669,6 @@ export const de = {
       "Scores, die du eintippst, erscheinen in deinem Profil als Angegeben und zählen in den Ranglisten, sobald du sie in Phigros++ spielst.",
     rebuild: "Meinen Spielstand nachbauen",
     install: "Phigros++ holen",
-    browser: "Du hast deinen Spielstand schon einmal auf phigros.tools geöffnet",
-    browserText:
-      "Dieser Browser hat eine Kopie behalten. Melde dich über Phigros++ an, öffne diesen Spielstand und wähle **An Phigros++ senden**: Beim nächsten Start bietet das Spiel an, ihn zu laden.",
     other: "Du nutzt Phigros++ schon auf einem anderen Gerät",
     otherText:
       "Wähle dort **Sign in another device**, danach auf dem neuen Gerät **Sign in to my profile** und gib dessen Code oder deine 16 Wörter ein. Phigros++ bietet dir dann den Spielstand an, den dein anderes Gerät hochgeladen hat.",

@@ -34,16 +34,12 @@ export const zhHant = {
   },
   menu: {
     label: "主選單",
-    import: "匯入",
     songs: (n: number) => `${n} 首曲目`,
-    importSave: "匯入存檔",
     played: "已遊玩",
     fullCombo: "Full Combo",
-    syncPrompt: "用 Phigros++ 玩一首歌，你的存檔就會出現在這裡。",
   },
   home: {
     adds: "Phigros++ 帶來了什麼",
-    file: "開啟存檔檔案",
     openRooms: (n: number) => `${n} 個房間開放中`,
     features: {
       rooms: {
@@ -79,10 +75,6 @@ export const zhHant = {
         text: "你的瀏覽器會在你的裝置上把你的遊戲副本修補成 Phigros++，不會上傳任何東西。",
       },
     },
-  },
-  import: {
-    file: "本機檔案",
-    fileDesc: "選擇 ZIP 或 JSON 檔案",
   },
   seo: {
     siteTitle: "Phigros++ 模組、多人遊戲、排行榜與譜面定數",
@@ -186,17 +178,10 @@ export const zhHant = {
   },
   tool: {
     skip: "跳到內容",
-    player: (id: string) => `玩家 ${id}`,
-    localSave: "本機存檔",
-    importTagline: "載入你的 Phigros 進度",
-    closeImport: "關閉匯入對話框",
-    importDialogText: "載入更新的進度，或其他玩家的存檔。",
-    unsupportedZip: "此 ZIP 使用了不支援的存檔格式。",
     moduleFailed: (module: string) =>
       `無法讀取 ${module}，因此不顯示其資料。請在 phigros.tools 更新後重試。`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} 比 phigros.tools 能讀取的版本（最高 v${known}）更新，因此部分資料可能缺失。`,
-    downloadZip: "下載原始 ZIP",
   },
   profile: {
     globalRank: "全球排名",
@@ -488,17 +473,7 @@ export const zhHant = {
     noImprovement: "目前沒有單一譜面的實際提升能達到該目標，試試小一點的目標。",
   },
   save: {
-    storageUnavailable: (error: string) => `快照儲存空間無法使用：${error}`,
-    snapshotSaved: "快照已儲存到本機 IndexedDB。",
-    alreadySaved: "此存檔已在你的本機歷史中。",
-    noPlayerId: "存檔已開啟，但未指定玩家 ID，因此沒有封存。",
-    historyFailed: (error: string) => `存檔已載入，但無法儲存本機歷史：${error}`,
-    playerPrompt: "此本機存檔的玩家 ID（用於歸類其歷史）：",
-    playerIdTooLong: "玩家 ID 過長",
-    parseStopped: (error: string) => `存檔解析中止：${error}`,
-    loadedSongs: (songs: number, fingerprint: string) =>
-      `已從 ${fingerprint}… 載入 ${songs} 首歌曲，並儲存到本機歷史。`,
-    tooLarge: (size: string) => `匯入檔案超過 ${size} MB 上限`,
+    storageUnavailable: (error: string) => `瀏覽器儲存空間無法使用：${error}`,
   },
   errors: {
     decryptFailed: (file: string) => `${file}：解密失敗`,
@@ -525,12 +500,9 @@ export const zhHant = {
     friendSlow: "短時間內操作過多，請一分鐘後再試。",
     pppWord: (word: string) => `「${word}」不是復原短語中的單字。`,
     pppWords: (count: string) => `你輸入了 ${count} 個單字，復原短語共有 16 個。`,
-    pppNoSave: "Phigros++ 還沒有上傳你的存檔。請在遊戲的設定 → 個人資料中開啟 Upload my save。",
     pppUnsupported: "此瀏覽器無法登入。請更新瀏覽器，或使用較新的 Chrome、Firefox 或 Safari。",
   },
   ppp: {
-    profile: "Phigros++ 個人資料",
-    profileDesc: "從遊戲中登入以開啟你的存檔",
     get: "取得 Phigros++",
     signInTitle: "從 Phigros++ 登入",
     signInStep1:
@@ -550,22 +522,6 @@ export const zhHant = {
     close: "關閉",
     signOut: "登出",
     signOutConfirm: "要讓此瀏覽器登出你的 Phigros++ 個人資料嗎？",
-    move: "此存檔只保存在這個瀏覽器中。把它傳送到 Phigros++ 即可繼續遊玩，還能錄製回放並讓你的成績登上排行榜。",
-    send: "傳送到 Phigros++",
-    sendConfirm: (name: string) =>
-      `要把此存檔傳送到 ${name} 的 Phigros++ 嗎？遊戲下次啟動時會提示載入它，並說明會取代哪些內容。`,
-    sent: "已傳送，開啟 Phigros++ 即可載入。",
-    moveStep1: "安裝 Phigros++，並在**設定 → 個人資料**中開啟 **Sync to phigros.tools**。",
-    moveStep2:
-      "在那裡選擇 **Sign in another device**，然後選擇 **Open in browser**，或用它顯示的代碼在這裡登入。",
-    moveStep3: "回到此存檔，選擇**傳送到 Phigros++**。",
-    taptapCard: (date: string) =>
-      `TapTap 雲端存檔已不再回應，但此瀏覽器保留了你 ${date} 的存檔。開啟它即可傳送到 Phigros++。`,
-    taptapCardNone: "TapTap 雲端存檔已不再回應，此瀏覽器中也沒有這份存檔的副本。",
-    openSave: "開啟我的存檔",
-    olderSave: (date: string, rks: string) =>
-      `此瀏覽器還保留了一份 ${date} 的存檔，RKS 為 ${rks}，你可以把它傳送到 Phigros++。`,
-    openIt: "開啟",
     devicesTitle: "裝置",
     addDevice: "新增裝置",
     addDeviceText:
@@ -649,8 +605,6 @@ export const zhHant = {
     description:
       "TapTap 雲端已不再回應，你的 Phigros 存檔現在只留在遊戲裡。選擇你的存檔所在的位置，即可了解 phigros.tools 如何把它轉入 Phigros++。",
     cta: "轉移我的存檔",
-    option: "存檔在遊戲中",
-    optionDesc: "把它轉入 Phigros++",
     device: "你遊玩的 Phigros 在哪裡？",
     android: "在 Android 手機或平板上",
     ios: "在 iPhone 或 iPad 上",
@@ -683,9 +637,6 @@ export const zhHant = {
     declared: "你填寫的成績會在你的個人資料上顯示為「已申報」，在 Phigros++ 中打出後即計入排行榜。",
     rebuild: "重建我的存檔",
     install: "取得 Phigros++",
-    browser: "你以前在 phigros.tools 上開啟過存檔",
-    browserText:
-      "此瀏覽器保留了一份副本。從 Phigros++ 登入，開啟該存檔並選擇**傳送到 Phigros++**，遊戲下次啟動時會提示載入它。",
     other: "你已經在另一台裝置上使用 Phigros++",
     otherText:
       "在那台裝置上選擇 **Sign in another device**，然後在新裝置上選擇 **Sign in to my profile**，輸入它的代碼或你的 16 個單字。之後 Phigros++ 會提供另一台裝置上傳的存檔。",

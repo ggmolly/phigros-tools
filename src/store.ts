@@ -1,22 +1,9 @@
-import type { SaveDocumentV1 } from "./document";
 import type { Signer } from "./phigrospp";
-import type { SaveArchive } from "./save";
 
-export interface SnapshotV1 {
-  schemaVersion: 1;
-  id: string;
-  capturedAt: string;
-  catalogRevision: string;
-  document: SaveDocumentV1;
-  rawZip?: Uint8Array;
-  playerId?: string; // v1 snapshots have no known owner
-}
-
-/** A remembered player: a TapTap session token, or this browser's key on a Phigros++ profile (playerId is its id). */
+/** This browser's key on a Phigros++ profile, whose id is playerId. */
 export interface Credential {
   playerId: string;
   nickname?: string;
-  token?: string;
   signer?: Signer;
 }
 
@@ -34,6 +21,9 @@ export function database(
       const request = indexedDB.open(name, version);
       request.onupgradeneeded = () => {
         const db = request.result;
+        // a store an older version had is dropped with what it kept
+        for (const store of [...db.objectStoreNames])
+          if (!(store in stores)) db.deleteObjectStore(store);
         for (const [store, options] of Object.entries(stores))
           if (!db.objectStoreNames.contains(store)) db.createObjectStore(store, options);
       };
@@ -67,51 +57,10 @@ export function database(
   };
 }
 
-const STORE = "snapshots";
 const CREDENTIALS = "credentials";
 
-const transaction = database("phigros-web-save", 2, {
-  [STORE]: { keyPath: "id" },
-  [CREDENTIALS]: { keyPath: "playerId" },
-});
-
-export async function makeSnapshot(
-  document: SaveDocumentV1,
-  archive: SaveArchive | undefined,
-  catalogRevision: string,
-  playerId: string,
-): Promise<SnapshotV1> {
-  // Ignore source metadata, which changes on every import even for identical save contents.
-  const content = JSON.stringify({ ...document, source: undefined });
-  const fingerprint =
-    archive?.fingerprint ??
-    new Uint8Array(
-      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(content)),
-    ).toHex();
-  return {
-    schemaVersion: 1,
-    id: `${playerId}:${fingerprint}`,
-    capturedAt: new Date().toISOString(),
-    catalogRevision,
-    playerId,
-    document,
-    ...(archive ? { rawZip: archive.rawZip } : {}),
-  };
-}
-
-export async function saveSnapshot(snapshot: SnapshotV1): Promise<boolean> {
-  const existing = await transaction<SnapshotV1 | undefined>(STORE, "readonly", (store) =>
-    store.get(snapshot.id),
-  );
-  if (existing) return false;
-  await transaction(STORE, "readwrite", (store) => store.add(snapshot));
-  return true;
-}
-
-export async function listSnapshots(): Promise<SnapshotV1[]> {
-  const snapshots = await transaction<SnapshotV1[]>(STORE, "readonly", (store) => store.getAll());
-  return snapshots.sort((a, b) => b.capturedAt.localeCompare(a.capturedAt));
-}
+// version 3 dropped the saves version 2 kept of each player
+const transaction = database("phigros-web-save", 3, { [CREDENTIALS]: { keyPath: "playerId" } });
 
 export async function listCredentials(): Promise<Credential[]> {
   return transaction<Credential[]>(CREDENTIALS, "readonly", (store) => store.getAll());

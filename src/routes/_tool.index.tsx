@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import { catalogSongs } from "../catalog";
 import { Features, LatestFirsts, MainMenu } from "../components/main-menu";
 import { Overview } from "../components/overview";
-import { PhigrosppBar } from "../components/phigrospp";
 import { useLiveReload } from "../live";
 import { getFirsts, getProfile, type PlayerProfile } from "../plays";
 import { getReleases } from "../releases";
@@ -44,12 +43,11 @@ export const Route = createFileRoute("/_tool/")({
 });
 
 function OverviewRoute() {
-  const { loaded, credentials, account, home } = useSave();
+  const { loaded, home } = useSave();
   const { notes, firsts, songs } = Route.useLoaderData();
-  const loadedCredential = loaded && credentials.find((c) => c.playerId === loaded.playerId);
-  // a Phigros++ save is the player's public page too: the server rendered it with the page, or it's fetched once the
-  // player signs in here, and again when it changes
-  const profileId = account === loaded?.playerId ? account : undefined;
+  // the signed-in player's save is their public page too: the server rendered it with the page, and it's fetched
+  // again when it changes
+  const profileId = loaded?.playerId;
   const [fetched, setFetched] = useState<PlayerProfile>();
   const rendered = home?.id === profileId ? home?.profile : undefined;
   const fetch = () =>
@@ -77,12 +75,10 @@ function OverviewRoute() {
   }, [profileId, masked, here, navigate]);
   return (
     <div className="tab-panel">
-      {loaded && <PhigrosppBar />}
       {loaded ? (
         <Overview
           key={loaded.document.source.importedAt}
           document={loaded.document}
-          playerName={loadedCredential?.nickname ?? rendered?.player.name}
           profile={profile}
         />
       ) : (

@@ -1,23 +1,4 @@
-/* ---------- Import band (Misc. arrow rows) ---------- */
-.import-band {
-  display: grid;
-  grid-template-columns: auto repeat(4, minmax(0, 1fr));
-  align-items: center;
-  gap: 0.625rem 2.75rem;
-  margin: 0 0 1.625rem;
-  padding: 0.875rem 4rem;
-}
-.import-band::before {
-  background: var(--glass);
-}
-.import-heading h2 {
-  font-size: 1.5rem;
-  line-height: 1.1;
-}
-.import-heading p {
-  color: var(--dim);
-  font-size: 0.875rem;
-}
+/* ---------- Arrow rows ---------- */
 .import-option strong {
   display: block;
   font-size: 1.1875rem;
@@ -29,15 +10,6 @@
   margin-top: 1px;
   color: var(--dim);
   font-size: 0.875rem;
-}
-.import-list {
-  display: grid;
-  gap: 0.25rem;
-  margin-top: 1rem;
-}
-.import-open {
-  flex: none;
-  margin-left: auto;
 }
 .file-input {
   position: absolute;

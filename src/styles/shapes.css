@@ -28,7 +28,6 @@
 .tabs,
 .role-tag,
 .stat-bar,
-.import-band,
 .invite-code b,
 .ppp-words li,
 .podium-card {
@@ -61,7 +60,6 @@
 .tabs::before,
 .role-tag::before,
 .stat-bar::before,
-.import-band::before,
 .invite-code b::before,
 .ppp-words li::after,
 .podium-card::before {
