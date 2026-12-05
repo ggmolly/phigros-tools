@@ -4,16 +4,9 @@ import { gameFile } from "./game";
 import type { SimilarityFn } from "./metrics";
 import { LEVELS } from "./modules";
 
-/*
- * How alike two charts are built (patterns, movement, rhythm, line choreography), from the vectors that
- * scripts/build-chart-similarity.ts writes to data/game/chart-similarity.bin. The file is small (~32 KB) and static,
- * so it's fetched once by the browser and every comparison runs client-side.
- *
- * File: "PHSM", u8 schema version, u8 dims, u16 LE chart count, u8 revision length, the catalog revision, then one
- * int8 vector per chart in catalog order (songs × LEVELS, skipping charts with no constant).
- */
+// "PHSM", u8 version, u8 dims, u16 LE chart count, u8 revision length, the catalog revision, then an int8 vector
+// per chart in catalog order (songs × LEVELS, skipping charts with no constant)
 
-/** Reads the vectors, or undefined when the file doesn't match this build's catalog. */
 function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (new TextDecoder().decode(bytes.subarray(0, 4)) !== "PHSM" || bytes[4] !== 1) return undefined;
@@ -59,12 +52,11 @@ function loadSimilarity() {
   return loading;
 }
 
-/** Chart similarity once its file has loaded (undefined until then, or if it can't be used). */
 export function useChartSimilarity(): SimilarityFn | undefined {
   const [similarity, setSimilarity] = useState<{ fn?: SimilarityFn }>({});
   useEffect(() => {
     let live = true;
-    loadSimilarity().then((fn) => live && setSimilarity({ fn }));
+    void loadSimilarity().then((fn) => live && setSimilarity({ fn }));
     return () => {
       live = false;
     };

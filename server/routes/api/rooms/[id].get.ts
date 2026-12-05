@@ -1,9 +1,7 @@
-import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
+import { defineHandler, getRouterParam } from "nitro/h3";
+import { or404 } from "../../../page";
 import { roomPage } from "../../../rooms";
 
-// a room and the matches it played
-export default defineHandler(async (event) => {
-  const page = await roomPage(getRouterParam(event, "id")!.toUpperCase());
-  if (!page) throw HTTPError.status(404);
-  return page;
-});
+export default defineHandler(async (event) =>
+  or404(await roomPage(getRouterParam(event, "id")!.toUpperCase())),
+);

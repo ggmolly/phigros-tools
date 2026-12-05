@@ -6,9 +6,8 @@ import { log } from "./log";
 import { CHALLENGES, EVENTS, openQueue, RIVALS } from "./queue";
 import { savedAt } from "./saves";
 
-// the pages open on the site, each following the topics it shows (src/topics.ts) through one WebSocket. what changes
-// comes through the broker's EVENTS exchange, so the worker's events reach them too (see announce). RIVALS and
-// CHALLENGES go to the games instead (server/friends.ts)
+// changes come through the broker's EVENTS exchange, so the worker's events reach the pages too (see announce)
+// RIVALS and CHALLENGES go to the games instead (server/friends.ts)
 const followers = new Map<string, Set<Peer>>();
 
 let consuming = false;
@@ -59,10 +58,7 @@ function unfollow(peer: Peer, topic: string) {
   if (!peers?.size) followers.delete(topic);
 }
 
-/**
- * A page follows these topics, and no others. A player's starts with when their save was uploaded, so a reconnect
- * catches up.
- */
+// a player's topic starts with when their save was uploaded, so a reconnect catches up
 export function follow(peer: Peer, topics: string[]) {
   for (const topic of peer.topics) if (!topics.includes(topic)) unfollow(peer, topic);
   for (const topic of topics) {
@@ -80,7 +76,6 @@ export function follow(peer: Peer, topics: string[]) {
   }
 }
 
-/** How many topics are followed, for /admin. */
 export const gauges = () => ({ topics: followers.size });
 
 export const leave = (peer: Peer) => follow(peer, []);

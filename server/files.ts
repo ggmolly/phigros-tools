@@ -13,7 +13,7 @@ const TYPES: Record<string, string> = {
   mp4: "video/mp4",
 };
 
-/** Text of an address as it was before it was escaped, a 404 when it holds a broken escape ("%zz") */
+// a 404 when it holds a broken escape ("%zz")
 export function unescaped(text: string) {
   try {
     return decodeURIComponent(text);
@@ -22,14 +22,13 @@ export function unescaped(text: string) {
   }
 }
 
-/** The file of the site's at an address the pages ask for: the game's, the mod catalog's, or one of public/. */
 export function siteFile(url: string) {
   const path = unescaped(url.split("?")[0]!);
   if (path.startsWith("/catalog/")) return `${MODS_DIR}/${path.slice("/catalog/".length)}`;
   return [`${GAME_DIR}${path}`, `./public${path}`].find((file) => existsSync(file));
 }
 
-/** Which of `formats` to answer a request in by its Accept-Encoding, the first of them on a tie. */
+// the first of `formats` wins a tie
 export function encoding<F extends string>(header: string, formats: readonly F[]): F | undefined {
   const liked = new Map(
     header.split(",").map((part) => {
@@ -43,11 +42,8 @@ export function encoding<F extends string>(header: string, formats: readonly F[]
     .sort((a, b) => liked.get(b)! - liked.get(a)!)[0];
 }
 
-/**
- * A file of a folder of data/, which is filled without a deploy. A path leaving the folder or naming a hidden file
- * is a 404. Answers a range when asked for one: Safari plays no video without. A file that never changes at its
- * address is kept `forever`.
- */
+// a path leaving the folder or naming a hidden file is a 404. ranges are answered because Safari plays
+// no video without them
 export async function serveFile(
   dir: string,
   path: string,

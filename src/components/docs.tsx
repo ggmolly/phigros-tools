@@ -5,9 +5,9 @@ import type { Span } from "../mods";
 import { HeaderLinks } from "./chrome";
 import { ReleaseContents } from "./releases";
 
-const SHOWN = 40; // the most names the search lists
+const SHOWN = 40;
 
-/** The names of the API matching a search: those starting with it as typed first, then in any case, then the rest. */
+// exact-case prefix matches first, then any-case prefix, then the rest
 function search(docs: Docs, query: string) {
   const typed = query.trim();
   const q = typed.toLowerCase();
@@ -19,7 +19,6 @@ function search(docs: Docs, query: string) {
     .slice(0, SHOWN);
 }
 
-/** A box to find a function, a value or a type of the API by its name. "/" anywhere on the page goes to it. */
 export function DocsSearch({ onPick }: { onPick?: () => void }) {
   const docs = useLoaderData({ from: "/docs" });
   const [query, setQuery] = useState("");
@@ -71,7 +70,6 @@ export function DocsSearch({ onPick }: { onPick?: () => void }) {
   );
 }
 
-/** The docs' own top bar, without the site's tabs: the site's name leads back to it (router.tsx). */
 export function DocsHeader() {
   return (
     <header className="topbar">
@@ -86,7 +84,6 @@ export function DocsHeader() {
   );
 }
 
-/** Every page of the docs by group, the one read showing its sections, with the search over them. */
 export function DocsNav({ path, sections }: { path: string; sections: Span[][] }) {
   const docs = useLoaderData({ from: "/docs" });
   return (

@@ -4,10 +4,9 @@ export const PEAKS_PER_SECOND = 200;
 
 export type Song = {
   bytes: Uint8Array<ArrayBuffer>;
-  /** the file's MIME type */
   type: string;
   size: number;
-  /** the first 16 bytes of the file's SHA-512, in hex: the id two paired devices compare */
+  /** first 16 bytes of the SHA-512 in hex, which paired devices compare */
   hash: string;
   /** seconds */
   duration: number;
@@ -15,11 +14,10 @@ export type Song = {
   peaks: Int8Array;
 };
 
-/** The first 16 bytes of the file's SHA-512, in hex. */
 export const songHash = async (bytes: Uint8Array<ArrayBuffer>) =>
   new Uint8Array(await crypto.subtle.digest("SHA-512", bytes), 0, 16).toHex();
 
-/** Reads a song file as it is, never re-encoded; "size" or "decode" when it is refused. */
+/** the file is kept as it is, never re-encoded */
 export async function loadSong(file: Blob): Promise<Song | "size" | "decode"> {
   if (file.size > MAX_AUDIO) return "size";
   const bytes = new Uint8Array(await file.arrayBuffer());

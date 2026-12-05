@@ -1,11 +1,20 @@
-import { type ComponentProps, type CSSProperties, useEffect, useState } from "react";
+import {
+  type ComponentProps,
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useState,
+} from "react";
 import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
+import type { Signer } from "../phigrospp";
 import type { Role } from "../roles";
+import { useSave } from "../save-context";
 import { COPIED_NOTE, shareLink } from "../share";
+import type { Credential } from "../store";
 
-// toLocaleDateString rejects timeStyle, so the time is asked for field by field.
+// toLocaleDateString rejects timeStyle, so the time is asked for field by field
 export const DATE_TIME: Intl.DateTimeFormatOptions = {
   year: "numeric",
   month: "short",
@@ -22,7 +31,6 @@ const RANKS: [number, string][] = [
   [700_000, "C"],
 ];
 
-/** Phigros shows scores as 7 zero-padded digits: 0997907. */
 export function score7(score: number) {
   return String(Math.round(score)).padStart(7, "0");
 }
@@ -30,7 +38,6 @@ export function signed(value: number, digits: number) {
   return `${value >= 0 ? "+" : ""}${value.toFixed(digits)}`;
 }
 
-/** In-game grade: φ for an all-perfect, blue V for any full combo, otherwise by score. */
 export function rankOf(score: number, fc: boolean) {
   if (score >= 1_000_000) return "φ";
   if (fc) return "V";
@@ -49,8 +56,7 @@ export function Rank({ score, fc }: { score: number; fc: boolean }) {
   );
 }
 
-/** Which Phi slot a chart fills, as a raised digit after its φ (φ¹ φ² φ³). A styled <sup> rather than ¹²³:
- * the subset Saira has no superscript glyphs. */
+// a styled <sup> rather than ¹²³, as the Saira subset has no superscript glyphs
 export function PhiSlot({ index }: { index: number }) {
   const label = useT().common.phiSlot(index + 1);
   return (
@@ -65,7 +71,6 @@ export function Difficulty({ level }: { level: string }) {
   return <span className={`difficulty level-${level.toLowerCase()}`}>{level}</span>;
 }
 
-/** "All / EZ / HD / IN / AT" segmented filter, shared by the Records table and the /charts list. */
 export function DifficultyFilter({
   value,
   onChange,
@@ -75,8 +80,7 @@ export function DifficultyFilter({
 }) {
   const t = useT();
   return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset's default browser styling (border/padding) would need a reset; role="group" is valid ARIA for a button group.
-    <div className="seg" role="group" aria-label={t.common.difficulty}>
+    <Group label={t.common.difficulty}>
       {[
         ["", "all", t.common.all],
         ...LEVELS.map((level, index) => [String(index), level, level]),
@@ -91,7 +95,41 @@ export function DifficultyFilter({
           {label}
         </button>
       ))}
+    </Group>
+  );
+}
+
+export function Group({
+  label,
+  className = "seg",
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset
+    <div className={className} role="group" aria-label={label}>
+      {children}
     </div>
+  );
+}
+
+export function Scroll({
+  label,
+  className = "table-scroll",
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls must take focus to be scrolled by keys
+    <section className={className} tabIndex={0} aria-label={label}>
+      {children}
+    </section>
   );
 }
 
@@ -102,12 +140,12 @@ export function Stat({
   className,
 }: {
   label: string;
-  value: React.ReactNode;
-  total?: React.ReactNode;
+  value: ReactNode;
+  total?: ReactNode;
   className?: string;
 }) {
   const format = useFormat();
-  const shown = (part: React.ReactNode) => (typeof part === "number" ? format.number(part) : part);
+  const shown = (part: ReactNode) => (typeof part === "number" ? format.number(part) : part);
   return (
     <div className={className ? `stat ${className}` : "stat"}>
       <p>
@@ -125,7 +163,7 @@ export function Stat({
 
 const CHALLENGE_COLOURS = ["White", "Green", "Blue", "Red", "Gold", "Rainbow"] as const;
 
-/** Challenge Mode rank as stored in saves: hundreds = colour, rest = level (548 → Rainbow 48). Undefined if never played. */
+// saves store the colour as hundreds and the level as the rest (548 is Rainbow 48)
 export function challengeRank(value: number) {
   const colour = CHALLENGE_COLOURS[Math.floor(value / 100)];
   const level = value % 100;
@@ -134,8 +172,8 @@ export function challengeRank(value: number) {
 
 const DATA_UNITS = ["KB", "MB", "GB", "TB", "PB"];
 
-/** The in-game "Data" currency: `money` is [KB, MB, GB, TB, PB], each unit 1024 of the one below. Shown in its
- * largest unit with one decimal (rounded down, so 1023 KB never reads as a full unit): 56 MB 342 KB → 56.3 MB. */
+// `money` is [KB, MB, GB, TB, PB], 1024 each, shown in its largest unit with one decimal
+// rounded down, so 1023 KB never reads as a full unit
 export function dataAmount(money: readonly number[]) {
   const top = Math.max(
     0,
@@ -148,17 +186,14 @@ export function dataAmount(money: readonly number[]) {
   };
 }
 
-/**
- * URL of an in-game avatar by the name saves store (see scripts/build-avatars.ts). "" is the game's default, and one
- * the site doesn't have yet (a newer game's) shows as the default too, like in Phigros++.
- */
+// "" and names the site doesn't have yet (from a newer game) show the default, like in Phigros++
+// the avatars come from scripts/build-avatars.ts
 export function avatarUrl(name: string) {
   const { avatars } = game();
   const file = avatars[name] ?? avatars.Introduction!;
   return gameFile(`/avatars/${encodeURIComponent(file)}.avif`);
 }
 
-/** A tag per role the player holds, resting on their RKS tag. Each role has its colour (.role-<name>). */
 export function RoleTags({ roles }: { roles?: Role[] }) {
   if (!roles?.length) return null;
   return (
@@ -172,7 +207,6 @@ export function RoleTags({ roles }: { roles?: Role[] }) {
   );
 }
 
-/** The player's in-game avatar. */
 export function Avatar({ name, className }: { name: string; className?: string }) {
   return (
     <img
@@ -251,7 +285,6 @@ export function Switch({
   );
 }
 
-/** A labelled native select: the label sits over the field, `props` go to the <select>. */
 export function Select({ label, ...props }: { label: string } & ComponentProps<"select">) {
   return (
     <label className="select">
@@ -275,7 +308,6 @@ export function TableHead({ names }: { names: string[] }) {
   );
 }
 
-/** The heading of a dialog with the × that closes it, as a method="dialog" form. */
 export function DialogHead({ id, title, close }: { id: string; title: string; close: string }) {
   return (
     <form method="dialog" className="dialog-head">
@@ -288,7 +320,6 @@ export function DialogHead({ id, title, close }: { id: string; title: string; cl
   );
 }
 
-/** Shares a link to `path`, the page by default, saying so once it's copied. */
 export function Share({ path = "" }: { path?: string }) {
   const t = useT();
   const [copied, setCopied] = useState(0);
@@ -313,4 +344,26 @@ export function Share({ path = "" }: { path?: string }) {
       </span>
     </button>
   );
+}
+
+// reads the profile's data once per profile, then every `poll` ms where a failure keeps the last data
+export function useProfileData<T>(
+  credential: Credential | undefined,
+  read: (signer: Signer) => Promise<T>,
+  poll = 0,
+) {
+  const { fail } = useSave();
+  const [data, setData] = useState<T>();
+  const signer = credential?.signer;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail, read and the signer are that profile's)
+  useEffect(() => {
+    setData(undefined);
+    if (!signer) return;
+    const load = (told: (error: unknown) => void) => read(signer).then(setData, told);
+    void load(fail);
+    if (!poll) return;
+    const timer = setInterval(() => void load(() => undefined), poll);
+    return () => clearInterval(timer);
+  }, [credential?.playerId]);
+  return { data, setData, signer, fail };
 }

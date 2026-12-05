@@ -32,28 +32,22 @@ import {
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
 import { match_plays, players, replays } from "./schema";
 
-// judges uploaded replays like the game did, with the modifiers they were played with, and marks them verified when
-// the game's recorded result is what their touches give, unverified otherwise (with both results). only a verified
-// one counts on the leaderboard. a replay of another game version than the site's counts when it matches the chart
-// the site has, and stays pending otherwise: its chart may have changed since. one it can't judge waits among the
-// dead letters (queue.ts), until a game update or an admin sends it back, or an admin drops it. the plays of rooms'
-// matches are judged the same from what their games streamed. it also keeps the players' daily RKS history, the mod
-// catalog and what patches the ios game up to date. run beside the server: bun worker.mjs
+// judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
+// a replay it can't judge yet waits among the dead letters (queue.ts) until a game update or an admin
 loadGame();
 const CHARTS = `${GAME_DIR}/chart-data`;
 const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", "late"] as const;
-// a room's play is told without its early and late
+// a room's play is told without its early and late counts
 const MATCHED = RESULT.slice(0, 6);
 
-// how fast the song ran against real time: the median of what a frame's song time moved over its delta time, which
-// stays within 0.2% of the speed played at on every device seen
+// the median of song time over real time per frame, within 0.2% of the played speed on every device seen
 function pace(frames: ReplayFrame[]) {
   const steps = frames.slice(1).map((frame, i) => (frame.t - frames[i]!.t) / frame.dt);
   return steps.sort((a, b) => a - b)[steps.length >> 1] ?? 1;
 }
-const PACE = 0.02; // how far from its modifiers' speed a replay may run
+const PACE = 0.02;
 
-/** What a play's touches give against what its game recorded, or why it can't be judged yet. */
+// returns a string when it can't be judged yet
 function replay(
   song: string,
   level: string,
@@ -68,19 +62,19 @@ function replay(
   const judged = judge(played, frames, header);
   const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
   const replayed = Object.fromEntries(fields.map((field) => [field, judged[field]]));
-  // Sudden Death ends a play at its first bad or miss and Perfect restarts it at its first good, so neither records
-  // a replay that has one. and one with modifiers ran at their speed: Nightcore's score isn't for a song played slower
+  // Sudden Death and Perfect end at their first bad or good, so no real replay has one
+  // and a modded replay must run at its mods' speed, a Nightcore score isn't for a slower song
   const broken =
     (mods & Mod.SD && judged.bad + judged.miss) ||
     (mods & Mod.PF && judged.good + judged.bad + judged.miss) ||
     (mods && Math.abs(pace(frames) / rateOf(mods) - 1) > PACE);
   const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
+  // the chart of another game version may have changed since
   if (!same && header.game !== catalogManifest.gameVersion)
     return `Played on game ${header.game}, its result differs on the site's ${catalogManifest.gameVersion}`;
   return { same, recorded, replayed, timing: timingAccuracy(judged.hits, mods) };
 }
 
-/** Judges a replay, or says why it can't be yet. */
 async function verify(sha256: string): Promise<string | undefined> {
   const [row] = await db.select().from(replays).where(eq(replays.sha256, sha256));
   if (row?.status !== "pending") return;
@@ -95,7 +89,7 @@ async function verify(sha256: string): Promise<string | undefined> {
   const { same, recorded, replayed, timing } = judged;
   const { mods } = header;
   const status = same ? "verified" : "unverified";
-  // judged and counted at once: a replay marked verified is on the leaderboard
+  // judged and counted in one transaction: a verified replay is always on the leaderboard
   const counted = await db.transaction(async (tx) => {
     await lock(tx, key);
     const settled = await tx
@@ -116,7 +110,6 @@ async function verify(sha256: string): Promise<string | undefined> {
     announceRank(sha256, song, level, counted.was?.place).catch((error) =>
       log.warn("discord.failed", { sha256, error }),
     );
-  // the players passed whose game is open hear of it (server/friends.ts)
   if (counted?.passed.length) {
     const [{ unlisted }] = await db
       .select({ unlisted: players.unlisted })
@@ -126,7 +119,6 @@ async function verify(sha256: string): Promise<string | undefined> {
     const told: Passed = { player, unlisted, song, level, score: header.score, sha256, passed };
     void announce(RIVALS, "change", JSON.stringify(told));
   }
-  // the challenges sent with it, and those it settles, are told to the players' games (server/friends.ts)
   const settled = same ? await settle(sha256) : [];
   if (settled.length || (await challenging(sha256)))
     void announce(
@@ -141,10 +133,7 @@ async function verify(sha256: string): Promise<string | undefined> {
   log.info("replay.judged", { sha256, player, song, difficulty: level, status, mods, ms });
 }
 
-/**
- * Judges a play of a room's match from the parts its game streamed, joined, with the result it told: one of another
- * chart or modifiers than the room's isn't verified, one that can't be judged yet stays unjudged.
- */
+// a play of another chart or other modifiers than the room's isn't verified
 async function verifyMatch(play: MatchPlayed) {
   const parts = play.chunks.map((chunk) => decodeReplay(Buffer.from(chunk, "base64")));
   const header = { ...parts[0]!.header, ...play.result };
@@ -177,8 +166,7 @@ const attempt = (sha256: string) =>
     })
     .catch((error) => log.error("replay.dead.failed", { sha256, error }));
 
-// every player's RKS and rank of the day, and how many were seen, kept hourly so the day's last one stays. and the
-// pages seen keep 90 days, challenges a week (server/challenges.ts)
+// written hourly so the day's last value stays
 const HOUR = 3_600_000;
 const hourly = () =>
   Promise.all([snapshotHistory(), snapshotSeen(), expireEvents(), expireChallenges()]).catch(
@@ -187,23 +175,20 @@ const hourly = () =>
 void hourly();
 setInterval(hourly, HOUR);
 
-// the mod catalog follows its mods' releases and READMEs on GitHub, and what patches the ios game the releases of
-// Phigros++, whose notes are posted to Discord as they come out
 const follow = (what: string, refresh: () => Promise<unknown>) => () =>
   refresh().catch((error) => log.warn("refresh.failed", { what, error }));
 let reading: Promise<unknown> | undefined;
 const mods = () => (reading ??= follow("mods", refreshMods)().finally(() => (reading = undefined)));
 for (const run of [
   mods,
-  // a note waits for its release, read in the pack, so a new pack is kept before its note is posted
+  // a release note waits for its pack, so the pack is kept before the note is posted
   () => follow("phigrospp.ios", refreshIos)().then(follow("releases", announceReleases)),
 ]) {
   void run();
   setInterval(run, 900_000);
 }
 
-// the catalog is also read when asked (POST /api/catalog, once a mod's release is out), at most once a minute: an
-// ask within the minute is answered at its end
+// refreshed on POST /api/catalog at most once a minute, an ask within the minute runs at its end
 let asked = 0;
 let soon: ReturnType<typeof setTimeout> | undefined;
 function ask() {
@@ -219,11 +204,10 @@ function ask() {
 }
 
 const channel = await openQueue();
-// the broker went away: exit so the container restarts and reconnects, the queue keeps what came meanwhile
-channel.on("close", async () => {
+// exit so the container restarts and reconnects, the queue keeps what came meanwhile
+channel.on("close", () => {
   log.error("queue.lost");
-  await flush();
-  process.exit(1);
+  void flush().finally(() => process.exit(1));
 });
 await channel.prefetch(1);
 await channel.consume(CATALOG_QUEUE, (message) => {
@@ -231,7 +215,6 @@ await channel.consume(CATALOG_QUEUE, (message) => {
   channel.ack(message);
   ask();
 });
-// a play that fails to judge stays unjudged: the room's page shows it as before
 await channel.consume(MATCH_QUEUE, (message) => {
   if (!message) return;
   const play = JSON.parse(message.content.toString()) as MatchPlayed;
@@ -239,7 +222,7 @@ await channel.consume(MATCH_QUEUE, (message) => {
     .catch((error) => log.error("match.failed", { match: play.match, error }))
     .then(() => channel.ack(message));
 });
-// what was uploaded while no worker ran, then what comes. the dead letters wait for what can judge them
+// judges what was uploaded while no worker ran, except the dead letters
 const drain = async () => {
   const dead = new Set((await deadLetters()).map(({ letter }) => letter.sha256));
   const pending = await db
@@ -251,13 +234,13 @@ const drain = async () => {
   return waiting.length;
 };
 const pending = await drain();
-// a game update brings the charts the replays of its version waited for: the dead letters are tried again
+// a game update brings the charts dead letters waited for
 followGame(() =>
   deadLetters(() => true)
     .then(drain)
     .catch((error) => log.error("drain.failed", { error })),
 );
-// one at a time: the next is only handed over once this one is judged
+// the next replay is only handed over once this one is acked
 await channel.consume(VERIFY_QUEUE, (message) => {
   if (message) void attempt(message.content.toString()).then(() => channel.ack(message));
 });

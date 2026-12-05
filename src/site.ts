@@ -1,2 +1,2 @@
-/** Where the site is read. On its own so what runs outside of the pages (bot/) names it without their messages. */
+// its own file so bot/ can import it without the pages' messages
 export const SITE = "https://phigros.tools";

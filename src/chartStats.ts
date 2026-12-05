@@ -27,10 +27,7 @@ export interface ChartStats {
   longestGapSec: number;
 }
 
-/**
- * One song's per-difficulty chart stats (EZ/HD/IN/AT order, derived from the game's own chart files, see
- * scripts/build-chart-stats.ts) and theme colour. A server function: the browser never gets the stats.
- */
+// a server function so the browser never gets all the stats
 export const getSongDetails = createServerFn({ method: "GET" })
   .validator((songId: string) => songId)
   .handler(({ data: songId }) => {
@@ -41,7 +38,6 @@ export const getSongDetails = createServerFn({ method: "GET" })
     };
   });
 
-/** A chart's line in a list of charts: what its page's stats table says first. */
 export interface ChartRow {
   song: string;
   level: number;
@@ -51,7 +47,6 @@ export interface ChartRow {
   lengthSec: number;
 }
 
-/** The stats of every chart, or of one chapter's, for the pages that list charts by their numbers. */
 export const getChartRows = createServerFn({ method: "GET" })
   .validator((chapter?: string) => chapter)
   .handler(({ data: chapter }) =>

@@ -1,8 +1,7 @@
-import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
+import { defineHandler, getRouterParam } from "nitro/h3";
+import { or404 } from "../../../../page";
 import { replayInfo } from "../../../../replays";
 
-export default defineHandler(async (event) => {
-  const info = await replayInfo(getRouterParam(event, "id")!);
-  if (!info) throw HTTPError.status(404);
-  return info;
-});
+export default defineHandler(async (event) =>
+  or404(await replayInfo(getRouterParam(event, "id")!)),
+);

@@ -3,24 +3,20 @@ import { messagesOf } from "./i18n/messages";
 import { SITE } from "./site";
 
 export { SITE };
-/** Where the Phigros++ docs are read: the app's /docs pages on their own host (router.tsx). */
+// the app's /docs pages on their own host (router.tsx)
 export const DOCS = "https://docs.phigros.tools";
 export const SITE_NAME = "Phigros Tools";
 
-/** A page's absolute URL in a given language. */
 export const localeUrl = (path: string, locale: Locale) => `${SITE}${withLocale(path, locale)}`;
 
-/** The messages for a route's head(), which runs outside React: the language is on the router context. */
+// head() runs outside React, so the language comes from the router context
 export const headT = (match: { context: { i18n: { locale: Locale } } }) => ({
   locale: match.context.i18n.locale,
   t: messagesOf(match.context.i18n.locale),
 });
 
-/**
- * Canonical link for this language's version, plus one alternate per language and x-default (English, whose
- * bare URL also redirects readers to their own language). Search engines index each language separately.
- * A page made mostly of catalog data is only offered in English (`englishOnly`), see `englishOnlyMeta`.
- */
+// x-default is English, whose bare URL redirects readers to their own language
+// a page made mostly of catalog data is only offered in English, see `englishOnlyMeta`
 export function pageLinks(path: string, locale: Locale, englishOnly = false) {
   const canonical = { rel: "canonical", href: localeUrl(path, locale) };
   if (englishOnly) return [canonical];
@@ -31,17 +27,12 @@ export function pageLinks(path: string, locale: Locale, englishOnly = false) {
   ];
 }
 
-/**
- * Keeps a translated page out of search results. Song pages are the same numbers in every language: 12 copies of
- * ~330 of them left Google crawling almost none, so only the English ones are indexed.
- */
+// song pages are the same numbers in every language: 12 copies of ~330 left Google crawling almost none of them
 export const englishOnlyMeta = (locale: Locale) =>
   locale === "en" ? [] : [{ name: "robots", content: "noindex" }];
 
-/**
- * A page's entry in a sitemap: listed once, in English, with every language version as an hreflang alternate (listing
- * them all made Google leave most of the site uncrawled, the alternates still let it find each language).
- */
+// listed once in English with hreflang alternates: listing every language made Google leave most of the site
+// uncrawled
 export function sitemapEntry(path: string, lastmod: string, englishOnly = false) {
   const alternates = englishOnly
     ? []
@@ -55,9 +46,16 @@ export function sitemapEntry(path: string, lastmod: string, englishOnly = false)
   return `  <url>\n    <loc>${localeUrl(path, "en")}</loc>\n    <lastmod>${lastmod}</lastmod>${links.join("")}\n  </url>`;
 }
 
-/** A sitemap of entries. */
 export const sitemap = (entries: string[]) =>
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`;
+  new Response(
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries.join("\n")}\n</urlset>\n`,
+    {
+      headers: {
+        "content-type": "application/xml; charset=utf-8",
+        "cache-control": "public, max-age=3600",
+      },
+    },
+  );
 
 interface Image {
   url: string;
@@ -66,7 +64,7 @@ interface Image {
   alt: string;
 }
 
-/** The site-wide preview image (scripts/build-site-og.ts). */
+// made by scripts/build-site-og.ts, as chartsImage
 export const siteImage = (locale: Locale): Image => ({
   url: `${SITE}/og.jpg`,
   width: 1200,
@@ -74,7 +72,6 @@ export const siteImage = (locale: Locale): Image => ({
   alt: messagesOf(locale).seo.siteImageAlt,
 });
 
-/** The chart list's preview image, from the same script. */
 export const chartsImage = (locale: Locale): Image => ({
   url: `${SITE}/og-charts.jpg`,
   width: 1200,
@@ -82,7 +79,7 @@ export const chartsImage = (locale: Locale): Image => ({
   alt: messagesOf(locale).seo.chartsImageAlt,
 });
 
-/** og:locale wants a territory. */
+// og:locale wants a territory
 const OG_LOCALE: Record<Locale, string> = {
   en: "en_US",
   fr: "fr_FR",
@@ -106,16 +103,11 @@ interface PageMeta {
   image?: Image;
   themeColor?: string;
   type?: "website" | "music.song";
-  /** Out of search results, as the pages of a signed-in profile are. */
   noindex?: boolean;
 }
 
-/**
- * Every tag a page needs for search results and link previews (Discord, X, Telegram…). Child routes'
- * tags replace the root's by name/property, so each page passes all of them. `title` is the page's own
- * name: `<title>` gets the site name appended, og:title doesn't since previews already show og:site_name.
- * The default theme colour is the logo's glow, bright enough to show as a Discord embed's stripe.
- */
+// child routes' tags replace the root's by name, so each page passes all of them. og:title has no site name,
+// previews already show og:site_name. the default theme colour is bright enough for a Discord embed's stripe
 export function pageMeta({
   title,
   description,
@@ -145,13 +137,12 @@ export function pageMeta({
   ];
 }
 
-/** A page's tags and its language links, the path written once. */
 export const pageHead = (meta: PageMeta) => ({
   meta: pageMeta(meta),
   links: pageLinks(meta.path, meta.locale),
 });
 
-/** A `<script type="application/ld+json">` head entry; "<" is escaped so the JSON can't close the tag. */
+// "<" is escaped so the JSON can't close the script tag
 export function jsonLd(data: object) {
   return {
     type: "application/ld+json",

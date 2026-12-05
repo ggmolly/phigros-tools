@@ -1,8 +1,5 @@
-/**
- * The fog when no song is selected: Spasmodic's cover colours, copied from palettes.json so every page
- * doesn't ship all songs' palettes (those load on demand from song-palettes.ts). Nine colours, 3×3 grid, row by row.
- */
-// ponytail: copied by hand; re-copy palettes.json["Spasmodic.姜米條颶風元力上人"] if scripts/build-palettes.ts changes.
+// Spasmodic's cover colours, copied by hand so pages don't ship palettes.json: copy them again from
+// palettes.json["Spasmodic.姜米條颶風元力上人"] if scripts/build-palettes.ts changes
 export const DEFAULT_PALETTE = [
   "#414250",
   "#562e3d",
@@ -15,12 +12,10 @@ export const DEFAULT_PALETTE = [
   "#3b3950",
 ];
 
-/** A palette as `--fog-N` custom properties, for the server-rendered `<html style>`. */
 export function fogStyle(palette = DEFAULT_PALETTE): Record<string, string> {
   return Object.fromEntries(palette.map((color, index) => [`--fog-${index}`, color]));
 }
 
-/** Tints the page background with a song's colours; with no palette it goes back to the default fog. */
 export function applyPalette(palette: string[] | undefined) {
   const style = document.documentElement.style;
   (palette ?? DEFAULT_PALETTE).forEach((color, index) => {
@@ -28,7 +23,7 @@ export function applyPalette(palette: string[] | undefined) {
   });
 }
 
-/** Where each of the nine colours sits: [x, y, radiusX, radiusY] as fractions of the page. Mirrors `.backdrop` in style.css. */
+// [x, y, radiusX, radiusY] as fractions of the page, mirrors `.backdrop` in style.css
 export const FOG_LAYOUT: [number, number, number, number][] = [
   [0, 0, 0.55, 0.6],
   [0.5, -0.06, 0.5, 0.5],

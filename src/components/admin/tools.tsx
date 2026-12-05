@@ -123,7 +123,6 @@ function FoundReplay({ typed }: { typed: string }) {
   );
 }
 
-/** The replays the worker couldn't judge, each to judge again or drop with its file. */
 function DeadLetters() {
   const { data, error, again } = useAdmin("dead");
   const letters = data ?? [];
@@ -185,7 +184,7 @@ function DeadLetters() {
   );
 }
 
-/** A time as the database keeps it (ms) and as the logs write it, each from the other. */
+// converts between database times (ms) and log times
 function Times() {
   const [typed, setTyped] = useState("");
   const time = /^\d+$/.test(typed.trim()) ? Number(typed) : Date.parse(typed);
@@ -209,7 +208,6 @@ function Times() {
   );
 }
 
-/** What an admin looks up and does: a player, the replays to pick from and one of them, judging again, the mod catalog. */
 export function ToolsTab() {
   const { find = "", replay = "", status, game, player } = route.useSearch();
   const offered = useAdmin("offered");

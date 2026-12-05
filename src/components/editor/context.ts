@@ -19,7 +19,6 @@ import type { Clock } from "../../player/clock";
 const FILES = import.meta.glob<EditorMessages>("../../editor/messages/*.ts", { import: "default" });
 const Text = createContext<EditorMessages | undefined>(undefined);
 
-/** Renders its children once the editor's messages for the page's language are loaded. */
 export function EditorText({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const [messages, setMessages] = useState<EditorMessages>();
@@ -34,20 +33,16 @@ export const useEditorT = () => useContext(Text)!;
 
 export type Tool = "select" | "tap" | "drag" | "hold" | "flick";
 
-/** How the lane is looked at and what a click on it makes. */
 export type View = {
   /** lane CSS pixels per second of chart time */
   zoom: number;
   /** the beat is cut in this many: 1, 2, 3, 4, 6, 8, 12 or 16 */
   divisor: number;
   tool: Tool;
-  /** new notes go above the line, else under it */
   above: boolean;
-  /** new and moved notes land on the divisor's grid */
   snapping: boolean;
 };
 
-/** What the editor's parts share: one per open project. */
 export type Editor = {
   session: Session;
   /** session.state, as last rendered */
@@ -63,7 +58,6 @@ export type Editor = {
 
   /** the song's time; seek and play through `seek` and `play`, which a paired game hears too */
   clock: Clock;
-  /** the stored audio with its peaks, none for a silent project */
   song?: ProjectFile;
   /** the chart times the playhead can reach: the song's start and its end (or the last note's) */
   start: number;
@@ -72,7 +66,6 @@ export type Editor = {
   play: (on: boolean) => void;
   /** moves the playhead to chart time t (eased when `glide` and paused), the hits jumped over silent */
   seek: (t: number, glide?: boolean) => void;
-  /** every frame, each is called with the chart time drawn (see useFrame) */
   frames: Set<(t: number) => void>;
   /** a test play runs: the stage fills the editor with the game's HUD and the keys edit nothing */
   testing: boolean;
@@ -81,7 +74,7 @@ export type Editor = {
   setView: (change: Partial<View>) => void;
   /** how the pointer's running gesture is taken back, by Escape too (see `hold`) */
   gesture: { abort?: () => void };
-  /** the taps (ms) of the run for BPM, each the DOM time of a tap */
+  /** tap times in ms (DOM time) of the current BPM run */
   taps: number[];
   /** adds a tap at `at` ms (a run goes on unless it was 2 s ago), none starts over */
   tap: (at?: number) => void;
@@ -90,7 +83,6 @@ export type Editor = {
 export const EditorContext = createContext<Editor | undefined>(undefined);
 export const useEditor = () => useContext(EditorContext)!;
 
-/** Runs `draw` in the editor's one animation frame loop, with the chart time of that frame. */
 export function useFrame(draw: (t: number) => void) {
   const { frames } = useEditor();
   useEffect(() => {
@@ -101,10 +93,8 @@ export function useFrame(draw: (t: number) => void) {
   }, [frames, draw]);
 }
 
-/**
- * Keeps the pointer of `event` on its element until it is let go: `move` follows it, then `end` runs, or `abort` when
- * the element loses it or Escape takes the gesture back (`gesture.abort`).
- */
+// captures the pointer until it is let go: `move` follows it, then `end` runs, or `abort`
+// when the capture is lost or Escape calls `gesture.abort`
 export function hold(
   event: React.PointerEvent<HTMLElement>,
   gesture: Editor["gesture"],
@@ -130,16 +120,13 @@ export function hold(
   gesture.abort = lost;
 }
 
-/** Whether keys go to a field being typed in rather than to the editor. */
 export const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
   (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
-/** Whether the event comes from an open dialog or popover, whose keys are its own. */
 export const inDialog = (target: EventTarget | null) =>
   target instanceof Element && !!target.closest("dialog[open], :popover-open");
 
-/** A canvas sized to its box in device pixels, its transform reset. */
 export function fit(canvas: HTMLCanvasElement | null) {
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) return;

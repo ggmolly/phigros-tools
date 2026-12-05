@@ -1,10 +1,7 @@
 import type { RawChart } from "./player/chart";
 
-/**
- * The modifiers a song can be played with in Phigros++ (`mod/phigrospp/lua/modifiers.lua`, which this file is read
- * alongside: the game and the site must agree on every rule). A replay's `mods` holds their bits, osu!'s values. Each
- * is [bit, acronym, name, percent of the score it gives, kind: 0 easier, 1 harder, 2 neither].
- */
+// must agree with mod/phigrospp/lua/modifiers.lua on every rule. bits are osu!'s values
+// [bit, acronym, name, percent of the score it gives, kind: 0 easier, 1 harder, 2 neither]
 export const MODS = [
   [2, "EZ", "Easy", 50, 0],
   [16, "HR", "Hard Rock", 106, 1],
@@ -23,7 +20,7 @@ const ALL = MODS.reduce((mask, [bit]) => mask | bit, 0);
 // the ones that can't go together
 const PAIRS = [Mod.EZ | Mod.HR, Mod.HT | Mod.NC, Mod.SD | Mod.PF];
 
-/** Whether a replay's mods are ones the game can play with: known, no pair of opposites, none in challenge mode. */
+// known, no pair of opposites, none in challenge mode
 export const validMods = (mods: number, challenge: number) =>
   Number.isInteger(mods) &&
   (mods & ~ALL) === 0 &&
@@ -45,7 +42,7 @@ export function multiplierOf(mods: number) {
   return num / den;
 }
 
-/** The score a play counts for with its modifiers, rounded like the game does. The grade stays the score's. */
+// rounded like the game. the grade stays the score's
 export function totalOf(score: number, mods: number) {
   const [num, den] = ratio(mods);
   const scaled = score * num + den / 2;
@@ -53,16 +50,15 @@ export function totalOf(score: number, mods: number) {
 }
 
 const seconds = (...windows: number[]) => windows.map(Math.fround) as [number, number, number];
-/** The perfect, good and bad windows in seconds: the game's own, and the ones Easy and Hard Rock set. */
+// perfect, good and bad windows in seconds
 export const WINDOWS = seconds(0.08, 0.18, 0.22);
 const EASY = seconds(0.112, 0.252, 0.308);
 const HARD = seconds(0.057, 0.129, 0.157);
 export const windowsOf = (mods: number) => (mods & Mod.EZ ? EASY : mods & Mod.HR ? HARD : WINDOWS);
 
-/** How fast the song and the game's clock run. */
 export const rateOf = (mods: number) => (mods & Mod.HT ? 0.75 : mods & Mod.NC ? 1.25 : 1);
 
-/** mulberry32: what gives the next 32 bits from a seed, like the game's. */
+// mulberry32, like the game's
 export function random(seed: number) {
   let a = seed;
   return () => {
@@ -78,10 +74,8 @@ const LANES = 5;
 const LANE = 3;
 const EDGE = (LANES * LANE) / 2;
 
-/**
- * The chart a replay was played on: Random moves every note between -7.5 and 7.5 by whole lanes, shuffled from the
- * replay's seed. The game shuffles after mirroring the chart and the judge mirrors after this, hence the signs.
- */
+// Random moves every note between -7.5 and 7.5 by whole lanes. the game shuffles after mirroring the chart but the
+// judge mirrors after this, hence the signs
 export function modChart(raw: RawChart, mods: number, seed: number, mirror: boolean): RawChart {
   if (!(mods & Mod.RD)) return raw;
   const next = random(seed);
@@ -110,10 +104,7 @@ export function modChart(raw: RawChart, mods: number, seed: number, mirror: bool
 
 export const clamp = (x: number) => Math.max(0, Math.min(1, x));
 
-/**
- * How visible a note is `d` screen heights from its line (a hold: its head, 0 once held). Hidden fades it out as it
- * comes, Flashlight shows it only near the line, nearer as the combo grows.
- */
+// `d` is in screen heights from the line (a hold's head, 0 once held). Flashlight's range shrinks as the combo grows
 export function noteAlpha(mods: number, d: number, combo: number) {
   let alpha = 1;
   if (mods & Mod.HD) alpha *= clamp((d - 0.15) / 0.15);

@@ -11,7 +11,6 @@ export const Route = createFileRoute("/docs/")({
   component: DocsHome,
 });
 
-/** The docs' groups of pages, each page with what it's about, under the search. */
 function DocsHome() {
   const docs = useLoaderData({ from: "/docs" });
   return (

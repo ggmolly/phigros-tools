@@ -2,15 +2,15 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useState } from "react";
 import * as v from "valibot";
 import { catalogSong, searchFold } from "../catalog";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { ChartLink, PlaysFrom, RankingSearch, ScopeSwitch } from "../components/plays";
-import { Difficulty } from "../components/primitives";
+import { Difficulty, TableHead } from "../components/primitives";
 import { useFormat, useT } from "../i18n";
 import { getChartCounts } from "../plays";
 import { headT, pageHead } from "../seo";
 
-// the charts, beside the players (leaderboard.index.tsx) whose search and pages don't reload them. the server counts
-// them once a minute (server/replays.ts), so they're kept as long
+// the chart list stays loaded while the players' search and pages change (leaderboard.index.tsx)
+// the server counts them once a minute (server/replays.ts), so they're cached as long
 export const Route = createFileRoute("/leaderboard")({
   validateSearch: v.object({
     ...RankingSearch.entries,
@@ -31,7 +31,6 @@ export const Route = createFileRoute("/leaderboard")({
   component: LeaderboardPage,
 });
 
-/** Every chart with uploaded plays, most players first, each opening its own ranking. */
 function Charts() {
   const { verified = false } = Route.useSearch();
   const charts = Route.useLoaderData();
@@ -62,15 +61,7 @@ function Charts() {
       </div>
       <div className="chart-stats-scroll">
         <table className="song-diff-table">
-          <thead>
-            <tr>
-              {[t.song.difficulty, t.charts.song, t.leaderboard.players].map((name) => (
-                <th key={name} scope="col">
-                  {name}
-                </th>
-              ))}
-            </tr>
-          </thead>
+          <TableHead names={[t.song.difficulty, t.charts.song, t.leaderboard.players]} />
           <tbody>
             {shown.map((chart) => (
               <tr key={`${chart.song.id}:${chart.level}`}>
@@ -95,20 +86,17 @@ function Charts() {
 function LeaderboardPage() {
   const t = useT();
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <div className="leaderboard-head">
-          <div>
-            <h1>{t.tabs.leaderboard}</h1>
-            <PlaysFrom />
-          </div>
+    <Page>
+      <div className="leaderboard-head">
+        <div>
+          <h1>{t.tabs.leaderboard}</h1>
+          <PlaysFrom />
         </div>
-        <div className="leaderboard-layout">
-          <Outlet />
-          <Charts />
-        </div>
-      </main>
-    </>
+      </div>
+      <div className="leaderboard-layout">
+        <Outlet />
+        <Charts />
+      </div>
+    </Page>
   );
 }

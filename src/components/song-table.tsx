@@ -4,9 +4,8 @@ import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { Arrow } from "./arrow";
-import { Difficulty } from "./primitives";
+import { Difficulty, Scroll, TableHead } from "./primitives";
 
-/** Songs with their artist, chapter (unless the page is a chapter's) and each difficulty's constant. */
 export function SongTable({
   songs,
   caption,
@@ -19,19 +18,10 @@ export function SongTable({
   const t = useT();
   const columns = ["", t.charts.song, ...(chapters ? [t.charts.chapter] : []), ...LEVELS];
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard users need to focus this region to scroll it.
-    <section className="table-scroll" tabIndex={0} aria-label={t.charts.scrollable}>
+    <Scroll label={t.charts.scrollable}>
       <table>
         <caption className="sr-only">{caption}</caption>
-        <thead>
-          <tr>
-            {columns.map((name) => (
-              <th key={name} scope="col">
-                {name}
-              </th>
-            ))}
-          </tr>
-        </thead>
+        <TableHead names={columns} />
         <tbody>
           {songs.map((song) => (
             <tr key={song.id}>
@@ -93,11 +83,10 @@ export function SongTable({
           )}
         </tbody>
       </table>
-    </section>
+    </Scroll>
   );
 }
 
-/** A link to a chapter's page. */
 export function ChapterLink({ chapter, className }: { chapter: string; className?: string }) {
   return (
     <Link

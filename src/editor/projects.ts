@@ -27,7 +27,7 @@ const transaction = database("phigros-editor", 1, {
   files: {},
 });
 
-/** A project with nothing in it, not even a tempo: what a project from elsewhere is built on. */
+// not even a tempo: projects from elsewhere are built on it
 export const emptyProject = (id: string): Project => ({
   v: 1,
   id,
@@ -52,10 +52,8 @@ export async function loadRow(id: string): Promise<ProjectRow | undefined> {
   return transaction<ProjectRow | undefined>("projects", "readonly", (rows) => rows.get(id));
 }
 
-/**
- * Writes the document and its row together, with the sync marks and the time of its last edit when given, else the
- * row's own marks (a new one's 0 and dirty) and now.
- */
+// given sync marks and edit time are written with the row, else the row's own marks
+// (0 and dirty for a new one) and now
 export async function saveProject(
   doc: Project,
   marks?: Pick<ProjectRow, "n" | "dirty"> & { edited?: number },

@@ -6,9 +6,9 @@ import {
   type Interaction,
   MessageFlags,
 } from "discord.js";
-import { LEVEL_COLORS, LEVELS } from "../src/modules";
+import { LEVELS } from "../src/modules";
 import { SITE } from "../src/site";
-import { ask, file } from "./site";
+import { ask, file, levelColour } from "./site";
 
 // what players ask the bot. it knows nothing itself: the site is asked (server/bot.ts), and the cards are the
 // pages' own link previews, sent with the answer
@@ -73,7 +73,7 @@ const REPLIES: Record<
           title: `${chart.title} [${level} ${chart.constant.toFixed(1)}]`,
           url: `${SITE}/charts/${id}/plays/${level}`,
           description: `${chart.plays.toLocaleString("en-US")} players ranked`,
-          color: Number.parseInt(LEVEL_COLORS[level]!.slice(1), 16),
+          color: levelColour(level),
           image: { url: "attachment://card.jpg" },
         },
       ],
@@ -87,7 +87,7 @@ const REPLIES: Record<
       const state = locked
         ? "needs a password"
         : `${playing ? "playing" : "waiting on"} ${chart?.song ?? "a chart"}`;
-      return `- [${name}](${SITE}/rooms/${id}): ${players} ${players === 1 ? "player" : "players"}, ${state}`;
+      return `- [${name}](${SITE}/rooms/${id}): ${players} player${players === 1 ? "" : "s"}, ${state}`;
     });
     return {
       embeds: [{ title: "Open rooms", url: `${SITE}/rooms`, description: lines.join("\n") }],
@@ -95,7 +95,7 @@ const REPLIES: Record<
   },
 };
 
-/** Answers a command, or what is typed in one with the players or the songs it may mean. */
+// also suggests the players or songs that what is typed in a command may mean
 export async function answer(asked: Interaction) {
   if (asked.isAutocomplete()) {
     const q = asked.options.getFocused();

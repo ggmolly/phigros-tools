@@ -2,11 +2,11 @@ import { type Post, TOLD, type Totals } from "../src/bot";
 import { seal, secretKey } from "../src/signing";
 import { config } from "./config";
 import { log, proc } from "./log";
-import { COUNTS, openQueue, POSTS_QUEUE } from "./queue";
+import { COUNTS, keep, openQueue, POSTS_QUEUE } from "./queue";
 import { serial } from "./serial";
 
 // what the server and the worker tell the site's Discord bot through the broker (src/bot.ts), each message sealed
-/** The site's own key, which signs what it tells its Discord bot and what it answers it. Nothing is told without. */
+// nothing is told without it
 export const site = config.site_secret
   ? secretKey(Uint8Array.fromHex(config.site_secret))
   : undefined;
@@ -22,15 +22,10 @@ const tell = (what: Post | ({ t: "count" } & Totals), send: (bytes: Buffer) => u
     await send(Buffer.from(await seal(await site, TOLD, new TextEncoder().encode(text))));
   });
 
-/** Has the bot post it to Discord: it's done once the broker has it written to disk. */
-export const post = (what: Post) =>
-  tell(what, async (bytes) => {
-    const opened = await openQueue();
-    opened.sendToQueue(POSTS_QUEUE, bytes, { persistent: true });
-    await opened.waitForConfirms();
-  });
+// done once the broker has it written to disk
+export const post = (what: Post) => tell(what, (bytes) => keep(POSTS_QUEUE, [bytes]));
 
-/** Adds to the totals the bot shows. A lost one only waits for the bot to read the totals again. */
+// a lost one only waits for the bot to read the totals again
 export const addTotals = (moved: Partial<Totals>) =>
   tell({ t: "count", players: 0, notes: 0, seconds: 0, ...moved }, async (bytes) =>
     (await openQueue()).publish(COUNTS, "", bytes),

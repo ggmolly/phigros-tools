@@ -4,14 +4,14 @@ import type { NoteType } from "./chart";
 const SOUNDS = { 1: "hit-tap", 2: "hit-drag", 3: "hit-tap", 4: "hit-flick" } as const;
 const SHARE = 0.65; // here i took 65% (of the music's volume) because we can still here it and i didn't wanted to add a volume control for it
 
-// Opus is ~10× smaller and starts sample-accurately (unlike MP3's encoder delay); Safari before 18.4 can't decode it, so those get the WAVs.
+// Opus is ~10× smaller and starts on the exact sample (MP3 has an encoder delay), Safari before 18.4 gets the WAVs
 const FORMAT =
   typeof Audio !== "undefined" && new Audio().canPlayType('audio/ogg; codecs="opus"')
     ? "opus"
     : "wav";
 
-// Nightcore's drums, the samples Phigros++ makes in the game (mod/mods/modifiers.lua): how long each lasts and its
-// sample at t seconds, from white noise through a high-pass (h) for the hat and the clap
+// Nightcore's drums as Phigros++ makes them (mod/mods/modifiers.lua): length and sample at t seconds, the hat and
+// clap are white noise through a high-pass (h)
 const DRUM_RATE = 44100;
 const DRUMS: Record<string, [number, number, (t: number, h: number) => number]> = {
   kick: [
@@ -63,12 +63,11 @@ export class HitSounds {
     this.audio = undefined;
   }
 
-  /** `delay` seconds from now, to schedule hits ahead of the frame */
   play(type: NoteType, delay = 0) {
     if (this.enabled) this.emit(this.audio?.buffers.get(SOUNDS[type]), delay);
   }
 
-  /** Nightcore's drum on the song's index-th half beat, whatever the hit sounds' switch says. */
+  // plays even when hit sounds are off
   drum(index: number, delay = 0) {
     if (!this.audio) return;
     const name = BEAT[index % 4]!;
@@ -87,7 +86,6 @@ export class HitSounds {
     this.emit(this.audio.buffers.get(name), delay);
   }
 
-  /** Takes back the sounds scheduled ahead, as a pause or a seek does. */
   stop() {
     for (const source of this.ahead) source.stop();
     this.ahead.clear();

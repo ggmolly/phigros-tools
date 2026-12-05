@@ -16,15 +16,13 @@ const IDLE_AFTER = 2500;
 
 /** where t falls between start and end, from 0 to 1 */
 const along = (t: number, start: number, end: number) => (t - start) / (end - start);
-const VOLUME_KEY = "chart-player-volume"; // for our localStorage thing
+const VOLUME_KEY = "chart-player-volume";
 /** the offset stepper's nudge, in ms */
 const OFFSET_STEP = 5;
 /** how long before the first note "First Note" lands, so it can be seen coming */
 const FIRST_NOTE_LEAD = 1;
-/**
- * a live play is drawn this far behind its frames, so notes still within their judgement windows don't fade as missed,
- * starts this far behind them, and waits for this much once they're late
- */
+// seconds behind a live play's frames: drawn MARGIN behind so notes in their judgement windows don't fade as missed,
+// started DELAY behind, and waits RESUME once they're late
 const LIVE_MARGIN = 0.3;
 const LIVE_DELAY = 2;
 const LIVE_RESUME = 1;
@@ -111,7 +109,7 @@ export function ChartPlayer({
   useEffect(() => {
     clock.lead = lead;
   }, [clock, lead]);
-  /** When the last link was copied (0: no note showing); keys the note so each copy replays its animation. */
+  // when the last link was copied (0 hides the note), it keys the note so each copy replays its animation
   const [copied, setCopied] = useState(0);
   const copiedTimer = useRef(0);
   const duration = Math.max(chart.duration, audioDuration - lead);
@@ -290,9 +288,7 @@ export function ChartPlayer({
     setVolume(next);
     clock.setVolume(next);
     hitSounds.setVolume(next);
-    try {
-      localStorage.setItem(VOLUME_KEY, String(next));
-    } catch {}
+    localStorage.setItem(VOLUME_KEY, String(next));
   };
 
   const copyLink = () => {

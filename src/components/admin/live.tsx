@@ -9,9 +9,9 @@ import {
   Failed,
   Panel,
   Player,
+  perStep,
   RANGES,
   route,
-  STEP,
   size,
   sum,
   Table,
@@ -23,7 +23,7 @@ import {
   useLogs,
 } from "./shared";
 
-/** What the server holds in memory (gauges in server/admin.ts), in the order shown. */
+// gauges of server/admin.ts
 const GAUGES = [
   ["online", "Players online"],
   ["games", "Games connected"],
@@ -37,17 +37,12 @@ const GAUGES = [
 const highest = (fields: readonly string[]) =>
   fields.map((field) => `max(${field}) ${field}`).join(", ");
 
-/**
- * What the server holds right now, asked again every 5 seconds, over the line of each number through the time
- * picked (the server logs them every minute), who is online and in which room, and what it keeps on its disk with
- * how that grew.
- */
 export function LiveTab({ first }: { first: Asked["state"] }) {
   const { range = "24h" } = route.useSearch();
   const { data = first, error } = useAdmin("state", "", 5000);
   const kept = useAdmin("storage");
   const past = useLogs(
-    `_time:${range} _msg:=gauges | stats by (_time:${STEP[range]}) ${highest(GAUGES.map(([field]) => field))}`,
+    perStep(range, "_msg:=gauges", highest(GAUGES.map(([field]) => field))),
     5000,
     60_000,
   );

@@ -1,5 +1,5 @@
 import { Link, useLoaderData, useRouterState } from "@tanstack/react-router";
-import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
+import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { setLocale, useFormat, useLocale, useT } from "../i18n";
 import { isLocale, LOCALE_NAME, LOCALES } from "../i18n/locales";
 import { calculateRanking } from "../metrics";
@@ -8,7 +8,7 @@ import { useSave } from "../save-context";
 import { DOCS } from "../seo";
 import { Avatar } from "./primitives";
 
-/** Positions (x%, y%, size) for the drifting bokeh dots, shared by the dashboard and the static reference pages. */
+// x%, y% and size of each bokeh dot
 const BOKEH: [number, number, number][] = [
   [12, 18, 70],
   [86, 12, 46],
@@ -39,7 +39,7 @@ export function Backdrop() {
   );
 }
 
-/** Links to the Discord server and the repo, with the star count the root loader fetched while rendering on the server (see src/stars.ts). */
+// the star count is fetched by the root loader on the server (src/stars.ts)
 export function HeaderLinks() {
   const { stars } = useLoaderData({ from: "__root__" });
   const t = useT();
@@ -84,7 +84,6 @@ export type TabId =
   | "/mods"
   | "/editor"
   | "/phigrospp";
-/** The tab ids double as their message keys. */
 const TAB_KEY = {
   "/": "overview",
   "/records": "records",
@@ -98,7 +97,7 @@ const TAB_KEY = {
   "/phigrospp": "phigrospp",
 } as const satisfies Record<TabId, string>;
 
-/** Overrides the browser's language; the choice is kept in a cookie and in the URL prefix. */
+// the choice is kept in a cookie and in the URL prefix
 function LanguageSwitch() {
   const t = useT();
   const locale = useLocale();
@@ -118,12 +117,10 @@ function LanguageSwitch() {
   );
 }
 
-/** The tool's tabs: a signed-in profile has Records, Friends and Devices beside its Overview. */
 export function toolTabs(signedIn: boolean): TabId[] {
   return signedIn ? ["/", "/records", "/friends", "/devices"] : ["/"];
 }
 
-/** The signed-in player, as the game shows them at the top of every screen, leading to their profile. */
 function PlayerTag() {
   const { loaded, home } = useSave();
   if (!loaded || !home) return null;
@@ -142,10 +139,6 @@ function PlayerTag() {
   );
 }
 
-/**
- * Every page's header: the tabs (the tool's sections plus Charts), the open save's player and the page's own
- * actions, then the Discord and GitHub links at the far right.
- */
 export function SiteHeader() {
   const { loaded, home } = useSave();
   const t = useT();
@@ -199,8 +192,7 @@ export function SiteHeader() {
             activeOptions={{ exact: true }}
             aria-current={activeTab === id ? "page" : undefined}
           >
-            {/* the signed-in player's Overview is their profile, and signed out it's the home page, which is
-             * Phigros++'s: its own tab says what it's for */}
+            {/* "/" is the profile when signed in and the home page otherwise, which is about Phigros++ */}
             {id === "/phigrospp"
               ? t.ppp.get
               : id !== "/"
@@ -210,7 +202,7 @@ export function SiteHeader() {
                   : t.tabs.home}
           </Link>
         ))}
-        {/* only who data/config.toml names sees it (server/admin.ts) */}
+        {/* admins are named in data/config.toml (server/admin.ts) */}
         {home?.profile.roles.includes("admin") && (
           <Link
             to="/admin"
@@ -231,30 +223,31 @@ export function SiteHeader() {
   );
 }
 
-/** What a page that threw shows in its place, once the server is told (src/report.ts). */
-export function PageError({ error }: { error: unknown }) {
-  const t = useT();
-  useEffect(() => report("render", error), [error]);
+export function Page({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <main className="app-shell">
-        <section className="panel">
-          <h1 className="panel-title">{t.crashed.title}</h1>
-          <p className="meta">{t.crashed.body}</p>
-          <button type="button" className="btn" onClick={() => location.reload()}>
-            {t.crashed.reload}
-          </button>
-        </section>
-      </main>
+      <main className={className ? `app-shell ${className}` : "app-shell"}>{children}</main>
     </>
   );
 }
 
-/**
- * On every page (rendered by the root route): credit and the latest Phigros++, which opens the release notes, on the
- * left, disclaimer and language switcher on the right.
- */
+export function PageError({ error }: { error: unknown }) {
+  const t = useT();
+  useEffect(() => report("render", error), [error]);
+  return (
+    <Page>
+      <section className="panel">
+        <h1 className="panel-title">{t.crashed.title}</h1>
+        <p className="meta">{t.crashed.body}</p>
+        <button type="button" className="btn" onClick={() => location.reload()}>
+          {t.crashed.reload}
+        </button>
+      </section>
+    </Page>
+  );
+}
+
 export function SiteFooter() {
   const t = useT();
   const { phigrospp } = useLoaderData({ from: "__root__" });

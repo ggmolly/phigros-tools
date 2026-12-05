@@ -2,7 +2,7 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { catalogChapters, catalogSong, catalogSongs, chapterOfSlug, chapterPath } from "../catalog";
 import { type ChartRow, getChartRows } from "../chartStats";
 import { mmss } from "../components/chart-overview";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { ChapterLink, SongTable } from "../components/song-table";
 import { useLocale, useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
@@ -79,7 +79,6 @@ export const Route = createFileRoute("/charts/chapters/$chapter")({
 
 const songsOf = (chapter: string) => catalogSongs.filter((song) => song.chapter === chapter);
 
-/** What sets a chapter apart: its size, its hardest and densest charts, how long it plays. */
 function sentences(chapter: string, rows: ChartRow[], locale: Locale) {
   const t = messagesOf(locale).chapter;
   const songs = songsOf(chapter);
@@ -117,35 +116,32 @@ function ChapterPage() {
   const locale = useLocale();
   const songs = songsOf(chapter);
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <p className="meta breadcrumb">
-          <Link to="/charts">{t.tabs.charts}</Link> / {chapter}
-        </p>
-        <section className="panel min-w-0 chapter-page">
-          <div className="panel-head">
-            <h1 className="panel-title">{chapter}</h1>
-            <span className="panel-count">{t.chapter.songs(songs.length)}</span>
-          </div>
-          <p className="meta page-intro">{sentences(chapter, rows, locale)}</p>
-          <SongTable songs={songs} caption={chapter} chapters={false} />
-        </section>
-        <section className="panel song-links">
-          <div className="panel-head">
-            <h2 className="panel-title">{t.chapter.others}</h2>
-          </div>
-          <ul>
-            {catalogChapters
-              .filter((other) => other !== chapter)
-              .map((other) => (
-                <li key={other}>
-                  <ChapterLink chapter={other} />
-                </li>
-              ))}
-          </ul>
-        </section>
-      </main>
-    </>
+    <Page>
+      <p className="meta breadcrumb">
+        <Link to="/charts">{t.tabs.charts}</Link> / {chapter}
+      </p>
+      <section className="panel min-w-0 chapter-page">
+        <div className="panel-head">
+          <h1 className="panel-title">{chapter}</h1>
+          <span className="panel-count">{t.chapter.songs(songs.length)}</span>
+        </div>
+        <p className="meta page-intro">{sentences(chapter, rows, locale)}</p>
+        <SongTable songs={songs} caption={chapter} chapters={false} />
+      </section>
+      <section className="panel song-links">
+        <div className="panel-head">
+          <h2 className="panel-title">{t.chapter.others}</h2>
+        </div>
+        <ul>
+          {catalogChapters
+            .filter((other) => other !== chapter)
+            .map((other) => (
+              <li key={other}>
+                <ChapterLink chapter={other} />
+              </li>
+            ))}
+        </ul>
+      </section>
+    </Page>
   );
 }

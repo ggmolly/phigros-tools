@@ -6,12 +6,11 @@ import { fit, useEditor, useEditorT, useFrame } from "./context";
 import { useHandles } from "./handles";
 
 const ACTIVE = "#8fdcff";
-/** linePose holds the old value at a jump's exact time: the stage and its handles draw this much (s) later */
+/** linePose holds the old value at a jump's exact time, so draw this many seconds later */
 const JUST_AFTER = 1e-6;
 /** how close to a line or its number a click picks it, in CSS pixels */
 const REACH = 16;
 
-/** The chart as the game draws it at the playhead, each line marked with its number. */
 export function Stage({ cover }: { cover?: ProjectFile }) {
   const t = useEditorT();
   const { chart, state, session, testing, end } = useEditor();

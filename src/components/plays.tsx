@@ -8,12 +8,8 @@ import type { Board, Modded, Play, PlayerName, PlayStatus, ReplayInfo } from "..
 import { tagNumber } from "../plays";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
-import { Avatar, Rank, score7 } from "./primitives";
+import { Avatar, Group, Rank, score7 } from "./primitives";
 
-/**
- * The player's avatar and name#0042, linking to their page, the number dimmed so the name reads first. `children`
- * follow the name (a room's host has a crown).
- */
 export function PlayerTag({ player, children }: { player: PlayerName; children?: ReactNode }) {
   return (
     <Link to="/players/$id" params={{ id: player.id }} className="leaderboard-player arrow-link">
@@ -28,7 +24,6 @@ export function PlayerTag({ player, children }: { player: PlayerName; children?:
   );
 }
 
-/** A chart as a link to its ranking: the song's cover, its title, and an arrow that says it leads somewhere. */
 export function ChartLink({
   song,
   level,
@@ -52,10 +47,6 @@ export function ChartLink({
   );
 }
 
-/**
- * The song a page is about (its ranking, its preview, a replay of it), over the lines that describe it: the cover
- * and the title are one link to the song's page.
- */
 export function SongHeading({
   song,
   children,
@@ -77,12 +68,10 @@ export function SongHeading({
   );
 }
 
-/** A rank's cell: the first three places stand out, in the game's phi yellow, then silver and bronze. */
 export function Place({ rank }: { rank: number }) {
   return <td className={rank <= 3 ? `num place place-${rank}` : "num meta"}>{rank}</td>;
 }
 
-/** Verified, Imported, Declared, Pending or Unverified, with what it means on hover. */
 export function PlayStatusLabel({ status }: { status: PlayStatus | ReplayInfo["status"] }) {
   const t = useT();
   return (
@@ -97,13 +86,11 @@ export function PlayStatusLabel({ status }: { status: PlayStatus | ReplayInfo["s
   );
 }
 
-/** Marks a player the leaderboard leaves out, whom only they and admins see there. */
 export function Unlisted() {
   const t = useT();
   return <span className="status">{t.profile.unlisted}</span>;
 }
 
-/** A replay's timing accuracy, explained on hover, "-" without a replay. */
 export function Timing({ timing }: { timing: number | null }) {
   const t = useT();
   if (timing === null) return <span className="meta">-</span>;
@@ -114,10 +101,6 @@ export function Timing({ timing }: { timing: number | null }) {
   );
 }
 
-/**
- * A score as the game shows it. One played with modifiers shows the total they give with their plates, and the
- * score itself on hover.
- */
 export function Score({ play }: { play: Modded }) {
   return (
     <span className="score" title={play.mods ? score7(play.score) : undefined}>
@@ -127,10 +110,7 @@ export function Score({ play }: { play: Modded }) {
   );
 }
 
-/**
- * A play's rank, player, score, accuracy and grade, as cells of a table row. On phones a .plays-table row folds in two
- * lines, where the labels the headings gave go with the numbers (styles/leaderboard.css).
- */
+// on phones a .plays-table row folds in two lines with its labels (styles/leaderboard.css)
 export function PlayCells({ play }: { play: Play }) {
   const t = useT();
   return (
@@ -158,7 +138,6 @@ export function PlayCells({ play }: { play: Play }) {
   );
 }
 
-/** Where the plays come from, and the way to have one's own among them. */
 export function PlaysFrom() {
   const t = useT();
   return (
@@ -171,7 +150,6 @@ export function PlaysFrom() {
   );
 }
 
-/** The headings of PlayCells, between those of the table's own columns. */
 export function PlayHeadings({ before = [], after = [] }: { before?: string[]; after?: string[] }) {
   const t = useT();
   const names = [
@@ -198,7 +176,6 @@ export function PlayHeadings({ before = [], after = [] }: { before?: string[]; a
   );
 }
 
-/** Previous and next links around "Page X of Y", kept in the URL as ?page=. */
 export function Pager({ page, pages }: { page: number; pages: number }) {
   const t = useT();
   const format = useFormat();
@@ -224,10 +201,6 @@ export function Pager({ page, pages }: { page: number; pages: number }) {
   );
 }
 
-/**
- * A ranking's search: ?page= from 1 (anything else is the first page), ?verified=true counting verified replays only,
- * and on a chart ?mods=true for its plays with modifiers.
- */
 export const RankingSearch = v.object({
   page: v.fallback(
     v.optional(
@@ -239,16 +212,11 @@ export const RankingSearch = v.object({
   mods: v.fallback(v.optional(v.boolean()), undefined),
 });
 
-/**
- * All counts verified replays and imported records, Verified only verified replays, and where a chart offers it
- * Modifiers its plays with some. Switching starts at page 1.
- */
 export function ScopeSwitch({ board, modifiers }: { board: Board; modifiers?: boolean }) {
   const t = useT();
   const labels = [t.common.all, t.song.replayStatus.verified, t.song.modifiers];
   return (
-    // biome-ignore lint/a11y/useSemanticElements: like DifficultyFilter, a fieldset would need a style reset
-    <div className="seg" role="group" aria-label={t.song.status}>
+    <Group label={t.song.status}>
       {labels.slice(0, modifiers ? 3 : 2).map((label, option) => (
         <Link
           key={label}
@@ -267,6 +235,6 @@ export function ScopeSwitch({ board, modifiers }: { board: Board; modifiers?: bo
           {label}
         </Link>
       ))}
-    </div>
+    </Group>
   );
 }

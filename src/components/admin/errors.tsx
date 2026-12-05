@@ -16,10 +16,10 @@ import {
   type Line,
   Panel,
   Pick,
+  perStep,
   quoted,
   RANGES,
   route,
-  STEP,
   searching,
   sum,
   Table,
@@ -30,18 +30,8 @@ import {
   when,
 } from "./shared";
 
-/*
- * The errors the logs hold, as things to do: the server's own, those pages told and those the game told
- * (server/routes/api/errors.post.ts), each kind of error once with how often it happens and where. An admin says one
- * is read, or fixed in what comes next (error_marks in server/schema.ts): a fixed one is out of the way until a
- * later release or build has it again.
- */
-
-/**
- * Where errors come from: the lines that are theirs, the fields that tell one error from another, those that say
- * where it happens (the first is its version: a build of the site, a release of Phigros++), and what else is worth
- * counting of one.
- */
+// an error marked fixed (error_marks in server/schema.ts) hides until a later release or build has it again
+// `by` tells errors apart, `where` says where they happen and starts with the version (site build or Phigros++)
 const SOURCES = {
   server: {
     name: "Server",
@@ -67,7 +57,6 @@ const SOURCES = {
 } as const;
 type Source = keyof typeof SOURCES;
 const NAMES = Object.keys(SOURCES) as Source[];
-/** What narrows the errors to where they happen, each a field of their lines. */
 const WHERE = [
   ["phigrospp", "Phigros++"],
   ["game", "Game"],
@@ -80,7 +69,6 @@ const LABELS: Record<string, string> = {
   path: "Page or scene",
   installed: "Mods installed",
 };
-/** The fields the errors' lines are counted by, each value narrowing them to it or away from it. */
 const COMMON = [
   ...WHERE,
   ["route", "Route"],
@@ -96,7 +84,7 @@ const STATES = { new: "New", back: "Back", read: "Read", fixed: "Fixed" };
 type State = keyof typeof STATES;
 const KINDS: Record<State, string> = { new: "new", back: "bad", read: "", fixed: "good" };
 
-// what a line says went wrong: a request that failed has no words of its own
+// a failed request has no message of its own
 const said = (row: Line) =>
   row._msg === "http"
     ? `${row.status} on ${row.route}`
@@ -113,21 +101,17 @@ interface Issue {
   n: number;
   first: number;
   last: number;
-  /** How many in each column of the time shown. */
   trend: number[];
-  /** When each version it happens in first and last had it. */
   versions: Map<string, { first: number; last: number }>;
-  /** The values of the source's `by` that are this error, as LogsQL picks their lines. */
+  // the LogsQL filters of the `by` values that make up this error
   lines: Set<string>;
 }
 
-// the lines of an error, whatever variants of it were told, and the query narrowing them
 const linesOf = (issue: Issue, narrowed: string) =>
   `${SOURCES[issue.source].picked} (${[...issue.lines].slice(0, 20).join(" or ")})${narrowed}`;
 const markOf = (issue: Issue, state: string, version: string) =>
   JSON.stringify({ source: issue.source, message: issue.message, state, version });
 
-/** One error opened: what to say of it, its last stack, and where it happens the most. */
 function Opened({
   issue,
   range,
@@ -199,7 +183,6 @@ function Opened({
   );
 }
 
-/** Says every error shown is read, one after the other as the button of one does. */
 function MarkAll({ marks, then }: { marks: string[]; then: () => void }) {
   const [said, setSaid] = useState("");
   const markAll = async () => {
@@ -226,23 +209,24 @@ function MarkAll({ marks, then }: { marks: string[]; then: () => void }) {
   );
 }
 
-/** The errors over a time, by kind: those to look at first, each opening on its stack, where it happens and what to say of it. */
 export function ErrorsTab() {
   const search = route.useSearch();
   const { range = "7d", source, state, q = "" } = search;
   const { build } = route.useLoaderData();
   const { phigrospp } = getRouteApi("__root__").useLoaderData();
   const marks = useAdmin("marks");
-  // a LogsQL query narrows the lines counted, as on the Logs tab
   const narrowed = q.trim() ? ` (${q.trim()})` : "";
   const picked = (source ? [source] : NAMES).map((from) => SOURCES[from].picked);
   const common = useLogs(`_time:${range} (${picked.join(" or ")})${narrowed} | facets 6`);
-  // every column of the time with what each error counted in it, wherever it happened: the rest is counted from these
+  // counts of each error per time column and place, everything else is derived from these
   const told = (from: Source) => {
     const { picked, by, where } = SOURCES[from];
-    return `_time:${range} ${picked}${narrowed} | stats by (_time:${STEP[range]}, ${[...by, ...where].join(", ")}) count() n, min(_time) first, max(_time) last`;
+    return perStep(range, picked + narrowed, "count() n, min(_time) first, max(_time) last", [
+      ...by,
+      ...where,
+    ]);
   };
-  // what comes next is after the latest release, or after a newer version that already has the error
+  // "fixed in next" means after the latest release, or after a newer version that already has the error
   const versionOf = (issue: Issue) =>
     issue.source === "game"
       ? [phigrospp ?? "", ...issue.versions.keys()].reduce((a, b) => (newer(b, a) ? b : a))

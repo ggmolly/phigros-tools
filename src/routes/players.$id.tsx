@@ -1,6 +1,6 @@
 import { createFileRoute, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { FriendBar } from "../components/friends";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
 import { useT } from "../i18n";
@@ -11,7 +11,7 @@ import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
 
 // players' pages change with every upload and unlisted ones must stay out of search results, so none are indexed. their
-// link previews show the player's card (server/card.tsx)
+// link previews show the player's card (server/cards/)
 export const Route = createFileRoute("/players/$id")({
   // ?public shows a player their own page as everyone else sees it
   validateSearch: (search): { public?: true } =>
@@ -76,21 +76,18 @@ function PlayerPage() {
     if (mine && !asVisitor) void navigate({ to: "/", replace: true });
   }, [mine, asVisitor, navigate]);
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <Card profile={profile} />
-        {credential && !mine && <FriendBar credential={credential} player={profile.player} />}
-        {profile.top.length || profile.recent.items.length ? (
-          <>
-            <TopPlays profile={profile} />
-            <RecentActivity profile={profile} />
-            <RecentPlays profile={profile} />
-          </>
-        ) : (
-          <p className="panel meta">{t.profile.neverPlayed}</p>
-        )}
-      </main>
-    </>
+    <Page>
+      <Card profile={profile} />
+      {credential && !mine && <FriendBar credential={credential} player={profile.player} />}
+      {profile.top.length || profile.recent.items.length ? (
+        <>
+          <TopPlays profile={profile} />
+          <RecentActivity profile={profile} />
+          <RecentPlays profile={profile} />
+        </>
+      ) : (
+        <p className="panel meta">{t.profile.neverPlayed}</p>
+      )}
+    </Page>
   );
 }

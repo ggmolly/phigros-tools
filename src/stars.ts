@@ -5,10 +5,7 @@ const TTL_MS = 60 * 60 * 1000; // 1h
 
 let cache: { stars: Promise<number | null>; at: number } | undefined;
 
-/**
- * GitHub star count for the header link: fetched on the server once an hour, the last one known (or null) while
- * GitHub doesn't answer, so a page never waits on it twice.
- */
+// fetched once an hour, the last known count (or null) is kept while GitHub doesn't answer
 export const getStars = createServerFn({ method: "GET" }).handler((): Promise<number | null> => {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.stars;
   const last = cache?.stars ?? Promise.resolve(null);

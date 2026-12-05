@@ -1,9 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { and, count, desc, eq, gt, like, lt, lte, or, sql } from "drizzle-orm";
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
-import { calculateRanking } from "../src/metrics";
+import { calculateRanking, songsOf } from "../src/metrics";
 import { totalOf } from "../src/modifiers";
-import { LEVELS, type LevelName, type SongRecord } from "../src/modules";
 import type { ReplayHeader } from "../src/pigeon";
 import type {
   Board,
@@ -26,7 +25,7 @@ const { bests, declared, modded, players, replays } = t;
 
 type Played = Record<"key" | "song" | "level" | "score" | "mods", AnyPgColumn>;
 
-// a play shows the verified replay of the same result, when the player uploaded one
+// the verified replay of the same result, when the player uploaded one
 const proof = alias(replays, "proof");
 export const proven = (play: Played) =>
   db
@@ -44,7 +43,7 @@ export const proven = (play: Played) =>
     )
     .limit(1);
 
-/** What a leaderboard counts: all (verified replays and imported records), or verified replays only. */
+// 0 counts verified replays and imported records, 1 verified replays only
 export type Scope = 0 | 1;
 
 export interface Best {
@@ -53,27 +52,27 @@ export interface Best {
   score: number;
   accuracy: number;
   fc: boolean;
-  /** When it was played, in ms, null for an imported record. */
   played: number | null;
-  /** The replay proving it, null for an imported record. */
+  // both null for an imported record
   sha256: string | null;
 }
 
-/**
- * A record counts for all, a verified replay for both scopes: the charts where one became the player's best counting
- * all. A record no higher than the one the player declared is their rebuilt save sent back by the game, and counts
- * for nothing; anything reaching the declared score takes its place. A chart is given once.
- */
+export const chartKey = (of: { song: string; level: string }) => `${of.song}\t${of.level}`;
+
+// a record no higher than the declared one is the rebuilt save sent back by the game, so it counts for nothing
+// returns the charts whose scope 0 best was raised, each chart must be given once
 export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
-  const chart = (of: { song: string; level: string }) => `${of.song}\t${of.level}`;
   const typed = new Map(
-    (await tx.select().from(declared).where(eq(declared.key, key))).map((d) => [chart(d), d.score]),
+    (await tx.select().from(declared).where(eq(declared.key, key))).map((d) => [
+      chartKey(d),
+      d.score,
+    ]),
   );
   const counted = given.filter(
-    (best) => best.sha256 || (typed.get(chart(best)) ?? -1) < best.score,
+    (best) => best.sha256 || (typed.get(chartKey(best)) ?? -1) < best.score,
   );
   if (!counted.length) return [];
-  const reached = counted.filter((best) => typed.has(chart(best)));
+  const reached = counted.filter((best) => typed.has(chartKey(best)));
   if (reached.length)
     await tx
       .delete(declared)
@@ -92,7 +91,7 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
         ),
       );
   const created = Date.now();
-  // a higher score replaces the best, and so does a replay of the score an imported record has
+  // a replay of the same score also replaces an imported record
   const raise = (scope: Scope, rows: Best[]) =>
     tx
       .insert(bests)
@@ -117,28 +116,17 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
   return raised;
 }
 
-/** A player's RKS from all their bests, counted like the game: best 27 plus the 3 best Phi charts. */
+// counted like the game: best 27 plus the 3 best Phi charts
 async function rksOf(tx: Tx, key: Uint8Array) {
-  const songs = new Map<string, Pick<SongRecord, "songId" | "fc" | "levels">>();
   const rows = await tx
     .select()
     .from(bests)
     .where(and(eq(bests.key, key), eq(bests.scope, 0)));
-  for (const best of rows) {
-    const song = songs.get(best.song) ?? {
-      songId: best.song,
-      fc: 0,
-      levels: [null, null, null, null],
-    };
-    song.levels[LEVELS.indexOf(best.level as LevelName)] = best;
-    songs.set(best.song, song);
-  }
-  return calculateRanking({ songs: [...songs.values()] }, "b30").rankingScore;
+  return calculateRanking({ songs: songsOf(rows) }, "b30").rankingScore;
 }
 
 export const updateRks = async (tx: Tx, key: Uint8Array) => setRks(tx, key, await rksOf(tx, key));
 
-/** Keeps an uploaded replay, pending until the worker judged it (server/worker.ts). */
 export async function addReplay(
   sha256: string,
   play: string,
@@ -163,11 +151,7 @@ export async function addReplay(
     .onConflictDoNothing();
 }
 
-/**
- * A replay the worker verified counts: it can become its player's best on the chart, and their RKS follows. Whether
- * it became their best and whether their RKS moved. One played with modifiers only counts on their board, as the
- * player's best with those: it's no record of the game's, so it raises nothing else.
- */
+// a replay with modifiers is no game record, so it only counts on the modded board
 export async function countReplay(
   tx: Tx,
   { sha256, key, song, level }: { sha256: string; key: Uint8Array; song: string; level: string },
@@ -177,7 +161,6 @@ export async function countReplay(
   const best = { key, song, level, accuracy, sha256, fc: header.bad + header.miss === 0 };
   const played = header.date * 1000;
   if (mods) {
-    // with modifiers, a higher total replaces the best with the same ones
     await tx
       .insert(modded)
       .values({ ...best, mods, score: totalOf(score, mods), played, created: Date.now() })
@@ -199,7 +182,6 @@ export async function countReplay(
   return { raised: raised.length > 0, moved: await updateRks(tx, key) };
 }
 
-/** The replay of a play, signed by any key, and the player who sent it. */
 export async function playedBy(play: string) {
   const [row] = await db
     .select({ sha256: replays.sha256, key: replays.key })
@@ -208,7 +190,7 @@ export async function playedBy(play: string) {
   return row;
 }
 
-/** Who played a replay and what they got. A pending one isn't kept, as the worker's verdict changes it. */
+// a pending replay isn't cached, as the worker's verdict changes it
 export async function replayInfo(sha256: string) {
   const info = await infoOf(sha256);
   if (info?.status === "pending") infoOf.drop((of) => of === sha256);
@@ -245,8 +227,7 @@ export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefi
   };
 });
 
-// the rows of each board: the bests of a scope, or the ones with modifiers. those read as bests here, as these
-// queries only name what both tables have
+// `modded` is typed as `bests` here, the queries only use columns both tables have
 const BOARDS = [
   { b: bests, scoped: eq(bests.scope, 0) },
   { b: bests, scoped: eq(bests.scope, 1) },
@@ -254,10 +235,6 @@ const BOARDS = [
 ];
 const listed = eq(players.unlisted, false);
 
-/**
- * A chart's players on a board, best score first and on a tie the earliest verified replay, then the earliest record.
- * With modifiers it's each player's best with each set of them, best total first.
- */
 export const chartPlays = cached(async function chartPlays(
   board: Board,
   song: string,
@@ -307,7 +284,6 @@ export const chartPlays = cached(async function chartPlays(
   return { count: total!.count, plays };
 });
 
-/** The place a score takes on a chart counting all plays: one past the listed players above it. */
 export async function placeOf(tx: Tx, song: string, level: string, score: number) {
   const [{ above }] = await tx
     .select({ above: count() })
@@ -325,7 +301,6 @@ export async function placeOf(tx: Tx, song: string, level: string, score: number
   return above + 1;
 }
 
-/** A player's best on a chart counting all plays and where it stands, undefined if they have none there. */
 export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: string) {
   const [mine] = await tx
     .select({ score: bests.score })
@@ -336,12 +311,9 @@ export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: s
   return mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score) };
 }
 
-const PASSED = 1000; // a first play may pass a whole ranking: only so many hear of it
+const PASSED = 1000; // a first play may pass a whole ranking, only so many hear of it
 
-/**
- * The listed players a new best passed on a chart counting all plays: their best was above the player's old one (-1
- * when there was none) and is below the new one. The closest first.
- */
+// `from` is -1 when the player had no best
 export function passedBy(tx: Tx, song: string, level: string, from: number, to: number) {
   return tx
     .select({ key: bests.key, score: bests.score })
@@ -361,7 +333,6 @@ export function passedBy(tx: Tx, song: string, level: string, from: number, to: 
     .limit(PASSED);
 }
 
-/** The listed players (or everyone) with their rank by RKS, the earliest to reach it first on a tie. */
 export function ranked(everyone = false) {
   const { rks, rks_at: at } = players;
   return db
@@ -380,10 +351,6 @@ export function ranked(everyone = false) {
     .as("ranked");
 }
 
-/**
- * Players by RKS, those matching a search if there's one: part of the name, then "#0042" for a number. Admins see
- * everyone, the unlisted said so.
- */
 export const playerRanking = cached(async function playerRanking(
   limit: number,
   offset: number,
@@ -398,7 +365,6 @@ export const playerRanking = cached(async function playerRanking(
       like(of.fold, `%${fold(name).replace(/[\\%_]/g, "\\$&")}%`),
       wanted ? eq(of.number, wanted) : undefined,
     );
-  // the count needs no ranks
   const [rows, [total]] = await Promise.all([
     db.select().from(all).where(matching(all)).orderBy(all.rank).limit(limit).offset(offset),
     db
@@ -415,7 +381,7 @@ export const playerRanking = cached(async function playerRanking(
   return { count: total!.count, players: listing };
 });
 
-// names and listings show on the rankings and boards, and announce the ranking (server/routes/api/profile.put.ts)
+// names and listings show on rankings and boards (announced by server/routes/api/profile.put.ts)
 whenChanged("ranking", () => {
   playerRanking.clear();
   chartPlays.clear();
@@ -425,7 +391,7 @@ whenChanged("chart:", (chart) =>
   chartPlays.drop((_board, song, level) => `${song}:${level}` === chart),
 );
 
-/** Every chart with a best on the board, most players first. Counted at most once a minute, as it reads every best. */
+// cached for a minute, as it reads every best
 export const chartCounts = cached(
   async (board: Board): Promise<ChartCount[]> => {
     const { b, scoped } = BOARDS[board]!;

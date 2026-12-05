@@ -3,6 +3,7 @@ import { EASES, ease } from "../../editor/ease";
 import { flipSide, moveEdge, setEvents, setHold, setSpeed, setType, setX } from "../../editor/edit";
 import { type Ev, type Note, type Op, type Project, TPB, TRACKS } from "../../editor/project";
 import { round } from "../../editor/time";
+import { Group } from "../primitives";
 import { useEditor, useEditorT } from "./context";
 
 const TYPES = ["tap", "drag", "hold", "flick"] as const;
@@ -20,7 +21,7 @@ function shared<T, V>(list: T[], get: (o: T) => V) {
 
 const shown = (v?: number) => (v === undefined ? undefined : String(+v.toFixed(4)));
 
-/** The ops of a typed number, none while it isn't one. */
+/** the ops of a typed number, none while it isn't one */
 export const numeric =
   (ops: (base: Project, v: number) => Op[]) =>
   (base: Project, text: string): Op[] => {
@@ -28,10 +29,8 @@ export const numeric =
     return Number.isFinite(v) ? ops(base, v) : [];
   };
 
-/**
- * A value typed in, previewed as `ops` from the document before the first keystroke and one step once left. `value`
- * is none when the selected objects differ.
- */
+// previews `ops` from the document before the first keystroke, commits one step once left
+// `value` is undefined when the selected objects differ
 export function Field({
   label,
   value,
@@ -84,7 +83,6 @@ export function Field({
   );
 }
 
-/** The selected notes and events: how many, and what they are, each change one step. */
 export function Inspector() {
   const { state } = useEditor();
   const { doc, selection } = state;
@@ -111,8 +109,7 @@ function Notes({ notes }: { notes: Note[] }) {
   return (
     <section className="editor-inspector" aria-label={t.inspector.count(notes.length)}>
       <p className="meta">{t.inspector.count(notes.length)}</p>
-      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset. */}
-      <div className="seg" role="group" aria-label={t.inspector.type}>
+      <Group label={t.inspector.type}>
         {TYPES.map((name, i) => (
           <button
             key={name}
@@ -124,9 +121,8 @@ function Notes({ notes }: { notes: Note[] }) {
             {t.lane[name]}
           </button>
         ))}
-      </div>
-      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset. */}
-      <div className="seg" role="group" aria-label={t.inspector.side}>
+      </Group>
+      <Group label={t.inspector.side}>
         {[true, false].map((side) => (
           <button
             key={String(side)}
@@ -145,7 +141,7 @@ function Notes({ notes }: { notes: Note[] }) {
             {side ? t.lane.above : t.lane.below}
           </button>
         ))}
-      </div>
+      </Group>
       <div className="editor-inspector-fields">
         <Field
           label={t.inspector.x}
@@ -198,8 +194,7 @@ function Events({ events }: { events: Ev[] }) {
         />
         <Field label={t.events.to} value={shown(shared(events, (e) => e.to))} ops={value("to")} />
       </div>
-      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset. */}
-      <div className="editor-eases" role="group" aria-label={t.events.ease}>
+      <Group label={t.events.ease} className="editor-eases">
         {EASES.map((name, i) => (
           <button
             key={name}
@@ -215,7 +210,7 @@ function Events({ events }: { events: Ev[] }) {
             </svg>
           </button>
         ))}
-      </div>
+      </Group>
     </section>
   );
 }

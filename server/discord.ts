@@ -1,10 +1,9 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { and, eq, lt } from "drizzle-orm";
 import type { Post } from "../src/bot";
-import { catalogSong } from "../src/catalog";
+import { catalogSong, constantOf } from "../src/catalog";
 import { isBack, shape } from "../src/errors";
 import type { Media } from "../src/mods";
-import { LEVELS } from "../src/modules";
 import { tagOf } from "../src/plays";
 import { db } from "./db";
 import { notes } from "./releases";
@@ -16,24 +15,21 @@ import { post, site } from "./tell";
 const TOP = 10; // the places worth a post
 const RIVALS = 4; // the players a chart needs before its places are worth a post
 
-/**
- * Posts a verified replay that took a better place in a chart's top 10. `was` is the player's place before it,
- * undefined if they had none.
- */
+// `was` is the player's place before, undefined if they had none
 export async function announceRank(sha256: string, song: string, level: string, was?: number) {
   if (!site) return;
   // an unlisted player isn't in the ranking, so isn't announced either
   const { count, plays } = await chartPlays(0, song, level, TOP, 0);
   const play = plays.find((play) => play.replay === sha256);
   if (count < RIVALS || !play || (was && was <= play.rank)) return;
-  const { title, constants } = catalogSong(song)!;
+  const found = catalogSong(song)!;
   await post({
     t: "rank",
     sha256,
     song,
     level,
-    title,
-    constant: constants[LEVELS.indexOf(level as (typeof LEVELS)[number])]!,
+    title: found.title,
+    constant: constantOf(found, level)!,
     player: tagOf(play.player),
     rank: play.rank,
     was,
@@ -46,11 +42,8 @@ export async function announceRank(sha256: string, song: string, level: string, 
 const ANNOUNCED = "./data/releases"; // its announced.txt names the notes already posted, a line each
 const GALLERY = 4; // the images Discord lays out as one embed's
 
-/**
- * Posts the newest release note Discord hasn't seen yet, once: what was posted is kept in data/, which a deploy
- * leaves alone. The older ones it hasn't seen are taken as told, so a first run or several notes at once make one
- * message. A note the broker didn't take is tried again the next time.
- */
+// older unseen notes count as told, so a first run makes one message. what was posted is kept in data/,
+// which a deploy leaves alone, and a note the broker refused is tried again next time
 export async function announceReleases() {
   if (!site) return;
   const file = `${ANNOUNCED}/announced.txt`;
@@ -79,10 +72,8 @@ export async function announceReleases() {
   appendFileSync(file, fresh.map((note) => `${note.slug}\n`).join(""));
 }
 
-/**
- * Posts an error /admin would show as new: told for the first time, or seen again in a later version after it was
- * said fixed. Read ones and those still fixed aren't. `version` is the one /admin compares (a build, a release).
- */
+// new as /admin shows it: first seen, or seen again in a later version after it was marked fixed
+// `version` is what /admin compares (a build, a release)
 export async function announceError(
   error: Omit<Extract<Post, { t: "error" }>, "t" | "fixed" | "date">,
   version: string,

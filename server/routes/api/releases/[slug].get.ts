@@ -1,9 +1,7 @@
-import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
+import { defineHandler, getRouterParam } from "nitro/h3";
+import { or404 } from "../../../page";
 import { notes } from "../../../releases";
 
-// a release note with what it says
-export default defineHandler(async (event) => {
-  const note = (await notes()).find(({ slug }) => slug === getRouterParam(event, "slug"));
-  if (!note) throw HTTPError.status(404);
-  return note;
-});
+export default defineHandler(async (event) =>
+  or404((await notes()).find(({ slug }) => slug === getRouterParam(event, "slug"))),
+);

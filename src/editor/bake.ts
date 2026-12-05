@@ -68,10 +68,8 @@ export function baseBpm(project: Project) {
   return best;
 }
 
-/**
- * a tick in official time, the nearest 1/32 beat at `base` BPM. every line takes that BPM: the game bursts a held
- * note every half beat of its line's, so a faster one for a finer grid would shower its holds with bursts
- */
+// a tick in official time, the nearest 1/32 beat at `base` BPM. all lines use `base` because the game
+// bursts a held note every half beat of its line, so a faster BPM would shower holds with bursts
 export function officialClock(bpm: Bpm[], base: number) {
   const marks = tempo(bpm);
   return (tick: number) =>

@@ -10,7 +10,7 @@ import { Arrow } from "./arrow";
 import { ModMedia } from "./mods";
 import { ChartName, Watch } from "./player";
 import { PlayerTag } from "./plays";
-import { score7 } from "./primitives";
+import { Group, score7 } from "./primitives";
 
 function MenuArt({ song, open }: { song?: string; open?: boolean }) {
   return (
@@ -27,21 +27,15 @@ function MenuArt({ song, open }: { song?: string; open?: boolean }) {
   );
 }
 
-/**
- * The signed-out home, laid out like the game's main menu: the Phigros++ entry open, then Charts retracted to a
- * slanted sliver leading to the chart list. On phones they stack vertically. `songs` are their two covers.
- */
 export function MainMenu({ songs }: { songs: string[] }) {
   const { setChartKey, openSignIn } = useSave();
   const t = useT();
-  // the fog takes the open entry's colours, like it does for the selected chart once signed in
   useEffect(() => {
     if (songs[0]) setChartKey(`${songs[0]}:`);
   }, [songs, setChartKey]);
   return (
     <>
-      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset; role="group" labels the menu. */}
-      <div className="menu" role="group" aria-label={t.menu.label}>
+      <Group label={t.menu.label} className="menu">
         <section className="menu-entry is-open" aria-labelledby="empty-heading">
           <MenuArt song={songs[0]} open />
           <div className="menu-head">
@@ -76,7 +70,7 @@ export function MainMenu({ songs }: { songs: string[] }) {
             </span>
           </Link>
         </section>
-      </div>
+      </Group>
       <p className="menu-more">
         <Link to="/start" className="text-link">
           {t.start.cta}
@@ -86,7 +80,6 @@ export function MainMenu({ songs }: { songs: string[] }) {
   );
 }
 
-/** The latest verified replays that took rank 1 on their chart, then a link to the open rooms when there are some. */
 export function LatestFirsts({ firsts, rooms }: Firsts) {
   const t = useT();
   const format = useFormat();
@@ -116,10 +109,7 @@ export function LatestFirsts({ firsts, rooms }: Firsts) {
   );
 }
 
-/**
- * What Phigros++ adds to the game, each told by the release note that brought it: its cover, and a link to it.
- * A note the site doesn't have yet leaves its text alone.
- */
+// a feature whose release note the site doesn't have yet stays plain text
 export function Features({ notes }: { notes: Release[] }) {
   const t = useT();
   return (

@@ -21,6 +21,7 @@ import {
   DATE_TIME,
   Difficulty,
   dataAmount,
+  Group,
   Rank,
   RoleTags,
   Stat,
@@ -28,9 +29,8 @@ import {
 } from "./primitives";
 import { RksTrend } from "./rks-history";
 
-// a player's public page in parts: their own Overview shows them around what only their save has
+// parts of a player's public page, their own Overview also shows them around their save
 
-/** The Challenge Mode level in its tier's colour, the game's badge beside the RKS. */
 function ChallengeBadge({ value }: { value: number }) {
   const t = useT();
   const challenge = challengeRank(value);
@@ -54,11 +54,6 @@ const sum = (counts: { cleared: number; fc: number; phi: number }[]) =>
     phi: all.phi + count.phi,
   }));
 
-/**
- * The player's card, laid out like the game's profile: who they are with their RKS and Challenge Mode rank, their
- * headline numbers beside the Cleared, Full Combo and Phi bar (of every difficulty or one, from their save), their
- * intro, then the smaller numbers. Its owner also sees their save's Data (`money`) and when it was `synced`.
- */
 export function Card({
   profile,
   money,
@@ -68,7 +63,6 @@ export function Card({
   profile: PlayerProfile;
   money?: readonly number[];
   synced?: string;
-  /** Actions at the end of the details row. */
   children?: React.ReactNode;
 }) {
   const t = useT();
@@ -132,8 +126,7 @@ export function Card({
       </div>
       <div className="stat-bar">
         {progress && (
-          // biome-ignore lint/a11y/useSemanticElements: a fieldset's default browser styling (border/padding) would need a reset; role="group" is valid ARIA for a button group.
-          <div className="level-switch" role="group" aria-label={t.overview.completionDifficulty}>
+          <Group label={t.overview.completionDifficulty} className="level-switch">
             {[undefined, 0, 1, 2, 3].map((index) => (
               <button
                 key={index ?? "all"}
@@ -145,7 +138,7 @@ export function Card({
                 {index === undefined ? t.common.all : LEVELS[index]}
               </button>
             ))}
-          </div>
+          </Group>
         )}
         <div className="stat-row">
           <Stat
@@ -184,10 +177,6 @@ export function Card({
   );
 }
 
-/**
- * A song's title and difficulty, linking to the chart's ranking, then the modifiers it was played with: the score's
- * column is only as wide as a score.
- */
 export function ChartName({ chart }: { chart: { song: string; level: string; mods?: number } }) {
   return (
     <span className="profile-chart">
@@ -208,7 +197,6 @@ export function Watch({ replay }: { replay: string | null }) {
   );
 }
 
-/** A played chart's score, accuracy, timing accuracy and grade, as cells of a list row. */
 function Result({ play }: { play: PlayedChart }) {
   return (
     <>
@@ -224,7 +212,7 @@ function Result({ play }: { play: PlayedChart }) {
   );
 }
 
-/** A paged list's first page, then more on each `more()` while there are, from the first again when `from` changes. */
+// starts again from `first` when `from` changes
 export function usePages<T>(
   from: unknown,
   first: Page<T>,
@@ -246,7 +234,6 @@ export function usePages<T>(
   return { shown, loading, more };
 }
 
-/** The "Show more" button of a paged list, while more follow. */
 export function ShowMore({ pages }: { pages: ReturnType<typeof usePages> }) {
   const t = useT();
   if (!pages.shown.more) return null;
@@ -262,7 +249,6 @@ export function ShowMore({ pages }: { pages: ReturnType<typeof usePages> }) {
   );
 }
 
-/** A panel listing the first page, and more on each "Show more" while there are. */
 function List<T>({
   title,
   profile,
@@ -297,7 +283,6 @@ const slice = <T,>(items: T[], offset: number, limit: number): Page<T> => ({
   more: items.length > offset + limit,
 });
 
-/** The bests by chart RKS: the ones counting towards the player's RKS show what they add, the others are dimmed. */
 export function TopPlays({ profile }: { profile: PlayerProfile }) {
   const t = useT();
   return (
@@ -336,7 +321,6 @@ const fetchMore =
       response.json(),
     );
 
-/** The rank each new verified best took on its chart, most recent first. */
 export function RecentActivity({ profile }: { profile: PlayerProfile }) {
   const t = useT();
   const format = useFormat();
@@ -359,7 +343,6 @@ export function RecentActivity({ profile }: { profile: PlayerProfile }) {
   );
 }
 
-/** The last songs the player finished, whatever their score. */
 export function RecentPlays({ profile }: { profile: PlayerProfile }) {
   const t = useT();
   const format = useFormat();

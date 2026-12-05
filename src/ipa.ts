@@ -14,7 +14,7 @@ export interface Segment {
   fileoff: number;
   filesize: number;
   sections: Section[];
-  /** The format of its chained pointers and how many pages have some, when it has any. */
+  // the format of its chained pointers and how many pages have some, when it has any
   format?: number;
   pages?: number;
 }
@@ -23,14 +23,13 @@ export interface Module {
   at: number;
   methods: number;
 }
-/** A method the sources may hook. Its stub and slot are 0 when its first instruction can't move: only JIT hooks it. */
+// stub and slot are 0 when the first instruction can't move: only JIT can hook it then
 export interface Hook {
   name: string;
   at: number;
   stub: number;
   slot: number;
 }
-/** What patching found, told as it goes. */
 export interface Report {
   version: string;
   games: string[];
@@ -38,7 +37,6 @@ export interface Report {
   game: string;
   cryptid: number;
   segments: Segment[];
-  /** Where the load command of the library went. */
   load: number;
   metadata: number;
   types: number;
@@ -47,14 +45,13 @@ export interface Report {
   modules: Module[];
   methods: number;
   hooks: Hook[];
-  /** Where the stubs (in two places) and the slots may go, and where the last one ends. */
+  // stubs have two free areas, one after __TEXT and one after the load commands
   stubs: [start: number, used: number, end: number][];
   slots: [start: number, used: number, end: number];
   dropped: string[];
   size: number;
 }
 export type Tell = (line: string, facts?: Partial<Report>) => void | Promise<void>;
-/** The store's artwork as a square PNG of that size, with the ++ tab. */
 export type Icon = (artwork: Bytes, size: number) => Promise<Bytes>;
 type Plist = boolean | bigint | string | Plist[] | { [key: string]: Plist };
 type Macho = ReturnType<typeof macho>;
@@ -72,8 +69,8 @@ const DROPPED = [
   "iTunesArtwork",
   `${APP}embedded.mobileprovision`,
 ];
-// the home screen icon, drawn from the store's 600 px artwork with the ++ tab at every size ios asks for. the game's
-// own comes from Assets.car, a compiled catalog, so CFBundleIconName goes and ios uses these files instead
+// drawn from the store's 600 px artwork. the game's own icon is in Assets.car, a compiled catalog, so
+// CFBundleIconName is removed and iOS uses these files instead
 const ICONS = {
   "AppIcon60x60@2x.png": 120,
   "AppIcon60x60@3x.png": 180,
@@ -114,7 +111,7 @@ function pack(format: string, ...values: number[]): Bytes {
   return new Uint8Array(out.buffer);
 }
 
-/** The files scripts/build-ios.ts packed: "hooks" and a library for each game, named by its version. */
+// what scripts/build-ios.ts packed: "hooks" and a library per game version
 export function unpack(packed: Bytes) {
   let at = 0;
   const line = () => {
@@ -181,7 +178,6 @@ async function directory(ipa: Blob): Promise<Entry[]> {
   return entries;
 }
 
-/** An entry's bytes as they are in the IPA, after its local header. */
 async function stored(ipa: Blob, entry: Entry): Promise<Blob> {
   const header = view(await bytes(ipa.slice(entry.offset + 26, entry.offset + 30)));
   const start = entry.offset + 30 + header.getUint16(0, true) + header.getUint16(2, true);
@@ -195,7 +191,6 @@ async function read(ipa: Blob, entry: Entry): Promise<Bytes> {
   );
 }
 
-/** A new entry, deflated. The mode is its unix permissions. */
 async function added(name: string, data: Bytes, mode: number): Promise<[Entry, Bytes]> {
   // gzip is the deflate stream a zip entry holds, between a 10 byte header and the crc32 and size the entry needs
   const gzip = await bytes(
@@ -218,7 +213,7 @@ async function added(name: string, data: Bytes, mode: number): Promise<[Entry, B
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
-/** The game's Info.plist, which is XML: a tag (closing, its name, empty) then the text up to the next one. */
+// each match is a tag (closing, its name, empty) then the text up to the next one
 function readPlist(source: string): Plist {
   const tags = [...source.matchAll(/<(\/?)(\w+)[^>]*?(\/?)>([^<]*)/g)];
   let at = 1; // after <plist>
@@ -241,7 +236,7 @@ function readPlist(source: string): Plist {
   return value();
 }
 
-/** As Python's plistlib writes it: keys sorted, a scalar once per value, containers as many times as they are. */
+// writes like Python's plistlib: keys sorted, a scalar once per value, containers as many times as they appear
 function writePlist(root: Plist): Bytes {
   const list: Plist[] = [];
   const refs = new Map<unknown, number>();
@@ -347,10 +342,7 @@ const PRIMITIVES: Record<number, string> = {
   28: "object",
 };
 
-/**
- * Where the game's methods are, each named Namespace.Class$$Method as il2cppdumper's script.json names them, the
- * instances of generic ones too.
- */
+// method addresses named Namespace.Class$$Method like il2cppdumper's script.json, generic instances included
 function il2cpp(unity: Bytes, { segments }: Macho, metadata: Bytes) {
   const d = view(unity);
   const m = view(metadata);
@@ -517,10 +509,8 @@ const WORD = "\\p{L}\\p{N}_";
 // a coroutine or lambda class (Outer.<Start>d__4) counts as its outer class, which a pattern finds by that name alone
 const OUTER = new RegExp(`^(?:[${WORD}.]*\\.)?([${WORD}]+)\\.<`, "u");
 
-/**
- * The methods the sources may hook, by address: those whose name is one of their strings and whose class is made of
- * their names. A generic class isn't named at all, another one is with its namespace.
- */
+// a method counts when its name is one of the sources' strings and its class is made of their names
+// a generic class is never named, others are named with their namespace
 function hooked(
   methods: Iterable<[string, number]>,
   hooks: { strings: string[]; names: string[] },
@@ -548,7 +538,7 @@ function adrp(register: number, at: number, to: number) {
   return 0x90000000 | ((page & 3) << 29) | ((page >> 2) << 5) | register;
 }
 
-/** The instruction at `at` moved to `to`, undefined when it can't be (a short pc relative one). */
+// undefined when the instruction can't move (a short pc relative one)
 function relocated(insn: number, at: number, to: number) {
   const is = (mask: number, value: number) => (insn & mask) >>> 0 === value;
   if (is(0x7c000000, B)) {
@@ -624,7 +614,6 @@ function prepatch(data: Bytes, { segments, symbols }: Macho, methods: [number, s
   };
 }
 
-/** The game's methods (Class$$Method) the sources of a pack may hook in an IPA, as patch() finds them. */
 export async function hookable(ipa: Blob, packed: Bytes) {
   const entries = await directory(ipa);
   const file = (name: string) => read(ipa, entries.find((entry) => entry.name === name)!);
@@ -634,7 +623,7 @@ export async function hookable(ipa: Blob, packed: Bytes) {
   return found.map(([, name]) => name);
 }
 
-/** The parts of the patched IPA, to make a Blob of: what's new, and slices of the IPA for the rest. */
+// what's new plus slices of the original IPA, to make a Blob of
 export async function patch(ipa: Blob, packed: Bytes, icon: Icon, tell: Tell): Promise<BlobPart[]> {
   const { version, games, files } = unpack(packed);
   await tell(`Phigros++ ${version} for Phigros ${games.join(", ")}`, { version, games });

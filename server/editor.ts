@@ -16,7 +16,7 @@ import {
   TAGS,
 } from "../src/editor-pair";
 import { socketPlayer } from "./auth";
-import { addressOf, countryOf } from "./client";
+import { countryOf, peerAddress } from "./client";
 import { deviceName } from "./devices";
 import { log } from "./log";
 import { serial } from "./serial";
@@ -34,97 +34,49 @@ import {
   text,
 } from "./socket";
 
-/*
- * The chart editor's link. The game (Phigros++) and the editor windows of a browser, all of one profile, keep a
- * WebSocket open each (routes/api/editor.ts) and talk in JSON objects named by `t`, plus binary frames for the song's
- * audio. The server greets with a nonce ({ t: "hello", nonce }) that each signs with its device's key ({ t: "auth",
- * key, sig }, both hex) after `DOMAIN`, the cookie is never read, and answers { t: "welcome", player }. The game then
- * takes its seat ({ t: "game" }), a window takes its own ({ t: "window", id }, 16 hex characters the browser keeps for
- * the tab, so that it finds its seat again). A profile has one game, whose newer device replaces the older ({ t:
- * "error", code: "elsewhere" } to it, and its pair ends), and up to WINDOWS windows, each told apart by a letter. A
- * refusal is { t: "error", code }, as src/editor-pair.ts lists them.
- *
- * Every change of who is there goes to all of the profile's sockets whole ({ t: "desk", desk }, src/editor-pair.ts):
- * the game, the windows with their name (as the Devices page names them), address and country, whether they're on the
- * game's network, the window asked to type a PIN, the one paired and `linked`. A window or the game closing leaves the
- * desk at once, unless it is one of a pair: those two are kept for AWAY.
- *
- * The game pairs with a window ({ t: "pair", window: letter }, a few times a minute): the server draws a PIN, tells
- * the game ({ t: "pin", pin }) and only the window asked takes it back ({ t: "pin", pin }) within PIN_LIFE and
- * PIN_TRIES tries ({ t: "error" } `pin`, `tries`, `expired`). Asking again replaces the request and the pair. Either
- * end ends the pair ({ t: "unpair" }), which also takes back a request. A server restart forgets all of it.
- *
- * Once paired and `linked` (non zero, both ends connected), the server relays what an end says to the other without
- * reading it, checking only the fields named here. A message from anyone else, or while not linked, is dropped. A
- * message is at most MAX_MESSAGE characters.
- *   have { id, name, edited, count, n, dirty, ahead }: what each end holds of the project (two strings, then numbers
- *     but `dirty`, a boolean: `ahead` counts its edits the other never got). Both ends say it again after each link,
- *     and none may send `ops` or `snap` before.
- *   ops { i, ops: [] }, snap { i, id, first, last, ops: [] }: edits and parts of a project, `i` is the sender's
- *     own count. The server stamps `n` (never less than the clock, always growing: nothing is stored) on what it relays
- *     and sends the sender { t: "ack", i, n }, which is never sent for what wasn't relayed.
- *   keep { keep: "game" | "window" }: which end's version of the project is kept.
- *   transport { v, playing, at, time, rate, sound, test }, clock { v, at, time }, ping { time }, pong { time, now }:
- *     the playback and the clocks, numbers but `playing` and `test` (booleans) and `sound` (a string).
- *  *   want { hash, from }: the audio file the end asks for from byte `from` (at most MAX_AUDIO), none { hash }: its holder
- *     lacks it. A want allows the other end BURST binary frames, each at most PART bytes: another follows once those
- *     came. Frames past that are dropped, they can only be what was sent before the link changed.
- * Too many messages (MESSAGES a minute) close a socket with 1008, since a message is never dropped silently: the ends
- * would not agree on what was said. They connect again and say `have`. Past BUDGET relayed in an hour, the pair ends
- * ({ t: "error", code: "budget" } to both) and none is made until the hour is over.
- * A pair whose end dropped is `linked` 0, and `linked` is a new number when it connects again, within AWAY. Others
- * coming and going leave it as it is.
- *
- * What the editor keeps lives in memory and goes nowhere else: the server only knows who is there and how many bytes
- * went through.
- */
+// wire protocol: see the wiki's Editor.md, the desk and error codes are in src/editor-pair.ts
+// the relay only checks the fields of `Message`, keeps nothing in storage and never reads the cookie
 
 const MAX_DESKS = 2000;
-const MESSAGES = 3000; // a socket's messages a minute
+const MESSAGES = 3000; // per minute, then the socket is closed
 const HOUR = 3_600_000;
-/** How many times a minute a player may ask for each of these. */
+// per minute
 const LIMITS = { pair: 6, want: 120 };
 
 type Timer = ReturnType<typeof setTimeout>;
 
-/** A game or window connected, or kept while its pair is away. */
 interface Seat {
   table: Table;
-  /** A window's letter, "game" for the game. */
   tag: string;
-  /** None while its connection is down, `away` then ends the pair. */
+  // undefined while the connection is down, then `away` ends the pair
   peer?: Peer;
   away?: Timer;
-  /** The key that signed (hex), as what tells a game's other device from it. */
+  // the signing key in hex, tells a game's devices apart
   device: string;
   name: string;
   ip: string;
   country: string | null;
-  /** Whether it said what it holds since the pair was last linked. */
+  // sent `have` since the last link: `ops` and `snap` wait for it
   said: boolean;
 }
 
 interface Window extends Seat {
-  /** What the browser calls the tab, to find its seat again. */
   id: string;
 }
 
-/** What a profile has open. */
 interface Table {
   player: string;
   game?: Seat;
   windows: Map<string, Window>;
-  /** The window asked to type the PIN, and the tries it has left. */
   asked?: { window: Window; pin: string; tries: number; timer: Timer };
   paired?: Window;
   since: number;
   linked: number;
-  /** The last stamp given to what an end sent. */
   seq: number;
-  /** The end that asked for audio, and the bytes the other may still send it. */
+  // `owed` is how many audio bytes the other end may still send to `wanted`
   wanted?: Seat;
   owed: number;
-  /** What was relayed this hour. */
+  // relayed this hour
   bytes: number;
 }
 
@@ -140,7 +92,6 @@ interface Session {
   seat?: Seat;
   minute: number;
   messages: number;
-  /** What the socket said runs in the order it said it. */
   turn: ReturnType<typeof serial>;
 }
 
@@ -193,7 +144,7 @@ const Message = v.variant("t", [
 ]);
 type Message = v.InferOutput<typeof Message>;
 
-// the first 64 bits of an IPv6 address, the address itself otherwise
+// the /64 prefix of an IPv6 address, an IPv4 address as is
 function network(ip: string) {
   if (!ip.includes(":")) return ip;
   const [head = "", tail = ""] = ip.split("::");
@@ -234,11 +185,10 @@ function push(table: Table) {
   for (const seat of seats(table)) send(seat.peer, { t: "desk", desk: view(table, seat.tag) });
 }
 
-// the end of the pair a seat is paired with
 const other = ({ game, paired }: Table, seat: Seat) =>
   seat === game ? paired : seat === paired ? game : undefined;
 
-// a profile with nothing open is forgotten, once what it relayed this hour is
+// kept until its hourly byte count resets, so closing everything can't skip `BUDGET`
 function retire(table: Table) {
   if (!table.game && !table.windows.size && !table.bytes) tables.delete(table.player);
 }
@@ -253,14 +203,13 @@ function cancel(table: Table) {
   table.asked = undefined;
 }
 
-// a seat leaves the desk
 function drop(table: Table, seat: Seat) {
   if (seat === table.game || seat === table.asked?.window) cancel(table);
   if (seat === table.game) table.game = undefined;
   else table.windows.delete(seat.tag);
 }
 
-// the pair is over: an end whose connection is down leaves with it
+// an end whose connection is down leaves with the pair
 function endPair(table: Table, why: string) {
   const { paired } = table;
   if (!paired) return;
@@ -279,7 +228,7 @@ function endPair(table: Table, why: string) {
   }
 }
 
-// both ends of the pair are connected: what each holds is said again
+// a new link makes both ends say `have` again
 function link(table: Table) {
   const { game, paired } = table;
   if (game?.peer && paired?.peer) {
@@ -300,7 +249,7 @@ function expire(table: Table) {
   push(table);
 }
 
-// a socket that went too far is closed
+// closed rather than dropping messages silently, so the ends never disagree on what was said
 function refuse(peer: Peer, session: Session, kind: string) {
   log.warn("editor.limited", { player: session.who?.player, kind });
   peer.close(1008, "Slow down");
@@ -308,11 +257,8 @@ function refuse(peer: Peer, session: Session, kind: string) {
 
 async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth" }>) {
   if (session.who) return;
-  const found = await socketPlayer(DOMAIN, session.nonce, m);
-  if (typeof found === "string") {
-    log.warn("editor.auth.refused", { code: found });
-    return fail(peer, found);
-  }
+  const found = await socketPlayer(peer, "editor", DOMAIN, session.nonce, m);
+  if (!found) return;
   session.who = {
     player: found.player.id,
     device: Buffer.from(found.device).toString("hex"),
@@ -321,16 +267,14 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   send(peer, { t: "welcome", player: found.player });
 }
 
-// who a socket is, as the desk shows it
 const identity = (peer: Peer, { device, name }: Who, fallback: string) => ({
   peer,
   device,
   name: name ?? fallback,
-  ip: addressOf(peer.request) || peer.remoteAddress || "",
+  ip: peerAddress(peer),
   country: countryOf(peer.request),
 });
 
-// the socket that held a seat is told so and forgotten
 function displace(seat: Seat) {
   clearTimeout(seat.away);
   seat.away = undefined;
@@ -338,7 +282,6 @@ function displace(seat: Seat) {
   seat.peer = undefined;
 }
 
-// only an end of the pair coming back links it again
 function sit(session: Session, seat: Seat, kind: string) {
   const { table } = seat;
   session.seat = seat;
@@ -353,7 +296,7 @@ function sitGame(peer: Peer, session: Session, who: Who) {
   const old = table.game;
   if (old) displace(old);
   const now = identity(peer, who, "Phigros++");
-  // the same device is back, another one replaces it and ends its pair
+  // the same device takes its seat back, another one replaces it and ends the pair
   if (old?.device === who.device) Object.assign(old, now);
   else {
     cancel(table);
@@ -432,7 +375,6 @@ function typed(peer: Peer, seat: Seat, pin: string) {
   push(table);
 }
 
-// what an end says goes to the other as it is, within what the profile may relay an hour
 function relay(seat: Seat, data: string | Uint8Array) {
   const { table } = seat;
   const to = other(table, seat)?.peer;
@@ -465,6 +407,7 @@ function act(peer: Peer, seat: Seat, m: Exclude<Message, { t: "auth" | "game" | 
     case "ops":
     case "snap": {
       if (!seat.said || !table.linked) return;
+      // nothing is stored, so `n` follows the clock but always grows
       const n = Math.max(table.seq + 1, Date.now());
       if (!relay(seat, JSON.stringify({ ...m, n }))) return;
       table.seq = n;
@@ -486,7 +429,7 @@ function act(peer: Peer, seat: Seat, m: Exclude<Message, { t: "auth" | "game" | 
   relay(seat, JSON.stringify(m));
 }
 
-// a part of the audio goes to the end that asked for it, as much as it asked
+// audio frames past what was asked can only be from before the link changed, so they're dropped
 function part(peer: Peer, seat: Seat | undefined, bytes: Uint8Array) {
   if (seat?.peer !== peer) return;
   const { table } = seat;
@@ -500,7 +443,6 @@ export function open(peer: Peer) {
   sessions.set(peer, { nonce: greet(peer), minute: Date.now(), messages: 0, turn: serial() });
 }
 
-/** What a socket sent: a JSON message, or the bytes of a binary frame. */
 export function message(peer: Peer, raw: string | Uint8Array) {
   const session = sessions.get(peer);
   session
@@ -523,7 +465,7 @@ export function message(peer: Peer, raw: string | Uint8Array) {
     .catch(failed(peer));
 }
 
-// a dropped connection keeps its seat when it is one of a pair: the other end waits for it
+// an end of the pair keeps its seat for `AWAY`, the others leave at once
 export function closed(peer: Peer) {
   const session = sessions.get(peer);
   session
@@ -554,7 +496,6 @@ setInterval(() => {
   }
 }, HOUR).unref();
 
-/** How many profiles have the editor open, how many are paired and sockets connected, for /admin. */
 export const gauges = () => ({
   desks: tables.size,
   paired: [...tables.values()].filter((table) => table.paired).length,

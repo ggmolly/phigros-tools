@@ -7,9 +7,7 @@ import { send } from "./posts";
 import { heard } from "./site";
 import { counted, showStats } from "./stats";
 
-// the Discord bot of phigros.tools, run beside the server and the worker: bun bot.mjs. it shows the site's totals as
-// the names of channels, answers commands and posts what the worker has it post. it reads no database and no file of
-// the site's, its settings are its environment: it asks the site, and the site tells it through the broker, each signing what it says (src/bot.ts)
+// see the README's Discord bot section
 const TRIES = 5; // a post Discord refuses is tried again a minute later, this many times
 
 // a player's name may hold a mention: nothing pings unless a message says so

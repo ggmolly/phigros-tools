@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { Projects } from "../components/editor/projects";
 import { headT, pageLinks, pageMeta } from "../seo";
 import styles from "../styles/editor.css?url";
@@ -20,14 +20,11 @@ export const Route = createFileRoute("/editor/")({
   component: ProjectsPage,
 });
 
-/** The projects of this browser: they live in IndexedDB, so the server sends an empty page. */
+// projects live in IndexedDB, so the server sends an empty page
 function ProjectsPage() {
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell editor-home">
-        <Projects />
-      </main>
-    </>
+    <Page className="editor-home">
+      <Projects />
+    </Page>
   );
 }

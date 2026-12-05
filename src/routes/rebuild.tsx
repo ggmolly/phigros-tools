@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import { Rebuild } from "../components/rebuild";
 import { headT, pageMeta } from "../seo";
 
@@ -18,11 +18,8 @@ export const Route = createFileRoute("/rebuild")({
     };
   },
   component: () => (
-    <>
-      <SiteHeader />
-      <main className="app-shell ppp-page">
-        <Rebuild />
-      </main>
-    </>
+    <Page className="ppp-page">
+      <Rebuild />
+    </Page>
   ),
 });

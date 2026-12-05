@@ -14,7 +14,7 @@ import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
 import { NextTarget } from "./next-target";
 
-/** An empty record for a catalog chart the player hasn't played, so the simulator can project it from zero. */
+// an empty record for an unplayed chart, so the simulator can project it from zero
 function unplayedChart(key: string): ChartMetric | undefined {
   const split = key.lastIndexOf(":");
   const song = catalogSong(key.slice(0, split));
@@ -25,7 +25,7 @@ function unplayedChart(key: string): ChartMetric | undefined {
     : undefined;
 }
 
-/** The player's card with the save's RKS and progress, as the game shows them, over the server's. */
+// the save's RKS and progress win over the server's, as the game shows them
 function withSave(profile: PlayerProfile, document: SaveDocumentV1, rks: number): PlayerProfile {
   const progress = {
     challenge: document.gameProgress.challengeModeRank,
@@ -34,10 +34,6 @@ function withSave(profile: PlayerProfile, document: SaveDocumentV1, rks: number)
   return { ...profile, rks, progress };
 }
 
-/**
- * The Overview tab's content: hero + Best list + accuracy simulator + Next Target. A Phigros++ player's public profile
- * goes around it: their card in place of the hero, their RKS history, then their recent activity and plays.
- */
 export function Overview({
   document,
   profile,
@@ -53,7 +49,6 @@ export function Overview({
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
   const chart = playedChart ?? unplayed ?? ranking.charts[0];
-  // the server's bests by chart, for their status and replay
   const bests = new Map(profile?.top.map((best) => [`${best.song}:${best.level}`, best]));
   const bestOf = (key: string) => {
     const split = key.lastIndexOf(":");

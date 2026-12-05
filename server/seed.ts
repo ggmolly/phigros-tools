@@ -26,9 +26,8 @@ import { importRecords } from "./records";
 import { addReplay, REPLAY_DIR } from "./replays";
 import { storeSave } from "./saves";
 
-// fills a local database with players, their records and plays, and replays for the worker to judge: a bot plays
-// each one on the chart, and a quarter of them claim a better result than its touches give. it ends with ggmolly, a
-// maxed save to sign in to with the recovery phrase it prints. bun run seed [players]
+// fills a local database for `bun run seed [players]`. a quarter of the bot replays claim more than their touches
+// give, and ggmolly is a maxed save to sign in to with the printed recovery phrase
 loadGame();
 const PLAYERS = Number(process.argv[2] ?? 300);
 const W = 1920;
@@ -51,7 +50,6 @@ const charts = catalogSongs.flatMap((song) =>
 );
 type Chart = (typeof charts)[number];
 
-/** what the game would show for a play of this accuracy: its judgements and score */
 function result(chart: Chart, accuracy: number, fc: boolean) {
   const total = chart.notes;
   const broken = fc ? 0 : Math.ceil(random(1, total * (1 - accuracy / 100) + 2));
@@ -69,7 +67,7 @@ function result(chart: Chart, accuracy: number, fc: boolean) {
   };
 }
 
-/** ScoreControl's score and accuracy */
+// the game's ScoreControl formula
 function scored(total: number, perfect: number, good: number, maxcombo: number) {
   const accuracy = (perfect + good * 0.65) / total;
   return {
@@ -88,7 +86,7 @@ const play = (chart: Chart, counts: ReturnType<typeof result>, date: number, mod
     mods,
   });
 
-/** touches a bot makes playing the chart, hitting `sigma` seconds off on average and missing a share of the notes */
+// hits `sigma` seconds off on average and misses a `misses` share of the notes
 function bot(raw: RawChart, sigma: number, misses: number): ReplayFrame[] {
   const { lines, duration } = parseChart(raw);
   const frames = Math.ceil((duration + 2) * FPS);

@@ -1,14 +1,11 @@
-/**
- * A Phigros++ replay (`mod/phigrospp/lua/replayfile.lua`): its header and the range coded frames. Uploaded, it's
- * followed by the player's public key and an ed25519 signature of its version's domain and everything before them.
- */
+// a replay (mod/phigrospp/lua/replayfile.lua) is a header and range coded frames. uploaded, it ends with the
+// player's public key and an ed25519 signature of its version's domain and everything before
 export const replayDomain = (version: number) => `phigros++ replay v${version}\0`;
 export const REPLAY_SIGNED = 96;
 const MAGIC = "PIGEON";
 // version 6 added the modifiers, the frames are the same
 const VERSIONS = [5, 6];
 
-/** What a play scored and how its judgements fell. */
 export interface Tally {
   score: number;
   maxcombo: number;
@@ -48,11 +45,11 @@ export interface ReplayHeader extends Tally {
   fps: number;
   offset: number;
   files: string;
-  /** what the judgement depends on: the screen's dpi (flicks), and 1 for mirror or challenge mode */
+  // the judgement depends on the dpi (flicks), and on mirror and challenge mode
   dpi: number;
   mirror: number;
   challenge: number;
-  /** the modifiers it was played with (src/modifiers.ts), and the seed Random shuffled the chart from */
+  // `seed` is what Random shuffled the chart from
   mods: number;
   seed: number;
 }
@@ -92,7 +89,7 @@ type Format = "B" | "s1" | "s2" | "I2" | "i2" | "I4" | "i4" | "i8" | "f" | "d";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
-/** The header of a replay in a format the site reads and where its frames start, throwing on anything else. */
+// throws on a format the site can't read
 function readHeader(bytes: Uint8Array): [ReplayHeader, number] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let at = 0;
@@ -126,24 +123,22 @@ function readHeader(bytes: Uint8Array): [ReplayHeader, number] {
   return [header as unknown as ReplayHeader, at];
 }
 
-/** The header of a replay in a format the site reads, throwing on anything else. */
 export const replayHeader = (bytes: Uint8Array) => readHeader(bytes)[0];
 
-/** A finger on a frame, in screen pixels from the bottom left like Unity reports them. */
+// screen pixels from the bottom left, like Unity reports them
 export interface ReplayTouch {
   id: number;
-  /** Unity's TouchPhase: 0 began, 1 moved, 2 stationary, 3 ended, 4 canceled. */
+  // Unity's TouchPhase: 0 began, 1 moved, 2 stationary, 3 ended, 4 canceled
   phase: number;
   x: number;
   y: number;
 }
 
-/** A recorded frame: the song time and delta time in seconds, and the fingers. */
 export interface ReplayFrame {
   t: number;
   dt: number;
   touches: ReplayTouch[];
-  /** the song stands still, counting down to play again after a pause */
+  // the song stands still during the countdown after a pause
   still?: boolean;
 }
 
@@ -158,7 +153,6 @@ const U32 = 2 ** 32;
 export const BEGAN = 0;
 const ENDED = 3;
 const CANCELED = 4;
-/** whether a touch phase is the end of its finger */
 export const lifted = (phase: number) => phase === ENDED || phase === CANCELED;
 
 const float32 = new DataView(new ArrayBuffer(4));
@@ -187,7 +181,7 @@ class Decoder {
   private range = U32 - 1;
   private code = 0;
   private pos = 0;
-  /** int contexts by name, and the bits kept directly in it by name (Lua's c.contexts holds both) */
+  // int contexts and bits kept directly, both by name (Lua's c.contexts holds both)
   readonly contexts = new Map<string, Map<number, number> | number>();
 
   constructor(private readonly data: Uint8Array) {
@@ -205,7 +199,7 @@ class Decoder {
     }
   }
 
-  /** a bit with the adaptive probability of a 0, kept above the count of bits seen */
+  // the adaptive probability of a 0 is kept above the count of bits seen
   bit(probs: Map<number | string, number>, key: number | string) {
     const state = probs.get(key) ?? ONE << 4;
     let p = state >> 5;
@@ -227,7 +221,6 @@ class Decoder {
     return b;
   }
 
-  /** a bit kept directly in the contexts, under a name */
   flag(name: string) {
     return this.bit(this.contexts as Map<number | string, number>, name);
   }
@@ -244,7 +237,7 @@ class Decoder {
     return r;
   }
 
-  /** a signed integer: its bit length through a 6 level tree, a sign, MANT adaptive bits, the rest raw */
+  // bit length through a 6 level tree, a sign, MANT adaptive bits, then the rest raw
   int(name: string) {
     let probs = this.contexts.get(name) as Map<number, number> | undefined;
     if (!probs) {
@@ -278,7 +271,6 @@ interface Finger {
   moves: number;
 }
 
-/** A replay's header and frames. An uploaded one ends with its signature, which is left out. */
 export function decodeReplay(
   bytes: Uint8Array,
   signed = false,
@@ -486,10 +478,8 @@ class Encoder {
   }
 }
 
-/**
- * A replay of these frames, its touches on whole pixels. The game's other clocks are written as predicted from the
- * delta times, as nothing on the site reads them.
- */
+// touches are rounded to whole pixels. the other clocks are written as predicted from the delta times, nothing
+// on the site reads them
 export function encodeReplay(header: ReplayHeader, frames: ReplayFrame[]): Uint8Array {
   const version = header.mods ? 6 : 5;
   const head: number[] = [...MAGIC].map((char) => char.charCodeAt(0));

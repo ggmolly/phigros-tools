@@ -1,16 +1,13 @@
 import type { Signer } from "./phigrospp";
 
-/** This browser's key on a Phigros++ profile, whose id is playerId. */
 export interface Credential {
   playerId: string;
   nickname?: string;
   signer?: Signer;
 }
 
-/**
- * An IndexedDB database with its stores, made on its first use: the returned function runs `run` in one transaction
- * over the named stores (handed in that order) and resolves once it's committed, with the request `run` returned.
- */
+// opened on first use, the returned function runs `run` in one transaction over the named stores and resolves
+// once it's committed, with the request `run` returned
 export function database(
   name: string,
   version: number,
@@ -21,7 +18,7 @@ export function database(
       const request = indexedDB.open(name, version);
       request.onupgradeneeded = () => {
         const db = request.result;
-        // a store an older version had is dropped with what it kept
+        // drops the stores of older versions and their data
         for (const store of [...db.objectStoreNames])
           if (!(store in stores)) db.deleteObjectStore(store);
         for (const [store, options] of Object.entries(stores))

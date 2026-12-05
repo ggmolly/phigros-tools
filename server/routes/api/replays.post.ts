@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { defineHandler, HTTPError } from "nitro/h3";
-import { canonicalSongId, isLevel } from "../../../src/catalog";
+import { gameSongId, isLevel } from "../../../src/catalog";
 import { validMods } from "../../../src/modifiers";
 import { REPLAY_SIGNED, replayDomain, replayHeader } from "../../../src/pigeon";
 import { topics } from "../../../src/topics";
@@ -9,9 +9,8 @@ import { note } from "../../log";
 import { announce, queueVerify } from "../../queue";
 import { addReplay, playedBy, REPLAY_DIR } from "../../replays";
 
-// a registered player's replay that beat or tied their record, signed by the device that sent it. a verified one
-// replaces an imported record of the same score. sending it again changes nothing, and a play another player sent
-// first is theirs
+// a verified replay replaces an imported record of the same score. sending it again changes nothing,
+// and a play another player sent first is theirs
 export default defineHandler(async (event) => {
   const { key, device, body, found } = await signedPlayer(event);
   const data = body.subarray(0, -REPLAY_SIGNED);
@@ -28,15 +27,15 @@ export default defineHandler(async (event) => {
   if (!validMods(header.mods, header.challenge)) throw HTTPError.status(400, "Bad modifiers");
   // PostgreSQL keeps no NUL in a text, and no replay of the game has one
   if (JSON.stringify(header).includes("\\u0000")) throw HTTPError.status(400, "Not a replay");
-  // the game's song ids end in .0, the catalog's don't
-  const song = canonicalSongId(header.id.replace(/\.0$/, ""));
+  const song = gameSongId(header.id);
   // the worker opens the chart by both: a ranked level, and a song that names a folder (maybe of a game update the
   // site doesn't have yet)
   if (!isLevel(header.difficulty) || /[/\\]|^\.{0,2}$/.test(song))
     throw HTTPError.status(400, "Not a ranked chart");
   const play = createHash("sha256").update(data).digest("hex");
   const first = await playedBy(play);
-  if (first && !Buffer.from(first.key).equals(key)) throw HTTPError.status(409, "Sent by another player");
+  if (first && !Buffer.from(first.key).equals(key))
+    throw HTTPError.status(409, "Sent by another player");
   if (first) return { id: first.sha256 };
   const sha256 = createHash("sha256").update(body).digest("hex");
   await Bun.write(`${REPLAY_DIR}/${sha256}.pigeon`, body);

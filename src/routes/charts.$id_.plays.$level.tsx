@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { catalogSong, isLevel, songLevels } from "../catalog";
 import { BackLink } from "../components/arrow";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
 import {
   Pager,
   PlayCells,
@@ -64,66 +64,59 @@ function PlaysPage() {
   const constant = song.constants[LEVELS.indexOf(level)] ?? 0;
   useLiveReload([topics.chart(song.id, level)]);
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <div className="chart-player-bar">
-          <BackLink to="/leaderboard" search={{ verified: kept.verified }}>
-            {t.tabs.leaderboard}
-          </BackLink>
-          <SongHeading song={song}>
-            <p className="meta">
-              {song.artist} · {level} {constant.toFixed(1)}
-            </p>
-          </SongHeading>
-          <span className="chart-player-levels">
-            {songLevels(song.id).map((name) => (
-              <Link
-                key={name}
-                to="/charts/$id/plays/$level"
-                params={{ id: song.id, level: name }}
-                search={kept}
-                aria-current={name === level ? "page" : undefined}
-              >
-                <Difficulty level={name} />
-              </Link>
-            ))}
-          </span>
+    <Page>
+      <div className="chart-player-bar">
+        <BackLink to="/leaderboard" search={{ verified: kept.verified }}>
+          {t.tabs.leaderboard}
+        </BackLink>
+        <SongHeading song={song}>
+          <p className="meta">
+            {song.artist} · {level} {constant.toFixed(1)}
+          </p>
+        </SongHeading>
+        <span className="chart-player-levels">
+          {songLevels(song.id).map((name) => (
+            <Link
+              key={name}
+              to="/charts/$id/plays/$level"
+              params={{ id: song.id, level: name }}
+              search={kept}
+              aria-current={name === level ? "page" : undefined}
+            >
+              <Difficulty level={name} />
+            </Link>
+          ))}
+        </span>
+      </div>
+      <section className="panel">
+        <div className="panel-head">
+          <h2 className="panel-title">{t.song.plays}</h2>
+          <ScopeSwitch board={board} modifiers />
         </div>
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">{t.song.plays}</h2>
-            <ScopeSwitch board={board} modifiers />
-          </div>
-          <PlaysFrom />
-          <div className="chart-stats-scroll">
-            <table className="song-diff-table plays-table">
-              <PlayHeadings after={[t.song.played, ""]} />
-              <tbody>
-                {chart.plays.map((play) => (
-                  <tr key={play.id}>
-                    <PlayCells play={play} />
-                    <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
-                    <td className="play-watch">
-                      {play.replay && (
-                        <Link
-                          to="/replays/$id"
-                          params={{ id: play.replay }}
-                          className="link-button"
-                        >
-                          {t.song.watch}
-                        </Link>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          {!chart.count && <p className="meta">{t.song.noPlays}</p>}
-          <Pager page={page} pages={pages} />
-        </section>
-      </main>
-    </>
+        <PlaysFrom />
+        <div className="chart-stats-scroll">
+          <table className="song-diff-table plays-table">
+            <PlayHeadings after={[t.song.played, ""]} />
+            <tbody>
+              {chart.plays.map((play) => (
+                <tr key={play.id}>
+                  <PlayCells play={play} />
+                  <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
+                  <td className="play-watch">
+                    {play.replay && (
+                      <Link to="/replays/$id" params={{ id: play.replay }} className="link-button">
+                        {t.song.watch}
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!chart.count && <p className="meta">{t.song.noPlays}</p>}
+        <Pager page={page} pages={pages} />
+      </section>
+    </Page>
   );
 }

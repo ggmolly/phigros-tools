@@ -1,8 +1,3 @@
-/*
- * Ed25519 through WebCrypto, for what signs outside of the game: a browser signed in to a profile (src/phigrospp.ts),
- * and the site and its Discord bot to each other (server/bot.ts, bot/site.ts).
- */
-
 export interface Signer {
   key: CryptoKey;
   public: Uint8Array;
@@ -23,7 +18,7 @@ export const concat = (parts: Uint8Array[]) => {
   return out;
 };
 
-/** Files one after the other, each a 1 byte name length, the name, a 4 byte LE length and the file. */
+// files one after the other: a 1 byte name length, the name, a 4 byte LE length and the file
 export function unpack(body: Uint8Array): Record<string, Uint8Array> {
   const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
   const files: Record<string, Uint8Array> = {};
@@ -49,7 +44,6 @@ export function pack(files: Record<string, Uint8Array>) {
   );
 }
 
-/** The key of its PKCS#8 bytes, as `bun bot/keys.ts` makes them. */
 export async function secretKey(pkcs8: Uint8Array): Promise<Signer> {
   const key = await crypto.subtle.importKey("pkcs8", pkcs8 as BufferSource, "Ed25519", true, [
     "sign",
@@ -61,10 +55,8 @@ export async function secretKey(pkcs8: Uint8Array): Promise<Signer> {
 const sign = async (signer: Signer, bytes: Uint8Array) =>
   new Uint8Array(await crypto.subtle.sign("Ed25519", signer.key, bytes as BufferSource));
 
-/**
- * A request's body signed like Phigros++ signs them (`signed` in server/auth.ts): the public key, the signature, the
- * time (`stamp`, which only goes forward per key), then the body.
- */
+// signed like Phigros++ does (`signed` in server/auth.ts): public key, signature, time (only goes forward per key)
+// and body
 export async function signedRequest(
   signer: Signer,
   method: string,
@@ -79,11 +71,9 @@ export async function signedRequest(
   return concat([signer.public, signature, message]);
 }
 
-/** `bytes` behind their signature, which is good for this `domain` only. */
 export const seal = async (signer: Signer, domain: string, bytes: Uint8Array) =>
   concat([await sign(signer, concat([text(domain), bytes])), bytes]);
 
-/** What `seal` signed with the raw public `key`, undefined when it didn't. */
 export async function unseal(key: Uint8Array, domain: string, sealed: Uint8Array) {
   const bytes = sealed.subarray(SIGNATURE);
   const from = await crypto.subtle.importKey("raw", key as BufferSource, "Ed25519", false, [

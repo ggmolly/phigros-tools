@@ -14,11 +14,8 @@ const FORMATS: Record<string, string> = {
   "image/webp": "webp_pipe",
 };
 
-/**
- * A poster of an image or a video in `dir`, and a short muted clip of a video or a GIF, at most `width` wide: their
- * file names and the poster's size. A still image wider than `SMALL` also gets a copy that wide, for where it's shown
- * small. Nothing for a type ffmpeg isn't given here, or without ffmpeg.
- */
+// a still image wider than `SMALL` also gets a copy that wide, for where it's shown small
+// nothing for a type missing from FORMATS, or without ffmpeg
 export async function shown(dir: string, data: Uint8Array, type: string, width: number) {
   const format = FORMATS[type];
   if (!format || !Bun.which("ffmpeg")) return undefined;

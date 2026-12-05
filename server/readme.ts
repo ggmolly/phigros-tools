@@ -1,10 +1,8 @@
 import type { Block, Media, Span } from "../src/mods";
 
-// a mod's README as the game draws it: GitHub's markdown cut down to headings, paragraphs, lists, quotes, code,
-// rules and the media it shows. a table is a line per row. the game escapes every text itself: nothing in a span is
-// markup to it
+// GitHub markdown cut down to what the game draws, a table becoming a line per row
+// the game escapes every text itself: nothing in a span is markup to it
 
-/** A block before its media is fetched: a medium is only where it comes from yet. */
 export type Draft = Exclude<Block, Media> | { kind: "media"; src: string };
 
 const ENTITIES: Record<string, string> = {
@@ -26,7 +24,7 @@ const MEDIA =
   /!\[[^\]]*\]\(\s*<?([^)\s>]+)>?[^)]*\)|<(?:img|video|source)\b[^>]*?\ssrc=["']([^"']+)["'][^>]*>|(https:\/\/github\.com\/user-attachments\/assets\/[\w-]+)/g;
 const LINKED_IMAGE = /\[(!\[[^\]]*\]\([^)]*\))\]\([^)]*\)/g; // a badge: its image is what shows
 
-/** Where a link of the README goes, nothing for one the game shouldn't open. */
+// undefined for a link the game shouldn't open
 type Resolve = (href: string) => string | undefined;
 
 function inline(text: string, resolve: Resolve, style: Omit<Span, "text"> = {}): Span[] {
@@ -62,10 +60,8 @@ const spansOf = (text: string, resolve: Resolve, style?: Omit<Span, "text">) =>
     .map((span) => (span.code ? span : { ...span, text: strip(span.text) }))
     .filter((span) => span.text);
 
-/**
- * A README's blocks. Media are kept when `allowed` matches their address, relative ones being under `base`. Links
- * are kept to the web and into the game, relative ones being under `page`. The docs keep their tables as tables.
- */
+// media are kept when `allowed` matches their address, links when they go to the web or into the game
+// relative media resolve under `base`, relative links under `page`
 export function parse(
   readme: string,
   base: string,

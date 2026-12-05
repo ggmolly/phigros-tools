@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Arrow } from "../components/arrow";
-import { SiteHeader } from "../components/chrome";
+import { Page } from "../components/chrome";
+import { TableHead } from "../components/primitives";
 import { useT } from "../i18n";
 import { calculateRanking, chartRks } from "../metrics";
 import { useSave } from "../save-context";
@@ -43,7 +44,6 @@ export const Route = createFileRoute("/rks")({
   component: RksPage,
 });
 
-/** How the ranking score is made, what each accuracy is worth, and what a player's own save needs to raise it. */
 function RksPage() {
   const t = useT();
   const { loaded } = useSave();
@@ -51,76 +51,67 @@ function RksPage() {
   const [accuracy, setAccuracy] = useState(98);
   const ranking = loaded && calculateRanking(loaded.document);
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell">
-        <section className="panel rks-page">
-          <h1 className="panel-title">{t.rks.title}</h1>
-          <p>{t.rks.intro}</p>
-          <p className="meta">{t.rks.legacy}</p>
+    <Page>
+      <section className="panel rks-page">
+        <h1 className="panel-title">{t.rks.title}</h1>
+        <p>{t.rks.intro}</p>
+        <p className="meta">{t.rks.legacy}</p>
 
-          <h2>{t.rks.chartHeading}</h2>
-          <p>{t.rks.chartText}</p>
-          <div className="chart-stats-scroll">
-            <table className="song-diff-table">
-              <thead>
-                <tr>
-                  <th scope="col">{t.rks.accuracy}</th>
-                  <th scope="col">{t.rks.share}</th>
-                  <th scope="col">{t.rks.onChart(EXAMPLE.toFixed(1))}</th>
+        <h2>{t.rks.chartHeading}</h2>
+        <p>{t.rks.chartText}</p>
+        <div className="chart-stats-scroll">
+          <table className="song-diff-table">
+            <TableHead names={[t.rks.accuracy, t.rks.share, t.rks.onChart(EXAMPLE.toFixed(1))]} />
+            <tbody>
+              {ACCURACIES.map((value) => (
+                <tr key={value}>
+                  <td className="num">{value}%</td>
+                  <td className="num">{(chartRks(value, 1) * 100).toFixed(1)}%</td>
+                  <td className="num">{chartRks(value, EXAMPLE).toFixed(2)}</td>
                 </tr>
-              </thead>
-              <tbody>
-                {ACCURACIES.map((value) => (
-                  <tr key={value}>
-                    <td className="num">{value}%</td>
-                    <td className="num">{(chartRks(value, 1) * 100).toFixed(1)}%</td>
-                    <td className="num">{chartRks(value, EXAMPLE).toFixed(2)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-          <h2>{t.rks.calculator}</h2>
-          <div className="rks-calc">
-            <label>
-              <span className="field-label">{t.song.constant}</span>
-              <input
-                className="field"
-                type="number"
-                min={1}
-                max={17}
-                step={0.1}
-                value={constant}
-                onChange={(event) => setConstant(event.target.valueAsNumber || 0)}
-              />
-            </label>
-            <label>
-              <span className="field-label">{t.rks.accuracy}</span>
-              <input
-                className="field"
-                type="number"
-                min={0}
-                max={100}
-                step={0.01}
-                value={accuracy}
-                onChange={(event) => setAccuracy(event.target.valueAsNumber || 0)}
-              />
-            </label>
-          </div>
-          <p aria-live="polite">{t.rks.result(chartRks(accuracy, constant).toFixed(2))}</p>
+        <h2>{t.rks.calculator}</h2>
+        <div className="rks-calc">
+          <label>
+            <span className="field-label">{t.song.constant}</span>
+            <input
+              className="field"
+              type="number"
+              min={1}
+              max={17}
+              step={0.1}
+              value={constant}
+              onChange={(event) => setConstant(event.target.valueAsNumber || 0)}
+            />
+          </label>
+          <label>
+            <span className="field-label">{t.rks.accuracy}</span>
+            <input
+              className="field"
+              type="number"
+              min={0}
+              max={100}
+              step={0.01}
+              value={accuracy}
+              onChange={(event) => setAccuracy(event.target.valueAsNumber || 0)}
+            />
+          </label>
+        </div>
+        <p aria-live="polite">{t.rks.result(chartRks(accuracy, constant).toFixed(2))}</p>
 
-          <h2>{t.rks.raiseHeading}</h2>
-          <p>{t.rks.raiseText}</p>
-          {ranking && (
-            <p>{t.rks.yours(ranking.rankingScore.toFixed(2), ranking.cutoff.toFixed(2))}</p>
-          )}
-          <Link to="/charts/constants" className="btn btn-ghost">
-            {t.constants.title} <Arrow />
-          </Link>
-        </section>
-      </main>
-    </>
+        <h2>{t.rks.raiseHeading}</h2>
+        <p>{t.rks.raiseText}</p>
+        {ranking && (
+          <p>{t.rks.yours(ranking.rankingScore.toFixed(2), ranking.cutoff.toFixed(2))}</p>
+        )}
+        <Link to="/charts/constants" className="btn btn-ghost">
+          {t.constants.title} <Arrow />
+        </Link>
+      </section>
+    </Page>
   );
 }

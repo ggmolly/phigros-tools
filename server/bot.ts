@@ -54,10 +54,8 @@ const ASKED: { [W in keyof Asked]: (query: Asked[W][0]) => Asked[W][1] | Promise
   rooms: openRooms,
 };
 
-/**
- * Answers the bot: a request signed like the game's by the bot's key and no other, a nonce in its JSON. The answer
- * is sealed with the site's key and carries the nonce, so the bot knows it's the site's and for this request.
- */
+// signed like the game's by the bot's key only. the sealed answer carries the request's nonce, so the bot
+// knows it's the site's and for this request
 export async function asked(event: H3Event) {
   const { key, body } = await signed(event);
   if (!site || Buffer.from(key).toString("hex") !== config.bot_key) throw HTTPError.status(403);

@@ -14,41 +14,29 @@ import { topics } from "./topics";
 
 export type Loaded = { document: SaveDocumentV1; playerId: string };
 
-/** Anything thrown, as text in the page's language (see AppError). */
-export const message = (error: unknown) => errorText(error);
-
 interface SaveContextValue {
-  /** The signed-in profile's save, as their game last uploaded it. */
   loaded?: Loaded;
-  /** The chart selected on Overview (`songId:LEVEL`); its song tints the background on every page. */
+  // `songId:LEVEL` selected on Overview, its song tints the background on every page
   chartKey: string;
   setChartKey: (value: string) => void;
-  /** This browser's key on its Phigros++ profile, once storage is read. */
   credential?: Credential;
   log: string;
   storageReady: boolean;
-  /** The Phigros++ profile this browser is signed in to: the page's cookie until storage is read, then its key. */
+  // from the page's cookie until storage is read, then from the key
   account?: string;
-  /** That profile's save and public page as the server rendered them with the page, then as they change. */
   home: Home | null;
-  /** Opens the Phigros++ sign-in (set by <SignInDialog>). */
+  // set by <SignInDialog>
   openSignIn: RefObject<(() => void) | undefined>;
   say: (text: string) => void;
-  /** Says why something failed. */
   fail: (error: unknown) => void;
-  /** Signs this browser in to a Phigros++ profile with a code or the recovery phrase, then opens its save. */
   signIn: (how: { code: string } | { phrase: string }) => Promise<void>;
   signOut: (credential: Credential) => Promise<void>;
-  /**
-   * Puts a save rebuilt on the site on a Phigros++ profile, its records declared: the signed-in one, whose game offers
-   * it, or a new one made from a recovery phrase's seed, whose save it becomes.
-   */
+  // puts a rebuilt save on the signed-in profile, whose game then offers it, or on a new profile made from `create`
   publish: (document: SaveDocumentV1, create?: { name: string; seed: Uint8Array }) => Promise<void>;
 }
 
 const SaveContext = createContext<SaveContextValue | undefined>(undefined);
 
-/** What every page shares: the signed-in profile, its save, and the sign-in dialog. */
 export function useSave(): SaveContextValue {
   const value = use(SaveContext);
   if (!value) throw new Error("useSave() must be used within <SaveProvider>");
@@ -82,7 +70,7 @@ export function SaveProvider({
       : undefined;
   const openSignIn = useRef<() => void>(undefined);
   const say = (text: string) => setLog(text);
-  const fail = (error: unknown) => say(`✗ ${message(error)}`);
+  const fail = (error: unknown) => say(`✗ ${errorText(error)}`);
   // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only effect; say isn't wrapped in useCallback (the project relies on the React Compiler instead), so listing it would re-run this every render.
   useEffect(() => {
     // a Phigros++ player signed in before the cookie existed gets it, a cookie whose key this browser no longer has
@@ -97,7 +85,7 @@ export function SaveProvider({
         }
         if (signedIn && rendered?.id !== signedIn.playerId) await startSession(signedIn);
       })
-      .catch((error) => say(`✗ ${t.save.storageUnavailable(message(error))}`))
+      .catch((error) => say(`✗ ${t.save.storageUnavailable(errorText(error))}`))
       .finally(() => setStorageReady(true));
   }, []);
   useEffect(() => {
@@ -118,7 +106,7 @@ export function SaveProvider({
   useLive([account && topics.player(account)], (event) => {
     if (event === "save") void getHome().then(setHome, fail);
   });
-  /** The cookie the signed-in player's pages render with (server/session.ts), and what they render with it. */
+  // the cookie the signed-in player's pages render with (server/session.ts)
   async function startSession(signedIn: Credential) {
     const ppp = await import("./phigrospp");
     await ppp.request(signedIn.signer!, "POST", "/api/session");
@@ -126,7 +114,6 @@ export function SaveProvider({
     setHome(next);
     setChartKey(firstChart(next));
   }
-  /** This browser's new key on a profile is remembered, and the profile's save opens. */
   async function joined({ signer, me }: { signer: Signer; me: Me }) {
     const signedIn = { playerId: me.id, nickname: me.name, signer };
     await saveCredential(signedIn);

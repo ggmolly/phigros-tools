@@ -1,7 +1,7 @@
 /** 1 = tap, 2 = drag, 3 = hold, 4 = flick */
 export type NoteType = 1 | 2 | 3 | 4;
 
-/** a linear segment from value a (and a2, for moves' y) at s seconds to b (b2) at e seconds */
+// a linear segment from value a (and a2, for moves' y) at s seconds to b (b2) at e seconds
 export type Segment = { s: number; e: number; a: number; b: number; a2: number; b2: number };
 type SpeedSegment = { s: number; e: number; v: number; fp: number };
 
@@ -11,10 +11,8 @@ export type Note = {
   holdSec: number;
   x: number;
   speed: number;
-  /** the line's floor position at the note's time (how far it scrolls before reaching the line) */
   fp: number;
   above: boolean;
-  /** does it lands at the same instant as another note? */
   multi: boolean;
 };
 
@@ -31,11 +29,9 @@ export type Chart = {
   lines: Line[];
   duration: number;
   noteCount: number;
-  /** seconds into the song where chart time 0 falls */
   offset: number;
-  /** when each note is judged (a hold at its release), sorted: the combo at t is how many are <= t */
+  // sorted, a hold at its release: the combo at t is how many are <= t
   judged: number[];
-  /** every note's hit (a hold's at its start), sorted (for hit sounds) */
   hits: { sec: number; type: NoteType }[];
   blocks: RawBlockArea[];
 };
@@ -66,7 +62,6 @@ export type RawLine = {
   judgeLineDisappearEvents: RawSegment[];
 };
 type Vec = { x: number; y: number };
-// a rectangle of the screen that blocks touches while enabled (GameInformation.BlockArea)
 export type RawBlockArea = {
   topRightPercentage: Vec;
   bottomLeftPercentage: Vec;
@@ -160,7 +155,7 @@ export function parseChart(raw: RawChart): Chart {
   };
 }
 
-/** returns the segment active at t: the first ending at or after it, else the last */
+// the first segment ending at or after t, else the last
 export function segmentAt<T extends { e: number }>(list: T[], t: number): T | undefined {
   let lo = 0;
   let hi = list.length - 1;
@@ -172,7 +167,6 @@ export function segmentAt<T extends { e: number }>(list: T[], t: number): T | un
   return list[lo];
 }
 
-/** returns segment's value at t (its second value with `second`), held flat outside its span */
 export function valueAt(segment: Segment | undefined, t: number, second = false) {
   if (!segment) return 0;
   const { s, e } = segment;
@@ -182,7 +176,7 @@ export function valueAt(segment: Segment | undefined, t: number, second = false)
     : segment.a + (segment.b - segment.a) * k;
 }
 
-/** where a line is (as a fraction of the screen, y down) and how it's turned at t */
+// x and y are fractions of the screen, y down
 export function linePose(line: Line, t: number) {
   const move = segmentAt(line.move, t);
   const r = (-valueAt(segmentAt(line.rotate, t), t) * Math.PI) / 180;
@@ -194,13 +188,11 @@ export function linePose(line: Line, t: number) {
   };
 }
 
-/** how far the line has scrolled by t, in floor units */
 export function lineFloor(line: Line, t: number) {
   const segment = segmentAt(line.speed, t);
   return segment ? segment.fp + (t - segment.s) * segment.v : 0;
 }
 
-/** how many entries of `list` (sorted by `time`) fall at or before t */
 export function countUpTo<T>(list: T[], t: number, time: (entry: T) => number) {
   let lo = 0;
   let hi = list.length;

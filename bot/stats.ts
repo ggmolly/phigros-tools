@@ -28,10 +28,8 @@ async function show(client: Client) {
   }
 }
 
-/**
- * Shows the totals from now on. It waits for the first read, as no total is worth showing before. `failed` hears of a
- * later read or of a rename that didn't work, tried again at the next.
- */
+// waits for the first read, as no total is worth showing before. `failed` hears of a later read or rename
+// that didn't work, which is tried again at the next
 export async function showStats(client: Client, failed: (error: unknown) => void) {
   await read();
   const shown = () => show(client).catch(failed);

@@ -66,7 +66,6 @@ function span(line: Line, track: Track, shown: Ev[], t0: number, t1: number) {
   return hi - lo < 1e-9 ? ([lo - 0.5, hi + 0.5] as const) : ([lo, hi] as const);
 }
 
-/** The active line's events against the lane's time, a column per track. */
 export function Tracks() {
   const t = useEditorT();
   const { state, session, clock, view, marks, gesture } = useEditor();

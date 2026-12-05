@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
 import { Pager, Place, PlayerTag, Unlisted } from "../components/plays";
-import { Avatar } from "../components/primitives";
+import { Avatar, TableHead } from "../components/primitives";
 import { useT } from "../i18n";
 import { getPlayerRanking } from "../leaderboard";
 import { useLiveReload } from "../live";
@@ -17,7 +17,6 @@ export const Route = createFileRoute("/leaderboard/")({
   component: Players,
 });
 
-/** Players by RKS, a page at a time, searchable by name or name#0042. */
 function Players() {
   const { page, q } = Route.useLoaderDeps();
   const ranking = Route.useLoaderData();
@@ -78,15 +77,7 @@ function Players() {
       {rest.length > 0 && (
         <div className="chart-stats-scroll">
           <table className="song-diff-table">
-            <thead>
-              <tr>
-                {["#", t.song.player, "RKS"].map((name) => (
-                  <th key={name} scope="col">
-                    {name}
-                  </th>
-                ))}
-              </tr>
-            </thead>
+            <TableHead names={["#", t.song.player, "RKS"]} />
             <tbody>
               {rest.map((player) => (
                 <tr key={player.player.id} className={player.unlisted && "unlisted"}>

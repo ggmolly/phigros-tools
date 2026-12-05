@@ -7,7 +7,7 @@ import type { Match, RoomChart, RoomView, Standing } from "../rooms";
 import { Modifiers } from "./modifiers";
 import { ChartName, Watch } from "./player";
 import { Place, PlayerTag, PlayStatusLabel } from "./plays";
-import { DATE_TIME, Difficulty, Rank, score7 } from "./primitives";
+import { DATE_TIME, Difficulty, Rank, Scroll, score7 } from "./primitives";
 
 type Chart = { level: string; mods: number };
 
@@ -26,7 +26,6 @@ function Icon({ d, label, className = "" }: { d: string; label: string; classNam
   );
 }
 
-/** A room's name, with a lock after it when it needs a password. */
 export function RoomName({ name, locked }: { name: string; locked: boolean }) {
   const t = useT();
   return (
@@ -37,7 +36,6 @@ export function RoomName({ name, locked }: { name: string; locked: boolean }) {
   );
 }
 
-/** The chart a room is on, as text: its cover, level, title and modifiers. A chart the site doesn't know shows its id. */
 export function RoomChartLabel({ chart }: { chart: RoomChart }) {
   return (
     <span className="profile-chart">
@@ -48,10 +46,7 @@ export function RoomChartLabel({ chart }: { chart: RoomChart }) {
   );
 }
 
-/**
- * A table's headings: the first `text` ones are over text, the last of them over the players, then the others over
- * numbers, which end their column.
- */
+// the first `text` headings are over text (the last of them over players), the rest over numbers
 function Headings({ names, text = 2 }: { names: string[]; text?: number }) {
   return (
     <thead>
@@ -78,13 +73,11 @@ function Num({ children, title }: { children: React.ReactNode; title?: string })
   );
 }
 
-/** A table that scrolls sideways when its columns don't fit, reachable from the keyboard. */
-function Scroll({ label, children }: { label: string; children: React.ReactNode }) {
+function Table({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls must take focus to be scrolled by keys
-    <section className="chart-stats-scroll" aria-label={label} tabIndex={0}>
+    <Scroll label={label} className="chart-stats-scroll">
       <table className="song-diff-table">{children}</table>
-    </section>
+    </Scroll>
   );
 }
 
@@ -101,10 +94,7 @@ function Player({ player, host }: { player: PlayerName; host?: boolean }) {
 
 const SLIDE = { duration: 500, easing: "cubic-bezier(0.85, 0, 0.15, 1)" }; // --circ of motion.css
 
-/**
- * A table body whose rows slide to their new place when `order` changes, the ones going up lit on their way. Each
- * row is told apart by its data-key.
- */
+// rows slide to their new place when `order` changes, found by data-key, and rows moving up glow
 function useSlide(order: string) {
   const body = useRef<HTMLTableSectionElement>(null);
   const tops = useRef(new Map<string, number>());
@@ -125,10 +115,6 @@ function useSlide(order: string) {
   return body;
 }
 
-/**
- * An open room: the chart its host picked, then its players, spectators grayed. In the lobby they say whether they're
- * ready, during a match they're ranked by the total they have so far, and one watching the room picks whose play shows.
- */
 export function Lobby({
   room,
   following,
@@ -160,7 +146,7 @@ export function Lobby({
         </h2>
         {room.playing && <span className="status status-verified">{t.rooms.playing}</span>}
       </div>
-      <Scroll label={t.leaderboard.players}>
+      <Table label={t.leaderboard.players}>
         {room.playing ? (
           <Headings
             names={["#", t.song.player, t.song.score, t.song.acc, ...(picks ? [""] : [])]}
@@ -227,12 +213,11 @@ export function Lobby({
             );
           })}
         </tbody>
-      </Scroll>
+      </Table>
     </section>
   );
 }
 
-/** The level and modifiers a player picked, when they aren't the ones the chart was added with. */
 function Picked({ play, chart }: { play: Chart; chart: Chart }) {
   if (play.level === chart.level && play.mods === chart.mods) return null;
   return (
@@ -243,7 +228,6 @@ function Picked({ play, chart }: { play: Chart; chart: Chart }) {
   );
 }
 
-/** Who won the most of a room's matches, then who scored the most over them. */
 export function Standings({ standings }: { standings: Standing[] }) {
   const t = useT();
   const format = useFormat();
@@ -252,7 +236,7 @@ export function Standings({ standings }: { standings: Standing[] }) {
       <div className="panel-head">
         <h2 className="panel-title">{t.rooms.standings}</h2>
       </div>
-      <Scroll label={t.rooms.standings}>
+      <Table label={t.rooms.standings}>
         <Headings names={["#", t.song.player, t.rooms.wins, t.rooms.matches, t.rooms.total]} />
         <tbody>
           {standings.map((standing, index) => (
@@ -265,12 +249,11 @@ export function Standings({ standings }: { standings: Standing[] }) {
             </tr>
           ))}
         </tbody>
-      </Scroll>
+      </Table>
     </section>
   );
 }
 
-/** The matches a room played, latest first: the chart, then the ranking of who finished it. */
 export function Matches({ matches }: { matches: Match[] }) {
   const t = useT();
   const format = useFormat();
@@ -303,7 +286,7 @@ export function Matches({ matches }: { matches: Match[] }) {
               {format.date(match.date, DATE_TIME)}
             </time>
           </header>
-          <Scroll label={catalogSong(match.song)?.title ?? match.song}>
+          <Table label={catalogSong(match.song)?.title ?? match.song}>
             <Headings names={headings} />
             <tbody>
               {match.plays.map((play) => (
@@ -337,7 +320,7 @@ export function Matches({ matches }: { matches: Match[] }) {
                 </tr>
               ))}
             </tbody>
-          </Scroll>
+          </Table>
         </article>
       ))}
     </section>

@@ -18,7 +18,6 @@ const tidy = (name: string) => name.replace(/\p{C}/gu, "").trim().slice(0, NAME_
 const owned = (owner: Uint8Array, key: Uint8Array) =>
   and(eq(devices.key, key), eq(devices.owner, owner), isNull(devices.removed));
 
-/** A new code for the profile, replacing the one it had. */
 export async function createInvite(owner: Uint8Array): Promise<{ code: string; expires: number }> {
   const code = Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
   const expires = Date.now() + LIFETIME;
@@ -30,10 +29,7 @@ export async function createInvite(owner: Uint8Array): Promise<{ code: string; e
   return { code, expires };
 }
 
-/**
- * Adds the key that typed a code to the code's profile, under the name of its device. The key mustn't be a profile or
- * a device already: a game leaves its own profile before joining another.
- */
+// the key mustn't be a profile or a device already: a game leaves its own profile before joining another
 export async function redeemInvite(key: Uint8Array, typed: string, name: string) {
   const code = typed.toUpperCase().replace(/[^0-9A-Z]/g, "");
   const cleaned = tidy(name) || "?";
@@ -54,7 +50,6 @@ export async function redeemInvite(key: Uint8Array, typed: string, name: string)
   return (await player(owner))!;
 }
 
-/** The devices added to a profile with a code, with when each last signed a request and whether it's the one asking. */
 export async function listDevices(owner: Uint8Array, asking: Uint8Array): Promise<Device[]> {
   const rows = await db
     .select({
@@ -78,7 +73,6 @@ export async function listDevices(owner: Uint8Array, asking: Uint8Array): Promis
   }));
 }
 
-/** A device's name as the Devices page shows it, undefined for a key that's no device. */
 export async function deviceName(key: Uint8Array) {
   const [device] = await db
     .select({ name: devices.name, label: labels.name })
@@ -88,7 +82,6 @@ export async function deviceName(key: Uint8Array) {
   return device && (device.label ?? device.name);
 }
 
-/** Names a device of the profile as the player wants to see it, "" for its default. */
 export async function renameDevice(owner: Uint8Array, key: string, name: string) {
   const device = Buffer.from(key, "hex");
   if (!(await db.select().from(devices).where(owned(owner, device))).length)
@@ -103,7 +96,6 @@ export async function renameDevice(owner: Uint8Array, key: string, name: string)
   else await db.delete(labels).where(eq(labels.key, device));
 }
 
-/** Stops a device of the profile: its requests get 403 from now on. */
 export async function removeDevice(owner: Uint8Array, key: string) {
   const removed = await db
     .update(devices)

@@ -15,7 +15,6 @@ export const Route = createFileRoute("/docs/$")({
   component: DocsPage,
 });
 
-/** A page of the docs beside all of them, then the pages before and after it. */
 function DocsPage() {
   const page = Route.useLoaderData();
   const path = Route.useParams()._splat ?? "";

@@ -5,9 +5,6 @@ import { signed } from "./primitives";
 
 const MIN_SPAN = 0.1;
 
-/**
- * A glowing white line over a faint area, drawn between `low` and `high`. Hovering reads a point through `tip`.
- */
 export function LinePlot({
   values,
   low,
@@ -22,7 +19,6 @@ export function LinePlot({
   tip: (index: number) => React.ReactNode;
 }) {
   const [hover, setHover] = useState<number>();
-  // a single point is a flat line across the chart
   const drawn = values.length === 1 ? [values[0]!, values[0]!] : values;
   const coords = drawn.map(
     (value, index) =>
@@ -70,10 +66,6 @@ export function LinePlot({
 
 const DAY: Intl.DateTimeFormatOptions = { year: "numeric", month: "short", day: "numeric" };
 
-/**
- * A player's RKS once a day as a small line, hovering reads a day's RKS and rank, then how their RKS and rank moved
- * since the day before the last.
- */
 export function RksTrend({ history }: { history: PlayerProfile["history"] }) {
   const t = useT();
   const format = useFormat();
@@ -81,11 +73,11 @@ export function RksTrend({ history }: { history: PlayerProfile["history"] }) {
   const values = history.map((day) => day.rks);
   const min = Math.min(...values);
   const max = Math.max(...values);
-  // a change of a few thousandths stays small: the line spans at least a tenth of RKS, centered
+  // the line spans at least 0.1 RKS, centered, so a tiny change stays small
   const span = Math.max(max - min, MIN_SPAN);
   const middle = (min + max) / 2;
   const [before, now] = history.slice(-2);
-  // as shown: two values that read the same make no change
+  // compare rounded values, so two that display the same show no change
   const shown = (rks: number) => Number(rks.toFixed(3));
   return (
     <div className="profile-trend">

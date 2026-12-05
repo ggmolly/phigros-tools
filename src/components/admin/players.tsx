@@ -24,10 +24,8 @@ import {
 type Listed = Asked["players"]["list"][number];
 const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / (values.length || 1);
 
-// what a player does right now, the busiest first when sorted
 const doing = (player: Listed) => (player.playing ? 3 : player.room ? 2 : player.online ? 1 : 0);
 
-/** Who registered and who plays against the days before, what new profiles go on to do, and every player to sort. */
 export function PlayersTab() {
   const { days = 30 } = route.useSearch();
   const { data, error } = useAdmin("players", `days=${days}`, 60_000);
@@ -37,12 +35,12 @@ export function PlayersTab() {
   const made = halves(data.made, (day) => day.n);
   const active = halves(data.active, (day) => day.n);
   const shown = data.made.slice(data.made.length / 2);
-  // how many were registered at the end of each day shown
+  // registered count at the end of each day shown
   const before = totals.before + made.was;
   const registered = made.trend.map(
     (_, at) => before + made.trend.slice(0, at + 1).reduce((sum, n) => sum + n, 0),
   );
-  // every half of an RKS up to the highest, those no player has too
+  // one bin per 0.5 RKS up to the highest, empty bins included
   const bins = Array.from({ length: Math.floor((marks.top ?? 0) * 2) + 1 }, (_, at) => {
     const found = data.rks.find((row) => row.rks === at / 2);
     return {
@@ -51,7 +49,7 @@ export function PlayersTab() {
       rest: (found?.n ?? 0) - (found?.recent ?? 0),
     };
   });
-  // the days seen were only kept from a day on: those of each period are compared by their average
+  // seen days were only recorded from some date on, so periods are compared by their daily average
   const since = shown[0]!.day;
   const seen = (field: "in_day" | "in_week" | "in_month") => {
     const now = data.seen.filter((row) => row.day >= since).map((row) => row[field]);

@@ -17,10 +17,8 @@ const GRID: Record<number, string> = {
 };
 const OTHER = "#777";
 
-/**
- * The time axis the lane and the event tracks share for one frame, in the device pixels of a canvas H high: chart time
- * goes up past the playhead, which stays at `head`. `from` and `to` are the times at the bottom and the top.
- */
+// chart time goes up past the playhead, which stays at `head`
+// `from` and `to` are the chart times at the bottom and the top
 export function axis(view: View, now: number, H: number, dpr: number) {
   const head = H * PLAYHEAD;
   const px = view.zoom * dpr;
@@ -34,7 +32,6 @@ export function axis(view: View, now: number, H: number, dpr: number) {
 }
 export type Axis = ReturnType<typeof axis>;
 
-/** Draws the playhead from x over w pixels. */
 export function drawPlayhead(
   ctx: CanvasRenderingContext2D,
   a: Axis,
@@ -46,7 +43,6 @@ export function drawPlayhead(
   ctx.fillRect(x, a.head - dpr, w, 2 * dpr);
 }
 
-/** Draws the divisor's ticks from x over w pixels, then the playhead. */
 export function drawGrid(
   ctx: CanvasRenderingContext2D,
   a: Axis,

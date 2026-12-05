@@ -7,7 +7,6 @@ import { useEditor, useEditorT } from "./context";
 
 type Credit = keyof EditorMessages["export"]["missing"];
 
-/** The transport's Export menu: the chart alone, or the song folder, asking first when it lacks what the game wants. */
 export function Export() {
   const t = useEditorT();
   const { state, song } = useEditor();

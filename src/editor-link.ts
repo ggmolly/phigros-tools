@@ -5,21 +5,12 @@ import { BURST, type Desk, DOMAIN, type EditorError, MAX_AUDIO, PART } from "./e
 import type { Signer } from "./phigrospp";
 import type { Clock } from "./player/clock";
 
-/*
- * The editor's end of its link with the game (server/editor.ts says the protocol). It keeps one socket open, pairs,
- * then keeps the open project, the playback and the song the same on both ends. It plays the window, or the game to
- * try it with two windows: Phigros++ ports it to Lua message for message.
- *
- * Edits: each end keeps `n`, the last stamp it saw, and `pending`, its own transactions the server didn't ack yet. An
- * edit is applied at once and sent; a remote one is applied, then the pending ones again over it, so both ends end up
- * as the server ordered them. After each link both ends say `have` and decide from the two the same way:
- * go on live, take a snapshot of the project from one end, or ask the window which project or version to keep
- * (`outcome`).
- */
+// the editor's end of its link with the game, ported message for message by link.lua: see the wiki's Editor.md
+// it can also play the game's end, to try the link with two windows
 
 export type Side = "game" | "window";
 
-/** What an end holds of its open project, `id` "" for none. `ahead` counts its pending transactions. */
+// `id` is "" for none, `ahead` counts the transactions the server didn't ack yet
 export interface Have {
   id: string;
   name: string;
@@ -30,7 +21,7 @@ export interface Have {
   ahead: number;
 }
 
-/** The whole playback: the song is at `at` seconds when the game's clock says `time` ms. `sound` is heard. */
+// the song is at `at` seconds when the game's clock says `time` ms
 export interface Transport {
   v: number;
   playing: boolean;
@@ -41,7 +32,6 @@ export interface Transport {
   test: boolean;
 }
 
-/** What the player did: play or pause, seek, change the rate, hear the sound on this end, start or end a test. */
 export interface Action {
   playing?: boolean;
   at?: number;
@@ -50,23 +40,19 @@ export interface Action {
   test?: boolean;
 }
 
-/** What the link needs from the editor. */
 export interface Host {
-  /** The open project and its marks, none when none is open. */
   project(): { doc: Project; n: number; dirty: boolean; edited: number } | undefined;
-  /** The open project's marks changed: they are saved with its document, never ahead of it. */
+  // marks are saved with the document, never ahead of it
   mark(n: number, dirty: boolean): void;
-  /** Applies the other end's ops (`session.remote`). */
   remote(ops: Op[]): void;
-  /** Replaces the open project's document, outside the history. */
+  // outside the undo history
   load(doc: Project): void;
-  /** Opens the project `id` from the store, or an empty one of that id with `n` 0, not dirty. */
+  // an empty project of that id, `n` 0 and not dirty, when the store lacks it
   open(id: string): Promise<void>;
-  /** Saves a copy of the open project as a new project, the open one stays. */
   fork(): Promise<void>;
   readAudio(hash: string): Promise<Uint8Array<ArrayBuffer> | undefined>;
   saveAudio(bytes: Uint8Array, audio: NonNullable<Meta["audio"]>): Promise<void>;
-  /** Moved only through `transport` while linked. */
+  // moved only through `transport` while linked
   clock: Pick<
     Clock,
     "now" | "seek" | "play" | "pause" | "setRate" | "setVolume" | "playing" | "rate"
@@ -74,23 +60,15 @@ export interface Host {
 }
 
 export interface LinkState {
-  /** The profile's game and windows, none while the socket is down. */
   desk?: Desk;
-  /** This end is one of the pair. */
   paired: boolean;
-  /**
-   * idle: not linked. syncing: the ends compare what they hold. receiving: the project comes whole from the other end,
-   * read only meanwhile. live: edits go both ways.
-   */
+  // receiving: the project comes whole from the other end and is read only meanwhile
   sync: "idle" | "syncing" | "receiving" | "live";
-  /** Which project, or which version of it, the window keeps (`keep`). */
   question?: { what: "project" | "version"; game: Have; window: Have };
-  /** The PIN the game shows. */
   pin?: string;
   error?: EditorError;
-  /** `test`: the game plays the chart, the window follows with its controls off. */
+  // `test`: the game plays the chart and the window follows with its controls off
   transport: Transport;
-  /** The song coming from the other end. */
   audio?: { got: number; size: number; failed?: "none" | "hash" };
 }
 
@@ -112,21 +90,21 @@ type Message =
   | { t: "want"; hash: string; from: number }
   | { t: "none"; hash: string };
 
-/** The JSON of the ops one message carries, an op longer than that goes alone (`MAX_MESSAGE`). */
+// characters of JSON per message, a longer op goes alone (`MAX_MESSAGE`)
 const TEXT = 12_000;
 const TICK = 250;
-/** Pings at each link, then one every PING_EVERY ms, the offset taken from the fastest of the last SAMPLES. */
+// pings at each link then every PING_EVERY ms, the clock offset comes from the fastest of the last SAMPLES
 const PINGS = 5;
 const PING_EVERY = 10_000;
 const SAMPLES = 8;
-/** Seconds a playing follower may be off before it seeks, and the sound's owner off what it said before it corrects. */
+// seconds a playing follower may drift before it seeks, or the sound's owner before it corrects
 const JUMP = 0.25;
 const DRIFT = 0.02;
-/** The least ms between two playback states said, so a drag stays far under the relay's message limit. */
+// min ms between two playback states sent, so a drag stays far under the relay's message limit
 const SAY_EVERY = 100;
 const FATAL: EditorError[] = ["auth", "no-profile", "full", "elsewhere"];
 
-/** What happens to the project once both ends said `have`, the same on both. */
+// both ends compute the same outcome from the two `have`
 type Outcome =
   | { do: "live" }
   | { do: "open"; by: Side }
@@ -150,7 +128,7 @@ export function outcome(game: Have, window: Have): Outcome {
   return { do: "ask", what: "version" };
 }
 
-/** Ops in messages of at most TEXT characters of JSON, each valid alone. */
+// each message must be valid alone
 function cut(ops: Op[]): Op[][] {
   const parts: Op[][] = [[]];
   let size = 0;
@@ -166,7 +144,7 @@ function cut(ops: Op[]): Op[][] {
   return parts;
 }
 
-/** The whole project as ops that build it from `blank`. */
+// ops that build the whole project from `blank`
 function snapshot(doc: Project): Op[] {
   const root = Object.entries(doc).filter(([k]) => !["v", "id", "bpm", "lines"].includes(k));
   return [
@@ -196,10 +174,7 @@ function windowId() {
 
 const address = () => `${location.origin.replace(/^http/, "ws")}/api/editor`;
 
-/**
- * Links this editor with the game, or with a window `as` the game, until `close`. Without a signer it never connects
- * and only moves the clock, so the editor has one way to play whether it can pair or not.
- */
+// without a signer it never connects and only moves the clock, so the editor plays the same way paired or not
 export function link(signer: Signer | undefined, host: Host, as: Side = "window") {
   let ws: WebSocket | undefined;
   let closed = false;
@@ -621,12 +596,11 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
     get state() {
       return state;
     },
-    /** For useSyncExternalStore, with `state` as the snapshot. */
     subscribe(watcher: () => void) {
       watchers.add(watcher);
       return () => watchers.delete(watcher);
     },
-    /** A step the editor committed and applied (`heard` of its session). */
+    // a step the editor already committed and applied (`heard` of its session)
     commit(ops: Op[]) {
       const p = host.project();
       if (!ops.length || !p) return;
@@ -638,7 +612,7 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
         }
       if (!p.dirty) host.mark(p.n, true);
     },
-    /** The player opened or closed a project, not through `host.open`. */
+    // the player opened or closed a project, not through `host.open`
     opened() {
       pending = [];
       lastSnap = 0;
@@ -648,14 +622,13 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
       sync = "syncing";
       queue(say);
     },
-    /** The window types the PIN the game shows. */
     pin(typed: string) {
       queue(() => {
         error = undefined;
         send({ t: "pin", pin: typed });
       });
     },
-    /** The game asks the window of that letter to type a PIN. */
+    // the game asks the window with that letter to type a PIN
     pair(tag: string) {
       queue(() => {
         error = undefined;

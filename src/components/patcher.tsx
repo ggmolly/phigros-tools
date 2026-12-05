@@ -3,6 +3,7 @@ import { useFormat, useT } from "../i18n";
 import type { Bytes, Report, Tell } from "../ipa";
 import { opened } from "../release";
 import { Arrow } from "./arrow";
+import { Scroll, TableHead } from "./primitives";
 
 interface Pack {
   data: Bytes;
@@ -19,7 +20,7 @@ interface Run {
 
 const hex = (n: number) => `0x${n.toString(16)}`;
 
-/** The store's artwork at an icon's size with the ++ tab, drawn as mod/scripts/patch_apk.py draws android's. */
+// draws the ++ tab like mod/scripts/patch_apk.py does on the android icon
 async function icon(artwork: Bytes, size: number): Promise<Bytes> {
   const canvas = new OffscreenCanvas(size, size);
   const context = canvas.getContext("2d")!;
@@ -67,21 +68,13 @@ function Facts({ rows }: { rows: [name: string, value: ReactNode][] }) {
   );
 }
 
-/** A table that scrolls in its own box, which takes the focus so the keyboard scrolls it too. */
 function Table({ name, rows }: { name: string; rows: (string | number)[][] }) {
   const [head, ...body] = rows;
   // biome-ignore-start lint/suspicious/noArrayIndexKey: the rows never reorder.
   return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls is reached by the keyboard.
-    <section className="patcher-scroll" aria-label={name} tabIndex={0}>
+    <Scroll label={name} className="patcher-scroll">
       <table>
-        <thead>
-          <tr>
-            {head.map((title) => (
-              <th key={title}>{title}</th>
-            ))}
-          </tr>
-        </thead>
+        <TableHead names={head.map(String)} />
         <tbody>
           {body.map((row, index) => (
             <tr key={index}>
@@ -92,18 +85,18 @@ function Table({ name, rows }: { name: string; rows: (string | number)[][] }) {
           ))}
         </tbody>
       </table>
-    </section>
+    </Scroll>
   );
   // biome-ignore-end lint/suspicious/noArrayIndexKey: the rows never reorder.
 }
 
-/** What the patcher found so far. It's said in the patcher's own words, the same in every language. */
+// the patcher's own words, not translated
 function Found({ run: { file, log, report: r } }: { run: Run }) {
   const { number } = useFormat();
   const stubbed = r.hooks?.filter(({ stub }) => stub) ?? [];
   const fit =
     r.stubs?.reduce((sum, [start, , end]) => sum + Math.floor((end - start) / 24), 0) ?? 0;
-  // what Phigros++ adds to a segment, at its start and at its end
+  // what Phigros++ adds to a segment, at its start and its end
   const added: Record<string, [start?: string | false, end?: string | false]> = {
     __TEXT: [
       r.load !== undefined && `LC_LOAD_DYLIB at ${hex(r.load)}`,
@@ -293,10 +286,7 @@ function Found({ run: { file, log, report: r } }: { run: Run }) {
   );
 }
 
-/**
- * Patches the game's IPA into Phigros++ in the browser (src/ipa.ts), with the latest release's library once the
- * release key's signature on it is checked. The IPA is only read, and nothing of it leaves the device.
- */
+// the library is used only once the release key signature is checked, the IPA never leaves the device
 export function Patcher() {
   const p = useT().pppPage;
   const { number } = useFormat();
@@ -316,7 +306,7 @@ export function Patcher() {
     })().catch(setPack);
   }, []);
 
-  // the patched IPA is let go when another one is patched or the page is left
+  // free the patched IPA when another one is patched or the page is left
   const url = run?.url;
   useEffect(
     () => () => {
@@ -340,7 +330,7 @@ export function Patcher() {
             log: [...run.log, { at, line }],
           },
       );
-      // the page draws what was told before the next step keeps it busy
+      // let the page paint the log before the next step blocks it
       return new Promise((resolve) => setTimeout(resolve));
     };
     try {
@@ -420,7 +410,7 @@ export function Patcher() {
         </div>
       </div>
       {run && (
-        // the debug output, opened by a failure so its log says why
+        // opened on failure so the log says why
         <details className="patcher-details" open={!!failure || undefined}>
           <summary>{p.patchDetails}</summary>
           <Found run={run} />

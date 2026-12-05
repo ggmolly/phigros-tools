@@ -1,21 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { Rich, useFormat, useT } from "../i18n";
+import { errorText } from "../i18n/errors";
 import { useLiveReload } from "../live";
 import type { Device } from "../phigrospp";
-import { message, useSave } from "../save-context";
+import { useSave } from "../save-context";
 import type { Credential } from "../store";
 import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { DATE_TIME, DialogHead } from "./primitives";
 
-/** Sign in with a code from the game, or with the recovery phrase. One dialog for the tool, opened through `openSignIn`. */
 export function SignInDialog() {
   const { openSignIn, signIn } = useSave();
   const dialog = useRef<HTMLDialogElement>(null);
   const [phrase, setPhrase] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  // the code as typed so far, for the key caps that show it
   const [code, setCode] = useState("");
   const t = useT();
   useEffect(() => {
@@ -33,7 +32,7 @@ export function SignInDialog() {
       dialog.current?.close();
       form.reset();
     } catch (e) {
-      setError(message(e));
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
@@ -79,7 +78,7 @@ export function SignInDialog() {
             spellCheck={false}
           />
         ) : (
-          // one field, unseen, takes the typing and the paste over the key caps that show it
+          // one hidden input takes typing and paste for all the key caps
           <div className="code-caps">
             <input
               id="sign-in-value"
@@ -118,7 +117,6 @@ export function SignInDialog() {
   );
 }
 
-/** The keys signed in to the open profile, with a code to add one and a way to remove each. */
 export function DevicesPanel({ credential }: { credential: Credential }) {
   const { fail, signOut } = useSave();
   const t = useT();
@@ -129,7 +127,6 @@ export function DevicesPanel({ credential }: { credential: Credential }) {
   async function load() {
     const ppp = await import("../phigrospp");
     const listed = await ppp.request<Device[]>(credential.signer!, "POST", "/api/devices");
-    // a new device used the code shown
     if (devices && listed.length > devices.length) setInvite(undefined);
     setDevices(listed);
   }

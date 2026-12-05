@@ -8,7 +8,7 @@ import { log } from "./log";
 export const MAX_MESSAGE = 16_384; // frames are the longest
 export const MINUTE = 60_000;
 
-/** What a socket's turn does when it throws: the game hears it by losing the connection, and connects again. */
+// the game hears a failure by losing the connection, and connects again
 export const failed = (peer?: Peer) => (error: unknown) => {
   log.error("socket.failed", { error });
   peer?.close(1011, "Try again");
@@ -30,14 +30,13 @@ export const Base64 = v.pipe(
   v.maxLength(MAX_MESSAGE),
 );
 
-/** Greets a socket with the nonce its game signs. */
 export function greet(peer: Peer): string {
   const nonce = randomBytes(16).toString("hex");
   send(peer, { t: "hello", nonce });
   return nonce;
 }
 
-/** What a socket said as its schema reads it, at most `max` characters. One saying anything else is closed. */
+// a socket saying anything else, or more than `max` characters, is closed
 export function heard<Schema extends v.GenericSchema>(
   peer: Peer,
   schema: Schema,
@@ -48,7 +47,7 @@ export function heard<Schema extends v.GenericSchema>(
     if (raw.length > max) throw new Error("too long");
     return v.parse(schema, JSON.parse(raw));
   } catch {
-    // a game and a server that don't speak the same show here. what it said may hold a password: only its size is kept
+    // a game and a server that don't speak the same show here. it may hold a password: only its size is kept
     log.warn("socket.bad", {
       path: peer.request.url.replace(/^.*?\/api/, "/api"),
       size: raw.length,
@@ -57,10 +56,7 @@ export function heard<Schema extends v.GenericSchema>(
   }
 }
 
-/**
- * Whether a player asked for something as often as a window allows (`limits` is how many times a window, a minute
- * unless told, for each kind), which counts this time otherwise.
- */
+// `limits` is how many times per window (a minute by default) each kind is allowed, a call that's allowed counts
 export function limiter<Kind extends string>(limits: Record<Kind, number>, window = MINUTE) {
   // when each player last asked for each thing, within the window: their game and the site count together
   type Asked = Partial<Record<Kind, number[]>>;

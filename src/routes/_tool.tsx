@@ -20,8 +20,6 @@ function said(warning: string, t: Messages) {
   return warning;
 }
 
-/** The four tabs share one layout (topbar, dialogs); each tab's own content is a real child route (see _tool.*.tsx).
- * The signed-in profile's save lives in <SaveProvider> at the root, so it survives visiting /charts. */
 function ToolLayout() {
   const { loaded, log, storageReady } = useSave();
   const t = useT();
@@ -29,10 +27,10 @@ function ToolLayout() {
   const pathname = useRouterState({ select: (state) => state.location.pathname as TabId });
   const tabIds = toolTabs(!!loaded);
   const activeTab = tabIds.includes(pathname) ? pathname : "/";
-  // A tab that can't show anything yet (e.g. /records once signed out) goes back to "/".
+  // a tab that can't show anything yet (/records once signed out) goes back to "/"
   // biome-ignore lint/correctness/useExhaustiveDependencies: navigate isn't wrapped in useCallback (the project relies on the React Compiler instead), so listing it would re-run this every render.
   useEffect(() => {
-    // Only for the tool's own tabs: while following a link out (e.g. to /charts/$id) this layout briefly sees the new path.
+    // only for the tool's own tabs: while following a link out, this layout briefly sees the new path
     const anyTab = toolTabs(true);
     if (storageReady && anyTab.includes(pathname) && pathname !== activeTab)
       void navigate({ to: activeTab, replace: true });

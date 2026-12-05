@@ -38,7 +38,7 @@ export interface RankingResult {
   charts: ChartMetric[];
 }
 
-/** Verified current formula: records below 70% contribute zero. */
+// records below 70% give zero
 export function chartRks(accuracy: number, constant: number): number {
   if (accuracy < 70) return 0;
   if (accuracy >= 100) return constant;
@@ -53,7 +53,7 @@ function accuracyForRks(rks: number, constant: number): number | undefined {
 }
 
 function rulesetForGameVersion(gameVersion?: number): Ruleset {
-  // Phigros 3.11.0 is save gameVersion 122 and introduced 3 Phi + B27.
+  // Phigros 3.11.0 is save gameVersion 122 and introduced 3 Phi + B27
   return gameVersion !== undefined && gameVersion < 122 ? "legacy-b19" : "b30";
 }
 
@@ -86,7 +86,6 @@ function chartMetrics(document: {
   return charts.sort(order);
 }
 
-/** A zero record for a catalog chart the player hasn't played. */
 export function blankChart(song: CatalogSong, levelIndex: number, constant: number): ChartMetric {
   return {
     key: `${song.id}:${LEVELS[levelIndex]}`,
@@ -121,6 +120,25 @@ export function calculateRanking(
   return rankCharts(chartMetrics(document), ruleset);
 }
 
+// a player's bests, one per chart, as the songs of a save
+export function songsOf(
+  bests: { song: string; level: string; score: number; accuracy: number; fc: boolean }[],
+) {
+  const songs = new Map<string, Pick<SongRecord, "songId" | "fc" | "levels">>();
+  for (const best of bests) {
+    const song = songs.get(best.song) ?? {
+      songId: best.song,
+      fc: 0,
+      levels: [null, null, null, null],
+    };
+    const index = LEVELS.indexOf(best.level as (typeof LEVELS)[number]);
+    song.levels[index] = best;
+    if (best.fc) song.fc |= 1 << index;
+    songs.set(best.song, song);
+  }
+  return [...songs.values()];
+}
+
 export function projectAccuracy(
   result: RankingResult,
   key: string,
@@ -147,7 +165,6 @@ interface GoalCandidate extends ChartMetric {
   targetChartRks: number;
 }
 
-/** One-chart improvement opportunities for a requested overall RKS, across best-list and Phi slots. */
 function goalCandidates(result: RankingResult, targetRanking: number): GoalCandidate[] {
   const gap = (targetRanking - result.rankingScore) * result.divisor;
   if (gap <= 0) return [];
@@ -170,14 +187,14 @@ function goalCandidates(result: RankingResult, targetRanking: number): GoalCandi
   return pool
     .flatMap((chart) => {
       if (chart.phi) return []; // already AP'd at its constant: nothing left to gain
-      // Cheapest path: enter (or lift within) the best list.
+      // cheapest path: enter the best list or rise within it
       const base = inBest.has(chart.key) ? chart.rks : displaced;
       const needed = base + gap;
       const accuracy = accuracyForRks(needed, chart.constant);
       if (accuracy !== undefined && accuracy < 100 && accuracy > chart.accuracy) {
         return [{ ...chart, targetAccuracy: accuracy, targetChartRks: needed }];
       }
-      // AP: locks in the constant and, past the weakest Phi chart, claims a Phi slot too.
+      // AP gives the constant and, past the weakest Phi chart, a Phi slot too
       const apDelta = Math.max(0, chart.constant - base) + Math.max(0, chart.constant - phiMin);
       return result.rankingScore + apDelta / result.divisor >= targetRanking
         ? [{ ...chart, targetAccuracy: 100, targetChartRks: chart.constant }]
@@ -191,14 +208,11 @@ function goalCandidates(result: RankingResult, targetRanking: number): GoalCandi
     );
 }
 
-/** How far above the hardest chart you've played the model extrapolates, in accuracy % lost per constant level. */
+// accuracy % lost per constant level above the hardest chart played
 const DROP_PER_LEVEL = 4;
 
-/**
- * Estimates the accuracy a player typically gets at a chart constant, from their own records: a Gaussian-weighted
- * average of nearby records inside the range they've played, falling off steeply past their hardest chart
- * (nobody's scores above their level are known, so be conservative). Undefined with too few records to judge.
- */
+// a Gaussian weighted average of the player's records near that constant, falling steeply past their hardest chart
+// since nothing is known above it. undefined with too few records
 function constantModel(charts: readonly ChartMetric[]): (constant: number) => number | undefined {
   const points = charts.filter((chart) => chart.accuracy > 0);
   if (points.length < 5) return () => undefined;
@@ -223,32 +237,28 @@ function constantModel(charts: readonly ChartMetric[]): (constant: number) => nu
   };
 }
 
-/** Cosine similarity of how two charts are built (see chartSimilarity.ts), by chart key; undefined if unknown. */
+// cosine similarity of how two charts are built (chartSimilarity.ts)
 export type SimilarityFn = (keyA: string, keyB: string) => number | undefined;
 
-/** How the style correction weighs a played chart: similarity^power × a Gaussian of the constant gap (band wide). */
+// a played chart weighs similarity^power × a Gaussian of the constant gap (band wide)
 const STYLE = {
   power: 2,
   band: 1.5,
-  /** pseudo-weight of "no difference" the evidence must outweigh, so a lone lookalike only nudges the estimate */
+  // weight of "no difference" the evidence must outweigh, so a lone lookalike only nudges the estimate
   prior: 1.5,
-  /** a single record moves the estimate by at most this many accuracy points (one bad day shouldn't dominate) */
+  // max accuracy points one record can move the estimate, so one bad day doesn't dominate
   cap: 4,
-  /** the closest played chart is only named when at least this similar */
+  // the closest played chart is only named when at least this similar
   nameAt: 0.4,
 };
 
 interface Prediction {
   accuracy: number;
-  /** the played chart built most like this one, which weighed most in the estimate */
   similarTo?: ChartMetric;
 }
 
-/**
- * Predicts a player's accuracy on a chart from their own records. The baseline averages their records at a similar
- * constant ({@link constantModel}); with chart similarity, it's then corrected by how much better or worse than that
- * baseline they did on charts built like this one (a weighted mean of those residuals, shrunk towards zero).
- */
+// baseline from constantModel, then corrected by how the player did against it on charts built like this one
+// (a weighted mean of those residuals, shrunk towards zero)
 function skillModel(
   charts: readonly ChartMetric[],
   similarity?: SimilarityFn,
@@ -288,21 +298,18 @@ function skillModel(
 }
 
 export interface TargetSuggestion extends GoalCandidate {
-  /** Accuracy the player would likely get (their current accuracy if already higher), if the model has enough data. */
+  // their current accuracy if already higher, undefined without enough data
   expectedAccuracy?: number;
-  /** "likely": expected ≥ needed. "stretch": needs up to STRETCH points more than expected. */
+  // likely: expected ≥ needed, stretch: needs up to STRETCH points more than expected
   reach: "likely" | "stretch";
   isNew: boolean;
-  /** the played chart built most like this one, whose record weighed most in the estimate */
   similarTo?: ChartMetric;
 }
 
 const STRETCH = 1.5;
 
-/**
- * Realistic one-chart ways to reach a target RKS: goal candidates the player's skill model says they can plausibly hit.
- * Improvements to played charts come first, then new charts, each most achievable first. A never-played song is offered once: at its most achievable difficulty with chart similarity, else at the one whose constant is nearest their RKS.
- */
+// a never played song is offered once: at its most achievable difficulty with chart similarity, else at the one
+// whose constant is nearest their RKS
 export function targetSuggestions(
   result: RankingResult,
   targetRanking: number,
@@ -323,7 +330,7 @@ export function targetSuggestions(
         predicted === undefined
           ? undefined
           : Math.max(predicted.accuracy, isNew ? 0 : candidate.accuracy);
-      // Without a model, rank by how big a jump is needed instead.
+      // without a model, rank by how big a jump is needed
       const margin =
         expectedAccuracy === undefined
           ? -(candidate.targetAccuracy - candidate.accuracy) / 100
@@ -362,7 +369,7 @@ export function targetSuggestions(
           playedSongs.has(canonicalSongId(suggestion.songId)) ||
           nearestNew.get(canonicalSongId(suggestion.songId)) === suggestion,
       )
-      // Improvements to charts already played (stretches included) come before new charts.
+      // charts already played (stretches included) come before new ones
       .sort(
         (a, b) =>
           Number(a.isNew) - Number(b.isNew) ||

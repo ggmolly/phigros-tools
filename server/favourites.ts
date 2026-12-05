@@ -1,28 +1,17 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
-import { canonicalSongId } from "../src/catalog";
+import { gameSongId } from "../src/catalog";
 import { signedPlayer } from "./auth";
 import { db } from "./db";
 import * as t from "./schema";
 
-/*
- * Favourites: the songs a player starred, one star per song whatever its level. They belong to the Phigros++ profile
- * and are changed the same way by its game (mods/favourites.lua) and by a browser signed in to it, through signed
- * requests (server/auth.ts):
- *
- * - `POST /api/favourites` (empty body) answers the songs, the last starred first, as a JSON list of ids.
- * - `PUT /api/favourites` takes changes, one per line: `+<song>` stars a song, `-<song>` takes its star away. They're
- *   applied in their order, as the game kept them while it couldn't reach the site, then the list is answered.
- *
- * Songs are named as the site names them (the game's id without its ".0", an old name of a renamed song becomes its
- * new one). A song the site doesn't know yet (a newer game) is kept all the same, the site just doesn't show it.
- */
+// requests and changes: see the wiki's Favourites.md. a song the site doesn't know yet (a newer game)
+// is kept all the same, the site just doesn't show it
 
 const MAX = 1000; // more than the game has songs
 const MAX_CHANGES = 200;
 const SONG = /^\S{1,128}$/;
 
-/** A player's favourite songs, the last starred first. */
 export async function favourites(key: Uint8Array) {
   const rows = await db
     .select({ song: t.favourites.song })
@@ -32,15 +21,14 @@ export async function favourites(key: Uint8Array) {
   return rows.map((row) => row.song);
 }
 
-/** The changes of a `PUT`, in their order, a 400 when one isn't one. */
 function parse(body: string) {
   const lines = body.split("\n").filter(Boolean);
   if (lines.length > MAX_CHANGES) throw HTTPError.status(400, "Too many changes");
   return lines.map((line) => {
-    const song = line.slice(1).replace(/\.0$/, "");
+    const song = gameSongId(line.slice(1));
     if ((line[0] !== "+" && line[0] !== "-") || !SONG.test(song))
       throw HTTPError.status(400, `Not a change: ${line.slice(0, 140)}`);
-    return { star: line[0] === "+", song: canonicalSongId(song) };
+    return { star: line[0] === "+", song };
   });
 }
 

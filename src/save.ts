@@ -26,7 +26,7 @@ import {
 
 const SAVE_KEY = "6Jaa0qVAJZuXkZCLiOa/Ax5tIZVu+taKUN1V1nqwkks=";
 const SAVE_IV = "Kk/wisgNYwcAV8WVGMgyUw==";
-/** The save version of this key and layout, which a summary names for the game to pick them (CloudSaveSummary). */
+// the summary names it for the game to pick this key and layout (CloudSaveSummary)
 const SAVE_VERSION = 7;
 const MB = 1_000_000;
 const MAX_ZIP_SIZE = 10 * MB;
@@ -115,10 +115,7 @@ export async function openArchive(zip: Uint8Array): Promise<SaveArchive> {
   };
 }
 
-/**
- * A document as the files its game would upload (see pack in src/phigrospp.ts): its modules, each a version byte then
- * AES-CBC like the game writes them, and the summary the game reads before loading them.
- */
+// the files the game would upload (see pack in src/phigrospp.ts): each module is a version byte then AES-CBC
 export async function buildSave(document: SaveDocumentV1): Promise<Record<string, Uint8Array>> {
   const blank = blankDocument();
   const profile = document.profile ?? blank.profile!;
@@ -153,7 +150,6 @@ export async function buildSave(document: SaveDocumentV1): Promise<Record<string
   return files;
 }
 
-/** Stands in for a gameProgress module this build cannot parse, so the rest of the save still loads. */
 const EMPTY_PROGRESS: GameProgress = {
   ...blankDocument().gameProgress,
   isFirstRun: false,
@@ -169,9 +165,8 @@ export function parseArchive(
   const plain = (name: ModuleName) => archive.entries[name].plainBytes;
   const lenient = (name: ModuleName) => version(name) > PARSEABLE_VERSIONS[name];
   const failed = new Set<ModuleName>();
-  /** The game only appends fields on a version bump, so a newer-than-known module is parsed leniently
-   * (unknown tail ignored). If it still can't be parsed, that module degrades to empty data instead of
-   * failing the whole import — the user browses with a warning. */
+  // the game only appends fields on a version bump, so a newer module is parsed without its unknown tail,
+  // and one that still fails becomes empty data with a warning instead of failing the whole import
   function attempt<T>(
     name: ModuleName,
     parse: (bytes: Uint8Array, version: number, lenient: boolean) => T,

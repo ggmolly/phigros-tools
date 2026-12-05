@@ -24,15 +24,8 @@ function seenAt(path: string) {
   return answers.length ? `${page}?${new URLSearchParams(answers)}` : page!;
 }
 
-function hostnameOf(value: string): string | null {
-  try {
-    return new URL(value).hostname || null;
-  } catch {}
-  try {
-    return new URL(`https://${value}`).hostname || null;
-  } catch {}
-  return null;
-}
+const hostnameOf = (value: string) =>
+  URL.parse(value)?.hostname || URL.parse(`https://${value}`)?.hostname || null;
 
 // a page was seen (see the events table in server/schema.ts). a visitor who asks not to be tracked isn't counted
 export default defineHandler(async (event) => {

@@ -12,11 +12,8 @@ const to = (v: number, places: number) => Math.round(v * 10 ** places) / 10 ** p
 
 type Grab = { kind: "move" | "rotate"; ok: boolean };
 
-/**
- * The active line's two handles on the stage: the position drags x and y, the other turns the line, both at the
- * playhead through setValueAt. A handle inside an event is unavailable; `blocked` is true while one is pointed at.
- * The pointer acts on the pose last drawn, at the time `draw` was given.
- */
+// a handle inside an event is unavailable, `blocked` is true while one is pointed at
+// the pointer acts on the pose last drawn, at the time `draw` was given
 export function useHandles() {
   const { state, chart, session, marks, playing, testing, gesture } = useEditor();
   const [blocked, setBlocked] = useState(false);
@@ -113,7 +110,6 @@ export function useHandles() {
       },
       onPointerLeave: () => setBlocked(false),
     },
-    /** draws the handles in the stage's device pixels, after everything else, at chart time `now` */
     draw(ctx: CanvasRenderingContext2D, W: number, H: number, dpr: number, now: number) {
       drawn.current = now;
       const at = place(W / dpr, H / dpr, now);

@@ -1,23 +1,19 @@
 import { type CSSProperties, type ReactNode, useState } from "react";
 
-/*
- * The plots only /admin draws (styles/admin.css). A lone series is drawn in white like the RKS line, several take
- * the inks below in order, and what a mark is of is always written beside it: its legend, or the row it stands on.
- */
+// plots drawn only by /admin (styles/admin.css)
+// a lone series is white like the RKS line, several take INKS in order
 
-/** A named row of numbers, one per column or point of a plot. */
 export type Series = { name: string; values: number[]; ink?: string };
-/** A named share of a whole. */
 export type Part = { name: string; value: number; ink?: string };
 
-/** The colours of the series in order, checked together on the panels' dark glass for colour blind readers. */
+// checked together on the dark panels for colour blind readers
 export const INKS = ["#fff", "#4aa3e6", "#c4951a", "#e5649f", "#9478ee", "#3fae64"];
 const inkOf = (of: { ink?: string }, at: number) => of.ink ?? INKS[at % INKS.length]!;
 const share = (value: number, high: number) => ({ "--share": value / high }) as CSSProperties;
-const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 const count = (value: number) => value.toLocaleString("en", { maximumFractionDigits: 1 });
-const percent = (part: number, whole: number) =>
-  `${Math.round((100 * part) / Math.max(1, whole))}%`;
+export const percent = (part: number, whole: number, digits = 0) =>
+  `${((100 * part) / Math.max(1, whole)).toFixed(digits)}%`;
 
 // where a scale ends: 1, 2 or 5 times a power of ten, the first at or over the largest value
 function ceiling(value: number) {
@@ -25,7 +21,6 @@ function ceiling(value: number) {
   return [1, 2, 5, 10].map((step) => step * power).find((step) => step >= value)!;
 }
 
-// the scale behind a plot: a line at its top and its middle, each with its number
 function Rules({ high, unit }: { high: number; unit: (value: number) => string }) {
   return (
     <>
@@ -39,7 +34,6 @@ function Rules({ high, unit }: { high: number; unit: (value: number) => string }
   );
 }
 
-// what the hovered column or point reads: its name, then each series' number before its name
 function Tip({ at, title, rows }: { at: number; title: string; rows: [Series, string, string][] }) {
   return (
     <p className={`rks-tip${at > 0.6 ? " end" : ""}`} style={{ left: `${at * 100}%` }}>
@@ -69,15 +63,11 @@ function Legend({ series }: { series: { name: string; ink?: string }[] }) {
 
 type Plot = {
   series: Series[];
-  /** What names the column or point at an index: its day, its time, its bin. */
   at: (index: number) => string;
-  /** What the plot shows, for who can't see it. */
   label: string;
-  /** How a value is written on the scale and in the tip. */
   unit?: (value: number) => string;
 };
 
-/** A line per series over the same scale from zero, a faint area under a lone one. Hovering reads every series there. */
 export function Trend({ series, at, label, unit = count }: Plot) {
   const [hover, setHover] = useState<number>();
   const length = series[0]!.values.length;
@@ -152,10 +142,6 @@ export function Trend({ series, at, label, unit = count }: Plot) {
   );
 }
 
-/**
- * A column per index, the series stacked in it from the first up. Under them the first and the last are named, or
- * every one with `names`, as the bins of a spread are.
- */
 export function Columns({ series, at, label, unit = count, names }: Plot & { names?: boolean }) {
   const [hover, setHover] = useState<number>();
   const totals = series[0]!.values.map((_, index) =>
@@ -211,7 +197,6 @@ export function Columns({ series, at, label, unit = count, names }: Plot & { nam
   // biome-ignore-end lint/suspicious/noArrayIndexKey: a column is its place
 }
 
-/** A line with nothing around it, for a number's tile or a table's row. */
 export function Spark({ values }: { values: number[] }) {
   const high = Math.max(1, ...values);
   const points = values.map(
@@ -225,13 +210,8 @@ export function Spark({ values }: { values: number[] }) {
   );
 }
 
-/** A step of a way: how many reached it, and the answers that split them there. */
 export type Step = { name: string; value: number; parts?: Part[] };
 
-/**
- * The steps of a way from its first down, each a slanted strip as wide as its share of the widest, narrowing like a
- * hopper, with how many of the step above it kept. A step's parts split its strip and are named under it.
- */
 export function Steps({ steps, unit }: { steps: Step[]; unit: string }) {
   const high = Math.max(1, ...steps.map((step) => step.value));
   return (
@@ -273,7 +253,6 @@ export function Steps({ steps, unit }: { steps: Step[]; unit: string }) {
   );
 }
 
-// the parts of a whole in rows: its colour, its name, its number, its share
 function Key({
   parts,
   unit = count,
@@ -305,11 +284,10 @@ function Key({
   );
 }
 
-/** A whole as a ring cut into its parts, its total in the middle, or the hovered part's number. */
 export function Ring({ parts, label, unit }: { parts: Part[]; label: string; unit: string }) {
   const [read, setRead] = useState<number>();
   const whole = Math.max(1, sum(parts.map((part) => part.value)));
-  // the circle is 100 around: a part's arc is its percent, less the gap that parts it from the next
+  // the circle is 100 long, so an arc is its percent less the gap before the next part
   const arcs = parts.map((part, at) => ({
     from: (sum(parts.slice(0, at).map((before) => before.value)) / whole) * 100,
     size: Math.max(0, (part.value / whole) * 100 - 0.8),
@@ -343,7 +321,6 @@ export function Ring({ parts, label, unit }: { parts: Part[]; label: string; uni
   );
 }
 
-/** A whole as one slanted bar cut into its parts, each named under it with its number and share. */
 export function Parts({
   parts,
   label,
@@ -372,10 +349,6 @@ export function Parts({
   );
 }
 
-/**
- * A row per name: a bar as long as its share of the largest, then its number, or what `shown` says of it, and with
- * `whole` its percent of that.
- */
 export function Shares({
   rows,
   whole,
@@ -403,10 +376,6 @@ const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const HOURS = Array.from({ length: 24 }, (_, hour) => hour);
 const clock = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 
-/**
- * The hours of a week, monday first, each cell one of five steps the brighter the more `count` finds in it, with
- * each hour's total over the week above it and each day's beside it. The busiest hour is written out, or the hovered.
- */
 export function Heat({
   count: found,
   unit,
@@ -471,7 +440,6 @@ export function Heat({
 
 const ROW = 34; // px a row of a fan is high
 
-/** Where one thing led: a band from it to each row, as thick as the row's share of the largest. */
 export function Fan({
   from,
   rows,

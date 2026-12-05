@@ -1,12 +1,9 @@
 import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
 import type { NoteType, RawChart } from "./chart";
 
-// .phc charts, the lossless chart codec in ../chart-codec (codec.py, whose README describes the format). A port of
-// it: every step and every float64 operation mirrors codec.py in the same order, and like there one path both codes
-// and decodes. The decoded f32 values match the raw chart JSON exactly and the encoder writes codec.py's own bytes
-// (scripts/build-chart-data.ts checks every chart both ways).
+// port of ../chart-codec/codec.py: every float64 step runs in the same order, so it gives the same bytes and values
+// as codec.py and phc.c (scripts/build-chart-data.ts checks every chart both ways)
 
-// ---------------------------------------------------------------- probability layout (codec.py's channels)
 const CTX_SIZE = 65; // 6-bit magnitude tree (nodes 1..63) + sign
 const MANT_SIZE = 64 * 4;
 const CAP = 24;
@@ -41,27 +38,25 @@ const FLAGS = size;
 const NOTE_FLAGS = FLAGS + K * FLAG_K; // +0/1 integral hold time, +2/3 position cache hit, +8..39 cache index tree
 const N_PROBS = FLAGS + K * FLAG_K + 40;
 
-// ---------------------------------------------------------------- f32 helpers
 const F32 = new Float32Array(1);
 const U32 = new Uint32Array(F32.buffer);
 function bitsToF64(bits: number) {
   U32[0] = bits;
   return F32[0]!;
 }
-/** Rounds to f32 (nearest even) and returns the bit pattern; non-finite or overflowing values give 0. */
+// non-finite or overflowing values give 0
 function f64ToBits(x: number) {
   if (!Number.isFinite(x)) return 0;
   F32[0] = x;
   const bits = U32[0]!;
   return (bits & 0x7f800000) === 0x7f800000 ? 0 : bits;
 }
-/** The f32 bit pattern of a value to encode, which the coder can't hold when it isn't finite. */
 function bits(x: number) {
   F32[0] = x;
   if (!Number.isFinite(F32[0])) throw new Error(`Not a f32: ${x}`);
   return U32[0]!;
 }
-/** f32 bits -> integer ordered like the float (distinct for -0 and 0). */
+// f32 bits to an integer ordered like the float, with -0 and 0 kept apart
 const ordf = (bits: number) => (bits < 0x80000000 ? bits : -1 - (bits - 0x80000000));
 const unordf = (o: number) => (o >= 0 ? o : -1 - o + 0x80000000);
 function bucket(r: number) {
@@ -74,23 +69,23 @@ function bucket(r: number) {
   return n;
 }
 
-// ---------------------------------------------------------------- range coder (LZMA-style, 16-bit adaptive probabilities)
+// LZMA-style range coder with 16-bit adaptive probabilities
 const PROB_ONE = 65536;
 const PROB_MIN = 32;
 const RATE_LIMIT = 30;
 const TOP = 1 << 24;
 
-/** Decodes the buffer it's given, encodes without one: each method then codes the value it's passed and returns it. */
+// decodes the buffer it's given, else encodes: each method codes the value passed to it and returns it
 class Coder {
   private pos = 0;
   private range = 0xffffffff;
   private code = 0;
-  // the encoder's: low passes 32 bits on a carry, which the bytes held back (cache, then `held` - 1 of 0xff) take
+  // encoder only: on a carry `low` goes past 32 bits, and the held back bytes (cache, then `held` - 1 of 0xff) take it
   private low = 0;
   private cache = 0;
   private held = 1;
   private out: number[] = [];
-  /** Probabilities of a 0 bit, then how many times each has been updated. */
+  // probabilities of a 0 bit, then how many times each one was updated
   private probs = new Int32Array(2 * N_PROBS).fill(PROB_ONE / 2, 0, N_PROBS);
   readonly enc: boolean;
 
@@ -125,7 +120,6 @@ class Coder {
     }
   }
 
-  /** The encoded bytes. */
   finish() {
     for (let i = 0; i < 5; i++) this.shift();
     return this.out;
@@ -172,7 +166,7 @@ class Coder {
     return out;
   }
 
-  /** A signed residual: magnitude bucket (6-bit tree), sign, 2 adaptive mantissa bits, then raw bits. */
+  // a signed residual: magnitude bucket (6-bit tree), sign, 2 adaptive mantissa bits, then raw bits
   res([base, mant]: Channel, ctx: number, r = 0) {
     const c = base + ctx * CTX_SIZE;
     const mag = this.enc ? Math.abs(r) : 0;
@@ -184,7 +178,7 @@ class Coder {
     const neg = this.bit(c + 64, r < 0 ? 1 : 0);
     const rest = b - 1;
     const m = Math.max(0, mag - 2 ** rest);
-    const top = rest >= 2 ? 2 : rest;
+    const top = Math.min(rest, 2);
     const low = rest - top;
     let hi = 0;
     let mnode = 1;
@@ -207,8 +201,7 @@ class Coder {
   }
 }
 
-// ---------------------------------------------------------------- timed lists (speed + judge line events)
-/** Lagrange extrapolation at t through the last order+1 knots, in float64 (codec.py's _predict). */
+// Lagrange extrapolation at t through the last order+1 knots, in float64 (codec.py's _predict)
 function predict(ht: Float64Array, hv: Float64Array, hn: number, t: number, order: number) {
   const n = order + 1;
   let s = 0;
@@ -224,7 +217,7 @@ function predict(ht: Float64Array, hv: Float64Array, hn: number, t: number, orde
   return s;
 }
 
-/** An event as f32 bits: its times, then start -> end as a -> b (a2 -> b2 with `shape`), or a speed with its floor in b. */
+// an event as f32 bits: start -> end as a -> b (a2 -> b2 with `shape`), or a speed with its floor in b
 type Timed = {
   start: number;
   end: number;
@@ -236,7 +229,6 @@ type Timed = {
 };
 const timed = (): Timed => ({ start: 0, end: 0, a: 0, b: 0, a2: 0, b2: 0, shape: 0 });
 
-/** Codes the list in place (codec.py's code_timed). */
 function codeTimed(rc: Coder, kind: number, list: Timed[]) {
   const [tjump, dur, traw] = [TJUMP[kind]!, DUR[kind]!, TRAW[kind]!];
   const fl = FLAGS + kind * FLAG_K;
@@ -258,7 +250,6 @@ function codeTimed(rc: Coder, kind: number, list: Timed[]) {
   const seen = [0, 0];
   const pr = new Float64Array(4);
   list.forEach((ev, i) => {
-    // times
     if (i === 0) ev.start = unordf(rc.res(tjump, 0, ordf(ev.start)));
     else {
       tflag = rc.bit(fl + tflag, ev.start === prevEnd ? 1 : 0);
@@ -279,7 +270,7 @@ function codeTimed(rc: Coder, kind: number, list: Timed[]) {
     } else ev.end = unordf(ordf(ev.start) + rc.res(traw, 0, ordf(ev.end) - ordf(ev.start)));
     prevEnd = ev.end;
     const te = bitsToF64(ev.end);
-    // shape: speed events with floorPosition; judge line events with start2/end2
+    // shape: speed events with floorPosition, judge line events with start2/end2
     shp = rc.bit(fl + 4 + shp, ev.shape);
     ev.shape = shp;
     const nch = kind === 0 ? 1 : shp ? 2 : 1;
@@ -355,8 +346,7 @@ function codeTimed(rc: Coder, kind: number, list: Timed[]) {
   });
 }
 
-// ---------------------------------------------------------------- notes
-/** The line's floor position at `tick`, integrating its speed events from t = 0 (codec.py's speed_floor). */
+// integrates the speed events from t = 0, like codec.py's speed_floor
 function speedFloor(sp: Timed[], bpm: number, tick: number) {
   const ns = sp.length;
   if (ns === 0) return 0;
@@ -376,13 +366,11 @@ function speedFloor(sp: Timed[], bpm: number, tick: number) {
   return fp;
 }
 
-/** A note with its four floats as f32 bits. */
 const MAX_COUNT = 1 << 24;
 
 type Note = { type: number; time: number; pos: number; hold: number; speed: number; fp: number };
 const note = (): Note => ({ type: 0, time: 0, pos: 0, hold: 0, speed: 0, fp: 0 });
 
-/** Codes the notes in place (codec.py's code_notes). */
 function codeNotes(rc: Coder, notes: Note[], sp: Timed[], bpm: number) {
   let prevType = 0;
   let prevTime = 0;
@@ -444,7 +432,6 @@ function codeNotes(rc: Coder, notes: Note[], sp: Timed[], bpm: number) {
   }
 }
 
-// ---------------------------------------------------------------- container
 function readVarint(buf: Uint8Array, at: number): [number, number] {
   let n = 0;
   let scale = 1;
@@ -470,11 +457,10 @@ const EVENT_KEYS = [
 ] as const;
 
 type RawLine = RawChart["judgeLineList"][number];
-/** The note counts some charts carry, at their top and on each line. */
 type Counted = { numOfNotes?: number; numOfNotesAbove?: number; numOfNotesBelow?: number };
 type Head = { shape: number; counts: number[]; bpm: number; sizes: number[] };
 type Body = { sp: Timed[]; notes: Note[][]; events: Timed[][] };
-/** A chart as the coder walks it: `shape` 1 with a note count, 2 with an empty blockAreaList. */
+// `shape` 1 has a note count, 2 an empty blockAreaList
 type Model = {
   version: number;
   shape: number;
@@ -484,9 +470,9 @@ type Model = {
   lines: Body[];
 };
 
-/** Codes the model, which it fills when decoding (codec.py's code_header, code_lines and code_body). */
+// fills the model when decoding (codec.py's code_header, code_lines and code_body)
 function code(rc: Coder, m: Model) {
-  // lines and list items in all, past MAX_COUNT a file is broken (phc.c's count)
+  // counts lines and list items, a file with more than MAX_COUNT is broken (phc.c's count)
   let items = 0;
   const count = (n: number) => {
     const v = rc.int(n);
@@ -530,13 +516,10 @@ function code(rc: Coder, m: Model) {
   });
 }
 
-/**
- * Decodes a .phc file into the chart's JSON structure (every value exactly as in the raw file, as f32). Modes 2 and 4
- * carry a patch that only restores how some numbers were written in the raw text; the values don't need it.
- */
+// modes 2 and 4 carry a patch that only restores how numbers were written in the raw text, so it's ignored
 export function decodePhc(data: Uint8Array): RawChart {
   const mode = data[0];
-  // the chart without its block areas, then the raw text of its ',"blockAreaList":[...]}' deflated
+  // the chart without its block areas, then its ',"blockAreaList":[...]}' text deflated
   if (mode === 5) {
     const [length, at] = readVarint(data, 1);
     if (!length || data[at] === 5) throw new Error("Broken .phc file");
@@ -601,10 +584,7 @@ export function decodePhc(data: Uint8Array): RawChart {
   } as RawChart;
 }
 
-/**
- * Encodes a chart as a .phc file, its values rounded to f32: mode 1, or mode 5 around it when the chart has block
- * areas. What a chart carries beyond its values (note counts, speed floor positions, start2/end2) is kept.
- */
+// mode 1, wrapped in mode 5 when the chart has block areas
 export function encodePhc(raw: RawChart): Uint8Array {
   if (raw.blockAreaList?.length) {
     const { blockAreaList, ...chart } = raw;

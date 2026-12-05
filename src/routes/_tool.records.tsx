@@ -4,7 +4,7 @@ import { useSave } from "../save-context";
 import { headT, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/_tool/records")({
-  // Empty without a save, so kept out of search results; "/" is the page to index.
+  // empty without a save, so kept out of search results
   head: ({ match }) => {
     const { locale, t } = headT(match);
     return {

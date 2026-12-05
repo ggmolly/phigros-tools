@@ -4,9 +4,10 @@ import { type CatalogSong, catalogSong, catalogSongs, searchFold } from "../cata
 import { blankDocument, parseJsonDocument, type SaveDocumentV1 } from "../document";
 import { onGame } from "../game";
 import { Rich, useFormat, useT } from "../i18n";
+import { errorText } from "../i18n/errors";
 import { calculateRanking, chartRks } from "../metrics";
 import { LEVELS, type LevelRecord, type SongRecord } from "../modules";
-import { message, useSave } from "../save-context";
+import { useSave } from "../save-context";
 import { hasKey, KEYS, lockedChapters, setKey, unlock } from "../unlocks";
 import { Arrow } from "./arrow";
 import { avatarUrl, Difficulty, DifficultyFilter, Select, Stat, Switch } from "./primitives";
@@ -21,7 +22,7 @@ interface Chart {
   constant: number;
   fold: string;
 }
-/** Every chart from the hardest: a player's best ones, which make their RKS, sit near the top of what they play. */
+// hardest first: the charts that make a player's RKS sit near the top
 let allCharts: Chart[];
 onGame(() => {
   allCharts = catalogSongs
@@ -36,7 +37,7 @@ onGame(() => {
 
 type Typed = { record: LevelRecord; fc: boolean } | null;
 
-/** What a row's fields say: nothing typed is no record, and a full score is a Phi whatever else is typed. */
+// nothing typed means no record, and a full score is a Phi whatever else is typed
 function typed(scoreText: string, accuracyText: string, fc: boolean): Typed {
   const score = Math.min(1_000_000, Number.parseInt(scoreText, 10));
   const accuracy = Math.min(100, Number.parseFloat(accuracyText.replace(",", ".")));
@@ -45,7 +46,6 @@ function typed(scoreText: string, accuracyText: string, fc: boolean): Typed {
   return { record: { score: score || 0, accuracy: phi ? 100 : accuracy || 0 }, fc: fc || phi };
 }
 
-/** One chart's record as the game's result screen shows it: score, accuracy, full combo. */
 function ChartRow({
   chart,
   record,
@@ -59,7 +59,7 @@ function ChartRow({
 }) {
   const r = useT().rebuild;
   const name = `${chart.song.title} ${LEVELS[chart.level]}`;
-  // the fields keep what's typed until it's left, then read as the record they made
+  // fields keep the raw text until blur, then show the parsed record
   function commit(row: HTMLElement, combo = fc) {
     const [score, accuracy] = row.querySelectorAll("input");
     const value = typed(score!.value, accuracy!.value, combo);
@@ -115,8 +115,7 @@ function ChartRow({
   );
 }
 
-/** The keys of one kind the save has, each a checkbox once the list is opened. Collection items have no name a
- * player knows, so they're taken or left together. */
+// collection items have no name a player knows, so they are taken or left together
 function Keys({
   kind,
   draft,
@@ -164,15 +163,13 @@ function Keys({
   );
 }
 
-/** A save made by hand for a player whose own stays in the game: their records, their profile and what they had
- * unlocked, then a profile to keep it on, which Phigros++ loads it from. */
 export function Rebuild() {
   const { credential: profile, loaded, storageReady, publish } = useSave();
   const t = useT();
   const format = useFormat();
   const r = t.rebuild;
   const [draft, setDraft] = useState(blankDocument);
-  // the fields of a row only read the draft when they appear: a draft from elsewhere shows them again
+  // row fields read the draft only when mounted, so a draft loaded from elsewhere remounts them
   const [version, setVersion] = useState(0);
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState("");
@@ -188,10 +185,10 @@ export function Rebuild() {
     const kept = localStorage.getItem(DRAFT);
     try {
       if (kept) setDraft(parseJsonDocument(kept));
-      // a signed-in player goes on from the save of their profile
+      // a signed-in player starts from their profile's save
       else if (loaded && !loaded.document.warnings) setDraft(loaded.document);
     } catch {
-      // a draft an older phigros.tools kept, which this one no longer reads
+      // a draft from an older phigros.tools that this one can't read
       localStorage.removeItem(DRAFT);
     }
     setVersion((v) => v + 1);
@@ -249,7 +246,7 @@ export function Rebuild() {
   async function submit(form: HTMLFormElement) {
     setError("");
     if (!draft.songs.length) return setError(r.empty);
-    // a new profile shows its password first, and is made once the player says it's kept
+    // a new profile shows its password first and is created once the player confirms they saved it
     if (!profile && !phrase) return setPhrase((await import("../phigrospp")).newPhrase());
     setBusy(true);
     try {
@@ -258,7 +255,7 @@ export function Rebuild() {
       localStorage.removeItem(DRAFT);
       setDone(true);
     } catch (e) {
-      setError(message(e));
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
