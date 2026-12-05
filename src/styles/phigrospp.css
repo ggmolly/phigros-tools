@@ -61,7 +61,8 @@
   justify-content: space-between;
 }
 .friend-add,
-.friend-bar {
+.friend-bar,
+.friend-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -119,16 +120,19 @@
 .device-here::before {
   background: var(--white);
 }
+/* the buttons go under the name once both don't fit on one line */
 .device-list li {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
+  justify-content: flex-end;
+  gap: 0.5rem 1rem;
   padding: 0.875rem 0.75rem;
   border-top: 1px solid rgb(255 255 255 / 0.09);
 }
 .device-text {
   display: grid;
-  flex: 1;
+  flex: 1 1 16rem;
   min-width: 0;
 }
 .device-name {

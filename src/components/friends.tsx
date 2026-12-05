@@ -129,7 +129,9 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
                   <Status friendship={friendship} />
                 </span>
               </span>
-              <Actions friendship={friendship} add={add} remove={remove} />
+              <span className="friend-actions">
+                <Actions friendship={friendship} add={add} remove={remove} />
+              </span>
             </li>
           ))}
       </ul>
