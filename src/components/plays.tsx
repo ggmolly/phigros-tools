@@ -97,6 +97,12 @@ export function PlayStatusLabel({ status }: { status: PlayStatus | ReplayInfo["s
   );
 }
 
+/** Marks a player the leaderboard leaves out, whom only they and admins see there. */
+export function Unlisted() {
+  const t = useT();
+  return <span className="status">{t.profile.unlisted}</span>;
+}
+
 /** A replay's timing accuracy, explained on hover, "-" without a replay. */
 export function Timing({ timing }: { timing: number | null }) {
   const t = useT();

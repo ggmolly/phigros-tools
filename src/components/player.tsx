@@ -14,7 +14,7 @@ import {
   tagNumber,
 } from "../plays";
 import { Modifiers } from "./modifiers";
-import { ChartLink, PlayStatusLabel, Timing } from "./plays";
+import { ChartLink, PlayStatusLabel, Timing, Unlisted } from "./plays";
 import {
   Avatar,
   challengeRank,
@@ -116,7 +116,9 @@ export function Card({
       <div className="hero-stats">
         <Stat
           label={t.profile.globalRank}
-          value={profile.rank ? `#${format.number(profile.rank)}` : "-"}
+          value={
+            profile.unlisted ? <Unlisted /> : profile.rank ? `#${format.number(profile.rank)}` : "-"
+          }
         />
         <Stat
           label={t.profile.accuracy}

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
-import { Pager, Place, PlayerTag } from "../components/plays";
+import { Pager, Place, PlayerTag, Unlisted } from "../components/plays";
 import { Avatar } from "../components/primitives";
 import { useT } from "../i18n";
 import { getPlayerRanking } from "../leaderboard";
@@ -108,6 +108,3 @@ function Players() {
     </section>
   );
 }
-
-// only admins see unlisted players, and the admin pages are in English only
-const Unlisted = () => <span className="status">Unlisted</span>;

@@ -199,6 +199,7 @@ export const ko = {
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `${date} 이후 RKS ${rks}${rank ? `, 순위 #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "세이브 동기화",
+    unlisted: "비공개",
   },
   leaderboard: {
     players: "플레이어",

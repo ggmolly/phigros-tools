@@ -201,6 +201,7 @@ export const ms = {
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `RKS ${rks} sejak ${date}${rank ? `, kedudukan #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "Simpanan disegerakkan",
+    unlisted: "Tidak tersenarai",
   },
   leaderboard: {
     players: "Pemain",

@@ -200,6 +200,7 @@ export const id = {
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `RKS ${rks} sejak ${date}${rank ? `, peringkat #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "Save disinkronkan",
+    unlisted: "Tidak terdaftar",
   },
   leaderboard: {
     players: "Pemain",

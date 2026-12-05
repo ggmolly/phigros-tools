@@ -200,6 +200,7 @@ export const vi = {
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `RKS ${rks} kể từ ${date}${rank ? `, hạng #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "Đồng bộ save",
+    unlisted: "Không công khai",
   },
   leaderboard: {
     players: "Người chơi",
