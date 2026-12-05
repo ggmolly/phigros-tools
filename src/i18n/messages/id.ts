@@ -11,7 +11,6 @@ export const id = {
     mods: "Mod",
     devices: "Perangkat",
     friends: "Teman",
-    favourites: "Favorit",
     phigrospp: "Phigros++",
     editor: "Editor",
     profile: "Profil",
@@ -220,7 +219,7 @@ export const id = {
   favourites: {
     star: "Favoritkan",
     starred: "Difavoritkan",
-    unstar: (title: string) => `Hapus ${title} dari favorit`,
+    filter: "Favorit",
     empty: "Belum ada favorit. Tandai lagu di halamannya di sini, atau di daftar lagu Phigros++.",
   },
   friends: {

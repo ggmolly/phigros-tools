@@ -11,7 +11,6 @@ export const es = {
     mods: "Mods",
     devices: "Dispositivos",
     friends: "Amigos",
-    favourites: "Favoritos",
     phigrospp: "Phigros++",
     editor: "Editor",
     profile: "Perfil",
@@ -219,7 +218,7 @@ export const es = {
   favourites: {
     star: "Favorito",
     starred: "En favoritos",
-    unstar: (title: string) => `Quitar ${title} de tus favoritos`,
+    filter: "Favoritos",
     empty:
       "Aún no tienes favoritos. Marca una canción desde su página aquí, o desde la lista de canciones en Phigros++.",
   },

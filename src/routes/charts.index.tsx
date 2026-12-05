@@ -12,9 +12,13 @@ import {
 } from "../catalog";
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
-import { DifficultyFilter } from "../components/primitives";
-import { SongGallery, SongTable } from "../components/song-table";
+import { useFavourites } from "../components/favourites";
+import { Difficulty, DifficultyFilter, Switch } from "../components/primitives";
+import { SongTable } from "../components/song-table";
+import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
+import { LEVELS } from "../modules";
+import { useSave } from "../save-context";
 import { breadcrumbs, chartsImage, headT, jsonLd, localeUrl, pageLinks, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/charts/")({
@@ -92,6 +96,9 @@ function ChartsPage() {
   const setFilter = (key: "q" | "chapter" | "view", value: string) =>
     void navigate({ search: (prev) => ({ ...prev, [key]: value || undefined }), replace: true });
   const [difficulty, setDifficulty] = useState("");
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
+  const { credential } = useSave();
+  const { songs: favourites } = useFavourites(credential);
   const t = useT();
   const format = useFormat();
   const query = searchFold(search);
@@ -106,7 +113,8 @@ function ChartsPage() {
           ...(song.romanized ?? []),
         ).includes(query)) &&
       (!chapter || song.chapter === chapter) &&
-      (difficulty === "" || song.constants[Number(difficulty)] != null),
+      (difficulty === "" || song.constants[Number(difficulty)] != null) &&
+      (!onlyFavourites || !!favourites?.includes(song.id)),
   );
   const count = t.charts.count(format.number(rows.length), format.number(catalogSongs.length));
   return (
@@ -152,6 +160,16 @@ function ChartsPage() {
               </select>
             </label>
             <DifficultyFilter value={difficulty} onChange={setDifficulty} />
+            {favourites && (
+              <span className="switch-field">
+                <Switch
+                  checked={onlyFavourites}
+                  label={t.favourites.filter}
+                  onChange={setOnlyFavourites}
+                />
+                {t.favourites.filter}
+              </span>
+            )}
             {/* biome-ignore lint/a11y/useSemanticElements: same button group as DifficultyFilter. */}
             <div className="seg" role="group" aria-label={t.charts.view}>
               {(["", "gallery"] as const).map((option) => (
@@ -167,8 +185,46 @@ function ChartsPage() {
               ))}
             </div>
           </div>
+          {onlyFavourites && favourites?.length === 0 && (
+            <p className="meta">{t.favourites.empty}</p>
+          )}
           {view === "gallery" ? (
-            <SongGallery songs={rows} label={t.charts.covers} empty={t.charts.empty} />
+            <ul className="gallery" aria-label={t.charts.covers}>
+              {rows.map((song) => (
+                <li key={song.id}>
+                  <Link to="/charts/$id" params={{ id: song.id }} className="gallery-card">
+                    <img
+                      src={gameFile(`/covers/${song.id}.thumb.avif`)}
+                      srcSet={`${gameFile(`/covers/${song.id}.thumb.avif`)} 256w, ${gameFile(`/covers/${song.id}.avif`)} 1024w`}
+                      sizes="(max-width: 40em) 50vw, 15rem"
+                      width={256}
+                      height={135}
+                      loading="lazy"
+                      decoding="async"
+                      alt=""
+                    />
+                    <span className="gallery-info">
+                      <span className="gallery-title">{song.title}</span>
+                      <span className="gallery-line">{song.artist}</span>
+                      {song.illustrator && (
+                        <span className="gallery-line">
+                          {t.charts.illustration(song.illustrator)}
+                        </span>
+                      )}
+                      {LEVELS.map(
+                        (level, index) =>
+                          song.charters[index] && (
+                            <span key={level} className="gallery-line">
+                              <Difficulty level={level} /> {song.charters[index]}
+                            </span>
+                          ),
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+              {rows.length === 0 && <li className="meta empty-row">{t.charts.empty}</li>}
+            </ul>
           ) : (
             <SongTable songs={rows} caption={count} />
           )}
