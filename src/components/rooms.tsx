@@ -5,7 +5,7 @@ import { totalOf } from "../modifiers";
 import type { PlayerName } from "../plays";
 import type { Match, RoomChart, RoomView, Standing } from "../rooms";
 import { Modifiers } from "./modifiers";
-import { ChartName } from "./player";
+import { ChartName, Watch } from "./player";
 import { Place, PlayerTag, PlayStatusLabel } from "./plays";
 import { DATE_TIME, Difficulty, Rank, score7 } from "./primitives";
 
@@ -285,6 +285,7 @@ export function Matches({ matches }: { matches: Match[] }) {
     "Bad",
     "Miss",
     t.song.rank,
+    "",
   ];
   return (
     <section className="panel">
@@ -322,6 +323,15 @@ export function Matches({ matches }: { matches: Match[] }) {
                     <Rank score={play.score} fc={play.bad + play.miss === 0} />{" "}
                     {play.verified != null && (
                       <PlayStatusLabel status={play.verified ? "verified" : "unverified"} />
+                    )}
+                  </td>
+                  <td className="end">
+                    {play.replay ? (
+                      <Watch replay={play.replay} />
+                    ) : (
+                      <span className="link-button room-no-watch" aria-hidden="true">
+                        {t.song.watch}
+                      </span>
                     )}
                   </td>
                 </tr>

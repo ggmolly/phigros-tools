@@ -46,6 +46,8 @@ export interface MatchPlay extends RoomResult {
   mods: number;
   /** Whether what the player streamed gives this result, null until judged and for a match being played. */
   verified?: boolean | null;
+  /** The verified replay of this result, when its player uploaded one. */
+  replay?: string | null;
 }
 
 /** A chart a room played, with every player who finished it, best first. */

@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { and, count, desc, eq, gt, like, lt, lte, or, sql } from "drizzle-orm";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
 import { calculateRanking } from "../src/metrics";
 import { totalOf } from "../src/modifiers";
 import { LEVELS, type LevelName, type SongRecord } from "../src/modules";
@@ -23,6 +23,26 @@ export const REPLAY_DIR = "./data/replays";
 mkdirSync(REPLAY_DIR, { recursive: true });
 
 const { bests, declared, modded, players, replays } = t;
+
+type Played = Record<"key" | "song" | "level" | "score" | "mods", AnyPgColumn>;
+
+// a play shows the verified replay of the same result, when the player uploaded one
+const proof = alias(replays, "proof");
+export const proven = (play: Played) =>
+  db
+    .select({ sha256: proof.sha256 })
+    .from(proof)
+    .where(
+      and(
+        eq(proof.key, play.key),
+        eq(proof.song, play.song),
+        eq(proof.level, play.level),
+        eq(proof.score, play.score),
+        eq(proof.mods, play.mods),
+        eq(proof.status, "verified"),
+      ),
+    )
+    .limit(1);
 
 /** What a leaderboard counts: all (verified replays and imported records), or verified replays only. */
 export type Scope = 0 | 1;
