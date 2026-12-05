@@ -37,8 +37,6 @@ export const zhHant = {
     import: "匯入",
     songs: (n: number) => `${n} 首曲目`,
     importSave: "匯入存檔",
-    welcomeBack: "歡迎回來",
-    lastSync: (date: string) => `上次同步於 ${date}`,
     played: "已遊玩",
     fullCombo: "Full Combo",
     syncPrompt: "用 Phigros++ 玩一首歌，你的存檔就會出現在這裡。",
@@ -185,6 +183,10 @@ export const zhHant = {
     closeImport: "關閉匯入對話框",
     importDialogText: "載入更新的進度，或其他玩家的存檔。",
     unsupportedZip: "此 ZIP 使用了不支援的存檔格式。",
+    moduleFailed: (module: string) =>
+      `無法讀取 ${module}，因此不顯示其資料。請在 phigros.tools 更新後重試。`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} 比 phigros.tools 能讀取的版本（最高 v${known}）更新，因此部分資料可能缺失。`,
     downloadZip: "下載原始 ZIP",
   },
   profile: {
@@ -505,7 +507,7 @@ export const zhHant = {
     pppNameFull: "已有太多玩家使用這個名字，請換一個。",
     pppServer: (status: string) => `phigros.tools 無法回應（HTTP ${status}），請重試。`,
     friendUnknown: "沒有玩家使用這個名字和編號。",
-    friendSelf: "這是你自己。",
+    friendSelf: "不能把自己加為好友。",
     friendFull: "好友名單已滿：最多 200 位好友和邀請。",
     friendSlow: "短時間內操作過多，請一分鐘後再試。",
     pppWord: (word: string) => `「${word}」不是復原短語中的單字。`,

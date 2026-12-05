@@ -37,8 +37,6 @@ export const es = {
     import: "Importar",
     songs: (n: number) => `${n} canciones`,
     importSave: "Importar partida",
-    welcomeBack: "Bienvenido de nuevo",
-    lastSync: (date: string) => `última sincronización ${date}`,
     played: "Jugados",
     fullCombo: "Full Combo",
     syncPrompt: "Juega una canción con Phigros++ y tu partida aparecerá aquí.",
@@ -187,6 +185,10 @@ export const es = {
     closeImport: "Cerrar el diálogo de importación",
     importDialogText: "Carga un progreso más reciente o la partida de otro jugador.",
     unsupportedZip: "Este ZIP usa un formato de partida no compatible.",
+    moduleFailed: (module: string) =>
+      `No se pudo leer ${module}, así que sus datos no se muestran. Inténtalo de nuevo cuando phigros.tools se actualice.`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} es más nuevo de lo que phigros.tools lee (hasta v${known}), así que pueden faltar algunos de sus datos.`,
     downloadZip: "Descargar el ZIP original",
   },
   profile: {
@@ -521,7 +523,7 @@ export const es = {
     pppServer: (status: string) =>
       `phigros.tools no pudo responder (HTTP ${status}). Inténtalo de nuevo.`,
     friendUnknown: "Ningún jugador tiene ese nombre y número.",
-    friendSelf: "Ese eres tú.",
+    friendSelf: "No puedes agregarte a ti mismo como amigo.",
     friendFull: "Tu lista de amigos está llena: admite 200 amigos y solicitudes.",
     friendSlow: "Son muchas acciones en poco tiempo. Inténtalo de nuevo en un minuto.",
     pppWord: (word: string) => `“${word}” no es una de las palabras de recuperación.`,
@@ -558,7 +560,7 @@ export const es = {
     send: "Enviar a Phigros++",
     sendConfirm: (name: string) =>
       `¿Enviar esta partida al Phigros++ de ${name}? La próxima vez que se abra el juego, ofrecerá cargarla y dirá qué reemplaza.`,
-    sent: "Enviada. Abre Phigros++ para cargarla.",
+    sent: "Enviada, abre Phigros++ para cargarla.",
     moveStep1: "Instala Phigros++ y activa **Sync to phigros.tools** en **Ajustes → Perfil**.",
     moveStep2:
       "Elige ahí **Sign in another device** y luego **Open in browser**, o inicia sesión aquí con el código que aparece.",

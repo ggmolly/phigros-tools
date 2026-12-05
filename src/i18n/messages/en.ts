@@ -35,8 +35,6 @@ export const en = {
     import: "Import",
     songs: (n: number) => `${n} songs`,
     importSave: "Import Save",
-    welcomeBack: "Welcome back",
-    lastSync: (date: string) => `last sync ${date}`,
     played: "Played",
     fullCombo: "Full Combo",
     syncPrompt: "Play a song with Phigros++ and your save shows up here.",
@@ -186,6 +184,10 @@ export const en = {
     closeImport: "Close import dialog",
     importDialogText: "Load newer progress, or another player’s save.",
     unsupportedZip: "This ZIP uses an unsupported save format.",
+    moduleFailed: (module: string) =>
+      `${module} couldn't be read, so its data isn't shown. Try again once phigros.tools has updated.`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} is newer than phigros.tools reads (up to v${known}), so some of its data may be missing.`,
     downloadZip: "Download original ZIP",
   },
   profile: {
@@ -517,7 +519,7 @@ export const en = {
     pppNameFull: "Too many players already have this name. Choose another one.",
     pppServer: (status: string) => `phigros.tools couldn't answer (HTTP ${status}). Try again.`,
     friendUnknown: "No player has this name and number.",
-    friendSelf: "That's you.",
+    friendSelf: "You can't add yourself as a friend.",
     friendFull: "Your friends list is full: it takes 200 friends and requests.",
     friendSlow: "That's a lot in a short time. Try again in a minute.",
     pppWord: (word: string) => `“${word}” isn't one of the recovery words.`,
@@ -553,7 +555,7 @@ export const en = {
     send: "Send to Phigros++",
     sendConfirm: (name: string) =>
       `Send this save to ${name}'s Phigros++? Next time the game starts it offers to load it, and says what it replaces.`,
-    sent: "Sent. Open Phigros++ to load it.",
+    sent: "Sent, open Phigros++ to load it.",
     moveStep1:
       "Install Phigros++ and turn on **Sync to phigros.tools** in its **Settings → Profile**.",
     moveStep2:

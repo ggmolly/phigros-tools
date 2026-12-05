@@ -37,8 +37,6 @@ export const de = {
     import: "Importieren",
     songs: (n: number) => `${n} Songs`,
     importSave: "Spielstand importieren",
-    welcomeBack: "Willkommen zurück",
-    lastSync: (date: string) => `zuletzt synchronisiert am ${date}`,
     played: "Gespielt",
     fullCombo: "Full Combo",
     syncPrompt: "Spiele einen Song mit Phigros++ und dein Spielstand erscheint hier.",
@@ -187,6 +185,10 @@ export const de = {
     closeImport: "Import-Dialog schließen",
     importDialogText: "Lade neueren Fortschritt oder den Spielstand eines anderen Spielers.",
     unsupportedZip: "Dieses ZIP verwendet ein nicht unterstütztes Spielstandformat.",
+    moduleFailed: (module: string) =>
+      `${module} konnte nicht gelesen werden, daher werden seine Daten nicht angezeigt. Versuche es erneut, sobald phigros.tools aktualisiert wurde.`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} ist neuer als das, was phigros.tools liest (bis v${known}), daher können einige seiner Daten fehlen.`,
     downloadZip: "Original-ZIP herunterladen",
   },
   profile: {
@@ -525,7 +527,7 @@ export const de = {
     pppServer: (status: string) =>
       `phigros.tools konnte nicht antworten (HTTP ${status}). Versuch es noch einmal.`,
     friendUnknown: "Kein Spieler hat diesen Namen und diese Nummer.",
-    friendSelf: "Das bist du.",
+    friendSelf: "Du kannst dich nicht selbst als Freund hinzufügen.",
     friendFull: "Deine Freundesliste ist voll: Sie fasst 200 Freunde und Anfragen.",
     friendSlow: "Das war viel in kurzer Zeit. Versuch es in einer Minute erneut.",
     pppWord: (word: string) => `„${word}“ ist keines der Wiederherstellungswörter.`,
@@ -562,7 +564,7 @@ export const de = {
     send: "An Phigros++ senden",
     sendConfirm: (name: string) =>
       `Diesen Spielstand an das Phigros++ von ${name} senden? Beim nächsten Start bietet das Spiel an, ihn zu laden, und sagt, was er ersetzt.`,
-    sent: "Gesendet. Öffne Phigros++, um ihn zu laden.",
+    sent: "Gesendet, öffne Phigros++, um ihn zu laden.",
     moveStep1:
       "Installiere Phigros++ und aktiviere **Sync to phigros.tools** unter **Settings → Profile**.",
     moveStep2:

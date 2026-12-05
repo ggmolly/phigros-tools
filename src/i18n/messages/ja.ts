@@ -37,8 +37,6 @@ export const ja = {
     import: "インポート",
     songs: (n: number) => `${n} 曲`,
     importSave: "セーブをインポート",
-    welcomeBack: "おかえりなさい",
-    lastSync: (date: string) => `最終同期 ${date}`,
     played: "プレイ済み",
     fullCombo: "Full Combo",
     syncPrompt: "Phigros++ で1曲プレイすると、セーブがここに表示されます。",
@@ -186,6 +184,10 @@ export const ja = {
     closeImport: "インポートダイアログを閉じる",
     importDialogText: "より新しい進捗や、別のプレイヤーのセーブを読み込めます。",
     unsupportedZip: "この ZIP は対応していないセーブ形式です。",
+    moduleFailed: (module: string) =>
+      `${module} を読み込めなかったため、そのデータは表示されません。phigros.tools の更新後にもう一度お試しください。`,
+    moduleNewer: (module: string, version: string, known: string) =>
+      `${module} v${version} は phigros.tools が読める版（v${known} まで）より新しいため、一部のデータが欠けている可能性があります。`,
     downloadZip: "元の ZIP をダウンロード",
   },
   profile: {
@@ -522,7 +524,7 @@ export const ja = {
     pppServer: (status: string) =>
       `phigros.tools から応答がありませんでした（HTTP ${status}）。もう一度お試しください。`,
     friendUnknown: "この名前と番号のプレイヤーはいません。",
-    friendSelf: "それはあなた自身です。",
+    friendSelf: "自分自身をフレンドに追加することはできません。",
     friendFull: "フレンドリストがいっぱいです。フレンドと申請は合わせて200件までです。",
     friendSlow: "短時間に操作が多すぎます。1分後にもう一度お試しください。",
     pppWord: (word: string) => `「${word}」はリカバリーワードではありません。`,
@@ -558,7 +560,7 @@ export const ja = {
     send: "Phigros++ に送る",
     sendConfirm: (name: string) =>
       `このセーブを ${name} の Phigros++ に送りますか？次回ゲームを起動したときに読み込むか確認され、何が置き換わるかも表示されます。`,
-    sent: "送信しました。Phigros++ を開いて読み込んでください。",
+    sent: "送信しました、Phigros++ を開いて読み込んでください。",
     moveStep1:
       "Phigros++ をインストールし、**Settings → Profile** で **Sync to phigros.tools** をオンにします。",
     moveStep2:

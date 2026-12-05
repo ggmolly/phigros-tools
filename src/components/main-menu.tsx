@@ -211,10 +211,9 @@ export function Features({ notes }: { notes: Release[] }) {
   );
 }
 
-function MenuHead({ kicker, title }: { kicker?: string; title: React.ReactNode }) {
+function MenuHead({ title }: { title: React.ReactNode }) {
   return (
     <div className="menu-head">
-      {kicker && <p className="menu-kicker">{kicker}</p>}
       <h1 id="empty-heading" className="menu-title">
         {title}
       </h1>
@@ -236,7 +235,7 @@ function PlayerCard({
   if (credential.token)
     return (
       <>
-        <MenuHead kicker={t.menu.welcomeBack} title={credential.nickname ?? credential.playerId} />
+        <MenuHead title={credential.nickname ?? credential.playerId} />
         <div className="menu-strip">
           <p className="menu-text">
             {latest ? t.ppp.taptapCard(format.date(latest.capturedAt)) : t.ppp.taptapCardNone}
@@ -266,10 +265,7 @@ function PlayerCard({
     );
   return (
     <>
-      <MenuHead
-        kicker={`${t.menu.welcomeBack}${latest ? ` · ${t.menu.lastSync(format.date(latest.capturedAt))}` : ""}`}
-        title={credential.nickname ?? credential.playerId}
-      />
+      <MenuHead title={credential.nickname ?? credential.playerId} />
       <div className="menu-strip">
         {ranking ? (
           <div className="stat-row">
