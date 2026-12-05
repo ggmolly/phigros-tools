@@ -438,6 +438,11 @@
    "anchor": "ui-sidebutton-play-slot-sprite-fn"
   },
   {
+   "name": "ui.barButton(icon, label, fn)",
+   "page": "mod-api/screens",
+   "anchor": "ui-barbutton-icon-label-fn"
+  },
+  {
    "name": "ui.switch(label, lit, fn)",
    "page": "mod-api/screens",
    "anchor": "ui-switch-label-lit-fn"
@@ -1917,7 +1922,7 @@
      "depth": 0,
      "spans": [
       {
-       "text": "Sounds are of any format Android plays: OGG, MP3, WAV..."
+       "text": "Sounds are Ogg Vorbis, which Phigros++ decodes itself, or any other format the device plays: MP3, WAV..."
       }
      ]
     },
@@ -2157,7 +2162,7 @@
      "depth": 0,
      "spans": [
       {
-       "text": "Music is anything Android plays. phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png."
+       "text": "Music is Opus in WebM or Ogg Vorbis, which Phigros++ decodes itself, or anything else the device plays. phigros.tools serves Opus in WebM, 128 kbps. Covers are jpg or png."
       }
      ]
     },
@@ -13219,6 +13224,92 @@
      "spans": [
       {
        "code": true,
+       "text": "ui.barButton(icon, label, fn)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A button like the song list's Random one, left of it in its bar: the bar has room for one."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "on(\"scene\", function(name)\n  if name == \"SongSelector\" then ui.barButton(\"search\", \"Search\", function() toast(\"Searching\") end) end\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "icon"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Icon"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "label"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun()"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.switch(label, lit, fn)"
       }
      ]
@@ -20863,7 +20954,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Any sound Android plays, for tap (also holds), drag or flick."
+       "text": "An Ogg Vorbis sound, or any other the device plays, for tap (also holds), drag or flick."
       }
      ]
     },
