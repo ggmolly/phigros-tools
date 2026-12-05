@@ -197,6 +197,7 @@ export const zh = {
     showMore: "显示更多",
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `自 ${date} 起 RKS ${rks}${rank ? `，排名 #${rank[0]} → #${rank[1]}` : ""}`,
+    synced: "存档同步于",
   },
   leaderboard: {
     players: "玩家",

@@ -81,6 +81,7 @@ export function Overview({
           <Card
             profile={withSave(profile, document, ranking.rankingScore)}
             money={document.gameProgress.money}
+            synced={document.source.cloudUpdatedAt}
           />
           <div className="profile-latest">
             <RecentPlays profile={profile} />
