@@ -5,12 +5,15 @@ import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { calculateRanking, type RankingResult } from "../metrics";
 import { countLevels } from "../modules";
+import type { Firsts } from "../plays";
 import type { Release } from "../releases";
 import { useSave } from "../save-context";
 import type { Credential, SnapshotV1 } from "../store";
 import { Arrow } from "./arrow";
 import { ModMedia } from "./mods";
-import { Stat } from "./primitives";
+import { ChartName, Watch } from "./player";
+import { PlayerTag } from "./plays";
+import { Stat, score7 } from "./primitives";
 
 function MenuArt({ song, open }: { song?: string; open?: boolean }) {
   return (
@@ -172,6 +175,36 @@ function Sliver({ label, sub }: { label: string; sub?: string | false }) {
       <span className="menu-sliver-label">{label}</span>
       {sub && <span className="menu-sliver-sub">{sub}</span>}
     </span>
+  );
+}
+
+/** The latest verified replays that took rank 1 on their chart, then a link to the open rooms when there are some. */
+export function LatestFirsts({ firsts, rooms }: Firsts) {
+  const t = useT();
+  const format = useFormat();
+  if (!firsts.length && !rooms) return null;
+  return (
+    <section className="panel home-firsts">
+      <ol className="profile-list">
+        {firsts.map((first) => (
+          <li key={`${first.date}:${first.player.id}`}>
+            <PlayerTag player={first.player} />
+            <span>
+              <span className="meta">{t.profile.achieved(format.number(1))}</span>
+              <ChartName chart={first} />
+            </span>
+            <span className="num">{score7(first.score)}</span>
+            <span className="meta">{format.date(first.date)}</span>
+            <Watch replay={first.replay} />
+          </li>
+        ))}
+      </ol>
+      {rooms > 0 && (
+        <Link to="/rooms" className="text-link">
+          {t.home.openRooms(rooms)}
+        </Link>
+      )}
+    </section>
   );
 }
 

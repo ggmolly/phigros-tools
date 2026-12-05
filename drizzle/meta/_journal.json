@@ -57,6 +57,13 @@
       "when": 1796489567180,
       "tag": "0007_error-posts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796493002945,
+      "tag": "0008_activity-firsts",
+      "breakpoints": true
     }
   ]
 }

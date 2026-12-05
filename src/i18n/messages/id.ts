@@ -44,6 +44,7 @@ export const id = {
   home: {
     adds: "Yang ditambahkan Phigros++",
     file: "Buka file save",
+    openRooms: (n: number) => `${n} ruang terbuka`,
     features: {
       "replays-and-leaderboard": {
         title: "Tonton ulang permainan apa pun",

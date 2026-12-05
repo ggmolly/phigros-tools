@@ -234,7 +234,8 @@ export const activity = pgTable(
     rank: integer().notNull(),
     at: ms().notNull(),
   },
-  (t) => [index().on(t.key, t.at.desc())],
+  // the home page lists the latest ranks 1
+  (t) => [index().on(t.key, t.at.desc()), index().on(t.at.desc()).where(sql`${t.rank} = 1`)],
 );
 export const history = pgTable(
   "history",

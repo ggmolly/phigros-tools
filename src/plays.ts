@@ -131,6 +131,22 @@ export interface Activity {
   date: number;
 }
 
+/** A verified replay that took rank 1 on its chart, as the signed-out home page lists them. */
+export interface First {
+  player: PlayerName;
+  song: string;
+  level: string;
+  score: number;
+  date: number;
+  replay: string | null;
+}
+
+/** The latest ranks 1 and how many rooms are open, from `GET /api/firsts`. */
+export interface Firsts {
+  firsts: First[];
+  rooms: number;
+}
+
 /** A profile's lists show this many first, then this many more each time. */
 export const LIST_FIRST = 12;
 export const LIST_MORE = 30;
@@ -238,3 +254,7 @@ export const getChartPlays = createServerFn({ method: "GET" })
       data.board,
     ),
   );
+
+export const getFirsts = createServerFn({ method: "GET" }).handler(
+  async () => (await api<Firsts>("/api/firsts")) ?? { firsts: [], rooms: 0 },
+);

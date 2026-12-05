@@ -102,7 +102,7 @@ export function ChartName({ chart }: { chart: { song: string; level: string; mod
   );
 }
 
-function Watch({ replay }: { replay: string | null }) {
+export function Watch({ replay }: { replay: string | null }) {
   const t = useT();
   if (!replay) return <span />;
   return (

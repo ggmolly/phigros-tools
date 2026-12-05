@@ -44,6 +44,7 @@ export const es = {
   home: {
     adds: "Lo que añade Phigros++",
     file: "Abrir un archivo de partida",
+    openRooms: (n: number) => (n === 1 ? "1 sala abierta" : `${n} salas abiertas`),
     features: {
       "replays-and-leaderboard": {
         title: "Vuelve a ver cualquier jugada",

@@ -42,6 +42,7 @@ export const en = {
   home: {
     adds: "What Phigros++ Adds",
     file: "Open a save file",
+    openRooms: (n: number) => (n === 1 ? "1 room open" : `${n} rooms open`),
     // each by the release note that tells more about it
     features: {
       "replays-and-leaderboard": {

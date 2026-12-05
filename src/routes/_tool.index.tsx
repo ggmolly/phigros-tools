@@ -1,22 +1,23 @@
 import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { catalogSongs } from "../catalog";
-import { Features, MainMenu } from "../components/main-menu";
+import { Features, LatestFirsts, MainMenu } from "../components/main-menu";
 import { Overview } from "../components/overview";
 import { PhigrosppBar } from "../components/phigrospp";
 import { useLiveReload } from "../live";
-import { getProfile, type PlayerProfile } from "../plays";
+import { getFirsts, getProfile, type PlayerProfile } from "../plays";
 import { getReleases } from "../releases";
 import { useSave } from "../save-context";
 import { headT, jsonLd, localeUrl, pageMeta, SITE_NAME } from "../seo";
 import { topics } from "../topics";
 
 export const Route = createFileRoute("/_tool/")({
-  // the release notes whose covers show what Phigros++ adds, and the menu's covers: picked here, the server renders
-  // them so the browser fetches the page's largest image before the scripts run
+  // the release notes whose covers show what Phigros++ adds, the latest ranks 1, and the menu's covers: picked here,
+  // the server renders them so the browser fetches the page's largest image before the scripts run
   loader: async () => {
     const pick = () => catalogSongs[Math.floor(Math.random() * catalogSongs.length)]!.id;
-    return { ...(await getReleases()), songs: [pick(), pick()] };
+    const [releases, firsts] = await Promise.all([getReleases(), getFirsts()]);
+    return { ...releases, firsts, songs: [pick(), pick()] };
   },
   head: ({ match }) => {
     const { locale, t } = headT(match);
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/_tool/")({
 
 function OverviewRoute() {
   const { loaded, credentials, account, home } = useSave();
-  const { notes, songs } = Route.useLoaderData();
+  const { notes, firsts, songs } = Route.useLoaderData();
   const loadedCredential = loaded && credentials.find((c) => c.playerId === loaded.playerId);
   // a Phigros++ save is the player's public page too: the server rendered it with the page, or it's fetched once the
   // player signs in here, and again when it changes
@@ -87,6 +88,7 @@ function OverviewRoute() {
       ) : (
         <>
           <MainMenu songs={songs} />
+          <LatestFirsts {...firsts} />
           <Features notes={notes} />
         </>
       )}

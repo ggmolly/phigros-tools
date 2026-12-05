@@ -230,6 +230,42 @@
   padding-inline: 0.625rem;
   color: var(--dim);
 }
+/* the latest ranks 1, rows like a profile's lists (profile.css) */
+.home-firsts {
+  margin-top: 2.25rem;
+}
+.home-firsts li {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.75fr) 5.2em 6.8em 3rem;
+}
+/* the chart's title is cut short rather than past the row */
+.home-firsts li > :nth-child(2) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.375rem;
+  min-width: 0;
+}
+.home-firsts .profile-chart {
+  max-width: 100%;
+}
+.home-firsts .text-link {
+  display: inline-block;
+  margin-top: 0.875rem;
+}
+@media (max-width: 43.75em) {
+  .home-firsts li {
+    grid-template-columns: minmax(0, 1fr) 3rem;
+  }
+  .home-firsts li > :is(:nth-child(3), :nth-child(4)) {
+    display: none;
+  }
+  .home-firsts li > :nth-child(2) {
+    grid-area: 2 / 1;
+  }
+  .home-firsts li > :last-child {
+    grid-area: 1 / 2 / 3;
+  }
+}
 /* what Phigros++ adds, laid out like the mod catalog (mods.css) */
 .home-adds {
   margin-top: 2.25rem;

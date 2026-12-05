@@ -44,6 +44,7 @@ export const it = {
   home: {
     adds: "Cosa aggiunge Phigros++",
     file: "Apri un file di salvataggio",
+    openRooms: (n: number) => (n === 1 ? "1 stanza aperta" : `${n} stanze aperte`),
     features: {
       "replays-and-leaderboard": {
         title: "Rivedi qualsiasi partita",
