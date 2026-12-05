@@ -267,6 +267,8 @@ export const ms = {
     standings: "Kedudukan",
     wins: "Menang",
     matches: "Perlawanan",
+    played: "Baru dimainkan",
+    matchCount: (n: number) => `${n} perlawanan`,
     total: "Jumlah",
     latest: (chart: string, ranking: string) => `Perlawanan terkini, ${chart}: ${ranking}`,
     watch: "Tonton",

@@ -261,7 +261,7 @@ export const matches = pgTable(
     mods: integer().notNull(),
     played: ms().notNull(),
   },
-  (t) => [index().on(t.room, t.played.desc())],
+  (t) => [index().on(t.room, t.played.desc()), index().on(t.played, t.id)],
 );
 export const match_plays = pgTable(
   "match_plays",

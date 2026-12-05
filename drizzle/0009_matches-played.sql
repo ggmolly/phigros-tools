@@ -1,0 +1,1 @@
+CREATE INDEX "matches_played_id_index" ON "matches" USING btree ("played","id");

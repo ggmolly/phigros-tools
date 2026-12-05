@@ -265,6 +265,8 @@ export const it = {
     standings: "Classifica",
     wins: "Vittorie",
     matches: "Partite",
+    played: "Giocate di recente",
+    matchCount: (n: number) => (n === 1 ? "1 partita" : `${n} partite`),
     total: "Totale",
     latest: (chart: string, ranking: string) => `Ultima partita, ${chart}: ${ranking}`,
     watch: "Guarda",

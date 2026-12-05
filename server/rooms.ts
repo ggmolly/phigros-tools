@@ -1,14 +1,16 @@
 import { randomInt } from "node:crypto";
 import type { Peer } from "crossws";
-import { desc, eq, inArray, sql } from "drizzle-orm";
+import { desc, eq, inArray, notExists, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import * as v from "valibot";
 import { canonicalSongId, catalogSong } from "../src/catalog";
 import { totalOf, validMods } from "../src/modifiers";
 import { LEVELS } from "../src/modules";
-import type { PlayerName } from "../src/plays";
+import type { Page, PlayerName } from "../src/plays";
 import {
   type Match,
   type MatchPlay,
+  type PlayedRoom,
   ROOM_PLAYERS,
   type RoomChart,
   type RoomPage,
@@ -79,6 +81,7 @@ const MATCH_LIMIT = 20 * 60_000; // a match nobody ends is over after this
 const SCORES_PUSH = 1000; // the room and the site hear of scores this often at most
 const CHAT_PAUSE = 500;
 const PAGE_MATCHES = 100;
+const PAGE_ROOMS = 10;
 const ID_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 // a scheme or www. and what follows, or anything ending like a domain
 const URLS = /(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S*|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?/giu;
@@ -849,4 +852,59 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
     matches,
     standings: [...standings.values()].sort((a, b) => b.wins - a.wins || b.total - a.total),
   };
+}
+
+/** The rooms that played, the one that played last first, with how many matches, who played them and which songs. */
+export async function playedRooms(offset: number): Promise<Page<PlayedRoom>> {
+  const { matches } = t;
+  const later = alias(matches, "later");
+  // a room's last match is the one no match of the same room follows, found walking matches from the latest
+  const lasts = await db
+    .select({ room: matches.room, name: matches.name, played: matches.played })
+    .from(matches)
+    .where(
+      notExists(
+        db
+          .select({ id: later.id })
+          .from(later)
+          .where(
+            sql`${later.room} = ${matches.room} and (${later.played}, ${later.id}) > (${matches.played}, ${matches.id})`,
+          ),
+      ),
+    )
+    .orderBy(desc(matches.played), desc(matches.id))
+    .limit(PAGE_ROOMS + 1)
+    .offset(offset);
+  const shown = lasts.slice(0, PAGE_ROOMS);
+  const ids = shown.map((last) => last.room);
+  if (!ids.length) return { items: [], more: false };
+  const [played, players] = await Promise.all([
+    db
+      .select({
+        room: matches.room,
+        matches: sql<number>`count(*)::int`,
+        songs: sql<string[]>`array_agg(${matches.song} order by ${matches.played} desc)`,
+      })
+      .from(matches)
+      .where(inArray(matches.room, ids))
+      .groupBy(matches.room),
+    db
+      .selectDistinct({ room: matches.room, who: NAME })
+      .from(matches)
+      .innerJoin(t.match_plays, eq(t.match_plays.match, matches.id))
+      .innerJoin(t.players, eq(t.players.key, t.match_plays.key))
+      .where(inArray(matches.room, ids)),
+  ]);
+  const items = shown.map(({ room, name, played: last }) => {
+    const of = played.find((each) => each.room === room)!;
+    return {
+      id: room,
+      name,
+      last,
+      matches: of.matches,
+      songs: [...new Set(of.songs)],
+      players: players.filter((each) => each.room === room).map((each) => each.who),
+    };
+  });
+  return { items, more: lasts.length > PAGE_ROOMS };
 }

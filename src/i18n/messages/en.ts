@@ -263,6 +263,8 @@ export const en = {
     standings: "Standings",
     wins: "Wins",
     matches: "Matches",
+    played: "Recently played",
+    matchCount: (n: number) => (n === 1 ? "1 match" : `${n} matches`),
     total: "Total",
     latest: (chart: string, ranking: string) => `Latest match, ${chart}: ${ranking}`,
     watch: "Watch",

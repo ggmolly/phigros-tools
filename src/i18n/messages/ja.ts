@@ -263,6 +263,8 @@ export const ja = {
     standings: "順位表",
     wins: "勝利",
     matches: "マッチ",
+    played: "最近の対戦",
+    matchCount: (n: number) => `${n} マッチ`,
     total: "合計",
     latest: (chart: string, ranking: string) => `最新のマッチ、${chart}：${ranking}`,
     watch: "観戦",

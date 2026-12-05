@@ -263,6 +263,8 @@ export const ko = {
     standings: "순위표",
     wins: "승리",
     matches: "매치",
+    played: "최근 플레이",
+    matchCount: (n: number) => `매치 ${n}회`,
     total: "합계",
     latest: (chart: string, ranking: string) => `최근 매치, ${chart}: ${ranking}`,
     watch: "관전",

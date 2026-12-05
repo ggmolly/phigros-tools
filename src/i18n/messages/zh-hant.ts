@@ -261,6 +261,8 @@ export const zhHant = {
     standings: "排名",
     wins: "勝場",
     matches: "對局",
+    played: "最近的房間",
+    matchCount: (n: number) => `${n} 場對局`,
     total: "總分",
     latest: (chart: string, ranking: string) => `最近一局，${chart}：${ranking}`,
     watch: "觀戰",

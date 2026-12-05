@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { game } from "./game";
-import { api, type PlayerName } from "./plays";
+import { api, type Page, type PlayerName } from "./plays";
 
 /**
  * Multiplayer rooms of Phigros++ (server/rooms.ts): players of a room play the chart its host picks at the same time.
@@ -124,12 +124,32 @@ export interface RoomPage {
   standings: Standing[];
 }
 
+/** A room that played, in the list of rooms: its songs from the one it played last. */
+export interface PlayedRoom {
+  id: string;
+  name: string;
+  /** When its last match ended, in ms. */
+  last: number;
+  matches: number;
+  players: PlayerName[];
+  songs: string[];
+}
+
 /** The link that opens Phigros++ in a room. */
 export const roomLink = (id: string) => `phigrospp://room/${id}`;
 
-export const getRooms = createServerFn({ method: "GET" }).handler(
-  async () => (await api<RoomSummary[]>("/api/rooms")) ?? [],
-);
+/** The rooms that played, after the first `offset` of them. */
+export const fetchPlayedRooms = (offset: number): Promise<Page<PlayedRoom>> =>
+  fetch(`/api/rooms/past?offset=${offset}`).then((response) => response.json());
+
+/** The open rooms, and the first rooms that played. */
+export const getRooms = createServerFn({ method: "GET" }).handler(async () => {
+  const [open, played] = await Promise.all([
+    api<RoomSummary[]>("/api/rooms"),
+    api<Page<PlayedRoom>>("/api/rooms/past"),
+  ]);
+  return { open: open ?? [], played: played ?? { items: [], more: false } };
+});
 
 /** A room with the colour of the song it plays or played last, null for an unknown id. */
 export const getRoom = createServerFn({ method: "GET" })
