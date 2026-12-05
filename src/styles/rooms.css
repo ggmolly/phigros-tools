@@ -159,3 +159,7 @@
 .match time {
   font-size: 0.9375rem;
 }
+/* takes a Watch link's room in a match without replays, so every match's columns line up */
+.room-no-watch {
+  visibility: hidden;
+}

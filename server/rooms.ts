@@ -1,6 +1,6 @@
 import { randomInt } from "node:crypto";
 import type { Peer } from "crossws";
-import { desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import * as v from "valibot";
 import { canonicalSongId, catalogSong } from "../src/catalog";
 import { totalOf, validMods } from "../src/modifiers";
@@ -24,6 +24,7 @@ import { moved } from "./friends";
 import { log } from "./log";
 import { clean, NAME } from "./players";
 import { announce, queueMatch } from "./queue";
+import { proven } from "./replays";
 import * as t from "./schema";
 import { serial } from "./serial";
 import { Auth, Base64, count, fail, failed, greet, heard, send, text } from "./socket";
@@ -786,14 +787,21 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
     .where(eq(t.matches.room, id))
     .orderBy(desc(t.matches.played), desc(t.matches.id))
     .limit(PAGE_MATCHES);
+  const { key, level, score, mods } = t.match_plays;
+  const proof = proven({ key, song: t.matches.song, level, score, mods });
   const rows = await db
-    .select({ of: t.matches, play: t.match_plays, who: NAME })
+    .select({
+      of: t.matches,
+      play: t.match_plays,
+      who: NAME,
+      replay: sql<string | null>`(${proof})`,
+    })
     .from(t.matches)
     .innerJoin(t.match_plays, eq(t.match_plays.match, t.matches.id))
     .innerJoin(t.players, eq(t.players.key, t.match_plays.key))
     .where(inArray(t.matches.id, latest))
     .orderBy(desc(t.matches.played), desc(t.matches.id), t.match_plays.place);
-  for (const { of, play, who } of rows) {
+  for (const { of, play, who, replay } of rows) {
     name ??= of.name;
     let match = matches.at(-1);
     if (match?.id !== of.id) {
@@ -824,6 +832,7 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
       bad,
       miss,
       verified,
+      replay,
     });
     const standing = standings.get(who.id) ?? { player: who, wins: 0, matches: 0, total: 0 };
     standing.wins += rank === 1 ? 1 : 0;

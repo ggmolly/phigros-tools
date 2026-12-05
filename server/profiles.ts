@@ -1,5 +1,4 @@
 import { and, count, desc, eq, gt, lt, or, sql } from "drizzle-orm";
-import { alias } from "drizzle-orm/pg-core";
 import { HTTPError } from "nitro/h3";
 import { canonicalSongId, catalogSong } from "../src/catalog";
 import { chartRks } from "../src/metrics";
@@ -18,7 +17,7 @@ import { cached, DAY, today, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
-import { placeOf } from "./replays";
+import { placeOf, proven } from "./replays";
 import * as t from "./schema";
 import { addTotals } from "./tell";
 
@@ -134,23 +133,6 @@ function page<T>(rows: T[], limit: number): Page<T> {
   return { items: rows.slice(0, limit), more: rows.length > limit };
 }
 
-// a play shows the verified replay of the same result, when the player uploaded one
-const proof = alias(replays, "proof");
-const proven = db
-  .select({ sha256: proof.sha256 })
-  .from(proof)
-  .where(
-    and(
-      eq(proof.key, plays.key),
-      eq(proof.song, plays.song),
-      eq(proof.level, plays.level),
-      eq(proof.score, plays.score),
-      eq(proof.mods, plays.mods),
-      eq(proof.status, "verified"),
-    ),
-  )
-  .limit(1);
-
 async function recentPlays(
   key: Uint8Array,
   offset: number,
@@ -159,7 +141,7 @@ async function recentPlays(
   const rows = await db
     .select({ play: plays, replay: replays.sha256, timing: replays.timing })
     .from(plays)
-    .leftJoin(replays, eq(replays.sha256, sql`(${proven})`))
+    .leftJoin(replays, eq(replays.sha256, sql`(${proven(plays)})`))
     .where(and(eq(plays.key, key), known(plays.song)))
     .orderBy(desc(plays.played))
     .limit(limit + 1)
