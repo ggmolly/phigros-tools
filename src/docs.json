@@ -423,6 +423,11 @@
    "anchor": "ui-colours"
   },
   {
+   "name": "ui.slide(start, seconds?)",
+   "page": "mod-api/screens",
+   "anchor": "ui-slide-start-seconds"
+  },
+  {
    "name": "ui.icon(name)",
    "page": "mod-api/screens",
    "anchor": "ui-icon-name"
@@ -498,14 +503,49 @@
    "anchor": "ui-rect-parent-name-pos-size-colour-pivot"
   },
   {
+   "name": "ui.group(parent, name)",
+   "page": "mod-api/screens",
+   "anchor": "ui-group-parent-name"
+  },
+  {
+   "name": "ui.tappable(shape, fn)",
+   "page": "mod-api/screens",
+   "anchor": "ui-tappable-shape-fn"
+  },
+  {
    "name": "ui.text(parent, name, font, pos, size, fontSize, alignment, pivot?)",
    "page": "mod-api/screens",
    "anchor": "ui-text-parent-name-font-pos-size-fontsize-alignment-pivot"
   },
   {
+   "name": "ui.scoreFont()",
+   "page": "mod-api/screens",
+   "anchor": "ui-scorefont"
+  },
+  {
    "name": "ui.screen(name, order)",
    "page": "mod-api/screens",
    "anchor": "ui-screen-name-order"
+  },
+  {
+   "name": "ui.overlay(name, order)",
+   "page": "mod-api/screens",
+   "anchor": "ui-overlay-name-order"
+  },
+  {
+   "name": "ui.dialog",
+   "page": "mod-api/screens",
+   "anchor": "ui-dialog"
+  },
+  {
+   "name": "ui.paging()",
+   "page": "mod-api/screens",
+   "anchor": "ui-paging"
+  },
+  {
+   "name": "ui.danger",
+   "page": "mod-api/screens",
+   "anchor": "ui-danger"
   },
   {
    "name": "ui.view(name)",
@@ -561,6 +601,21 @@
    "name": "phigrospp.texture(bytes)",
    "page": "mod-api/the-device",
    "anchor": "phigrospp-texture-bytes"
+  },
+  {
+   "name": "phigrospp.asset(object)",
+   "page": "mod-api/the-device",
+   "anchor": "phigrospp-asset-object"
+  },
+  {
+   "name": "phigrospp.sprite(n, shape)",
+   "page": "mod-api/the-device",
+   "anchor": "phigrospp-sprite-n-shape"
+  },
+  {
+   "name": "phigrospp.click(button, fn)",
+   "page": "mod-api/the-device",
+   "anchor": "phigrospp-click-button-fn"
   },
   {
    "name": "phigrospp.share(text)",
@@ -628,6 +683,11 @@
    "anchor": "phigrospp-fetch-method-url-body-done-timeout"
   },
   {
+   "name": "phigrospp.request(method, path, body?, done)",
+   "page": "mod-api/network",
+   "anchor": "phigrospp-request-method-path-body-done"
+  },
+  {
    "name": "SocketHandlers",
    "page": "mod-api/network",
    "anchor": "sockethandlers"
@@ -638,9 +698,9 @@
    "anchor": "phigrospp-socket-url-handlers"
   },
   {
-   "name": "phigrospp.channel(path, domain, heard, closed)",
+   "name": "phigrospp.channel(path, domain, heard, closed, kept?)",
    "page": "mod-api/network",
-   "anchor": "phigrospp-channel-path-domain-heard-closed"
+   "anchor": "phigrospp-channel-path-domain-heard-closed-kept"
   },
   {
    "name": "phigrospp.replay.list(id, difficulty)",
@@ -748,9 +808,9 @@
    "anchor": "phigrospp-speed-x"
   },
   {
-   "name": "phigrospp.rechart(json, line?)",
+   "name": "phigrospp.rechart(json, index?)",
    "page": "mod-api/playing",
-   "anchor": "phigrospp-rechart-json-line"
+   "anchor": "phigrospp-rechart-json-index"
   },
   {
    "name": "phigrospp.preview(t?, rate?, silent?)",
@@ -808,9 +868,29 @@
    "anchor": "phigrospp-modifiers-fits-id-difficulty"
   },
   {
-   "name": "phigrospp.modifiers.strip(parent, mods, pos, width)",
+   "name": "phigrospp.modifiers.strip(parent, mask, pos, size, pivot?)",
    "page": "mod-api/playing",
-   "anchor": "phigrospp-modifiers-strip-parent-mods-pos-width"
+   "anchor": "phigrospp-modifiers-strip-parent-mask-pos-size-pivot"
+  },
+  {
+   "name": "phigrospp.modifiers.names(mask)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-modifiers-names-mask"
+  },
+  {
+   "name": "phigrospp.modifiers.multiplier(mask)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-modifiers-multiplier-mask"
+  },
+  {
+   "name": "phigrospp.modifiers.lanes(seed)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-modifiers-lanes-seed"
+  },
+  {
+   "name": "phigrospp.modifiers.random(seed)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-modifiers-random-seed"
   },
   {
    "name": "Song",
@@ -991,6 +1071,31 @@
    "name": "phigrospp.unbase64(s)",
    "page": "mod-api/helpers",
    "anchor": "phigrospp-unbase64-s"
+  },
+  {
+   "name": "phigrospp.crypto.sha512(s)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-crypto-sha512-s"
+  },
+  {
+   "name": "phigrospp.crypto.random(n)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-crypto-random-n"
+  },
+  {
+   "name": "phigrospp.crypto.keypair(seed)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-crypto-keypair-seed"
+  },
+  {
+   "name": "phigrospp.crypto.sign(seed, msg)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-crypto-sign-seed-msg"
+  },
+  {
+   "name": "phigrospp.crypto.x25519(secret, public?)",
+   "page": "mod-api/helpers",
+   "anchor": "phigrospp-crypto-x25519-secret-public"
   },
   {
    "name": "phigrospp.crypto.verify(pub, msg, sig)",
@@ -8121,6 +8226,32 @@
          "text": "returning a value replaces the result"
         }
        ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "skip?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(self: Unity, ...): boolean"
+        }
+       ],
+       [
+        {
+         "text": "true keeps the method from running: it returns zero and "
+        },
+        {
+         "code": true,
+         "text": "after"
+        },
+        {
+         "text": " doesn't run"
+        }
+       ]
       ]
      ]
     },
@@ -8159,13 +8290,39 @@
        "text": "after"
       },
       {
-       "text": " its arguments then its result."
+       "text": " its arguments then its result. "
+      },
+      {
+       "code": true,
+       "text": "skip"
+      },
+      {
+       "text": " runs after "
+      },
+      {
+       "code": true,
+       "text": "before"
+      },
+      {
+       "text": " with its arguments: returning true (or failing) keeps the method from running, which then returns zero (nil, false, 0) and runs no "
+      },
+      {
+       "code": true,
+       "text": "after"
+      },
+      {
+       "text": "."
       }
      ]
     },
     {
      "kind": "code",
      "text": "hook(CS.ScoreControl, \"Perfect\", {\n  before = function(self, noteCode, judgeTime) end,\n  after = function(self, noteCode, judgeTime, pos, flag, result) end,\n})",
+     "lang": "lua"
+    },
+    {
+     "kind": "code",
+     "text": "hook(CS.LevelInfo, \"UpdateInfo\", { skip = function(self, level) return level == \"SP\" end })",
      "lang": "lua"
     },
     {
@@ -12529,7 +12686,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Makes anything a button."
+       "text": "Makes anything a button, as "
+      },
+      {
+       "code": true,
+       "text": "ui.tappable"
+      },
+      {
+       "text": " does."
       }
      ]
     },
@@ -12707,6 +12871,36 @@
        ],
        []
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "fun(on: boolean)"
+      },
+      {
+       "text": " (tick)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
+      },
+      {
+       "text": " (width)"
+      }
      ]
     },
     {
@@ -12922,6 +13116,110 @@
      "spans": [
       {
        "text": "What they're drawn in, and a level's plate."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.slide(start, seconds?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "How far a move begun at "
+      },
+      {
+       "code": true,
+       "text": "start"
+      },
+      {
+       "text": " (a "
+      },
+      {
+       "code": true,
+       "text": "now()"
+      },
+      {
+       "text": ") and lasting "
+      },
+      {
+       "code": true,
+       "text": "seconds"
+      },
+      {
+       "text": " went, from 0 to 1, slow at both ends: 0.35 seconds when left out, as panels and pages slide."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local start = now()\non(\"update\", function() box.color = { 1, 1, 1, ui.slide(start, 2) } end) -- fades in over 2 seconds",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "start"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seconds?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
       }
      ]
     },
@@ -13238,7 +13536,7 @@
     },
     {
      "kind": "code",
-     "text": "on(\"scene\", function(name)\n  if name == \"SongSelector\" then ui.barButton(\"search\", \"Search\", function() toast(\"Searching\") end) end\nend)",
+     "text": "on(\"scene\", function(name)\n  if name == \"SongSelector\" then ui.barButton(\"star\", \"Favourites\", function() toast(\"Favourites\") end) end\nend)",
      "lang": "lua"
     },
     {
@@ -14465,6 +14763,184 @@
      "spans": [
       {
        "code": true,
+       "text": "ui.group(parent, name)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "An empty object at its parent's bottom left, to hold others: destroying it takes them all."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local row = ui.group(parent, \"my-row\")\nui.rect(row, \"my-dot\", { 20, 20 }, { 10, 10 }, ui.colours.red)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "RectTransform"
+      },
+      {
+       "text": " (group)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.tappable(shape, fn)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Makes a graphic ("
+      },
+      {
+       "code": true,
+       "text": "ui.rect"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "ui.text"
+      },
+      {
+       "text": "...) a button running "
+      },
+      {
+       "code": true,
+       "text": "fn"
+      },
+      {
+       "text": " when tapped."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "ui.tappable(ui.rect(parent, \"my-tap\", { 0, 0 }, { 200, 80 }, { 0, 0, 0, 0 }), function() toast(\"Tapped\") end)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "shape"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun()"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.text(parent, name, font, pos, size, fontSize, alignment, pivot?)"
       }
      ]
@@ -14655,6 +15131,44 @@
      "spans": [
       {
        "code": true,
+       "text": "ui.scoreFont()"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The font of the score, in a song."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "on(\"song\", function() ui.text(canvas, \"my-label\", ui.scoreFont(), { 40, 40 }, { 0, 0 }, 32, 3).text = \"Hi\" end)",
+     "lang": "lua"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Unity"
+      },
+      {
+       "text": " (font)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.screen(name, order)"
       }
      ]
@@ -14754,6 +15268,208 @@
       },
       {
        "text": " (width)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.overlay(name, order)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A canvas over everything in screen pixels, with no scaling and taking no taps: what's drawn over a song."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local canvas = ui.overlay(\"my-hud\", 32000).transform\nui.text(canvas, \"my-label\", ui.scoreFont(), { 40, 40 }, { 0, 0 }, 32, 3).text = \"Hi\"",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "order"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "canvases of a higher order are drawn over"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "GameObject"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.dialog"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "GameObject?"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The dialog shown ("
+      },
+      {
+       "code": true,
+       "text": "ui.confirm"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "ui.choose"
+      },
+      {
+       "text": "), dead or nil when none is: what reads touches itself leaves them alone while it's open."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "if not il2cpp.alive(ui.dialog) then react(touches()) end",
+     "lang": "lua"
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.paging()"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Whether a page ("
+      },
+      {
+       "code": true,
+       "text": "ui.page"
+      },
+      {
+       "text": ") is over the song list."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(ui.paging()) --> false",
+     "lang": "lua"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "boolean"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.danger"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "Colour"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The red of buttons that delete."
       }
      ]
     },
@@ -15791,13 +16507,34 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A checkbox."
+       "text": "A checkbox ending at "
+      },
+      {
+       "code": true,
+       "text": "pos"
+      },
+      {
+       "text": ", its box before its label, both "
+      },
+      {
+       "code": true,
+       "text": "size"
+      },
+      {
+       "text": " high: "
+      },
+      {
+       "code": true,
+       "text": "fn"
+      },
+      {
+       "text": " runs when either is tapped. Returns what ticks it or not, and how wide it is."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "ui.checkbox(parent, \"my-check\", font, { 600, 40 }, 32, \"Mirror\", mirrored, function() mirrored = not mirrored end)",
+     "text": "local tick\ntick = ui.checkbox(parent, \"my-check\", font, { 600, 40 }, 32, \"Mirror\", mirrored, function()\n  mirrored = not mirrored\n  tick(mirrored)\nend)",
      "lang": "lua"
     },
     {
@@ -15937,6 +16674,36 @@
        []
       ]
      ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "fun(on: boolean)"
+      },
+      {
+       "text": " (tick)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
+      },
+      {
+       "text": " (width)"
+      }
+     ]
     }
    ]
   },
@@ -16010,6 +16777,263 @@
        "code": true,
        "text": "Texture2D"
       }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.asset(object)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Keeps a texture or sprite made by a mod until the next reload: Unity destroys those nothing uses when scenes change. Returns it."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local sprite = phigrospp.asset(CS.UnityEngine.Sprite.Create(texture, { 0, 0, 64, 64 }, { 0.5, 0.5 }))",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "object"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Unity"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.sprite(n, shape)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A white "
+      },
+      {
+       "code": true,
+       "text": "n"
+      },
+      {
+       "text": " by "
+      },
+      {
+       "code": true,
+       "text": "n"
+      },
+      {
+       "text": " sprite drawn from "
+      },
+      {
+       "code": true,
+       "text": "shape(x, y)"
+      },
+      {
+       "text": ", the distance in pixels from a pixel to the shape's edge (negative inside), its centre at 0, 0. The Image showing it tints it."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local disc = phigrospp.sprite(64, function(x, y) return math.sqrt(x * x + y * y) - 30 end)\nui.rect(parent, \"my-dot\", { 0, 0 }, { 64, 64 }, ui.colours.gold).sprite = disc",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "n"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "shape"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(x: number, y: number): number"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Sprite"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.click(button, fn)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Runs "
+      },
+      {
+       "code": true,
+       "text": "fn"
+      },
+      {
+       "text": " when a Button of the game's UI is tapped, as "
+      },
+      {
+       "code": true,
+       "text": "ui.tappable"
+      },
+      {
+       "text": " does for a graphic: in a coroutine, so it can wait for a dialog, and not again while it waits."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local bar = CS.UnityEngine.Object.FindObjectOfType(CS.PlayerBarControl)\nphigrospp.click(bar:GetComponent(CS.UnityEngine.UI.Button), function() toast(\"Hi\") end)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "button"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun()"
+        }
+       ],
+       []
+      ]
      ]
     },
     {
@@ -16778,6 +17802,111 @@
      "spans": [
       {
        "code": true,
+       "text": "phigrospp.request(method, path, body?, done)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.fetch"
+      },
+      {
+       "text": " to a path of phigros.tools."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.request(\"GET\", \"/api/rooms\", nil, function(status, body)\n  if status == 200 then print(#phigrospp.json.decode(body)) end\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "method"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "path"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "body?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "done"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(status: integer, body: string)"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "SocketHandlers"
       }
      ]
@@ -16942,7 +18071,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.channel(path, domain, heard, closed)"
+       "text": "phigrospp.channel(path, domain, heard, closed, kept?)"
       }
      ]
     },
@@ -17021,6 +18150,49 @@
       },
       {
        "text": " url instead."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A "
+      },
+      {
+       "code": true,
+       "text": "kept"
+      },
+      {
+       "text": " channel follows the profile: it's made once there's one, again a while after it dropped (a second, twice as long each time up to a minute), and closed when the profile changes, "
+      },
+      {
+       "code": true,
+       "text": "closed(true)"
+      },
+      {
+       "text": " then. Its "
+      },
+      {
+       "code": true,
+       "text": "send"
+      },
+      {
+       "text": " does nothing while it's down, "
+      },
+      {
+       "code": true,
+       "text": "close()"
+      },
+      {
+       "text": " ends it until "
+      },
+      {
+       "code": true,
+       "text": "open()"
+      },
+      {
+       "text": " or another profile."
       }
      ]
     },
@@ -17104,7 +18276,26 @@
        [
         {
          "code": true,
-         "text": "function"
+         "text": "fun(moved: boolean?)"
+        }
+       ],
+       [
+        {
+         "text": "moved: a kept channel closed for another profile"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "kept?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
         }
        ],
        []
@@ -17119,7 +18310,7 @@
       },
       {
        "code": true,
-       "text": "{ send: fun(message: table\\|string, binary?: boolean), close: fun() }"
+       "text": "{ send: fun(message: table\\|string, binary?: boolean), close: fun(), open: fun() }"
       }
      ]
     }
@@ -17658,14 +18849,49 @@
        "text": "t"
       },
       {
-       "text": " is its song time) and "
+       "text": " is its song time), "
       },
       {
        "code": true,
        "text": "cursor"
       },
       {
-       "text": ", the frame it's at."
+       "text": " the frame it's at (0 before the first), "
+      },
+      {
+       "code": true,
+       "text": "path"
+      },
+      {
+       "text": " its file (nil for a stream), "
+      },
+      {
+       "code": true,
+       "text": "stream"
+      },
+      {
+       "text": " the player followed ("
+      },
+      {
+       "code": true,
+       "text": "replay.follow"
+      },
+      {
+       "text": "), "
+      },
+      {
+       "code": true,
+       "text": "paused"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "speed"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -17682,7 +18908,7 @@
       },
       {
        "code": true,
-       "text": "{ frames: { t: number }[], cursor: integer }?"
+       "text": "{ frames: { t: number }[], cursor: integer, path: string?, stream: string?, paused: boolean, speed: number }?"
       }
      ]
     },
@@ -18781,7 +20007,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.rechart(json, line?)"
+       "text": "phigrospp.rechart(json, index?)"
       }
      ]
     },
@@ -18800,7 +20026,7 @@
       },
       {
        "code": true,
-       "text": "line"
+       "text": "index"
       },
       {
        "text": " only that line's json, at that index (from 0). The notes from the song's time on come back unjudged. The play no longer counts ("
@@ -18854,7 +20080,7 @@
        [
         {
          "code": true,
-         "text": "line?"
+         "text": "index?"
         }
        ],
        [
@@ -19404,6 +20630,25 @@
          "text": "<path d=\"M9 7 4 12l5 5...\"/>"
         }
        ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "excludes"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "the bit of the one it can't go with, 0 for none: HR's is EZ's"
+        }
+       ]
       ]
      ]
     },
@@ -19734,7 +20979,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.modifiers.strip(parent, mods, pos, width)"
+       "text": "phigrospp.modifiers.strip(parent, mask, pos, size, pivot?)"
       }
      ]
     },
@@ -19746,16 +20991,23 @@
       },
       {
        "code": true,
-       "text": "width"
+       "text": "size"
       },
       {
-       "text": " wide."
+       "text": " wide and high, placed like "
+      },
+      {
+       "code": true,
+       "text": "ui.place"
+      },
+      {
+       "text": ": returns the row's RectTransform, as wide as the plates."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "phigrospp.modifiers.strip(row, 16 | 8, { 20, 30 }, 48)",
+     "text": "local row = phigrospp.modifiers.strip(parent, 16 | 8, { 20, 30 }, 48)\nprint(row.sizeDelta.x) --> 103.2",
      "lang": "lua"
     },
     {
@@ -19793,7 +21045,7 @@
        [
         {
          "code": true,
-         "text": "mods"
+         "text": "mask"
         }
        ],
        [
@@ -19823,7 +21075,7 @@
        [
         {
          "code": true,
-         "text": "width"
+         "text": "size"
         }
        ],
        [
@@ -19833,7 +21085,323 @@
         }
        ],
        []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pivot?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "RectTransform"
+      },
+      {
+       "text": " (row)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.modifiers.names(mask)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Their short names."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.modifiers.names(16 | 8)) --> HR HD",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "mask"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.modifiers.multiplier(mask)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "What they make of a score, as it's shown."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.modifiers.multiplier(16 | 8)) --> ×1.12",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "mask"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.modifiers.lanes(seed)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Random's shuffle of a seed: "
+      },
+      {
+       "code": true,
+       "text": "lanes[i + 1]"
+      },
+      {
+       "text": " is the lane the notes of lane "
+      },
+      {
+       "code": true,
+       "text": "i"
+      },
+      {
+       "text": " go to, 5 lanes counted from 0."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(table.concat(phigrospp.modifiers.lanes(83612), \" \")) --> 4 0 1 2 3",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seed"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "integer[]"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.modifiers.random(seed)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "What gives the next 32 random bits of a seed each call (mulberry32), the same ones for the same seed."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local next = phigrospp.modifiers.random(42)\nprint(next() % 6 + 1) -- a die",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seed"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "fun(): integer"
+      }
      ]
     }
    ]
@@ -20192,7 +21760,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Whether the player can play a chart of the game: they have it unlocked."
+       "text": "Whether the player can play a chart of the game: they have it unlocked. nil when the game doesn't list that level for the song."
       }
      ]
     },
@@ -20257,7 +21825,7 @@
       },
       {
        "code": true,
-       "text": "boolean"
+       "text": "boolean?"
       }
      ]
     },
@@ -20705,6 +22273,112 @@
       },
       {
        "text": " (in a coroutine) instead of opening a song list."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A chapter also takes "
+      },
+      {
+       "code": true,
+       "text": "subtitle"
+      },
+      {
+       "text": " (under its title), "
+      },
+      {
+       "code": true,
+       "text": "banner"
+      },
+      {
+       "text": " (its card's text, the title when left out), "
+      },
+      {
+       "code": true,
+       "text": "blur"
+      },
+      {
+       "text": " (the blurred cover, the cover's when left out), "
+      },
+      {
+       "code": true,
+       "text": "after"
+      },
+      {
+       "text": " (the code of the chapter it's shown after) and, from a url, "
+      },
+      {
+       "code": true,
+       "text": "files"
+      },
+      {
+       "text": " (each path's SHA-512 in hex, which a signed chapter needs for every file). A song also takes "
+      },
+      {
+       "code": true,
+       "text": "preview"
+      },
+      {
+       "text": " (the seconds its preview plays, "
+      },
+      {
+       "code": true,
+       "text": "{ 0, 15 }"
+      },
+      {
+       "text": " when left out), "
+      },
+      {
+       "code": true,
+       "text": "price"
+      },
+      {
+       "text": " (in MB of data, bought like the game's songs, 0 is free) and "
+      },
+      {
+       "code": true,
+       "text": "music"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "cover"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "blur"
+      },
+      {
+       "text": ": paths in place of its folder's "
+      },
+      {
+       "code": true,
+       "text": "music.webm"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "cover.jpg"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "blur.jpg"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -22404,6 +24078,380 @@
         {
          "code": true,
          "text": "s"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.crypto.sha512(s)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The SHA-512 of bytes, 64 bytes."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.hex(phigrospp.crypto.sha512(\"hi\")):sub(1, 16)) --> 150a14ed5bea6cc7",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "s"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.crypto.random(n)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "n"
+      },
+      {
+       "text": " random bytes from the system."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local seed = phigrospp.crypto.random(32)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "n"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.crypto.keypair(seed)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The Ed25519 public key (32 bytes) of a 32 byte seed."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local public = phigrospp.crypto.keypair(seed)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seed"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.crypto.sign(seed, msg)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The Ed25519 signature (64 bytes) of a message by the key of a 32 byte seed."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local sig = phigrospp.crypto.sign(seed, data)\nprint(phigrospp.crypto.verify(phigrospp.crypto.keypair(seed), data, sig)) --> true",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seed"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "msg"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.crypto.x25519(secret, public?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "X25519: the public key of a 32 byte secret, or with another's public key the secret both share."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local mine = phigrospp.crypto.random(32)\nlocal shared = phigrospp.crypto.x25519(mine, theirs)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "secret"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "public?"
         }
        ],
        [
