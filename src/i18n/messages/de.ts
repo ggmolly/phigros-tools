@@ -200,6 +200,7 @@ export const de = {
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `RKS ${rks} seit ${date}${rank ? `, Rang #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "Spielstand synchronisiert",
+    unlisted: "Nicht gelistet",
   },
   leaderboard: {
     players: "Spieler",

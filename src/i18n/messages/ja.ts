@@ -199,6 +199,7 @@ export const ja = {
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `${date} から RKS ${rks}${rank ? `、順位 #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "セーブ同期",
+    unlisted: "非公開",
   },
   leaderboard: {
     players: "プレイヤー",

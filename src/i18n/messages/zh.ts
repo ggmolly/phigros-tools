@@ -198,6 +198,7 @@ export const zh = {
     recap: (rks: string, date: string, rank?: [string, string]) =>
       `自 ${date} 起 RKS ${rks}${rank ? `，排名 #${rank[0]} → #${rank[1]}` : ""}`,
     synced: "存档同步于",
+    unlisted: "未公开",
   },
   leaderboard: {
     players: "玩家",
