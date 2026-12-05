@@ -23,7 +23,9 @@ function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
   if (new TextDecoder().decode(bytes.subarray(9, revisionEnd)) !== catalogRevision)
     return undefined;
   const keys = catalogSongs.flatMap((song) =>
-    LEVELS.flatMap((level, index) => (song.constants[index] == null ? [] : `${song.id}:${level}`)),
+    LEVELS.flatMap((level, index) =>
+      song.constants[index] == null || song.unranked ? [] : `${song.id}:${level}`,
+    ),
   );
   if (keys.length !== count || bytes.length !== revisionEnd + count * dims) return undefined;
   const raw = new Int8Array(bytes.buffer, bytes.byteOffset + revisionEnd, count * dims);
