@@ -9,7 +9,7 @@ import { topics } from "../src/topics";
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
-import { followGame, GAME_DIR, loadGame } from "./game";
+import { chartOf, followGame, GAME_DIR, loadGame } from "./game";
 import { refreshIos } from "./ios";
 import { flush, log } from "./log";
 import { refreshMods } from "./mods";
@@ -57,7 +57,7 @@ function replay(
   frames: ReplayFrame[],
   fields: readonly (typeof RESULT)[number][] = RESULT,
 ) {
-  const chart = `${CHARTS}/${song}/${level}.phc`;
+  const chart = `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`;
   if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
   const { mods, seed, mirror } = header;
   const played = modChart(decodePhc(new Uint8Array(readFileSync(chart))), mods, seed, mirror === 1);

@@ -80,7 +80,7 @@ function ReplayPage() {
       );
     Promise.all([
       bytes(`/api/replays/${encodeURIComponent(id)}`),
-      bytes(gameFile(`/chart-data/${encodeURIComponent(info.song)}/${info.level}.phc`)),
+      bytes(gameFile(`/chart-data/${encodeURIComponent(info.song)}/${info.chart}.phc`)),
     ])
       .then(([file, data]) => {
         const replay = decodeReplay(new Uint8Array(file), true);
@@ -91,7 +91,7 @@ function ReplayPage() {
         setChart({ raw, parsed: parseChart(raw) });
       })
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));
-  }, [id, info.song, info.level, t]);
+  }, [id, info.song, info.chart, t]);
 
   const song = catalogSong(info.song);
   const level = info.level as LevelName;
