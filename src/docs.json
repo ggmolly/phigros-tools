@@ -728,6 +728,11 @@
    "anchor": "phigrospp-replay-bests-list"
   },
   {
+   "name": "phigrospp.replay.action(icon, fn)",
+   "page": "mod-api/replays",
+   "anchor": "phigrospp-replay-action-icon-fn"
+  },
+  {
    "name": "phigrospp.replay.chunk(from)",
    "page": "mod-api/replays",
    "anchor": "phigrospp-replay-chunk-from"
@@ -9400,7 +9405,11 @@
          "text": "a replay was recorded or deleted"
         }
        ],
-       []
+       [
+        {
+         "text": "its path"
+        }
+       ]
       ],
       [
        [
@@ -19301,6 +19310,77 @@
      "spans": [
       {
        "code": true,
+       "text": "phigrospp.replay.action(icon, fn)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A button of the replays' page (the clock next to the song list's Play), left of its bin, shown for the player's own replays: the function gets the chosen one's header."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.replay.action(\"send\", function(header)\n  toast((\"%s %s: %07d\"):format(header.id, header.difficulty, header.score))\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "icon"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Icon"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(header: table)"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "phigrospp.replay.chunk(from)"
       }
      ]
@@ -22754,7 +22834,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Starts a chart of the game or of a custom song from any screen as its song list does, with these modifiers (none when left out) instead of the player's picks."
+       "text": "Starts a chart of the game or of a custom song from any screen as its song list does, with these modifiers (none when left out) instead of the player's picks. Random without a seed shuffles with a new one, as the song list's Play does. "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.play(id, difficulty, phigrospp.modifiers.pick())"
+      },
+      {
+       "text": " plays with the player's picks."
       }
      ]
     },
