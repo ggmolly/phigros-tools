@@ -6936,7 +6936,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs, the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the song from any chapter, with no modifiers, once its level is unlocked. The bar has room for one button, so Favourites isn't shown in PhiZone's chapter, where Search takes it."
+       "text": "Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs, the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the song from any chapter, with the modifiers the player picked, once its level is unlocked. The bar has room for one button, so Favourites isn't shown in PhiZone's chapter, where Search takes it."
       }
      ]
     },
