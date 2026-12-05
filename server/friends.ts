@@ -1,5 +1,5 @@
 import type { Peer } from "crossws";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
@@ -39,7 +39,7 @@ import { Auth, Base64, count, fail, failed, greet, heard, limiter, send, text } 
  */
 
 const DOMAIN = "phigros.tools friends v1\0"; // the key signs requests, replays and rooms too
-const MAX_ASKED = 200; // friends and requests sent
+const MAX_ASKED = 200; // friends and requests sent, and requests a player waits to answer
 const AWAY = 30_000; // how long a player whose connection dropped stays online
 const ANNOUNCE = 2000; // a player's friends hear how they are this often at most
 /** How many times a minute a player may ask for each of these. */
@@ -225,6 +225,12 @@ export async function befriend(who: Who, typed: string) {
     .returning();
   // asking again changes nothing, and tells nobody
   if (!added.length) return;
+  // past the requests a player can wait to answer, the oldest goes: their friends stay
+  await db.execute(sql`delete from ${friends} where (${friends.player}, ${friends.friend}) in (
+    select a.player, a.friend from ${friends} a
+    where a.friend = ${key}
+      and not exists (select 1 from ${friends} b where b.player = a.friend and b.friend = a.player)
+    order by a.added desc offset ${MAX_ASKED})`);
   log.info("friends.add", { player: who.player.id, friend: playerId(key) });
   await Promise.all([tell(online.get(playerId(key))), tell(online.get(who.player.id))]);
 }
