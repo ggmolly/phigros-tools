@@ -5,6 +5,8 @@ import { log } from "./log";
 
 /** The queue of uploaded replays waiting to be judged (server/worker.ts), by their sha256. */
 export const VERIFY_QUEUE = "replays.verify";
+/** The replays the worker couldn't judge, with why, until an admin retries or drops them (/admin, Tools). */
+export const DEAD_QUEUE = "replays.dead";
 /** Asks for the mod catalog to be read again now (server/mods.ts), as a mod's release came out. */
 export const CATALOG_QUEUE = "catalog.refresh";
 /** What changed, from the server or the worker, for the pages following it (server/live.ts). */
@@ -27,6 +29,7 @@ export function openQueue(): Promise<ConfirmChannel> {
     })
     .then(async (opened) => {
       await opened.assertQueue(VERIFY_QUEUE, { durable: true });
+      await opened.assertQueue(DEAD_QUEUE, { durable: true });
       await opened.assertQueue(CATALOG_QUEUE);
       await opened.assertExchange(EVENTS, "fanout", { durable: false });
       await opened.assertQueue(POSTS_QUEUE, { durable: true });
@@ -54,6 +57,41 @@ export async function queueVerify(sha256: string) {
   } catch (error) {
     log.error("queue.verify.failed", { sha256, error });
   }
+}
+
+export interface DeadLetter {
+  sha256: string;
+  reason: string;
+  at: number;
+}
+
+/** Puts a replay the worker couldn't judge aside, with why. */
+export async function deadLetter(sha256: string, reason: string) {
+  const opened = await openQueue();
+  const letter: DeadLetter = { sha256, reason, at: Date.now() };
+  opened.sendToQueue(DEAD_QUEUE, Buffer.from(JSON.stringify(letter)), { persistent: true });
+  await opened.waitForConfirms();
+}
+
+/**
+ * Takes out the dead letters `taken` picks and puts the others back, in their order. With none picked it only reads
+ * them: what /admin lists.
+ */
+export async function deadLetters(taken: (letter: DeadLetter) => boolean = () => false) {
+  const opened = await openQueue();
+  const read: { letter: DeadLetter; take: boolean }[] = [];
+  const kept: amqp.GetMessage[] = [];
+  // what's read stays unacknowledged until all are: none comes back before the end
+  for (let got = await opened.get(DEAD_QUEUE); got; got = await opened.get(DEAD_QUEUE)) {
+    const letter = JSON.parse(got.content.toString()) as DeadLetter;
+    const take = taken(letter);
+    read.push({ letter, take });
+    if (take) opened.ack(got);
+    else kept.push(got);
+  }
+  // one by one: the channel may hold a replay the worker is judging, which isn't theirs to put back
+  for (const message of kept) opened.nack(message, false, true);
+  return read;
 }
 
 /** Asks the worker to read the mod catalog again. A lost ask only waits for its next quarter hour. */

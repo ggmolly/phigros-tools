@@ -1,4 +1,4 @@
-import { readdir, stat, statfs } from "node:fs/promises";
+import { readdir, rm, stat, statfs } from "node:fs/promises";
 import { basename } from "node:path";
 import {
   and,
@@ -26,7 +26,15 @@ import * as live from "./live";
 import { build, log, logged } from "./log";
 import { github, MODS_DIR } from "./mods";
 import { fold, mayHold, rolesOf } from "./players";
-import { CATALOG_QUEUE, openQueue, queueCatalog, queueVerify, VERIFY_QUEUE } from "./queue";
+import {
+  CATALOG_QUEUE,
+  DEAD_QUEUE,
+  deadLetters,
+  openQueue,
+  queueCatalog,
+  queueVerify,
+  VERIFY_QUEUE,
+} from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
 import * as rooms from "./rooms";
 import {
@@ -453,7 +461,7 @@ export function storage() {
         (queue) =>
           queue &&
           Promise.all(
-            [VERIFY_QUEUE, CATALOG_QUEUE].map(async (name) => ({
+            [VERIFY_QUEUE, DEAD_QUEUE, CATALOG_QUEUE].map(async (name) => ({
               name,
               waiting: (await queue.checkQueue(name)).messageCount,
             })),
@@ -581,6 +589,20 @@ export const offered = cached(
   minutely,
 );
 
+/** The replays the worker couldn't judge, the last put aside first, each once with why and what it is. */
+async function dead() {
+  const letters = new Map((await deadLetters()).map(({ letter }) => [letter.sha256, letter]));
+  if (!letters.size) return [];
+  const found = await db
+    .select(REPLAY)
+    .from(replays)
+    .innerJoin(players, eq(players.key, replays.key))
+    .where(inArray(replays.sha256, [...letters.keys()]));
+  return found
+    .map((replay) => ({ ...replay, ...letters.get(replay.sha256)! }))
+    .sort((a, b) => b.at - a.at);
+}
+
 // the days a query asks for: the days' totals are kept for good, a year of them is the most drawn
 const span = (query: Asked) => Math.min(365, Math.max(1, Math.floor(Number(query.days)) || 30));
 
@@ -596,6 +618,7 @@ export const ASKED = {
   replay: (query: Asked) => replayOf(String(query.q ?? "")),
   replays: replaysOf,
   marks: () => db.select().from(error_marks),
+  dead,
 };
 
 const Mark = v.object({
@@ -625,6 +648,28 @@ export const DONE = {
   // every unverified replay of a game version
   judgeAll: (game: string) => judge(eq(replays.game, Number(game))),
   catalog: () => queueCatalog(),
+  // a dead letter, or all of them for an empty text, judged again
+  async retryDead(sha256: string) {
+    const taken = await deadLetters((letter) => !sha256 || letter.sha256 === sha256);
+    const again = new Set(taken.filter(({ take }) => take).map(({ letter }) => letter.sha256));
+    await Promise.all([...again].map(queueVerify));
+  },
+  // a dead letter, or all of them for an empty text, given up on: the replay and its file go too
+  async dropDead(sha256: string) {
+    const taken = await deadLetters((letter) => !sha256 || letter.sha256 === sha256);
+    const dropped = [
+      ...new Set(taken.filter(({ take }) => take).map(({ letter }) => letter.sha256)),
+    ];
+    if (!dropped.length) return;
+    // one judged since keeps its file
+    const deleted = await db
+      .delete(replays)
+      .where(and(inArray(replays.sha256, dropped), eq(replays.status, "pending")))
+      .returning({ sha256: replays.sha256 });
+    await Promise.all(
+      deleted.map(({ sha256 }) => rm(`${REPLAY_DIR}/${sha256}.pigeon`, { force: true })),
+    );
+  },
   // says an error is read or fixed (see error_marks in server/schema.ts), an empty state takes that back
   async mark(text: string, who: { id: string }) {
     const { state, ...of } = v.parse(Mark, JSON.parse(text));
