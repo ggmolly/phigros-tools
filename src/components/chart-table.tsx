@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { catalogSong, searchFold } from "../catalog";
+import { catalogSong, compareText, searchFold } from "../catalog";
 import type { SaveDocumentV1 } from "../document";
 import { useFormat, useT } from "../i18n";
 import { calculateRanking, chartRks, projectAccuracy } from "../metrics";
@@ -81,8 +81,8 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
       : row[sort as "accuracy" | "score" | "rks" | "constant"];
   rows.sort(
     sort === "title"
-      ? (a, b) => a.title.localeCompare(b.title) || a.levelIndex - b.levelIndex
-      : (a, b) => Number(value(b) ?? -1) - Number(value(a) ?? -1) || a.title.localeCompare(b.title),
+      ? (a, b) => compareText(a.title, b.title) || a.levelIndex - b.levelIndex
+      : (a, b) => Number(value(b) ?? -1) - Number(value(a) ?? -1) || compareText(a.title, b.title),
   );
   return (
     <section id="charts" className="panel records min-w-0" aria-labelledby="records-heading">

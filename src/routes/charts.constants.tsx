@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { type CatalogSong, catalogChartTotals, catalogSongs } from "../catalog";
+import { type CatalogSong, catalogChartTotals, catalogSongs, compareText } from "../catalog";
 import { type ChartRow, getChartRows } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { mmss } from "../components/chart-overview";
@@ -30,7 +30,7 @@ const hardestFirst = () =>
         constant == null ? [] : [{ song, level, constant }],
       ),
     )
-    .sort((a, b) => b.constant - a.constant || a.song.title.localeCompare(b.song.title));
+    .sort((a, b) => b.constant - a.constant || compareText(a.song.title, b.song.title));
 
 export const Route = createFileRoute("/charts/constants")({
   loader: () => getChartRows({ data: undefined }),

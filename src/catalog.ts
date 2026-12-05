@@ -89,6 +89,16 @@ export function chapterSearchText(label: string): string {
 }
 
 /**
+ * Orders text case aside, by code point: the same on the server and in every browser, whose collations disagree on
+ * CJK (localeCompare would make the server's order differ from the page's while it hydrates).
+ */
+export function compareText(a: string, b: string): number {
+  const x = a.toLowerCase();
+  const y = b.toLowerCase();
+  return x < y ? -1 : x > y ? 1 : 0;
+}
+
+/**
  * Text for search, lowercased and without accents, spaces or punctuation: "Jiang Mitiao" matches "jiangmitiao" and a
  * query is folded the same way. Fields stay apart so a query can't match across two of them.
  */
