@@ -6,8 +6,8 @@ import type { RawChart } from "./player/chart";
 /**
  * Phigros' judgement, fed a replay's frames: which notes were hit how, the score and the max combo, as the game got
  * them. A port of the game's code (Phigros 4.0.1: FingerManagement, JudgeControl, the note controls and ScoreControl)
- * where every value is an f32 and every operation rounds once, like the game's single precision code. Charts with
- * blocks and special songs' effects aren't covered.
+ * where every value is an f32 and every operation rounds once, like the game's single precision code. Special songs'
+ * effects aren't covered.
  */
 
 const f = Math.fround;
@@ -330,6 +330,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
   const result: Result = { hits: [], timeline: [], ...NO_TALLY };
   let combo = 0;
   let now = 0;
+  let before = 0;
   const total = f(byTime.length);
   // ScoreControl.Update and the result's rounding. challenge mode leaves the combo out
   const currentScore = () => {
@@ -374,6 +375,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
   const feed = (frames: ReplayFrame[]) => {
     for (const frame of frames) {
       const index = fed++;
+      before = now;
       now = frame.t;
       const dt = frame.dt;
       // a ring of the last 10, summed in its slot order like ProgressControl.Update
@@ -431,12 +433,13 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
       // JudgeControl: fingers measured against the lines as they were last frame, then taps and flicks. it waits while
       // the music doesn't play, so the notes judge themselves with the fingers it last measured
       if (now >= 0 && !frame.still) {
-        // JudgeControl.CheckBlocks: a live touch in an enabled area loses its finger
+        // JudgeControl.CheckBlocks: a live touch in an enabled area loses its finger. the areas move in their own
+        // Update after it, so they stand where the last frame drew them
         if (areas.length) {
           for (const touch of frame.touches) {
             if (lifted(touch.phase) || blocked.has(touch.id)) continue;
             const [x, y] = toWorld(touch.x, touch.y);
-            if (blocking(areas, now, x, y, areaW, 10, INSET)) blocked.add(touch.id);
+            if (blocking(areas, now, before, x, y, areaW, 10, INSET)) blocked.add(touch.id);
           }
           fingers = fingers.filter((finger) => !blocked.has(finger.id));
         }

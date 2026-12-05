@@ -160,10 +160,12 @@ export function blockPose(b: RawBlockArea, t: number, W: number, H: number): Blo
  * Whether a touch at (x, y), in the same space as blockPose, lands where an enabled area blocks it
  * (JudgeControl.TryGetBlockingBlock). Subtract areas cut holes in the others by parity, and the test is made twice:
  * on the areas as drawn, and with normal areas shrunk and subtract ones grown by `inset`. Both must block.
+ * Areas are enabled at t but stand where they were drawn at `drawn`.
  */
 export function blocking(
   areas: RawBlockArea[],
   t: number,
+  drawn: number,
   x: number,
   y: number,
   W: number,
@@ -176,8 +178,8 @@ export function blocking(
   let subtractInset = 0;
   for (const b of areas) {
     // a hidden area is parked far off the play area
-    if (!enabled(b, t) || !visible(b, t)) continue;
-    const p = blockPose(b, t, W, H);
+    if (!enabled(b, t) || !visible(b, drawn)) continue;
+    const p = blockPose(b, drawn, W, H);
     if (p.w < 1e-4 || p.h < 1e-4) continue;
     const r = (-p.rot * Math.PI) / 180;
     const [dx, dy] = [x - p.x, y - p.y];
