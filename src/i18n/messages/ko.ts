@@ -35,7 +35,6 @@ export const ko = {
   menu: {
     label: "메인 메뉴",
     songs: (n: number) => `${n}곡`,
-    played: "플레이함",
     fullCombo: "Full Combo",
   },
   home: {
@@ -459,7 +458,6 @@ export const ko = {
     chartRks: "채보 RKS",
     projectedRks: "예상 RKS",
     change: "변화",
-    localSave: "로컬 세이브",
     data: "Data",
     completionDifficulty: "달성 통계 난이도",
     catalogDiffers: "카탈로그의 게임 버전이 이 세이브와 달라 계산된 RKS는 참고용입니다.",

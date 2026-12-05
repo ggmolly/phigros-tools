@@ -3,7 +3,7 @@ import { HTTPError } from "nitro/h3";
 import { canonicalSongId, catalogSong } from "../src/catalog";
 import { chartRks } from "../src/metrics";
 import { totalOf, validMods } from "../src/modifiers";
-import { LEVELS, type LevelName } from "../src/modules";
+import { decodeSummary, LEVELS, type LevelName } from "../src/modules";
 import {
   type Activity,
   type First,
@@ -18,6 +18,7 @@ import { db, excluded, type Tx } from "./db";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
 import { placeOf, proven } from "./replays";
+import { savedSummary } from "./saves";
 import * as t from "./schema";
 import { addTotals } from "./tell";
 
@@ -234,7 +235,7 @@ const rankOf = cached(async (id: string) => {
 const pageOf = cached(async (id: string) => {
   const [row] = await db.select().from(players).where(eq(players.id, id));
   if (!row) return undefined;
-  const [played, typed, days, [totals], recent, activity] = await Promise.all([
+  const [played, typed, days, [totals], recent, activity, summary] = await Promise.all([
     db
       .select({ best: bests, status: replays.status, timing: replays.timing })
       .from(bests)
@@ -263,6 +264,7 @@ const pageOf = cached(async (id: string) => {
       .where(eq(plays.key, row.key)),
     recentPlays(row.key, 0, LIST_FIRST),
     activities(row.key, 0, LIST_FIRST),
+    savedSummary(id),
   ]);
   const top = [
     ...played.map(({ best, status, timing }) => ({ ...best, status, timing })),
@@ -302,12 +304,15 @@ const pageOf = cached(async (id: string) => {
   const ranked = counting.filter((best) => !catalogSong(best.song)!.unranked);
   for (const best of ranked.slice(0, BEST)) best.counted = true;
   for (const best of ranked.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted = true;
+  // the game's own summary of the uploaded save
+  const saved = summary && decodeSummary(summary);
   const profile: Omit<PlayerProfile, "rank"> = {
     player: { id: row.id, name: row.name, number: row.number, avatar: row.avatar },
     roles: rolesOf(row.key),
     intro: row.intro,
     background: row.background,
     rks: row.rks,
+    unlisted: row.unlisted,
     joined: row.created,
     seen: Math.max(row.seen, row.created),
     stats: {
@@ -316,6 +321,7 @@ const pageOf = cached(async (id: string) => {
       fc: counting.filter((best) => best.fc).length,
       phi: counting.filter((best) => best.score >= 1_000_000).length,
     },
+    progress: saved ? { challenge: saved.challengeModeRank, levels: saved.counts } : null,
     top,
     recent,
     activity,

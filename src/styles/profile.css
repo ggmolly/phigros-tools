@@ -16,6 +16,14 @@
 .profile-card .hero-id {
   margin-right: 0;
 }
+/* with its difficulties, the bar takes a line of its own under the headline numbers */
+.profile-card .stat-bar:has(.level-switch) {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+.profile-card .hero-intro {
+  grid-row: auto;
+}
 .profile-cleared .stat-value {
   text-shadow: 0 0 0.625rem rgb(255 255 255 / 0.45);
 }
@@ -107,15 +115,24 @@
   translate: calc(-100% - 0.5rem);
 }
 @media (max-width: 45em) {
-  .profile-card .stat-bar {
+  .profile-card .stat-bar:not(:has(.level-switch)) {
     flex-direction: row;
   }
-  .profile-card .stat-bar::before {
+  .profile-card .stat-bar:not(:has(.level-switch))::before {
     inset: 0.5rem 0;
     transform: skewX(var(--skew));
   }
   .profile-card .hero-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  }
+  .profile-card .hero-stats p {
+    white-space: nowrap;
+  }
+  /* a total goes under its count, three of them don't fit a phone's line */
+  .profile-card .stat-row .stat p {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
   .profile-card .hero-stats .stat-label {
     text-align: left;

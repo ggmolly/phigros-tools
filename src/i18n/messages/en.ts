@@ -33,7 +33,6 @@ export const en = {
   menu: {
     label: "Main menu",
     songs: (n: number) => `${n} songs`,
-    played: "Played",
     fullCombo: "Full Combo",
   },
   home: {
@@ -460,7 +459,6 @@ export const en = {
     chartRks: "Chart RKS",
     projectedRks: "Projected RKS",
     change: "Change",
-    localSave: "Local save",
     data: "Data",
     completionDifficulty: "Difficulty for completion stats",
     catalogDiffers:

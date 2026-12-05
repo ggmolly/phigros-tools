@@ -35,7 +35,6 @@ export const id = {
   menu: {
     label: "Menu utama",
     songs: (n: number) => `${n} lagu`,
-    played: "Dimainkan",
     fullCombo: "Full Combo",
   },
   home: {
@@ -463,7 +462,6 @@ export const id = {
     chartRks: "RKS Chart",
     projectedRks: "Perkiraan RKS",
     change: "Perubahan",
-    localSave: "Save lokal",
     data: "Data",
     completionDifficulty: "Tingkat kesulitan untuk statistik penyelesaian",
     catalogDiffers:

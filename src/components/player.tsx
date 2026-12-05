@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { catalogSong } from "../catalog";
+import { catalogChartTotals, catalogSong } from "../catalog";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
+import { LEVELS } from "../modules";
 import {
   type Activity,
   LIST_FIRST,
@@ -14,18 +15,59 @@ import {
 } from "../plays";
 import { Modifiers } from "./modifiers";
 import { ChartLink, PlayStatusLabel, Timing } from "./plays";
-import { Avatar, Difficulty, Rank, RoleTags, Stat, score7 } from "./primitives";
+import {
+  Avatar,
+  challengeRank,
+  Difficulty,
+  dataAmount,
+  Rank,
+  RoleTags,
+  Stat,
+  score7,
+} from "./primitives";
 
 // a player's public page in parts: their own Overview shows them around what only their save has
 
+/** The Challenge Mode level in its tier's colour, the game's badge beside the RKS. */
+function ChallengeBadge({ value }: { value: number }) {
+  const t = useT();
+  const challenge = challengeRank(value);
+  if (!challenge) return null;
+  const label = t.common.challengeMode(
+    t.common.challenge[challenge.colour.toLowerCase() as Lowercase<typeof challenge.colour>],
+    String(challenge.level),
+  );
+  return (
+    <p className={`challenge-badge challenge-${challenge.colour.toLowerCase()}`} title={label}>
+      <span className="sr-only">{label}</span>
+      <span aria-hidden="true">{challenge.level}</span>
+    </p>
+  );
+}
+
+const sum = (counts: { cleared: number; fc: number; phi: number }[]) =>
+  counts.reduce((all, count) => ({
+    cleared: all.cleared + count.cleared,
+    fc: all.fc + count.fc,
+    phi: all.phi + count.phi,
+  }));
+
 /**
- * The player's card, laid out like the Overview's: who they are, their headline numbers beside the Cleared, Full
- * Combo and Phi bar, their intro, then the smaller numbers.
+ * The player's card, laid out like the game's profile: who they are with their RKS and Challenge Mode rank, their
+ * headline numbers beside the Cleared, Full Combo and Phi bar (of every difficulty or one, from their save), their
+ * intro, then the smaller numbers. `money` is the save's Data, which only its owner sees.
  */
-export function Card({ profile }: { profile: PlayerProfile }) {
+export function Card({ profile, money }: { profile: PlayerProfile; money?: readonly number[] }) {
   const t = useT();
   const format = useFormat();
-  const { stats } = profile;
+  const { stats, progress } = profile;
+  // undefined for every difficulty
+  const [level, setLevel] = useState<number>();
+  const count =
+    level === undefined ? (progress ? sum(progress.levels) : stats) : progress!.levels[level]!;
+  const total =
+    level === undefined ? catalogChartTotals.reduce((a, b) => a + b) : catalogChartTotals[level]!;
+  const data = money && dataAmount(money);
   const details = [
     [t.profile.notesHit, format.number(stats.notes)],
     [t.profile.maxCombo, format.number(stats.maxcombo)],
@@ -56,6 +98,7 @@ export function Card({ profile }: { profile: PlayerProfile }) {
           <span className="hero-rks-label">RKS</span>
           <span className="ranking-number">{profile.rks.toFixed(3)}</span>
         </p>
+        {progress && <ChallengeBadge value={progress.challenge} />}
       </div>
       <div className="hero-stats">
         <Stat
@@ -67,12 +110,44 @@ export function Card({ profile }: { profile: PlayerProfile }) {
           value={stats.accuracy === null ? "-" : `${stats.accuracy.toFixed(2)}%`}
         />
         <Stat label={t.profile.playCount} value={stats.plays} />
+        {data && <Stat label={t.overview.data} value={data.value} total={data.unit} />}
       </div>
       <div className="stat-bar">
+        {progress && (
+          // biome-ignore lint/a11y/useSemanticElements: a fieldset's default browser styling (border/padding) would need a reset; role="group" is valid ARIA for a button group.
+          <div className="level-switch" role="group" aria-label={t.overview.completionDifficulty}>
+            {[undefined, 0, 1, 2, 3].map((index) => (
+              <button
+                key={index ?? "all"}
+                type="button"
+                className="level-switch-option"
+                aria-pressed={level === index}
+                onClick={() => setLevel(index)}
+              >
+                {index === undefined ? t.common.all : LEVELS[index]}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="stat-row">
-          <Stat label={t.common.cleared} value={stats.cleared} className="profile-cleared" />
-          <Stat label={t.menu.fullCombo} value={stats.fc} className="profile-fc" />
-          <Stat label="Phi" value={stats.phi} className="profile-phi" />
+          <Stat
+            label={t.common.cleared}
+            value={count.cleared}
+            total={progress ? total : undefined}
+            className="profile-cleared"
+          />
+          <Stat
+            label={t.menu.fullCombo}
+            value={count.fc}
+            total={progress ? total : undefined}
+            className="profile-fc"
+          />
+          <Stat
+            label="Phi"
+            value={count.phi}
+            total={progress ? total : undefined}
+            className="profile-phi"
+          />
         </div>
       </div>
       {profile.intro && <p className="hero-intro">{profile.intro}</p>}

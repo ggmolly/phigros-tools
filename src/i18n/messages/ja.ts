@@ -35,7 +35,6 @@ export const ja = {
   menu: {
     label: "メインメニュー",
     songs: (n: number) => `${n} 曲`,
-    played: "プレイ済み",
     fullCombo: "Full Combo",
   },
   home: {
@@ -460,7 +459,6 @@ export const ja = {
     chartRks: "譜面 RKS",
     projectedRks: "予測 RKS",
     change: "変化",
-    localSave: "ローカルのセーブ",
     data: "Data",
     completionDifficulty: "達成状況を表示する難易度",
     catalogDiffers:

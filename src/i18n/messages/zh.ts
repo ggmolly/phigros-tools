@@ -35,7 +35,6 @@ export const zh = {
   menu: {
     label: "主菜单",
     songs: (n: number) => `${n} 首曲目`,
-    played: "已游玩",
     fullCombo: "Full Combo",
   },
   home: {
@@ -452,7 +451,6 @@ export const zh = {
     chartRks: "谱面 RKS",
     projectedRks: "预计 RKS",
     change: "变化",
-    localSave: "本地存档",
     data: "Data",
     completionDifficulty: "完成度统计的难度",
     catalogDiffers: "曲库的游戏版本与此存档不同，计算出的 RKS 仅供参考。",
