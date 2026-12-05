@@ -24,6 +24,20 @@
 .profile-card .hero-intro {
   grid-row: auto;
 }
+/* the RKS of each day as a small line, in the room the card's name leaves on its right */
+.profile-trend {
+  align-self: flex-end;
+  width: min(20rem, 40%);
+  margin-left: auto;
+}
+.profile-trend .rks-chart {
+  height: 3.5rem;
+}
+.profile-trend .meta {
+  margin-top: 0.375rem;
+  font-size: 0.875rem;
+  text-align: right;
+}
 .profile-cleared .stat-value {
   text-shadow: 0 0 0.625rem rgb(255 255 255 / 0.45);
 }
@@ -48,8 +62,32 @@
   margin-left: 0.375rem;
 }
 .profile-card ~ .panel,
-.profile-card ~ .select-screen {
+.profile-card ~ .select-screen,
+.profile-card ~ .profile-latest {
   margin-top: 1.125rem;
+}
+/* what changed lately beside each other, over the Best list */
+.profile-latest {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
+  gap: 1.125rem;
+  align-items: start;
+}
+.profile-latest > div {
+  display: grid;
+  gap: 1.125rem;
+}
+.profile-latest > div:empty {
+  display: none;
+}
+/* half as wide, without the timing, and no top plays to line the date up with */
+@media (min-width: 43.75em) {
+  .profile-latest .profile-recent li {
+    grid-template-columns: minmax(0, 1fr) 5.2em 4.8em 1.5rem auto 3rem;
+  }
+  .profile-latest .profile-recent li > :nth-child(4) {
+    display: none;
+  }
 }
 .profile-list li {
   display: grid;
@@ -115,6 +153,10 @@
   translate: calc(-100% - 0.5rem);
 }
 @media (max-width: 45em) {
+  .profile-trend {
+    width: 100%;
+    margin-top: 1.25rem;
+  }
   .profile-card .stat-bar:not(:has(.level-switch)) {
     flex-direction: row;
   }

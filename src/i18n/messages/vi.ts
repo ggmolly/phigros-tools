@@ -192,12 +192,13 @@ export const vi = {
     accuracy: "Độ chính xác",
     joined: "Tham gia",
     seen: "Truy cập lần cuối",
-    rksHistory: "Lịch sử RKS",
     topPlays: "Lượt chơi tốt nhất",
     recentActivity: "Hoạt động gần đây",
     recentPlays: "Lượt chơi gần đây",
     achieved: (rank: string) => `Đạt hạng #${rank} ở`,
     showMore: "Xem thêm",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `RKS ${rks} kể từ ${date}${rank ? `, hạng #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "Người chơi",

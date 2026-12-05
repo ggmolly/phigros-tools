@@ -192,12 +192,13 @@ export const id = {
     accuracy: "Akurasi",
     joined: "Bergabung",
     seen: "Terakhir dilihat",
-    rksHistory: "Riwayat RKS",
     topPlays: "Permainan terbaik",
     recentActivity: "Aktivitas terbaru",
     recentPlays: "Permainan terbaru",
     achieved: (rank: string) => `Meraih peringkat #${rank} di`,
     showMore: "Tampilkan lagi",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `RKS ${rks} sejak ${date}${rank ? `, peringkat #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "Pemain",

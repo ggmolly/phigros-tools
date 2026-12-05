@@ -1,16 +1,9 @@
 import { useState } from "react";
 import { useFormat, useT } from "../i18n";
 import type { PlayerProfile } from "../plays";
-import { DATE_TIME, signed } from "./primitives";
+import { signed } from "./primitives";
 
 const MIN_SPAN = 0.1;
-
-/** A point of an RKS line: when, the RKS then, and the player's rank when the server kept it. */
-export interface RksPoint {
-  at: string | number;
-  rks: number;
-  rank?: number;
-}
 
 /**
  * A glowing white line over a faint area, drawn between `low` and `high`. Hovering reads a point through `tip`.
@@ -75,70 +68,51 @@ export function LinePlot({
   );
 }
 
+const DAY: Intl.DateTimeFormatOptions = { year: "numeric", month: "short", day: "numeric" };
+
 /**
- * RKS over time, from first to last with the change between them. Hovering reads a point's date, RKS and rank.
+ * A player's RKS once a day as a small line, hovering reads a day's RKS and rank, then how their RKS and rank moved
+ * since the day before the last.
  */
-export function RksChart({
-  points,
-  dates = DATE_TIME,
-}: {
-  points: RksPoint[];
-  dates?: Intl.DateTimeFormatOptions;
-}) {
+export function RksTrend({ history }: { history: PlayerProfile["history"] }) {
   const t = useT();
   const format = useFormat();
-  const values = points.map((point) => point.rks);
+  if (!history.length) return null;
+  const values = history.map((day) => day.rks);
   const min = Math.min(...values);
   const max = Math.max(...values);
   // a change of a few thousandths stays small: the line spans at least a tenth of RKS, centered
   const span = Math.max(max - min, MIN_SPAN);
   const middle = (min + max) / 2;
+  const [before, now] = history.slice(-2);
   // as shown: two values that read the same make no change
-  const shownRks = (rks: number) => Number(rks.toFixed(3));
-  const delta = Number((shownRks(values.at(-1)!) - shownRks(values[0]!)).toFixed(3));
+  const shown = (rks: number) => Number(rks.toFixed(3));
   return (
-    <>
-      <p className="progress-period">
-        {format.date(points[0]!.at, dates)}
-        {points.length > 1 && ` → ${format.date(points.at(-1)!.at, dates)}`}
-      </p>
+    <div className="profile-trend">
       <LinePlot
         values={values}
         low={middle - span / 2}
         high={middle + span / 2}
-        label={t.history.trend(points.length, values[0]!.toFixed(3), values.at(-1)!.toFixed(3))}
+        label={t.history.trend(history.length, values[0]!.toFixed(3), values.at(-1)!.toFixed(3))}
         tip={(index) => (
           <>
-            <span className="meta">{format.date(points[index]!.at, dates)}</span>
-            <span>RKS {points[index]!.rks.toFixed(3)}</span>
-            {points[index]!.rank !== undefined && (
-              <span>#{format.number(points[index]!.rank)}</span>
-            )}
+            <span className="meta">{format.date(history[index]!.day, DAY)}</span>
+            <span>RKS {history[index]!.rks.toFixed(3)}</span>
+            <span>#{format.number(history[index]!.rank)}</span>
           </>
         )}
       />
-      <p className="rks-range">
-        <span className="meta">{values[0]!.toFixed(3)}</span>
-        <strong className={delta < 0 ? "negative" : ""}>{signed(delta, 3)}</strong>
-        <span className="meta">{values.at(-1)!.toFixed(3)}</span>
-      </p>
-    </>
-  );
-}
-
-/** A player's RKS once a day, as the server kept it with their rank. */
-export function RksHistory({ history }: { history: PlayerProfile["history"] }) {
-  const t = useT();
-  if (!history.length) return null;
-  return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.profile.rksHistory}</h2>
-      </div>
-      <RksChart
-        points={history.map((day) => ({ at: day.day, rks: day.rks, rank: day.rank }))}
-        dates={{ year: "numeric", month: "short", day: "numeric" }}
-      />
-    </section>
+      {now && (
+        <p className="meta">
+          {t.profile.recap(
+            signed(shown(now.rks) - shown(before!.rks), 3),
+            format.date(before!.day, DAY),
+            now.rank === before!.rank
+              ? undefined
+              : [format.number(before!.rank), format.number(now.rank)],
+          )}
+        </p>
+      )}
+    </div>
   );
 }

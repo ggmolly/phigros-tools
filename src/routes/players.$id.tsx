@@ -3,7 +3,6 @@ import { useEffect } from "react";
 import { SiteHeader } from "../components/chrome";
 import { FriendBar } from "../components/friends";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
-import { RksHistory } from "../components/rks-history";
 import { useLiveReload } from "../live";
 import { CARDS, getProfile, tagOf } from "../plays";
 import { useSave } from "../save-context";
@@ -71,7 +70,6 @@ function PlayerPage() {
       <main className="app-shell">
         <Card profile={profile} />
         {credential && !mine && <FriendBar credential={credential} player={profile.player} />}
-        <RksHistory history={profile.history} />
         <TopPlays profile={profile} />
         <RecentActivity profile={profile} />
         <RecentPlays profile={profile} />

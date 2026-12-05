@@ -139,6 +139,32 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
   );
 }
 
+/** The signed-in profile's friends who are online and what they play, nothing while none are. */
+export function FriendsOnline({ credential }: { credential: Credential }) {
+  const t = useT();
+  const online = useFriends(credential).friends?.filter((f) => f.state === "friend" && f.online);
+  if (!online?.length) return null;
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="panel-title">{t.friends.online}</h2>
+      </div>
+      <ul className="device-list">
+        {online.map((friendship) => (
+          <li key={friendship.player.id}>
+            <span className="device-text">
+              <PlayerTag player={friendship.player} />
+              <span className="meta">
+                <Status friendship={friendship} />
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** On another player's page: asks them to be a friend, or says what they already are with what can be done about it. */
 export function FriendBar({ credential, player }: { credential: Credential; player: PlayerName }) {
   const t = useT();

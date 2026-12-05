@@ -25,6 +25,7 @@ import {
   Stat,
   score7,
 } from "./primitives";
+import { RksTrend } from "./rks-history";
 
 // a player's public page in parts: their own Overview shows them around what only their save has
 
@@ -99,6 +100,7 @@ export function Card({ profile, money }: { profile: PlayerProfile; money?: reado
           <span className="ranking-number">{profile.rks.toFixed(3)}</span>
         </p>
         {progress && <ChallengeBadge value={progress.challenge} />}
+        <RksTrend history={profile.history} />
       </div>
       <div className="hero-stats">
         <Stat

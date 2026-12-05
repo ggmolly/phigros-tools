@@ -205,10 +205,13 @@
   .best-list {
     overflow: clip;
   }
+  /* a plain list, the page scrolls it */
   .song-list {
-    height: 28.75rem;
+    height: auto;
     min-height: 0;
-    padding: 1.625rem 1rem 3.125rem 0.5rem;
+    overflow: visible;
+    padding: 1rem 1rem 1.25rem 0.5rem;
+    mask-image: none;
   }
   .song-row {
     grid-template-columns: 1.75rem minmax(0, 1fr) 1.75rem 4rem;

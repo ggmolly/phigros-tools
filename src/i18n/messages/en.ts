@@ -191,12 +191,13 @@ export const en = {
     accuracy: "Accuracy",
     joined: "Joined",
     seen: "Last seen",
-    rksHistory: "RKS history",
     topPlays: "Top plays",
     recentActivity: "Recent activity",
     recentPlays: "Recent plays",
     achieved: (rank: string) => `Achieved rank #${rank} on`,
     showMore: "Show more",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `RKS ${rks} since ${date}${rank ? `, rank #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "Players",
