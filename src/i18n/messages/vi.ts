@@ -290,6 +290,8 @@ export const vi = {
     rank: "Hạng",
     yourRecords: "Thành tích của bạn",
     preview: "Xem trước",
+    playInGame: "Chơi trong game",
+    watchInGame: "Xem trong game",
     best: (n: number) => `Best #${n}`,
     notPlayed: "Chưa chơi",
     plays: "Lượt chơi",

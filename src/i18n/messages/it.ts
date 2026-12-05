@@ -291,6 +291,8 @@ export const it = {
     rank: "Rango",
     yourRecords: "I tuoi record",
     preview: "Anteprima",
+    playInGame: "Gioca nel gioco",
+    watchInGame: "Guarda nel gioco",
     best: (n: number) => `Best n. ${n}`,
     notPlayed: "Non giocato",
     plays: "Partite",

@@ -293,6 +293,8 @@ export const fr = {
     rank: "Rang",
     yourRecords: "Vos records",
     preview: "Aperçu",
+    playInGame: "Jouer en jeu",
+    watchInGame: "Regarder en jeu",
     best: (n: number) => `Best n°${n}`,
     notPlayed: "Pas joué",
     plays: "Parties",

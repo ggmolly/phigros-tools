@@ -286,6 +286,8 @@ export const zhHant = {
     rank: "評級",
     yourRecords: "你的成績",
     preview: "預覽",
+    playInGame: "在遊戲中遊玩",
+    watchInGame: "在遊戲中觀看",
     best: (n: number) => `Best #${n}`,
     notPlayed: "未遊玩",
     plays: "遊玩紀錄",

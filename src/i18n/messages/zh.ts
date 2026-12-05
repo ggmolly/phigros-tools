@@ -286,6 +286,8 @@ export const zh = {
     rank: "评级",
     yourRecords: "你的成绩",
     preview: "预览",
+    playInGame: "在游戏中游玩",
+    watchInGame: "在游戏中观看",
     best: (n: number) => `Best #${n}`,
     notPlayed: "未游玩",
     plays: "游玩记录",

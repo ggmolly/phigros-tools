@@ -289,6 +289,8 @@ export const ja = {
     rank: "ランク",
     yourRecords: "あなたの記録",
     preview: "プレビュー",
+    playInGame: "ゲームでプレイ",
+    watchInGame: "ゲームで見る",
     best: (n: number) => `Best #${n}`,
     notPlayed: "未プレイ",
     plays: "プレイ",

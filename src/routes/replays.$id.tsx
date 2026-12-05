@@ -18,6 +18,7 @@ import { type Chart, parseChart, type RawChart } from "../player/chart";
 import { decodePhc } from "../player/phc";
 import { CARDS, getReplayInfo, tagOf } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
+import { playLink, replayLink } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
 
@@ -135,6 +136,17 @@ function ReplayPage() {
                 <PlayerTag player={info.player} />
                 <PlayStatusLabel status={info.status} />
                 {t.song.playedWith(info.phigrospp)}
+                <a href={replayLink(id)} className="link-button">
+                  {t.song.watchInGame}
+                </a>
+                {replay && (
+                  <a
+                    href={playLink(info.song, level, info.mods, replay.header.seed)}
+                    className="link-button"
+                  >
+                    {t.song.playInGame}
+                  </a>
+                )}
               </p>
             </div>
             <p className="replay-result">
