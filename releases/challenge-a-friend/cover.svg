@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.58"/><stop offset="1" stop-color="#05070d" stop-opacity="0.86"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/Glaciaxion.SunsetRay.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(-5 800 690)"><rect x="-200" y="684" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="688" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/tap.png" x="1190" y="80.4" width="230" height="23.3" transform="rotate(-5 1305.0 92)"/>
+<image href="public/player/drag.png" x="1000" y="661.9" width="200" height="12.1" transform="rotate(-5 1100.0 668)"/>
+<polygon points="318.0,160.0 408.0,160.0 390.0,232.0 300.0,232.0" fill="#000" opacity=".8"/>
+<path d="M364 188a17 17 0 1 0 2 14" fill="none" stroke="#fff" stroke-width="3.5"/><polyline points="358,182 365,189 371,181" fill="none" stroke="#fff" stroke-width="3.5"/>
+<polygon points="426.0,160.0 826.0,160.0 808.0,232.0 408.0,232.0" fill="#fff" opacity=".16"/>
+<text x="617.0" y="207.0" font-size="32" font-weight="400" fill="#fff" text-anchor="middle" >Challenge a friend</text>
+<polygon points="315.0,288.0 851.0,288.0 778.0,580.0 242.0,580.0" fill="#000" opacity=".55" filter="url(#soft)"/>
+<clipPath id="cut1"><polygon points="323.0,276.0 843.0,276.0 770.0,568.0 250.0,568.0" /></clipPath><image href="data/game/covers/Glaciaxion.SunsetRay.avif" x="250.0" y="276.0" width="593.0" height="292.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />
+<text x="290.0" y="538.0" font-size="46" font-weight="500" fill="#fff" text-anchor="start" >Glaciaxion</text>
+<text x="740.0" y="538.0" font-size="24" font-weight="500" fill="#fff" text-anchor="end" >IN Lv.12</text>
+<polygon points="831.5,276.0 1131.5,276.0 1094.0,426.0 794.0,426.0" fill="#000" opacity=".78"/>
+<text x="864.0" y="380.0" font-size="58" font-weight="400" fill="#fff" text-anchor="start" >0987654</text>
+<polygon points="787.0,442.0 1057.0,442.0 1034.0,534.0 764.0,534.0" fill="#000" opacity=".7"/>
+<text x="798.0" y="484.0" font-size="34" font-weight="400" fill="#fff" text-anchor="start" >98.73%</text>
+<text x="798.0" y="516.0" font-size="20" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".7">Accuracy</text>
+<polygon points="1169.0,270.0 1499.0,270.0 1480.0,346.0 1150.0,346.0" fill="#000" opacity=".6"/>
+<clipPath id="cut2"><polygon points="1193.0,282.0 1245.0,282.0 1232.0,334.0 1180.0,334.0" /></clipPath><image href="data/game/avatars/云女孩.avif" x="1180.0" y="282.0" width="65.0" height="52.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut2)" />
+<text x="1262.0" y="308.0" font-size="28" font-weight="500" fill="#fff" text-anchor="start" >Lumi<tspan dx="5" font-size="18" fill-opacity=".5">#0042</tspan></text>
+<text x="1262.0" y="334.0" font-size="18" font-weight="400" fill="#7fe08a" text-anchor="start" >Online</text>
+<polygon points="1145.0,366.0 1475.0,366.0 1456.0,442.0 1126.0,442.0" fill="#000" opacity=".9"/>
+<clipPath id="cut3"><polygon points="1169.0,378.0 1221.0,378.0 1208.0,430.0 1156.0,430.0" /></clipPath><image href="data/game/avatars/青芽.avif" x="1156.0" y="378.0" width="65.0" height="52.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut3)" />
+<text x="1238.0" y="404.0" font-size="28" font-weight="500" fill="#fff" text-anchor="start" >Kessa<tspan dx="5" font-size="18" fill-opacity=".5">#2204</tspan></text>
+<text x="1238.0" y="430.0" font-size="18" font-weight="400" fill="#7fe08a" text-anchor="start" >In Late night charts</text>
+<polygon points="1121.0,462.0 1451.0,462.0 1432.0,538.0 1102.0,538.0" fill="#000" opacity=".6"/>
+<clipPath id="cut4"><polygon points="1145.0,474.0 1197.0,474.0 1184.0,526.0 1132.0,526.0" /></clipPath><image href="data/game/avatars/Sein.avif" x="1132.0" y="474.0" width="65.0" height="52.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut4)" />
+<text x="1214.0" y="500.0" font-size="28" font-weight="500" fill="#fff" text-anchor="start" >Nacre<tspan dx="5" font-size="18" fill-opacity=".5">#1337</tspan></text>
+<text x="1214.0" y="526.0" font-size="18" font-weight="400" fill="#9a96a0" text-anchor="start" >Offline</text>
+<rect x="0" y="744" width="960" height="78" fill="#000" opacity=".86"/>
+<clipPath id="cut5"><polygon points="47.5,756.0 101.5,756.0 88.0,810.0 34.0,810.0" /></clipPath><image href="data/game/avatars/Dash.avif" x="34.0" y="756.0" width="67.5" height="54.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut5)" />
+<text x="118.0" y="794.0" font-size="30" font-weight="400" fill="#fff" text-anchor="start" >Tobi#0921 challenges you: 0991870 on Glaciaxion IN</text>
+<rect x="0" y="818" width="640" height="4" fill="#fff" opacity=".7"/>
+</svg>

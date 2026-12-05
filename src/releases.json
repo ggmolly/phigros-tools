@@ -1,5 +1,498 @@
 [
  {
+  "slug": "challenge-a-friend",
+  "title": "Challenge a friend to beat your score",
+  "date": "2026-12-05",
+  "phigrospp": "1.2.6",
+  "summary": "After a new best, you can send your replay to a friend as a challenge: they play the same chart with the same modifiers, and you both hear who came out ahead. You also hear when someone beats one of your bests, and can watch how they did it.",
+  "shown": {
+   "poster": "4b9869959856.jpg",
+   "small": "4b9869959856-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "After a new best, you can send your replay to a friend as a challenge: they play the same chart with the same modifiers, and you both hear who came out ahead. You also hear when someone beats one of your bests, and can watch how they did it."
+     }
+    ]
+   },
+   {
+    "poster": "4b9869959856.jpg",
+    "small": "4b9869959856-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Challenges and rivals"
+     }
+    ]
+   },
+   {
+    "poster": "1408b596e81d.jpg",
+    "small": "1408b596e81d-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "challenge.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "After a new best, the result screen has "
+     },
+     {
+      "bold": true,
+      "text": "Challenge a friend"
+     },
+     {
+      "text": " next to its retry button. On the replays page, the trophy next to the bin does the same for any of your replays."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Your friend gets a toast that starts the chart at the same level, with the same modifiers and the same Random seed. They need the chart unlocked."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Once phigros.tools has verified their play, you both get a toast saying who won and by how much."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The challenges still open, sent and received, are on the "
+     },
+     {
+      "link": "https://phigros.tools/friends",
+      "text": "Friends"
+     },
+     {
+      "text": " page of phigros.tools, with "
+     },
+     {
+      "bold": true,
+      "text": "Watch"
+     },
+     {
+      "text": " to see the replay."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When someone's verified replay beats your best on a chart, a toast tells you, and tapping it watches their play. "
+     },
+     {
+      "bold": true,
+      "text": "Tell me when someone beats my best"
+     },
+     {
+      "text": ", in the Phigros++ tab of the settings, picks from whom: "
+     },
+     {
+      "bold": true,
+      "text": "Everyone"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Friends only"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "None"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A friend sitting in a room without a password shows \"In\" and the room's name in your friends, and tapping them offers "
+     },
+     {
+      "bold": true,
+      "text": "Join"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "poster": "790171ef6f86.jpg",
+    "small": "790171ef6f86-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "challenge-toast.webp"
+   },
+   {
+    "poster": "b4b1b6a935d8.jpg",
+    "small": "b4b1b6a935d8-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "beaten.webp"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Favourites and two new mods"
+     }
+    ]
+   },
+   {
+    "poster": "d238a65034ad.jpg",
+    "small": "d238a65034ad-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "favourites.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The star on the song list's cover adds the song to your favourites, whatever its level."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Favourites"
+     },
+     {
+      "text": ", in the song list's bar next to "
+     },
+     {
+      "bold": true,
+      "text": "Random"
+     },
+     {
+      "text": ", opens a page with your starred songs, where you pick a level and play it with the modifiers you picked."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Your favourites follow your profile: chart pages on phigros.tools have a star too, and the "
+     },
+     {
+      "link": "https://phigros.tools/charts",
+      "text": "chart list"
+     },
+     {
+      "text": " a "
+     },
+     {
+      "bold": true,
+      "text": "Favourites"
+     },
+     {
+      "text": " switch that keeps only them."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Attempts"
+     },
+     {
+      "text": " counts your tries at a chart under the pause button, until you go back to the song list."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "PB pace"
+     },
+     {
+      "text": " shows under the score how far ahead or behind your best play you are at the same point of the song, and \"PB gone\" once it can't be beaten anymore. With "
+     },
+     {
+      "bold": true,
+      "text": "Restart once the best is out of reach"
+     },
+     {
+      "text": " on, the song starts again right then."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Both are in the catalog of the "
+     },
+     {
+      "bold": true,
+      "text": "Mods"
+     },
+     {
+      "text": " tab of the game's settings, and on "
+     },
+     {
+      "link": "https://phigros.tools/mods",
+      "text": "phigros.tools"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "poster": "6975c87c28b5.jpg",
+    "small": "6975c87c28b5-704.jpg",
+    "width": 1280,
+    "height": 472,
+    "kind": "media",
+    "src": "charts.webp"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "On phigros.tools"
+     }
+    ]
+   },
+   {
+    "poster": "09d6ac7e37a0.jpg",
+    "small": "09d6ac7e37a0-704.jpg",
+    "width": 1280,
+    "height": 800,
+    "kind": "media",
+    "src": "profile.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Your profile shows your RKS over time and its change since the day before, then your recent plays, ranks and the friends online before your best charts. Verified bests have "
+     },
+     {
+      "bold": true,
+      "text": "Watch"
+     },
+     {
+      "text": ", and the card has your Challenge Mode rank and your counts for each level again."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Share"
+     },
+     {
+      "text": " shares or copies the link to your profile, and "
+     },
+     {
+      "bold": true,
+      "text": "See as visitors"
+     },
+     {
+      "text": " shows it the way others see it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Chart pages have "
+     },
+     {
+      "bold": true,
+      "text": "Play in game"
+     },
+     {
+      "text": " for each level, and replay pages "
+     },
+     {
+      "bold": true,
+      "text": "Watch in game"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Play in game"
+     },
+     {
+      "text": ", which starts the chart with the replay's modifiers and seed. Each opens Phigros++ on the device."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "link": "https://phigros.tools/rooms",
+      "text": "Rooms"
+     },
+     {
+      "text": " lists the rooms that played, with their matches, and each verified match play has "
+     },
+     {
+      "bold": true,
+      "text": "Watch"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When you're not signed in, the home page shows the latest players to reach #1 on a chart and the rooms open right now."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A mod's page says when its latest release came out."
+     }
+    ]
+   },
+   {
+    "poster": "283038a783b0.jpg",
+    "small": "283038a783b0-704.jpg",
+    "width": 1280,
+    "height": 516,
+    "kind": "media",
+    "src": "rooms.webp"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The in-game update no longer gives up when the download takes more than 30 seconds, and says which server can't be reached when it fails."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Share cards draw player names written in Korean, Greek or any Chinese or Japanese character."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Replays of 望影の方舟Six's Error charts are now verified."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "phizone-songs",
   "title": "PhiZone songs load right away",
   "date": "2026-12-05",
