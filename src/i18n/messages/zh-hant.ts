@@ -44,6 +44,7 @@ export const zhHant = {
   home: {
     adds: "Phigros++ 帶來了什麼",
     file: "開啟存檔檔案",
+    openRooms: (n: number) => `${n} 個房間開放中`,
     features: {
       "replays-and-leaderboard": {
         title: "重看任意一次遊玩",

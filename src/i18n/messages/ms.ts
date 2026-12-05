@@ -44,6 +44,7 @@ export const ms = {
   home: {
     adds: "Apa yang Phigros++ tambah",
     file: "Buka fail save",
+    openRooms: (n: number) => `${n} bilik dibuka`,
     features: {
       "replays-and-leaderboard": {
         title: "Tonton semula mana-mana permainan",

@@ -44,6 +44,7 @@ export const ja = {
   home: {
     adds: "Phigros++ で追加されるもの",
     file: "セーブファイルを開く",
+    openRooms: (n: number) => `${n} 個のルームが開いています`,
     features: {
       "replays-and-leaderboard": {
         title: "どのプレイも見返せる",

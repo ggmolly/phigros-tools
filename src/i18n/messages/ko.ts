@@ -44,6 +44,7 @@ export const ko = {
   home: {
     adds: "Phigros++가 더하는 것",
     file: "세이브 파일 열기",
+    openRooms: (n: number) => `열린 방 ${n}개`,
     features: {
       "replays-and-leaderboard": {
         title: "어떤 플레이든 다시 보기",

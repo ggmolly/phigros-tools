@@ -44,6 +44,7 @@ export const de = {
   home: {
     adds: "Was Phigros++ hinzufügt",
     file: "Spielstand-Datei öffnen",
+    openRooms: (n: number) => (n === 1 ? "1 Raum offen" : `${n} Räume offen`),
     features: {
       "replays-and-leaderboard": {
         title: "Jeden Run noch einmal ansehen",

@@ -44,6 +44,7 @@ export const vi = {
   home: {
     adds: "Phigros++ thêm những gì",
     file: "Mở tệp save",
+    openRooms: (n: number) => `${n} phòng đang mở`,
     features: {
       "replays-and-leaderboard": {
         title: "Xem lại bất kỳ lượt chơi nào",

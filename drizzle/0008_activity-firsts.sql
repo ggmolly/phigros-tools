@@ -1,0 +1,1 @@
+CREATE INDEX "activity_at_index" ON "activity" USING btree ("at" DESC NULLS LAST) WHERE "activity"."rank" = 1;

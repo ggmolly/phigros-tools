@@ -7,6 +7,7 @@ import { totalOf, validMods } from "../src/modifiers";
 import { LEVELS, type LevelName } from "../src/modules";
 import {
   type Activity,
+  type First,
   LIST_FIRST,
   type Page,
   type PlayedChart,
@@ -16,7 +17,7 @@ import {
 import { cached, DAY, today, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
 import { known } from "./game";
-import { keyOf, rolesOf } from "./players";
+import { keyOf, NAME, rolesOf } from "./players";
 import { placeOf } from "./replays";
 import * as t from "./schema";
 import { addTotals } from "./tell";
@@ -24,6 +25,7 @@ import { addTotals } from "./tell";
 // what a player's page shows besides their bests (the plays, activity and history tables in server/schema.ts)
 const MAX_PLAYS = 500;
 const MAX_COUNT = 1_000_000; // a note count or a score, far past any chart's
+const FIRSTS = 5;
 const { activity, bests, declared, history, players, plays, replays } = t;
 
 /**
@@ -345,3 +347,36 @@ whenChanged("player:", (id) => {
   rankOf.drop((of) => of === id);
 });
 whenChanged("ranking", () => rankOf.clear());
+
+/** The latest verified replays that took rank 1 on their chart, by listed players. */
+export const latestFirsts = cached(async (): Promise<First[]> => {
+  const replay = db
+    .select({ sha256: replays.sha256 })
+    .from(replays)
+    .where(
+      and(
+        eq(replays.key, activity.key),
+        eq(replays.song, activity.song),
+        eq(replays.level, activity.level),
+        eq(replays.score, activity.score),
+        eq(replays.status, "verified"),
+      ),
+    )
+    .limit(1);
+  return db
+    .select({
+      player: NAME,
+      song: activity.song,
+      level: activity.level,
+      score: activity.score,
+      date: activity.at,
+      replay: sql<string | null>`(${replay})`,
+    })
+    .from(activity)
+    .innerJoin(players, eq(players.key, activity.key))
+    .where(and(eq(activity.rank, 1), eq(players.unlisted, false), known(activity.song)))
+    .orderBy(desc(activity.at))
+    .limit(FIRSTS);
+});
+whenChanged("chart:", () => latestFirsts.clear());
+whenChanged("ranking", () => latestFirsts.clear());
