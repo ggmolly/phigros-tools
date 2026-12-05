@@ -6,8 +6,8 @@ import { blankChart, type ChartMetric, calculateRanking } from "../../metrics";
 import { countLevels, LEVELS, type LevelName } from "../../modules";
 import type { PlayerProfile } from "../../plays";
 import { useSave } from "../../save-context";
+import { FriendsOnline } from "../friends";
 import { Card, RecentActivity, RecentPlays } from "../player";
-import { RksHistory } from "../rks-history";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
 import { NextTarget } from "./next-target";
@@ -46,7 +46,7 @@ export function Overview({
   const t = useT();
   const ranking = calculateRanking(document);
   const unknown = unknownSongIds(document.songs.map((song) => song.songId));
-  const { chartKey, setChartKey } = useSave();
+  const { chartKey, setChartKey, credential } = useSave();
   const [accuracy, setAccuracy] = useState("100.00");
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
@@ -76,7 +76,13 @@ export function Overview({
             profile={withSave(profile, document, ranking.rankingScore)}
             money={document.gameProgress.money}
           />
-          <RksHistory history={profile.history} />
+          <div className="profile-latest">
+            <RecentPlays profile={profile} />
+            <div>
+              <RecentActivity profile={profile} />
+              {credential && <FriendsOnline credential={credential} />}
+            </div>
+          </div>
         </>
       )}
 
@@ -97,12 +103,6 @@ export function Overview({
         </div>
       ) : (
         <p className="panel meta">{t.overview.noCharts}</p>
-      )}
-      {profile && (
-        <>
-          <RecentActivity profile={profile} />
-          <RecentPlays profile={profile} />
-        </>
       )}
     </>
   );

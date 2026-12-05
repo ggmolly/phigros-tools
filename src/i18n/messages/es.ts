@@ -192,12 +192,13 @@ export const es = {
     accuracy: "Precisión",
     joined: "Registro",
     seen: "Última visita",
-    rksHistory: "Historial de RKS",
     topPlays: "Mejores partidas",
     recentActivity: "Actividad reciente",
     recentPlays: "Partidas recientes",
     achieved: (rank: string) => `Alcanzó el puesto #${rank} en`,
     showMore: "Ver más",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `RKS ${rks} desde el ${date}${rank ? `, puesto #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "Jugadores",

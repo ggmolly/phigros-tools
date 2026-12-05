@@ -193,12 +193,13 @@ export const ms = {
     accuracy: "Ketepatan",
     joined: "Sertai",
     seen: "Kali terakhir dilihat",
-    rksHistory: "Sejarah RKS",
     topPlays: "Permainan terbaik",
     recentActivity: "Aktiviti terkini",
     recentPlays: "Permainan terkini",
     achieved: (rank: string) => `Mencapai kedudukan #${rank} di`,
     showMore: "Tunjuk lagi",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `RKS ${rks} sejak ${date}${rank ? `, kedudukan #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "Pemain",

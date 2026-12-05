@@ -191,12 +191,13 @@ export const ko = {
     accuracy: "정확도",
     joined: "가입일",
     seen: "마지막 접속",
-    rksHistory: "RKS 기록",
     topPlays: "최고 플레이",
     recentActivity: "최근 활동",
     recentPlays: "최근 플레이",
     achieved: (rank: string) => `#${rank}위 달성:`,
     showMore: "더 보기",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `${date} 이후 RKS ${rks}${rank ? `, 순위 #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "플레이어",

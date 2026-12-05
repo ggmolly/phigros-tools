@@ -190,12 +190,13 @@ export const zh = {
     accuracy: "准确率",
     joined: "加入时间",
     seen: "最后上线",
-    rksHistory: "RKS 历史",
     topPlays: "最佳成绩",
     recentActivity: "最近动态",
     recentPlays: "最近游玩",
     achieved: (rank: string) => `获得第 #${rank} 名：`,
     showMore: "显示更多",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `自 ${date} 起 RKS ${rks}${rank ? `，排名 #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "玩家",

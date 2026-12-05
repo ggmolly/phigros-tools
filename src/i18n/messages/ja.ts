@@ -191,12 +191,13 @@ export const ja = {
     accuracy: "精度",
     joined: "参加日",
     seen: "最終ログイン",
-    rksHistory: "RKS の推移",
     topPlays: "ベストプレイ",
     recentActivity: "最近のアクティビティ",
     recentPlays: "最近のプレイ",
     achieved: (rank: string) => `#${rank} 位を獲得：`,
     showMore: "もっと見る",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `${date} から RKS ${rks}${rank ? `、順位 #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "プレイヤー",

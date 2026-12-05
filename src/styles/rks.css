@@ -1,9 +1,4 @@
 /* ---------- RKS chart: a player's ranking score over time ---------- */
-.progress-period {
-  margin-bottom: 0.75rem;
-  color: var(--dim);
-  font-size: 0.9375rem;
-}
 .rks-plot {
   position: relative;
 }
@@ -25,17 +20,6 @@
   stroke: rgb(255 255 255 / 0.45);
   stroke-width: 1;
   stroke-dasharray: 3 4;
-}
-.rks-range {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.625rem;
-  margin-top: 0.5rem;
-}
-.rks-range strong {
-  font-size: 1.75rem;
-  font-weight: 400;
 }
 
 /* ---------- How RKS works ---------- */

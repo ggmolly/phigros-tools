@@ -190,12 +190,13 @@ export const zhHant = {
     accuracy: "準確率",
     joined: "加入時間",
     seen: "最後上線",
-    rksHistory: "RKS 歷史",
     topPlays: "最佳成績",
     recentActivity: "最近動態",
     recentPlays: "最近遊玩",
     achieved: (rank: string) => `獲得第 #${rank} 名：`,
     showMore: "顯示更多",
+    recap: (rks: string, date: string, rank?: [string, string]) =>
+      `自 ${date} 起 RKS ${rks}${rank ? `，排名 #${rank[0]} → #${rank[1]}` : ""}`,
   },
   leaderboard: {
     players: "玩家",
