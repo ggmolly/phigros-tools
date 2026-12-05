@@ -303,6 +303,9 @@
 .patcher-bar .meta {
   font-size: 0.9375rem;
 }
+.patcher-bar .seg {
+  margin-top: 0.75rem;
+}
 .patcher label:has(:disabled) {
   opacity: 0.38;
   pointer-events: none;

@@ -589,6 +589,7 @@ export const zh = {
     ios4: "把 `Phigros++.ipa` 发送到设备上，打开 SideStore，在 My Apps 中用 + 按钮添加它。免费 Apple ID 的签名有效期为 7 天，SideStore 会在后台续签。",
     patchDrop: "把解密后的 IPA 拖到这里，或者选择文件。",
     patchChoose: "选择 IPA",
+    patchChannel: "更新渠道",
     patchPack: (version: string, games: string) =>
       `Phigros++ ${version} 可在 Phigros ${games} 上运行。`,
     patchWorking: "正在修补 IPA…",

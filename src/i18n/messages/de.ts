@@ -618,6 +618,7 @@ export const de = {
     ios4: "Schick `Phigros++.ipa` auf das Gerät, öffne SideStore und füge es unter My Apps mit dem +-Knopf hinzu. Eine kostenlose Apple-ID signiert es für 7 Tage, und SideStore erneuert das im Hintergrund.",
     patchDrop: "Zieh die entschlüsselte IPA hierher oder wähle sie aus.",
     patchChoose: "IPA auswählen",
+    patchChannel: "Update-Kanal",
     patchPack: (version: string, games: string) =>
       `Phigros++ ${version} läuft auf Phigros ${games}.`,
     patchWorking: "Die IPA wird gepatcht…",
