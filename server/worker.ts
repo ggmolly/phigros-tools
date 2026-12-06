@@ -113,7 +113,7 @@ async function verify(sha256: string): Promise<string | undefined> {
     const was = await chartPlace(tx, key, song, level);
     const { raised, moved } = await countReplay(tx, row, header);
     if (!raised) return { was, raised, moved, passed: [] };
-    await addAchievement(tx, key, song, level, header.score);
+    await addAchievement(tx, key, song, level, header.score, timing);
     const passed = await passedBy(tx, song, level, was?.score ?? -1, header.score);
     return { was, raised, moved, passed };
   });
