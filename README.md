@@ -121,7 +121,10 @@ a few hosts only, sizes capped), checks the hash, converts it like the game does
 against it. Charts with the same notes share a ranking. The site keeps a chart's text, a link to it and the converted
 chart in `data/fancharts/`, which it never serves: covers are shown from their own site. Fan plays live in tables of
 their own (`fan_charts`, `fan_replays`, `fan_bests`) and never touch a profile, its RKS or its stats, and an admin can
-hide a chart's ranking.
+hide a chart's ranking. Rooms, friends and challenges name a fan chart by its song id, the SHA-512 of its file and its
+title: the server passes them on, keeps a challenge on a fan replay (`challenges.fan`) and tells the bests a play
+passed on a ranking. It never has the chart to draw, so a room's page shows a fan match's scores only, and such
+matches aren't kept.
 
 Links to a player or a replay show a preview on Discord and other apps, coloured like the song's cover: the player's
 card (their RKS, counts and best charts), or the replay's (score, rank, accuracy and judgements), both drawn by
