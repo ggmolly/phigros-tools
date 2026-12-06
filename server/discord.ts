@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { and, eq, lt } from "drizzle-orm";
 import type { Post } from "../src/bot";
@@ -72,10 +73,13 @@ export async function announceReleases() {
   appendFileSync(file, fresh.map((note) => `${note.slug}\n`).join(""));
 }
 
+export const postId = (message: string) =>
+  createHash("sha256").update(message).digest("hex").slice(0, 32);
+
 // new as /admin shows it: first seen, or seen again in a later version after it was marked fixed
 // `version` is what /admin compares (a build, a release)
 export async function announceError(
-  error: Omit<Extract<Post, { t: "error" }>, "t" | "fixed" | "date">,
+  error: Omit<Extract<Post, { t: "error" }>, "t" | "id" | "fixed" | "date">,
   version: string,
 ) {
   if (!site) return;
@@ -95,5 +99,12 @@ export async function announceError(
       })
     : posting.onConflictDoNothing()
   ).returning();
-  if (posted) await post({ t: "error", ...error, fixed: back ? mark.version : undefined, date });
+  if (posted)
+    await post({
+      t: "error",
+      ...error,
+      id: postId(message),
+      fixed: back ? mark.version : undefined,
+      date,
+    });
 }
