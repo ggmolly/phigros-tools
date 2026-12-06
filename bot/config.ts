@@ -9,10 +9,12 @@ const schema = v.object({
   // where the app answers the bot, inside their stack
   SITE_URL: v.optional(v.string(), "http://localhost:3000"),
   GUILD: v.string(),
-  // the channels the new top 10 places, the release notes and the new errors (for the admins) are posted in
+  // the channels the new top 10 places, the release notes, the new errors (for the admins) and the new players
+  // are posted in
   RANKS_CHANNEL: v.string(),
   RELEASES_CHANNEL: v.string(),
   ERRORS_CHANNEL: v.string(),
+  NEWCOMERS_CHANNEL: v.string(),
   // the role whose members may mark the errors posted
   ADMIN_ROLE: v.string(),
   // the channels or categories renamed to the totals

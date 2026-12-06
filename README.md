@@ -221,7 +221,7 @@ hasn't seen, once: what it posted is kept in `data/releases/`, so a deploy witho
 `bot/` is the site's Discord bot ([discord.js](https://discord.js.org)), a process of its own: `bun run bot`, built
 into `.output/bot/`. It shows the players with an RKS, the notes hit and the hours played as the names of three
 channels or categories, answers `/player`, `/chart` and `/rooms` with the pages' own cards, and posts the new top 10
-places and the release notes.
+places, the release notes and the players who just registered (unless unlisted).
 
 It reads no database and no file of the site's. It asks the site (`POST /api/bot/<what>`, `server/bot.ts`) with
 requests signed like the game's, by a key the site knows as `bot_key`, and the site seals each answer with its own key
