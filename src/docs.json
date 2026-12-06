@@ -8287,7 +8287,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen and in its song list, opens the browser. Its rows show each chart's song, charter, level and site, newest first. Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by date, rating or difficulty, show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Tapping a row downloads the chart, then plays, updates or deletes it."
+       "text": "The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen and in its song list, opens the browser. Its rows show each chart's song, charter, level and site, newest first. Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by date, rating or difficulty, show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Division picks one of Phira's: Regular, Troll, Plain or Visual, any but Regular listing Phira alone. Tapping a row downloads the chart, then plays, updates or deletes it."
       }
      ]
     },
@@ -8295,7 +8295,15 @@
      "kind": "text",
      "spans": [
       {
-       "text": "With Both, the two sites are asked at the same time and their rows merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of its regular division whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level or a difficulty, so those two filters are applied on the device, a few pages at a time, and the list ends when several pages in a row had nothing to show. Most played and Most liked sort PhiZone alone, Phira counts neither."
+       "text": "Fan charts aren't timed as carefully as the game's own, so Offset, a switch after Mirror in the chapter's song list, sets the selected chart's offset in milliseconds. It adds to the game's Chart Offset and works the same way, is lit while not 0, and stays through an update of the chart. Replays are judged on the chart's time, so it changes nothing to a leaderboard."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "With Both, the two sites are asked at the same time and their rows merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of the division picked whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level or a difficulty, so those two filters are applied on the device, a few pages at a time, and the list ends when several pages in a row had nothing to show. Most played and Most liked sort PhiZone alone, Phira counts neither."
       }
      ]
     },
@@ -8407,6 +8415,20 @@
      "spans": [
       {
        "text": "the images its lines are drawn with, under their own names"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "code": true,
+       "text": "offset"
+      },
+      {
+       "text": ": the player's offset for it in milliseconds, once one was set"
       }
      ]
     },
@@ -14512,7 +14534,14 @@
        "text": "fn"
       },
       {
-       "text": " runs on a tap."
+       "text": " runs on a tap. "
+      },
+      {
+       "code": true,
+       "text": "label"
+      },
+      {
+       "text": " is its text, or a function giving it each frame. One that would reach the buttons left of Play starts a line under Mirror."
       }
      ]
     },
@@ -14547,7 +14576,7 @@
        [
         {
          "code": true,
-         "text": "string"
+         "text": "string|fun(): string"
         }
        ],
        []
