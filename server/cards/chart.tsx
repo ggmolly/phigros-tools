@@ -157,6 +157,7 @@ const PODIUM = [
   [2, 168, "#e2a877"],
 ] as const;
 const OTHERS = 5; // places listed under the podium
+export const PLACES = PODIUM.length + OTHERS; // the places a ranking's card shows
 
 type Ranked = Pick<Play, "rank" | "player" | "accuracy" | "score" | "total" | "fc">;
 const list: Style = {
@@ -316,7 +317,7 @@ export const renderPlaysCard = (
   level: string,
   { count, plays }: ChartPlays,
   fan?: Fan,
-) => playsCard(song, level, count, plays.slice(0, PODIUM.length + OTHERS), today(), fan);
+) => playsCard(song, level, count, plays.slice(0, PLACES), today(), fan);
 
 const playsCard = cached(
   async (song: string, level: string, count: number, shown: Play[], _day: string, fan?: Fan) => {

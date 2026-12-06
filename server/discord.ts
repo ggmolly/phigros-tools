@@ -6,6 +6,7 @@ import { catalogSong, constantOf } from "../src/catalog";
 import { isBack, shape } from "../src/errors";
 import type { Media } from "../src/mods";
 import { tagOf } from "../src/plays";
+import { PLACES } from "./cards/chart";
 import { db } from "./db";
 import { notes } from "./releases";
 import { chartPlays } from "./replays";
@@ -13,14 +14,13 @@ import { error_marks, error_posts } from "./schema";
 import { post, site } from "./tell";
 
 // what the worker has the Discord bot post (bot/posts.ts), nothing without the site's key
-const TOP = 10; // the places worth a post
 const RIVALS = 4; // the players a chart needs before its places are worth a post
 
 // `was` is the player's place before, undefined if they had none
 export async function announceRank(sha256: string, song: string, level: string, was?: number) {
   if (!site) return;
   // an unlisted player isn't in the ranking, so isn't announced either
-  const { count, plays } = await chartPlays(0, song, level, TOP, 0);
+  const { count, plays } = await chartPlays(0, song, level, PLACES, 0);
   const play = plays.find((play) => play.replay === sha256);
   if (count < RIVALS || !play || (was && was <= play.rank)) return;
   const found = catalogSong(song)!;
