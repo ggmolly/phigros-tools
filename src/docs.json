@@ -988,6 +988,21 @@
    "anchor": "phigrospp-charts-source-id-level"
   },
   {
+   "name": "phigrospp.charts.has(id, level, hash?)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-has-id-level-hash"
+  },
+  {
+   "name": "phigrospp.charts.get(id, level, hash?)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-get-id-level-hash"
+  },
+  {
+   "name": "phigrospp.charts.getter(fn)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-getter-fn"
+  },
+  {
    "name": "phigrospp.charts.private(id)",
    "page": "mod-api/cosmetics",
    "anchor": "phigrospp-charts-private-id"
@@ -4149,7 +4164,21 @@
        "text": "1.1.0-beta.1"
       },
       {
-       "text": ", published as a pre-release) or not: it's offered when it runs on this app and game, else the stable one is. A beta needing a newer app waits for its stable release, since the installer and phigros.tools only patch the game with stable ones. A version is never offered over a newer one already installed, so a player going back to Stable from a beta keeps it until a stable release passes it."
+       "text": ", published as a pre-release) or not: it's offered when it runs on this app and game, else the stable one is. A beta needing a newer app is offered too: its button opens the installer on its Beta channel (the game names its channel when it opens it), or on iOS phigros.tools' patch with "
+      },
+      {
+       "code": true,
+       "text": "channel=beta"
+      },
+      {
+       "text": ", which patches the game with that beta. A player going back to Stable from a beta is offered the stable release though it's older, warned that replays recorded on the beta may not open in it: a Lua beta is replaced by the stable bundle, written as it is (the C side refuses an older bundle from "
+      },
+      {
+       "code": true,
+       "text": "check"
+      },
+      {
+       "text": ", and checks it against the built-in one at the reload), or by the built-in one when the stable release is no newer, the downloaded bundle then removed. An app beta goes back through the installer, whose button then says \"Go back to Phigros++ \"."
       }
      ]
     },
@@ -4257,7 +4286,14 @@
        "text": "Development"
       },
       {
-       "text": "), signed like the bundle. phigros.tools keeps the latest release's, and the page checks the release key's signature before patching with it."
+       "text": "), signed like the bundle. phigros.tools keeps the latest release's and the Beta channel's ("
+      },
+      {
+       "code": true,
+       "text": "/ios/beta/phigrospp.ios"
+      },
+      {
+       "text": ", the highest version among the newest releases), and the page checks the release key's signature before patching with it."
       }
      ]
     },
@@ -5078,7 +5114,14 @@
        "text": "Modifiers"
       },
       {
-       "text": "). The room is on the first chart added and queues the others after it, 20 at most and 3 from one player: they show under the chart as Up next, each with its level and who added it. The player who added a chart, or the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts, not custom ones."
+       "text": "). The room is on the first chart added and queues the others after it, 20 at most and 3 from one player: they show under the chart as Up next, each with its level and who added it. The player who added a chart, or the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts and fan charts ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": "), not the songs of other custom chapters."
       }
      ]
     },
@@ -5102,7 +5145,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Each game tells the room whether it has the chart unlocked at the level its player picked. A player who doesn't is marked \"No chart\" and sits the match out, unless they pick a level they have: a room never gives a song the player doesn't own. The others tap Ready, and once everyone who has the chart is ready the host's Start sends them all into it, through the song list's own start ("
+       "text": "Each game tells the room whether it has the chart unlocked at the level its player picked. A player who doesn't is marked \"No chart\" and sits the match out, unless they pick a level they have: a room never gives a song the player doesn't own. A fan chart has one level and is named by its file: a player without that very file is marked \"No chart\" too, and tapping the level offers to download it from its site. The others tap Ready, and once everyone who has the chart is ready the host's Start sends them all into it, through the song list's own start ("
       },
       {
        "code": true,
@@ -5330,6 +5373,20 @@
         {
          "code": true,
          "text": "mods"
+        },
+        {
+         "text": ", and for a fan chart "
+        },
+        {
+         "code": true,
+         "text": "file"
+        },
+        {
+         "text": " (the SHA-512 of its file, as its replays name it) and its "
+        },
+        {
+         "code": true,
+         "text": "title"
         }
        ]
       ],
@@ -5864,7 +5921,7 @@
        "text": "match_plays"
       },
       {
-       "text": "), which is what the room's page and its link previews show."
+       "text": "), which is what the room's page and its link previews show. A match on a fan chart isn't kept, and the room's page shows its scores without its plays: the site never has a fan chart to draw."
       }
      ]
     }
@@ -6100,7 +6157,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "When phigros.tools verifies a replay whose score passes the player's best on a chart (on the site's ranking of that chart, counting all plays), the player gets a toast while their game is open: \"Name#0042 beat your 0987654 on Song IN\". Tapping it downloads that replay and watches it in game, which needs the chart unlocked, as watching a friend does. \"Tell me when someone beats my best\" picks from whom: Everyone (the default), Friends only, or None, and the game tells the server its choice. Nothing is kept for a player whose game is closed, and a toast is never shown during a song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to their friends."
+       "text": "When phigros.tools verifies a replay whose score passes the player's best on a chart (on the site's ranking of that chart, counting all plays), the player gets a toast while their game is open: \"Name#0042 beat your 0987654 on Song IN\". Tapping it downloads that replay and watches it in game, which needs the chart unlocked, as watching a friend does. A best on a fan chart's leaderboard is told the same way ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": "). \"Tell me when someone beats my best\" picks from whom: Everyone (the default), Friends only, or None, and the game tells the server its choice. Nothing is kept for a player whose game is closed, and a toast is never shown during a song. A player who appears invisible beats nobody's best out loud, and an unlisted player's replays are only told to their friends."
       }
      ]
     },
@@ -6131,7 +6195,7 @@
        "text": "unverified"
       },
       {
-       "text": " when its touches gave another result)."
+       "text": " when its touches gave another result). A fan chart's replay can be a challenge when it was played without modifiers, the only ones phigros.tools takes."
       }
      ]
     },
@@ -6146,7 +6210,7 @@
        "text": "phigrospp.play"
       },
       {
-       "text": "), or says the chart isn't unlocked and starts nothing, as rooms do. That play's replay goes to phigros.tools even when it's no best."
+       "text": "), or says the chart isn't unlocked and starts nothing, as rooms do. A fan chart the friend doesn't have is offered from its site first, as rooms do too. That play's replay goes to phigros.tools even when it's no best."
       }
      ]
     },
@@ -6192,7 +6256,7 @@
        "text": "phigrospp.replay.follow"
       },
       {
-       "text": "), from its start when it's followed late. Like a play of a room, it needs the chart unlocked in the game that watches. The cross leaves it."
+       "text": "), from its start when it's followed late. Like a play of a room, it needs the chart unlocked in the game that watches, and a fan chart it doesn't have is offered from its site first. The cross leaves it."
       }
      ]
     },
@@ -6388,7 +6452,18 @@
          "text": "level"
         },
         {
-         "text": " being played, an empty song for none"
+         "text": " being played, an empty song for none. A fan chart goes with "
+        },
+        {
+         "code": true,
+         "text": "file"
+        },
+        {
+         "text": " (the SHA-512 of its file) and its "
+        },
+        {
+         "code": true,
+         "text": "title"
         }
        ]
       ],
@@ -6508,6 +6583,16 @@
         {
          "code": true,
          "text": "score"
+        },
+        {
+         "text": ", and "
+        },
+        {
+         "code": true,
+         "text": "file"
+        },
+        {
+         "text": " for a fan chart's"
         }
        ]
       ]
@@ -6741,6 +6826,20 @@
         {
          "code": true,
          "text": "was"
+        },
+        {
+         "text": ". A fan chart's comes with its "
+        },
+        {
+         "code": true,
+         "text": "file"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "title"
         }
        ]
       ],
@@ -6800,6 +6899,75 @@
         {
          "code": true,
          "text": "score"
+        },
+        {
+         "text": ", and for a fan chart its "
+        },
+        {
+         "code": true,
+         "text": "file"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "title"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "profile"
+        }
+       ],
+       [
+        {
+         "text": "The player's profile changed elsewhere ("
+        },
+        {
+         "code": true,
+         "text": "id"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "name"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "number"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "intro"
+        },
+        {
+         "text": "), to a game of "
+        },
+        {
+         "code": true,
+         "text": "protocol"
+        },
+        {
+         "text": " 1 or more ("
+        },
+        {
+         "link": "https://docs.phigros.tools/phigros-tools",
+         "text": "phigros.tools"
+        },
+        {
+         "text": ")"
         }
        ]
       ],
@@ -6854,7 +7022,14 @@
          "text": "sent"
         },
         {
-         "text": " it"
+         "text": " it, with the "
+        },
+        {
+         "code": true,
+         "text": "title"
+        },
+        {
+         "text": " of a fan chart"
         }
        ]
       ],
@@ -6948,7 +7123,21 @@
        "text": "challenges"
       },
       {
-       "text": ": who sent which replay to whom, whether they heard of it, and the score that settled it). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through the broker's live events ("
+       "text": ": who sent which replay to whom, in "
+      },
+      {
+       "code": true,
+       "text": "replay"
+      },
+      {
+       "text": " or in "
+      },
+      {
+       "code": true,
+       "text": "fan"
+      },
+      {
+       "text": " for a fan chart's, whether they heard of it, and the score that settled it). Who is online, what they play and their streams live in its memory, and so does whose replays they hear of: a best beaten while a player's game is closed is never told. The worker that verifies replays tells the server through the broker's live events ("
       },
       {
        "code": true,
@@ -7014,7 +7203,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A small star sits over the top right corner of the song list's cover. Tapping it stars the selected song or takes its star away: it's filled gold while the song is a favourite and an outline otherwise, and a toast says which song was added or removed. Songs of custom chapters and fan charts have no star, since phigros.tools only knows the game's own songs."
+       "text": "A small star sits over the top right corner of the song list's cover. Tapping it stars the selected song or takes its star away: it's filled gold while the song is a favourite and an outline otherwise, and a toast says which song was added or removed. Fan charts have the star too ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": "). Songs of other custom chapters have none, since phigros.tools doesn't know them."
       }
      ]
     },
@@ -7120,7 +7316,7 @@
        "text": "/charts"
       },
       {
-       "text": ") that keeps only the starred songs. It signs the same requests with its own key, as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it. The server keeps a profile's favourites in its database ("
+       "text": ") that keeps only the starred songs. It signs the same requests with its own key, as it does for Friends. A song starred in a newer game than the site knows waits there until the site has it, and a starred fan chart stays on the profile without showing on the site, which lists the game's own songs: the game's page lists it on every device that has downloaded it. The server keeps a profile's favourites in its database ("
       },
       {
        "code": true,
@@ -8281,14 +8477,14 @@
        "text": "phigrospp.unzip"
       },
       {
-       "text": ". Phira's thumbnails are WebP, which Android reads for the game ("
+       "text": ". Phira's thumbnails are WebP, which the system reads for the game ("
       },
       {
        "code": true,
        "text": "phigrospp.webp"
       },
       {
-       "text": "); on iOS its rows have no picture."
+       "text": ")."
       }
      ]
     },
@@ -8521,7 +8717,66 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A fan chart's plays show on its leaderboard only: not on the player's page, in their RKS or stats, nor to their friends. Rooms, challenges and favourites stay with the game's own charts. A chart downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs."
+       "text": "A fan chart's plays show on its leaderboard, never on the player's page, in their RKS or in their stats. A chart downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "With other players"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Fan charts are queued in rooms, show to friends while they're played and can be watched, sent as challenges and starred as favourites, like the game's own charts ("
+      },
+      {
+       "link": "https://docs.phigros.tools/rooms",
+       "text": "Rooms"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "link": "https://docs.phigros.tools/friends",
+       "text": "Friends"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "link": "https://docs.phigros.tools/favourites",
+       "text": "Favourites"
+      },
+      {
+       "text": "). The game names one to the others by its song's id ("
+      },
+      {
+       "code": true,
+       "text": "phira-<id>"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "phizone-<id>"
+      },
+      {
+       "text": "), the SHA-512 of its file and its title. A game that doesn't have that very file offers to download it from its site ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.charts.get"
+      },
+      {
+       "text": "), then says so when the site has moved on to another version: two players only play, watch or challenge each other on the same file. phigros.tools passes these on without the chart: a room's page there shows the scores of a fan chart's match, not its plays, and its matches aren't kept."
       }
      ]
     }
@@ -22666,7 +22921,21 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A song of the game, nil for none."
+       "text": "A song of the game or of a custom chapter ("
+      },
+      {
+       "link": "https://docs.phigros.tools/custom-charts",
+       "text": "Custom charts"
+      },
+      {
+       "text": "), nil for none. A custom song's levels have their difficulty as "
+      },
+      {
+       "code": true,
+       "text": "constant"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -22738,7 +23007,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Whether the player can play a chart of the game: they have it unlocked. nil when the game doesn't list that level for the song."
+       "text": "Whether the player can play a chart of the game or of a custom chapter: they have it unlocked. nil when the game doesn't list that level for the song."
       }
      ]
     },
@@ -23535,6 +23804,294 @@
        "code": true,
        "text": "{ site: string, id: string, hash: string }?"
       }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.has(id, level, hash?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Whether the player can play a chart another player named: one they have unlocked, or with "
+      },
+      {
+       "code": true,
+       "text": "hash"
+      },
+      {
+       "text": " the very file of a fan chart ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": ")."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.charts.has(\"Glaciaxion.SunsetRay.0\", \"IN\")) --> true\nprint(phigrospp.charts.has(\"phira-41412\", \"IN\", room.chart.file)) --> false",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "level"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Difficulty"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "hash?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "the sha-512 (hex) of a fan chart's file"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "boolean"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.get(id, level, hash?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.has"
+      },
+      {
+       "text": ", after the mods that can get a missing file tried to: Fan charts asks the player, then downloads the chart from its site. From a coroutine."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "if phigrospp.charts.get(m.song, m.level, m.file) then phigrospp.play(m.song, m.level) end",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "level"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Difficulty"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "hash?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "boolean"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.getter(fn)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Gives "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.charts.get"
+      },
+      {
+       "text": " a way to get a file the device lacks. "
+      },
+      {
+       "code": true,
+       "text": "fn"
+      },
+      {
+       "text": " runs in its coroutine, asks the player first, and tells them when it couldn't."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.charts.getter(function(id, level, hash)\n  if id:find(\"^mysite%-\") and phigrospp.ui.confirm({ title = \"Download this chart?\" }) then download(id) end\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(id: string, level: Difficulty, hash: string)"
+        }
+       ],
+       []
+      ]
      ]
     },
     {
@@ -26147,7 +26704,7 @@
        "text": "phigrospp.jpg"
       },
       {
-       "text": ". Nothing when the system can't read it either, and on iOS."
+       "text": ". Nothing when the system can't read it either."
       }
      ]
     },
