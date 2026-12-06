@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound, useLoaderData } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
-import { DocsHeader, DocsNav } from "../components/docs";
+import { SiteHeader } from "../components/chrome";
+import { DocsNav } from "../components/docs";
 import { Readme } from "../components/mods";
 import { docsHead, getDoc } from "../docs";
 
@@ -30,7 +31,7 @@ function DocsPage() {
   const at = all.findIndex((link) => link.slug === path);
   return (
     <>
-      <DocsHeader />
+      <SiteHeader />
       <main className="app-shell mods-page mod-page docs">
         <div className="mod-side">
           <DocsNav path={path} sections={sections} />

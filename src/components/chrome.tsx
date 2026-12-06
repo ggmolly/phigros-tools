@@ -171,8 +171,8 @@ export function SiteHeader() {
               : ["/start", "/rebuild", "/cloud-save"].includes(pathname)
                 ? "/phigrospp"
                 : (tabIds.find((id) => id === pathname) ??
-                  // no tab leads to the admin's page or to the release notes
-                  (/^\/(admin|releases)\b/.test(pathname) ? undefined : "/"));
+                  // no tab leads to the admin's page, to the release notes or to the docs
+                  (/^\/(admin|releases|docs)\b/.test(pathname) ? undefined : "/"));
   // on phones the strip scrolls: bring the current tab to its middle
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new current tab moves the strip, not every render.
   useLayoutEffect(() => {

@@ -2,7 +2,6 @@ import { Link, useLoaderData } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import type { Docs } from "../docs";
 import type { Span } from "../mods";
-import { HeaderLinks } from "./chrome";
 import { ReleaseContents } from "./releases";
 
 const SHOWN = 40;
@@ -67,20 +66,6 @@ export function DocsSearch({ onPick }: { onPick?: () => void }) {
         </ul>
       )}
     </div>
-  );
-}
-
-export function DocsHeader() {
-  return (
-    <header className="topbar">
-      <Link className="corner brand" to="/">
-        <span className="brand-name">
-          phigros<span className="brand-dot">.</span>
-          <span className="brand-sub">tools</span>
-        </span>
-      </Link>
-      <HeaderLinks />
-    </header>
   );
 }
 
