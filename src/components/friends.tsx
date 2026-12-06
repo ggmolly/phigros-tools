@@ -189,26 +189,6 @@ function ChallengeRow({ challenge }: { challenge: Challenge }) {
   );
 }
 
-export function FriendsOnline({ credential }: { credential: Credential }) {
-  const t = useT();
-  const online = useFriends(credential).friends?.filter((f) => f.state === "friend" && f.online);
-  if (!online?.length) return null;
-  return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.friends.online}</h2>
-      </div>
-      <ul className="device-list">
-        {online.map((friendship) => (
-          <li key={friendship.player.id}>
-            <Friend friendship={friendship} />
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 export function FriendBar({ credential, player }: { credential: Credential; player: PlayerName }) {
   const t = useT();
   const { friends, add, remove } = useFriends(credential);

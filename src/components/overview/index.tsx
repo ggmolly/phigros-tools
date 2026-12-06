@@ -7,7 +7,6 @@ import { blankChart, type ChartMetric, calculateRanking } from "../../metrics";
 import { countLevels, LEVELS, type LevelName } from "../../modules";
 import type { PlayerProfile } from "../../plays";
 import { useSave } from "../../save-context";
-import { FriendsOnline } from "../friends";
 import { Card, RecentActivity, RecentPlays } from "../player";
 import { Share } from "../primitives";
 import { BestList } from "./best-list";
@@ -44,7 +43,7 @@ export function Overview({
   const t = useT();
   const ranking = calculateRanking(document);
   const unknown = unknownSongIds(document.songs.map((song) => song.songId));
-  const { chartKey, setChartKey, credential } = useSave();
+  const { chartKey, setChartKey } = useSave();
   const [accuracy, setAccuracy] = useState("100.00");
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
@@ -94,7 +93,6 @@ export function Overview({
             <RecentPlays profile={profile} />
             <div>
               <RecentActivity profile={profile} />
-              {credential && <FriendsOnline credential={credential} />}
             </div>
           </div>
         </>
