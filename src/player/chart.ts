@@ -29,6 +29,8 @@ export type Line = {
   /** lines are drawn from the lowest to the highest */
   z: number;
   drawn?: Drawn;
+  /** seconds its notes aren't drawn */
+  hide?: { s: number; e: number }[];
 };
 
 /** a line the extras draw in place of the plain one: an image, a text, a part of the HUD, or the line tinted or
@@ -113,6 +115,7 @@ export type RawLineExtras = {
   color?: RawTint[];
   scaleX?: RawSegment[];
   scaleY?: RawSegment[];
+  hide?: { startTime: number; endTime: number }[];
 };
 /** one entry per line of `judgeLineList`, times in the line's ticks like the chart's own */
 export type RawExtras = { lines: RawLineExtras[] };
@@ -190,6 +193,9 @@ export function parseChart(raw: RawChart): Chart {
         ...notes(extra.fakeBelow, false, true),
       ],
       z: extra.z ?? 0,
+      ...(extra.hide && {
+        hide: extra.hide.map(({ startTime, endTime }) => ({ s: sec(startTime), e: sec(endTime) })),
+      }),
       ...(extra.alpha && {
         drawn: {
           texture: extra.texture,

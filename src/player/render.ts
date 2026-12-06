@@ -330,6 +330,7 @@ export function drawScene(
     ctx.globalAlpha = 1;
     const floor = lineFloor(line, t);
     const every = 30 / line.bpm; // holds burst every half beat while held
+    const hidden = line.hide?.some((h) => h.s <= t && t < h.e);
 
     for (const n of line.notes) {
       const since = t - n.sec;
@@ -347,6 +348,7 @@ export function drawScene(
           hitAt(line, n, hit + i * every, good);
       } else if (hit !== undefined && n.type !== 3 && t >= hit && t - hit < HIT_LIFE)
         hitAt(line, n, hit, good);
+      if (hidden) continue;
       const fading = play && !n.fake && hit === undefined && since > 0;
       if (
         fading

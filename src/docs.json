@@ -2341,7 +2341,7 @@
        "text": ".phc"
       },
       {
-       "text": " can carry extras, what community charts say past the official format (chart-codec's README): notes that are never judged, a note's alpha, size, visible time and offset, and lines drawn as an image, a text, a colour, a size or a part of the screen. The game plays them ("
+       "text": " can carry extras, what community charts say past the official format (chart-codec's README): notes that are never judged, a note's alpha, size, visible time and offset, times a line's notes aren't drawn, and lines drawn as an image, a text, a colour, a size or a part of the screen. The game plays them ("
       },
       {
        "code": true,
@@ -8600,7 +8600,7 @@
        "text": "Custom charts"
       },
       {
-       "text": "): fake notes, a note's alpha, size, visible time and offset, and lines drawn as an image, a text, a colour, a size or a part of the screen."
+       "text": "): fake notes, a note's alpha, size, visible time and offset, a line's notes hidden while its alpha is below 0, and lines drawn as an image, a text, a colour, a size or a part of the screen."
       }
      ]
     },
