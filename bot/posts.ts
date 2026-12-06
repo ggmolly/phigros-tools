@@ -76,6 +76,22 @@ async function release(note: Extract<Post, { t: "release" }>): Promise<MessageCr
   };
 }
 
+// the card is drawn when the bot reads the post, so it shows what the player uploaded by then
+async function newcomer(joined: Extract<Post, { t: "player" }>): Promise<MessageCreateOptions> {
+  return {
+    embeds: [
+      {
+        title: `${joined.player} joined phigros.tools`,
+        url: `${SITE}/players/${joined.id}`,
+        color: GLOW,
+        image: { url: "attachment://card.jpg" },
+        timestamp: new Date(joined.date).toISOString(),
+      },
+    ],
+    files: [await file(`/og/player/${joined.id}.jpg`, "card.jpg")],
+  };
+}
+
 const NEW = 0xff5c5c;
 const BACK = 0xffa24a;
 const KINDS: Record<string, string> = {
@@ -190,11 +206,18 @@ const CHANNELS = {
   rank: config.RANKS_CHANNEL,
   release: config.RELEASES_CHANNEL,
   error: config.ERRORS_CHANNEL,
+  player: config.NEWCOMERS_CHANNEL,
 };
 
 export async function send(client: Client, post: Post) {
   const message =
-    post.t === "rank" ? await rank(post) : post.t === "release" ? await release(post) : error(post);
+    post.t === "rank"
+      ? await rank(post)
+      : post.t === "release"
+        ? await release(post)
+        : post.t === "player"
+          ? await newcomer(post)
+          : error(post);
   await ((await client.channels.fetch(CHANNELS[post.t])) as SendableChannels).send(message);
 }
 

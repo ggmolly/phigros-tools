@@ -33,6 +33,7 @@ export type ErrorPlace = Partial<
 >;
 
 // an error is posted when /admin hasn't seen it before, or when it's back after a fix
+// a player is posted when they first register, unless they're unlisted
 export type Post =
   | {
       t: "rank";
@@ -70,6 +71,13 @@ export type Post =
       // the version it was said fixed in, when it's back
       fixed?: string;
       place: ErrorPlace;
+      date: number;
+    }
+  | {
+      t: "player";
+      id: string;
+      // name#number
+      player: string;
       date: number;
     };
 
