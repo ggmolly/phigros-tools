@@ -308,6 +308,11 @@
    "anchor": "confirmtile"
   },
   {
+   "name": "ConfirmAbout",
+   "page": "mod-api/screens",
+   "anchor": "confirmabout"
+  },
+  {
    "name": "ConfirmOptions",
    "page": "mod-api/screens",
    "anchor": "confirmoptions"
@@ -4491,7 +4496,7 @@
        "text": "Modifiers"
       },
       {
-       "text": " switch next to Mirror: it opens them, and the song then plays with the picked ones, like osu!'s mods. The picks stay until the game closes, and show over Play."
+       "text": " switch next to Mirror: it opens them, and the song then plays with the picked ones, like osu!'s mods. Under the tiles, the last one picked that's still on says what it does. The picks stay until the game closes, and show over Play."
       }
      ]
     },
@@ -5107,21 +5112,36 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Anyone adds charts to the room. Add chart hides the screen so the player can browse the game: playing a chart from the song list adds it to the room instead of starting it, at the level and with the modifiers picked there ("
+       "text": "Anyone adds charts to the room. Add chart hides the screen so the player can browse the game: playing a chart from the song list, or from the maps of chapter 9, adds it to the room instead of starting it, at the level and with the modifiers picked there ("
       },
       {
        "link": "https://docs.phigros.tools/modifiers",
        "text": "Modifiers"
       },
       {
-       "text": "). The room is on the first chart added and queues the others after it, 20 at most and 3 from one player: they show under the chart as Up next, each with its level and who added it. The player who added a chart, or the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts and fan charts ("
+       "text": "). On chapter 9's maps, where the room's screen doesn't show, a toast says it was added. The room is on the first chart added and queues the others after it, 20 at most and 3 from one player: they show under the chart as Up next, each with its level and who added it. The player who added a chart, or the host, takes it back with its cross, and the host orders the queue: holding a chart, then dragging it to its place. Rooms play the game's own EZ, HD, IN and AT charts and fan charts ("
       },
       {
        "link": "https://docs.phigros.tools/fan-charts",
        "text": "Fan charts"
       },
       {
-       "text": "), not the songs of other custom chapters."
+       "text": "), not the songs of other custom chapters. The game lists an AT of constant 0 for many songs that have none (Crave Wave's is one): it's no chart, and a room refuses it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Chapter 8's story swaps songs inside the song list's own start ("
+      },
+      {
+       "code": true,
+       "text": "SongSelector.GameStart"
+      },
+      {
+       "text": "): while it unlocks one, picking microwav plays Crave Wave and picking Cereris plays The Chariot ~REVIIVAL~, each until the hidden song is unlocked. A room adds the song picked, since the swap happens in the start it skips, so a player at that point of the story plays the hidden song while the room counts the one picked, and the others play the song picked."
       }
      ]
     },
@@ -11937,6 +11957,125 @@
      "spans": [
       {
        "code": true,
+       "text": "ConfirmAbout"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "icon?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       [
+        {
+         "text": "a Sprite"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "colour?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Colour"
+        }
+       ],
+       [
+        {
+         "text": "the icon's"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "label?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "note?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "dimmed after the label"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "text?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "dimmed under the label, wrapped"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ConfirmOptions"
       }
      ]
@@ -12054,12 +12193,12 @@
        [
         {
          "code": true,
-         "text": "{ cells: (string|ConfirmTile)[], columns: integer, height: number }"
+         "text": "{ cells: (string|ConfirmTile)[], columns: integer, height: number, about: (fun(): ConfirmAbout)? }"
         }
        ],
        [
         {
-         "text": "aligned columns, one is centered"
+         "text": "aligned columns, one is centered. about, asked every frame, is drawn under them where no would be (no = false)"
         }
        ]
       ],
