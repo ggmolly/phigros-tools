@@ -140,6 +140,7 @@ function PlayPage() {
           title={song.title}
           level={`${level}  Lv.${Math.floor(constant)}`}
           startAt={startAt}
+          chartKey={`${song.id}.${level}`}
         />
       ) : (
         <div className="chart-player">

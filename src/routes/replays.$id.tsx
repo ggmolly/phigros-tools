@@ -237,6 +237,7 @@ function ReplayPage() {
           textures={chart.textures}
           overlay={overlay}
           play={play}
+          chartKey={fan ? fan.file : `${info.song}.${level}`}
         />
       ) : (
         !error && <p className="meta">{t.player.loading}</p>

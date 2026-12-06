@@ -17,6 +17,8 @@ const IDLE_AFTER = 2500;
 /** where t falls between start and end, from 0 to 1 */
 const along = (t: number, start: number, end: number) => (t - start) / (end - start);
 const VOLUME_KEY = "chart-player-volume";
+const OFFSET_KEY = "chart-player-offset";
+const CHART_OFFSETS_KEY = "chart-player-offsets";
 /** the offset stepper's nudge, in ms */
 const OFFSET_STEP = 5;
 /** how long before the first note "First Note" lands, so it can be seen coming */
@@ -37,6 +39,48 @@ function savedVolume() {
   }
 }
 
+function readJson<T>(key: string, fallback: T): T {
+  try {
+    return (JSON.parse(localStorage.getItem(key) ?? "null") as T) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+/** the user's offset in ms for a chart: the one shared by every chart, unless the chart keeps its own */
+function useOffset(chartKey: string) {
+  const [shared, setShared] = useState(() => readJson(OFFSET_KEY, 0));
+  const [charts, setCharts] = useState(() =>
+    readJson<Record<string, number>>(CHART_OFFSETS_KEY, {}),
+  );
+  // pinning after nudging moves this visit's nudges to the chart, so the shared offset is left as it was
+  const [opened] = useState(shared);
+  const own = charts[chartKey];
+  const saveShared = (ms: number) => {
+    setShared(ms);
+    localStorage.setItem(OFFSET_KEY, String(ms));
+  };
+  const saveOwn = (ms: number | undefined) => {
+    const next = { ...charts };
+    if (ms === undefined) delete next[chartKey];
+    else next[chartKey] = ms;
+    setCharts(next);
+    localStorage.setItem(CHART_OFFSETS_KEY, JSON.stringify(next));
+  };
+  return {
+    offset: own ?? shared,
+    shared,
+    pinned: own !== undefined,
+    change: (ms: number) => (own === undefined ? saveShared(ms) : saveOwn(ms)),
+    pin: (on: boolean) => {
+      saveOwn(on ? (own ?? shared) : undefined);
+      if (on) saveShared(opened);
+    },
+  };
+}
+
+const msLabel = (ms: number) => `${ms > 0 ? `+${ms}` : ms} ms`;
+
 /** m:ss, from 0 */
 function clockTime(seconds: number) {
   const s = Math.max(0, Math.floor(seconds));
@@ -54,6 +98,7 @@ export function ChartPlayer({
   overlay,
   play,
   live,
+  chartKey,
 }: {
   chart: Chart;
   background: string;
@@ -70,6 +115,8 @@ export function ChartPlayer({
   play?: Play & { hits: Chart["hits"] };
   /** a play followed as it's played: the song time its frames reached so far, which time never passes */
   live?: () => number;
+  /** names the chart for the offset kept for it alone */
+  chartKey: string;
 }) {
   const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -106,7 +153,7 @@ export function ChartPlayer({
   const [rate, setRate] = useState(1);
   const [hitSoundsOn, setHitSoundsOn] = useState(true);
   /** the user's offset in ms: positive makes the notes come later against the song */
-  const [offset, setOffset] = useState(0);
+  const { offset, shared, pinned, change: changeOffset, pin } = useOffset(chartKey);
   /** seconds into the song where chart time 0 falls */
   const lead = chart.offset + offset / 1000;
   useEffect(() => {
@@ -294,8 +341,6 @@ export function ChartPlayer({
     const first = chart.hits[0]?.sec ?? 0;
     seek(Math.max(start, first - FIRST_NOTE_LEAD), playing);
   };
-
-  const changeOffset = (ms: number) => setOffset(Math.round(ms));
 
   const changeVolume = (next: number) => {
     setVolume(next);
@@ -532,7 +577,7 @@ export function ChartPlayer({
             <div className="player-setting">
               <div className="player-setting-head">
                 <span>{t.player.offset}</span>
-                <span className="num">{offset > 0 ? `+${offset}` : offset} ms</span>
+                <span className="num">{msLabel(offset)}</span>
               </div>
               <div className="stepper">
                 <button
@@ -549,7 +594,7 @@ export function ChartPlayer({
                   max={offsetRange}
                   step={1}
                   label={t.player.offset}
-                  onChange={changeOffset}
+                  onChange={(ms) => changeOffset(Math.round(ms))}
                 />
                 <button
                   type="button"
@@ -559,6 +604,15 @@ export function ChartPlayer({
                 >
                   +
                 </button>
+              </div>
+              <div className="player-setting-switch player-offset-pin">
+                <span>
+                  {t.player.thisChartOnly}
+                  <small className="meta">
+                    {pinned ? t.player.otherCharts(msLabel(shared)) : t.player.everyChart}
+                  </small>
+                </span>
+                <Switch checked={pinned} label={t.player.thisChartOnly} onChange={pin} />
               </div>
               {offset !== 0 && (
                 <button
