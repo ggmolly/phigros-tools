@@ -256,6 +256,26 @@ function official<T>(segs: Seg[], tick: number, pack: (va: number[], vb: number[
   }));
 }
 
+// the times a line's notes aren't drawn, from its alpha baked in 0 to 255: Phira draws none while it's below 0
+function hidden(segs: Seg[], tick: number) {
+  const spans: { s: number; e: number }[] = [];
+  segs.forEach((g, i) => {
+    const va = g.va[0]!;
+    const vb = g.vb[0]!;
+    if (va >= 0 && vb >= 0) return;
+    const cut = g.a + ((g.b - g.a) * va) / (va - vb);
+    const s = va < 0 ? (i === 0 ? Number.NEGATIVE_INFINITY : g.a) : cut;
+    const e = vb < 0 ? (i === segs.length - 1 ? Number.POSITIVE_INFINITY : g.b) : cut;
+    const p = spans.at(-1);
+    if (p && p.e === s) p.e = e;
+    else spans.push({ s, e });
+  });
+  return spans.map(({ s, e }) => ({
+    startTime: g9(s === Number.NEGATIVE_INFINITY ? FIRST : s / tick),
+    endTime: g9(e === Number.POSITIVE_INFINITY ? LAST : e / tick),
+  }));
+}
+
 const pair = (va: number[], vb: number[]) => ({ start: g9(va[0]!), end: g9(vb[0]!) });
 const position = (va: number[], vb: number[]) => ({
   start: g9(va[0]! / W + 0.5),
@@ -461,6 +481,10 @@ export function convert(chart: RpeChart, between?: () => void): RawChart {
       stamps(alpha, [0]),
       [TOL.a],
     );
+    const hide = hidden(
+      bake((t, left) => [total(alpha, t, left) * 255], stamps(alpha, [0]), [0.5]),
+      tick,
+    );
     const shown = fades.some((g) => g.va[0] !== 0 || g.vb[0] !== 0);
 
     // RPE speed is px/s, 1 official is 0.6 screens/s
@@ -557,6 +581,7 @@ export function convert(chart: RpeChart, between?: () => void): RawChart {
       ...(wide ? { scaleX: official(wide, tick, pair) } : {}),
       ...(tall ? { scaleY: official(tall, tick, pair) } : {}),
       ...(drawn ? { alpha: official(fades, tick, pair) } : {}),
+      ...(hide.length ? { hide } : {}),
     };
     out.push({
       bpm: g9(bpm),

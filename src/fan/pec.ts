@@ -94,11 +94,13 @@ export function parse(text: string): RpeChart {
       const ease = t[i + SETS[cmd]!.length]; // cf has none, and Phira reads 0 or an unknown one as linear
       SETS[cmd]!.forEach(([channel, scale, shift], k) => {
         const list = steps[channel]!;
+        const value = t[i + k]! * scale + shift;
         list.push({
           n: list.length,
           from: t[2]!,
           to: t[i - 1]!,
-          value: t[i + k]! * scale + shift,
+          // Phira hides a line's notes at an alpha from -1 to -2, its other negative ones set what isn't converted
+          value: channel === "alphaEvents" && value < 0 && Math.floor(-value) !== 1 ? 0 : value,
           ease: ease !== undefined && ease >= 1 && ease <= 29 ? ease : 1,
         });
       });
