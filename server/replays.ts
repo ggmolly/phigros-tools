@@ -48,7 +48,8 @@ export const sharper = (
   best: { score: AnyPgColumn; sha256: AnyPgColumn },
   of: typeof replays | typeof t.fan_replays,
 ) => {
-  const timing = (sha256: SQL) => sql`(select ${of.timing} from ${of} where ${of.sha256} = ${sha256})`;
+  const timing = (sha256: SQL) =>
+    sql`(select ${of.timing} from ${of} where ${of.sha256} = ${sha256})`;
   return sql`(excluded.score = ${best.score}
     and ${timing(sql`excluded.sha256`)} > coalesce(${timing(sql`${best.sha256}`)}, -1))`;
 };
@@ -321,10 +322,7 @@ export async function placeOf(
         eq(bests.scope, 0),
         eq(bests.song, song),
         eq(bests.level, level),
-        or(
-          gt(bests.score, score),
-          and(eq(bests.score, score), gt(replays.timing, timing ?? -1)),
-        ),
+        or(gt(bests.score, score), and(eq(bests.score, score), gt(replays.timing, timing ?? -1))),
         listed,
       ),
     );
@@ -339,7 +337,9 @@ export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: s
     .where(
       and(eq(bests.key, key), eq(bests.song, song), eq(bests.level, level), eq(bests.scope, 0)),
     );
-  return mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score, mine.timing) };
+  return (
+    mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score, mine.timing) }
+  );
 }
 
 export const PASSED = 1000; // a first play may pass a whole ranking, only so many hear of it

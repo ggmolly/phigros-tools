@@ -601,7 +601,12 @@ export const fanPlays = cached(
         .innerJoin(fan_replays, eq(fan_replays.sha256, fan_bests.sha256))
         .innerJoin(players, eq(players.key, fan_bests.key))
         .where(on)
-        .orderBy(desc(fan_bests.score), byTiming(fan_replays.timing), fan_bests.played, fan_bests.created)
+        .orderBy(
+          desc(fan_bests.score),
+          byTiming(fan_replays.timing),
+          fan_bests.played,
+          fan_bests.created,
+        )
         .limit(limit)
         .offset(offset),
       db
