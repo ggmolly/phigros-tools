@@ -13,6 +13,8 @@ const schema = v.object({
   RANKS_CHANNEL: v.string(),
   RELEASES_CHANNEL: v.string(),
   ERRORS_CHANNEL: v.string(),
+  // the role whose members may mark the errors posted
+  ADMIN_ROLE: v.string(),
   // the channels or categories renamed to the totals
   PLAYERS_CHANNEL: v.string(),
   NOTES_CHANNEL: v.string(),

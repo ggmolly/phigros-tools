@@ -8,6 +8,7 @@ import {
 } from "discord.js";
 import { LEVELS } from "../src/modules";
 import { SITE } from "../src/site";
+import { mark } from "./posts";
 import { ask, file, levelColour } from "./site";
 
 // what players ask the bot. it knows nothing itself: the site is asked (server/bot.ts), and the cards are the
@@ -106,5 +107,5 @@ export async function answer(asked: Interaction) {
     if (typeof reply === "string")
       await asked.reply({ content: reply, flags: MessageFlags.Ephemeral });
     else await (asked.deferred ? asked.editReply(reply) : asked.reply(reply));
-  }
+  } else if (asked.isButton()) await mark(asked);
 }

@@ -1,9 +1,17 @@
-import type { Client, MessageCreateOptions, SendableChannels } from "discord.js";
+import {
+  type ButtonInteraction,
+  ButtonStyle,
+  type Client,
+  ComponentType,
+  type MessageCreateOptions,
+  MessageFlags,
+  type SendableChannels,
+} from "discord.js";
 import type { ErrorPlace, Post } from "../src/bot";
 import { releaseTag } from "../src/release";
 import { SITE } from "../src/site";
 import { config } from "./config";
-import { file, levelColour } from "./site";
+import { ask, file, levelColour } from "./site";
 
 // what the worker has the bot post (server/discord.ts)
 const GLOW = 0x8fdcff;
@@ -108,6 +116,43 @@ const shown = (field: keyof ErrorPlace, value: string) =>
         ? value.replaceAll(" ", "\n")
         : value;
 
+// a button's id names the error (its source, its id and the Phigros++ version that told it)
+const marks = (of: string, said?: { fixed: boolean; label: string }) => [
+  {
+    type: ComponentType.ActionRow as const,
+    components: said
+      ? [
+          {
+            type: ComponentType.Button as const,
+            style: said.fixed ? ButtonStyle.Success : ButtonStyle.Secondary,
+            label: said.label.slice(0, 80),
+            custom_id: "marked",
+            disabled: true,
+          },
+          {
+            type: ComponentType.Button as const,
+            style: ButtonStyle.Secondary,
+            label: "Mark as new again",
+            custom_id: `new ${of}`,
+          },
+        ]
+      : [
+          {
+            type: ComponentType.Button as const,
+            style: ButtonStyle.Secondary,
+            label: "Mark as read",
+            custom_id: `read ${of}`,
+          },
+          {
+            type: ComponentType.Button as const,
+            style: ButtonStyle.Success,
+            label: "Fixed in the next release",
+            custom_id: `fixed ${of}`,
+          },
+        ],
+  },
+];
+
 function error(told: Extract<Post, { t: "error" }>): MessageCreateOptions {
   const { path, ...place } = told.place;
   const where = told.source === "page" ? `[${path}](${SITE}${path})` : path;
@@ -137,6 +182,7 @@ function error(told: Extract<Post, { t: "error" }>): MessageCreateOptions {
         timestamp: new Date(told.date).toISOString(),
       },
     ],
+    components: marks(`${told.source} ${told.id} ${told.place.phigrospp ?? ""}`.trimEnd()),
   };
 }
 
@@ -150,4 +196,31 @@ export async function send(client: Client, post: Post) {
   const message =
     post.t === "rank" ? await rank(post) : post.t === "release" ? await release(post) : error(post);
   await ((await client.channels.fetch(CHANNELS[post.t])) as SendableChannels).send(message);
+}
+
+export async function mark(asked: ButtonInteraction) {
+  if (!asked.inCachedGuild() || !asked.member.roles.cache.has(config.ADMIN_ROLE))
+    return asked.reply({ content: "Only admins can mark errors.", flags: MessageFlags.Ephemeral });
+  await asked.deferUpdate();
+  const [state = "", ...of] = asked.customId.split(" ");
+  const [source = "", id = "", version = ""] = of;
+  const by = `@${asked.user.username}`;
+  const marked = await ask("mark", {
+    source,
+    id,
+    state: state === "new" ? "" : (state as "read" | "fixed"),
+    version,
+    by,
+  });
+  await asked.editReply({
+    components: marks(
+      of.join(" "),
+      state === "new"
+        ? undefined
+        : {
+            fixed: state === "fixed",
+            label: state === "read" ? `Read by ${by}` : `Fixed after ${marked.version} by ${by}`,
+          },
+    ),
+  });
 }

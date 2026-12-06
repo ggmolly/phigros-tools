@@ -62,6 +62,8 @@ export type Post =
   | {
       t: "error";
       source: "page" | "game";
+      // names it in its buttons: the start of the sha256 of its shaped message (server/discord.ts)
+      id: string;
       kind: string;
       message: string;
       stack: string;
@@ -87,4 +89,8 @@ export interface Asked {
     { title: string; constant: number; plays: number } | null,
   ];
   rooms: [object, RoomSummary[]];
+  mark: [
+    { source: string; id: string; state: "" | "read" | "fixed"; version: string; by: string },
+    { version: string },
+  ];
 }

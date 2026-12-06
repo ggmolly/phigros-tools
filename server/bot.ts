@@ -1,16 +1,22 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { getRouterParam, type H3Event, HTTPError } from "nitro/h3";
 import { ANSWERED, type Asked, type Totals } from "../src/bot";
 import { catalogSong, catalogSongs, isLevel, searchFold, songLevels } from "../src/catalog";
+import { newer } from "../src/errors";
 import { LEVELS } from "../src/modules";
 import { tagOf } from "../src/plays";
 import { seal } from "../src/signing";
+import { DONE, did } from "./admin";
 import { signed } from "./auth";
 import { config } from "./config";
 import { db } from "./db";
+import { postId } from "./discord";
+import { build } from "./log";
 import { profilePage } from "./profiles";
+import { latest } from "./releases";
 import { chartPlays, playerRanking } from "./replays";
 import { openRooms } from "./rooms";
+import { error_posts } from "./schema";
 import { site } from "./tell";
 
 const FOUND = 25; // the choices Discord shows under what is typed
@@ -52,6 +58,23 @@ const ASKED: { [W in keyof Asked]: (query: Asked[W][0]) => Asked[W][1] | Promise
     return { title: found.title, constant: found.constants[LEVELS.indexOf(level)]!, plays: count };
   },
   rooms: openRooms,
+  mark: async ({ source, id, state, version, by }) => {
+    const posts = await db
+      .select({ message: error_posts.message })
+      .from(error_posts)
+      .where(eq(error_posts.source, source));
+    const message = posts.find((post) => postId(post.message) === id)?.message;
+    if (message === undefined) throw HTTPError.status(404);
+    // "fixed in next" means after the latest release, or after a newer version that already has the error
+    const after =
+      source === "game"
+        ? [(await latest()) ?? "", version].reduce((a, b) => (newer(b, a) ? b : a))
+        : build;
+    const text = JSON.stringify({ source, message, state, version: after });
+    await DONE.mark(text, { id: by });
+    did({ id: by }, "mark", text);
+    return { version: after };
+  },
 };
 
 // signed like the game's by the bot's key only. the sealed answer carries the request's nonce, so the bot
