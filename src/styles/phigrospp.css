@@ -219,7 +219,7 @@
   color: var(--glow);
 }
 /* commands and paths, which break anywhere so a long one stays in its step */
-.ppp-page code {
+:is(.ppp-page, .privacy-page) code {
   padding: 0.0625rem 0.3125rem;
   background: var(--glass-strong);
   color: #ffd9a0;

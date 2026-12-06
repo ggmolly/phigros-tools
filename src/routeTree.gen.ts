@@ -15,6 +15,7 @@ import { Route as CloudSaveRouteImport } from './routes/cloud-save'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as PhigrosppRouteImport } from './routes/phigrospp'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RebuildRouteImport } from './routes/rebuild'
 import { Route as RksRouteImport } from './routes/rks'
 import { Route as StartRouteImport } from './routes/start'
@@ -71,6 +72,11 @@ const LeaderboardRoute = LeaderboardRouteImport.update({
 const PhigrosppRoute = PhigrosppRouteImport.update({
   id: '/phigrospp',
   path: '/phigrospp',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RebuildRoute = RebuildRouteImport.update({
@@ -221,6 +227,7 @@ export interface FileRoutesByFullPath {
   '/docs': typeof DocsRouteWithChildren
   '/leaderboard': typeof LeaderboardRouteWithChildren
   '/phigrospp': typeof PhigrosppRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
@@ -253,6 +260,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/cloud-save': typeof CloudSaveRoute
   '/phigrospp': typeof PhigrosppRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
@@ -290,6 +298,7 @@ export interface FileRoutesById {
   '/docs': typeof DocsRouteWithChildren
   '/leaderboard': typeof LeaderboardRouteWithChildren
   '/phigrospp': typeof PhigrosppRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/leaderboard'
     | '/phigrospp'
+    | '/privacy-policy'
     | '/rebuild'
     | '/rks'
     | '/start'
@@ -360,6 +370,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/cloud-save'
     | '/phigrospp'
+    | '/privacy-policy'
     | '/rebuild'
     | '/rks'
     | '/start'
@@ -396,6 +407,7 @@ export interface FileRouteTypes {
     | '/docs'
     | '/leaderboard'
     | '/phigrospp'
+    | '/privacy-policy'
     | '/rebuild'
     | '/rks'
     | '/start'
@@ -433,6 +445,7 @@ export interface RootRouteChildren {
   DocsRoute: typeof DocsRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRouteWithChildren
   PhigrosppRoute: typeof PhigrosppRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RebuildRoute: typeof RebuildRoute
   RksRoute: typeof RksRoute
   StartRoute: typeof StartRoute
@@ -497,6 +510,13 @@ declare module '@tanstack/react-router' {
       path: '/phigrospp'
       fullPath: '/phigrospp'
       preLoaderRoute: typeof PhigrosppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rebuild': {
@@ -747,6 +767,7 @@ const rootRouteChildren: RootRouteChildren = {
   DocsRoute: DocsRouteWithChildren,
   LeaderboardRoute: LeaderboardRouteWithChildren,
   PhigrosppRoute: PhigrosppRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   RebuildRoute: RebuildRoute,
   RksRoute: RksRoute,
   StartRoute: StartRoute,

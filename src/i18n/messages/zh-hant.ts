@@ -115,6 +115,7 @@ export const zhHant = {
   },
   footer: {
     docs: "模組文件",
+    privacy: "隱私",
     credit: (author: string) => `由 ${author} 用 ♥ 製作`,
     disclaimer: "非官方第三方工具 · 與 Pigeon Games 無關。",
   },
