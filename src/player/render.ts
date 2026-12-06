@@ -63,7 +63,8 @@ export const HOLD_BODY_HL_W = 1060;
 // a line unit is UNIT_X of the screen's width, which is ART_W texture pixels
 export const UNIT_X = 0.05625;
 export const ART_W = 8080;
-const LINE_COLOR = "#feffa9";
+// the game's lines: yellow while all perfect, blue once a good came, white once the combo broke
+const LINE_COLORS = { ap: "#feffa9", fc: "#a2eeff", none: "#fff" };
 const LINE_THICKNESS = 7.5;
 // Re:PhiEdit measures a line's image in pixels of a screen this wide, and Phira writes a line's text this high
 const RPE_W = 1350;
@@ -126,6 +127,7 @@ function drawLine(
   t: number,
   W: number,
   H: number,
+  lineColor: string,
   textures?: Map<string, CanvasImageSource & { width: number; height: number }>,
 ) {
   const { alpha, color, sx, sy } = look(drawn, t);
@@ -147,7 +149,7 @@ function drawLine(
       ctx.fillText(text, 0, (i - (lines!.length - 1) / 2) * size);
   } else if (!drawn.texture) {
     const thickness = (H * LINE_THICKNESS) / 1080;
-    ctx.fillStyle = color ?? LINE_COLOR;
+    ctx.fillStyle = color ?? lineColor;
     ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
   }
 }
@@ -286,7 +288,7 @@ export function drawScene(
   W: number,
   H: number,
   play?: Play,
-  textures?: Parameters<typeof drawLine>[5],
+  textures?: Parameters<typeof drawLine>[6],
 ) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, W, H);
@@ -313,7 +315,10 @@ export function drawScene(
     });
   };
   const mods = play?.mods ?? 0;
-  const combo = mods ? play!.state(t).combo : 0;
+  const state = play?.state(t);
+  const combo = mods ? state!.combo : 0;
+  const [, goods, bads, misses] = state?.counts ?? [0, 0, 0, 0];
+  const lineColor = bads + misses ? LINE_COLORS.none : goods ? LINE_COLORS.fc : LINE_COLORS.ap;
   // Hidden and Flashlight show a note by how far it is from its line, in screen heights (unitY is 0.6 of one)
   const shown = (y: number) => noteAlpha(mods, y * 0.6, combo);
   for (const line of chart.order) {
@@ -323,10 +328,10 @@ export function drawScene(
     if (alpha > 0) {
       const thickness = (H * LINE_THICKNESS) / 1080;
       ctx.globalAlpha = alpha;
-      ctx.fillStyle = LINE_COLOR;
+      ctx.fillStyle = lineColor;
       ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
     }
-    if (line.drawn) drawLine(ctx, line.drawn, t, W, H, textures);
+    if (line.drawn) drawLine(ctx, line.drawn, t, W, H, lineColor, textures);
     ctx.globalAlpha = 1;
     const floor = lineFloor(line, t);
     const every = 30 / line.bpm; // holds burst every half beat while held
