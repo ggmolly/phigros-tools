@@ -30,8 +30,28 @@ function LinePlot({
     const at = Math.round(((event.clientX - box.left) / box.width) * (values.length - 1));
     setHover(Math.max(0, Math.min(values.length - 1, at)));
   };
+  const step = (by: number) =>
+    setHover((at) => Math.max(0, Math.min(values.length - 1, (at ?? values.length) + by)));
   return (
-    <div className="rks-plot" onPointerMove={pick} onPointerLeave={() => setHover(undefined)}>
+    <div
+      className="rks-plot"
+      role="slider"
+      aria-valuemin={0}
+      aria-valuemax={values.length - 1}
+      aria-valuenow={hover ?? 0}
+      aria-label={label}
+      tabIndex={0}
+      onPointerDown={pick}
+      onPointerMove={pick}
+      onPointerLeave={(event) => event.pointerType === "mouse" && setHover(undefined)}
+      onBlur={() => setHover(undefined)}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") step(-1);
+        else if (event.key === "ArrowRight") step(1);
+        else return;
+        event.preventDefault();
+      }}
+    >
       <svg
         className="rks-chart"
         viewBox="0 0 100 100"
@@ -54,6 +74,7 @@ function LinePlot({
       </svg>
       {hover !== undefined && (
         <p
+          aria-live="polite"
           className={`rks-tip${coords[hover]![0] > 70 ? " end" : ""}`}
           style={{ left: `${coords[hover]![0]}%` }}
         >

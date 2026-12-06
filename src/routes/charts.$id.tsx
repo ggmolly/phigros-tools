@@ -14,7 +14,7 @@ import { ChartGlance, chartsOf, mmss } from "../components/chart-overview";
 import { Page } from "../components/chrome";
 import { FavouriteStar } from "../components/favourites";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
-import { Difficulty, Rank, score7, TableHead } from "../components/primitives";
+import { Difficulty, EMPTY, Rank, score7, TableHead } from "../components/primitives";
 import { ChapterLink } from "../components/song-table";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
@@ -503,7 +503,7 @@ function SongPage() {
                             (level, levelIndex) =>
                               song.constants[levelIndex] != null && (
                                 <td key={level} className="num">
-                                  {stats[levelIndex] ? format(stats[levelIndex]!, t) : "-"}
+                                  {stats[levelIndex] ? format(stats[levelIndex]!, t) : EMPTY}
                                 </td>
                               ),
                           )}

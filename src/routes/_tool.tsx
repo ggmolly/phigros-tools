@@ -37,11 +37,8 @@ function ToolLayout() {
   }, [storageReady, pathname, activeTab]);
   return (
     <>
-      <a className="skip-link" href="#results">
-        {t.tool.skip}
-      </a>
       <SiteHeader />
-      <main id="overview" className="app-shell">
+      <main id="main" className="app-shell">
         <SignInDialog />
         <div id="results">
           {loaded?.document.warnings?.length ? (

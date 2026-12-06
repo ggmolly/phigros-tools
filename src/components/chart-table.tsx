@@ -9,6 +9,7 @@ import { Arrow } from "./arrow";
 import {
   Difficulty,
   DifficultyFilter,
+  EMPTY,
   PhiSlot,
   Rank,
   Scroll,
@@ -171,7 +172,7 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
                         className="record-title record-pick arrow-link"
                         title={t.common.viewChart}
                       >
-                        {record.title}
+                        <span className="record-name">{record.title}</span>
                         <Arrow />
                       </Link>
                       <span className="record-artist">{record.artist}</span>
@@ -190,7 +191,7 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
                     </span>
                   </td>
                   <td className="num record-rks">
-                    {record.rks?.toFixed(4) ?? "—"}
+                    {record.rks?.toFixed(4) ?? EMPTY}
                     {sort === "gain" && (
                       <span className="record-gain" title={t.records.gainTitle}>
                         +{(gain.get(key) ?? 0).toFixed(4)}

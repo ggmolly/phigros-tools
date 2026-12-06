@@ -46,10 +46,6 @@
 .song-diff-table {
   min-width: 0;
 }
-.chart-stats-scroll {
-  overflow-x: auto;
-  margin: 0 -0.75rem;
-}
 .chart-stats-scroll table {
   min-width: max-content;
 }
@@ -127,8 +123,6 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.35) transparent;
   }
   .song-side .song-pager {
     margin-bottom: 0.25rem;

@@ -188,8 +188,9 @@ function ChartsPage() {
             ))}
           </Group>
         </div>
-        {onlyFavourites && favourites?.length === 0 && <p className="meta">{t.favourites.empty}</p>}
-        {view === "gallery" ? (
+        {onlyFavourites && favourites?.length === 0 ? (
+          <p className="meta">{t.favourites.empty}</p>
+        ) : view === "gallery" ? (
           <ul className="gallery" aria-label={t.charts.covers}>
             {rows.map((song) => (
               <li key={song.id}>

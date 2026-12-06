@@ -268,6 +268,7 @@ export function ChartPlayer({
         scrub.current.value = String(t);
       timeline.current?.style.setProperty("--p", String(along(t, start, duration)));
       if (elapsed.current) elapsed.current.textContent = clockTime(t);
+      scrub.current?.setAttribute("aria-valuetext", clockTime(t));
     };
     tick();
     return () => cancelAnimationFrame(frame);
@@ -344,8 +345,18 @@ export function ChartPlayer({
       <div className="chart-player-stage">
         {/* Flashlight plays in the dark */}
         {!(mods & Mod.FL) && <img src={background} alt="" />}
+        {/* biome-ignore lint/a11y/useSemanticElements: a canvas can't be a button */}
         <canvas
           ref={canvas}
+          tabIndex={0}
+          role="button"
+          aria-label={running ? t.player.pause : t.player.play}
+          onKeyDown={(event) => {
+            if (event.key === " ") {
+              event.preventDefault();
+              toggle();
+            }
+          }}
           onPointerDown={(event) => {
             // a touch while the controls are hidden only brings them back
             tapWakes.current =

@@ -4,7 +4,7 @@ import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { Arrow } from "./arrow";
-import { Difficulty, Scroll, TableHead } from "./primitives";
+import { Difficulty, EMPTY, Scroll, TableHead } from "./primitives";
 
 export function SongTable({
   songs,
@@ -43,7 +43,7 @@ export function SongTable({
                     params={{ id: song.id }}
                     className="record-title record-pick arrow-link"
                   >
-                    {song.title}
+                    <span className="record-name">{song.title}</span>
                     <Arrow />
                   </Link>
                   <Link
@@ -68,7 +68,7 @@ export function SongTable({
                       <Difficulty level={level} /> {song.constants[index]!.toFixed(1)}
                     </>
                   ) : (
-                    "-"
+                    EMPTY
                   )}
                 </td>
               ))}

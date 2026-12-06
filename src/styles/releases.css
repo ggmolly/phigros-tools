@@ -77,9 +77,6 @@ html:has(.release-toc) {
 .release-note .readme :is(h2, h3) {
   scroll-margin-top: 7.5rem;
 }
-.release .status {
-  cursor: inherit;
-}
 /* the latest release of Phigros++ wears gold, like a phi */
 .status-latest {
   color: #2b1d00;

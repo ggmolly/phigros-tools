@@ -63,32 +63,41 @@ export function NextTarget({
         <p className="meta">{t.overview.targetRange}</p>
       ) : candidates.length ? (
         <ul className="target-list">
-          {candidates.map((candidate) => (
-            <li key={candidate.key}>
-              <button
-                type="button"
-                className="arrow-row target-item"
-                title={expectation(t, candidate)}
-                onClick={() => onPick(candidate.key, candidate.targetAccuracy.toFixed(2))}
-              >
-                <span
-                  className={recommended(candidate) ? "target-song recommended" : "target-song"}
+          {candidates.map((candidate) => {
+            const why = expectation(t, candidate);
+            const whyId = `target-why-${candidate.key}`;
+            return (
+              <li key={candidate.key}>
+                <button
+                  type="button"
+                  className="arrow-row target-item"
+                  aria-describedby={why ? whyId : undefined}
+                  onClick={() => onPick(candidate.key, candidate.targetAccuracy.toFixed(2))}
                 >
-                  {candidate.title}
-                </span>
-                <Difficulty level={candidate.level} />
-                <span className="target-accuracy">
-                  <span className="target-from">
-                    {candidate.isNew ? t.overview.new : `${candidate.accuracy.toFixed(2)}%`}
-                  </span>{" "}
-                  → {candidate.targetAccuracy.toFixed(2)}%
-                </span>
-                <span className="arrow-chip">
-                  <Arrow />
-                </span>
-              </button>
-            </li>
-          ))}
+                  <span
+                    className={recommended(candidate) ? "target-song recommended" : "target-song"}
+                  >
+                    {candidate.title}
+                  </span>
+                  <Difficulty level={candidate.level} />
+                  <span className="target-accuracy">
+                    <span className="target-from">
+                      {candidate.isNew ? t.overview.new : `${candidate.accuracy.toFixed(2)}%`}
+                    </span>{" "}
+                    – {candidate.targetAccuracy.toFixed(2)}%
+                  </span>
+                  <span className="arrow-chip">
+                    <Arrow />
+                  </span>
+                  {why && (
+                    <span id={whyId} className="target-why">
+                      {why}
+                    </span>
+                  )}
+                </button>
+              </li>
+            );
+          })}
         </ul>
       ) : (
         <p className="meta">

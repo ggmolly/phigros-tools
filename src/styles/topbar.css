@@ -46,18 +46,15 @@
   width: 1.25rem;
   height: 1.25rem;
 }
-.github-stars {
-  font-variant-numeric: tabular-nums;
-}
 .lang-switch {
   flex: none;
   padding: 2px 0.25rem;
   border: 1px solid var(--hairline);
-  border-radius: 0.375rem;
+  border-radius: 0;
   color: var(--dim);
 }
 .lang-switch option {
-  background: #10141c;
+  background: #1a131a;
   color: #fff;
 }
 .tabs {
@@ -87,6 +84,9 @@
 }
 .tab:focus-visible {
   outline: 0;
+}
+.tab:focus-visible::before {
+  outline-offset: -2px; /* inside the scrolling strip, which clips */
 }
 /* the tabs scroll instead of squeezing the player's name */
 .player-area {
@@ -139,13 +139,4 @@
   margin: 0 auto;
   padding-top: 1.125rem;
   overflow-x: clip;
-}
-.tab-panel {
-  animation: panel-in 0.22s ease-out;
-}
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateX(-0.75rem);
-  }
 }

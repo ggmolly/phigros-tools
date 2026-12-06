@@ -88,10 +88,15 @@ function PlayPage() {
   const [error, setError] = useState<string>();
 
   useEffect(() => {
+    let live = true;
+    setChart(undefined);
     setError(undefined);
     fetchBytes(chartDataFile(song.id, level))
-      .then((data) => setChart(parseChart(decodePhc(data))))
-      .catch((reason: Error) => setError(t.player.loadError(reason.message)));
+      .then((data) => live && setChart(parseChart(decodePhc(data))))
+      .catch((reason: Error) => live && setError(t.player.loadError(reason.message)));
+    return () => {
+      live = false;
+    };
   }, [song.id, level, t]);
 
   const constant = song.constants[LEVELS.indexOf(level)] ?? 0;
@@ -126,7 +131,6 @@ function PlayPage() {
           ))}
         </nav>
       </div>
-      {error && <p className="meta">{error}</p>}
       {chart ? (
         <ChartPlayer
           key={song.id}
@@ -138,7 +142,11 @@ function PlayPage() {
           startAt={startAt}
         />
       ) : (
-        !error && <p className="meta">{t.player.loading}</p>
+        <div className="chart-player">
+          <div className="chart-player-stage" role="status">
+            <p className="meta">{error ?? t.player.loading}</p>
+          </div>
+        </div>
       )}
     </Page>
   );

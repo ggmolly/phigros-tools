@@ -22,7 +22,6 @@
 .room {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
-  grid-template-rows: auto auto;
   align-items: center;
   gap: 0.125rem 1.125rem;
   padding-block: 1rem;
@@ -33,7 +32,7 @@
   background: var(--glass-strong);
 }
 .room-cover {
-  grid-row: 1 / -1;
+  grid-row: span 3;
   width: 6rem;
   height: 3.375rem;
   object-fit: cover;
@@ -72,7 +71,7 @@
   white-space: nowrap;
 }
 .room-count {
-  grid-area: 1 / 3 / -1;
+  grid-area: 1 / 3 / span 3;
   display: flex;
   flex-direction: column;
   align-items: end;
@@ -80,13 +79,12 @@
   white-space: nowrap;
 }
 .room > .button-arrow {
-  grid-area: 1 / 4 / -1;
+  grid-area: 1 / 4 / span 3;
 }
 /* a narrow row keeps its width for the name: how full the room is goes under it */
 @container (width < 30rem) {
   .room {
     grid-template-columns: auto minmax(0, 1fr);
-    grid-template-rows: auto;
   }
   .room-cover {
     grid-row: 1 / 3;
@@ -102,10 +100,6 @@
   .room > .button-arrow {
     display: none;
   }
-}
-.room .status,
-.room-page .status {
-  cursor: inherit;
 }
 .room-lock {
   display: inline;
@@ -138,10 +132,6 @@
 }
 .room-page :is(th, td):not(.room-player) {
   width: 0;
-}
-/* spectators don't play */
-.room-spectator {
-  opacity: 0.5;
 }
 /* rows change places as scores come, sliding there (useSlide in components/rooms.tsx): one that moved would
  * otherwise enter again, so this outweighs the entrance's own selector (motion.css) */

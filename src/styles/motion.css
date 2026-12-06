@@ -52,8 +52,7 @@
 .device-list > li,
 .guide-steps > li,
 .song-links li,
-.song-diff-table tbody tr:nth-child(-n + 24),
-.table-scroll tbody tr:nth-child(-n + 24) {
+.song-diff-table tbody tr:nth-child(-n + 24) {
   animation: slide-in 0.55s var(--ease) backwards;
   @supports (order: sibling-index()) {
     animation-delay: calc(120ms + min(sibling-index(), 16) * 30ms);
@@ -112,12 +111,5 @@ dialog[open]::backdrop {
   }
   to {
     clip-path: polygon(0 0, calc(100% + 25vh) 0, 100% 100%, 0 100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation: none !important;
   }
 }

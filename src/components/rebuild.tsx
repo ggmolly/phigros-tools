@@ -323,20 +323,24 @@ export function Rebuild() {
             {r.typed}
           </span>
         </search>
-        <ul className="rebuild-rows">
-          {charts.slice(0, shown).map((chart) => {
-            const song = songs.get(chart.song.id);
-            return (
-              <ChartRow
-                key={`${version}:${chart.song.id}:${chart.level}`}
-                chart={chart}
-                record={song?.levels[chart.level]}
-                fc={Boolean(((song?.fc ?? 0) >> chart.level) & 1)}
-                onChange={(value) => setRecord(chart, value)}
-              />
-            );
-          })}
-        </ul>
+        {charts.length ? (
+          <ul className="rebuild-rows">
+            {charts.slice(0, shown).map((chart) => {
+              const song = songs.get(chart.song.id);
+              return (
+                <ChartRow
+                  key={`${version}:${chart.song.id}:${chart.level}`}
+                  chart={chart}
+                  record={song?.levels[chart.level]}
+                  fc={Boolean(((song?.fc ?? 0) >> chart.level) & 1)}
+                  onChange={(value) => setRecord(chart, value)}
+                />
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="meta">{t.charts.empty}</p>
+        )}
         {charts.length > shown && (
           <button type="button" className="btn btn-ghost" onClick={() => setShown(shown + PAGE)}>
             {r.more(Math.min(PAGE, charts.length - shown))}

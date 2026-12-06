@@ -32,8 +32,9 @@
   line-height: 1.15;
 }
 .mod-hero .mod-name {
-  font-size: 2.75rem;
+  font-size: clamp(1.875rem, 1.2rem + 3.4vw, 2.75rem);
   font-weight: 300;
+  overflow-wrap: anywhere;
 }
 .mod-facts {
   display: flex;
@@ -118,6 +119,9 @@
   .mod-side {
     position: sticky;
     top: 7.5rem;
+    max-height: calc(100dvh - 8.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
@@ -200,7 +204,7 @@
   color: #c9b8ff;
 }
 .lua-comment {
-  color: var(--faint);
+  color: var(--dim);
   font-style: italic;
 }
 

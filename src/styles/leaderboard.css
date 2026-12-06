@@ -9,7 +9,7 @@
 main > .seg {
   margin-bottom: 1.125rem;
 }
-/* the page's title over what the leaderboard is, the All / Verified switch at its end */
+/* the page's title over what the leaderboard is */
 .leaderboard-head {
   display: flex;
   flex-wrap: wrap;
@@ -20,7 +20,7 @@ main > .seg {
   padding-inline: 0.625rem;
 }
 .leaderboard-head h1 {
-  font-size: 2.75rem;
+  font-size: clamp(1.875rem, 1.2rem + 3.4vw, 2.75rem);
   font-weight: 300;
   line-height: 1.1;
 }
@@ -48,9 +48,11 @@ main > .seg {
   padding-right: 1.125rem;
   text-align: right;
 }
-.leaderboard-layout .search-field {
-  flex: 0 1 18.75rem;
-  margin-left: auto;
+@media (min-width: 45.0625em) {
+  .leaderboard-layout .search-field {
+    flex: 0 1 18.75rem;
+    margin-left: auto;
+  }
 }
 /* wide screens: the players lead, the charts stay beside them and scroll on their own */
 @media (min-width: 68.8125em) {
@@ -79,15 +81,12 @@ main > .seg {
 }
 .podium li:nth-child(1) {
   order: 2;
-  --place: var(--phi);
 }
 .podium li:nth-child(2) {
   order: 1;
-  --place: #d3dbe6;
 }
 .podium li:nth-child(3) {
   order: 3;
-  --place: #e2a877;
 }
 .podium-card {
   display: grid;
@@ -201,9 +200,6 @@ main > .seg {
     display: block;
     font-size: 0.8125rem;
   }
-  .leaderboard-layout .search-field {
-    flex-basis: 100%;
-  }
   /* the columns share the width instead of growing past it: long names and titles end in "…" */
   .leaderboard-layout .chart-stats-scroll table {
     table-layout: fixed;
@@ -288,10 +284,6 @@ main > .seg {
   width: 1.75rem;
   height: 1.75rem;
   flex: none;
-}
-/* players hidden from the leaderboards, only admins see them */
-.unlisted {
-  opacity: 0.55;
 }
 
 /* the song a page is about: its cover sits left of the heading's lines, inside the title's link */
@@ -412,17 +404,18 @@ main > .seg {
 
 /* the first three of a ranking: their place in the game's phi yellow, silver and bronze, their row a bit larger */
 .place {
+  color: var(--place);
   font-size: 1.2em;
   font-weight: 600;
 }
 .place-1 {
-  color: var(--phi);
+  --place: var(--phi);
 }
 .place-2 {
-  color: #d3dbe6;
+  --place: #d3dbe6;
 }
 .place-3 {
-  color: #e2a877;
+  --place: #e2a877;
 }
 tr:has(.place) {
   background: linear-gradient(90deg, rgb(255 255 255 / 0.07), transparent 70%);

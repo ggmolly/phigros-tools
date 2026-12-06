@@ -167,11 +167,7 @@ export function Lobby({
                 ? t.rooms.waiting
                 : t.rooms.missing;
             return (
-              <tr
-                key={seat.player.id}
-                data-key={seat.player.id}
-                className={seat.watching ? "room-spectator" : undefined}
-              >
+              <tr key={seat.player.id} data-key={seat.player.id}>
                 {room.playing && <Place rank={index + 1} />}
                 <Player player={seat.player} host={host} />
                 {room.playing ? (

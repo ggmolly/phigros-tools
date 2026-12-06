@@ -163,6 +163,7 @@ export function ChartDetail({
               min="0"
               max="100"
               step="0.01"
+              aria-invalid={!validAccuracy}
               value={accuracy}
               onChange={(e) => onAccuracy(e.target.value)}
             />
@@ -172,7 +173,9 @@ export function ChartDetail({
         <AccuracySlider value={Number(accuracy) || 0} onChange={onAccuracy} />
         <p className="footnote">{t.overview.dragHint}</p>
         {!validAccuracy ? (
-          <p className="meta">{t.overview.accuracyRange}</p>
+          <p className="meta" role="status">
+            {t.overview.accuracyRange}
+          </p>
         ) : (
           projected &&
           next && (

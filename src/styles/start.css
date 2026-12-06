@@ -78,6 +78,10 @@
   text-align: left;
   white-space: normal;
 }
+.ppp-page .start-answer strong {
+  color: inherit;
+  font-weight: inherit;
+}
 .start-answer strong,
 .start-answer small {
   display: block;
