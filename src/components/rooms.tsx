@@ -40,7 +40,9 @@ export function RoomChartLabel({ chart }: { chart: RoomChart }) {
   return (
     <span className="profile-chart">
       <Difficulty level={chart.level} />
-      <span className="record-title">{catalogSong(chart.song)?.title ?? chart.song}</span>
+      <span className="record-title">
+        {catalogSong(chart.song)?.title ?? chart.title ?? chart.song}
+      </span>
       <Modifiers mods={chart.mods} />
     </span>
   );

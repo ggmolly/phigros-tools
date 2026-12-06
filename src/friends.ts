@@ -8,7 +8,7 @@ export interface Friendship {
   player: PlayerName;
   state: "friend" | "incoming" | "outgoing";
   online: boolean;
-  playing: { id: string; level: string } | null;
+  playing: { id: string; level: string; title?: string } | null;
 }
 
 const friendships = (signer: Signer, method: string, player = "") =>
@@ -27,6 +27,9 @@ export interface Challenge {
   mods: number;
   score: number;
   replay: string;
+  // a fan chart's: the sha512 of its file and its title, once phigros.tools knows it
+  file: string | null;
+  title: string | null;
   verified: boolean;
   expires: number;
 }

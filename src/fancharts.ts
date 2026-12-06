@@ -3,6 +3,8 @@ import { type Play, ranking } from "./plays";
 
 // a fan chart is one of PhiZone or Phira a player sent a replay of. the site keeps its text and links, never its files
 export const FAN_SITES = { phizone: "PhiZone", phira: "Phira" } as const;
+// a level the game doesn't have is played as SP
+export const FAN_LEVELS = ["EZ", "HD", "IN", "AT", "SP"];
 export type FanSite = keyof typeof FAN_SITES;
 
 export interface FanChart {

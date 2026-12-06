@@ -1,9 +1,15 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync } from "node:fs";
-import { and, count, desc, eq, like, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, like, lt, sql } from "drizzle-orm";
 import { official } from "../src/fan/chart";
 import { g9 } from "../src/fan/rpe";
-import type { FanChart, FanCharts, FanPlays, FanSite } from "../src/fancharts";
+import {
+  FAN_LEVELS,
+  type FanChart,
+  type FanCharts,
+  type FanPlays,
+  type FanSite,
+} from "../src/fancharts";
 import type { ReplayHeader } from "../src/pigeon";
 import type { RawChart } from "../src/player/chart";
 import { encodePhc } from "../src/player/phc";
@@ -11,6 +17,7 @@ import { cached, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
 import { files, manifest } from "./pez";
 import { fold, NAME } from "./players";
+import { PASSED } from "./replays";
 import { fan_bests, fan_charts, fan_replays, players } from "./schema";
 
 // fan charts (PhiZone, Phira) rank on leaderboards of their own. the site knows one from the first replay naming
@@ -21,7 +28,6 @@ mkdirSync(FAN_DIR, { recursive: true });
 export const fanPath = (hash: string) => `${FAN_DIR}/${hash}.phc`;
 
 const CAP = 64 << 20;
-const LEVELS = ["EZ", "HD", "IN", "AT", "SP"];
 const HASH = /^[0-9a-f]{128}$/;
 
 // what a site says of a chart: its text, where its file may be downloaded from, and how the file becomes a chart
@@ -74,7 +80,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
           title: c.song.title || "Unknown",
           composer: names(c.song.authorName),
           charter: names(c.authorName),
-          level: LEVELS[c.levelType] ?? "SP",
+          level: FAN_LEVELS[c.levelType] ?? "SP",
           difficulty: c.difficulty,
           cover: c.song.illustration ?? "",
           // 1 is PEC, else the file tells
@@ -96,7 +102,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
           title: c.name || "Unknown",
           composer: c.composer || "Unknown",
           charter: c.charter || "Unknown",
-          level: LEVELS.includes(level) ? level : "SP",
+          level: FAN_LEVELS.includes(level) ? level : "SP",
           difficulty: c.difficulty,
           cover: c.illustration,
           // the file is a .pez: its manifest names the chart, and may shift its offset
@@ -218,6 +224,14 @@ export async function fanChart(named: Pick<ReplayHeader, "site" | "chart" | "has
   }
 }
 
+export async function fanTitle(hash: string) {
+  const [row] = await db
+    .select({ title: fan_charts.title })
+    .from(fan_charts)
+    .where(eq(fan_charts.hash, hash));
+  return row?.title;
+}
+
 export async function fanPlayedBy(play: string) {
   const [row] = await db
     .select({ sha256: fan_replays.sha256, key: fan_replays.key })
@@ -227,6 +241,7 @@ export async function fanPlayedBy(play: string) {
 }
 
 const WAITING = { mine: 5, all: 200 };
+const listed = eq(players.unlisted, false);
 
 // whether too many replays wait for charts the site hasn't seen yet, of this player or of everyone: each makes the
 // worker download one
@@ -285,6 +300,8 @@ export async function countFan(
     played: header.date * 1000,
     created: Date.now(),
   };
+  const mine = and(eq(fan_bests.key, key), eq(fan_bests.board, board));
+  const [was] = await tx.select({ score: fan_bests.score }).from(fan_bests).where(mine);
   await tx
     .insert(fan_bests)
     .values(best)
@@ -300,9 +317,23 @@ export async function countFan(
       },
       setWhere: sql`excluded.score > ${fan_bests.score}`,
     });
+  // the listed players whose best on the board the play passed, as `passedBy` for a chart of the game
+  return tx
+    .select({ key: fan_bests.key, score: fan_bests.score })
+    .from(fan_bests)
+    .innerJoin(players, eq(players.key, fan_bests.key))
+    .where(
+      and(
+        eq(fan_bests.board, board),
+        gt(fan_bests.score, was?.score ?? -1),
+        lt(fan_bests.score, header.score),
+        listed,
+      ),
+    )
+    .orderBy(desc(fan_bests.score))
+    .limit(PASSED);
 }
 
-const listed = eq(players.unlisted, false);
 const TEXT = {
   board: fan_charts.board,
   site: fan_charts.site,

@@ -45,7 +45,7 @@ function Status({ friendship: { state, online, playing } }: { friendship: Friend
   if (state !== "friend") return state === "incoming" ? t.friends.incoming : t.friends.outgoing;
   if (!online) return t.friends.offline;
   if (!playing) return <b className="status status-verified">{t.friends.online}</b>;
-  const title = songTitle(playing.id);
+  const title = playing.title ?? songTitle(playing.id);
   return <b className="status status-verified">{t.friends.playing(`${title} ${playing.level}`)}</b>;
 }
 
@@ -165,8 +165,8 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
 
 function ChallengeRow({ challenge }: { challenge: Challenge }) {
   const t = useT();
-  const { player, sent, song, level, mods, score, replay } = challenge;
-  const chart = `${songTitle(song)} ${level}`;
+  const { player, sent, song, level, mods, score, replay, file, title } = challenge;
+  const chart = `${title ?? songTitle(song)} ${level}`;
   const total = totalOf(score, mods).toLocaleString();
   return (
     <>
@@ -177,11 +177,14 @@ function ChallengeRow({ challenge }: { challenge: Challenge }) {
           <Modifiers mods={mods} />
         </span>
       </span>
-      <span className="friend-actions">
-        <Link to="/replays/$id" params={{ id: replay }} className="btn btn-ghost">
-          {t.friends.watch}
-        </Link>
-      </span>
+      {/* a fan chart's replay plays in the game only */}
+      {!file && (
+        <span className="friend-actions">
+          <Link to="/replays/$id" params={{ id: replay }} className="btn btn-ghost">
+            {t.friends.watch}
+          </Link>
+        </span>
+      )}
     </>
   );
 }

@@ -339,15 +339,15 @@ export const challenges = pgTable(
     id: integer().primaryKey().generatedByDefaultAsIdentity(),
     from: owner(),
     to: owner(),
-    replay: text()
-      .notNull()
-      .references(() => replays.sha256, { onDelete: "cascade" }),
+    // the replay to beat: one of a chart of the game, or `fan`, one of a fan chart
+    replay: text().references(() => replays.sha256, { onDelete: "cascade" }),
+    fan: text().references(() => fan_replays.sha256, { onDelete: "cascade" }),
     created: ms().notNull(),
     expires: ms().notNull(),
     told: boolean().notNull().default(false),
     result: integer(),
   },
-  (t) => [index().on(t.to), index().on(t.from), index().on(t.replay)],
+  (t) => [index().on(t.to), index().on(t.from), index().on(t.replay), index().on(t.fan)],
 );
 
 // `song` is the site's song id

@@ -20,7 +20,19 @@ import type { Passed } from "./queue";
 import { roomOf, STREAM } from "./rooms";
 import * as t from "./schema";
 import { serial } from "./serial";
-import { Auth, Base64, count, fail, failed, greet, heard, limiter, send, text } from "./socket";
+import {
+  Auth,
+  Base64,
+  count,
+  fail,
+  failed,
+  greet,
+  heard,
+  hex,
+  limiter,
+  send,
+  text,
+} from "./socket";
 
 // wire protocol: see the wiki's Friends.md
 // sockets, site requests and timers all run through `turn`, so a list never arrives after a newer one
@@ -43,8 +55,8 @@ interface Presence {
   rivals: Rivals;
   // older games don't hear of challenges
   challenges: boolean;
-  // `play` tells a play apart from the next one of the same chart
-  playing: { id: string; level: string; play: number } | null;
+  // `play` tells a play apart from the next one of the same chart, a fan chart has its `file` (sha512) and title
+  playing: { id: string; level: string; play: number; file?: string; title?: string } | null;
   // kept for friends who follow the play late
   chunks: string[];
   size: number;
@@ -147,7 +159,13 @@ const Message = v.variant("t", [
   }),
   v.object({ t: v.literal("add"), player: text(64) }),
   v.object({ t: v.literal("remove"), player: text(16) }),
-  v.object({ t: v.literal("playing"), song: text(128), level: text(16) }),
+  v.object({
+    t: v.literal("playing"),
+    song: text(128),
+    level: text(16),
+    file: v.optional(hex(64)),
+    title: v.optional(text(256)),
+  }),
   v.object({ t: v.literal("frames"), data: Base64 }),
   v.object({ t: v.literal("follow"), player: text(16), from: count(100_000) }),
   v.object({ t: v.literal("invite"), player: text(16) }),
@@ -158,6 +176,7 @@ const Message = v.variant("t", [
     level: text(16),
     mods: count(2 ** 31),
     score: count(1_000_000),
+    file: v.optional(hex(64)),
   }),
 ]);
 type Message = v.InferOutput<typeof Message>;
@@ -287,7 +306,8 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       stop(p);
       const id = clean(m.song, 128);
       plays += 1;
-      p.playing = id ? { id, level: clean(m.level, 16), play: plays } : null;
+      const fan = m.file && { file: m.file, title: clean(m.title ?? "", 128) || id };
+      p.playing = id ? { id, level: clean(m.level, 16), play: plays, ...fan } : null;
       if (p.visible) await shout(p);
       return;
     }
@@ -326,7 +346,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       const replay = await replayOf(p.key, m);
       if (!replay || replay.status === "unverified")
         return fail(peer, replay ? "unverified" : "unsent");
-      await keep(p.key, key, replay.sha256);
+      await keep(p.key, key, replay.sha256, m.file !== undefined);
       log.info("friends.challenge", {
         player: p.player.id,
         friend: m.player,
@@ -391,7 +411,7 @@ export function rivals(m: Passed) {
   turn(async () => {
     const beater = online.get(m.player);
     if (!beater?.visible) return;
-    const { song, level, score: beat, sha256 } = m;
+    const { song, level, score: beat, sha256, file, title } = m;
     for (const { id, score } of m.passed) {
       const p = online.get(id);
       if (!p?.peer || p.rivals === "none") continue;
@@ -404,6 +424,8 @@ export function rivals(m: Passed) {
         score: beat,
         was: score,
         replay: sha256,
+        file,
+        title,
       });
     }
   }).catch(failed());

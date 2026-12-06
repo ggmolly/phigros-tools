@@ -6,11 +6,11 @@ import { Mod, modChart, rateOf } from "../src/modifiers";
 import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../src/pigeon";
 import { decodePhc } from "../src/player/phc";
 import { topics } from "../src/topics";
-import { challenging, expireChallenges, settle } from "./challenges";
+import { challenging, expireChallenges, type Settled, settle, settleFan } from "./challenges";
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
-import { countFan, fanChart, fanPath, pendingFan } from "./fancharts";
+import { countFan, fanChart, fanPath, fanTitle, pendingFan } from "./fancharts";
 import { chartOf, followGame, GAME_DIR, loadGame } from "./game";
 import { refreshIos } from "./ios";
 import { flush, log } from "./log";
@@ -122,27 +122,39 @@ async function verify(sha256: string): Promise<string | undefined> {
     announceRank(sha256, song, level, counted.was?.place).catch((error) =>
       log.warn("discord.failed", { sha256, error }),
     );
-  if (counted?.passed.length) {
-    const [{ unlisted }] = await db
-      .select({ unlisted: players.unlisted })
-      .from(players)
-      .where(eq(players.key, key));
-    const passed = counted.passed.map((best) => ({ id: playerId(best.key), score: best.score }));
-    const told: Passed = { player, unlisted, song, level, score: header.score, sha256, passed };
-    void announce(RIVALS, "change", JSON.stringify(told));
-  }
-  const settled = same ? await settle(sha256) : [];
-  if (settled.length || (await challenging(sha256)))
-    void announce(
-      CHALLENGES,
-      "change",
-      JSON.stringify({ replay: sha256, verified: same, settled }),
-    );
+  await passed(key, { song, level, score: header.score, sha256 }, counted?.passed ?? []);
+  await challenged(sha256, same, same ? await settle(sha256) : []);
   if (counted) void announce(topics.chart(song, level));
   if (counted?.moved) void announce(topics.ranking);
   void announce(topics.player(player));
   const ms = Math.round(performance.now() - began);
   log.info("replay.judged", { sha256, player, song, difficulty: level, status, mods, ms });
+}
+
+// the games hear of a replay challenges stand on, and of the challenges it settled
+async function challenged(replay: string, verified: boolean, settled: Settled[]) {
+  if (settled.length || (await challenging(replay)))
+    void announce(CHALLENGES, "change", JSON.stringify({ replay, verified, settled }));
+}
+
+// those whose best a play passed hear of it
+async function passed(
+  key: Uint8Array,
+  told: Omit<Passed, "player" | "unlisted" | "passed">,
+  bests: { key: Uint8Array; score: number }[],
+) {
+  if (!bests.length) return;
+  const [{ unlisted }] = await db
+    .select({ unlisted: players.unlisted })
+    .from(players)
+    .where(eq(players.key, key));
+  const news: Passed = {
+    ...told,
+    player: playerId(key),
+    unlisted,
+    passed: bests.map((best) => ({ id: playerId(best.key), score: best.score })),
+  };
+  void announce(RIVALS, "change", JSON.stringify(news));
 }
 
 // a fan chart's replay is judged on the chart its site has, when that's still the file it was played on. a site
@@ -157,17 +169,25 @@ async function verifyFan(sha256: string) {
   const result = judged
     ? { recorded: judged.recorded, replayed: judged.replayed }
     : { reason: refused };
-  await db.transaction(async (tx) => {
+  const same = judged?.same === true && board !== undefined;
+  const beaten = await db.transaction(async (tx) => {
     await lock(tx, row.key);
     const settled = await tx
       .update(fan_replays)
       .set({ status, result, timing: judged?.timing })
       .where(and(eq(fan_replays.sha256, sha256), eq(fan_replays.status, "pending")))
       .returning({ sha256: fan_replays.sha256 });
-    if (settled.length && judged?.same && board) await countFan(tx, row, board, header);
+    return settled.length && same ? countFan(tx, row, board, header) : [];
   });
-  if (judged?.same && board) void announce(topics.fan(board));
-  const { site, chart } = header;
+  const { site, chart, id: song, difficulty: level, score, hash: file } = header;
+  if (beaten.length)
+    await passed(
+      row.key,
+      { song, level, score, sha256, file, title: await fanTitle(file) },
+      beaten,
+    );
+  await challenged(sha256, same, same ? await settleFan(sha256) : []);
+  if (same) void announce(topics.fan(board));
   log.info("fan.judged", { sha256, player: playerId(row.key), site, chart, status, ...result });
 }
 
