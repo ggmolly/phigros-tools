@@ -106,6 +106,9 @@ export interface Passed {
   score: number;
   sha256: string;
   passed: { id: string; score: number }[];
+  // a fan chart's file (sha512) and title, its `song` is the game's id of it
+  file?: string;
+  title?: string;
 }
 
 export interface DeadLetter {

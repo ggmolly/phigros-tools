@@ -311,7 +311,7 @@ export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: s
   return mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score) };
 }
 
-const PASSED = 1000; // a first play may pass a whole ranking, only so many hear of it
+export const PASSED = 1000; // a first play may pass a whole ranking, only so many hear of it
 
 // `from` is -1 when the player had no best
 export function passedBy(tx: Tx, song: string, level: string, from: number, to: number) {

@@ -90,7 +90,8 @@ function RoomPage() {
   const [asking, setAsking] = useState(false);
   const [followed, setFollowed] = useState<{ player: PlayerName; chart: RoomChart; at: number }>();
   const followSeat = (seat?: RoomPlayer) => {
-    if (live?.chart && seat)
+    // a fan chart is never on this site: its plays show as scores only
+    if (live?.chart && !live.chart.file && seat)
       setFollowed({ player: seat.player, chart: played(live.chart, seat), at: Date.now() });
   };
   const follow = (id: string) => followSeat(live?.players.find((each) => each.player.id === id));
@@ -172,7 +173,11 @@ function RoomPage() {
         />
       )}
       {shown && (
-        <Lobby room={shown} following={followed?.player.id} onFollow={live ? follow : undefined} />
+        <Lobby
+          room={shown}
+          following={followed?.player.id}
+          onFollow={live && !live.chart?.file ? follow : undefined}
+        />
       )}
       {page.standings.length > 0 && <Standings standings={page.standings} />}
       {page.matches.length > 0 && <Matches matches={page.matches} />}

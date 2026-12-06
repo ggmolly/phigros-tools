@@ -3,6 +3,7 @@ import type { Peer } from "crossws";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
 import { catalogSong, gameSongId } from "../src/catalog";
+import { FAN_LEVELS } from "../src/fancharts";
 import { totalOf, validMods } from "../src/modifiers";
 import { LEVELS } from "../src/modules";
 import type { PlayerName } from "../src/plays";
@@ -26,7 +27,7 @@ import { clean } from "./players";
 import { announce, queueMatch } from "./queue";
 import * as t from "./schema";
 import { serial } from "./serial";
-import { Auth, Base64, count, fail, failed, greet, heard, send, text } from "./socket";
+import { Auth, Base64, count, fail, failed, greet, heard, hex, send, text } from "./socket";
 
 // wire protocol: see the wiki's Rooms.md
 // rooms change without awaiting the database so actions keep their order, only auth and `freeId` await it
@@ -181,7 +182,10 @@ const played = (room: Room, { song, level, mods }: RoomChart) =>
 
 // a new chart resets `able`: older games resend it only when the song or level changed
 function turn(room: Room, chart: RoomChart | null) {
-  const same = room.chart?.id === chart?.id && room.chart?.level === chart?.level;
+  const same =
+    room.chart?.id === chart?.id &&
+    room.chart?.level === chart?.level &&
+    room.chart?.file === chart?.file;
   room.chart = chart;
   room.played = false;
   for (const seat of room.seats) {
@@ -327,7 +331,14 @@ const Message = v.variant("t", [
   v.object({ t: v.literal("join"), room: text(16), password: text(64) }),
   v.object({ t: v.literal("leave") }),
   v.object({ t: v.literal("chart"), song: text(128), level: v.picklist(LEVELS), mods: v.number() }),
-  v.object({ t: v.literal("queue"), song: text(128), level: v.picklist(LEVELS), mods: v.number() }),
+  v.object({
+    t: v.literal("queue"),
+    song: text(128),
+    level: v.picklist(FAN_LEVELS),
+    mods: v.number(),
+    file: v.optional(hex(64)),
+    title: v.optional(text(256)),
+  }),
   v.object({ t: v.literal("unqueue"), entry: count(1_000_000) }),
   v.object({ t: v.literal("move"), entry: count(1_000_000), to: count(ROOM_QUEUE) }),
   v.object({ t: v.literal("pick"), level: v.picklist(LEVELS), mods: v.number() }),
@@ -501,7 +512,9 @@ function start(room: Room, host: Seat) {
   push(room);
 }
 
-function added(seat: Seat, m: { song: string; level: string; mods: number }): RoomChart {
+type Added = { song: string; level: string; mods: number; file?: string; title?: string };
+
+function added(seat: Seat, m: Added): RoomChart {
   const id = clean(m.song, 128);
   seat.room.entries += 1;
   return {
@@ -509,6 +522,7 @@ function added(seat: Seat, m: { song: string; level: string; mods: number }): Ro
     id,
     level: m.level,
     mods: m.mods,
+    ...(m.file && { file: m.file, title: clean(m.title ?? "", 128) || id }),
     entry: seat.room.entries,
     by: seat.player.id,
   };
@@ -526,7 +540,8 @@ function act(seat: Seat, m: Message) {
       turn(room, added(seat, m));
       return push(room);
     case "queue": {
-      if (!validMods(m.mods, 0)) return;
+      // SP is a fan chart's level only
+      if (!validMods(m.mods, 0) || (m.level === "SP" && !m.file)) return;
       const charts = room.chart ? [room.chart, ...room.queue] : [];
       const full =
         room.queue.length >= ROOM_QUEUE ||
@@ -555,7 +570,12 @@ function act(seat: Seat, m: Message) {
     }
     case "pick":
       if (room.playing || !validMods(m.mods, 0)) return;
-      Object.assign(seat, { level: m.level, mods: m.mods, ready: false });
+      // a fan chart has one level
+      Object.assign(seat, {
+        level: room.chart?.file ? room.chart.level : m.level,
+        mods: m.mods,
+        ready: false,
+      });
       return push(room);
     case "ready":
       if (room.playing || !seat.able || seat.watching) return;

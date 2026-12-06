@@ -53,7 +53,7 @@ function RoomsPage() {
       )}
       <ul className="rooms">
         {open.map((room) => (
-          <Row key={room.id} id={room.id} song={room.chart?.song}>
+          <Row key={room.id} id={room.id} song={room.chart?.file ? undefined : room.chart?.song}>
             <h2 className="room-name">
               <RoomName name={room.name} locked={room.locked} />
             </h2>

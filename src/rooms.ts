@@ -6,11 +6,14 @@ export const ROOM_PLAYERS = 8;
 
 // each player plays the level and modifiers it was added with until they pick their own
 // `entry` tells the room's charts apart, `id` is the game's song id
+// a fan chart comes with the sha512 of its file and its title, its `song` is `<site>-<its id there>`
 export interface RoomChart {
   song: string;
   id: string;
   level: string;
   mods: number;
+  file?: string;
+  title?: string;
   entry: number;
   by: string;
 }
