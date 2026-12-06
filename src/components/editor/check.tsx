@@ -1,4 +1,3 @@
-import { groupBy } from "../../editor/edit";
 import { secOf } from "../../editor/time";
 import type { Issue } from "../../editor/verify";
 import { useEditor, useEditorT } from "./context";
@@ -12,7 +11,7 @@ export function Check() {
     session.select(ids, line);
     if (tick !== undefined) seek(secOf(marks, tick), true);
   };
-  const groups = groupBy(issues, (issue) => issue.kind);
+  const groups = Map.groupBy(issues, (issue) => issue.kind);
   return (
     <div className="editor-checks">
       {[...groups].map(([kind, found]) => {

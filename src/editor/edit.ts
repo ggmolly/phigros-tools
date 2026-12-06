@@ -96,17 +96,6 @@ const sets = (o: { id: Id }, patch: Record<string, unknown>) =>
     .filter(([k, v]) => (o as Record<string, unknown>)[k] !== v)
     .map(([k, v]): Op => ({ op: "set", id: o.id, k, v }));
 
-/** Map.groupBy, which browsers before 2024 lack */
-export function groupBy<T, K>(items: Iterable<T>, key: (item: T) => K) {
-  const groups = new Map<K, T[]>();
-  for (const item of items) {
-    const k = key(item);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k)!.push(item);
-  }
-  return groups;
-}
-
 /** notes on one tick and side are on one spot when their x are about the same */
 export const spot = (n: Note) => `${n.beat}/${n.above}`;
 export const sameSpot = (a: Note, b: Note) =>
@@ -114,7 +103,7 @@ export const sameSpot = (a: Note, b: Note) =>
 
 /** deletes the notes of a line where `landing` notes are going */
 function cleared(line: Line, landing: Note[]): Op[] {
-  const at = groupBy(landing, spot);
+  const at = Map.groupBy(landing, spot);
   return line.notes
     .filter((old) => at.get(spot(old))?.some((n) => sameSpot(old, n)))
     .map((old) => ({ op: "del", id: old.id }));
@@ -265,7 +254,7 @@ function place(doc: Project, clip: Clip, shift: number, onto: (i: Item) => Id): 
     const to = lines.get(onto(i));
     return to ? [{ list: i.list, to, v: { ...later(i.v, shift), id: newId() } }] : [];
   });
-  const landing = groupBy(
+  const landing = Map.groupBy(
     made.filter((m) => m.list === "notes"),
     (m) => m.to,
   );
