@@ -20,6 +20,7 @@
   margin-bottom: 0.25rem;
 }
 .code-caps input {
+  font-size: 1rem;
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -207,8 +208,7 @@
 }
 .text-link,
 .guide-steps a,
-.ppp-steps a:not(.btn),
-.ppp-page .meta a {
+.ppp-steps a:not(.btn) {
   text-decoration: underline;
   text-underline-offset: 3px;
 }

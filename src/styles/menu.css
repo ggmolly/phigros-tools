@@ -72,7 +72,6 @@
   position: absolute;
   inset: 0;
 }
-.menu-sliver:hover + .menu-art,
 .menu-entry:has(.menu-sliver:hover) .menu-art,
 .menu-entry:has(.menu-sliver:focus-visible) .menu-art {
   box-shadow:
@@ -213,7 +212,7 @@
   gap: 0.25rem 1.75rem;
   margin-top: -1.5rem;
   padding-inline: 0.625rem;
-  color: var(--dim);
+  color: var(--text);
 }
 /* the latest ranks 1, rows like a profile's lists (profile.css) */
 .home-firsts {

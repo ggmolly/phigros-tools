@@ -28,6 +28,10 @@
 .meta {
   color: var(--dim);
 }
+:is(.meta, .footnote, dialog p) a:not(.btn, .link-button, .artist-link) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 .footnote {
   margin-top: 0.5rem;
   color: var(--dim);

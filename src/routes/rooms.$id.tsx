@@ -128,10 +128,10 @@ function RoomPage() {
           <h1 className="panel-title">
             <RoomName name={shown?.name ?? page.name} locked={!!page.open?.locked} />
           </h1>
-          <p className="meta">
-            {page.open ? t.rooms.players(players ?? 0, ROOM_PLAYERS) : t.rooms.closed}
-            {playing && ` · ${t.rooms.playing}`}
-            {!!shown?.watchers && ` · ${t.rooms.watchers(shown.watchers)}`}
+          <p className="meta mod-facts">
+            <span>{page.open ? t.rooms.players(players ?? 0, ROOM_PLAYERS) : t.rooms.closed}</span>
+            {playing && <span>{t.rooms.playing}</span>}
+            {!!shown?.watchers && <span>{t.rooms.watchers(shown.watchers)}</span>}
           </p>
         </div>
         <span className="room-actions">

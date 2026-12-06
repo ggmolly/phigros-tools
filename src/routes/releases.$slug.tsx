@@ -64,7 +64,7 @@ function ReleasePage() {
           )}
         </section>
         {(newer || older) && (
-          <nav className="release-around">
+          <nav className="release-around" aria-label={t.releasesPage.title}>
             {[newer, older].map(
               (around) =>
                 around && (

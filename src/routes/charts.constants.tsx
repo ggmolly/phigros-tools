@@ -5,7 +5,7 @@ import { type ChartRow, getChartRows } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { mmss } from "../components/chart-overview";
 import { Page } from "../components/chrome";
-import { Difficulty, DifficultyFilter, Scroll, TableHead } from "../components/primitives";
+import { Difficulty, DifficultyFilter, EMPTY, Scroll, TableHead } from "../components/primitives";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import {
@@ -146,16 +146,17 @@ function ConstantsPage() {
                           params={{ id: song.id }}
                           className="record-title record-pick arrow-link"
                         >
-                          {song.title} <Difficulty level={LEVELS[level]!} />
+                          <span className="record-name">{song.title}</span>
+                          <Difficulty level={LEVELS[level]!} />
                           <Arrow />
                         </Link>
                         <span className="record-artist">{song.artist}</span>
                       </div>
                     </td>
-                    <td className="num">{stats?.notes ?? "-"}</td>
-                    <td className="num">{stats ? `${stats.avgNps.toFixed(1)}/s` : "-"}</td>
-                    <td className="num">{stats ? `${stats.peakNps}/s` : "-"}</td>
-                    <td className="num">{stats ? mmss(stats.lengthSec) : "-"}</td>
+                    <td className="num">{stats?.notes ?? EMPTY}</td>
+                    <td className="num">{stats ? `${stats.avgNps.toFixed(1)}/s` : EMPTY}</td>
+                    <td className="num">{stats ? `${stats.peakNps}/s` : EMPTY}</td>
+                    <td className="num">{stats ? mmss(stats.lengthSec) : EMPTY}</td>
                   </tr>
                 ))}
               </tbody>

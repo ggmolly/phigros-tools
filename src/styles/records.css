@@ -65,13 +65,21 @@
     field-sizing: content;
   }
 }
+.table-scroll,
+.chart-stats-scroll {
+  overflow: auto;
+  margin: 0 -0.75rem;
+}
+.table-scroll,
+.chart-stats-scroll,
+.song-main,
+.song-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+}
 .table-scroll {
   max-height: calc(100svh - var(--topbar) - 11.125rem);
   min-height: 20rem;
-  overflow: auto;
-  margin: 0 -0.75rem;
-  scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
 }
 table {
   width: 100%;
@@ -107,7 +115,7 @@ tbody tr:hover {
 }
 .record-index {
   width: 2.75rem;
-  color: var(--faint);
+  color: var(--dim);
   font-size: 0.875rem;
 }
 tr.in-best .record-index {
@@ -126,6 +134,11 @@ tr.b27-edge td {
   overflow: hidden;
   font-size: 1.0625rem;
   text-align: left;
+  text-overflow: ellipsis;
+}
+.record-name {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 .record-pick:hover {

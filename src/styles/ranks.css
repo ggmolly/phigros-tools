@@ -95,6 +95,9 @@
   color: var(--dim);
   cursor: help;
 }
+:is(.release, .room, .room-page) .status {
+  cursor: inherit;
+}
 .status::before {
   background: rgb(255 255 255 / 0.1);
 }

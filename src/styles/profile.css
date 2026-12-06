@@ -116,8 +116,8 @@
 .profile-activity li {
   grid-template-columns: minmax(0, 1fr) auto;
 }
-.profile-uncounted {
-  opacity: 0.55;
+.profile-uncounted .num {
+  color: var(--dim);
 }
 .profile-chart {
   display: inline-flex;
@@ -134,13 +134,24 @@
 @media (max-width: 43.75em) {
   .profile-top li,
   .profile-recent li {
-    grid-template-columns: minmax(0, 1fr) 5.6em 1.75rem 3.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.875rem;
+  }
+  .profile-top li > :first-child,
+  .profile-recent li > :first-child {
+    flex-basis: 100%;
+  }
+  .profile-top li > :last-child,
+  .profile-recent li > :last-child {
+    margin-left: auto;
   }
   .profile-activity li {
     grid-template-columns: minmax(0, 1fr);
   }
-  .profile-top li > :is(:nth-child(3), :nth-child(4), :nth-child(6), :nth-child(7)),
-  .profile-recent li > :is(:nth-child(3), :nth-child(4), :nth-child(6)) {
+  .profile-top li > :nth-child(4),
+  .profile-recent li > :nth-child(4) {
     display: none;
   }
 }

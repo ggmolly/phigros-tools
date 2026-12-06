@@ -47,8 +47,8 @@ export const Route = createFileRoute("/rks")({
 function RksPage() {
   const t = useT();
   const { loaded } = useSave();
-  const [constant, setConstant] = useState(EXAMPLE);
-  const [accuracy, setAccuracy] = useState(98);
+  const [constant, setConstant] = useState(String(EXAMPLE));
+  const [accuracy, setAccuracy] = useState("98");
   const ranking = loaded && calculateRanking(loaded.document);
   return (
     <Page>
@@ -85,7 +85,7 @@ function RksPage() {
               max={17}
               step={0.1}
               value={constant}
-              onChange={(event) => setConstant(event.target.valueAsNumber || 0)}
+              onChange={(event) => setConstant(event.target.value)}
             />
           </label>
           <label>
@@ -97,11 +97,13 @@ function RksPage() {
               max={100}
               step={0.01}
               value={accuracy}
-              onChange={(event) => setAccuracy(event.target.valueAsNumber || 0)}
+              onChange={(event) => setAccuracy(event.target.value)}
             />
           </label>
         </div>
-        <p aria-live="polite">{t.rks.result(chartRks(accuracy, constant).toFixed(2))}</p>
+        <p aria-live="polite">
+          {t.rks.result(chartRks(Number(accuracy), Number(constant)).toFixed(2))}
+        </p>
 
         <h2>{t.rks.raiseHeading}</h2>
         <p>{t.rks.raiseText}</p>

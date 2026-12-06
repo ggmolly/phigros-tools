@@ -83,7 +83,7 @@ function RoomsPage() {
               <Row key={room.id} id={room.id} song={room.songs[0]}>
                 <h3 className="room-name">{room.name}</h3>
                 <p className="meta room-on">
-                  {room.songs.map((song) => catalogSong(song)?.title ?? song).join(" · ")}
+                  {room.songs.map((song) => catalogSong(song)?.title ?? song).join(", ")}
                 </p>
                 <p className="meta room-on">
                   {room.players.map((player) => player.name).join(", ")}

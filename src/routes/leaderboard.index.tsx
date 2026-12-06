@@ -52,12 +52,8 @@ function Players() {
       {podium.length > 0 && (
         <ol className="podium">
           {podium.map(({ rank, player, rks, unlisted }) => (
-            <li key={player.id}>
-              <Link
-                to="/players/$id"
-                params={{ id: player.id }}
-                className={`podium-card arrow-link${unlisted ? " unlisted" : ""}`}
-              >
+            <li key={player.id} className={`place-${rank}`}>
+              <Link to="/players/$id" params={{ id: player.id }} className="podium-card arrow-link">
                 <span className="podium-place">
                   <b>{rank}</b>
                 </span>
@@ -80,7 +76,7 @@ function Players() {
             <TableHead names={["#", t.song.player, "RKS"]} />
             <tbody>
               {rest.map((player) => (
-                <tr key={player.player.id} className={player.unlisted && "unlisted"}>
+                <tr key={player.player.id}>
                   <Place rank={player.rank} />
                   <td>
                     <PlayerTag player={player.player}>{player.unlisted && <Unlisted />}</PlayerTag>

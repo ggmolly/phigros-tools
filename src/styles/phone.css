@@ -300,15 +300,15 @@
   }
   .table-scroll {
     margin: 0 -0.5rem;
-    max-height: 30rem;
+    max-height: none;
+  }
+  th,
+  td {
+    padding-inline: 0.625rem;
   }
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;
-  }
-  /* Too small for the overlay, and touch has no hover: a tap opens the song page instead. */
-  .gallery-info {
-    display: none;
   }
 }
 /* finger-sized targets around the small links, without moving anything */

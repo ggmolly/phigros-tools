@@ -121,6 +121,12 @@
 .chart-player-stage canvas {
   cursor: pointer;
 }
+.chart-player-stage[role="status"] {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+}
 .chart-player[data-idle] canvas {
   cursor: none;
 }
@@ -251,10 +257,10 @@
 :is(.player-text, .player-icon):hover::before {
   background: rgb(255 255 255 / 0.12);
 }
-.player-icon[aria-expanded="true"] {
+:is(.player-icon, .player-speed)[aria-expanded="true"] {
   color: var(--ink);
 }
-.player-icon[aria-expanded="true"]::before {
+:is(.player-icon, .player-speed)[aria-expanded="true"]::before {
   background: var(--white);
 }
 .player-clock {
@@ -339,6 +345,9 @@
   padding: 1.125rem 1.25rem 1.25rem;
   background: rgb(6 3 8 / 0.92);
   backdrop-filter: blur(0.75rem);
+  max-height: calc(100svh - var(--topbar) - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .player-setting {
   display: flex;
@@ -467,6 +476,7 @@
     inset: auto 0 0;
     z-index: 10;
     width: auto;
+    max-height: 85svh;
     padding: 1rem 1.125rem 1.75rem;
     box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
   }
@@ -478,5 +488,13 @@
   }
   .player-clock {
     padding-left: 0.25rem;
+  }
+}
+@media (max-width: 26em) {
+  .player-play {
+    min-width: 3rem;
+  }
+  .player-text {
+    padding-inline: 0.375rem;
   }
 }

@@ -41,6 +41,9 @@ dialog > .meta {
   gap: 1.25rem;
 }
 .dialog-close {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  margin: -0.25rem 0;
   padding: 0 0.5rem;
   font-size: 2rem;
   line-height: 1;

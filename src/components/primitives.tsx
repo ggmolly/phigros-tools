@@ -31,6 +31,8 @@ const RANKS: [number, string][] = [
   [700_000, "C"],
 ];
 
+export const EMPTY = "—";
+
 export function score7(score: number) {
   return String(Math.round(score)).padStart(7, "0");
 }

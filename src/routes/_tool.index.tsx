@@ -75,7 +75,7 @@ function OverviewRoute() {
       });
   }, [profileId, masked, here, navigate]);
   return (
-    <div className="tab-panel">
+    <>
       {loaded ? (
         <Overview
           key={loaded.document.source.importedAt}
@@ -89,6 +89,6 @@ function OverviewRoute() {
           <Features notes={notes} />
         </>
       )}
-    </div>
+    </>
   );
 }

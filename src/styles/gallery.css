@@ -35,6 +35,16 @@
 .gallery-card:focus-visible .gallery-info {
   opacity: 1;
 }
+/* touch has no hover: the title stays over a gradient */
+@media (hover: none) {
+  .gallery-info {
+    opacity: 1;
+    background: linear-gradient(transparent 40%, rgb(0 0 0 / 0.8));
+  }
+  .gallery-info > :not(.gallery-title) {
+    display: none;
+  }
+}
 .gallery-card:focus-visible {
   outline: 2px solid var(--glow);
   outline-offset: 2px;

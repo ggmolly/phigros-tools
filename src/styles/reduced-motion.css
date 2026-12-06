@@ -1,9 +1,15 @@
 @media (prefers-reduced-motion: reduce) {
-  *,
+  /* the tab strip's scroll-driven edge fade is state, not motion */
+  *:not(.tabs),
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition: none !important;
+    animation: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none !important;
   }
 }

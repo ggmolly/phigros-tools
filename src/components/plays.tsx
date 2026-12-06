@@ -229,7 +229,10 @@ export function Pager({
   const format = useFormat();
   if (pages <= 1) return null;
   return (
-    <nav className="plays-pager">
+    <nav
+      className="plays-pager"
+      aria-label={t.song.pageOf(format.number(page), format.number(pages))}
+    >
       {page > 1 ? (
         <Link to="." search={(search) => ({ ...search, [name]: page - 1 })} className="link-button">
           {t.song.previous}
