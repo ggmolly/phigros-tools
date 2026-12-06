@@ -176,9 +176,9 @@ export const modded = pgTable(
   ],
 );
 
-// a fan chart (PhiZone, Phira) a replay named: text and links to its site only, its files are never kept for anyone
-// to download. `hash` is the sha512 of its file as published, `board` a fingerprint of its played notes: files
-// sharing one share a leaderboard. `fold` is what a search looks in
+// a fan chart (PhiZone, Phira) a replay named: its text and links to its site, its files are in data/fancharts
+// (server/fancharts.ts). `hash` is the sha512 of its file as published, `board` a fingerprint of its played
+// notes: files sharing one share a leaderboard. `fold` is what a search looks in
 export const fan_charts = pgTable(
   "fan_charts",
   {
@@ -199,7 +199,7 @@ export const fan_charts = pgTable(
   (t) => [index().on(t.board, t.created)],
 );
 
-// replays of fan charts, apart from `replays` so they show nowhere but on their leaderboards
+// replays of fan charts, apart from `replays` so they count for no RKS and rank on their own leaderboards
 // `result` holds both results of an unverified one, or why its chart couldn't be had
 export const fan_replays = pgTable(
   "fan_replays",
@@ -215,7 +215,10 @@ export const fan_replays = pgTable(
     created: ms().notNull(),
     timing: doublePrecision(),
   },
-  (t) => [index().on(t.created).where(sql`${t.status} = 'pending'`)],
+  (t) => [
+    index().on(t.created).where(sql`${t.status} = 'pending'`),
+    index().on(t.key, t.created.desc()),
+  ],
 );
 
 // each player's best verified replay on a fan chart's board, read in ranking order like `bests`
@@ -250,7 +253,8 @@ const result = {
 };
 
 // plays are summaries the game sends of every song finished, with no replay
-// activity is the rank each new best took, history the RKS and rank once a day
+// activity is the rank each new best took (`song` is "fan:<board>" for a fan chart's), history the RKS and rank
+// once a day
 export const plays = pgTable(
   "plays",
   {

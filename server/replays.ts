@@ -197,6 +197,22 @@ export async function replayInfo(sha256: string) {
   return info;
 }
 
+// what a replay's header tells of its play
+export const told = (header: ReplayHeader, mods: number) => ({
+  date: header.date * 1000,
+  score: header.score,
+  mods,
+  total: totalOf(header.score, mods),
+  accuracy: header.accuracy,
+  fc: header.bad + header.miss === 0,
+  maxcombo: header.maxcombo,
+  perfect: header.perfect,
+  good: header.good,
+  bad: header.bad,
+  miss: header.miss,
+  phigrospp: header.phigrospp,
+});
+
 export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefined> => {
   const [row] = await db
     .select({ replay: replays, player: NAME })
@@ -206,24 +222,13 @@ export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefi
   if (!row) return undefined;
   const { header, song, level, status, timing, mods } = row.replay;
   return {
+    ...told(header, mods),
     player: row.player,
     song,
     level,
     chart: chartOf(song, level, header),
     status: status as ReplayInfo["status"],
-    date: header.date * 1000,
-    score: header.score,
-    mods,
-    total: totalOf(header.score, mods),
-    accuracy: header.accuracy,
     timing,
-    fc: header.bad + header.miss === 0,
-    maxcombo: header.maxcombo,
-    perfect: header.perfect,
-    good: header.good,
-    bad: header.bad,
-    miss: header.miss,
-    phigrospp: header.phigrospp,
   };
 });
 

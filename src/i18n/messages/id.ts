@@ -401,6 +401,8 @@ export const id = {
     back: "Kembali ke Chart",
     chartedBy: (name: string) => `Chart oleh ${name}`,
     loadError: (error: string) => `Gagal memuat chart: ${error}`,
+    noSong: (site: string) =>
+      `Kami tidak bisa mengambil lagu chart ini dari ${site}, jadi replay-nya tidak bisa diputar di sini.`,
     loading: "Memuat…",
     play: "Putar",
     pause: "Jeda",

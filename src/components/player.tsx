@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { catalogChartTotals, catalogSong } from "../catalog";
+import type { FanChart } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
@@ -14,7 +15,7 @@ import {
   tagNumber,
 } from "../plays";
 import { Modifiers } from "./modifiers";
-import { ChartLink, PlayStatusLabel, Timing, Unlisted } from "./plays";
+import { ChartLink, FanLink, PlayStatusLabel, Timing, Unlisted } from "./plays";
 import {
   Avatar,
   challengeRank,
@@ -177,11 +178,19 @@ export function Card({
   );
 }
 
-export function ChartName({ chart }: { chart: { song: string; level: string; mods?: number } }) {
+export function ChartName({
+  chart,
+}: {
+  chart: { song: string; level: string; mods?: number; fan?: FanChart };
+}) {
   return (
     <span className="profile-chart">
       <Difficulty level={chart.level} />
-      <ChartLink song={chart.song} level={chart.level} />
+      {chart.fan ? (
+        <FanLink chart={chart.fan} />
+      ) : (
+        <ChartLink song={chart.song} level={chart.level} />
+      )}
       <Modifiers mods={chart.mods ?? 0} />
     </span>
   );

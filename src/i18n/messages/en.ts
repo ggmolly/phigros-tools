@@ -397,6 +397,8 @@ export const en = {
     back: "Back to Chart",
     chartedBy: (name: string) => `Charted by ${name}`,
     loadError: (error: string) => `Couldn't load the chart: ${error}`,
+    noSong: (site: string) =>
+      `We couldn't get this chart's song from ${site}, so its replays can't be played here.`,
     loading: "Loading…",
     play: "Play",
     pause: "Pause",

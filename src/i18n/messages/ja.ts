@@ -399,6 +399,8 @@ export const ja = {
     back: "譜面に戻る",
     chartedBy: (name: string) => `譜面製作：${name}`,
     loadError: (error: string) => `譜面を読み込めませんでした：${error}`,
+    noSong: (site: string) =>
+      `${site} からこの譜面の曲を取得できなかったため、リプレイをここで再生できません。`,
     loading: "読み込み中…",
     play: "再生",
     pause: "一時停止",

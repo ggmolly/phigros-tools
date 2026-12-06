@@ -1,0 +1,1 @@
+CREATE INDEX "fan_replays_key_created_index" ON "fan_replays" USING btree ("key","created" DESC NULLS LAST);

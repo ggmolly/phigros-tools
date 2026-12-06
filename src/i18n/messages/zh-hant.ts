@@ -387,6 +387,7 @@ export const zhHant = {
     back: "返回譜面",
     chartedBy: (name: string) => `譜師：${name}`,
     loadError: (error: string) => `無法載入譜面：${error}`,
+    noSong: (site: string) => `我們無法從 ${site} 取得這張譜面的歌曲，因此無法在此播放它的回放。`,
     loading: "載入中…",
     play: "播放",
     pause: "暫停",

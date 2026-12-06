@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import * as v from "valibot";
 import { catalogSong } from "../catalog";
+import { FAN_SITES, type FanChart, fanThumb } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Board, Modded, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
@@ -19,6 +20,23 @@ export function PlayerTag({ player, children }: { player: PlayerName; children?:
         <span className="meta">#{tagNumber(player.number)}</span>
       </span>
       {children}
+      <Arrow />
+    </Link>
+  );
+}
+
+// a fan chart is told from the game's by its charter and its site, under its title
+export function FanLink({ chart }: { chart: FanChart }) {
+  return (
+    <Link to="/leaderboard/fan/$id" params={{ id: chart.board }} className="chart-link arrow-link">
+      {/* its site's own picture: Phira answers nothing to a request that says where it's from */}
+      <img src={fanThumb(chart)} alt="" loading="lazy" referrerPolicy="no-referrer" />
+      <span className="record-title">
+        {chart.title}
+        <span className="meta">
+          {chart.charter} · {FAN_SITES[chart.site]}
+        </span>
+      </span>
       <Arrow />
     </Link>
   );

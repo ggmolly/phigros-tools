@@ -398,6 +398,8 @@ export const ko = {
     back: "채보로 돌아가기",
     chartedBy: (name: string) => `채보: ${name}`,
     loadError: (error: string) => `채보를 불러오지 못했습니다: ${error}`,
+    noSong: (site: string) =>
+      `${site}에서 이 채보의 곡을 가져오지 못해 리플레이를 여기서 재생할 수 없습니다.`,
     loading: "불러오는 중…",
     play: "재생",
     pause: "일시정지",

@@ -404,6 +404,8 @@ export const it = {
     back: "Torna al chart",
     chartedBy: (name: string) => `Chart di ${name}`,
     loadError: (error: string) => `Impossibile caricare il chart: ${error}`,
+    noSong: (site: string) =>
+      `Non siamo riusciti a ottenere la canzone di questo chart da ${site}, quindi i suoi replay non si possono riprodurre qui.`,
     loading: "Caricamento…",
     play: "Riproduci",
     pause: "Pausa",
