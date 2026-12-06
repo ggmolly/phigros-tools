@@ -30,6 +30,8 @@ export interface SongRecord {
   songId: string;
   fc: number;
   levels: [LevelRecord | null, LevelRecord | null, LevelRecord | null, LevelRecord | null];
+  // the game's Legacy chart (level bit 4), kept for the save but never ranked
+  legacy: LevelRecord | null;
 }
 
 export interface Summary {
@@ -175,20 +177,26 @@ export function parseGameRecord(bytes: Uint8Array, version: number, lenient = fa
     const body = r.subReader(bodyLength, `songs[${index}].body`);
     const existing = body.u8("existing");
     const fc = body.u8("fc");
-    if (existing & 0xf0)
+    if (existing & 0xe0)
       throw bad(`invalid level flags 0x${existing.toString(16)}`, `songs[${index}].existing`);
-    if (fc & 0xf0) throw bad(`invalid FC flags 0x${fc.toString(16)}`, `songs[${index}].fc`);
+    if (fc & 0xe0) throw bad(`invalid FC flags 0x${fc.toString(16)}`, `songs[${index}].fc`);
     if (fc & ~existing) throw bad("FC flag set for a missing level", `songs[${index}].fc`);
-    const levels = LEVELS.map((level, levelIndex) =>
+    const records = [...LEVELS, "Legacy"].map((level, levelIndex) =>
       (existing >> levelIndex) & 1
         ? { score: body.i32(`${level}.score`), accuracy: body.f32(`${level}.accuracy`) }
         : null,
-    ) as SongRecord["levels"];
+    );
     body.finish();
     const songId = rawSongId.endsWith(".0") ? rawSongId.slice(0, -2) : rawSongId;
     if (ids.has(songId)) throw bad(`duplicate song ID ${JSON.stringify(songId)}`);
     ids.add(songId);
-    songs.push({ rawSongId, songId, fc, levels });
+    songs.push({
+      rawSongId,
+      songId,
+      fc,
+      levels: records.slice(0, 4) as SongRecord["levels"],
+      legacy: records[4]!,
+    });
   }
   if (!lenient) r.finish();
   return songs;
@@ -200,9 +208,10 @@ export function writeGameRecord(songs: SongRecord[]): Uint8Array {
   for (const song of songs) {
     w.string(song.rawSongId);
     const body = new Writer();
-    body.u8(song.levels.reduce((flags, record, level) => flags | (record ? 1 << level : 0), 0));
+    const records = [...song.levels, song.legacy];
+    body.u8(records.reduce((flags, record, level) => flags | (record ? 1 << level : 0), 0));
     body.u8(song.fc);
-    for (const record of song.levels) {
+    for (const record of records) {
       if (!record) continue;
       body.i32(record.score);
       body.f32(record.accuracy);

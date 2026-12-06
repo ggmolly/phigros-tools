@@ -217,11 +217,15 @@ export function Rebuild() {
         songId: chart.song.id,
         fc: 0,
         levels: [null, null, null, null],
+        legacy: null,
       };
       const levels = old.levels.with(chart.level, value?.record ?? null) as SongRecord["levels"];
       const fc = value?.fc ? old.fc | (1 << chart.level) : old.fc & ~(1 << chart.level);
       const others = doc.songs.filter((song) => song !== old);
-      return { ...doc, songs: levels.some(Boolean) ? [...others, { ...old, fc, levels }] : others };
+      return {
+        ...doc,
+        songs: levels.some(Boolean) || old.legacy ? [...others, { ...old, fc, levels }] : others,
+      };
     });
   }
   const setProfile = (change: Partial<typeof userProfile>) =>

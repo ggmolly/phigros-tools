@@ -298,6 +298,7 @@ maxed.songs = catalogSongs.map((song) => ({
   levels: song.constants.map((c) =>
     c === null ? null : { score: 1_000_000, accuracy: 100 },
   ) as SongRecord["levels"],
+  legacy: null,
 }));
 KEYS.forEach((names, kind) => {
   for (const name in names) setKey(maxed.gameKey, kind, name, true);
