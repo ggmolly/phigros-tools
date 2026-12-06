@@ -17,7 +17,7 @@ function sendTopics() {
   sending = true;
   queueMicrotask(() => {
     sending = false;
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify([...listeners.keys()]));
+    if (socket && socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify([...listeners.keys()]));
   });
 }
 
