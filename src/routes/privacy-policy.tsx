@@ -1,0 +1,355 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Page } from "../components/chrome";
+import { TableHead } from "../components/primitives";
+import { DISCORD, englishOnlyMeta, headT, pageLinks, pageMeta } from "../seo";
+
+const PATH = "/privacy-policy";
+const TITLE = "Privacy policy";
+const DESCRIPTION =
+  "What phigros.tools and Phigros++ never collect, what they keep under a pseudonymous key, with an example of each value and why it's kept.";
+
+// what is kept, an example of it and why
+type Row = [string, string, string];
+interface Part {
+  title: string;
+  text: string[];
+  rows?: Row[];
+}
+
+const PARTS: Part[] = [
+  {
+    title: "Your profile is a key, not an identity",
+    text: [
+      "There is no account to sign up for. When you turn Sync on, Phigros++ makes a key pair on your device: its secret half never leaves the device and is shown to you as 16 recovery words, the server only ever gets the public half. A browser or another phone you sign in makes a key of its own, added to the profile.",
+      "Everything listed below is tied to that public key, its public id (such as 3f9a1c07be52) and the name you play under in Phigros (such as Rhythm#0042). Nothing connects them to who you are unless you write it in your name or self-introduction yourself.",
+    ],
+  },
+  {
+    title: "Visiting the site",
+    text: [
+      "Each page you open is counted, unless your browser sends Do Not Track or Global Privacy Control, in which case nothing is kept at all. Rows are deleted after 90 days, leaving only daily totals of views and visitors.",
+    ],
+    rows: [
+      ["The page you opened", "/charts/Rrharil.TeamGrimoire", "Knowing which pages are used"],
+      ["The site of the page that linked you", "google.com", "Knowing how people find the site"],
+      ["Your browser and kind of device", "Firefox, mobile", "Knowing what the site must work on"],
+      ["Your country, as Cloudflare gives it", "FR", "Knowing which languages to translate into"],
+      [
+        "A visitor hash, made from your address and browser with a secret that changes every day",
+        "9c1e04a7d2b35f80",
+        "Counting visitors without knowing who they are: it can't be turned back into your address, nor followed from one day to the next",
+      ],
+    ],
+  },
+  {
+    title: "Cookies and browser storage",
+    text: ["The site sets no tracking cookie and loads no script, font or file from another site."],
+    rows: [
+      ["The lang cookie", "fr", "Showing the language you picked"],
+      ["The tz cookie", "Europe/Paris", "Showing dates and times in your time zone"],
+      [
+        "The ppp cookie, only once you sign in, for a year",
+        "3f9a1c07be52.<device key>.<signature>",
+        "Opening your pages with your save already shown",
+      ],
+      ["Your browser's key, in IndexedDB", "<ed25519 key pair>", "Signing in to your profile"],
+      ["The player's volume, in localStorage", "0.6", "Keeping the volume you chose"],
+      [
+        "A save you're rebuilding by hand, in localStorage",
+        "<the scores typed so far>",
+        "Not losing them before you're done",
+      ],
+      [
+        "The editor's window id, in sessionStorage",
+        "a41f09c2e7b3d815",
+        "Keeping the editor paired when the page reloads",
+      ],
+    ],
+  },
+  {
+    title: "Error reports",
+    text: [
+      "When a page of the site or Phigros++'s own code breaks (never a mod you installed), it reports the error so it can be fixed. Phigros++ sends them whether Sync is on or not, at most 5 per launch, without your profile's key. Each is written to the logs, kept 365 days, and posted once to a Discord channel only the site's admins read.",
+    ],
+    rows: [
+      [
+        "The error and its stack trace",
+        "attempt to index a nil value (field 'judge')",
+        "Finding the bug",
+      ],
+      ["Where it happened", "/leaderboard, or the game's song list", "Finding the bug"],
+      [
+        "The versions running",
+        "Phigros++ 1.3.1, android:4.1.0.1, Android 16",
+        "Knowing which build broke",
+      ],
+      ["The game's language and screen size", "en, 2560x1600", "Finding text and layout bugs"],
+      [
+        "The mods installed from GitHub",
+        "someone/better-hud@1.2.0",
+        "Knowing whether a mod is involved",
+      ],
+      [
+        "The song played, its difficulty and modifiers, if any",
+        "Rrharil.TeamGrimoire [IN]",
+        'Playing it again to see the error. A song of a private chapter, such as the editor\'s, is only told as "private"',
+      ],
+      ["Your browser and kind of device, on the site", "Chrome, mobile", "Finding browser bugs"],
+      ["Your country", "FR", "Telling a network issue in one region apart"],
+      [
+        "Your public id, if signed in on the site",
+        "3f9a1c07be52",
+        "Checking whether the error comes from a save",
+      ],
+    ],
+  },
+  {
+    title: "Server logs",
+    text: [
+      "The server writes a line for each request and for what happens in rooms and between friends, kept 365 days. A line names a signed-in player by their public id at most, never an address, a request's body, a key, a password, a room's name or a chat line.",
+    ],
+    rows: [
+      [
+        "A request",
+        "PUT /api/records, 200, 41 ms, 3f9a1c07be52",
+        "Finding failing or slow requests",
+      ],
+      [
+        "An event between players",
+        "friends.invite, 3f9a1c07be52 to 81c27d0e4f19",
+        "Understanding what went wrong when a player reports a problem",
+      ],
+    ],
+  },
+  {
+    title: "Sync to phigros.tools",
+    text: [
+      "Nothing in this part leaves your device until you turn on Sync to phigros.tools in Phigros++'s settings. Upload my save, Upload replays and Upload play stats can each be turned off, and Upload over mobile data off waits for Wi-Fi. It's all kept while your profile exists.",
+    ],
+    rows: [
+      [
+        "Your profile: the game's name, self-introduction, avatar, background and whether it's unlisted",
+        'Rhythm, "φ or nothing", Shadow, unlisted: no',
+        "Showing your profile",
+      ],
+      [
+        "Your record on each chart",
+        "Rrharil.TeamGrimoire, IN, 998,412, 99.42%, Full Combo",
+        "Your RKS and the rankings",
+      ],
+      [
+        "Your save, as the game encrypts it for its cloud",
+        "<progress, records, settings, Data>",
+        "Showing it on the site, and loading it on another device when you ask",
+      ],
+      [
+        "A summary of each song you finish",
+        "score 991,004, accuracy 98.7%, max combo 1,322, 1,301 / 18 / 2 / 1, 2m 14s, modifiers",
+        "Your stats, recent plays and activity",
+      ],
+      [
+        "Your replays of new bests, ties and challenges",
+        "<see Replays below>",
+        "Checking each score was really played, so leaderboards are fair",
+      ],
+      [
+        "Each device signed in, named after its model or browser until you rename it",
+        "Pixel Tablet, Firefox on Linux, added 2026-11-02",
+        "Listing them in Devices so you can remove one",
+      ],
+      [
+        "When you were last seen",
+        "2026-12-06 14:02",
+        "Counting players active each day, only the last time is kept",
+      ],
+      ["Your RKS and rank, once a day", "15.82, #214", "Drawing your RKS over time"],
+    ],
+  },
+  {
+    title: "Replays",
+    text: [
+      "A replay is every touch of a play with what it was played on, so the server can play it again and check its score. An uploaded replay is public as the game sent it: anyone can download it and check who played it. The replays streamed live to a room or a friend leave out the device, system, frame rate and files.",
+    ],
+    rows: [
+      [
+        "Each touch: finger, position and time",
+        "finger 1, (0.41, 0.77), 83.204 s",
+        "Playing it again to check the score",
+      ],
+      [
+        "The chart, score, judgements and timing",
+        "Rrharil.TeamGrimoire [IN], 8 early, 3 late",
+        "Checking it against what the touches give",
+      ],
+      [
+        "Your device model and system",
+        "Pixel Tablet, Android 16",
+        "Telling a device's timing issue from cheating",
+      ],
+      [
+        "Your screen, frame rate and offset",
+        "2560x1600, 276 dpi, 120 Hz, 120 fps, offset 40 ms",
+        "Judging touches as your game did",
+      ],
+      [
+        "The game and Phigros++ versions",
+        "4.1.0.1, 1.3.1",
+        "Judging with the rules of that version",
+      ],
+      [
+        "The files of Phigros++ and your mods, with the start of their hash",
+        "mods/hud.lua:9f2c01ab",
+        "Knowing whether a mod could change how the play was judged",
+      ],
+    ],
+  },
+  {
+    title: "Friends, rooms and favourites",
+    text: [
+      "Once you have a profile, Phigros++ tells the server whether you're online and which song you're playing, so your friends see it. If you chose to appear invisible, the server keeps it from everyone. While a friend watches you, your touches go through the server to them and are never kept.",
+      "In a room, the matches of a room without a password are kept with each player's result and shown on the site. Chat lines and passwords are passed on to the room's players only and never kept.",
+    ],
+    rows: [
+      [
+        "Who you asked to be friends with, and when",
+        "3f9a1c07be52 to 81c27d0e4f19, 2026-11-20",
+        "Your friends list in the game and on the site",
+      ],
+      [
+        "Challenges sent to a friend, until they expire",
+        "beat 998,412 on Rrharil.TeamGrimoire [IN]",
+        "Telling your friend, then you, the result",
+      ],
+      [
+        "The matches of rooms without a password",
+        'Room "chill", Rrharil.TeamGrimoire [IN], 1st, 991,004',
+        "The room's past matches on the site",
+      ],
+      ["The songs you star", "Rrharil.TeamGrimoire", "Your favourites on every device"],
+    ],
+  },
+];
+
+const NEVER = [
+  "Your email address, phone number, real name or any password.",
+  "Your TapTap account or its session token.",
+  "Your IP address: the server only holds it in memory to limit abuse (new profiles, pages open at once) and to tell whether the editor's window is on the same network as your game.",
+  "Your location, contacts, photos, camera, microphone, advertising ids, Android ID, serial number or the apps you have.",
+  "Your browser's user agent, unless it's a bot.",
+  "Room chat lines and passwords.",
+  "Your editor projects and their songs, which only go to the browser you paired, through a relay that keeps nothing.",
+  "The game you patch for iOS on the Phigros++ page: your browser patches it without uploading it.",
+  "Anything through analytics, ad or tracking scripts: there are none, on the site or in Phigros++.",
+];
+
+const PUBLIC = [
+  "Your name, self-introduction, avatar, background, RKS, records, recent plays and activity show on your profile page, and your best plays on each chart's leaderboard. An unlisted profile is left out of the rankings.",
+  "Uploaded replays can be downloaded by anyone, device model and system included (see Replays).",
+  "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
+];
+
+const OTHERS = [
+  "Cloudflare: every request to phigros.tools goes through it, as for most websites, so it sees your address and what you ask for.",
+  "GitHub: Phigros++ checks for an update each time the game starts, and downloads updates and the mods you install from there. Only a plain download request is sent.",
+  "PhiZone and Phira: browsing Fan charts asks their sites directly, with what you type in the search.",
+];
+
+const DEVICE = [
+  "Phigros++ keeps its settings, a recording of each play (unless you turn off Record replays), the charts and mods you download, your editor projects and the uploads waiting for a connection in its phigros++ folder.",
+  "Your profile's secret key stays in the app's private folder, which only Phigros++ can read.",
+  "With Sync on, Phigros++ sets the game's name and self-introduction to your profile's and takes back the records phigros.tools has better than your save. It loads your profile's save over the game's only once you agree.",
+];
+
+const CONTROL = [
+  "Turn off Sync, or any of its uploads, in Phigros++'s settings at any time.",
+  "Remove a device from Devices, or sign out of the site, which forgets its key and cookie.",
+  "Make your profile unlisted to leave the rankings.",
+];
+
+export const Route = createFileRoute("/privacy-policy")({
+  head: ({ match }) => {
+    const { locale } = headT(match);
+    return {
+      meta: [
+        ...pageMeta({ title: TITLE, description: DESCRIPTION, path: PATH, locale }),
+        ...englishOnlyMeta(locale),
+      ],
+      links: pageLinks(PATH, locale, true),
+    };
+  },
+  component: PrivacyPage,
+});
+
+const List = ({ items }: { items: string[] }) => (
+  <ul>
+    {items.map((item) => (
+      <li key={item}>{item}</li>
+    ))}
+  </ul>
+);
+
+function PrivacyPage() {
+  return (
+    <Page>
+      <section className="panel privacy-page">
+        <h1 className="panel-title">{TITLE}</h1>
+        <p>
+          This is everything phigros.tools and Phigros++ keep about you, with an example of each
+          value and why it's kept. Most of it serves diagnostics, finding out what breaks and fixing
+          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 6
+          December 2026.
+        </p>
+
+        <h2>What we never collect</h2>
+        <List items={NEVER} />
+
+        {PARTS.map(({ title, text, rows }) => (
+          <div key={title} className="privacy-part">
+            <h2>{title}</h2>
+            {text.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+            {rows && (
+              <div className="chart-stats-scroll">
+                <table>
+                  <TableHead names={["What", "Example", "Why"]} />
+                  <tbody>
+                    {rows.map(([what, example, why]) => (
+                      <tr key={what}>
+                        <td>{what}</td>
+                        <td>
+                          <code>{example}</code>
+                        </td>
+                        <td>{why}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        ))}
+
+        <h2>What others can see</h2>
+        <List items={PUBLIC} />
+
+        <h2>Other services</h2>
+        <List items={OTHERS} />
+
+        <h2>On your device</h2>
+        <List items={DEVICE} />
+
+        <h2>What you can do</h2>
+        <List items={CONTROL} />
+        <p>
+          To delete your profile and everything kept with it, or for any question about this page,
+          ask on the{" "}
+          <a href={DISCORD} target="_blank" rel="noopener noreferrer">
+            Discord server
+          </a>
+          : deleting is done by hand.
+        </p>
+      </section>
+    </Page>
+  );
+}

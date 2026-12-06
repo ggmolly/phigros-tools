@@ -116,6 +116,7 @@ export const vi = {
   },
   footer: {
     docs: "Tài liệu mod",
+    privacy: "Quyền riêng tư",
     credit: (author: string) => `Làm bằng ♥ bởi ${author}`,
     disclaimer: "Công cụ bên thứ ba không chính thức · Không liên kết với Pigeon Games.",
   },

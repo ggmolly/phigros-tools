@@ -115,6 +115,7 @@ export const ja = {
   },
   footer: {
     docs: "Mod ドキュメント",
+    privacy: "プライバシー",
     credit: (author: string) => `${author} が ♥ を込めて制作`,
     disclaimer: "非公式のサードパーティツール · Pigeon Games とは無関係です。",
   },

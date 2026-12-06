@@ -115,6 +115,7 @@ export const it = {
   },
   footer: {
     docs: "Docs dei mod",
+    privacy: "Privacy",
     credit: (author: string) => `Fatto con ♥ da ${author}`,
     disclaimer: "Strumento non ufficiale di terze parti · Non affiliato a Pigeon Games.",
   },

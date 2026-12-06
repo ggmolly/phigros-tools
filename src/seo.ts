@@ -5,6 +5,7 @@ import { SITE } from "./site";
 export { SITE };
 // the app's /docs pages on their own host (router.tsx)
 export const DOCS = "https://docs.phigros.tools";
+export const DISCORD = "https://discord.gg/SY377cGuAn";
 export const SITE_NAME = "Phigros Tools";
 
 export const localeUrl = (path: string, locale: Locale) => `${SITE}${withLocale(path, locale)}`;
