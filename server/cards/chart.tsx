@@ -7,7 +7,7 @@ import { avatarUrl, score7 } from "../../src/components/primitives";
 import { type FanChart, fanFile } from "../../src/fancharts";
 import { activeMods } from "../../src/modifiers";
 import { LEVEL_COLORS } from "../../src/modules";
-import type { ChartPlays, Play, ReplayInfo } from "../../src/plays";
+import { CARD_PLACES, type ChartPlays, type Play, type ReplayInfo } from "../../src/plays";
 import type { RoomPage } from "../../src/rooms";
 import { cached, today } from "../cache";
 import { DRAWN } from "../page";
@@ -156,8 +156,6 @@ const PODIUM = [
   [0, 220, "#f5f25b"],
   [2, 168, "#e2a877"],
 ] as const;
-const OTHERS = 5; // places listed under the podium
-export const PLACES = PODIUM.length + OTHERS; // the places a ranking's card shows
 
 type Ranked = Pick<Play, "rank" | "player" | "accuracy" | "score" | "total" | "fc">;
 const list: Style = {
@@ -317,7 +315,7 @@ export const renderPlaysCard = (
   level: string,
   { count, plays }: ChartPlays,
   fan?: Fan,
-) => playsCard(song, level, count, plays.slice(0, PLACES), today(), fan);
+) => playsCard(song, level, count, plays.slice(0, CARD_PLACES), today(), fan);
 
 const playsCard = cached(
   async (song: string, level: string, count: number, shown: Play[], _day: string, fan?: Fan) => {

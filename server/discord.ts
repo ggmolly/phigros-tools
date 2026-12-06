@@ -5,8 +5,7 @@ import type { Post } from "../src/bot";
 import { catalogSong, constantOf } from "../src/catalog";
 import { isBack, shape } from "../src/errors";
 import type { Media } from "../src/mods";
-import { tagOf } from "../src/plays";
-import { PLACES } from "./cards/chart";
+import { CARD_PLACES, tagOf } from "../src/plays";
 import { db } from "./db";
 import { notes } from "./releases";
 import { chartPlays } from "./replays";
@@ -20,7 +19,7 @@ const RIVALS = 4; // the players a chart needs before its places are worth a pos
 export async function announceRank(sha256: string, song: string, level: string, was?: number) {
   if (!site) return;
   // an unlisted player isn't in the ranking, so isn't announced either
-  const { count, plays } = await chartPlays(0, song, level, PLACES, 0);
+  const { count, plays } = await chartPlays(0, song, level, CARD_PLACES, 0);
   const play = plays.find((play) => play.replay === sha256);
   if (count < RIVALS || !play || (was && was <= play.rank)) return;
   const found = catalogSong(song)!;

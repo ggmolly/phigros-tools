@@ -161,6 +161,7 @@ export const PLAYS_PAGE = 50;
 
 // link preview sizes (server/cards/), a chart ranking's is like a replay's
 export const CARDS = { player: { width: 1600, height: 900 }, replay: { width: 1200, height: 630 } };
+export const CARD_PLACES = 8; // the places a chart ranking's card shows, its podium and the rows under it
 
 // the API read inside the server, during the server render too, so link previews show what the page does
 export async function api<T>(path: string, init?: RequestInit): Promise<T | null> {
