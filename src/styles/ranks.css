@@ -49,6 +49,11 @@
 .level-sp {
   --level: var(--at);
 }
+/* not a level: the plate before a fan chart's level, where it's listed among the game's charts */
+.level-fan {
+  --level: #fff;
+  color: #000;
+}
 .difficulty::before {
   background: var(--level);
 }
