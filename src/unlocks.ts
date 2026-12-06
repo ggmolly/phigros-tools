@@ -156,5 +156,7 @@ export function unlock(document: SaveDocumentV1): SaveDocumentV1 {
   if (progress.chapter9Phase2SongUnlocked) progress.chapter9Phase2Begin = true;
   // the last song of chapter 9's first half stays hidden until its second half has a step
   if (chapter9 >> 5) progress.chapter9Phase2Step ||= 1;
+  // the game calls itself finished ("4.0") after chapter 9's ending, and only a finished game plays Legacy charts
+  if (progress.chapter9Phase2Passed) progress.completed ||= "4.0";
   return save;
 }
