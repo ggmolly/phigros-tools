@@ -14,11 +14,11 @@ import {
   type PlayStatus,
 } from "../src/plays";
 import { cached, DAY, today, whenChanged } from "./cache";
-import { db, excluded, type Tx } from "./db";
+import { db, type Tx, taking } from "./db";
 import { FAN, fanRecent, fanShown } from "./fancharts";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
-import { placeOf, proven } from "./replays";
+import { listed, placeOf, proven } from "./replays";
 import { savedSummary } from "./saves";
 import * as t from "./schema";
 import { addTotals } from "./tell";
@@ -105,11 +105,11 @@ export async function snapshotHistory() {
           ),
         })
         .from(players)
-        .where(and(gt(players.rks, 0), eq(players.unlisted, false))),
+        .where(and(gt(players.rks, 0), listed)),
     )
     .onConflictDoUpdate({
       target: [history.key, history.day],
-      set: { rks: excluded(history.rks), rank: excluded(history.rank) },
+      set: taking(history, "rks", "rank"),
     });
 }
 
@@ -222,7 +222,7 @@ const rankOf = cached(async (id: string) => {
     .from(players)
     .where(
       and(
-        eq(players.unlisted, false),
+        listed,
         or(
           gt(players.rks, row.rks),
           and(
@@ -366,7 +366,7 @@ export const latestFirsts = cached(async (): Promise<First[]> => {
     })
     .from(activity)
     .innerJoin(players, eq(players.key, activity.key))
-    .where(and(eq(activity.rank, 1), eq(players.unlisted, false), known(activity.song)))
+    .where(and(eq(activity.rank, 1), listed, known(activity.song)))
     .orderBy(desc(activity.at))
     .limit(FIRSTS);
 });

@@ -25,6 +25,16 @@ export const game = (): Game => store.game!;
 
 export const gameFile = (path: string) => `${path}?v=${game().files}`;
 
+export const chartDataFile = (song: string, level: string) =>
+  gameFile(`/chart-data/${encodeURIComponent(song)}/${level}.phc`);
+
+export const fetchBytes = (url: string) =>
+  fetch(url).then((res) =>
+    res.ok
+      ? res.arrayBuffer().then((data) => new Uint8Array(data))
+      : Promise.reject(new Error(`HTTP ${res.status}`)),
+  );
+
 // runs now if the game is known, then each time it changes
 export function onGame(listener: (game: Game) => void) {
   store.listeners.push(listener);

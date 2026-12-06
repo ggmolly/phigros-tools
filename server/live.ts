@@ -1,5 +1,4 @@
 import type { Peer } from "crossws";
-import type { LiveEvent } from "../src/topics";
 import { changed, heard } from "./cache";
 import { challenged, rivals } from "./friends";
 import { log } from "./log";
@@ -31,11 +30,7 @@ export function consume() {
         (message) => {
           if (!message) return;
           const text = message.content.toString();
-          const { topic, data } = JSON.parse(text) as {
-            topic: string;
-            event: LiveEvent;
-            data: string;
-          };
+          const { topic, data } = JSON.parse(text) as { topic: string; data: string };
           if (topic === RIVALS) return rivals(JSON.parse(data));
           if (topic === CHALLENGES) return challenged(JSON.parse(data));
           changed(topic);

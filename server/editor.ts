@@ -16,6 +16,7 @@ import {
   TAGS,
 } from "../src/editor-pair";
 import { socketPlayer } from "./auth";
+import { HOUR } from "./cache";
 import { countryOf, peerAddress } from "./client";
 import { deviceName } from "./devices";
 import { log } from "./log";
@@ -39,7 +40,6 @@ import {
 
 const MAX_DESKS = 2000;
 const MESSAGES = 3000; // per minute, then the socket is closed
-const HOUR = 3_600_000;
 // per minute
 const LIMITS = { pair: 6, want: 120 };
 
@@ -497,7 +497,5 @@ setInterval(() => {
 }, HOUR).unref();
 
 export const gauges = () => ({
-  desks: tables.size,
   paired: [...tables.values()].filter((table) => table.paired).length,
-  sockets: sessions.size,
 });

@@ -3,7 +3,7 @@ import type { Block, Media, Span } from "../src/mods";
 // GitHub markdown cut down to what the game draws, a table becoming a line per row
 // the game escapes every text itself: nothing in a span is markup to it
 
-export type Draft = Exclude<Block, Media> | { kind: "media"; src: string };
+type Draft = Exclude<Block, Media> | { kind: "media"; src: string };
 
 const ENTITIES: Record<string, string> = {
   amp: "&",

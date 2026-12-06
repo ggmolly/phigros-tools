@@ -2,11 +2,11 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import * as v from "valibot";
 import { catalogSong, isLevel, songLevels } from "../catalog";
-import { getSongDetails } from "../chartStats";
+import { bpmRange, getSongDetails } from "../chartStats";
 import { BackLink } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
 import { Page } from "../components/chrome";
-import { gameFile } from "../game";
+import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS, type LevelName } from "../modules";
 import { type Chart, parseChart } from "../player/chart";
@@ -47,8 +47,7 @@ export const Route = createFileRoute("/charts/$id_/play/$level")({
     const at = time
       ? t.seo.playAt(`${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}`)
       : "";
-    const bpm =
-      stats && (stats.bpmMin === stats.bpmMax ? `${stats.bpm}` : `${stats.bpmMin}–${stats.bpmMax}`);
+    const bpm = stats && bpmRange(stats);
     return pageHead({
       title: `${t.seo.playTitle(song.title, params.level)}${at}`,
       description: [
@@ -90,9 +89,8 @@ function PlayPage() {
 
   useEffect(() => {
     setError(undefined);
-    fetch(gameFile(`/chart-data/${encodeURIComponent(song.id)}/${level}.phc`))
-      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
-      .then((data) => setChart(parseChart(decodePhc(new Uint8Array(data)))))
+    fetchBytes(chartDataFile(song.id, level))
+      .then((data) => setChart(parseChart(decodePhc(data))))
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));
   }, [song.id, level, t]);
 

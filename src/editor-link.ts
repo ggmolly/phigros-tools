@@ -22,7 +22,7 @@ export interface Have {
 }
 
 // the song is at `at` seconds when the game's clock says `time` ms
-export interface Transport {
+interface Transport {
   v: number;
   playing: boolean;
   at: number;
@@ -111,7 +111,7 @@ type Outcome =
   | { do: "ask"; what: "project" | "version" }
   | { do: "snap"; from: Side };
 
-export function outcome(game: Have, window: Have): Outcome {
+function outcome(game: Have, window: Have): Outcome {
   if (!game.id && !window.id) return { do: "live" };
   if (!game.id || !window.id) return { do: "open", by: game.id ? "window" : "game" };
   if (game.id !== window.id) return { do: "ask", what: "project" };

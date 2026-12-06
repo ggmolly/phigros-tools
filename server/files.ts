@@ -1,5 +1,5 @@
 import { existsSync, statSync } from "node:fs";
-import { HTTPError } from "nitro/h3";
+import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
 import { FAN_DIR } from "./fancharts";
 import { GAME_DIR } from "./game";
 import { MODS_DIR } from "./mods";
@@ -85,3 +85,7 @@ export async function serveFile(
     },
   );
 }
+
+// the route of a folder's files under its own path
+export const serving = (dir: string) =>
+  defineHandler((event) => serveFile(dir, getRouterParam(event, "path") ?? "", event.req));

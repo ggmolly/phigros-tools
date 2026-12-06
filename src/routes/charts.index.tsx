@@ -4,22 +4,31 @@ import * as v from "valibot";
 import {
   canonicalChapter,
   catalogChapters,
-  catalogChartTotals,
   catalogManifest,
   catalogSongs,
+  catalogTotal,
   chapterSearchText,
   searchFold,
 } from "../catalog";
 import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { useFavourites } from "../components/favourites";
-import { Difficulty, DifficultyFilter, Group, Switch } from "../components/primitives";
+import { Difficulty, DifficultyFilter, Group, Select, Switch } from "../components/primitives";
 import { SongTable } from "../components/song-table";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { useSave } from "../save-context";
-import { breadcrumbs, chartsImage, headT, jsonLd, localeUrl, pageLinks, pageMeta } from "../seo";
+import {
+  breadcrumbs,
+  chartsImage,
+  headT,
+  jsonLd,
+  localeUrl,
+  pageLinks,
+  pageMeta,
+  SITE_NAME,
+} from "../seo";
 
 export const Route = createFileRoute("/charts/")({
   // filters live in the URL so song pages and artist names can link to a filtered list
@@ -52,7 +61,7 @@ export const Route = createFileRoute("/charts/")({
       meta: pageMeta({
         title: t.seo.chartsTitle,
         description: t.seo.chartsDescription(
-          catalogChartTotals.reduce((sum, total) => sum + total, 0),
+          catalogTotal,
           catalogSongs.length,
           catalogChapters.length,
           String(catalogManifest.gameVersion),
@@ -67,7 +76,7 @@ export const Route = createFileRoute("/charts/")({
           "@graph": [
             breadcrumbs(
               [
-                ["Phigros Tools", "/"],
+                [SITE_NAME, "/"],
                 [t.tabs.charts, "/charts"],
               ],
               locale,
@@ -141,22 +150,19 @@ function ChartsPage() {
             value={search}
             onChange={(e) => setFilter("q", e.target.value)}
           />
-          <label className="select">
-            <span className="select-label">{t.charts.chapter}</span>
-            <select
-              className="select-field"
-              aria-label={t.charts.chapterFilter}
-              value={chapter}
-              onChange={(e) => setFilter("chapter", e.target.value)}
-            >
-              <option value="">{t.charts.allChapters}</option>
-              {catalogChapters.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label={t.charts.chapter}
+            aria-label={t.charts.chapterFilter}
+            value={chapter}
+            onChange={(e) => setFilter("chapter", e.target.value)}
+          >
+            <option value="">{t.charts.allChapters}</option>
+            {catalogChapters.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </Select>
           <DifficultyFilter value={difficulty} onChange={setDifficulty} />
           {favourites && (
             <span className="switch-field">

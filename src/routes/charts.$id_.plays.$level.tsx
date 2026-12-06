@@ -4,15 +4,14 @@ import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import {
   Pager,
-  PlayCells,
-  PlayHeadings,
   PlaysFrom,
+  PlaysTable,
   RankingSearch,
   ScopeSwitch,
   SongHeading,
 } from "../components/plays";
 import { Difficulty } from "../components/primitives";
-import { useFormat, useT } from "../i18n";
+import { useT } from "../i18n";
 import { useLiveReload } from "../live";
 import { LEVELS, type LevelName } from "../modules";
 import { boardOf, CARDS, getChartPlays, PLAYS_PAGE } from "../plays";
@@ -57,7 +56,6 @@ function PlaysPage() {
   const kept = { verified: board === 1 || undefined, mods: board === 2 || undefined };
   const chart = Route.useLoaderData();
   const t = useT();
-  const format = useFormat();
   const song = catalogSong(params.id)!; // the loader 404s unknown songs and levels
   const level = params.level as LevelName;
   const pages = Math.ceil(chart.count / PLAYS_PAGE);
@@ -94,26 +92,7 @@ function PlaysPage() {
           <ScopeSwitch board={board} modifiers />
         </div>
         <PlaysFrom />
-        <div className="chart-stats-scroll">
-          <table className="song-diff-table plays-table">
-            <PlayHeadings after={[t.song.played, ""]} />
-            <tbody>
-              {chart.plays.map((play) => (
-                <tr key={play.id}>
-                  <PlayCells play={play} />
-                  <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
-                  <td className="play-watch">
-                    {play.replay && (
-                      <Link to="/replays/$id" params={{ id: play.replay }} className="link-button">
-                        {t.song.watch}
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PlaysTable plays={chart.plays} />
         {!chart.count && <p className="meta">{t.song.noPlays}</p>}
         <Pager page={page} pages={pages} />
       </section>

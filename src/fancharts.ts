@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { LEVELS } from "./editor/project";
 import type { RawChart } from "./player/chart";
 import { type Play, ranking } from "./plays";
 
@@ -6,7 +7,7 @@ import { type Play, ranking } from "./plays";
 // its player shows a replay of it with (/fan/, server/fancharts.ts)
 export const FAN_SITES = { phizone: "PhiZone", phira: "Phira" } as const;
 // a level the game doesn't have is played as SP
-export const FAN_LEVELS = ["EZ", "HD", "IN", "AT", "SP"];
+export const FAN_LEVELS: string[] = LEVELS;
 export type FanSite = keyof typeof FAN_SITES;
 
 export interface FanChart {
@@ -38,7 +39,7 @@ export interface FanPlayed extends FanChart {
 }
 
 // `file` is the sha512 of the chart file it was played on: a board may hold plays of several
-export interface FanPlay extends Play {
+interface FanPlay extends Play {
   file: string;
 }
 

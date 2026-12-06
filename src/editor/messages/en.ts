@@ -40,7 +40,6 @@ const en = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => (n === 1 ? "1 note" : `${n} notes`),
     type: "Type",
     side: "Side",
     x: "X",
@@ -75,7 +74,6 @@ const en = {
   lines: {
     add: "Add Line",
     line: (n: number) => `Line ${n}`,
-    notes: (n: number) => (n === 1 ? "1 note" : `${n} notes`),
     up: "Move up",
     down: "Move down",
     delete: "Delete line",
@@ -184,7 +182,6 @@ const en = {
     from: "Start value",
     to: "End value",
     ease: "Ease",
-    mixed: "Mixed",
     inside:
       "The playhead is inside an event: move it to the event's start or end to place the line here.",
   },

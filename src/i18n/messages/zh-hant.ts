@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const zhHant = {
   tabs: {
-    overview: "總覽",
     home: "首頁",
     records: "成績",
     charts: "譜面",
@@ -243,7 +242,6 @@ export const zhHant = {
     challengesTitle: "挑戰",
     challengedThem: (score: string, chart: string) => `你向對方發起挑戰：在 ${chart} 超過 ${score}`,
     challengesYou: (score: string, chart: string) => `向你發起挑戰：在 ${chart} 超過 ${score}`,
-    watch: "觀看",
   },
   rooms: {
     description:
@@ -277,7 +275,6 @@ export const zhHant = {
     tooMany: "觀戰這個房間的人太多了，請稍後再試。",
     spectating: "觀戰中",
     watchers: (n: number) => `${n} 人觀戰`,
-    watchPlay: "觀戰",
     live: "直播",
     waitingPlay: "正在等待其遊玩",
   },
@@ -297,8 +294,6 @@ export const zhHant = {
     notPlayed: "未遊玩",
     plays: "遊玩紀錄",
     watch: "觀看",
-    top: "最佳",
-    recent: "最近",
     player: "玩家",
     played: "時間",
     status: "狀態",
@@ -462,7 +457,6 @@ export const zhHant = {
     lowerAccuracy: "目標準確率降低 0.1%",
     raiseAccuracy: "目標準確率提高 0.1%",
     accuracySlider: "目標準確率滑桿",
-    bestRank: (n: number) => `Best #${n}`,
     outsideBest: (n: number) => `Best ${n} 之外`,
     artistSongs: (artist: string) => `查看 ${artist} 的曲目`,
     levelUnplayed: (level: string) => `${level} · 尚未遊玩`,
@@ -520,7 +514,6 @@ export const zhHant = {
     friendSlow: "短時間內操作過多，請一分鐘後再試。",
     pppWord: (word: string) => `「${word}」不是復原短語中的單字。`,
     pppWords: (count: string) => `你輸入了 ${count} 個單字，復原短語共有 16 個。`,
-    pppUnsupported: "此瀏覽器無法登入。請更新瀏覽器，或使用較新的 Chrome、Firefox 或 Safari。",
   },
   ppp: {
     get: "取得 Phigros++",
@@ -559,7 +552,6 @@ export const zhHant = {
   modsPage: {
     description:
       "玩家為 Phigros++ 製作的模組。可在遊戲設定的 Mods 分頁中安裝，也可從這裡在遊戲中開啟。",
-    by: (author: string) => `作者：${author}`,
     updated: (date: string) => `更新於 ${date}`,
     verified: "已驗證的作者",
     openNote:
@@ -672,11 +664,7 @@ export const zhHant = {
     best: "Best 27",
     phi: "Phi 3",
     records: "成績",
-    search: "搜尋曲目",
     typed: "只看已填寫",
-    score: "分數",
-    accuracy: "準確率",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `${chart} 的分數`,
     accuracyOf: (chart: string) => `${chart} 的準確率`,
     fcOf: (chart: string) => `${chart} 的 Full Combo`,

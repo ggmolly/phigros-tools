@@ -214,7 +214,3 @@
   fill: var(--phi);
   stroke: var(--phi);
 }
-.gallery-star:hover > .star-icon {
-  fill: none;
-  stroke: currentcolor;
-}

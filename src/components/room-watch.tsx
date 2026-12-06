@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
-import { gameFile } from "../game";
+import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
 import { createJudge } from "../judge";
 import { wsUrl } from "../live";
@@ -189,10 +189,9 @@ export function RoomWatch({
       if (raw) take(data);
       else waiting.push(data);
     });
-    fetch(gameFile(`/chart-data/${encodeURIComponent(chart.song)}/${chart.level}.phc`))
-      .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`))))
+    fetchBytes(chartDataFile(chart.song, chart.level))
       .then((data) => {
-        raw = decodePhc(new Uint8Array(data));
+        raw = decodePhc(data);
         for (const each of waiting.splice(0)) take(each);
       })
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));

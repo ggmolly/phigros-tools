@@ -16,7 +16,7 @@ import type { RawChart } from "../src/player/chart";
 import { encodePhc } from "../src/player/phc";
 import type { PlayedChart, ReplayInfo } from "../src/plays";
 import { cached, whenChanged } from "./cache";
-import { db, excluded, type Tx } from "./db";
+import { db, type Tx, taking } from "./db";
 import { log } from "./log";
 import { ffmpeg } from "./media";
 import { files, manifest } from "./pez";
@@ -485,14 +485,7 @@ export async function countFan(
     .values(best)
     .onConflictDoUpdate({
       target: [fan_bests.key, fan_bests.board],
-      set: {
-        score: excluded(fan_bests.score),
-        accuracy: excluded(fan_bests.accuracy),
-        fc: excluded(fan_bests.fc),
-        played: excluded(fan_bests.played),
-        created: excluded(fan_bests.created),
-        sha256: excluded(fan_bests.sha256),
-      },
+      set: taking(fan_bests, "score", "accuracy", "fc", "played", "created", "sha256"),
       setWhere: sql`excluded.score > ${fan_bests.score} or ${sharper(fan_bests, fan_replays)}`,
     });
   // the listed players whose best on the board the play passed, as `passedBy` for a chart of the game

@@ -8,7 +8,7 @@ import {
   chapterPath,
   songLevels,
 } from "../catalog";
-import { type ChartStats, getSongDetails } from "../chartStats";
+import { bpmRange, type ChartStats, getSongDetails } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { ChartGlance, chartsOf, mmss } from "../components/chart-overview";
 import { Page } from "../components/chrome";
@@ -28,11 +28,13 @@ import {
   breadcrumbs,
   englishOnlyMeta,
   headT,
+  joinSentences,
   jsonLd,
   localeUrl,
   pageLinks,
   pageMeta,
   SITE,
+  SITE_NAME,
 } from "../seo";
 
 // every field comes from the game's own chart files (scripts/build-chart-stats.ts)
@@ -47,7 +49,7 @@ const STAT_ROWS: [
   ["hold", (s) => String(s.hold)],
   ["flick", (s) => String(s.flick)],
   ["length", (s) => mmss(s.lengthSec)],
-  ["bpm", (s) => (s.bpmMin === s.bpmMax ? String(s.bpm) : `${s.bpmMin}–${s.bpmMax}`)],
+  ["bpm", bpmRange],
   ["avgDensity", (s) => `${s.avgNps.toFixed(1)}/s`, true],
   ["peakDensity", (s) => `${s.peakNps}/s`, true],
   ["longestGap", (s) => `${s.longestGapSec.toFixed(1)}s`, true],
@@ -102,13 +104,12 @@ function sentences(
         : "";
   const hardest = levels.at(-1);
   const stats = hardest && songStats?.[hardest.index];
-  const bpm =
-    stats && (stats.bpmMin === stats.bpmMax ? `${stats.bpm}` : `${stats.bpmMin}–${stats.bpmMax}`);
+  const bpm = stats && bpmRange(stats);
   const chartList = list(
     levels.map(({ level, constant }) => `${level} ${constant.toFixed(1)}`),
     locale,
   );
-  return (
+  return joinSentences(
     [
       t.songIntro(song.title, song.artist, song.chapter),
       levels.length === 1
@@ -117,10 +118,8 @@ function sentences(
       stats &&
         t.hardest(hardest.level, stats.notes.toLocaleString(locale), mmss(stats.lengthSec), bpm!),
       song.illustrator && t.coverBy(song.illustrator),
-    ]
-      .filter(Boolean)
-      // CJK sentences run on without spaces
-      .join(/^(zh|ja)/.test(locale) ? "" : " ")
+    ],
+    locale,
   );
 }
 
@@ -188,7 +187,7 @@ export const Route = createFileRoute("/charts/$id")({
           "@graph": [
             breadcrumbs(
               [
-                ["Phigros Tools", "/"],
+                [SITE_NAME, "/"],
                 [t.tabs.charts, "/charts"],
                 [song.title, songPath(song)],
               ],

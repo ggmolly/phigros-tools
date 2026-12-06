@@ -41,7 +41,6 @@ const vi = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => `${n} nốt`,
     type: "Loại",
     side: "Phía",
     x: "X",
@@ -76,7 +75,6 @@ const vi = {
   lines: {
     add: "Thêm đường",
     line: (n: number) => `Đường ${n}`,
-    notes: (n: number) => `${n} nốt`,
     up: "Chuyển lên",
     down: "Chuyển xuống",
     delete: "Xóa đường",
@@ -185,7 +183,6 @@ const vi = {
     from: "Giá trị đầu",
     to: "Giá trị cuối",
     ease: "Kiểu chuyển",
-    mixed: "Khác nhau",
     inside:
       "Vị trí phát đang nằm trong một sự kiện: hãy chuyển nó tới đầu hoặc cuối sự kiện để đặt đường ở đây.",
   },

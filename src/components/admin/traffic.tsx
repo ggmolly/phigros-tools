@@ -58,28 +58,11 @@ export function TrafficTab() {
         )}
       </div>
       <Tiles>
-        <Tile
-          label="Visitors, a day each"
-          value={visitors.now}
-          change={[visitors.now, visitors.was]}
-          better="more"
-          trend={visitors.trend}
-        />
-        <Tile
-          label="Pages seen"
-          value={views.now}
-          change={[views.now, views.was]}
-          better="more"
-          trend={views.trend}
-        />
+        <Tile label="Visitors, a day each" of={visitors} better="more" />
+        <Tile label="Pages seen" of={views} better="more" />
         <Tile label="Pages a visit" value={(views.now / Math.max(1, visitors.now)).toFixed(1)} />
         <Tile label="Visits of one page" value={percent(alone, visits)} />
-        <Tile
-          label="Seen by bots"
-          value={bots.now}
-          change={[bots.now, bots.was]}
-          trend={bots.trend}
-        />
+        <Tile label="Seen by bots" of={bots} />
       </Tiles>
       <Panel title="Visitors and Pages a Day">
         <Trend

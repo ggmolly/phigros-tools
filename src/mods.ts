@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { serverFetch } from "nitro/app";
-import { CARDS } from "./plays";
+import { api, CARDS } from "./plays";
 import { SITE } from "./seo";
 
 export interface Span {
@@ -69,11 +68,9 @@ export const getMod = createServerFn({ method: "GET" })
   .handler(async ({ data: repo }) => {
     const mod = (await getMods()).find((listed) => listed.repo === repo.toLowerCase());
     if (!mod) return null;
-    const readme = await serverFetch(`/catalog/${mod.repo}/readme.json`);
-    return { mod, blocks: readme.ok ? ((await readme.json()) as Block[]) : [] };
+    return { mod, blocks: (await api<Block[]>(`/catalog/${mod.repo}/readme.json`)) ?? [] };
   });
 
 export const getMods = createServerFn({ method: "GET" }).handler(async () => {
-  const response = await serverFetch("/catalog/index.json");
-  return response.ok ? ((await response.json()) as { mods: Mod[] }).mods : [];
+  return (await api<{ mods: Mod[] }>("/catalog/index.json"))?.mods ?? [];
 });

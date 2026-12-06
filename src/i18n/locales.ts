@@ -51,7 +51,7 @@ export function toLanguage(locales: readonly string[], cookie: string) {
     location.replace(`/${locale}${pathname === "/" ? "" : pathname}${search}${hash}`);
 }
 
-export const localePrefix = (locale: Locale) => (locale === "en" ? "" : `/${locale}`);
+const localePrefix = (locale: Locale) => (locale === "en" ? "" : `/${locale}`);
 
 export function splitLocale(pathname: string): { locale: Locale; path: string } {
   const [, first = "", ...rest] = pathname.split("/");

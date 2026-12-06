@@ -3,6 +3,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { gameSongId } from "../src/catalog";
 import type { ReplayHeader } from "../src/pigeon";
 import type { PlayerName } from "../src/plays";
+import { DAY } from "./cache";
 import { db } from "./db";
 import { fanTitle } from "./fancharts";
 import { NAME, nameIn } from "./players";
@@ -11,7 +12,7 @@ import { challenges, fan_charts, fan_replays as fans, players, replays } from ".
 // how challenges work: see the wiki's Friends.md
 // one is on a replay of a chart of the game (`replay`) or of a fan chart (`fan`), which has no modifiers
 
-export const DAYS = 7 * 86_400_000;
+const DAYS = 7 * DAY;
 
 const open = () => and(isNull(challenges.result), gt(challenges.expires, Date.now()));
 const from = alias(players, "from");

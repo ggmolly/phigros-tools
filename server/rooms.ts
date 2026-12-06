@@ -712,7 +712,6 @@ export const gauges = () => ({
   rooms: rooms.size,
   seated: seated.size,
   watching: watching.size,
-  sockets: sessions.size,
 });
 
 export const roomOf = (player: string) => seated.get(player)?.room;

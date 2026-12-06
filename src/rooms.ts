@@ -18,7 +18,7 @@ export interface RoomChart {
   by: string;
 }
 
-export interface RoomResult {
+interface RoomResult {
   score: number;
   accuracy: number;
   maxcombo: number;

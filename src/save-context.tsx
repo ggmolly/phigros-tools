@@ -12,7 +12,7 @@ import type { Me, Signer } from "./phigrospp";
 import { type Credential, deleteCredential, listCredentials, saveCredential } from "./store";
 import { topics } from "./topics";
 
-export type Loaded = { document: SaveDocumentV1; playerId: string };
+type Loaded = { document: SaveDocumentV1; playerId: string };
 
 interface SaveContextValue {
   loaded?: Loaded;
@@ -115,7 +115,7 @@ export function SaveProvider({
     setChartKey(firstChart(next));
   }
   async function joined({ signer, me }: { signer: Signer; me: Me }) {
-    const signedIn = { playerId: me.id, nickname: me.name, signer };
+    const signedIn = { playerId: me.id, signer };
     await saveCredential(signedIn);
     setCredential(signedIn);
     await startSession(signedIn);

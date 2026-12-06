@@ -41,7 +41,6 @@ const es = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => (n === 1 ? "1 nota" : `${n} notas`),
     type: "Tipo",
     side: "Lado",
     x: "X",
@@ -76,7 +75,6 @@ const es = {
   lines: {
     add: "Añadir línea",
     line: (n: number) => `Línea ${n}`,
-    notes: (n: number) => (n === 1 ? "1 nota" : `${n} notas`),
     up: "Subir",
     down: "Bajar",
     delete: "Eliminar línea",
@@ -186,7 +184,6 @@ const es = {
     from: "Valor inicial",
     to: "Valor final",
     ease: "Curva",
-    mixed: "Mixto",
     inside:
       "El cabezal está dentro de un evento: muévelo al inicio o al fin del evento para colocar la línea aquí.",
   },

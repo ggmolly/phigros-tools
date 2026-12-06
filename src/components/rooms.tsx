@@ -206,7 +206,7 @@ export function Lobby({
                         aria-pressed={seat.player.id === following}
                         onClick={() => onFollow(seat.player.id)}
                       >
-                        {t.rooms.watchPlay}
+                        {t.rooms.watch}
                       </button>
                     )}
                   </td>

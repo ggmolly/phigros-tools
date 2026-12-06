@@ -65,20 +65,22 @@ interface Image {
   alt: string;
 }
 
-// made by scripts/build-site-og.ts, as chartsImage
-export const siteImage = (locale: Locale): Image => ({
-  url: `${SITE}/og.jpg`,
+// made by scripts/build-site-og.ts
+const ogImage = (file: string, alt: string): Image => ({
+  url: `${SITE}/${file}`,
   width: 1200,
   height: 630,
-  alt: messagesOf(locale).seo.siteImageAlt,
+  alt,
 });
 
-export const chartsImage = (locale: Locale): Image => ({
-  url: `${SITE}/og-charts.jpg`,
-  width: 1200,
-  height: 630,
-  alt: messagesOf(locale).seo.chartsImageAlt,
-});
+const siteImage = (locale: Locale) => ogImage("og.jpg", messagesOf(locale).seo.siteImageAlt);
+
+export const chartsImage = (locale: Locale) =>
+  ogImage("og-charts.jpg", messagesOf(locale).seo.chartsImageAlt);
+
+// CJK sentences run on without spaces
+export const joinSentences = (parts: unknown[], locale: Locale) =>
+  parts.filter(Boolean).join(/^(zh|ja)/.test(locale) ? "" : " ");
 
 // og:locale wants a territory
 const OG_LOCALE: Record<Locale, string> = {

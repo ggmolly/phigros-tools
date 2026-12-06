@@ -77,7 +77,7 @@ export function officialClock(bpm: Bpm[], base: number) {
 }
 
 /** one line in the official format, at `base` BPM */
-export function bakeLine(line: Line, bpm: Bpm[], base: number): RawLine {
+function bakeLine(line: Line, bpm: Bpm[], base: number): RawLine {
   const hit = cache.get(line);
   if (hit && hit.bpm === bpm && hit.base === base) return hit.raw;
   const ot = officialClock(bpm, base);

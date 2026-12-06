@@ -109,7 +109,7 @@ export function ChartDetail({
         {unplayed
           ? t.common.notPlayedYet
           : bestIndex >= 0
-            ? t.overview.bestRank(bestIndex + 1)
+            ? t.song.best(bestIndex + 1)
             : t.overview.outsideBest(ranking.best.length)}
         {phiIndex >= 0 && (
           <span className="phi-note">

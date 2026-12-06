@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { type CatalogSong, catalogChartTotals, catalogSongs, compareText } from "../catalog";
+import { type CatalogSong, catalogSongs, catalogTotal, compareText } from "../catalog";
 import { type ChartRow, getChartRows } from "../chartStats";
 import { Arrow } from "../components/arrow";
 import { mmss } from "../components/chart-overview";
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/charts/constants")({
     const { locale, t } = headT(match);
     const hardest = hardestFirst()[0]!;
     const description = t.constants.description(
-      String(catalogChartTotals.reduce((sum, total) => sum + total, 0)),
+      String(catalogTotal),
       `${hardest.song.title} ${LEVELS[hardest.level]} (${hardest.constant.toFixed(1)})`,
     );
     return {

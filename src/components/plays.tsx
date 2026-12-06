@@ -5,7 +5,7 @@ import { catalogSong } from "../catalog";
 import { FAN_SITES, type FanChart, fanThumb } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
-import type { Board, Modded, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
+import type { Board, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
 import { tagNumber } from "../plays";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
@@ -119,15 +119,6 @@ export function Timing({ timing }: { timing: number | null }) {
   );
 }
 
-export function Score({ play }: { play: Modded }) {
-  return (
-    <span className="score" title={play.mods ? score7(play.score) : undefined}>
-      {score7(play.total)}
-      <Modifiers mods={play.mods} />
-    </span>
-  );
-}
-
 // on phones a .plays-table row folds in two lines with its labels (styles/leaderboard.css)
 export function PlayCells({ play }: { play: Play }) {
   const t = useT();
@@ -138,7 +129,10 @@ export function PlayCells({ play }: { play: Play }) {
         <PlayerTag player={play.player} />
       </td>
       <td className="num record-score">
-        <Score play={play} />
+        <span className="score" title={play.mods ? score7(play.score) : undefined}>
+          {score7(play.total)}
+          <Modifiers mods={play.mods} />
+        </span>
       </td>
       <td className="num play-detail" data-label={t.song.acc}>
         {play.accuracy.toFixed(2)}%
@@ -153,6 +147,33 @@ export function PlayCells({ play }: { play: Play }) {
         <PlayStatusLabel status={play.status} />
       </td>
     </>
+  );
+}
+
+export function PlaysTable({ plays }: { plays: Play[] }) {
+  const t = useT();
+  const format = useFormat();
+  return (
+    <div className="chart-stats-scroll">
+      <table className="song-diff-table plays-table">
+        <PlayHeadings after={[t.song.played, ""]} />
+        <tbody>
+          {plays.map((play) => (
+            <tr key={play.id}>
+              <PlayCells play={play} />
+              <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
+              <td className="play-watch">
+                {play.replay && (
+                  <Link to="/replays/$id" params={{ id: play.replay }} className="link-button">
+                    {t.song.watch}
+                  </Link>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }
 

@@ -181,7 +181,7 @@ function ChallengeRow({ challenge }: { challenge: Challenge }) {
       {!file && (
         <span className="friend-actions">
           <Link to="/replays/$id" params={{ id: replay }} className="btn btn-ghost">
-            {t.friends.watch}
+            {t.song.watch}
           </Link>
         </span>
       )}

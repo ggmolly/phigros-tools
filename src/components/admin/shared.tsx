@@ -56,7 +56,7 @@ export const Search = v.object({
 
 const UNITS = { m: 60_000, h: 3_600_000, d: 86_400_000 };
 // ms of a LogsQL duration like 15m, 24h or 7d
-export const span = (written: string) =>
+const span = (written: string) =>
   Number.parseInt(written, 10) * UNITS[written.at(-1) as keyof typeof UNITS];
 
 export type Line = Record<string, string>;
@@ -189,16 +189,20 @@ export function Panel({
 export function Tile({
   label,
   value,
-  change,
+  of,
+  change = of && [of.now, of.was],
   better,
-  trend,
+  trend = of?.trend,
 }: {
   label: string;
-  value: ReactNode;
+  value?: ReactNode;
+  // the shape `halves` returns: shows now, against was, with the trend
+  of?: { now: number; was: number; trend: number[] };
   change?: [now: number, was: number];
   better?: "more" | "less";
   trend?: number[];
 }) {
+  value ??= of?.now;
   const [now, was] = change ?? [0, 0];
   const moved = was > 0 ? (now - was) / was : 0;
   const good = better && moved !== 0 && moved > 0 === (better === "more");
@@ -233,12 +237,12 @@ export function Choice<Of extends Name>({
   options,
   chosen,
   name,
-  label = name,
+  label,
 }: {
   options: readonly NonNullable<Searched[Of]>[];
   chosen: Searched[Of];
   name: Of;
-  label?: string;
+  label: string;
 }) {
   return (
     <Group label={label}>

@@ -69,7 +69,7 @@ export interface ChartPlays {
   plays: Play[];
 }
 
-export interface PlayerRank {
+interface PlayerRank {
   rank: number;
   player: PlayerName;
   rks: number;

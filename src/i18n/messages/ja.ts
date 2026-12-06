@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const ja = {
   tabs: {
-    overview: "概要",
     home: "ホーム",
     records: "記録",
     charts: "譜面",
@@ -248,7 +247,6 @@ export const ja = {
       `${chart} で ${score} を超えるよう挑戦状を送りました`,
     challengesYou: (score: string, chart: string) =>
       `${chart} で ${score} を超えるよう挑戦状が届いています`,
-    watch: "見る",
   },
   rooms: {
     description:
@@ -284,7 +282,6 @@ export const ja = {
     tooMany: "このルームを観戦している人が多すぎます。しばらくしてからもう一度お試しください。",
     spectating: "観戦中",
     watchers: (n: number) => `${n}人が観戦中`,
-    watchPlay: "観戦",
     live: "ライブ",
     waitingPlay: "プレイの到着を待っています",
   },
@@ -304,8 +301,6 @@ export const ja = {
     notPlayed: "未プレイ",
     plays: "プレイ",
     watch: "見る",
-    top: "ベスト",
-    recent: "最近",
     player: "プレイヤー",
     played: "日時",
     status: "状態",
@@ -475,7 +470,6 @@ export const ja = {
     lowerAccuracy: "目標精度を 0.1% 下げる",
     raiseAccuracy: "目標精度を 0.1% 上げる",
     accuracySlider: "目標精度のスライダー",
-    bestRank: (n: number) => `Best #${n}`,
     outsideBest: (n: number) => `Best ${n} 圏外`,
     artistSongs: (artist: string) => `${artist} の曲を表示`,
     levelUnplayed: (level: string) => `${level} · 未プレイ`,
@@ -541,8 +535,6 @@ export const ja = {
     friendSlow: "短時間に操作が多すぎます。1分後にもう一度お試しください。",
     pppWord: (word: string) => `「${word}」はリカバリーワードではありません。`,
     pppWords: (count: string) => `入力されたのは ${count} 語です。リカバリーフレーズは 16 語です。`,
-    pppUnsupported:
-      "このブラウザではサインインできません。ブラウザを更新するか、最新の Chrome、Firefox、Safari を使ってください。",
   },
   ppp: {
     get: "Phigros++ を入手",
@@ -583,7 +575,6 @@ export const ja = {
   modsPage: {
     description:
       "プレイヤーが作った Phigros++ 用の Mod です。ゲームの設定の Mods タブからインストールするか、ここからゲームで開けます。",
-    by: (author: string) => `作者：${author}`,
     updated: (date: string) => `${date} 更新`,
     verified: "認証済みの作者",
     openNote:
@@ -703,11 +694,7 @@ export const ja = {
     best: "Best 27",
     phi: "Phi 3",
     records: "記録",
-    search: "楽曲を検索",
     typed: "入力済みのみ",
-    score: "スコア",
-    accuracy: "精度",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `${chart} のスコア`,
     accuracyOf: (chart: string) => `${chart} の精度`,
     fcOf: (chart: string) => `${chart} の Full Combo`,

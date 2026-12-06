@@ -107,8 +107,8 @@ function Notes({ notes }: { notes: Note[] }) {
   const type = shared(notes, (n) => n.type);
   const above = shared(notes, (n) => n.above);
   return (
-    <section className="editor-inspector" aria-label={t.inspector.count(notes.length)}>
-      <p className="meta">{t.inspector.count(notes.length)}</p>
+    <section className="editor-inspector" aria-label={t.list.notes(notes.length)}>
+      <p className="meta">{t.list.notes(notes.length)}</p>
       <Group label={t.inspector.type}>
         {TYPES.map((name, i) => (
           <button

@@ -40,7 +40,6 @@ const ko = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => `노트 ${n}개`,
     type: "종류",
     side: "쪽",
     x: "X",
@@ -75,7 +74,6 @@ const ko = {
   lines: {
     add: "판정선 추가",
     line: (n: number) => `판정선 ${n}`,
-    notes: (n: number) => `노트 ${n}개`,
     up: "위로 이동",
     down: "아래로 이동",
     delete: "판정선 삭제",
@@ -184,7 +182,6 @@ const ko = {
     from: "시작값",
     to: "끝값",
     ease: "이징",
-    mixed: "혼합",
     inside:
       "재생 위치가 이벤트 안에 있습니다. 판정선을 여기에 놓으려면 재생 위치를 이벤트의 시작이나 끝으로 옮기세요.",
   },

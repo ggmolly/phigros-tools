@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { serverFetch } from "nitro/app";
 import type { Block } from "./mods";
+import { api } from "./plays";
 import { DOCS, pageMeta, SITE_NAME } from "./seo";
 
 interface DocLink {
@@ -28,8 +29,7 @@ export const getDocs = createServerFn({ method: "GET" }).handler(async () => {
 export const getDoc = createServerFn({ method: "GET" })
   .validator((path: string) => path)
   .handler(async ({ data: path }) => {
-    const response = await serverFetch(`/api/docs?page=${encodeURIComponent(path)}`);
-    return response.ok ? ((await response.json()) as Doc) : null;
+    return api<Doc>(`/api/docs?page=${encodeURIComponent(path)}`);
   });
 
 export function docsHead(title: string, description: string, path: string) {

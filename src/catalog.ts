@@ -29,6 +29,7 @@ export let catalogRevision: string;
 export let catalogSongs: CatalogSong[];
 export let catalogChapters: string[];
 export let catalogChartTotals: number[];
+export let catalogTotal: number;
 let aliases: Record<string, string>;
 let songs: Map<string, CatalogSong>;
 let chapterAliases: Record<string, string>;
@@ -47,6 +48,7 @@ onGame(({ catalog }) => {
     (_, level) =>
       catalogSongs.filter((song) => !song.unranked && song.constants[level] !== null).length,
   );
+  catalogTotal = catalogChartTotals.reduce((a, b) => a + b);
   catalogChapters = [...new Set(catalogSongs.map((song) => song.chapter))].sort();
   aliases = catalog.aliases;
   songs = new Map(catalog.songs.map((song) => [song.id, song]));

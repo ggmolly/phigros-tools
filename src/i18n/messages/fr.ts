@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const fr = {
   tabs: {
-    overview: "Aperçu",
     home: "Accueil",
     records: "Scores",
     charts: "Charts",
@@ -250,7 +249,6 @@ export const fr = {
     challengedThem: (score: string, chart: string) =>
       `Tu l'as défié de battre ${score} sur ${chart}`,
     challengesYou: (score: string, chart: string) => `Te défie de battre ${score} sur ${chart}`,
-    watch: "Regarder",
   },
   rooms: {
     description:
@@ -288,7 +286,6 @@ export const fr = {
     tooMany: "Trop de monde regarde ce salon, réessaie plus tard.",
     spectating: "Spectateur",
     watchers: (n: number) => `${n} spectateurs`,
-    watchPlay: "Regarder",
     live: "En direct",
     waitingPlay: "En attente de sa partie",
   },
@@ -308,8 +305,6 @@ export const fr = {
     notPlayed: "Pas joué",
     plays: "Parties",
     watch: "Regarder",
-    top: "Meilleures",
-    recent: "Récentes",
     player: "Joueur",
     played: "Jouée",
     status: "Statut",
@@ -481,7 +476,6 @@ export const fr = {
     lowerAccuracy: "Baisser la précision visée de 0,1 %",
     raiseAccuracy: "Augmenter la précision visée de 0,1 %",
     accuracySlider: "Curseur de précision visée",
-    bestRank: (n: number) => `Best n°${n}`,
     outsideBest: (n: number) => `Hors des Best ${n}`,
     artistSongs: (artist: string) => `Voir les morceaux de ${artist}`,
     levelUnplayed: (level: string) => `${level} · pas encore joué`,
@@ -546,8 +540,6 @@ export const fr = {
     pppWord: (word: string) => `« ${word} » ne fait pas partie des mots de récupération.`,
     pppWords: (count: string) =>
       `Vous avez saisi ${count} mots, alors que la phrase de récupération en compte 16.`,
-    pppUnsupported:
-      "Ce navigateur ne permet pas de se connecter. Mettez-le à jour, ou utilisez une version récente de Chrome, Firefox ou Safari.",
   },
   ppp: {
     get: "Obtenir Phigros++",
@@ -587,7 +579,6 @@ export const fr = {
   modsPage: {
     description:
       "Des mods créés par les joueurs pour Phigros++. Installez-en un depuis l’onglet Mods des paramètres du jeu, ou ouvrez-le dans le jeu depuis cette page.",
-    by: (author: string) => `par ${author}`,
     updated: (date: string) => `Mis à jour le ${date}`,
     verified: "Auteur vérifié",
     openNote:
@@ -710,11 +701,7 @@ export const fr = {
     best: "Best 27",
     phi: "Phi 3",
     records: "Scores",
-    search: "Rechercher des morceaux",
     typed: "Saisis uniquement",
-    score: "Score",
-    accuracy: "Précision",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `Score de ${chart}`,
     accuracyOf: (chart: string) => `Précision de ${chart}`,
     fcOf: (chart: string) => `Full Combo sur ${chart}`,

@@ -4,6 +4,12 @@ import { gameFile } from "./game";
 import type { SimilarityFn } from "./metrics";
 import { LEVELS } from "./modules";
 
+// the value of a "song:level" key, whatever the song's id was called in older versions
+export function byKey<T>(rows: Map<string, T>, key: string) {
+  const split = key.lastIndexOf(":");
+  return rows.get(`${canonicalSongId(key.slice(0, split))}${key.slice(split)}`);
+}
+
 // "PHSM", u8 version, u8 dims, u16 LE chart count, u8 revision length, the catalog revision, then an int8 vector
 // per chart in catalog order (songs × LEVELS, skipping charts with no constant)
 
@@ -30,12 +36,8 @@ function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
     for (let d = 0; d < dims; d++) vectors[row * dims + d] = raw[row * dims + d]! / norm;
   }
   const rows = new Map(keys.map((key, row) => [key, row]));
-  const rowOf = (key: string) => {
-    const split = key.lastIndexOf(":");
-    return rows.get(`${canonicalSongId(key.slice(0, split))}${key.slice(split)}`);
-  };
   return (a, b) => {
-    const [rowA, rowB] = [rowOf(a), rowOf(b)];
+    const [rowA, rowB] = [byKey(rows, a), byKey(rows, b)];
     if (rowA === undefined || rowB === undefined) return undefined;
     let dot = 0;
     for (let d = 0; d < dims; d++) dot += vectors[rowA * dims + d]! * vectors[rowB * dims + d]!;

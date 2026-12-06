@@ -123,38 +123,14 @@ export function GameTab() {
         <Choice options={DAYS} chosen={days} name="days" label="Days" />
       </div>
       <Tiles>
-        <Tile
-          label="Songs played"
-          value={plays.now}
-          change={[plays.now, plays.was]}
-          better="more"
-          trend={plays.trend}
-        />
-        <Tile
-          label="Hours played"
-          value={Math.round(hours.now)}
-          change={[hours.now, hours.was]}
-          better="more"
-          trend={hours.trend}
-        />
-        <Tile
-          label="Notes hit"
-          value={notes.now}
-          change={[notes.now, notes.was]}
-          better="more"
-          trend={notes.trend}
-        />
+        <Tile label="Songs played" of={plays} better="more" />
+        <Tile label="Hours played" value={Math.round(hours.now)} of={hours} better="more" />
+        <Tile label="Notes hit" of={notes} better="more" />
         <Tile
           label="Average accuracy"
           value={`${(accuracy.now / Math.max(1, plays.now)).toFixed(2)}%`}
         />
-        <Tile
-          label="Replays sent"
-          value={sent.now}
-          change={[sent.now, sent.was]}
-          better="more"
-          trend={sent.trend}
-        />
+        <Tile label="Replays sent" of={sent} better="more" />
         <Tile label="Replays verified" value={percent(verified.now, sent.now)} />
         <Tile label="Matches" value={matches.now} change={[matches.now, matches.was]} />
         <Tile label="Players a match" value={(seats.now / Math.max(1, matches.now)).toFixed(1)} />

@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { definePlugin } from "nitro";
 import { getCookie, type H3Event } from "nitro/h3";
 import { splitLocale } from "../../src/i18n/locales";
+import { HOUR } from "../cache";
 import { clientOf, countryOf } from "../client";
 import { flushEvents } from "../events";
 import { flush, log } from "../log";
@@ -83,6 +84,6 @@ export default definePlugin((nitro) => {
       (error) => log.error("kept.failed", { error }),
     );
   void keep();
-  setInterval(keep, 3_600_000);
+  setInterval(keep, HOUR);
   log.info("start");
 });

@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
 import { gameSongId, isLevel } from "../src/catalog";
-import { db, excluded, lock, type Tx } from "./db";
+import { db, lock, type Tx, taking } from "./db";
 import { chartKey, raiseBests, updateRks } from "./replays";
 import * as t from "./schema";
 
@@ -68,11 +68,7 @@ async function declare(tx: Tx, key: Uint8Array, records: Sent[]) {
     .values(above)
     .onConflictDoUpdate({
       target: [declared.key, declared.song, declared.level],
-      set: {
-        score: excluded(declared.score),
-        accuracy: excluded(declared.accuracy),
-        fc: excluded(declared.fc),
-      },
+      set: taking(declared, "score", "accuracy", "fc"),
       setWhere: sql`excluded.score > ${declared.score}`,
     });
 }
@@ -100,12 +96,7 @@ export async function importRecords(key: Uint8Array, text: string) {
       .values(sent.map(({ typed, ...record }) => ({ ...record, key, updated })))
       .onConflictDoUpdate({
         target: [imported.key, imported.song, imported.level],
-        set: {
-          score: excluded(imported.score),
-          accuracy: excluded(imported.accuracy),
-          fc: excluded(imported.fc),
-          updated: excluded(imported.updated),
-        },
+        set: taking(imported, "score", "accuracy", "fc", "updated"),
       });
     await declare(
       tx,

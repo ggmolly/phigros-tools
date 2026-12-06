@@ -41,7 +41,6 @@ const fr = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => (n <= 1 ? `${n} note` : `${n} notes`),
     type: "Type",
     side: "Côté",
     x: "X",
@@ -76,7 +75,6 @@ const fr = {
   lines: {
     add: "Ajouter une ligne",
     line: (n: number) => `Ligne ${n}`,
-    notes: (n: number) => (n <= 1 ? `${n} note` : `${n} notes`),
     up: "Monter",
     down: "Descendre",
     delete: "Supprimer la ligne",
@@ -188,7 +186,6 @@ const fr = {
     from: "Valeur de début",
     to: "Valeur de fin",
     ease: "Courbe",
-    mixed: "Mixte",
     inside:
       "La tête de lecture est dans un événement : placez-la au début ou à la fin de l’événement pour poser la ligne ici.",
   },

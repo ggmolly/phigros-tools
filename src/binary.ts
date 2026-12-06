@@ -25,10 +25,6 @@ export class Reader {
     this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   }
 
-  get remaining() {
-    return this.view.byteLength - this.offset - (this.bit ? 1 : 0);
-  }
-
   private fail(message: string, field?: string): never {
     throw new ParseError(message, this.module, this.baseOffset + this.offset, field);
   }

@@ -35,6 +35,7 @@ export type Meta = {
   audio?: { hash: string; size: number; type: string };
   cover?: string;
 };
+export const LEVELS: Meta["level"][] = ["EZ", "HD", "IN", "AT", "SP"];
 export const META: Meta = {
   title: "",
   composer: "",
@@ -67,7 +68,7 @@ const rank = (o: Item) => ("z" in o ? o.z : "beat" in o ? o.beat : o.start);
 export const sortSet = <T extends Item>(items: T[]) =>
   items.sort((a, b) => rank(a) - rank(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
-export type List = "lines" | "bpm" | Child;
+type List = "lines" | "bpm" | Child;
 /** a line in `put` carries only its own fields, its notes and events are put one by one */
 export type Head = Omit<Line, Child>;
 export type Op =
