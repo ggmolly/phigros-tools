@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
-import { DocsHeader, DocsSearch } from "../components/docs";
+import { SiteHeader } from "../components/chrome";
+import { DocsSearch } from "../components/docs";
 import { docsHead } from "../docs";
 
 const DESCRIPTION =
@@ -15,7 +16,7 @@ function DocsHome() {
   const docs = useLoaderData({ from: "/docs" });
   return (
     <>
-      <DocsHeader />
+      <SiteHeader />
       <main className="app-shell mods-page docs-home">
         <div className="leaderboard-head">
           <div>
