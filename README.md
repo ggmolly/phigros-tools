@@ -118,13 +118,14 @@ The leaderboard's Charts panel switches to **Fan charts**: the community charts 
 players played, each with a ranking of its verified plays without modifiers. Such a replay names its site, the chart
 there and the SHA-512 of its file. The worker downloads that file from its site the first time (`server/fancharts.ts`,
 a few hosts only, sizes capped), checks the hash, converts it like the game does (`src/fan/`) and judges the replay
-against it. Charts with the same notes share a ranking. The site keeps a chart's text, a link to it and the converted
-chart in `data/fancharts/`, which it never serves: covers are shown from their own site. Fan plays live in tables of
-their own (`fan_charts`, `fan_replays`, `fan_bests`) and never touch a profile, its RKS or its stats, and an admin can
-hide a chart's ranking. Rooms, friends and challenges name a fan chart by its song id, the SHA-512 of its file and its
+against it. Charts with the same notes share a ranking. The site keeps a chart's text, a link to it and, in
+`data/fancharts/`, the converted chart with what the player shows a replay of it with: its song encoded again as Opus,
+its picture and the images its lines show, each made by ffmpeg and served under `/fan/`. Lists show covers from their
+own site. Fan plays live in tables of their own (`fan_charts`, `fan_replays`, `fan_bests`) and never touch an RKS or
+a profile's stats: a profile lists them in its recent plays and activity, with their charter and site, and an admin
+can hide a chart's ranking. Rooms, friends and challenges name a fan chart by its song id, the SHA-512 of its file and its
 title: the server passes them on, keeps a challenge on a fan replay (`challenges.fan`) and tells the bests a play
-passed on a ranking. It never has the chart to draw, so a room's page shows a fan match's scores only, and such
-matches aren't kept.
+passed on a ranking. A room's page shows a fan match's scores only, and such matches aren't kept.
 
 Links to a player or a replay show a preview on Discord and other apps, coloured like the song's cover: the player's
 card (their RKS, counts and best charts), or the replay's (score, rank, accuracy and judgements), both drawn by
