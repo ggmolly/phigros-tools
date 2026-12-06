@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
-import sharp from "sharp";
 import { SMALL } from "../src/mods";
 
 // what ffmpeg reads each type as. naming it stops ffmpeg from guessing a playlist that opens other files
@@ -68,7 +67,12 @@ export async function shown(dir: string, data: Uint8Array, type: string, width: 
       `${dir}/${name}.mp4`,
     );
   await ffmpeg("-frames:v", "1", "-vf", scale, poster);
-  const { width: wide, height: high } = await sharp(poster).metadata();
+  // sharp can't load in the worker's single file, where its fallback hangs the process: ffprobe reads the size
+  const probe = Bun.spawn(
+    ["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", poster],
+    { stdout: "pipe" },
+  );
+  const [wide, high] = (await new Response(probe.stdout).text()).trim().split(",").map(Number);
   const small = !moving && wide! > SMALL ? `${name}-${SMALL}.jpg` : undefined;
   if (small) await ffmpeg("-frames:v", "1", "-vf", `scale=${SMALL}:-2`, `${dir}/${small}`);
   rmSync(source);
