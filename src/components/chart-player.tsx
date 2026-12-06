@@ -50,6 +50,7 @@ export function ChartPlayer({
   title,
   level,
   startAt = 0,
+  textures,
   overlay,
   play,
   live,
@@ -61,6 +62,8 @@ export function ChartPlayer({
   title: string;
   level: string;
   startAt?: number;
+  /** where the images its lines show are, by the name the chart gives each */
+  textures?: Record<string, string>;
   /** drawn over the chart each frame, at chart time t on a W×H canvas */
   overlay?: (ctx: CanvasRenderingContext2D, t: number, W: number, H: number) => void;
   /** a replay's judged play: the chart is drawn as it was played, its hit sounds where notes were hit */
@@ -141,6 +144,15 @@ export function ChartPlayer({
   useEffect(() => {
     void loadArt().then(setArt);
   }, []);
+  // an image is only drawn once it loaded: one that can't be would stop every frame
+  const images = useRef(new Map<string, HTMLImageElement>());
+  useEffect(() => {
+    for (const [name, url] of Object.entries(textures ?? {})) {
+      const image = new Image();
+      image.onload = () => images.current.set(name, image);
+      image.src = url;
+    }
+  }, [textures]);
 
   // the player is remounted per song, so its music is made once
   // biome-ignore lint/correctness/useExhaustiveDependencies: volume and rate follow their setters afterwards.
@@ -248,7 +260,7 @@ export function ChartPlayer({
         for (let i = Math.max(0, Math.floor(prev / half) + 1); i * half <= t; i++)
           hitSounds.drum(i);
       }
-      drawScene(ctx, art, chart, t, W, H, play);
+      drawScene(ctx, art, chart, t, W, H, play, images.current);
       drawHud(ctx, chart, t, duration, W, H, title, level, play);
       overlay?.(ctx, t, W, H);
       // the seek bar and clock follow playback without re-rendering React every frame

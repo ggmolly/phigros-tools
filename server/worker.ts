@@ -10,7 +10,7 @@ import { challenging, expireChallenges, type Settled, settle, settleFan } from "
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
-import { countFan, fanChart, fanPath, fanTitle, pendingFan } from "./fancharts";
+import { countFan, fanChart, fanPath, fanTitle, keepFans, pendingFan } from "./fancharts";
 import { chartOf, followGame, GAME_DIR, loadGame } from "./game";
 import { refreshIos } from "./ios";
 import { flush, log } from "./log";
@@ -307,6 +307,7 @@ setInterval(
       .catch((error) => log.error("drain.failed", { error })),
   900_000,
 );
+void follow("fan charts", keepFans)();
 // the next replay is only handed over once this one is acked
 await channel.consume(VERIFY_QUEUE, (message) => {
   if (message) void attempt(message.content.toString()).then(() => channel.ack(message));

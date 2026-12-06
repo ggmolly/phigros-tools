@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync } from "node:fs";
-import { and, count, desc, eq, gt, like, lt, sql } from "drizzle-orm";
+import { existsSync, mkdirSync, rmSync } from "node:fs";
+import { and, count, desc, eq, gt, inArray, like, lt, sql } from "drizzle-orm";
 import { official } from "../src/fan/chart";
 import { g9 } from "../src/fan/rpe";
 import {
@@ -9,32 +9,47 @@ import {
   type FanCharts,
   type FanPlays,
   type FanSite,
+  texturesOf,
 } from "../src/fancharts";
 import type { ReplayHeader } from "../src/pigeon";
 import type { RawChart } from "../src/player/chart";
 import { encodePhc } from "../src/player/phc";
+import type { PlayedChart, ReplayInfo } from "../src/plays";
 import { cached, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
+import { log } from "./log";
+import { ffmpeg } from "./media";
 import { files, manifest } from "./pez";
 import { fold, NAME } from "./players";
-import { PASSED } from "./replays";
-import { fan_bests, fan_charts, fan_replays, players } from "./schema";
+import { PASSED, told } from "./replays";
+import { activity, fan_bests, fan_charts, fan_replays, players } from "./schema";
 
 // fan charts (PhiZone, Phira) rank on leaderboards of their own. the site knows one from the first replay naming
 // it: the worker gets its file from its site, converts it like the game did (src/fan/) and keeps the .phc here to
-// judge replays on. it's never served, and of the chart only text and links to its site are kept
-const FAN_DIR = "./data/fancharts";
+// judge replays on, with what the site's player shows a replay of it with (see `keep`)
+export const FAN_DIR = "./data/fancharts";
 mkdirSync(FAN_DIR, { recursive: true });
 export const fanPath = (hash: string) => `${FAN_DIR}/${hash}.phc`;
+const fanDir = (hash: string) => `${FAN_DIR}/${hash}`;
 
 const CAP = 64 << 20;
 const HASH = /^[0-9a-f]{128}$/;
+
+type Piece = () => Promise<Uint8Array | undefined>;
+
+// what a site has of a chart besides its file: its song, its picture and an image its lines show, by its name
+interface Media {
+  song: Piece;
+  cover: Piece;
+  texture: (name: string) => ReturnType<Piece>;
+}
 
 // what a site says of a chart: its text, where its file may be downloaded from, and how the file becomes a chart
 interface Listed extends Omit<FanChart, "board" | "site" | "chart"> {
   file: string;
   hosts: string[];
   convert: (file: Uint8Array) => RawChart;
+  media: (file: Uint8Array) => Media;
 }
 
 interface PhiZoneChart {
@@ -43,7 +58,12 @@ interface PhiZoneChart {
   levelType: number;
   difficulty: number;
   authorName: string | null;
-  song: { title: string | null; authorName: string | null; illustration: string | null };
+  song: {
+    title: string | null;
+    authorName: string | null;
+    illustration: string | null;
+    file: string | null;
+  };
 }
 
 interface PhiraChart {
@@ -68,15 +88,20 @@ async function asked<T>(url: string): Promise<T | undefined> {
 const names = (author: string | null) =>
   (author ?? "").replace(/\[PZUser[a-z]*:\d+:(.*?):PZRT\]/gi, "$1") || "Unknown";
 
+const PHIZONE = ["res.phizone.cn"];
+const PHIRA = ["phira.5wyxi.com", "phira-cdn.5wyxi.com"];
+
 const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | undefined> }> = {
   phizone: {
     id: /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/,
     async listed(id) {
-      const c = (await asked<{ data: PhiZoneChart }>(`https://api.phi.zone/charts/${id}`))?.data;
+      const api = `https://api.phi.zone/charts/${id}`;
+      const c = (await asked<{ data: PhiZoneChart }>(api))?.data;
+      const got = async (url?: string | null) => (url ? download(url, PHIZONE) : undefined);
       return (
         c && {
           file: c.file,
-          hosts: ["res.phizone.cn"],
+          hosts: PHIZONE,
           title: c.song.title || "Unknown",
           composer: names(c.song.authorName),
           charter: names(c.authorName),
@@ -85,6 +110,17 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
           cover: c.song.illustration ?? "",
           // 1 is PEC, else the file tells
           convert: (file) => official(file, c.format === 1 || undefined),
+          media: () => ({
+            song: () => got(c.song.file),
+            cover: () => got(c.song.illustration),
+            // PhiZone lists the images of a chart apart from its file
+            async texture(name) {
+              const assets = await asked<{ data: { name: string; file: string }[] }>(
+                `${api}/assets?PerPage=200`,
+              );
+              return got(assets?.data.find((asset) => asset.name === name)?.file);
+            },
+          }),
         }
       );
     },
@@ -98,7 +134,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
       return (
         c && {
           file: c.file,
-          hosts: ["phira.5wyxi.com", "phira-cdn.5wyxi.com"],
+          hosts: PHIRA,
           title: c.name || "Unknown",
           composer: c.composer || "Unknown",
           charter: c.charter || "Unknown",
@@ -112,6 +148,15 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
             const offset = Number(info.offset) || 0;
             if (offset) chart.offset = g9(chart.offset + offset);
             return chart;
+          },
+          media(pez) {
+            const info = manifest(pez);
+            const one = async (name: string) => files(pez, [name], CAP)[name];
+            return {
+              song: () => one(info.music),
+              cover: () => one(info.illustration),
+              texture: one,
+            };
           },
         }
       );
@@ -167,41 +212,124 @@ function boardOf(chart: RawChart) {
   return createHash("sha256").update(notes.sort().join("\n")).digest("hex").slice(0, 32);
 }
 
+// what ffmpeg reads a file as, told by its first bytes: naming it stops ffmpeg from guessing (see server/media.ts)
+const FORMATS = {
+  audio: [
+    [/^OggS/, "ogg"],
+    [/^fLaC/, "flac"],
+    [/^RIFF....WAVE/s, "wav"],
+    [/^....ftyp/s, "mov"],
+    [/^(?:ID3|\xff[\xe0-\xff])/, "mp3"],
+  ],
+  image: [
+    [/^\x89PNG/, "png_pipe"],
+    [/^\xff\xd8/, "jpeg_pipe"],
+    [/^RIFF....WEBP/s, "webp_pipe"],
+  ],
+} as const;
+
+// what the site's player shows a replay of the chart with, in the chart's folder: its song as Opus (song.webm),
+// its picture (cover.jpg) and the images its lines show (tex-<place in texturesOf>.png). each is made again by
+// ffmpeg, so nothing of a file as its site has it is served, and one that can't be made is only missing
+async function keep(hash: string, chart: RawChart, from: Media) {
+  const dir = fanDir(hash);
+  mkdirSync(dir, { recursive: true });
+  const source = `${dir}/source`;
+  const pieces: [Piece, keyof typeof FORMATS, string, ...string[]][] = [
+    // 15 minutes at most
+    [
+      from.song,
+      "audio",
+      "song.webm",
+      "-map",
+      "0:a:0",
+      "-c:a",
+      "libopus",
+      "-b:a",
+      "128k",
+      "-t",
+      "900",
+    ],
+    [
+      from.cover,
+      "image",
+      "cover.jpg",
+      "-frames:v",
+      "1",
+      "-vf",
+      "scale='min(1280,iw)':-2",
+      "-q:v",
+      "4",
+    ],
+    // a line is as large as its image: never scaled
+    ...texturesOf(chart).map((name, place): [Piece, "image", string, ...string[]] => [
+      () => from.texture(name),
+      "image",
+      `tex-${place}.png`,
+      "-frames:v",
+      "1",
+    ]),
+  ];
+  for (const [get, kind, name, ...output] of pieces) {
+    try {
+      const data = await get();
+      const head = Buffer.from(data?.subarray(0, 12) ?? []).toString("latin1");
+      const format = FORMATS[kind].find(([magic]) => magic.test(head))?.[1];
+      if (!data || !format) throw new Error("Not a file ffmpeg is given");
+      await Bun.write(source, data);
+      await ffmpeg(format, source, ...output, `${dir}/${name}`);
+    } catch (error) {
+      log.warn("fan.unkept", { hash, name, error });
+    }
+  }
+  rmSync(source, { force: true });
+}
+
 async function have(site: FanSite, id: string, hash: string) {
   const [known] = await db
     .select({ board: fan_charts.board })
     .from(fan_charts)
     .where(eq(fan_charts.hash, hash));
-  if (known && existsSync(fanPath(hash))) return known.board;
-  const listed = await SITES[site].listed(id);
-  if (!listed) throw new Refused("Its site has no such chart");
-  const file = await download(listed.file, listed.hosts);
-  if (createHash("sha512").update(file).digest("hex") !== hash)
-    throw new Refused("Its site has another version of this chart");
-  const { hosts: _, file: __, convert, ...text } = listed;
-  let chart: RawChart;
+  const judged = known && existsSync(fanPath(hash));
+  if (judged && existsSync(fanDir(hash))) return known.board;
   try {
-    chart = convert(file);
+    const listed = await SITES[site].listed(id);
+    if (!listed) throw new Refused("Its site has no such chart");
+    const file = await download(listed.file, listed.hosts);
+    if (createHash("sha512").update(file).digest("hex") !== hash)
+      throw new Refused("Its site has another version of this chart");
+    const { hosts: _, file: __, convert, media, ...text } = listed;
+    let chart: RawChart;
+    try {
+      chart = convert(file);
+    } catch (error) {
+      throw new Refused(`Its file can't be converted: ${(error as Error).message}`);
+    }
+    const board = boardOf(chart);
+    await Bun.write(fanPath(hash), encodePhc(chart));
+    await db
+      .insert(fan_charts)
+      .values({
+        ...text,
+        hash,
+        board,
+        site,
+        chart: id,
+        fold: fold(`${text.title} ${text.composer} ${text.charter}`),
+        // a hidden board stays hidden whatever file of it comes next
+        hidden: sql`exists (select 1 from ${fan_charts} where ${fan_charts.board} = ${board} and ${fan_charts.hidden})`,
+        created: Date.now(),
+      })
+      .onConflictDoNothing();
+    await keep(hash, chart, media(file));
+    return board;
   } catch (error) {
-    throw new Refused(`Its file can't be converted: ${(error as Error).message}`);
+    // a chart judged before the site kept these files stays judged when its site has another version since: its
+    // empty folder tells not to ask again
+    if (!judged) throw error;
+    if (error instanceof Refused) mkdirSync(fanDir(hash), { recursive: true });
+    return known.board;
   }
-  const board = boardOf(chart);
-  await Bun.write(fanPath(hash), encodePhc(chart));
-  await db
-    .insert(fan_charts)
-    .values({
-      ...text,
-      hash,
-      board,
-      site,
-      chart: id,
-      fold: fold(`${text.title} ${text.composer} ${text.charter}`),
-      // a hidden board stays hidden whatever file of it comes next
-      hidden: sql`exists (select 1 from ${fan_charts} where ${fan_charts.board} = ${board} and ${fan_charts.hidden})`,
-      created: Date.now(),
-    })
-    .onConflictDoNothing();
-  return board;
 }
 
 const having = new Map<string, Promise<string>>();
@@ -224,6 +352,16 @@ export async function fanChart(named: Pick<ReplayHeader, "site" | "chart" | "has
   }
 }
 
+// the charts judged before the site kept their files, had from their sites again
+export async function keepFans() {
+  const charts = await db
+    .select({ site: fan_charts.site, chart: fan_charts.chart, hash: fan_charts.hash })
+    .from(fan_charts);
+  for (const chart of charts)
+    if (!existsSync(fanDir(chart.hash)))
+      await fanChart(chart).catch((error) => log.warn("fan.unkept", { hash: chart.hash, error }));
+}
+
 export async function fanTitle(hash: string) {
   const [row] = await db
     .select({ title: fan_charts.title })
@@ -240,8 +378,33 @@ export async function fanPlayedBy(play: string) {
   return row;
 }
 
+// what `activity.song` starts with for a fan chart, its board after
+export const FAN = "fan:";
+
 const WAITING = { mine: 5, all: 200 };
 const listed = eq(players.unlisted, false);
+
+// what a fan chart's replay's page shows, nothing for one of a hidden board
+export async function fanReplayInfo(sha256: string): Promise<ReplayInfo | undefined> {
+  const [row] = await db
+    .select({ replay: fan_replays, chart: TEXT, player: NAME })
+    .from(fan_replays)
+    .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
+    .innerJoin(players, eq(players.key, fan_replays.key))
+    .where(and(eq(fan_replays.sha256, sha256), eq(fan_charts.hidden, false)));
+  if (!row) return undefined;
+  const { header, hash, status, timing } = row.replay;
+  return {
+    ...told(header, 0),
+    player: row.player,
+    song: `${row.chart.site}-${row.chart.chart}`,
+    level: row.chart.level,
+    chart: "",
+    status: status as ReplayInfo["status"],
+    timing,
+    fan: { ...row.chart, file: hash, kept: existsSync(`${fanDir(hash)}/song.webm`) },
+  };
+}
 
 // whether too many replays wait for charts the site hasn't seen yet, of this player or of everyone: each makes the
 // worker download one
@@ -302,6 +465,21 @@ export async function countFan(
   };
   const mine = and(eq(fan_bests.key, key), eq(fan_bests.board, board));
   const [was] = await tx.select({ score: fan_bests.score }).from(fan_bests).where(mine);
+  if (header.score > (was?.score ?? -1)) {
+    const [above] = await tx
+      .select({ n: count() })
+      .from(fan_bests)
+      .innerJoin(players, eq(players.key, fan_bests.key))
+      .where(and(eq(fan_bests.board, board), gt(fan_bests.score, header.score), listed));
+    await tx.insert(activity).values({
+      key,
+      song: FAN + board,
+      level: header.difficulty,
+      score: header.score,
+      rank: above!.n + 1,
+      at: Date.now(),
+    });
+  }
   await tx
     .insert(fan_bests)
     .values(best)
@@ -346,11 +524,56 @@ const TEXT = {
   cover: fan_charts.cover,
 };
 
+// a player's verified plays of fan charts, the last sent first
+export async function fanRecent(key: Uint8Array, limit: number): Promise<PlayedChart[]> {
+  const rows = await db
+    .select({ replay: fan_replays, chart: TEXT })
+    .from(fan_replays)
+    .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
+    .where(
+      and(
+        eq(fan_replays.key, key),
+        eq(fan_replays.status, "verified"),
+        eq(fan_charts.hidden, false),
+      ),
+    )
+    .orderBy(desc(fan_replays.created))
+    .limit(limit);
+  return rows.map(({ replay: { sha256, header, timing }, chart }) => {
+    const { score, mods, total, accuracy, fc, date } = told(header, 0);
+    return {
+      song: `${chart.site}-${chart.chart}`,
+      level: chart.level,
+      score,
+      mods,
+      total,
+      accuracy,
+      timing,
+      fc,
+      date,
+      replay: sha256,
+      fan: chart,
+    };
+  });
+}
+
+// the charts of some boards as their leaderboards show them, none for a hidden board
+export async function fanShown(boards: string[]) {
+  const rows = boards.length
+    ? await db
+        .selectDistinctOn([fan_charts.board], TEXT)
+        .from(fan_charts)
+        .where(and(inArray(fan_charts.board, boards), eq(fan_charts.hidden, false)))
+        .orderBy(fan_charts.board, fan_charts.created)
+    : [];
+  return new Map(rows.map((chart) => [chart.board, chart]));
+}
+
 // the plays of a board, asked by its id or by the sha512 of a file on it (the game knows only that)
 export const fanPlays = cached(
   async (id: string, limit: number, offset: number): Promise<FanPlays> => {
     const [chart] = await db
-      .select(TEXT)
+      .select({ ...TEXT, file: fan_charts.hash })
       .from(fan_charts)
       .where(
         and(

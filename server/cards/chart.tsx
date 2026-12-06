@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { catalogSong, constantOf } from "../../src/catalog";
 import { MOD_COLORS, MOD_PATHS, multiplierLabel } from "../../src/components/modifiers";
 import { avatarUrl, score7 } from "../../src/components/primitives";
+import { type FanChart, fanFile } from "../../src/fancharts";
 import { activeMods } from "../../src/modifiers";
 import { LEVEL_COLORS } from "../../src/modules";
 import type { ChartPlays, Play, ReplayInfo } from "../../src/plays";
@@ -40,8 +41,12 @@ import {
   tag,
 } from "./draw";
 
+// `fan` names a fan chart, shown with what the site kept of it
+type Fan = FanChart & { file: string };
+
 function SongCard({
   song: id,
+  fan,
   level,
   date,
   backdrop,
@@ -50,6 +55,7 @@ function SongCard({
   children,
 }: {
   song: string;
+  fan?: Fan;
   level: string;
   date: Date;
   backdrop?: string;
@@ -57,7 +63,7 @@ function SongCard({
   note?: string;
   children: React.ReactNode;
 }) {
-  const song = catalogSong(id)!;
+  const song = catalogSong(id);
   return (
     <Frame date={date} backdrop={backdrop}>
       <div style={{ display: "flex", marginTop: 32, paddingLeft: 40, gap: 36 }}>
@@ -73,15 +79,15 @@ function SongCard({
             />
           )}
           <span style={{ ...ellipsis, marginTop: 24, fontSize: 38, fontWeight: 500 }}>
-            {song.title}
+            {fan?.title ?? song!.title}
           </span>
           <div style={{ ...row, marginTop: 18, gap: 20 }}>
             <Para
-              fill={LEVEL_COLORS[level]!}
+              fill={LEVEL_COLORS[level] ?? LEVEL_COLORS.AT!}
               style={{ height: 40, paddingLeft: 22, paddingRight: 22 }}
             >
               <span style={{ fontSize: 24, fontWeight: 600 }}>
-                {level} {(constantOf(song, level) ?? 0).toFixed(1)}
+                {level} {(fan?.difficulty ?? constantOf(song!, level) ?? 0).toFixed(1)}
               </span>
             </Para>
             {note && <span style={{ fontSize: 24, color: DIM }}>{note}</span>}
@@ -278,34 +284,44 @@ function RoomCard({ page }: { page: RoomPage }) {
   );
 }
 
-async function coverImages(song: string) {
-  const cover = `/covers/${encodeURIComponent(song)}.avif`;
+async function coverImages(song: string, fan?: Fan) {
+  const cover = fan ? fanFile(fan.file, "cover.jpg") : `/covers/${encodeURIComponent(song)}.avif`;
   const [backdrop, shown] = await Promise.all([
     picture(cover, "backdrop"),
     picture(cover, "cover"),
   ]);
-  return { backdrop, cover: shown };
+  return { backdrop: backdrop ?? (await defaultFog()), cover: shown };
 }
 
 export const renderReplayCard = cached(async (info: ReplayInfo) => {
   const [covers, avatar] = await Promise.all([
-    coverImages(info.song),
+    coverImages(info.song, info.fan),
     picture(avatarUrl(info.player.avatar), "avatar"),
   ]);
   return render(
-    <SongCard song={info.song} level={info.level} date={new Date(info.date)} {...covers}>
+    <SongCard
+      song={info.song}
+      fan={info.fan}
+      level={info.level}
+      date={new Date(info.date)}
+      {...covers}
+    >
       <ReplayCard info={info} avatar={avatar} />
     </SongCard>,
   );
 }, drawn);
 
-export const renderPlaysCard = (song: string, level: string, { count, plays }: ChartPlays) =>
-  playsCard(song, level, count, plays.slice(0, PODIUM.length + OTHERS), today());
+export const renderPlaysCard = (
+  song: string,
+  level: string,
+  { count, plays }: ChartPlays,
+  fan?: Fan,
+) => playsCard(song, level, count, plays.slice(0, PODIUM.length + OTHERS), today(), fan);
 
 const playsCard = cached(
-  async (song: string, level: string, count: number, shown: Play[], _day: string) => {
+  async (song: string, level: string, count: number, shown: Play[], _day: string, fan?: Fan) => {
     const [covers, avatars] = await Promise.all([
-      coverImages(song),
+      coverImages(song, fan),
       Promise.all(
         shown
           .slice(0, PODIUM.length)
@@ -315,6 +331,7 @@ const playsCard = cached(
     return render(
       <SongCard
         song={song}
+        fan={fan}
         level={level}
         date={new Date()}
         note={count ? counted(count, "player") : undefined}

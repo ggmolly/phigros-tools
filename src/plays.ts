@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { serverFetch } from "nitro/app";
+import type { FanChart, FanPlayed } from "./fancharts";
 import { game } from "./game";
 import type { Tally } from "./pigeon";
 import type { Role } from "./roles";
@@ -52,6 +53,8 @@ export interface ReplayInfo
   level: string;
   // its file in chart-data (`chartOf` in server/game.ts), mostly its level
   chart: string;
+  // of a fan chart's replay, whose `song` is its id in the game ("<site>-<id>")
+  fan?: FanPlayed;
   status: "pending" | "verified" | "unverified";
   date: number;
   accuracy: number;
@@ -85,9 +88,11 @@ export interface ChartCount {
   count: number;
 }
 
+// `fan` for a fan chart's, whose `song` is its id in the game ("<site>-<id>")
 export interface PlayedChart extends Played {
   song: string;
   level: string;
+  fan?: FanChart;
 }
 
 export interface Page<T> {
@@ -101,6 +106,7 @@ export interface Activity {
   score: number;
   rank: number;
   date: number;
+  fan?: FanChart;
 }
 
 export interface First {

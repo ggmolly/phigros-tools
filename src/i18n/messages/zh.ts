@@ -387,6 +387,7 @@ export const zh = {
     back: "返回谱面",
     chartedBy: (name: string) => `谱师：${name}`,
     loadError: (error: string) => `无法加载谱面：${error}`,
+    noSong: (site: string) => `我们无法从 ${site} 获取这张谱面的歌曲，因此无法在此播放它的回放。`,
     loading: "加载中…",
     play: "播放",
     pause: "暂停",

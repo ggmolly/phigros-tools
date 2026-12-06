@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { RawChart } from "./player/chart";
 import { type Play, ranking } from "./plays";
 
-// a fan chart is one of PhiZone or Phira a player sent a replay of. the site keeps its text and links, never its files
+// a fan chart is one of PhiZone or Phira a player sent a replay of. the site keeps its text and links, and what
+// its player shows a replay of it with (/fan/, server/fancharts.ts)
 export const FAN_SITES = { phizone: "PhiZone", phira: "Phira" } as const;
 // a level the game doesn't have is played as SP
 export const FAN_LEVELS = ["EZ", "HD", "IN", "AT", "SP"];
@@ -22,14 +24,27 @@ export interface FanChart {
   cover: string;
 }
 
+/** the images a chart's lines show, each once: the site keeps them named by their place here */
+export const texturesOf = (chart: RawChart) =>
+  [...new Set(chart.extras?.lines.flatMap((line) => line.texture ?? []))].sort();
+
+/** a file the site keeps of a chart, by the sha512 of the chart's file */
+export const fanFile = (hash: string, name: string) => `/fan/${hash}/${name}`;
+
+// a chart as a play of it shows it: `file` is the sha512 of the chart file played, `kept` whether the site has its song
+export interface FanPlayed extends FanChart {
+  file: string;
+  kept: boolean;
+}
+
 // `file` is the sha512 of the chart file it was played on: a board may hold plays of several
 export interface FanPlay extends Play {
   file: string;
 }
 
-// no `chart` for one the site never saw a replay of
+// no `chart` for one the site never saw a replay of. `file` is the first file of the board the site saw
 export interface FanPlays {
-  chart?: FanChart;
+  chart?: FanChart & { file: string };
   count: number;
   plays: FanPlay[];
 }

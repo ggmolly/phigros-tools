@@ -2,11 +2,17 @@ import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-rout
 import { useState } from "react";
 import * as v from "valibot";
 import { catalogSong, searchFold } from "../catalog";
-import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
-import { ChartLink, Pager, PlaysFrom, RankingSearch, ScopeSwitch } from "../components/plays";
+import {
+  ChartLink,
+  FanLink,
+  Pager,
+  PlaysFrom,
+  RankingSearch,
+  ScopeSwitch,
+} from "../components/plays";
 import { Difficulty, Group, TableHead } from "../components/primitives";
-import { FAN_SITES, FANS_PAGE, type FanCharts, fanThumb, getFanCharts } from "../fancharts";
+import { FANS_PAGE, type FanCharts, getFanCharts } from "../fancharts";
 import { useFormat, useT } from "../i18n";
 import { type ChartCount, getChartCounts } from "../plays";
 import { headT, pageHead } from "../seo";
@@ -111,21 +117,7 @@ function Fans({ fans }: { fans: FanCharts }) {
                   <Difficulty level={chart.level} />
                 </td>
                 <td>
-                  <Link
-                    to="/leaderboard/fan/$id"
-                    params={{ id: chart.board }}
-                    className="chart-link arrow-link"
-                  >
-                    {/* its site's own picture: Phira answers nothing to a request that says where it's from */}
-                    <img src={fanThumb(chart)} alt="" loading="lazy" referrerPolicy="no-referrer" />
-                    <span className="record-title">
-                      {chart.title}
-                      <span className="meta">
-                        {chart.charter} · {FAN_SITES[chart.site]}
-                      </span>
-                    </span>
-                    <Arrow />
-                  </Link>
+                  <FanLink chart={chart} />
                 </td>
                 <td className="num">{format.number(chart.players)}</td>
               </tr>

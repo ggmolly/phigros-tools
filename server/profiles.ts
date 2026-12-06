@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, lt, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, like, lt, or, sql } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
 import { catalogSong, constantOf, gameSongId, isLevel } from "../src/catalog";
 import { chartRks } from "../src/metrics";
@@ -15,6 +15,7 @@ import {
 } from "../src/plays";
 import { cached, DAY, today, whenChanged } from "./cache";
 import { db, excluded, type Tx } from "./db";
+import { FAN, fanRecent, fanShown } from "./fancharts";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
 import { placeOf, proven } from "./replays";
@@ -134,27 +135,32 @@ async function recentPlays(
   offset: number,
   limit: number,
 ): Promise<Page<PlayedChart>> {
-  const rows = await db
-    .select({ play: plays, replay: replays.sha256, timing: replays.timing })
-    .from(plays)
-    .leftJoin(replays, eq(replays.sha256, sql`(${proven(plays)})`))
-    .where(and(eq(plays.key, key), known(plays.song)))
-    .orderBy(desc(plays.played))
-    .limit(limit + 1)
-    .offset(offset);
+  // the plays the game told of and the verified replays of fan charts are two lists: each is read as far as the
+  // page ends, then they're put in one order
+  const [rows, fans] = await Promise.all([
+    db
+      .select({ play: plays, replay: replays.sha256, timing: replays.timing })
+      .from(plays)
+      .leftJoin(replays, eq(replays.sha256, sql`(${proven(plays)})`))
+      .where(and(eq(plays.key, key), known(plays.song)))
+      .orderBy(desc(plays.played))
+      .limit(offset + limit + 1),
+    fanRecent(key, offset + limit + 1),
+  ]);
+  const played: PlayedChart[] = rows.map(({ play, replay, timing }) => ({
+    song: play.song,
+    level: play.level,
+    score: play.score,
+    mods: play.mods,
+    total: totalOf(play.score, play.mods),
+    accuracy: play.accuracy,
+    timing,
+    fc: play.bad + play.miss === 0,
+    date: play.played,
+    replay,
+  }));
   return page(
-    rows.map(({ play, replay, timing }) => ({
-      song: play.song,
-      level: play.level,
-      score: play.score,
-      mods: play.mods,
-      total: totalOf(play.score, play.mods),
-      accuracy: play.accuracy,
-      timing,
-      fc: play.bad + play.miss === 0,
-      date: play.played,
-      replay,
-    })),
+    [...played, ...fans].sort((a, b) => b.date! - a.date!).slice(offset, offset + limit + 1),
     limit,
   );
 }
@@ -163,12 +169,19 @@ async function activities(key: Uint8Array, offset: number, limit: number): Promi
   const rows = await db
     .select()
     .from(activity)
-    .where(and(eq(activity.key, key), known(activity.song)))
+    .where(and(eq(activity.key, key), or(known(activity.song), like(activity.song, `${FAN}%`))))
     .orderBy(desc(activity.at), desc(activity.id))
     .limit(limit + 1)
     .offset(offset);
+  const boardOf = (song: string) => (song.startsWith(FAN) ? song.slice(FAN.length) : undefined);
+  const fans = await fanShown(rows.flatMap(({ song }) => boardOf(song) ?? []));
   return page(
-    rows.map(({ song, level, score, rank, at }) => ({ song, level, score, rank, date: at })),
+    rows.flatMap(({ song, level, score, rank, at }) => {
+      const board = boardOf(song);
+      const fan = board ? fans.get(board) : undefined;
+      if (board && !fan) return [];
+      return { song: fan ? `${fan.site}-${fan.chart}` : song, level, score, rank, date: at, fan };
+    }),
     limit,
   );
 }

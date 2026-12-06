@@ -1,5 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import { HTTPError } from "nitro/h3";
+import { FAN_DIR } from "./fancharts";
 import { GAME_DIR } from "./game";
 import { MODS_DIR } from "./mods";
 
@@ -7,6 +8,7 @@ const TYPES: Record<string, string> = {
   json: "application/json",
   txt: "text/plain; charset=utf-8",
   jpg: "image/jpeg",
+  png: "image/png",
   avif: "image/avif",
   ttf: "font/ttf",
   webm: "audio/webm",
@@ -25,7 +27,8 @@ export function unescaped(text: string) {
 export function siteFile(url: string) {
   const path = unescaped(url.split("?")[0]!);
   if (path.startsWith("/catalog/")) return `${MODS_DIR}/${path.slice("/catalog/".length)}`;
-  return [`${GAME_DIR}${path}`, `./public${path}`].find((file) => existsSync(file));
+  const fan = path.startsWith("/fan/") ? [`${FAN_DIR}/${path.slice("/fan/".length)}`] : [];
+  return [...fan, `${GAME_DIR}${path}`, `./public${path}`].find((file) => existsSync(file));
 }
 
 // the first of `formats` wins a tie

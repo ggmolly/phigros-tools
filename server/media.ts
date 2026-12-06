@@ -13,6 +13,26 @@ const FORMATS: Record<string, string> = {
   "image/webp": "webp_pipe",
 };
 
+// a file read as the one format named, never a url, and only allowed to read files, for 5 minutes at most
+export async function ffmpeg(format: string, source: string, ...output: string[]) {
+  const run = Bun.spawn(
+    [
+      "ffmpeg",
+      "-v",
+      "error",
+      "-y",
+      "-protocol_whitelist",
+      "file",
+      "-f",
+      format,
+      "-i",
+      source,
+    ].concat(output),
+    { stderr: "inherit", timeout: 300_000 },
+  );
+  if ((await run.exited) !== 0) throw new Error(`ffmpeg couldn't read ${source} as ${format}`);
+}
+
 // a still image wider than `SMALL` also gets a copy that wide, for where it's shown small
 // nothing for a type missing from FORMATS, or without ffmpeg
 export async function shown(dir: string, data: Uint8Array, type: string, width: number) {
@@ -24,31 +44,12 @@ export async function shown(dir: string, data: Uint8Array, type: string, width: 
   const poster = `${dir}/${name}.jpg`;
   mkdirSync(dir, { recursive: true });
   writeFileSync(source, data);
-  // given a file, never a url, and only allowed to read files
-  const ffmpeg = async (...output: string[]) => {
-    const run = Bun.spawn(
-      [
-        "ffmpeg",
-        "-v",
-        "error",
-        "-y",
-        "-protocol_whitelist",
-        "file",
-        "-f",
-        format,
-        "-i",
-        source,
-        ...output,
-      ],
-      { stderr: "inherit" },
-    );
-    if ((await run.exited) !== 0) throw new Error(`ffmpeg couldn't read ${name} (${type})`);
-  };
+  const made = (...output: string[]) => ffmpeg(format, source, ...output);
   // h.264 wants even sizes
   const scale = `scale='trunc(min(${width},iw)/2)*2':-2`;
   const moving = type.startsWith("video/") || type === "image/gif";
   if (moving)
-    await ffmpeg(
+    await made(
       "-an",
       "-t",
       "12",
@@ -66,7 +67,7 @@ export async function shown(dir: string, data: Uint8Array, type: string, width: 
       "+faststart",
       `${dir}/${name}.mp4`,
     );
-  await ffmpeg("-frames:v", "1", "-vf", scale, poster);
+  await made("-frames:v", "1", "-vf", scale, poster);
   // sharp can't load in the worker's single file, where its fallback hangs the process: ffprobe reads the size
   const probe = Bun.spawn(
     ["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", poster],
@@ -74,7 +75,7 @@ export async function shown(dir: string, data: Uint8Array, type: string, width: 
   );
   const [wide, high] = (await new Response(probe.stdout).text()).trim().split(",").map(Number);
   const small = !moving && wide! > SMALL ? `${name}-${SMALL}.jpg` : undefined;
-  if (small) await ffmpeg("-frames:v", "1", "-vf", `scale=${SMALL}:-2`, `${dir}/${small}`);
+  if (small) await made("-frames:v", "1", "-vf", `scale=${SMALL}:-2`, `${dir}/${small}`);
   rmSync(source);
   return {
     poster: `${name}.jpg`,

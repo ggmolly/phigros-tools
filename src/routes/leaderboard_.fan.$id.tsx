@@ -1,16 +1,16 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { Pager, PlayCells, PlayHeadings, PlaysFrom, RankingSearch } from "../components/plays";
 import { FAN_SITES, fanSource, fanThumb, getFanPlays } from "../fancharts";
 import { useFormat, useT } from "../i18n";
 import { useLiveReload } from "../live";
-import { PLAYS_PAGE } from "../plays";
-import { headT, pageHead } from "../seo";
+import { CARDS, PLAYS_PAGE } from "../plays";
+import { headT, pageHead, SITE } from "../seo";
 import { topics } from "../topics";
 
-// a fan chart's leaderboard: the verified plays of every file of it, without modifiers. the chart itself stays on
-// its site, which the page links to
+// a fan chart's leaderboard: the verified plays of every file of it, without modifiers, each watched in the site's
+// player. the page links to the chart on its site
 export const Route = createFileRoute("/leaderboard_/fan/$id")({
   validateSearch: RankingSearch,
   loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/leaderboard_/fan/$id")({
       description: title,
       path: `/leaderboard/fan/${params.id}`,
       locale,
+      image: chart && { url: `${SITE}/og/fan/${chart.board}.jpg`, ...CARDS.replay, alt: title },
       noindex: true,
     });
   },
@@ -70,12 +71,19 @@ function FanPage() {
         <PlaysFrom />
         <div className="chart-stats-scroll">
           <table className="song-diff-table plays-table">
-            <PlayHeadings after={[t.song.played]} />
+            <PlayHeadings after={[t.song.played, ""]} />
             <tbody>
               {plays.map((play) => (
                 <tr key={play.id}>
                   <PlayCells play={play} />
                   <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
+                  <td className="play-watch">
+                    {play.replay && (
+                      <Link to="/replays/$id" params={{ id: play.replay }} className="link-button">
+                        {t.song.watch}
+                      </Link>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>

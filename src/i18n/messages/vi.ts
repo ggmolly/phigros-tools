@@ -399,6 +399,8 @@ export const vi = {
     back: "Quay lại chart",
     chartedBy: (name: string) => `Chart bởi ${name}`,
     loadError: (error: string) => `Không tải được chart: ${error}`,
+    noSong: (site: string) =>
+      `Chúng tôi không lấy được bài hát của chart này từ ${site}, nên không thể phát replay của nó ở đây.`,
     loading: "Đang tải…",
     play: "Phát",
     pause: "Tạm dừng",
