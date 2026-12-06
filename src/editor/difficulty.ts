@@ -12,7 +12,7 @@ const SLOW = 1.5; // seconds from the top of the screen to its line from which a
 const BEAT = 32; // chart times in a beat
 
 /** a note's type (0 tap, 1 drag, 2 hold, 3 flick), then 1 when it comes from below, is seen too early or is off the beat */
-export type Hit = { type: number; below: number; slow: number; off: number };
+type Hit = { type: number; below: number; slow: number; off: number };
 
 export type Onset = { sec: number; hits: Hit[] };
 
@@ -43,7 +43,7 @@ export function onsets(chart: Chart): Onset[] {
 
 // log RMS of weighted notes per second, log onset count, reading (share seen too early plus the mix
 // from below and above, 0 to 2) and share off the beat; a chart flipped all along reads as unflipped
-export function features(on: Onset[], weight: number[]): number[] {
+function features(on: Onset[], weight: number[]): number[] {
   const load = on.map((onset) => onset.hits.reduce((sum, h) => sum + weight[h.type]!, 0));
   let window = 0;
   let from = 0;

@@ -3,11 +3,11 @@ import { type CSSProperties, type ReactNode, useState } from "react";
 // plots drawn only by /admin (styles/admin.css)
 // a lone series is white like the RKS line, several take INKS in order
 
-export type Series = { name: string; values: number[]; ink?: string };
+type Series = { name: string; values: number[]; ink?: string };
 export type Part = { name: string; value: number; ink?: string };
 
 // checked together on the dark panels for colour blind readers
-export const INKS = ["#fff", "#4aa3e6", "#c4951a", "#e5649f", "#9478ee", "#3fae64"];
+const INKS = ["#fff", "#4aa3e6", "#c4951a", "#e5649f", "#9478ee", "#3fae64"];
 const inkOf = (of: { ink?: string }, at: number) => of.ink ?? INKS[at % INKS.length]!;
 const share = (value: number, high: number) => ({ "--share": value / high }) as CSSProperties;
 export const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);

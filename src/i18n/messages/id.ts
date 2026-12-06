@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const id = {
   tabs: {
-    overview: "Ringkasan",
     home: "Beranda",
     records: "Rekor",
     charts: "Chart",
@@ -249,7 +248,6 @@ export const id = {
     challengedThem: (score: string, chart: string) =>
       `Kamu menantangnya mengalahkan ${score} di ${chart}`,
     challengesYou: (score: string, chart: string) => `Menantangmu mengalahkan ${score} di ${chart}`,
-    watch: "Tonton",
   },
   rooms: {
     description:
@@ -286,7 +284,6 @@ export const id = {
     tooMany: "Terlalu banyak yang menonton room ini, coba lagi nanti.",
     spectating: "Penonton",
     watchers: (n: number) => `${n} menonton`,
-    watchPlay: "Tonton",
     live: "Langsung",
     waitingPlay: "Menunggu permainannya",
   },
@@ -306,8 +303,6 @@ export const id = {
     notPlayed: "Belum dimainkan",
     plays: "Permainan",
     watch: "Tonton",
-    top: "Teratas",
-    recent: "Terbaru",
     player: "Pemain",
     played: "Dimainkan",
     status: "Status",
@@ -477,7 +472,6 @@ export const id = {
     lowerAccuracy: "Turunkan akurasi target 0,1%",
     raiseAccuracy: "Naikkan akurasi target 0,1%",
     accuracySlider: "Penggeser akurasi target",
-    bestRank: (n: number) => `Best #${n}`,
     outsideBest: (n: number) => `Di luar Best ${n}`,
     artistSongs: (artist: string) => `Tampilkan lagu oleh ${artist}`,
     levelUnplayed: (level: string) => `${level} · belum dimainkan`,
@@ -540,8 +534,6 @@ export const id = {
     friendSlow: "Terlalu banyak dalam waktu singkat. Coba lagi semenit lagi.",
     pppWord: (word: string) => `“${word}” bukan salah satu kata pemulihan.`,
     pppWords: (count: string) => `Itu ${count} kata, sedangkan frasa pemulihan berisi 16 kata.`,
-    pppUnsupported:
-      "Browser ini tidak bisa login. Perbarui browser-nya, atau pakai Chrome, Firefox, atau Safari versi terbaru.",
   },
   ppp: {
     get: "Dapatkan Phigros++",
@@ -582,7 +574,6 @@ export const id = {
   modsPage: {
     description:
       "Mod buatan pemain untuk Phigros++. Pasang dari tab Mods di pengaturan game, atau buka di game dari sini.",
-    by: (author: string) => `oleh ${author}`,
     updated: (date: string) => `Diperbarui ${date}`,
     verified: "Pembuat terverifikasi",
     openNote:
@@ -703,11 +694,7 @@ export const id = {
     best: "Best 27",
     phi: "Phi 3",
     records: "Rekor",
-    search: "Cari lagu",
     typed: "Hanya yang diketik",
-    score: "Skor",
-    accuracy: "Akurasi",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `Skor ${chart}`,
     accuracyOf: (chart: string) => `Akurasi ${chart}`,
     fcOf: (chart: string) => `Full Combo di ${chart}`,

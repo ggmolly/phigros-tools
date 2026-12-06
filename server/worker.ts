@@ -6,6 +6,7 @@ import { Mod, modChart, rateOf } from "../src/modifiers";
 import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../src/pigeon";
 import { decodePhc } from "../src/player/phc";
 import { topics } from "../src/topics";
+import { HOUR } from "./cache";
 import { challenging, expireChallenges, type Settled, settle, settleFan } from "./challenges";
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
@@ -225,7 +226,6 @@ const attempt = (sha256: string) =>
     .catch((error) => log.error("replay.dead.failed", { sha256, error }));
 
 // written hourly so the day's last value stays
-const HOUR = 3_600_000;
 const hourly = () =>
   Promise.all([snapshotHistory(), snapshotSeen(), expireEvents(), expireChallenges()]).catch(
     (error) => log.error("hourly.failed", { error }),
@@ -294,19 +294,13 @@ const drain = async () => {
 };
 const pending = await drain();
 // a game update brings the charts dead letters waited for
-followGame(() =>
-  deadLetters(() => true)
+const redrain = (taken: Parameters<typeof deadLetters>[0]) =>
+  deadLetters(taken)
     .then(drain)
-    .catch((error) => log.error("drain.failed", { error })),
-);
+    .catch((error) => log.error("drain.failed", { error }));
+followGame(() => redrain(() => true));
 // a fan chart's site that couldn't be reached is tried again
-setInterval(
-  () =>
-    deadLetters(({ sha256 }) => sha256.startsWith("fan:"))
-      .then(drain)
-      .catch((error) => log.error("drain.failed", { error })),
-  900_000,
-);
+setInterval(() => redrain(({ sha256 }) => sha256.startsWith("fan:")), 900_000);
 void follow("fan charts", keepFans)();
 // the next replay is only handed over once this one is acked
 await channel.consume(VERIFY_QUEUE, (message) => {

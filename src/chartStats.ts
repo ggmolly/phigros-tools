@@ -27,6 +27,9 @@ export interface ChartStats {
   longestGapSec: number;
 }
 
+export const bpmRange = (s: ChartStats) =>
+  s.bpmMin === s.bpmMax ? `${s.bpm}` : `${s.bpmMin}–${s.bpmMax}`;
+
 // a server function so the browser never gets all the stats
 export const getSongDetails = createServerFn({ method: "GET" })
   .validator((songId: string) => songId)

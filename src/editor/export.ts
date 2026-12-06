@@ -2,13 +2,12 @@ import { strFromU8, strToU8, unzipSync, type Zippable, zipSync } from "fflate";
 import { decodePhc, encodePhc } from "../player/phc";
 import { bake } from "./bake";
 import { importChart } from "./import";
-import { type Meta, newId, type Project } from "./project";
+import { LEVELS, type Meta, newId, type Project } from "./project";
 import type { ProjectFile } from "./projects";
 
 type Stored = Pick<ProjectFile, "bytes" | "type">;
 export type Opened = { doc: Project; audio?: Blob; cover?: Blob };
 
-const LEVELS: Meta["level"][] = ["EZ", "HD", "IN", "AT", "SP"];
 /** the MIME subtypes whose file extension is another word */
 const SUBTYPE: Record<string, string> = { mp3: "mpeg", m4a: "mp4" };
 const COVER = 2048;

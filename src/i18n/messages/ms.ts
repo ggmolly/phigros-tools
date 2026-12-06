@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const ms = {
   tabs: {
-    overview: "Gambaran",
     home: "Laman utama",
     records: "Rekod",
     charts: "Chart",
@@ -251,7 +250,6 @@ export const ms = {
     challengedThem: (score: string, chart: string) =>
       `Anda mencabarnya mengatasi ${score} di ${chart}`,
     challengesYou: (score: string, chart: string) => `Mencabar anda mengatasi ${score} di ${chart}`,
-    watch: "Tonton",
   },
   rooms: {
     description:
@@ -288,7 +286,6 @@ export const ms = {
     tooMany: "Terlalu ramai menonton bilik ini, cuba lagi nanti.",
     spectating: "Penonton",
     watchers: (n: number) => `${n} menonton`,
-    watchPlay: "Tonton",
     live: "Langsung",
     waitingPlay: "Menunggu permainannya",
   },
@@ -308,8 +305,6 @@ export const ms = {
     notPlayed: "Belum dimainkan",
     plays: "Permainan",
     watch: "Tonton",
-    top: "Teratas",
-    recent: "Terkini",
     player: "Pemain",
     played: "Dimainkan",
     status: "Status",
@@ -480,7 +475,6 @@ export const ms = {
     lowerAccuracy: "Turunkan ketepatan sasaran sebanyak 0.1%",
     raiseAccuracy: "Naikkan ketepatan sasaran sebanyak 0.1%",
     accuracySlider: "Peluncur ketepatan sasaran",
-    bestRank: (n: number) => `Best #${n}`,
     outsideBest: (n: number) => `Di luar Best ${n}`,
     artistSongs: (artist: string) => `Tunjukkan lagu oleh ${artist}`,
     levelUnplayed: (level: string) => `${level} · belum dimainkan`,
@@ -544,8 +538,6 @@ export const ms = {
     friendSlow: "Terlalu banyak dalam masa singkat. Cuba lagi dalam seminit.",
     pppWord: (word: string) => `“${word}” bukan salah satu perkataan pemulihan.`,
     pppWords: (count: string) => `Itu ${count} perkataan, sedangkan frasa pemulihan ada 16.`,
-    pppUnsupported:
-      "Pelayar ini tidak boleh log masuk. Kemas kininya, atau gunakan Chrome, Firefox atau Safari versi terkini.",
   },
   ppp: {
     get: "Dapatkan Phigros++",
@@ -586,7 +578,6 @@ export const ms = {
   modsPage: {
     description:
       "Mod yang dibuat oleh pemain untuk Phigros++. Pasang dari tab Mods dalam tetapan permainan, atau buka dalam permainan dari sini.",
-    by: (author: string) => `oleh ${author}`,
     updated: (date: string) => `Dikemas kini ${date}`,
     verified: "Pembangun disahkan",
     openNote:
@@ -708,11 +699,7 @@ export const ms = {
     best: "Best 27",
     phi: "Phi 3",
     records: "Rekod",
-    search: "Cari lagu",
     typed: "Yang ditaip sahaja",
-    score: "Skor",
-    accuracy: "Ketepatan",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `Skor ${chart}`,
     accuracyOf: (chart: string) => `Ketepatan ${chart}`,
     fcOf: (chart: string) => `Full Combo pada ${chart}`,

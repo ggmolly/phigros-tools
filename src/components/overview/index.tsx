@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { canonicalSongId, catalogCompatible, catalogSong, unknownSongIds } from "../../catalog";
+import { catalogCompatible, catalogSong, unknownSongIds } from "../../catalog";
+import { byKey } from "../../chartSimilarity";
 import type { SaveDocumentV1 } from "../../document";
 import { useT } from "../../i18n";
 import { blankChart, type ChartMetric, calculateRanking } from "../../metrics";
@@ -49,10 +50,7 @@ export function Overview({
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
   const chart = playedChart ?? unplayed ?? ranking.charts[0];
   const bests = new Map(profile?.top.map((best) => [`${best.song}:${best.level}`, best]));
-  const bestOf = (key: string) => {
-    const split = key.lastIndexOf(":");
-    return bests.get(`${canonicalSongId(key.slice(0, split))}${key.slice(split)}`);
-  };
+  const bestOf = (key: string) => byKey(bests, key);
   function pick(key: string, nextAccuracy = "100.00") {
     setChartKey(key);
     setAccuracy(nextAccuracy);

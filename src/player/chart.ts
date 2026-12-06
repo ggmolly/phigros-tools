@@ -97,7 +97,7 @@ export type RawBlockArea = {
 /** how a note looks when it isn't the default: alpha 0 to 1, `size` times its width, shown from `visibleTime`
  * seconds before its time only, `yOffset` floor units further from its line */
 export type RawLook = { alpha?: number; size?: number; visibleTime?: number; yOffset?: number };
-export type RawTint = { startTime: number; endTime: number; start: number[]; end: number[] };
+type RawTint = { startTime: number; endTime: number; start: number[]; end: number[] };
 export type UiPart = "pause" | "combonumber" | "combo" | "score" | "bar" | "name" | "level";
 /** what the official format can't say of a line. `looks` name a note by its place in `notesAbove` or
  * `notesBelow` as written. a line with an `alpha` here is drawn by these keys, its official alpha is 0 */

@@ -205,7 +205,7 @@ export const traffic = cached(async (days: number) => {
   };
 }, minutely);
 
-export const people = cached(async (days: number) => {
+const people = cached(async (days: number) => {
   const from = Date.parse(day(days - 1));
   const twice = Date.parse(day(2 * days - 1));
   const now = Date.now();
@@ -396,16 +396,20 @@ export function storage() {
 }
 
 // logged every minute, these lines are their history
-export const gauges = () => ({
-  rooms: rooms.gauges().rooms,
-  seated: rooms.gauges().seated,
-  watching: rooms.gauges().watching,
-  games: friends.gauges().sockets,
-  online: friends.gauges().online,
-  editors: editor.gauges().paired,
-  topics: live.gauges().topics,
-  memory: Math.round(process.memoryUsage.rss() / 1_048_576),
-});
+export const gauges = () => {
+  const room = rooms.gauges();
+  const friend = friends.gauges();
+  return {
+    rooms: room.rooms,
+    seated: room.seated,
+    watching: room.watching,
+    games: friend.sockets,
+    online: friend.online,
+    editors: editor.gauges().paired,
+    topics: live.gauges().topics,
+    memory: Math.round(process.memoryUsage.rss() / 1_048_576),
+  };
+};
 
 // logged every hour, these lines are their history
 export async function kept() {
@@ -418,6 +422,7 @@ export async function kept() {
 }
 
 export async function state() {
+  const shown = friends.shown();
   const [[registered], [active], [recent], [played], judged, online] = await Promise.all([
     db.select({ n: count() }).from(players),
     db
@@ -433,9 +438,8 @@ export async function state() {
     db
       .select({ id: players.id, name: players.name, number: players.number })
       .from(players)
-      .where(inArray(players.id, [...friends.shown().keys()])),
+      .where(inArray(players.id, [...shown.keys()])),
   ]);
-  const shown = friends.shown();
   return {
     build,
     uptime: Math.round(process.uptime()),

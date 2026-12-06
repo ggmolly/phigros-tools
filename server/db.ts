@@ -1,8 +1,8 @@
 import { SQL } from "bun";
-import { sql } from "drizzle-orm";
+import { type SQL as Fragment, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/bun-sql";
 import { migrate } from "drizzle-orm/bun-sql/migrator";
-import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import type { AnyPgColumn, PgTable } from "drizzle-orm/pg-core";
 
 // PostgreSQL, through Bun's own client. the tables are in server/schema.ts
 const url = process.env.DATABASE_URL ?? "postgres://phigros@localhost/phigros";
@@ -20,7 +20,13 @@ export async function lock(tx: Tx, name: string | Uint8Array) {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${text}, 0))`);
 }
 
-export const excluded = (column: AnyPgColumn) => sql.raw(`excluded."${column.name}"`);
+const excluded = (column: AnyPgColumn) => sql.raw(`excluded."${column.name}"`);
+
+// the `set` of an upsert that takes these columns from the row it was refused for
+export const taking = <T extends PgTable, K extends string>(
+  table: T & Record<K, AnyPgColumn>,
+  ...names: K[]
+) => Object.fromEntries(names.map((name) => [name, excluded(table[name])])) as Record<K, Fragment>;
 
 // the server and the worker start together: one brings the tables up to date, the other waits for it. migrate
 // takes no lock of its own

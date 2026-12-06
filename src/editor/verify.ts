@@ -3,7 +3,7 @@ import { endOf, HOLD_MIN, sameSpot, spot, startOf } from "./edit";
 import { type Ev, type Id, type Note, type Project, TPB, TRACKS } from "./project";
 import { secOf, tempo, tickOf } from "./time";
 
-export type Kind =
+type Kind =
   | "shortHold"
   | "duplicate"
   | "pastEnd"

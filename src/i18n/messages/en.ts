@@ -1,6 +1,5 @@
 export const en = {
   tabs: {
-    overview: "Overview",
     home: "Home",
     records: "Records",
     charts: "Charts",
@@ -246,7 +245,6 @@ export const en = {
     challengedThem: (score: string, chart: string) =>
       `You challenged them to beat ${score} on ${chart}`,
     challengesYou: (score: string, chart: string) => `Challenges you to beat ${score} on ${chart}`,
-    watch: "Watch",
   },
   rooms: {
     description:
@@ -281,7 +279,6 @@ export const en = {
     tooMany: "Too many people are watching this room, try again later.",
     spectating: "Spectating",
     watchers: (n: number) => `${n} watching`,
-    watchPlay: "Watch",
     live: "Live",
     waitingPlay: "Waiting for their play to reach the site",
   },
@@ -301,8 +298,6 @@ export const en = {
     notPlayed: "Not played",
     plays: "Plays",
     watch: "Watch",
-    top: "Top",
-    recent: "Recent",
     player: "Player",
     played: "Played",
     status: "Status",
@@ -473,7 +468,6 @@ export const en = {
     lowerAccuracy: "Lower target accuracy by 0.1%",
     raiseAccuracy: "Raise target accuracy by 0.1%",
     accuracySlider: "Target accuracy slider",
-    bestRank: (n: number) => `Best #${n}`,
     outsideBest: (n: number) => `Outside Best ${n}`,
     artistSongs: (artist: string) => `Show songs by ${artist}`,
     levelUnplayed: (level: string) => `${level} · not played yet`,
@@ -535,8 +529,6 @@ export const en = {
     friendSlow: "That's a lot in a short time. Try again in a minute.",
     pppWord: (word: string) => `“${word}” isn't one of the recovery words.`,
     pppWords: (count: string) => `That's ${count} words, the recovery phrase has 16.`,
-    pppUnsupported:
-      "This browser can't sign in. Update it, or use a recent Chrome, Firefox or Safari.",
   },
   ppp: {
     get: "Get Phigros++",
@@ -575,7 +567,6 @@ export const en = {
   modsPage: {
     description:
       "Mods made by players for Phigros++. Install one from the Mods tab of the game’s settings, or open it in the game from here.",
-    by: (author: string) => `by ${author}`,
     updated: (date: string) => `Updated ${date}`,
     verified: "Verified author",
     openNote:
@@ -693,11 +684,7 @@ export const en = {
     best: "Best 27",
     phi: "Phi 3",
     records: "Records",
-    search: "Search songs",
     typed: "Typed only",
-    score: "Score",
-    accuracy: "Accuracy",
-    fc: "Full combo",
     scoreOf: (chart: string) => `Score of ${chart}`,
     accuracyOf: (chart: string) => `Accuracy of ${chart}`,
     fcOf: (chart: string) => `Full combo on ${chart}`,

@@ -2,6 +2,7 @@ import { LRUCache } from "lru-cache";
 
 // answers kept in memory until the broker says what they show changed (server/live.ts, src/topics.ts). nothing is
 // kept while the broker isn't heard, as a lost event would leave an answer wrong
+export const HOUR = 3_600_000;
 export const DAY = 86_400_000;
 export const today = () => new Date().toISOString().slice(0, 10);
 

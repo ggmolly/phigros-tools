@@ -131,26 +131,24 @@ export function RequestsTab() {
           change={[number(total, "n"), number(was, "n")]}
           trend={points.map(({ row }) => number(row, "n"))}
         />
-        <Tile
-          label="Failed, 5xx"
-          value={percent(number(total, "5xx"), number(total, "n"), 2)}
-          change={[
-            number(total, "5xx") / Math.max(1, number(total, "n")),
-            number(was, "5xx") / Math.max(1, number(was, "n")),
-          ]}
-          better="less"
-          trend={points.map(({ row }) => number(row, "5xx"))}
-        />
-        <Tile
-          label="Refused, 4xx"
-          value={percent(number(total, "4xx"), number(total, "n"), 1)}
-          change={[
-            number(total, "4xx") / Math.max(1, number(total, "n")),
-            number(was, "4xx") / Math.max(1, number(was, "n")),
-          ]}
-          better="less"
-          trend={points.map(({ row }) => number(row, "4xx"))}
-        />
+        {(
+          [
+            ["5xx", "Failed, 5xx", 2],
+            ["4xx", "Refused, 4xx", 1],
+          ] as const
+        ).map(([part, label, digits]) => (
+          <Tile
+            key={part}
+            label={label}
+            value={percent(number(total, part), number(total, "n"), digits)}
+            change={[
+              number(total, part) / Math.max(1, number(total, "n")),
+              number(was, part) / Math.max(1, number(was, "n")),
+            ]}
+            better="less"
+            trend={points.map(({ row }) => number(row, part))}
+          />
+        ))}
         {(["p50", "p95", "p99"] as const).map((part) => (
           <Tile
             key={part}

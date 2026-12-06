@@ -15,7 +15,6 @@ import { useLocale } from "../../i18n";
 import type { Chart, RawChart } from "../../player/chart";
 import type { Clock } from "../../player/clock";
 
-// a language without its file yet reads English
 const FILES = import.meta.glob<EditorMessages>("../../editor/messages/*.ts", { import: "default" });
 const Text = createContext<EditorMessages | undefined>(undefined);
 
@@ -23,8 +22,7 @@ export function EditorText({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const [messages, setMessages] = useState<EditorMessages>();
   useEffect(() => {
-    const file = (name: string) => FILES[`../../editor/messages/${name}.ts`];
-    void (file(locale.toLowerCase()) ?? file("en")!)().then(setMessages);
+    void FILES[`../../editor/messages/${locale.toLowerCase()}.ts`]().then(setMessages);
   }, [locale]);
   return messages ? createElement(Text.Provider, { value: messages }, children) : null;
 }

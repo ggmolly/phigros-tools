@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const ko = {
   tabs: {
-    overview: "개요",
     home: "홈",
     records: "기록",
     charts: "채보",
@@ -249,7 +248,6 @@ export const ko = {
       `${chart}에서 ${score}점을 넘도록 도전장을 보냈어요`,
     challengesYou: (score: string, chart: string) =>
       `${chart}에서 ${score}점을 넘어 보라는 도전장이 왔어요`,
-    watch: "보기",
   },
   rooms: {
     description:
@@ -283,7 +281,6 @@ export const ko = {
     tooMany: "이 방을 관전하는 사람이 너무 많아요. 나중에 다시 시도해 주세요.",
     spectating: "관전 중",
     watchers: (n: number) => `${n}명 관전 중`,
-    watchPlay: "관전",
     live: "라이브",
     waitingPlay: "플레이를 기다리는 중",
   },
@@ -303,8 +300,6 @@ export const ko = {
     notPlayed: "플레이 안 함",
     plays: "플레이",
     watch: "보기",
-    top: "최고",
-    recent: "최근",
     player: "플레이어",
     played: "날짜",
     status: "상태",
@@ -474,7 +469,6 @@ export const ko = {
     lowerAccuracy: "목표 정확도 0.1% 낮추기",
     raiseAccuracy: "목표 정확도 0.1% 높이기",
     accuracySlider: "목표 정확도 슬라이더",
-    bestRank: (n: number) => `Best #${n}`,
     outsideBest: (n: number) => `Best ${n} 밖`,
     artistSongs: (artist: string) => `${artist}의 곡 보기`,
     levelUnplayed: (level: string) => `${level} · 아직 플레이하지 않음`,
@@ -535,8 +529,6 @@ export const ko = {
     friendSlow: "짧은 시간에 너무 많이 요청했습니다. 1분 뒤에 다시 시도하세요.",
     pppWord: (word: string) => `“${word}”은(는) 복구 단어가 아닙니다.`,
     pppWords: (count: string) => `입력한 단어는 ${count}개이며, 복구 문구는 16개 단어입니다.`,
-    pppUnsupported:
-      "이 브라우저로는 로그인할 수 없습니다. 브라우저를 업데이트하거나 최신 Chrome, Firefox, Safari를 사용하세요.",
   },
   ppp: {
     get: "Phigros++ 받기",
@@ -576,7 +568,6 @@ export const ko = {
   modsPage: {
     description:
       "플레이어가 만든 Phigros++용 모드입니다. 게임 설정의 Mods 탭에서 설치하거나 여기에서 게임으로 열 수 있습니다.",
-    by: (author: string) => `제작: ${author}`,
     updated: (date: string) => `${date} 업데이트`,
     verified: "인증된 제작자",
     openNote:
@@ -693,11 +684,7 @@ export const ko = {
     best: "Best 27",
     phi: "Phi 3",
     records: "기록",
-    search: "곡 검색",
     typed: "입력한 것만",
-    score: "점수",
-    accuracy: "정확도",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `${chart}의 점수`,
     accuracyOf: (chart: string) => `${chart}의 정확도`,
     fcOf: (chart: string) => `${chart}의 Full Combo`,

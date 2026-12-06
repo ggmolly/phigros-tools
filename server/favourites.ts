@@ -12,7 +12,7 @@ const MAX = 1000; // more than the game has songs
 const MAX_CHANGES = 200;
 const SONG = /^\S{1,128}$/;
 
-export async function favourites(key: Uint8Array) {
+async function favourites(key: Uint8Array) {
   const rows = await db
     .select({ song: t.favourites.song })
     .from(t.favourites)

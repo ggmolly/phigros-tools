@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { catalogChartTotals, catalogSong } from "../catalog";
+import { catalogChartTotals, catalogSong, catalogTotal } from "../catalog";
 import type { FanChart } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
@@ -73,8 +73,7 @@ export function Card({
   const [level, setLevel] = useState<number>();
   const count =
     level === undefined ? (progress ? sum(progress.levels) : stats) : progress!.levels[level]!;
-  const total =
-    level === undefined ? catalogChartTotals.reduce((a, b) => a + b) : catalogChartTotals[level]!;
+  const total = level === undefined ? catalogTotal : catalogChartTotals[level]!;
   const data = money && dataAmount(money);
   const details = [
     [t.profile.notesHit, format.number(stats.notes)],

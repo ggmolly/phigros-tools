@@ -40,7 +40,7 @@ export function Backdrop() {
 }
 
 // the star count is fetched by the root loader on the server (src/stars.ts)
-export function HeaderLinks() {
+function HeaderLinks() {
   const { stars } = useLoaderData({ from: "__root__" });
   const t = useT();
   const format = useFormat();
@@ -80,7 +80,6 @@ export type TabId =
   | "/editor"
   | "/phigrospp";
 const TAB_KEY = {
-  "/": "overview",
   "/records": "records",
   "/friends": "friends",
   "/devices": "devices",
@@ -89,8 +88,7 @@ const TAB_KEY = {
   "/rooms": "rooms",
   "/mods": "mods",
   "/editor": "editor",
-  "/phigrospp": "phigrospp",
-} as const satisfies Record<TabId, string>;
+} as const satisfies Record<Exclude<TabId, "/" | "/phigrospp">, string>;
 
 // the choice is kept in a cookie and in the URL prefix
 function LanguageSwitch() {

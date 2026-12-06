@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { estimate } from "../../editor/difficulty";
 import { addLine, removeLine, reorder } from "../../editor/edit";
-import { type Meta, TRACKS } from "../../editor/project";
+import { LEVELS, TRACKS } from "../../editor/project";
 import type { ProjectFile } from "../../editor/projects";
 import { Check } from "./check";
 import { useEditor, useEditorT } from "./context";
@@ -11,7 +11,6 @@ import { Timing } from "./timing";
 
 const TABS = ["lines", "selection", "timing", "song", "check"] as const;
 type Tab = (typeof TABS)[number];
-const LEVELS: Meta["level"][] = ["EZ", "HD", "IN", "AT", "SP"];
 const TEXTS = ["title", "composer", "charter", "illustrator"] as const;
 
 type Files = {
@@ -98,7 +97,7 @@ function Lines() {
             onClick={() => session.select([], line.id)}
           >
             <span className="num">{t.lines.line(i)}</span>
-            <span className="meta">{t.lines.notes(line.notes.length)}</span>
+            <span className="meta">{t.list.notes(line.notes.length)}</span>
           </button>
           <button
             type="button"

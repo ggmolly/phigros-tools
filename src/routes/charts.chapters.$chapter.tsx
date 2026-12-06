@@ -13,6 +13,7 @@ import {
   chartsImage,
   englishOnlyMeta,
   headT,
+  joinSentences,
   jsonLd,
   localeUrl,
   pageLinks,
@@ -97,16 +98,14 @@ function sentences(chapter: string, rows: ChartRow[], locale: Locale) {
   for (const row of rows)
     lengths.set(row.song, Math.max(lengths.get(row.song) ?? 0, row.lengthSec));
   const length = [...lengths.values()].reduce((sum, seconds) => sum + seconds, 0);
-  return (
+  return joinSentences(
     [
       t.intro(chapter, songs.length, charts.length),
       t.hardest(name(hardest), constant(hardest).toFixed(1), hardestRow?.notes),
       densest && t.densest(name(densest), densest.peakNps),
       length > 0 && t.length(mmss(length)),
-    ]
-      .filter(Boolean)
-      // CJK sentences run on without spaces
-      .join(/^(zh|ja)/.test(locale) ? "" : " ")
+    ],
+    locale,
   );
 }
 

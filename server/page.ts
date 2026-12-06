@@ -12,7 +12,7 @@ export function or404<T>(value: T) {
   return value as Exclude<T, undefined | null | "" | false | 0>;
 }
 
-export const scopeOf = (event: H3Event) => (getQuery(event).verified === "1" ? 1 : 0);
+const scopeOf = (event: H3Event) => (getQuery(event).verified === "1" ? 1 : 0);
 
 // board 2 holds the plays with modifiers
 export const boardOf = (event: H3Event) => (getQuery(event).mods === "1" ? 2 : scopeOf(event));

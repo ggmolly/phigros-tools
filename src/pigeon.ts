@@ -143,7 +143,7 @@ function readHeader(bytes: Uint8Array): [ReplayHeader, number] {
 export const replayHeader = (bytes: Uint8Array) => readHeader(bytes)[0];
 
 // screen pixels from the bottom left, like Unity reports them
-export interface ReplayTouch {
+interface ReplayTouch {
   id: number;
   // Unity's TouchPhase: 0 began, 1 moved, 2 stationary, 3 ended, 4 canceled
   phase: number;

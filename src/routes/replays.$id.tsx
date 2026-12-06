@@ -8,7 +8,7 @@ import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
 import { FAN_SITES, fanFile, fanSource, texturesOf } from "../fancharts";
-import { gameFile } from "../game";
+import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { judge } from "../judge";
 import { useLiveReload } from "../live";
@@ -41,7 +41,7 @@ function playedOn(info: ReplayInfo) {
       title: song.title,
       artist: song.artist,
       constant: song.constants[LEVELS.indexOf(info.level as LevelName)] ?? 0,
-      chart: gameFile(`/chart-data/${encodeURIComponent(info.song)}/${info.chart}.phc`),
+      chart: chartDataFile(info.song, info.chart),
       background: gameFile(`/covers/${song.id}.avif`),
       music: gameFile(`/music/${song.id}.webm`),
     }
@@ -108,17 +108,13 @@ function ReplayPage() {
     setReplay(undefined);
     setChart(undefined);
     setError(undefined);
-    const bytes = (url: string) =>
-      fetch(url).then((res) =>
-        res.ok ? res.arrayBuffer() : Promise.reject(new Error(`HTTP ${res.status}`)),
-      );
     if (!file) return;
-    Promise.all([bytes(`/api/replays/${encodeURIComponent(id)}`), bytes(file)])
+    Promise.all([fetchBytes(`/api/replays/${encodeURIComponent(id)}`), fetchBytes(file)])
       .then(([sent, data]) => {
-        const replay = decodeReplay(new Uint8Array(sent), true);
+        const replay = decodeReplay(sent, true);
         const { mods, seed, mirror } = replay.header;
         // the chart as it was played, for the judge and the picture alike
-        const raw = modChart(decodePhc(new Uint8Array(data)), mods, seed, mirror === 1);
+        const raw = modChart(decodePhc(data), mods, seed, mirror === 1);
         setReplay(replay);
         setChart({
           raw,

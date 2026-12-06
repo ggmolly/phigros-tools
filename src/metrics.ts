@@ -262,14 +262,13 @@ interface Prediction {
 function skillModel(
   charts: readonly ChartMetric[],
   similarity?: SimilarityFn,
-  style = STYLE,
 ): (chart: ChartMetric) => Prediction | undefined {
   const baseline = constantModel(charts);
   const residuals = similarity
     ? charts.flatMap((chart) => {
         const expected = chart.accuracy > 0 ? baseline(chart.constant) : undefined;
         if (expected === undefined) return [];
-        const residual = Math.max(-style.cap, Math.min(style.cap, chart.accuracy - expected));
+        const residual = Math.max(-STYLE.cap, Math.min(STYLE.cap, chart.accuracy - expected));
         return [{ chart, residual }];
       })
     : [];
@@ -285,13 +284,13 @@ function skillModel(
       const sim = similarity!(chart.key, other.key);
       if (sim === undefined || sim <= 0) continue;
       const weight =
-        sim ** style.power * Math.exp(-(((other.constant - chart.constant) / style.band) ** 2));
+        sim ** STYLE.power * Math.exp(-(((other.constant - chart.constant) / STYLE.band) ** 2));
       weights += weight;
       sum += weight * residual;
-      if (sim >= style.nameAt && weight > closestWeight) [closest, closestWeight] = [other, weight];
+      if (sim >= STYLE.nameAt && weight > closestWeight) [closest, closestWeight] = [other, weight];
     }
     return {
-      accuracy: Math.max(0, Math.min(100, base + sum / (style.prior + weights))),
+      accuracy: Math.max(0, Math.min(100, base + sum / (STYLE.prior + weights))),
       similarTo: closest,
     };
   };
@@ -307,17 +306,15 @@ export interface TargetSuggestion extends GoalCandidate {
 }
 
 const STRETCH = 1.5;
+const LIMIT = 12;
+const MAX_NEW = 4;
 
 // a never played song is offered once: at its most achievable difficulty with chart similarity, else at the one
 // whose constant is nearest their RKS
 export function targetSuggestions(
   result: RankingResult,
   targetRanking: number,
-  {
-    limit = 12,
-    maxNew = 4,
-    similarity,
-  }: { limit?: number; maxNew?: number; similarity?: SimilarityFn } = {},
+  { similarity }: { similarity?: SimilarityFn } = {},
 ): TargetSuggestion[] {
   const predict = skillModel(result.charts, similarity);
   const played = new Set(result.charts.map((chart) => chart.key));
@@ -377,8 +374,8 @@ export function targetSuggestions(
           a.targetAccuracy - b.targetAccuracy ||
           order(a, b),
       )
-      .filter((suggestion) => !suggestion.isNew || newCount++ < maxNew)
-      .slice(0, limit)
+      .filter((suggestion) => !suggestion.isNew || newCount++ < MAX_NEW)
+      .slice(0, LIMIT)
       .map(({ margin: _margin, ...suggestion }) => suggestion)
   );
 }

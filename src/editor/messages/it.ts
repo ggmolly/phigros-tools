@@ -41,7 +41,6 @@ const it = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => (n === 1 ? "1 nota" : `${n} note`),
     type: "Tipo",
     side: "Lato",
     x: "X",
@@ -76,7 +75,6 @@ const it = {
   lines: {
     add: "Aggiungi linea",
     line: (n: number) => `Linea ${n}`,
-    notes: (n: number) => (n === 1 ? "1 nota" : `${n} note`),
     up: "Sposta su",
     down: "Sposta giù",
     delete: "Elimina linea",
@@ -185,7 +183,6 @@ const it = {
     from: "Valore iniziale",
     to: "Valore finale",
     ease: "Curva",
-    mixed: "Misto",
     inside:
       "La testina è dentro un evento: spostala all’inizio o alla fine dell’evento per posizionare la linea qui.",
   },

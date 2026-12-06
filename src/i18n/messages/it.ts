@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const it = {
   tabs: {
-    overview: "Panoramica",
     home: "Home",
     records: "Record",
     charts: "Chart",
@@ -249,7 +248,6 @@ export const it = {
     challengedThem: (score: string, chart: string) =>
       `L'hai sfidato a battere ${score} su ${chart}`,
     challengesYou: (score: string, chart: string) => `Ti sfida a battere ${score} su ${chart}`,
-    watch: "Guarda",
   },
   rooms: {
     description:
@@ -286,7 +284,6 @@ export const it = {
     tooMany: "Troppe persone stanno guardando questa stanza, riprova più tardi.",
     spectating: "Spettatore",
     watchers: (n: number) => `${n} spettatori`,
-    watchPlay: "Guarda",
     live: "In diretta",
     waitingPlay: "In attesa della partita",
   },
@@ -306,8 +303,6 @@ export const it = {
     notPlayed: "Non giocato",
     plays: "Partite",
     watch: "Guarda",
-    top: "Migliori",
-    recent: "Recenti",
     player: "Giocatore",
     played: "Giocata",
     status: "Stato",
@@ -480,7 +475,6 @@ export const it = {
     lowerAccuracy: "Riduci la precisione obiettivo dello 0,1%",
     raiseAccuracy: "Aumenta la precisione obiettivo dello 0,1%",
     accuracySlider: "Cursore della precisione obiettivo",
-    bestRank: (n: number) => `Best n. ${n}`,
     outsideBest: (n: number) => `Fuori dai Best ${n}`,
     artistSongs: (artist: string) => `Mostra i brani di ${artist}`,
     levelUnplayed: (level: string) => `${level} · non ancora giocato`,
@@ -544,8 +538,6 @@ export const it = {
     friendSlow: "Troppe azioni in poco tempo. Riprova tra un minuto.",
     pppWord: (word: string) => `“${word}” non è una delle parole di recupero.`,
     pppWords: (count: string) => `Hai inserito ${count} parole, ma la frase di recupero ne ha 16.`,
-    pppUnsupported:
-      "Con questo browser non puoi accedere. Aggiornalo, oppure usa una versione recente di Chrome, Firefox o Safari.",
   },
   ppp: {
     get: "Ottieni Phigros++",
@@ -585,7 +577,6 @@ export const it = {
   modsPage: {
     description:
       "Mod creati dai giocatori per Phigros++. Installane uno dalla scheda Mods delle impostazioni del gioco, oppure aprilo nel gioco da qui.",
-    by: (author: string) => `di ${author}`,
     updated: (date: string) => `Aggiornato il ${date}`,
     verified: "Autore verificato",
     openNote:
@@ -706,11 +697,7 @@ export const it = {
     best: "Best 27",
     phi: "Phi 3",
     records: "Record",
-    search: "Cerca brani",
     typed: "Solo inseriti",
-    score: "Punteggio",
-    accuracy: "Precisione",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `Punteggio di ${chart}`,
     accuracyOf: (chart: string) => `Precisione di ${chart}`,
     fcOf: (chart: string) => `Full Combo su ${chart}`,

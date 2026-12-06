@@ -5,7 +5,7 @@ import { log } from "./log";
 
 // what the game's sockets share (server/rooms.ts, friends.ts and editor.ts)
 
-export const MAX_MESSAGE = 16_384; // frames are the longest
+const MAX_MESSAGE = 16_384; // frames are the longest
 export const MINUTE = 60_000;
 
 // the game hears a failure by losing the connection, and connects again

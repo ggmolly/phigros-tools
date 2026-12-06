@@ -7,8 +7,8 @@ import { fromJsx } from "@takumi-rs/helpers/jsx";
 import sharp, { type Sharp } from "sharp";
 import { rankOf } from "../../src/components/primitives";
 import { DEFAULT_PALETTE, FOG_LAYOUT } from "../../src/palettes";
-import { CARDS, type PlayerName } from "../../src/plays";
-import { cached } from "../cache";
+import { CARDS, type PlayerName, tagNumber } from "../../src/plays";
+import { cached, DAY } from "../cache";
 import { siteFile } from "../files";
 import { DRAWN } from "../page";
 
@@ -39,7 +39,7 @@ export const slanted = (width: number, height: number) =>
 
 export const counted = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
-export const tag = (player: PlayerName) => `#${String(player.number).padStart(4, "0")}`;
+export const tag = (player: PlayerName) => `#${tagNumber(player.number)}`;
 
 // the skewed shape is its own layer so the content stays upright
 export function Para({
@@ -443,4 +443,4 @@ export const render = async (card: React.ReactElement, size = CARDS.replay) =>
   (await draw(card, size)).jpeg({ quality: 86, ...DRAWN }).toBuffer();
 
 // a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day
-export const drawn = { always: true, ttl: 86_400_000, max: 128 };
+export const drawn = { always: true, ttl: DAY, max: 128 };

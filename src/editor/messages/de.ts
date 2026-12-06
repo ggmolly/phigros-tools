@@ -41,7 +41,6 @@ const de = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => (n === 1 ? "1 Note" : `${n} Noten`),
     type: "Typ",
     side: "Seite",
     x: "X",
@@ -76,7 +75,6 @@ const de = {
   lines: {
     add: "Linie hinzufügen",
     line: (n: number) => `Linie ${n}`,
-    notes: (n: number) => (n === 1 ? "1 Note" : `${n} Noten`),
     up: "Nach oben",
     down: "Nach unten",
     delete: "Linie löschen",
@@ -189,7 +187,6 @@ const de = {
     from: "Startwert",
     to: "Endwert",
     ease: "Easing",
-    mixed: "Gemischt",
     inside:
       "Der Abspielkopf steht in einem Ereignis: Setze ihn an den Anfang oder das Ende des Ereignisses, um die Linie hier zu platzieren.",
   },

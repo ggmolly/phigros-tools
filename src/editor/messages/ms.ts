@@ -41,7 +41,6 @@ const malay = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => `${n} not`,
     type: "Jenis",
     side: "Sisi",
     x: "X",
@@ -76,7 +75,6 @@ const malay = {
   lines: {
     add: "Tambah Garisan",
     line: (n: number) => `Garisan ${n}`,
-    notes: (n: number) => `${n} not`,
     up: "Alih ke atas",
     down: "Alih ke bawah",
     delete: "Padam garisan",
@@ -188,7 +186,6 @@ const malay = {
     from: "Nilai mula",
     to: "Nilai akhir",
     ease: "Easing",
-    mixed: "Campuran",
     inside:
       "Kedudukan main berada dalam satu peristiwa: alihkan ke permulaan atau penghujung peristiwa untuk meletakkan garisan di sini.",
   },

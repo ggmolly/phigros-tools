@@ -34,10 +34,6 @@ export class Clock {
     return this.audio?.duration || 0;
   }
 
-  get silent() {
-    return !this.audio || this.refused;
-  }
-
   load(src?: string) {
     this.pause();
     this.refused = false;

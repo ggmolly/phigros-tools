@@ -13,7 +13,7 @@ import type {
   ReplayInfo,
 } from "../src/plays";
 import { cached, whenChanged } from "./cache";
-import { db, excluded, type Tx } from "./db";
+import { db, type Tx, taking } from "./db";
 import { chartOf, known } from "./game";
 import { fold, NAME, setRks } from "./players";
 import * as t from "./schema";
@@ -58,9 +58,9 @@ export const sharper = (
 export const byTiming = (timing: AnyPgColumn) => sql`${timing} desc nulls last`;
 
 // 0 counts verified replays and imported records, 1 verified replays only
-export type Scope = 0 | 1;
+type Scope = 0 | 1;
 
-export interface Best {
+interface Best {
   song: string;
   level: string;
   score: number;
@@ -113,11 +113,7 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
       .onConflictDoUpdate({
         target: [bests.key, bests.song, bests.level, bests.scope],
         set: {
-          score: excluded(bests.score),
-          accuracy: excluded(bests.accuracy),
-          fc: excluded(bests.fc),
-          played: excluded(bests.played),
-          sha256: excluded(bests.sha256),
+          ...taking(bests, "score", "accuracy", "fc", "played", "sha256"),
           created: sql`case when excluded.score > ${bests.score} then excluded.created else ${bests.created} end`,
         },
         setWhere: sql`excluded.score > ${bests.score}
@@ -181,14 +177,7 @@ export async function countReplay(
       .values({ ...best, mods, score: totalOf(score, mods), played, created: Date.now() })
       .onConflictDoUpdate({
         target: [modded.key, modded.song, modded.level, modded.mods],
-        set: {
-          score: excluded(modded.score),
-          accuracy: excluded(modded.accuracy),
-          fc: excluded(modded.fc),
-          played: excluded(modded.played),
-          sha256: excluded(modded.sha256),
-          created: excluded(modded.created),
-        },
+        set: taking(modded, "score", "accuracy", "fc", "played", "sha256", "created"),
         setWhere: sql`excluded.score > ${modded.score} or ${sharper(modded, replays)}`,
       });
     return { raised: false, moved: false };
@@ -253,7 +242,7 @@ const BOARDS = [
   { b: bests, scoped: eq(bests.scope, 1) },
   { b: modded as unknown as typeof bests, scoped: undefined },
 ];
-const listed = eq(players.unlisted, false);
+export const listed = eq(players.unlisted, false);
 
 export const chartPlays = cached(async function chartPlays(
   board: Board,
@@ -364,7 +353,7 @@ export function passedBy(tx: Tx, song: string, level: string, from: number, to: 
     .limit(PASSED);
 }
 
-export function ranked(everyone = false) {
+function ranked(everyone = false) {
   const { rks, rks_at: at } = players;
   return db
     .select({

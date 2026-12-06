@@ -2,7 +2,7 @@ import { UAParser } from "ua-parser-js";
 import { AppError } from "./i18n/errors";
 import { concat, type Signer, secretKey, signedRequest } from "./signing";
 
-export { pack, unpack } from "./signing";
+export { pack } from "./signing";
 
 import WORDS from "./words.txt?raw";
 
@@ -56,7 +56,7 @@ export async function call(
   }
 }
 
-export async function answer<T>(response: Response): Promise<T> {
+async function answer<T>(response: Response): Promise<T> {
   if (response.ok) return response.json();
   const { code } = await response.json().catch(() => ({}));
   if (code === "removed") throw new AppError("pppRemoved");
@@ -82,7 +82,7 @@ export const request = async <T>(
   body?: Uint8Array | string,
 ) => answer<T>(await call(signer, method, path, body));
 
-export async function newSigner(): Promise<Signer> {
+async function newSigner(): Promise<Signer> {
   const pair = (await crypto.subtle.generateKey("Ed25519", false, [
     "sign",
     "verify",
@@ -123,7 +123,7 @@ export async function seedSigner(seed: Uint8Array): Promise<Signer> {
   return secretKey(pkcs8);
 }
 
-export function deviceName(): string {
+function deviceName(): string {
   const { browser, os } = UAParser(navigator.userAgent);
   return [browser.name, os.name].filter(Boolean).join(" on ") || "Browser";
 }

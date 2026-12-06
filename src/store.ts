@@ -2,7 +2,6 @@ import type { Signer } from "./phigrospp";
 
 export interface Credential {
   playerId: string;
-  nickname?: string;
   signer?: Signer;
 }
 

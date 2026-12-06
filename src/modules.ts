@@ -110,10 +110,11 @@ export interface GameProgress {
   chapter9Phase2Step?: number;
 }
 
-function supported(module: ModuleName, version: number, min: number, max = min, lenient = false) {
-  if (version < min || (version > max && !lenient)) {
+function supported(module: ModuleName, version: number, lenient: boolean) {
+  const max = PARSEABLE_VERSIONS[module];
+  if (version < 1 || (version > max && !lenient)) {
     throw new ParseError(
-      `unsupported version ${version} (supported ${min}${max === min ? "" : `-${max}`})`,
+      `unsupported version ${version} (supported 1${max === 1 ? "" : `-${max}`})`,
       module,
       0,
     );
@@ -161,7 +162,7 @@ export function encodeSummary(summary: Summary): string {
 }
 
 export function parseGameRecord(bytes: Uint8Array, version: number, lenient = false): SongRecord[] {
-  supported("gameRecord", version, 1, PARSEABLE_VERSIONS.gameRecord, lenient);
+  supported("gameRecord", version, lenient);
   const r = new Reader(bytes, "gameRecord");
   const bad = (message: string, field?: string) =>
     new ParseError(message, "gameRecord", r.offset, field);
@@ -214,7 +215,7 @@ export function writeGameRecord(songs: SongRecord[]): Uint8Array {
 }
 
 export function parseProfile(bytes: Uint8Array, version: number, lenient = false): Profile {
-  supported("user", version, 1, PARSEABLE_VERSIONS.user, lenient);
+  supported("user", version, lenient);
   const r = new Reader(bytes, "user");
   const profile = {
     idShown: r.bool("showPlayerId"),
@@ -236,7 +237,7 @@ export function writeProfile(profile: Profile): Uint8Array {
 }
 
 export function parseSettings(bytes: Uint8Array, version: number, lenient = false): Settings {
-  supported("settings", version, 1, PARSEABLE_VERSIONS.settings, lenient);
+  supported("settings", version, lenient);
   const r = new Reader(bytes, "settings");
   const settings = {
     chordSupport: r.bool("chordSupport"),
@@ -272,7 +273,7 @@ export function writeSettings(settings: Settings): Uint8Array {
 }
 
 export function parseGameKey(bytes: Uint8Array, version: number, lenient = false): GameKey {
-  supported("gameKey", version, 1, PARSEABLE_VERSIONS.gameKey, lenient);
+  supported("gameKey", version, lenient);
   const r = new Reader(bytes, "gameKey");
   const count = r.varshort("count");
   const entries: GameKeyEntry[] = [];
@@ -298,7 +299,7 @@ export function parseGameKey(bytes: Uint8Array, version: number, lenient = false
   return result;
 }
 
-export function writeGameKey(gameKey: GameKey, version = PARSEABLE_VERSIONS.gameKey): Uint8Array {
+export function writeGameKey(gameKey: GameKey): Uint8Array {
   const w = new Writer();
   w.varshort(gameKey.entries.length);
   for (const entry of gameKey.entries) {
@@ -309,11 +310,9 @@ export function writeGameKey(gameKey: GameKey, version = PARSEABLE_VERSIONS.game
     for (const value of values) w.u8(value);
   }
   w.u8(gameKey.lanotaReadKeys);
-  if (version >= 2) w.bool(gameKey.camelliaReadKey ?? false);
-  if (version >= 3) {
-    w.u8(gameKey.sideStory4BeginReadKey ?? 0);
-    w.u8(gameKey.oldScoreClearedV390 ?? 0);
-  }
+  w.bool(gameKey.camelliaReadKey ?? false);
+  w.u8(gameKey.sideStory4BeginReadKey ?? 0);
+  w.u8(gameKey.oldScoreClearedV390 ?? 0);
   return w.finish();
 }
 
@@ -322,7 +321,7 @@ export function parseGameProgress(
   version: number,
   lenient = false,
 ): GameProgress {
-  supported("gameProgress", version, 1, PARSEABLE_VERSIONS.gameProgress, lenient);
+  supported("gameProgress", version, lenient);
   const r = new Reader(bytes, "gameProgress");
   const result: GameProgress = {
     isFirstRun: r.bool("isFirstRun"),
@@ -368,10 +367,7 @@ export function parseGameProgress(
   return result;
 }
 
-export function writeGameProgress(
-  progress: GameProgress,
-  version = PARSEABLE_VERSIONS.gameProgress,
-): Uint8Array {
+export function writeGameProgress(progress: GameProgress): Uint8Array {
   const w = new Writer();
   w.bool(progress.isFirstRun);
   w.bool(progress.legacyChapterFinished);
@@ -385,32 +381,26 @@ export function writeGameProgress(
   w.u8(progress.unlockFlagOfIgallta);
   w.u8(progress.unlockFlagOfRrharil);
   w.u8(progress.flagOfSongRecordKey);
-  if (version >= 2) w.u8(progress.randomVersionUnlocked ?? 0);
-  if (version >= 3) {
-    w.bool(progress.chapter8UnlockBegin ?? false);
-    w.bool(progress.chapter8UnlockSecondPhase ?? false);
-    w.bool(progress.chapter8Passed ?? false);
-    w.u8(progress.chapter8SongUnlocked ?? 0);
-  }
-  if (version >= 4) w.u8(progress.flagOfSongRecordKeyTakumi ?? 0);
-  if (version >= 5) {
-    w.bool(progress.chapter9UnlockBegin ?? false);
-    w.bool(progress.chapter9SecretChallengePendingLifeUnlock ?? false);
-    w.u8(progress.chapter9SongUnlocked ?? 0);
-    // the life tiers start at 1 in the game
-    w.u8(
-      (progress.chapter9SecretChallengeLifeTier ?? 1) |
-        ((progress.chapter9SecretChallengeSelectedLifeTier ?? 1) << 4),
-    );
-    w.string(progress.chapter9SecretPassword ?? "0");
-  }
-  if (version >= 6) {
-    w.u8(progress.chapter9Phase2SongUnlocked ?? 0);
-    w.bool(progress.chapter9Phase2Begin ?? false);
-    w.bool(progress.chapter9Phase2Passed ?? false);
-    w.bool(progress.c9BaselineChallengeReached ?? false);
-    w.u8(progress.chapter9Phase2Step ?? 0);
-  }
+  w.u8(progress.randomVersionUnlocked ?? 0);
+  w.bool(progress.chapter8UnlockBegin ?? false);
+  w.bool(progress.chapter8UnlockSecondPhase ?? false);
+  w.bool(progress.chapter8Passed ?? false);
+  w.u8(progress.chapter8SongUnlocked ?? 0);
+  w.u8(progress.flagOfSongRecordKeyTakumi ?? 0);
+  w.bool(progress.chapter9UnlockBegin ?? false);
+  w.bool(progress.chapter9SecretChallengePendingLifeUnlock ?? false);
+  w.u8(progress.chapter9SongUnlocked ?? 0);
+  // the life tiers start at 1 in the game
+  w.u8(
+    (progress.chapter9SecretChallengeLifeTier ?? 1) |
+      ((progress.chapter9SecretChallengeSelectedLifeTier ?? 1) << 4),
+  );
+  w.string(progress.chapter9SecretPassword ?? "0");
+  w.u8(progress.chapter9Phase2SongUnlocked ?? 0);
+  w.bool(progress.chapter9Phase2Begin ?? false);
+  w.bool(progress.chapter9Phase2Passed ?? false);
+  w.bool(progress.c9BaselineChallengeReached ?? false);
+  w.u8(progress.chapter9Phase2Step ?? 0);
   return w.finish();
 }
 

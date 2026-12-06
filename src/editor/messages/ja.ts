@@ -41,7 +41,6 @@ const ja = {
     key: (name: string, key: string) => `${name}（${key}）`,
   },
   inspector: {
-    count: (n: number) => `${n} ノーツ`,
     type: "種類",
     side: "側",
     x: "X",
@@ -76,7 +75,6 @@ const ja = {
   lines: {
     add: "判定線を追加",
     line: (n: number) => `判定線 ${n}`,
-    notes: (n: number) => `${n} ノーツ`,
     up: "上へ",
     down: "下へ",
     delete: "判定線を削除",
@@ -185,7 +183,6 @@ const ja = {
     from: "開始値",
     to: "終了値",
     ease: "イージング",
-    mixed: "混在",
     inside:
       "再生位置がイベントの中にあります。判定線をここに置くには、再生位置をイベントの開始か終了に移動してください。",
   },

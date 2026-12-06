@@ -2,7 +2,6 @@ import { rm } from "node:fs/promises";
 import { and, desc, eq, inArray, like, or, type SQL, sql } from "drizzle-orm";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
-import type { Role } from "../src/roles";
 import { cached } from "./cache";
 import { db } from "./db";
 import { fanBoards, hideFan } from "./fancharts";
@@ -15,16 +14,16 @@ import { SESSION, sessionClaim, sessionPlayer } from "./session";
 import { minutely, peopleNow, played, rows, state, storage, together, traffic } from "./stats";
 
 // only the admins named in data/config.toml get /admin, anyone else a 404 as if nothing were there
-export async function holds(event: H3Event, role: Role = "admin") {
+export async function holds(event: H3Event) {
   const cookie = getCookie(event, SESSION);
   const id = sessionClaim(cookie)?.id;
-  if (!id || !mayHold(id, role)) return undefined;
+  if (!id || !mayHold(id, "admin")) return undefined;
   const who = await sessionPlayer(cookie);
-  return who && rolesOf(who.key).includes(role) ? who : undefined;
+  return who && rolesOf(who.key).includes("admin") ? who : undefined;
 }
 
-export async function allowed(event: H3Event, role: Role = "admin") {
-  const who = await holds(event, role);
+export async function allowed(event: H3Event) {
+  const who = await holds(event);
   if (!who) throw HTTPError.status(404);
   return who;
 }
@@ -39,7 +38,7 @@ function named(typed: string) {
   );
 }
 
-export async function found(typed: string) {
+async function found(typed: string) {
   if (!typed.trim()) return [];
   const matched = await db
     .select()
@@ -100,7 +99,7 @@ const REPLAY = {
   created: replays.created,
 };
 
-export async function replayOf(typed: string) {
+async function replayOf(typed: string) {
   const sha256 = typed.trim().split("/").pop() ?? "";
   const [replay] = await db
     .select(REPLAY)
@@ -112,7 +111,7 @@ export async function replayOf(typed: string) {
 
 type Asked = Record<string, unknown>;
 
-export const replaysOf = ({ status, game, player }: Asked) =>
+const replaysOf = ({ status, game, player }: Asked) =>
   db
     .select(REPLAY)
     .from(replays)
@@ -127,7 +126,7 @@ export const replaysOf = ({ status, game, player }: Asked) =>
     .orderBy(desc(replays.created))
     .limit(100);
 
-export const offered = cached(
+const offered = cached(
   () =>
     together({
       players: db

@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const vi = {
   tabs: {
-    overview: "Tổng quan",
     home: "Trang chủ",
     records: "Kỷ lục",
     charts: "Chart",
@@ -249,7 +248,6 @@ export const vi = {
     challengesTitle: "Thử thách",
     challengedThem: (score: string, chart: string) => `Bạn thách họ vượt ${score} ở ${chart}`,
     challengesYou: (score: string, chart: string) => `Thách bạn vượt ${score} ở ${chart}`,
-    watch: "Xem",
   },
   rooms: {
     description:
@@ -284,7 +282,6 @@ export const vi = {
     tooMany: "Có quá nhiều người đang xem phòng này, hãy thử lại sau.",
     spectating: "Đang xem",
     watchers: (n: number) => `${n} người đang xem`,
-    watchPlay: "Xem",
     live: "Trực tiếp",
     waitingPlay: "Đang chờ lượt chơi của họ",
   },
@@ -304,8 +301,6 @@ export const vi = {
     notPlayed: "Chưa chơi",
     plays: "Lượt chơi",
     watch: "Xem",
-    top: "Cao nhất",
-    recent: "Gần đây",
     player: "Người chơi",
     played: "Ngày chơi",
     status: "Trạng thái",
@@ -475,7 +470,6 @@ export const vi = {
     lowerAccuracy: "Giảm độ chính xác mục tiêu 0,1%",
     raiseAccuracy: "Tăng độ chính xác mục tiêu 0,1%",
     accuracySlider: "Thanh trượt độ chính xác mục tiêu",
-    bestRank: (n: number) => `Best #${n}`,
     outsideBest: (n: number) => `Ngoài Best ${n}`,
     artistSongs: (artist: string) => `Xem các bài của ${artist}`,
     levelUnplayed: (level: string) => `${level} · chưa chơi`,
@@ -538,8 +532,6 @@ export const vi = {
     friendSlow: "Quá nhiều thao tác trong thời gian ngắn. Hãy thử lại sau một phút.",
     pppWord: (word: string) => `“${word}” không phải là một từ khôi phục.`,
     pppWords: (count: string) => `Bạn đã nhập ${count} từ, còn cụm từ khôi phục có 16 từ.`,
-    pppUnsupported:
-      "Trình duyệt này không đăng nhập được. Hãy cập nhật nó, hoặc dùng Chrome, Firefox hay Safari bản mới.",
   },
   ppp: {
     get: "Tải Phigros++",
@@ -580,7 +572,6 @@ export const vi = {
   modsPage: {
     description:
       "Các mod do người chơi tạo cho Phigros++. Cài đặt từ thẻ Mods trong phần cài đặt của trò chơi, hoặc mở trong trò chơi từ đây.",
-    by: (author: string) => `bởi ${author}`,
     updated: (date: string) => `Cập nhật ${date}`,
     verified: "Tác giả đã xác minh",
     openNote:
@@ -699,11 +690,7 @@ export const vi = {
     best: "Best 27",
     phi: "Phi 3",
     records: "Kỷ lục",
-    search: "Tìm bài hát",
     typed: "Chỉ chart đã nhập",
-    score: "Điểm",
-    accuracy: "Độ chính xác",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `Điểm của ${chart}`,
     accuracyOf: (chart: string) => `Độ chính xác của ${chart}`,
     fcOf: (chart: string) => `Full Combo trên ${chart}`,

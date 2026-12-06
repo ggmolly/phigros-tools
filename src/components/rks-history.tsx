@@ -5,7 +5,7 @@ import { signed } from "./primitives";
 
 const MIN_SPAN = 0.1;
 
-export function LinePlot({
+function LinePlot({
   values,
   low,
   high,

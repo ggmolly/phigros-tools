@@ -39,7 +39,6 @@ const zhHant = {
     key: (name: string, key: string) => `${name}（${key}）`,
   },
   inspector: {
-    count: (n: number) => `${n} 個音符`,
     type: "類型",
     side: "位置",
     x: "X",
@@ -74,7 +73,6 @@ const zhHant = {
   lines: {
     add: "新增判定線",
     line: (n: number) => `判定線 ${n}`,
-    notes: (n: number) => `${n} 個音符`,
     up: "上移",
     down: "下移",
     delete: "刪除判定線",
@@ -183,7 +181,6 @@ const zhHant = {
     from: "起始值",
     to: "結束值",
     ease: "緩動",
-    mixed: "混合",
     inside: "播放頭位於事件之中：將它移到事件的開頭或結尾，才能在這裡放置判定線。",
   },
   pair: {

@@ -4,7 +4,7 @@ import { eq, lt } from "drizzle-orm";
 import { assertBodySize, type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
-import { DAY } from "./cache";
+import { DAY, HOUR } from "./cache";
 import { addressOf } from "./client";
 import { db } from "./db";
 import { log } from "./log";
@@ -18,19 +18,14 @@ const MAX_BODY = 8 * 1024 * 1024;
 // the same key signs replays, so requests sign with their own prefix
 const DOMAIN = "phigros.tools request v1\0";
 // every signing key is stored in t.keys, so an address may bring 10 new ones an hour at most
-const keying = limiter({ key: 10 }, 60 * 60_000);
+const keying = limiter({ key: 10 }, HOUR);
 
-export async function deviceOf(key: Uint8Array) {
+// a device's owner, undefined once removed, else the key itself
+export async function ownerOf(key: Uint8Array) {
   const [device] = await db
     .select({ owner: t.devices.owner, removed: t.devices.removed })
     .from(t.devices)
     .where(eq(t.devices.key, key));
-  return device;
-}
-
-// a device's owner, undefined once removed, else the key itself
-export async function ownerOf(key: Uint8Array) {
-  const device = await deviceOf(key);
   return device ? (device.removed ? undefined : device.owner) : key;
 }
 

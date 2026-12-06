@@ -39,7 +39,6 @@ const zh = {
     key: (name: string, key: string) => `${name}（${key}）`,
   },
   inspector: {
-    count: (n: number) => `${n} 个音符`,
     type: "类型",
     side: "位置",
     x: "X",
@@ -74,7 +73,6 @@ const zh = {
   lines: {
     add: "添加判定线",
     line: (n: number) => `判定线 ${n}`,
-    notes: (n: number) => `${n} 个音符`,
     up: "上移",
     down: "下移",
     delete: "删除判定线",
@@ -183,7 +181,6 @@ const zh = {
     from: "起始值",
     to: "结束值",
     ease: "缓动",
-    mixed: "混合",
     inside: "播放头位于一个事件内部：将它移到事件的开始或结束处，才能在这里放置判定线。",
   },
   pair: {

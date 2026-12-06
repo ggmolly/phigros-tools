@@ -72,19 +72,12 @@ export function PlayersTab() {
           better="more"
           trend={registered}
         />
-        <Tile
-          label="Profiles made"
-          value={made.now}
-          change={[made.now, made.was]}
-          better="more"
-          trend={made.trend}
-        />
+        <Tile label="Profiles made" of={made} better="more" />
         <Tile
           label="Players a day"
           value={(active.now / days).toFixed(1)}
-          change={[active.now, active.was]}
+          of={active}
           better="more"
-          trend={active.trend}
         />
         <Tile label="Seen in a day" value={totals.day} better="more" {...seen("in_day")} />
         <Tile label="Seen in a week" value={totals.week} better="more" {...seen("in_week")} />

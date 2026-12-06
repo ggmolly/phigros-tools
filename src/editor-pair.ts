@@ -3,7 +3,6 @@
 export const DOMAIN = "phigros.tools editor v1\0";
 // one letter per window, so also how many a profile may have open
 export const TAGS = "ABCDEFGH";
-export const WINDOWS = TAGS.length;
 export const PIN_LIFE = 120_000;
 export const PIN_TRIES = 3;
 export const AWAY = 300_000;

@@ -1,9 +1,9 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
-import { Pager, PlayCells, PlayHeadings, PlaysFrom, RankingSearch } from "../components/plays";
+import { Pager, PlaysFrom, PlaysTable, RankingSearch } from "../components/plays";
 import { FAN_SITES, fanSource, fanThumb, getFanPlays } from "../fancharts";
-import { useFormat, useT } from "../i18n";
+import { useT } from "../i18n";
 import { useLiveReload } from "../live";
 import { CARDS, PLAYS_PAGE } from "../plays";
 import { headT, pageHead, SITE } from "../seo";
@@ -39,7 +39,6 @@ function FanPage() {
   const { page } = Route.useLoaderDeps();
   const { chart, count, plays } = Route.useLoaderData();
   const t = useT();
-  const format = useFormat();
   const site = FAN_SITES[chart.site];
   useLiveReload([topics.fan(chart.board)]);
   return (
@@ -69,26 +68,7 @@ function FanPage() {
           <h2 className="panel-title">{t.song.plays}</h2>
         </div>
         <PlaysFrom />
-        <div className="chart-stats-scroll">
-          <table className="song-diff-table plays-table">
-            <PlayHeadings after={[t.song.played, ""]} />
-            <tbody>
-              {plays.map((play) => (
-                <tr key={play.id}>
-                  <PlayCells play={play} />
-                  <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
-                  <td className="play-watch">
-                    {play.replay && (
-                      <Link to="/replays/$id" params={{ id: play.replay }} className="link-button">
-                        {t.song.watch}
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <PlaysTable plays={plays} />
         {!count && <p className="meta">{t.song.noPlays}</p>}
         <Pager page={page} pages={Math.ceil(count / PLAYS_PAGE)} />
       </section>

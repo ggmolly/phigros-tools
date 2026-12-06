@@ -41,7 +41,6 @@ const id = {
     key: (name: string, key: string) => `${name} (${key})`,
   },
   inspector: {
-    count: (n: number) => `${n} not`,
     type: "Jenis",
     side: "Sisi",
     x: "X",
@@ -76,7 +75,6 @@ const id = {
   lines: {
     add: "Tambah Garis",
     line: (n: number) => `Garis ${n}`,
-    notes: (n: number) => `${n} not`,
     up: "Pindah ke atas",
     down: "Pindah ke bawah",
     delete: "Hapus garis",
@@ -187,7 +185,6 @@ const id = {
     from: "Nilai awal",
     to: "Nilai akhir",
     ease: "Easing",
-    mixed: "Campuran",
     inside:
       "Posisi putar ada di dalam sebuah event: pindahkan ke awal atau akhir event untuk menaruh garis di sini.",
   },

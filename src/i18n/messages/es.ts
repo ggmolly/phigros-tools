@@ -2,7 +2,6 @@ import type { Messages } from ".";
 
 export const es = {
   tabs: {
-    overview: "Resumen",
     home: "Inicio",
     records: "Registros",
     charts: "Charts",
@@ -249,7 +248,6 @@ export const es = {
     challengedThem: (score: string, chart: string) =>
       `Lo desafiaste a superar ${score} en ${chart}`,
     challengesYou: (score: string, chart: string) => `Te desafía a superar ${score} en ${chart}`,
-    watch: "Ver",
   },
   rooms: {
     description:
@@ -285,7 +283,6 @@ export const es = {
     tooMany: "Demasiada gente está viendo esta sala, inténtalo más tarde.",
     spectating: "Espectador",
     watchers: (n: number) => `${n} viendo`,
-    watchPlay: "Ver",
     live: "En directo",
     waitingPlay: "Esperando su partida",
   },
@@ -305,8 +302,6 @@ export const es = {
     notPlayed: "Sin jugar",
     plays: "Partidas",
     watch: "Ver",
-    top: "Mejores",
-    recent: "Recientes",
     player: "Jugador",
     played: "Jugada",
     status: "Estado",
@@ -477,7 +472,6 @@ export const es = {
     lowerAccuracy: "Bajar la precisión objetivo un 0,1 %",
     raiseAccuracy: "Subir la precisión objetivo un 0,1 %",
     accuracySlider: "Control de precisión objetivo",
-    bestRank: (n: number) => `Best n.º ${n}`,
     outsideBest: (n: number) => `Fuera de los Best ${n}`,
     artistSongs: (artist: string) => `Ver canciones de ${artist}`,
     levelUnplayed: (level: string) => `${level} · aún no jugado`,
@@ -541,8 +535,6 @@ export const es = {
     pppWord: (word: string) => `“${word}” no es una de las palabras de recuperación.`,
     pppWords: (count: string) =>
       `Has escrito ${count} palabras, y la frase de recuperación tiene 16.`,
-    pppUnsupported:
-      "Este navegador no puede iniciar sesión. Actualízalo o usa una versión reciente de Chrome, Firefox o Safari.",
   },
   ppp: {
     get: "Consigue Phigros++",
@@ -582,7 +574,6 @@ export const es = {
   modsPage: {
     description:
       "Mods creados por jugadores para Phigros++. Instala uno desde la pestaña Mods de los ajustes del juego, o ábrelo en el juego desde aquí.",
-    by: (author: string) => `de ${author}`,
     updated: (date: string) => `Actualizado el ${date}`,
     verified: "Autor verificado",
     openNote:
@@ -702,11 +693,7 @@ export const es = {
     best: "Best 27",
     phi: "Phi 3",
     records: "Registros",
-    search: "Buscar canciones",
     typed: "Solo los escritos",
-    score: "Puntuación",
-    accuracy: "Precisión",
-    fc: "Full Combo",
     scoreOf: (chart: string) => `Puntuación de ${chart}`,
     accuracyOf: (chart: string) => `Precisión de ${chart}`,
     fcOf: (chart: string) => `Full Combo en ${chart}`,

@@ -57,7 +57,8 @@ function ChartRow({
   fc: boolean;
   onChange: (value: Typed) => void;
 }) {
-  const r = useT().rebuild;
+  const t = useT();
+  const r = t.rebuild;
   const name = `${chart.song.title} ${LEVELS[chart.level]}`;
   // fields keep the raw text until blur, then show the parsed record
   function commit(row: HTMLElement, combo = fc) {
@@ -82,7 +83,7 @@ function ChartRow({
         inputMode="numeric"
         pattern="\d{1,7}"
         maxLength={7}
-        placeholder={r.score}
+        placeholder={t.song.score}
         aria-label={r.scoreOf(name)}
         defaultValue={record?.score}
         onBlur={(e) => commit(e.currentTarget.parentElement!)}
@@ -308,8 +309,8 @@ export function Rebuild() {
           <input
             type="search"
             className="field search-field"
-            placeholder={r.search}
-            aria-label={r.search}
+            placeholder={t.charts.searchLabel}
+            aria-label={t.charts.searchLabel}
             value={query}
             onChange={(e) => {
               setQuery(e.currentTarget.value);
