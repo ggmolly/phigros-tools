@@ -8459,6 +8459,41 @@
      "spans": [
       {
        "code": true,
+       "text": "converter"
+      },
+      {
+       "text": ": the version of the conversion that made the "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "CONVERTER"
+      },
+      {
+       "text": " in "
+      },
+      {
+       "code": true,
+       "text": "library.lua"
+      },
+      {
+       "text": ", 1 when missing)"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "code": true,
        "text": "music.<ext>"
       },
       {
@@ -8613,6 +8648,21 @@
       },
       {
        "text": " is the same conversion for phigros.tools, which judges the replays with it: it must write the same chart, so neither changes alone."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The device keeps no chart file to convert again, so a change to what the conversion writes bumps "
+      },
+      {
+       "code": true,
+       "text": "CONVERTER"
+      },
+      {
+       "text": ": a chart converted before shows Update, and downloading it again converts it with the new one."
       }
      ]
     },
