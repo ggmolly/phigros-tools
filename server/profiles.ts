@@ -84,8 +84,9 @@ export async function addAchievement(
   song: string,
   level: string,
   score: number,
+  timing: number | null,
 ) {
-  const rank = await placeOf(tx, song, level, score);
+  const rank = await placeOf(tx, song, level, score, timing);
   await tx.insert(activity).values({ key, song, level, score, rank, at: Date.now() });
 }
 

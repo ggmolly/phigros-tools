@@ -21,7 +21,7 @@ import { log } from "./log";
 import { ffmpeg } from "./media";
 import { files, manifest } from "./pez";
 import { fold, NAME } from "./players";
-import { PASSED, told } from "./replays";
+import { byTiming, PASSED, sharper, told } from "./replays";
 import { activity, fan_bests, fan_charts, fan_replays, players } from "./schema";
 
 // fan charts (PhiZone, Phira) rank on leaderboards of their own. the site knows one from the first replay naming
@@ -493,7 +493,7 @@ export async function countFan(
         created: excluded(fan_bests.created),
         sha256: excluded(fan_bests.sha256),
       },
-      setWhere: sql`excluded.score > ${fan_bests.score}`,
+      setWhere: sql`excluded.score > ${fan_bests.score} or ${sharper(fan_bests, fan_replays)}`,
     });
   // the listed players whose best on the board the play passed, as `passedBy` for a chart of the game
   return tx
@@ -601,7 +601,7 @@ export const fanPlays = cached(
         .innerJoin(fan_replays, eq(fan_replays.sha256, fan_bests.sha256))
         .innerJoin(players, eq(players.key, fan_bests.key))
         .where(on)
-        .orderBy(desc(fan_bests.score), fan_bests.played, fan_bests.created)
+        .orderBy(desc(fan_bests.score), byTiming(fan_replays.timing), fan_bests.played, fan_bests.created)
         .limit(limit)
         .offset(offset),
       db

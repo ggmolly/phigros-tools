@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { and, count, desc, eq, gt, like, lt, lte, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, like, lt, lte, or, type SQL, sql } from "drizzle-orm";
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
 import { calculateRanking, songsOf } from "../src/metrics";
 import { totalOf } from "../src/modifiers";
@@ -42,6 +42,19 @@ export const proven = (play: Played) =>
       ),
     )
     .limit(1);
+
+// a replay tying a best's score takes its place with a better timing accuracy, which the worker sets before counting it
+export const sharper = (
+  best: { score: AnyPgColumn; sha256: AnyPgColumn },
+  of: typeof replays | typeof t.fan_replays,
+) => {
+  const timing = (sha256: SQL) => sql`(select ${of.timing} from ${of} where ${of.sha256} = ${sha256})`;
+  return sql`(excluded.score = ${best.score}
+    and ${timing(sql`excluded.sha256`)} > coalesce(${timing(sql`${best.sha256}`)}, -1))`;
+};
+
+// ties rank by timing accuracy, imported records and replays without one last
+export const byTiming = (timing: AnyPgColumn) => sql`${timing} desc nulls last`;
 
 // 0 counts verified replays and imported records, 1 verified replays only
 export type Scope = 0 | 1;
@@ -91,7 +104,7 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
         ),
       );
   const created = Date.now();
-  // a replay of the same score also replaces an imported record
+  // a replay of the same score also replaces an imported record, or one of a worse timing
   const raise = (scope: Scope, rows: Best[]) =>
     tx
       .insert(bests)
@@ -107,7 +120,8 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
           created: sql`case when excluded.score > ${bests.score} then excluded.created else ${bests.created} end`,
         },
         setWhere: sql`excluded.score > ${bests.score}
-          or (excluded.score = ${bests.score} and ${bests.sha256} is null and excluded.sha256 is not null)`,
+          or (excluded.score = ${bests.score} and ${bests.sha256} is null and excluded.sha256 is not null)
+          or ${sharper(bests, replays)}`,
       })
       .returning({ song: bests.song, level: bests.level });
   const raised = await raise(0, counted);
@@ -174,7 +188,7 @@ export async function countReplay(
           sha256: excluded(modded.sha256),
           created: excluded(modded.created),
         },
-        setWhere: sql`excluded.score > ${modded.score}`,
+        setWhere: sql`excluded.score > ${modded.score} or ${sharper(modded, replays)}`,
       });
     return { raised: false, moved: false };
   }
@@ -267,7 +281,7 @@ export const chartPlays = cached(async function chartPlays(
       .leftJoin(replays, eq(replays.sha256, b.sha256))
       .innerJoin(players, eq(players.key, b.key))
       .where(on)
-      .orderBy(desc(b.score), b.played, b.created)
+      .orderBy(desc(b.score), byTiming(replays.timing), b.played, b.created)
       .limit(limit)
       .offset(offset),
     db.select({ count: count() }).from(b).innerJoin(players, eq(players.key, b.key)).where(on),
@@ -289,17 +303,28 @@ export const chartPlays = cached(async function chartPlays(
   return { count: total!.count, plays };
 });
 
-export async function placeOf(tx: Tx, song: string, level: string, score: number) {
+// as chartPlays ranks: by score, then timing accuracy
+export async function placeOf(
+  tx: Tx,
+  song: string,
+  level: string,
+  score: number,
+  timing: number | null,
+) {
   const [{ above }] = await tx
     .select({ above: count() })
     .from(bests)
     .innerJoin(players, eq(players.key, bests.key))
+    .leftJoin(replays, eq(replays.sha256, bests.sha256))
     .where(
       and(
         eq(bests.scope, 0),
         eq(bests.song, song),
         eq(bests.level, level),
-        gt(bests.score, score),
+        or(
+          gt(bests.score, score),
+          and(eq(bests.score, score), gt(replays.timing, timing ?? -1)),
+        ),
         listed,
       ),
     );
@@ -308,12 +333,13 @@ export async function placeOf(tx: Tx, song: string, level: string, score: number
 
 export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: string) {
   const [mine] = await tx
-    .select({ score: bests.score })
+    .select({ score: bests.score, timing: replays.timing })
     .from(bests)
+    .leftJoin(replays, eq(replays.sha256, bests.sha256))
     .where(
       and(eq(bests.key, key), eq(bests.song, song), eq(bests.level, level), eq(bests.scope, 0)),
     );
-  return mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score) };
+  return mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score, mine.timing) };
 }
 
 export const PASSED = 1000; // a first play may pass a whole ranking, only so many hear of it
