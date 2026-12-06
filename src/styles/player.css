@@ -407,6 +407,13 @@
   align-self: flex-start;
   min-height: 2rem;
 }
+.player-offset-pin {
+  display: flex;
+}
+.player-offset-pin small {
+  display: block;
+  font-size: 0.8125rem;
+}
 /* The game's volume slider: thin slanted caps at both ends of the track. */
 .slider-caps {
   position: relative;

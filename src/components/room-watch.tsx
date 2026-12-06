@@ -221,6 +221,7 @@ export function RoomWatch({
           overlay={stream.overlay}
           play={play}
           live={stream.live}
+          chartKey={`${song.id}.${level}`}
         />
       ) : (
         <p className="meta">{t.rooms.waitingPlay}</p>
