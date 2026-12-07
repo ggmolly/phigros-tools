@@ -264,6 +264,9 @@ this repository: they live in `data/game/` (`server/game.ts`), so a game update 
 updater made from the APK on Google Play keeps it on the latest build; the server and the worker load each version it
 publishes within 30 seconds, and the browser gets what it needs of it from `/game.json` (`src/client.tsx`).
 
+The Phigros++ custom chapters (`scripts/publish-charts.ts`, in `data/chapters/`) join that data as they're published:
+the chart list shows their songs tagged Custom, without a song page, and they never count in RKS.
+
 ## Credits
 
 Saira, Noto Sans SC, Noto Sans KR and Noto Sans Armenian fonts under the OFL, DejaVu Sans under its own license, see `LICENSES/`. The cards use subsets of all five.

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { type CatalogSong, chapterSlug } from "../catalog";
+import { type CatalogSong, type CustomSong, chapterSlug, isCustom } from "../catalog";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS } from "../modules";
@@ -11,69 +11,103 @@ export function SongTable({
   caption,
   chapters = true,
 }: {
-  songs: CatalogSong[];
+  songs: (CatalogSong | CustomSong)[];
   caption: string;
   chapters?: boolean;
 }) {
   const t = useT();
-  const columns = ["", t.charts.song, ...(chapters ? [t.charts.chapter] : []), ...LEVELS];
+  const sp = songs.some((song) => isCustom(song) && song.sp);
+  const columns = [
+    "",
+    t.charts.song,
+    ...(chapters ? [t.charts.chapter] : []),
+    ...LEVELS,
+    ...(sp ? ["SP"] : []),
+  ];
   return (
     <Scroll label={t.charts.scrollable}>
       <table>
         <caption className="sr-only">{caption}</caption>
         <TableHead names={columns} />
         <tbody>
-          {songs.map((song) => (
-            <tr key={song.id}>
-              <td>
-                <img
-                  className="song-thumb"
-                  src={gameFile(`/covers/${song.id}.thumb.avif`)}
-                  width={48}
-                  height={27}
-                  loading="lazy"
-                  decoding="async"
-                  alt=""
-                />
-              </td>
-              <td>
-                <div className="record-song">
-                  <Link
-                    to="/charts/$id"
-                    params={{ id: song.id }}
-                    className="record-title record-pick arrow-link"
-                  >
-                    <span className="record-name">{song.title}</span>
-                    <Arrow />
-                  </Link>
-                  <Link
-                    to="/charts"
-                    search={{ q: song.artist }}
-                    className="record-artist artist-link"
-                    title={t.charts.songsBy(song.artist)}
-                  >
-                    {song.artist}
-                  </Link>
-                </div>
-              </td>
-              {chapters && (
-                <td className="meta">
-                  <ChapterLink chapter={song.chapter} className="chapter-link" />
+          {songs.map((song) => {
+            const custom = isCustom(song);
+            return (
+              <tr key={custom ? song.thumb : song.id}>
+                <td>
+                  <img
+                    className="song-thumb"
+                    src={custom ? song.thumb : gameFile(`/covers/${song.id}.thumb.avif`)}
+                    width={48}
+                    height={27}
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
                 </td>
-              )}
-              {LEVELS.map((level, index) => (
-                <td key={level} className="num">
-                  {song.constants[index] != null ? (
-                    <>
-                      <Difficulty level={level} /> {song.constants[index]!.toFixed(1)}
-                    </>
-                  ) : (
-                    EMPTY
-                  )}
+                <td>
+                  <div className="record-song">
+                    {custom ? (
+                      <span className="record-title">
+                        <span className="record-name">{song.title}</span>
+                      </span>
+                    ) : (
+                      <Link
+                        to="/charts/$id"
+                        params={{ id: song.id }}
+                        className="record-title record-pick arrow-link"
+                      >
+                        <span className="record-name">{song.title}</span>
+                        <Arrow />
+                      </Link>
+                    )}
+                    <Link
+                      to="/charts"
+                      search={{ q: song.artist }}
+                      className="record-artist artist-link"
+                      title={t.charts.songsBy(song.artist)}
+                    >
+                      {song.artist}
+                    </Link>
+                  </div>
                 </td>
-              ))}
-            </tr>
-          ))}
+                {chapters && (
+                  <td className="meta">
+                    {custom ? (
+                      <>
+                        <Difficulty level="Custom" /> {song.chapter}
+                      </>
+                    ) : (
+                      <ChapterLink chapter={song.chapter} className="chapter-link" />
+                    )}
+                  </td>
+                )}
+                {LEVELS.map((level, index) => (
+                  <td key={level} className="num">
+                    {song.constants[index] != null ? (
+                      <>
+                        <Difficulty level={level} />{" "}
+                        {custom ? song.constants[index] : song.constants[index]!.toFixed(1)}
+                      </>
+                    ) : (
+                      EMPTY
+                    )}
+                  </td>
+                ))}
+                {sp && (
+                  <td className="num">
+                    {custom && song.sp ? (
+                      <>
+                        <Difficulty level="SP" /> ?
+                      </>
+                    ) : (
+                      EMPTY
+                    )}
+                  </td>
+                )}
+              </tr>
+            );
+          })}
           {songs.length === 0 && (
             <tr>
               <td colSpan={columns.length} className="meta empty-row">

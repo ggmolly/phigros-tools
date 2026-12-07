@@ -1,4 +1,4 @@
-import type { CatalogFile } from "./catalog";
+import type { CatalogFile, CustomSong } from "./catalog";
 import type { ChartStats } from "./chartStats";
 import type { KeysFile } from "./unlocks";
 
@@ -7,6 +7,7 @@ export interface Game {
   version: string;
   files: string;
   catalog: CatalogFile;
+  customs: CustomSong[];
   palettes: Record<string, string[]>;
   avatars: Record<string, string>;
   keys: KeysFile;
