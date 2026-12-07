@@ -146,6 +146,22 @@ only goes from the game to the games of the same room, the site never sees it.
 Links to a room show a preview drawn by `server/card.tsx` like the others: the room's name over the ranking of its
 latest match, on that chart's cover.
 
+### Roadmap
+
+**Roadmap** (`/roadmap`, linked in the footer) lists what players asked for and the bugs they reported, each with
+where it stands. An idea is a thread of the Discord server's suggestions or bug-reports forum and its stage is the
+thread's tag (New, WIP, Beta, Stable, Abandoned; New, WIP, Fixed for bugs): the Discord bot tells the site every
+thread as it is with the replies under it, and puts a card under it that links to its page (`bot/roadmap.ts`,
+`server/roadmap.ts`). Ideas are picked like songs, the one read beside the list, with the stages it went through,
+their dates and the thread's replies. A message edited on Discord is edited on the site, and one deleted there is
+erased from the site's database: each change tells the whole thread again, so nothing Discord lost stays.
+
+A signed-in player upvotes suggestions, which sorts them, and posts a suggestion or a bug from the site: the bot
+opens the thread, signed with the profile's name and a link to its page. An admin moves an idea's stage from its
+page, which sets the thread's tag, and deletes a thread or a reply from there, which the bot deletes on Discord.
+Reactions and attached files aren't read, and bugs aren't upvoted. An idea's own page
+(`/roadmap/<thread id>`) is what players wrote, so it's kept out of search engines; the two lists are indexed.
+
 ### Phigros++ for iPhone and iPad
 
 **Phigros++** (`/phigrospp`) says how to install [Phigros++](../mod), and on iOS it patches the game into it: the
@@ -221,7 +237,9 @@ hasn't seen, once: what it posted is kept in `data/releases/`, so a deploy witho
 `bot/` is the site's Discord bot ([discord.js](https://discord.js.org)), a process of its own: `bun run bot`, built
 into `.output/bot/`. It shows the players with an RKS, the notes hit and the hours played as the names of three
 channels or categories, answers `/player`, `/chart` and `/rooms` with the pages' own cards, and posts the new top 10
-places, the release notes and the players who just registered (unless unlisted).
+places, the release notes and the players who just registered (unless unlisted). It also keeps the roadmap the same as
+its two forums (see Roadmap): when it starts it tells the site every thread and which ones are gone, then follows
+their messages, tags and deletions.
 
 It reads no database and no file of the site's. It asks the site (`POST /api/bot/<what>`, `server/bot.ts`) with
 requests signed like the game's, by a key the site knows as `bot_key`, and the site seals each answer with its own key
@@ -232,9 +250,10 @@ between by what the site counts; Discord lets a channel be renamed twice in 10 m
 
 To set it up: `bun bot/keys.ts` twice, for the site's pair and the bot's. The site's secret and the bot's public key go
 in `data/config.toml` (`config.example.toml`), the other halves in the bot's environment with its token and the ids of
-its server and channels (`bot.example.env`, read from `data/bot.env` by `bun run bot`). On Discord the bot needs no
-intent, Manage Channels on what it renames, and Send Messages, Embed Links, Attach Files and Mention Everyone where it
-posts. In production it's a container that mounts `.output/bot/` alone and is given `SITE_URL` (the app inside the
+its server and channels (`bot.example.env`, read from `data/bot.env` by `bun run bot`). On Discord the bot needs the
+Message Content intent (it reads the roadmap's forums), Manage Channels on what it renames, Send Messages, Embed Links,
+Attach Files and Mention Everyone where it posts, and in the two forums Send Messages, Send Messages in Threads,
+Manage Threads (it sets the tags only moderators may, and deletes threads) and Manage Messages (it deletes replies). In production it's a container that mounts `.output/bot/` alone and is given `SITE_URL` (the app inside the
 stack), `AMQP_URL` and `LOGS_URL`.
 
 ## Data

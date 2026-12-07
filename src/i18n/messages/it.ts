@@ -594,6 +594,60 @@ export const it = {
       "Le novità di ogni versione di Phigros++ e di ogni aggiornamento di phigros.tools.",
     contents: "Contenuto",
   },
+  roadmap: {
+    title: "Roadmap",
+    description:
+      "Quello che i giocatori hanno chiesto e i bug che hanno trovato, con lo stato di ciascuno. I post seguono i forum del server Discord, i voti arrivano dai giocatori che hanno effettuato l’accesso qui.",
+    forum: "Forum",
+    kinds: { suggestions: "Suggerimenti", bugs: "Segnalazioni di bug" },
+    kind: { suggestions: "Suggerimento", bugs: "Segnalazione di bug" },
+    post: { suggestions: "Pubblica un suggerimento", bugs: "Segnala un bug" },
+    stage: "Fase",
+    stages: {
+      new: "Nuovo",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Stabile",
+      fixed: "Corretto",
+      abandoned: "Abbandonato",
+    },
+    search: "Cerca nella roadmap",
+    empty: {
+      suggestions:
+        "Ancora nessun suggerimento. Pubblica il primo qui o nel forum del server Discord.",
+      bugs: "Ancora nessun bug segnalato. Segnalane uno qui o nel forum del server Discord.",
+    },
+    none: "Niente corrisponde a questi filtri.",
+    posted: (date: string) => `Pubblicato il ${date}`,
+    fromSite: "Pubblicato da phigros.tools",
+    discordId: (id: string) => `ID Discord ${id}`,
+    upvote: "Vota a favore",
+    upvoted: "Votato",
+    upvotes: (n: number) => (n === 1 ? `1 voto` : `${n} voti`),
+    replies: (n: number) => (n === 1 ? `1 risposta nel thread` : `${n} risposte nel thread`),
+    openDiscord: "Apri in Discord",
+    followsDiscord:
+      "Questo è un thread del forum del server Discord. La sua fase è il tag del thread, e ciò che viene modificato o eliminato lì viene modificato o eliminato anche qui.",
+    followsSite:
+      "Geopelia ha aperto questo thread su Discord per un post fatto qui. La sua fase è il tag del thread, e ciò che viene modificato o eliminato lì viene modificato o eliminato anche qui.",
+    setStage: "Fase, impostata come tag del thread su Discord",
+    edited: "modificato",
+    erase: "Elimina",
+    eraseReply: "Eliminare questa risposta, qui e su Discord?",
+    eraseThread: "Eliminare questo thread e le sue risposte, qui e su Discord?",
+    form: {
+      title: "Titolo",
+      body: {
+        suggestions: "Cosa dovrebbe cambiare, e perché",
+        bugs: "Cosa succede, e come farlo succedere di nuovo",
+      },
+      note: (name: string) =>
+        `Geopelia lo pubblica nel forum del server Discord, firmato ${name} con un link alla tua pagina. Una volta pubblicato resta lì: solo i moderatori del server possono rimuoverlo.`,
+      as: (name: string) => `Pubblichi come ${name}`,
+      submit: { suggestions: "Pubblica suggerimento", bugs: "Pubblica segnalazione" },
+      pending: "Pubblicato. Comparirà qui quando Geopelia avrà aperto il suo thread su Discord.",
+    },
+  },
   pppPage: {
     description:
       "Phigros con replay, stanze per giocare un chart con altri giocatori, un HUD e mod in Lua, installato come app a sé accanto al gioco. Conserva il tuo salvataggio, i record e i replay su phigros.tools, dove le tue partite contano in classifica.",

@@ -14,6 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 import type { FanSite } from "../src/fancharts";
 import type { ReplayHeader } from "../src/pigeon";
+import type { Kind, Stage } from "../src/roadmap";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
 
@@ -359,6 +360,53 @@ export const favourites = pgTable(
   "favourites",
   { player: owner(), song: text().notNull(), added: ms().notNull() },
   (t) => [primaryKey({ columns: [t.player, t.song] })],
+);
+
+// a thread of the Discord server's suggestions or bug-reports forum (server/roadmap.ts), `id` and `url` are its own
+// `path` is each stage it went through with when, `reply` the bot's card under it
+export const ideas = pgTable("ideas", {
+  id: text().primaryKey(),
+  kind: text().$type<Kind>().notNull(),
+  title: text().notNull(),
+  body: text().notNull(),
+  // its poster's Discord id with `name` their username then, or the profile that posted it from the site with
+  // `name` its name#number then
+  discord: text(),
+  player: bytes().references(() => players.key),
+  name: text().notNull(),
+  url: text().notNull(),
+  path: json<[Stage, number][]>().notNull(),
+  created: ms().notNull(),
+  reply: text(),
+});
+
+// a thread's other messages, `id` being the message's: one gone from Discord is gone from here
+export const idea_replies = pgTable(
+  "idea_replies",
+  {
+    id: text().primaryKey(),
+    idea: text()
+      .notNull()
+      .references(() => ideas.id, { onDelete: "cascade" }),
+    discord: text().notNull(),
+    name: text().notNull(),
+    body: text().notNull(),
+    at: ms().notNull(),
+    edited: ms(),
+  },
+  (t) => [index().on(t.idea, t.at)],
+);
+
+export const idea_votes = pgTable(
+  "idea_votes",
+  {
+    idea: text()
+      .notNull()
+      .references(() => ideas.id, { onDelete: "cascade" }),
+    player: owner(),
+    at: ms().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.idea, t.player] })],
 );
 
 // no address is kept, the visitor hash changes daily and only bots keep their user agent

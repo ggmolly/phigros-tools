@@ -590,6 +590,60 @@ export const es = {
     description: "Lo que trae cada versión de Phigros++ y cada actualización de phigros.tools.",
     contents: "Contenido",
   },
+  roadmap: {
+    title: "Hoja de ruta",
+    description:
+      "Lo que pidieron los jugadores y los errores que encontraron, con el estado de cada uno. Las publicaciones siguen los foros del servidor de Discord y los votos vienen de jugadores que iniciaron sesión aquí.",
+    forum: "Foro",
+    kinds: { suggestions: "Sugerencias", bugs: "Informes de errores" },
+    kind: { suggestions: "Sugerencia", bugs: "Informe de error" },
+    post: { suggestions: "Publicar una sugerencia", bugs: "Informar de un error" },
+    stage: "Etapa",
+    stages: {
+      new: "Nuevo",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Estable",
+      fixed: "Corregido",
+      abandoned: "Abandonado",
+    },
+    search: "Buscar en la hoja de ruta",
+    empty: {
+      suggestions:
+        "Aún no hay sugerencias. Publica la primera aquí o en el foro del servidor de Discord.",
+      bugs: "Aún no se ha informado de ningún error. Informa de uno aquí o en el foro del servidor de Discord.",
+    },
+    none: "Nada coincide con estos filtros.",
+    posted: (date: string) => `Publicado el ${date}`,
+    fromSite: "Publicado desde phigros.tools",
+    discordId: (id: string) => `ID de Discord ${id}`,
+    upvote: "Votar a favor",
+    upvoted: "Votado",
+    upvotes: (n: number) => (n === 1 ? `1 voto` : `${n} votos`),
+    replies: (n: number) => (n === 1 ? `1 respuesta en el hilo` : `${n} respuestas en el hilo`),
+    openDiscord: "Abrir en Discord",
+    followsDiscord:
+      "Este es un hilo del foro del servidor de Discord. Su etapa es la etiqueta del hilo, y lo que se edita o elimina allí también se edita o elimina aquí.",
+    followsSite:
+      "Geopelia abrió este hilo en Discord para una publicación hecha aquí. Su etapa es la etiqueta del hilo, y lo que se edita o elimina allí también se edita o elimina aquí.",
+    setStage: "Etapa, puesta como etiqueta del hilo en Discord",
+    edited: "editado",
+    erase: "Eliminar",
+    eraseReply: "¿Eliminar esta respuesta, aquí y en Discord?",
+    eraseThread: "¿Eliminar este hilo y sus respuestas, aquí y en Discord?",
+    form: {
+      title: "Título",
+      body: {
+        suggestions: "Qué debería cambiar y por qué",
+        bugs: "Qué ocurre y cómo hacer que vuelva a ocurrir",
+      },
+      note: (name: string) =>
+        `Geopelia lo publica en el foro del servidor de Discord, firmado como ${name} con un enlace a tu página. Una vez publicado se queda allí: solo los moderadores del servidor pueden quitarlo.`,
+      as: (name: string) => `Publicando como ${name}`,
+      submit: { suggestions: "Publicar sugerencia", bugs: "Publicar informe de error" },
+      pending: "Publicado. Aparecerá aquí cuando Geopelia haya abierto su hilo en Discord.",
+    },
+  },
   pppPage: {
     description:
       "Phigros con repeticiones, salas para jugar un chart con otros jugadores, un HUD y mods en Lua, instalado como una app propia junto al juego. Guarda tu partida, tus récords y tus repeticiones en phigros.tools, donde tus jugadas cuentan en la clasificación.",

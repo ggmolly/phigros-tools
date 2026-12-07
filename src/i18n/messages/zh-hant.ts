@@ -568,6 +568,56 @@ export const zhHant = {
     description: "Phigros++ 每個版本和 phigros.tools 每次更新帶來的內容。",
     contents: "目錄",
   },
+  roadmap: {
+    title: "路線圖",
+    description:
+      "玩家提出的建議和發現的 Bug，以及每一項的進展。貼文與 Discord 伺服器的論壇同步，按讚來自在這裡登入的玩家。",
+    forum: "論壇",
+    kinds: { suggestions: "建議", bugs: "Bug 回報" },
+    kind: { suggestions: "建議", bugs: "Bug 回報" },
+    post: { suggestions: "發布建議", bugs: "回報 Bug" },
+    stage: "階段",
+    stages: {
+      new: "新",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "穩定",
+      fixed: "已修復",
+      abandoned: "已放棄",
+    },
+    search: "搜尋路線圖",
+    empty: {
+      suggestions: "還沒有建議。在這裡或 Discord 伺服器的論壇發布第一則吧。",
+      bugs: "還沒有 Bug 回報。在這裡或 Discord 伺服器的論壇回報一個吧。",
+    },
+    none: "沒有符合這些篩選條件的內容。",
+    posted: (date: string) => `發布於 ${date}`,
+    fromSite: "發布自 phigros.tools",
+    discordId: (id: string) => `Discord ID ${id}`,
+    upvote: "按讚",
+    upvoted: "已按讚",
+    upvotes: (n: number) => `${n} 個讚`,
+    replies: (n: number) => `討論串中有 ${n} 則回覆`,
+    openDiscord: "在 Discord 中開啟",
+    followsDiscord:
+      "這是 Discord 伺服器論壇裡的一個討論串。它的階段就是討論串的標籤，那邊編輯或刪除的內容，這裡也會同樣編輯或刪除。",
+    followsSite:
+      "Geopelia 為這裡發布的內容在 Discord 上開了這個討論串。它的階段就是討論串的標籤，那邊編輯或刪除的內容，這裡也會同樣編輯或刪除。",
+    setStage: "階段，會設為 Discord 上討論串的標籤",
+    edited: "已編輯",
+    erase: "刪除",
+    eraseReply: "要在這裡和 Discord 上刪除這則回覆嗎？",
+    eraseThread: "要在這裡和 Discord 上刪除這個討論串及其回覆嗎？",
+    form: {
+      title: "標題",
+      body: { suggestions: "應該改什麼，為什麼", bugs: "發生了什麼，怎樣能再次觸發" },
+      note: (name: string) =>
+        `Geopelia 會把它發到 Discord 伺服器的論壇，署名 ${name} 並附上你的頁面連結。發布後會一直留在那裡：只有伺服器的管理員才能刪除。`,
+      as: (name: string) => `以 ${name} 的身分發布`,
+      submit: { suggestions: "發布建議", bugs: "發布 Bug 回報" },
+      pending: "已發布。等 Geopelia 在 Discord 上開好討論串後就會顯示在這裡。",
+    },
+  },
   pppPage: {
     description:
       "帶有回放、與其他玩家同玩一張譜面的房間、HUD 和 Lua 模組的 Phigros，作為獨立應用程式安裝在遊戲旁邊。它把你的存檔、成績和回放保存在 phigros.tools 上，你的成績會計入排行榜。",

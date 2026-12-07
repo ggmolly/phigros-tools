@@ -596,6 +596,60 @@ export const fr = {
       "Ce qu’apporte chaque version de Phigros++ et chaque mise à jour de phigros.tools.",
     contents: "Sommaire",
   },
+  roadmap: {
+    title: "Feuille de route",
+    description:
+      "Ce que les joueurs ont demandé et les bugs qu’ils ont trouvés, avec l’avancement de chacun. Les publications suivent les forums du serveur Discord, les votes viennent des joueurs connectés ici.",
+    forum: "Forum",
+    kinds: { suggestions: "Suggestions", bugs: "Rapports de bug" },
+    kind: { suggestions: "Suggestion", bugs: "Rapport de bug" },
+    post: { suggestions: "Publier une suggestion", bugs: "Signaler un bug" },
+    stage: "Étape",
+    stages: {
+      new: "Nouveau",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Stable",
+      fixed: "Corrigé",
+      abandoned: "Abandonné",
+    },
+    search: "Rechercher dans la feuille de route",
+    empty: {
+      suggestions:
+        "Aucune suggestion pour l’instant. Publiez la première ici ou dans le forum du serveur Discord.",
+      bugs: "Aucun bug signalé pour l’instant. Signalez-en un ici ou dans le forum du serveur Discord.",
+    },
+    none: "Rien ne correspond à ces filtres.",
+    posted: (date: string) => `Publié le ${date}`,
+    fromSite: "Publié depuis phigros.tools",
+    discordId: (id: string) => `ID Discord ${id}`,
+    upvote: "Voter pour",
+    upvoted: "Vote enregistré",
+    upvotes: (n: number) => (n <= 1 ? `${n} vote` : `${n} votes`),
+    replies: (n: number) => (n <= 1 ? `${n} réponse dans le fil` : `${n} réponses dans le fil`),
+    openDiscord: "Ouvrir dans Discord",
+    followsDiscord:
+      "C’est un fil du forum du serveur Discord. Son étape est l’étiquette du fil, et ce qui est modifié ou supprimé là-bas l’est aussi ici.",
+    followsSite:
+      "Geopelia a ouvert ce fil sur Discord pour une publication faite ici. Son étape est l’étiquette du fil, et ce qui est modifié ou supprimé là-bas l’est aussi ici.",
+    setStage: "Étape, définie comme étiquette du fil sur Discord",
+    edited: "modifié",
+    erase: "Supprimer",
+    eraseReply: "Supprimer cette réponse, ici et sur Discord ?",
+    eraseThread: "Supprimer ce fil et ses réponses, ici et sur Discord ?",
+    form: {
+      title: "Titre",
+      body: {
+        suggestions: "Ce qui devrait changer, et pourquoi",
+        bugs: "Ce qui se passe, et comment le reproduire",
+      },
+      note: (name: string) =>
+        `Geopelia la publie dans le forum du serveur Discord, signée ${name} avec un lien vers votre page. Elle y reste une fois publiée : seuls les modérateurs du serveur peuvent la retirer.`,
+      as: (name: string) => `Publication en tant que ${name}`,
+      submit: { suggestions: "Publier la suggestion", bugs: "Publier le rapport de bug" },
+      pending: "Publié. Il apparaîtra ici dès que Geopelia aura ouvert son fil sur Discord.",
+    },
+  },
   pppPage: {
     description:
       "Phigros avec des replays, des salons pour jouer un chart avec d’autres joueurs, un HUD et des mods Lua, installé comme une app à part à côté du jeu. Il garde votre save, vos records et vos replays sur phigros.tools, où vos parties comptent au classement.",

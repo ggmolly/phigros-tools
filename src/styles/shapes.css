@@ -30,7 +30,11 @@
 .stat-bar,
 .invite-code b,
 .ppp-words li,
-.podium-card {
+.podium-card,
+.vote,
+.road-pick,
+.pick-stage,
+.road-track li {
   position: relative;
   isolation: isolate;
 }
@@ -62,7 +66,11 @@
 .stat-bar::before,
 .invite-code b::before,
 .ppp-words li::after,
-.podium-card::before {
+.podium-card::before,
+.vote::before,
+.road-pick::before,
+.pick-stage::before,
+.road-track li::before {
   content: "";
   position: absolute;
   inset: 0;

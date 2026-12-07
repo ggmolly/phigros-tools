@@ -21,6 +21,9 @@ const schema = v.object({
   PLAYERS_CHANNEL: v.string(),
   NOTES_CHANNEL: v.string(),
   HOURS_CHANNEL: v.string(),
+  // the forums whose threads are the site's roadmap (bot/roadmap.ts)
+  SUGGESTIONS_CHANNEL: v.string(),
+  BUGS_CHANNEL: v.string(),
 });
 
 export const config = v.parse(schema, process.env);

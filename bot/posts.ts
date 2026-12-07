@@ -209,7 +209,8 @@ const CHANNELS = {
   player: config.NEWCOMERS_CHANNEL,
 };
 
-export async function send(client: Client, post: Post) {
+// the roadmap's own are bot/roadmap.ts's
+export async function send(client: Client, post: Exclude<Post, { t: "idea" | "stage" | "erase" }>) {
   const message =
     post.t === "rank"
       ? await rank(post)

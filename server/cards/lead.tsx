@@ -1,8 +1,11 @@
 "use no memo";
 
+import { en } from "../../src/i18n/messages/en";
 import type { Mod } from "../../src/mods";
 import { releaseTag } from "../../src/release";
 import type { Release } from "../../src/releases";
+import { type Idea, stageInk } from "../../src/roadmap";
+import { DISCORD_MARK } from "../../src/site";
 import { cached, today } from "../cache";
 import {
   Chip,
@@ -209,3 +212,73 @@ const modsCard = cached(async (mods: Mod[], _day: string) => {
   ]);
   return render(<ModsCard mods={mods} posters={posters} backdrop={backdrop!} />);
 }, drawn);
+
+// an idea of the roadmap: its title, who posted it, what it says, then where it stands on slabs like the page's
+function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: string }) {
+  const [fill, ink] = stageInk(idea.kind, idea.stage);
+  const said = en.roadmap;
+  return (
+    <Frame date={new Date(idea.path[0]![1])} backdrop={backdrop}>
+      <div style={{ display: "flex", flexDirection: "column", marginTop: 40, paddingLeft: 64 }}>
+        <span
+          style={{
+            display: "block",
+            lineClamp: 2,
+            width: 1040,
+            fontSize: idea.title.length > 34 ? 56 : 76,
+            fontWeight: 300,
+            lineHeight: 1.1,
+          }}
+        >
+          {idea.title}
+        </span>
+        <div style={{ ...row, gap: 12, marginTop: 16, fontSize: 30, color: DIM }}>
+          {idea.by.discord && (
+            <svg width={32} height={32} viewBox="0 0 24 24" fill={DIM} aria-hidden="true">
+              <path d={DISCORD_MARK} />
+            </svg>
+          )}
+          <span>{idea.by.name}</span>
+        </div>
+        <span
+          style={{
+            display: "block",
+            lineClamp: 2,
+            width: 900,
+            marginTop: 20,
+            fontSize: 26,
+            lineHeight: 1.35,
+            color: DIM,
+          }}
+        >
+          {idea.body.replace(/\s+/g, " ")}
+        </span>
+      </div>
+      <div style={{ ...row, gap: 12, position: "absolute", left: 70, bottom: 84 }}>
+        <Para fill={fill} style={{ height: 60, paddingLeft: 30, paddingRight: 30 }}>
+          <span style={{ fontSize: 30, fontWeight: 500, color: ink }}>
+            {said.stages[idea.stage]}
+          </span>
+        </Para>
+        {[
+          said.kind[idea.kind],
+          ...(idea.kind === "suggestions" ? [said.upvotes(idea.votes)] : []),
+          said.replies(idea.replies.length),
+        ].map((fact) => (
+          <Para
+            key={fact}
+            fill="rgba(6,3,8,.78)"
+            style={{ height: 60, paddingLeft: 30, paddingRight: 30 }}
+          >
+            <span style={{ fontSize: 30 }}>{fact}</span>
+          </Para>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+export const renderIdeaCard = cached(
+  async (idea: Idea) => render(<IdeaCard idea={idea} backdrop={await defaultFog()} />),
+  drawn,
+);

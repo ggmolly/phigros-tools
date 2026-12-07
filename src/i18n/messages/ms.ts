@@ -594,6 +594,59 @@ export const ms = {
     description: "Apa yang dibawa oleh setiap versi Phigros++ dan setiap kemas kini phigros.tools.",
     contents: "Kandungan",
   },
+  roadmap: {
+    title: "Pelan hala tuju",
+    description:
+      "Perkara yang diminta pemain dan pepijat yang mereka temui, berserta perkembangan setiap satunya. Hantaran mengikut forum pelayan Discord, dan undian datang daripada pemain yang log masuk di sini.",
+    forum: "Forum",
+    kinds: { suggestions: "Cadangan", bugs: "Laporan pepijat" },
+    kind: { suggestions: "Cadangan", bugs: "Laporan pepijat" },
+    post: { suggestions: "Hantar cadangan", bugs: "Laporkan pepijat" },
+    stage: "Peringkat",
+    stages: {
+      new: "Baharu",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Stabil",
+      fixed: "Dibaiki",
+      abandoned: "Ditinggalkan",
+    },
+    search: "Cari dalam pelan hala tuju",
+    empty: {
+      suggestions: "Belum ada cadangan. Hantar yang pertama di sini atau di forum pelayan Discord.",
+      bugs: "Belum ada pepijat yang dilaporkan. Laporkan di sini atau di forum pelayan Discord.",
+    },
+    none: "Tiada yang sepadan dengan penapis ini.",
+    posted: (date: string) => `Dihantar pada ${date}`,
+    fromSite: "Dihantar dari phigros.tools",
+    discordId: (id: string) => `ID Discord ${id}`,
+    upvote: "Undi",
+    upvoted: "Telah diundi",
+    upvotes: (n: number) => `${n} undian`,
+    replies: (n: number) => `${n} balasan dalam bebenang`,
+    openDiscord: "Buka di Discord",
+    followsDiscord:
+      "Ini ialah bebenang daripada forum pelayan Discord. Peringkatnya ialah tag bebenang itu, dan apa yang disunting atau dipadam di sana turut disunting atau dipadam di sini.",
+    followsSite:
+      "Geopelia membuka bebenang ini di Discord untuk hantaran yang dibuat di sini. Peringkatnya ialah tag bebenang itu, dan apa yang disunting atau dipadam di sana turut disunting atau dipadam di sini.",
+    setStage: "Peringkat, ditetapkan sebagai tag bebenang di Discord",
+    edited: "disunting",
+    erase: "Padam",
+    eraseReply: "Padam balasan ini, di sini dan di Discord?",
+    eraseThread: "Padam bebenang ini dan balasannya, di sini dan di Discord?",
+    form: {
+      title: "Tajuk",
+      body: {
+        suggestions: "Apa yang patut berubah, dan sebabnya",
+        bugs: "Apa yang berlaku, dan cara membuatnya berlaku lagi",
+      },
+      note: (name: string) =>
+        `Geopelia menghantarnya di forum pelayan Discord, atas nama ${name} dengan pautan ke halaman anda. Selepas dihantar, ia kekal di sana: hanya moderator pelayan boleh membuangnya.`,
+      as: (name: string) => `Menghantar sebagai ${name}`,
+      submit: { suggestions: "Hantar cadangan", bugs: "Hantar laporan pepijat" },
+      pending: "Dihantar. Ia dipaparkan di sini selepas Geopelia membuka bebenangnya di Discord.",
+    },
+  },
   pppPage: {
     description:
       "Phigros dengan main semula, bilik untuk memainkan carta bersama pemain lain, HUD dan mod Lua, dipasang sebagai aplikasi tersendiri di sebelah permainan. Ia menyimpan save, rekod dan main semula anda di phigros.tools, tempat permainan anda dikira di papan pendahulu.",

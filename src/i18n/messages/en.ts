@@ -583,6 +583,59 @@ export const en = {
     description: "What each release of Phigros++ and each update of phigros.tools brings.",
     contents: "Contents",
   },
+  roadmap: {
+    title: "Roadmap",
+    description:
+      "What players asked for and the bugs they found, with where each one stands. Posts follow the Discord server's forums, upvotes come from players signed in here.",
+    forum: "Forum",
+    kinds: { suggestions: "Suggestions", bugs: "Bug reports" },
+    kind: { suggestions: "Suggestion", bugs: "Bug report" },
+    post: { suggestions: "Post a suggestion", bugs: "Report a bug" },
+    stage: "Stage",
+    stages: {
+      new: "New",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Stable",
+      fixed: "Fixed",
+      abandoned: "Abandoned",
+    },
+    search: "Search the roadmap",
+    empty: {
+      suggestions: "No suggestion yet. Post the first one here or in the Discord server's forum.",
+      bugs: "No bug reported yet. Report one here or in the Discord server's forum.",
+    },
+    none: "Nothing matches these filters.",
+    posted: (date: string) => `Posted ${date}`,
+    fromSite: "Posted from phigros.tools",
+    discordId: (id: string) => `Discord ID ${id}`,
+    upvote: "Upvote",
+    upvoted: "Upvoted",
+    upvotes: (n: number) => (n === 1 ? "1 upvote" : `${n} upvotes`),
+    replies: (n: number) => (n === 1 ? "1 reply in the thread" : `${n} replies in the thread`),
+    openDiscord: "Open in Discord",
+    followsDiscord:
+      "This is a thread of the Discord server's forum. Its stage is the thread's tag, and what is edited or deleted there is edited or deleted here.",
+    followsSite:
+      "Geopelia opened this thread on Discord for a post made here. Its stage is the thread's tag, and what is edited or deleted there is edited or deleted here.",
+    setStage: "Stage, set as the thread's tag on Discord",
+    edited: "edited",
+    erase: "Delete",
+    eraseReply: "Delete this reply, here and on Discord?",
+    eraseThread: "Delete this thread and its replies, here and on Discord?",
+    form: {
+      title: "Title",
+      body: {
+        suggestions: "What should change, and why",
+        bugs: "What happens, and how to make it happen again",
+      },
+      note: (name: string) =>
+        `Geopelia posts it in the Discord server's forum, signed ${name} with a link to your page. It stays there once posted: only the server's moderators can remove it.`,
+      as: (name: string) => `Posting as ${name}`,
+      submit: { suggestions: "Post suggestion", bugs: "Post bug report" },
+      pending: "Posted. It shows here once Geopelia has opened its thread on Discord.",
+    },
+  },
   pppPage: {
     description:
       "Phigros with replays, rooms to play a chart with other players, a HUD and Lua mods, installed as its own app next to the game. It keeps your save, records and replays on phigros.tools, where your plays count on the leaderboard.",
