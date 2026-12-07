@@ -1,5 +1,4 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   type CatalogSong,
   canonicalSongId,
@@ -9,17 +8,16 @@ import {
   songLevels,
 } from "../catalog";
 import { bpmRange, type ChartStats, getSongDetails } from "../chartStats";
-import { Arrow } from "../components/arrow";
-import { ChartGlance, chartsOf, mmss } from "../components/chart-overview";
+import { ChartGlance, ChartStatsPanel, chartsOf, mmss } from "../components/chart-overview";
 import { Page } from "../components/chrome";
 import { FavouriteStar } from "../components/favourites";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
-import { Difficulty, EMPTY, Rank, score7, TableHead } from "../components/primitives";
-import { ChapterLink } from "../components/song-table";
+import { Difficulty, Rank, score7, TableHead } from "../components/primitives";
+import { ChapterLink, related, SongLinks, SongPager } from "../components/song-table";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
-import { type Messages, messagesOf } from "../i18n/messages";
+import { messagesOf } from "../i18n/messages";
 import { calculateRanking } from "../metrics";
 import { LEVELS, type LevelName } from "../modules";
 import { getChartPlays, type Play } from "../plays";
@@ -36,43 +34,6 @@ import {
   SITE,
   SITE_NAME,
 } from "../seo";
-
-// every field comes from the game's own chart files (scripts/build-chart-stats.ts)
-const STAT_ROWS: [
-  keyof Messages["song"]["stats"],
-  (s: ChartStats, t: Messages) => string,
-  boolean?,
-][] = [
-  ["notes", (s) => String(s.notes)],
-  ["tap", (s) => String(s.tap)],
-  ["drag", (s) => String(s.drag)],
-  ["hold", (s) => String(s.hold)],
-  ["flick", (s) => String(s.flick)],
-  ["length", (s) => mmss(s.lengthSec)],
-  ["bpm", bpmRange],
-  ["avgDensity", (s) => `${s.avgNps.toFixed(1)}/s`, true],
-  ["peakDensity", (s) => `${s.peakNps}/s`, true],
-  ["longestGap", (s) => `${s.longestGapSec.toFixed(1)}s`, true],
-  [
-    "holdTime",
-    (s) =>
-      `${mmss(s.holdSec)} (${s.lengthSec > 0 ? Math.round((s.holdSec / s.lengthSec) * 100) : 0}%)`,
-    true,
-  ],
-  ["chords", (s) => String(s.chordCount), true],
-  [
-    "largestChord",
-    (s, t) => (s.maxChord === 1 ? t.song.chordOne : t.song.chordMany)(s.maxChord),
-    true,
-  ],
-  ["notesPerLine", (s) => (s.notes / s.lines).toFixed(1), true],
-  ["judgeLines", (s) => String(s.lines), true],
-  ["aboveBelow", (s) => `${s.above} / ${s.below}`, true],
-  ["speedChanges", (s) => String(s.speedChanges), true],
-  ["scrollSpeed", (s) => `${s.speedMin}×–${s.speedMax}×`, true],
-  ["motionEvents", (s) => String(s.motionEvents), true],
-];
-const GROUP_STARTS = new Set(["length", "chords", "notesPerLine"]);
 
 const list = (items: string[], locale: Locale) =>
   new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
@@ -233,35 +194,6 @@ function SongNotFound() {
   );
 }
 
-// starts after `song` in catalog order so neighbouring pages link to different songs
-function related(song: CatalogSong, match: (other: CatalogSong) => boolean, limit = 8) {
-  const start = catalogSongs.indexOf(song);
-  return [...catalogSongs.slice(start + 1), ...catalogSongs.slice(0, start)]
-    .filter(match)
-    .slice(0, limit);
-}
-
-function SongLinks({ heading, songs }: { heading: string; songs: CatalogSong[] }) {
-  if (!songs.length) return null;
-  return (
-    <section className="panel song-links">
-      <div className="panel-head">
-        <h2 className="panel-title">{heading}</h2>
-      </div>
-      <ul>
-        {songs.map((other) => (
-          <li key={other.id}>
-            <Link to="/charts/$id" params={{ id: other.id }}>
-              <span className="record-title">{other.title}</span>
-              <span className="record-artist">{other.artist}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
 function YourRecords({ song }: { song: CatalogSong }) {
   const { loaded } = useSave();
   const t = useT();
@@ -391,34 +323,7 @@ function SongPage() {
   const { stats, tops } = Route.useLoaderData();
   const charts = chartsOf(song, stats);
   const { loaded, credential } = useSave();
-  const index = catalogSongs.findIndex((entry) => entry.id === song.id);
-  const previous = catalogSongs[(index - 1 + catalogSongs.length) % catalogSongs.length]!;
-  const next = catalogSongs[(index + 1) % catalogSongs.length]!;
-  const sameChapter = related(song, (other) => other.chapter === song.chapter);
-  const sameArtist = related(song, (other) => other.artist === song.artist);
-  const navigate = useNavigate();
   const t = useT();
-  // ← and → step through the catalog like the pager, unless a field or a modified shortcut wants the key
-  useEffect(() => {
-    function onKey(event: KeyboardEvent) {
-      const step = { ArrowLeft: previous, ArrowRight: next }[event.key];
-      const target = event.target as HTMLElement;
-      if (
-        !step ||
-        event.defaultPrevented ||
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey
-      )
-        return;
-      if (target.closest("input, textarea, select, [contenteditable], dialog[open]")) return;
-      event.preventDefault();
-      void navigate({ to: "/charts/$id", params: { id: step.id } });
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [navigate, previous, next]);
   return (
     <Page>
       <p className="meta breadcrumb">
@@ -456,96 +361,25 @@ function SongPage() {
               )}
             </div>
           </section>
-          <SongLinks heading={t.song.moreFrom(song.chapter)} songs={sameChapter} />
-          <SongLinks heading={t.song.moreBy(song.artist)} songs={sameArtist} />
+          <SongLinks
+            heading={t.song.moreFrom(song.chapter)}
+            songs={related(song, catalogSongs, (other) => other.chapter === song.chapter)}
+          />
+          <SongLinks
+            heading={t.song.moreBy(song.artist)}
+            songs={related(song, catalogSongs, (other) => other.artist === song.artist)}
+          />
         </div>
         <div className="song-side">
           <section className="song-scroll" aria-label={t.song.scrollLabel}>
             {loaded && <YourRecords song={song} />}
-            <ChartGlance id={song.id} charts={charts} />
-            {stats && (
-              <section className="panel chart-stats">
-                <div className="panel-head">
-                  <h2 className="panel-title">{t.song.chartStats}</h2>
-                </div>
-                <div className="chart-stats-scroll">
-                  <table className="song-diff-table">
-                    <thead>
-                      <tr>
-                        <th scope="col">
-                          <span className="sr-only">{t.song.metric}</span>
-                        </th>
-                        {LEVELS.map(
-                          (level, levelIndex) =>
-                            song.constants[levelIndex] != null && (
-                              <th key={level} scope="col">
-                                <Difficulty level={level} />
-                              </th>
-                            ),
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {STAT_ROWS.map(([key, format, help]) => (
-                        <tr key={key} className={GROUP_STARTS.has(key) ? "row-group" : undefined}>
-                          <td className="meta">
-                            {t.song.stats[key]}
-                            {help && (
-                              <abbr
-                                className="stat-help"
-                                title={t.song.help[key as keyof Messages["song"]["help"]]}
-                              >
-                                ?
-                              </abbr>
-                            )}
-                          </td>
-                          {LEVELS.map(
-                            (level, levelIndex) =>
-                              song.constants[levelIndex] != null && (
-                                <td key={level} className="num">
-                                  {stats[levelIndex] ? format(stats[levelIndex]!, t) : EMPTY}
-                                </td>
-                              ),
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </section>
-            )}
+            <ChartGlance song={song} charts={charts} />
+            <ChartStatsPanel charts={charts} />
             <TopPlays id={song.id} tops={tops} />
             {!loaded && <YourRecords song={song} />}
           </section>
           {/* outside the scroll area so it stays in place from one song to the next */}
-          <nav className="song-pager" aria-label={t.song.adjacent}>
-            <Link
-              to="/charts/$id"
-              params={{ id: previous.id }}
-              className="arrow-row import-option song-pager-prev"
-            >
-              <span className="arrow-chip">
-                <Arrow />
-              </span>
-              <span>
-                <span className="import-description">{t.song.previous}</span>
-                <strong>{previous.title}</strong>
-              </span>
-            </Link>
-            <Link
-              to="/charts/$id"
-              params={{ id: next.id }}
-              className="arrow-row import-option song-pager-next"
-            >
-              <span>
-                <span className="import-description">{t.song.next}</span>
-                <strong>{next.title}</strong>
-              </span>
-              <span className="arrow-chip">
-                <Arrow />
-              </span>
-            </Link>
-          </nav>
+          <SongPager song={song} songs={catalogSongs} />
         </div>
       </div>
     </Page>

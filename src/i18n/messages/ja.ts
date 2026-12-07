@@ -339,6 +339,9 @@ export const ja = {
     chordOne: (n: number) => `${n} ノーツ`,
     chordMany: (n: number) => `${n} ノーツ`,
     chartConstant: "譜面定数",
+    chartLevel: "譜面レベル",
+    customRecords:
+      "カスタムチャプターの曲の記録は Phigros++ がゲーム内に保存し、RKS には一切含まれません。",
     topPlays: "トッププレイ",
     fullLeaderboards: "各譜面のベストプレイ。ランキング全体：",
     recordsCta:

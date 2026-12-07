@@ -11,7 +11,6 @@ import {
   catalogTotal,
   chapterSearchText,
   customChapters,
-  customParams,
   customSongs,
   isCustom,
   searchFold,
@@ -20,7 +19,7 @@ import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { useFavourites } from "../components/favourites";
 import { Difficulty, DifficultyFilter, Group, Select, Switch } from "../components/primitives";
-import { SongTable } from "../components/song-table";
+import { SongLink, SongTable } from "../components/song-table";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
@@ -203,10 +202,10 @@ function ChartsPage() {
           <p className="meta">{t.favourites.empty}</p>
         ) : view === "gallery" ? (
           <ul className="gallery" aria-label={t.charts.covers}>
-            {rows.map((song) =>
-              isCustom(song) ? (
-                <li key={song.thumb}>
-                  <div className="gallery-card">
+            {rows.map((song) => (
+              <li key={isCustom(song) ? song.folder : song.id}>
+                <SongLink song={song} className="gallery-card">
+                  {isCustom(song) ? (
                     <img
                       src={song.thumb}
                       width={256}
@@ -215,12 +214,7 @@ function ChartsPage() {
                       decoding="async"
                       alt=""
                     />
-                    <GalleryInfo song={song} />
-                  </div>
-                </li>
-              ) : (
-                <li key={song.id}>
-                  <Link to="/charts/$id" params={{ id: song.id }} className="gallery-card">
+                  ) : (
                     <img
                       src={gameFile(`/covers/${song.id}.thumb.avif`)}
                       srcSet={`${gameFile(`/covers/${song.id}.thumb.avif`)} 256w, ${gameFile(`/covers/${song.id}.avif`)} 1024w`}
@@ -231,11 +225,11 @@ function ChartsPage() {
                       decoding="async"
                       alt=""
                     />
-                    <GalleryInfo song={song} />
-                  </Link>
-                </li>
-              ),
-            )}
+                  )}
+                  <GalleryInfo song={song} />
+                </SongLink>
+              </li>
+            ))}
             {rows.length === 0 && <li className="meta empty-row">{t.charts.empty}</li>}
           </ul>
         ) : (

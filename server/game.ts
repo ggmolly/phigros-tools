@@ -3,6 +3,7 @@ import { brotliCompressSync, gzipSync } from "node:zlib";
 import { inArray } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { type CustomSong, catalogSongs } from "../src/catalog";
+import type { ChartStats } from "../src/chartStats";
 import { type Game, game, setGame } from "../src/game";
 import { LEVELS } from "../src/modules";
 import type { Tally } from "../src/pigeon";
@@ -70,26 +71,32 @@ type ChapterIndex = {
   files: Record<string, string>;
 };
 
-function customSongs(indexes: string[]): CustomSong[] {
-  return indexes.flatMap((file) => {
-    const { code, title, songs, files }: ChapterIndex = JSON.parse(readFileSync(file, "utf8"));
-    return songs.map((song) => {
+// a chapter's songs for the browser, and their chart stats by the url of their folder for the server
+function customChapters(dirs: string[]) {
+  const songs: CustomSong[] = [];
+  const stats: Record<string, (ChartStats | null)[]> = {};
+  for (const dir of dirs) {
+    const index: ChapterIndex = JSON.parse(readFileSync(`${dir}/index.json`, "utf8"));
+    const levels: (ChartStats | null)[][] = JSON.parse(readFileSync(`${dir}/stats.json`, "utf8"));
+    index.songs.forEach((song, place) => {
       // publish-charts.ts writes a song's files to the folder of its cover.jpg, its thumb.avif there too
-      const folder = `/chapters/${[code, ...song.cover.split("/").slice(0, -1)].map(encodeURIComponent).join("/")}/`;
-      return {
+      const folder = `/chapters/${[index.code, ...song.cover.split("/").slice(0, -1)].map(encodeURIComponent).join("/")}/`;
+      songs.push({
         title: song.title,
         artist: song.artist,
         illustrator: song.illustrator,
-        chapter: title,
-        code,
+        chapter: index.title,
+        code: index.code,
         folder,
-        thumb: `${folder}thumb.avif?v=${files[song.cover]!.slice(0, 8)}`,
+        thumb: `${folder}thumb.avif?v=${index.files[song.cover]!.slice(0, 8)}`,
         constants: LEVELS.map((level) => song.levels[level]?.difficulty ?? null),
         charters: LEVELS.map((level) => song.levels[level]?.charter ?? null),
         sp: song.levels.SP?.charter,
-      };
+      });
+      stats[folder] = levels[place]!;
     });
-  });
+  }
+  return { songs, stats };
 }
 
 // made and compressed once per version
@@ -98,19 +105,26 @@ export let gameJson = { json: "", br: new Uint8Array(), gzip: new Uint8Array() }
 // reloads when the link (or, without the updater, the catalog) or a custom chapter changed, returns whether it did
 export function loadGame(): boolean {
   const files = `${realpathSync(GAME_DIR)}:${statSync(`${GAME_DIR}/catalog.json`).mtimeMs}`;
-  // rsync makes a chapter's folder before its index.json
-  const indexes = existsSync(CHAPTERS)
+  // rsync makes a chapter's folder before its files
+  const chapters = existsSync(CHAPTERS)
     ? readdirSync(CHAPTERS)
         .sort()
-        .map((code) => `${CHAPTERS}/${code}/index.json`)
-        .filter((file) => existsSync(file))
+        .map((code) => `${CHAPTERS}/${code}`)
+        .filter((dir) => existsSync(`${dir}/index.json`) && existsSync(`${dir}/stats.json`))
     : [];
-  const seen = [files, ...indexes.map((file) => statSync(file).mtimeMs)].join(":");
+  const seen = [
+    files,
+    ...chapters.flatMap((dir) => [
+      statSync(`${dir}/index.json`).mtimeMs,
+      statSync(`${dir}/stats.json`).mtimeMs,
+    ]),
+  ].join(":");
   if (seen === loaded) return false;
+  const customs = customChapters(chapters);
   const browser = {
     files: Bun.hash(files).toString(36),
     catalog: read("catalog.json"),
-    customs: customSongs(indexes),
+    customs: customs.songs,
     palettes: read("palettes.json"),
     avatars: read("avatars.json"),
     keys: read("keys.json"),
@@ -123,6 +137,7 @@ export function loadGame(): boolean {
     ...browser,
     accents: read("accents.json"),
     chartStats: read("chart-stats.json").songs,
+    customStats: customs.stats,
   } satisfies Game);
   loaded = seen;
   log.info("game.loaded", { game: game().catalog.manifest.gameVersion, version });

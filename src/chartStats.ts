@@ -41,6 +41,10 @@ export const getSongDetails = createServerFn({ method: "GET" })
     };
   });
 
+// a custom song's, by the url of its folder (server/game.ts)
+export const getCustomStats = createServerFn({ method: "GET" })
+  .validator((folder: string) => folder)
+  .handler(({ data: folder }) => game().customStats![folder] ?? null);
 export interface ChartRow {
   song: string;
   level: number;

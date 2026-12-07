@@ -47,7 +47,8 @@ import { Route as LeaderboardFanIdRouteImport } from './routes/leaderboard_.fan.
 import { Route as ModsOwnerNameRouteImport } from './routes/mods.$owner.$name'
 import { Route as ChartsIdPlayLevelRouteImport } from './routes/charts.$id_.play.$level'
 import { Route as ChartsIdPlaysLevelRouteImport } from './routes/charts.$id_.plays.$level'
-import { Route as ChartsCustomChapterSongLevelRouteImport } from './routes/charts.custom.$chapter.$song.$level'
+import { Route as ChartsCustomChapterSongRouteImport } from './routes/charts.custom.$chapter.$song'
+import { Route as ChartsCustomChapterSongPlayLevelRouteImport } from './routes/charts.custom.$chapter.$song_.play.$level'
 
 const ToolRoute = ToolRouteImport.update({
   id: '/_tool',
@@ -238,10 +239,15 @@ const ChartsIdPlaysLevelRoute = ChartsIdPlaysLevelRouteImport.update({
   path: '/charts/$id/plays/$level',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ChartsCustomChapterSongLevelRoute =
-  ChartsCustomChapterSongLevelRouteImport.update({
-    id: '/charts/custom/$chapter/$song/$level',
-    path: '/charts/custom/$chapter/$song/$level',
+const ChartsCustomChapterSongRoute = ChartsCustomChapterSongRouteImport.update({
+  id: '/charts/custom/$chapter/$song',
+  path: '/charts/custom/$chapter/$song',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChartsCustomChapterSongPlayLevelRoute =
+  ChartsCustomChapterSongPlayLevelRouteImport.update({
+    id: '/charts/custom/$chapter/$song_/play/$level',
+    path: '/charts/custom/$chapter/$song/play/$level',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -283,7 +289,8 @@ export interface FileRoutesByFullPath {
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
-  '/charts/custom/$chapter/$song/$level': typeof ChartsCustomChapterSongLevelRoute
+  '/charts/custom/$chapter/$song': typeof ChartsCustomChapterSongRoute
+  '/charts/custom/$chapter/$song/play/$level': typeof ChartsCustomChapterSongPlayLevelRoute
 }
 export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
@@ -321,7 +328,8 @@ export interface FileRoutesByTo {
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
-  '/charts/custom/$chapter/$song/$level': typeof ChartsCustomChapterSongLevelRoute
+  '/charts/custom/$chapter/$song': typeof ChartsCustomChapterSongRoute
+  '/charts/custom/$chapter/$song/play/$level': typeof ChartsCustomChapterSongPlayLevelRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -363,7 +371,8 @@ export interface FileRoutesById {
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
   '/charts/$id_/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id_/plays/$level': typeof ChartsIdPlaysLevelRoute
-  '/charts/custom/$chapter/$song/$level': typeof ChartsCustomChapterSongLevelRoute
+  '/charts/custom/$chapter/$song': typeof ChartsCustomChapterSongRoute
+  '/charts/custom/$chapter/$song_/play/$level': typeof ChartsCustomChapterSongPlayLevelRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -405,7 +414,8 @@ export interface FileRouteTypes {
     | '/mods/$owner/$name'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
-    | '/charts/custom/$chapter/$song/$level'
+    | '/charts/custom/$chapter/$song'
+    | '/charts/custom/$chapter/$song/play/$level'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
@@ -443,7 +453,8 @@ export interface FileRouteTypes {
     | '/mods/$owner/$name'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
-    | '/charts/custom/$chapter/$song/$level'
+    | '/charts/custom/$chapter/$song'
+    | '/charts/custom/$chapter/$song/play/$level'
   id:
     | '__root__'
     | '/_tool'
@@ -484,7 +495,8 @@ export interface FileRouteTypes {
     | '/mods/$owner/$name'
     | '/charts/$id_/play/$level'
     | '/charts/$id_/plays/$level'
-    | '/charts/custom/$chapter/$song/$level'
+    | '/charts/custom/$chapter/$song'
+    | '/charts/custom/$chapter/$song_/play/$level'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -518,7 +530,8 @@ export interface RootRouteChildren {
   ModsOwnerNameRoute: typeof ModsOwnerNameRoute
   ChartsIdPlayLevelRoute: typeof ChartsIdPlayLevelRoute
   ChartsIdPlaysLevelRoute: typeof ChartsIdPlaysLevelRoute
-  ChartsCustomChapterSongLevelRoute: typeof ChartsCustomChapterSongLevelRoute
+  ChartsCustomChapterSongRoute: typeof ChartsCustomChapterSongRoute
+  ChartsCustomChapterSongPlayLevelRoute: typeof ChartsCustomChapterSongPlayLevelRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -789,11 +802,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChartsIdPlaysLevelRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/charts/custom/$chapter/$song/$level': {
-      id: '/charts/custom/$chapter/$song/$level'
-      path: '/charts/custom/$chapter/$song/$level'
-      fullPath: '/charts/custom/$chapter/$song/$level'
-      preLoaderRoute: typeof ChartsCustomChapterSongLevelRouteImport
+    '/charts/custom/$chapter/$song': {
+      id: '/charts/custom/$chapter/$song'
+      path: '/charts/custom/$chapter/$song'
+      fullPath: '/charts/custom/$chapter/$song'
+      preLoaderRoute: typeof ChartsCustomChapterSongRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/charts/custom/$chapter/$song_/play/$level': {
+      id: '/charts/custom/$chapter/$song_/play/$level'
+      path: '/charts/custom/$chapter/$song/play/$level'
+      fullPath: '/charts/custom/$chapter/$song/play/$level'
+      preLoaderRoute: typeof ChartsCustomChapterSongPlayLevelRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -872,7 +892,8 @@ const rootRouteChildren: RootRouteChildren = {
   ModsOwnerNameRoute: ModsOwnerNameRoute,
   ChartsIdPlayLevelRoute: ChartsIdPlayLevelRoute,
   ChartsIdPlaysLevelRoute: ChartsIdPlaysLevelRoute,
-  ChartsCustomChapterSongLevelRoute: ChartsCustomChapterSongLevelRoute,
+  ChartsCustomChapterSongRoute: ChartsCustomChapterSongRoute,
+  ChartsCustomChapterSongPlayLevelRoute: ChartsCustomChapterSongPlayLevelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

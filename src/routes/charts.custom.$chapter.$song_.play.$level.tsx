@@ -1,10 +1,9 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { chapterSlug, customLevels, customParams, customSongs } from "../catalog";
+import { customLevels, customParams, customSong } from "../catalog";
 import { BackLink } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
 import { Page } from "../components/chrome";
-import { Difficulty } from "../components/primitives";
 import { texturesOf } from "../fancharts";
 import { fetchBytes } from "../game";
 import { useT } from "../i18n";
@@ -13,12 +12,10 @@ import { type Chart, parseChart } from "../player/chart";
 import { decodePhc } from "../player/phc";
 import { headT, pageMeta } from "../seo";
 
-// a song of a Phigros++ custom chapter: its credits and its charts in the site's player, nothing ranked
-export const Route = createFileRoute("/charts/custom/$chapter/$song/$level")({
+// a custom chapter song's chart in the site's player
+export const Route = createFileRoute("/charts/custom/$chapter/$song_/play/$level")({
   loader: ({ params }) => {
-    const song = customSongs.find(
-      (song) => song.code === params.chapter && chapterSlug(song.title) === params.song,
-    );
+    const song = customSong(params.chapter, params.song);
     if (!song || !customLevels(song).includes(params.level)) throw notFound();
     return song;
   },
@@ -32,7 +29,7 @@ export const Route = createFileRoute("/charts/custom/$chapter/$song/$level")({
         description: loaderData
           ? t.seo.playDescription(params.level, loaderData.title, loaderData.artist, "")
           : t.seo.playFallbackDescription,
-        path: `/charts/custom/${params.chapter}/${encodeURIComponent(params.song)}/${params.level}`,
+        path: `/charts/custom/${params.chapter}/${encodeURIComponent(params.song)}/play/${params.level}`,
         locale,
         noindex: true,
       }),
@@ -73,23 +70,32 @@ function CustomSongPage() {
   return (
     <Page>
       <div className="player-head">
-        <BackLink to="/charts" search={{ chapter: song.chapter }} aria-label={t.player.back} />
+        <BackLink
+          to="/charts/custom/$chapter/$song"
+          params={customParams(song)}
+          aria-label={t.player.back}
+        />
         <div className="player-heading">
-          <h1>{song.title}</h1>
+          <h1>
+            <Link
+              to="/charts/custom/$chapter/$song"
+              params={customParams(song)}
+              className="song-link"
+            >
+              {song.title}
+            </Link>
+          </h1>
           <p className="meta">
             {song.artist}
             {charter && ` · ${t.player.chartedBy(charter)}`}
-          </p>
-          <p className="meta">
-            <Difficulty level="Custom" /> {song.chapter} · {t.song.illustratedBy(song.illustrator)}
           </p>
         </div>
         <nav className="seg player-levels" aria-label={t.common.difficulty}>
           {customLevels(song).map((name) => (
             <Link
               key={name}
-              to="/charts/custom/$chapter/$song/$level"
-              params={customParams(song, name)}
+              to="/charts/custom/$chapter/$song/play/$level"
+              params={{ ...customParams(song), level: name }}
               className={`num seg-option level-${name.toLowerCase()}`}
               aria-current={name === level ? "page" : undefined}
             >
@@ -108,7 +114,7 @@ function CustomSongPage() {
           music={`${song.folder}music.webm`}
           title={song.title}
           level={`${level}  Lv.${song.constants[index] ?? "?"}`}
-          chartKey={`custom/${song.code}/${chapterSlug(song.title)}.${level}`}
+          chartKey={`custom/${song.code}/${customParams(song).song}.${level}`}
         />
       ) : (
         <div className="chart-player">

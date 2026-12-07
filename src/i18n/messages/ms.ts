@@ -343,6 +343,9 @@ export const ms = {
     chordOne: (n: number) => `${n} not`,
     chordMany: (n: number) => `${n} not`,
     chartConstant: "pemalar chart",
+    chartLevel: "tahap chart",
+    customRecords:
+      "Phigros++ menyimpan rekod anda bagi lagu chapter custom dalam permainan anda, dan ia tidak pernah dikira dalam RKS.",
     topPlays: "Permainan Terbaik",
     fullLeaderboards: "Permainan terbaik pada setiap chart. Papan pendahulu penuh:",
     recordsCta:

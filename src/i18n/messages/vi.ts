@@ -339,6 +339,9 @@ export const vi = {
     chordOne: (n: number) => `${n} nốt`,
     chordMany: (n: number) => `${n} nốt`,
     chartConstant: "hằng số chart",
+    chartLevel: "cấp độ chart",
+    customRecords:
+      "Phigros++ giữ kỷ lục của bạn ở các bài trong chapter custom ngay trong game, và chúng không bao giờ được tính vào RKS.",
     topPlays: "Lượt chơi cao nhất",
     fullLeaderboards: "Lượt chơi tốt nhất trên mỗi chart. Bảng xếp hạng đầy đủ:",
     recordsCta:
