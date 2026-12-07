@@ -626,8 +626,6 @@ export const de = {
     upvotes: (n: number) => (n === 1 ? `1 Stimme` : `${n} Stimmen`),
     replies: (n: number) => (n === 1 ? `1 Antwort im Thread` : `${n} Antworten im Thread`),
     openDiscord: "In Discord öffnen",
-    followsDiscord:
-      "Das ist ein Thread aus dem Forum des Discord-Servers. Sein Status ist der Tag des Threads, und was dort bearbeitet oder gelöscht wird, wird auch hier bearbeitet oder gelöscht.",
     followsSite:
       "Geopelia hat diesen Thread auf Discord für einen Beitrag eröffnet, der hier geschrieben wurde. Sein Status ist der Tag des Threads, und was dort bearbeitet oder gelöscht wird, wird auch hier bearbeitet oder gelöscht.",
     setStage: "Status, als Tag des Threads auf Discord gesetzt",

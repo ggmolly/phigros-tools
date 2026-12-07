@@ -620,8 +620,6 @@ export const id = {
     upvotes: (n: number) => `${n} dukungan`,
     replies: (n: number) => `${n} balasan di utas`,
     openDiscord: "Buka di Discord",
-    followsDiscord:
-      "Ini adalah utas dari forum server Discord. Tahapnya adalah tag utas tersebut, dan apa yang diedit atau dihapus di sana juga diedit atau dihapus di sini.",
     followsSite:
       "Geopelia membuka utas ini di Discord untuk postingan yang dibuat di sini. Tahapnya adalah tag utas tersebut, dan apa yang diedit atau dihapus di sana juga diedit atau dihapus di sini.",
     setStage: "Tahap, dipasang sebagai tag utas di Discord",

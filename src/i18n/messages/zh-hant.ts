@@ -598,8 +598,6 @@ export const zhHant = {
     upvotes: (n: number) => `${n} 個讚`,
     replies: (n: number) => `討論串中有 ${n} 則回覆`,
     openDiscord: "在 Discord 中開啟",
-    followsDiscord:
-      "這是 Discord 伺服器論壇裡的一個討論串。它的階段就是討論串的標籤，那邊編輯或刪除的內容，這裡也會同樣編輯或刪除。",
     followsSite:
       "Geopelia 為這裡發布的內容在 Discord 上開了這個討論串。它的階段就是討論串的標籤，那邊編輯或刪除的內容，這裡也會同樣編輯或刪除。",
     setStage: "階段，會設為 Discord 上討論串的標籤",

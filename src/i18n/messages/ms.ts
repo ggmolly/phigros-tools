@@ -624,8 +624,6 @@ export const ms = {
     upvotes: (n: number) => `${n} undian`,
     replies: (n: number) => `${n} balasan dalam bebenang`,
     openDiscord: "Buka di Discord",
-    followsDiscord:
-      "Ini ialah bebenang daripada forum pelayan Discord. Peringkatnya ialah tag bebenang itu, dan apa yang disunting atau dipadam di sana turut disunting atau dipadam di sini.",
     followsSite:
       "Geopelia membuka bebenang ini di Discord untuk hantaran yang dibuat di sini. Peringkatnya ialah tag bebenang itu, dan apa yang disunting atau dipadam di sana turut disunting atau dipadam di sini.",
     setStage: "Peringkat, ditetapkan sebagai tag bebenang di Discord",

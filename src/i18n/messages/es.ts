@@ -621,8 +621,6 @@ export const es = {
     upvotes: (n: number) => (n === 1 ? `1 voto` : `${n} votos`),
     replies: (n: number) => (n === 1 ? `1 respuesta en el hilo` : `${n} respuestas en el hilo`),
     openDiscord: "Abrir en Discord",
-    followsDiscord:
-      "Este es un hilo del foro del servidor de Discord. Su etapa es la etiqueta del hilo, y lo que se edita o elimina allí también se edita o elimina aquí.",
     followsSite:
       "Geopelia abrió este hilo en Discord para una publicación hecha aquí. Su etapa es la etiqueta del hilo, y lo que se edita o elimina allí también se edita o elimina aquí.",
     setStage: "Etapa, puesta como etiqueta del hilo en Discord",

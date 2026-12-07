@@ -264,7 +264,7 @@ function IdeaPanel({
           </li>
         ))}
       </ol>
-      <p className="road-sync">{idea.by.player ? r.followsSite : r.followsDiscord}</p>
+      {idea.by.player && <p className="road-sync">{r.followsSite}</p>}
     </article>
   );
 }
