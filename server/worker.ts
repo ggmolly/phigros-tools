@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { and, eq } from "drizzle-orm";
-import { catalogManifest } from "../src/catalog";
+import { catalogManifest, gameSongId } from "../src/catalog";
 import { judge, timingAccuracy } from "../src/judge";
 import { Mod, modChart, rateOf } from "../src/modifiers";
 import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../src/pigeon";
@@ -198,7 +198,9 @@ async function verifyMatch(play: MatchPlayed) {
   const header = { ...parts[0]!.header, ...play.result };
   const frames = parts.flatMap((part) => part.frames);
   const ours =
-    header.id === play.song && header.difficulty === play.level && header.mods === play.mods;
+    gameSongId(header.id) === play.song &&
+    header.difficulty === play.level &&
+    header.mods === play.mods;
   const judged = ours ? replay(play.song, play.level, header, frames, MATCHED) : { same: false };
   const { match, room } = play;
   const player = playerId(Buffer.from(play.key, "hex"));
