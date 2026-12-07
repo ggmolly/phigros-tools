@@ -76,7 +76,7 @@
     {
      "slug": "mod-api/network",
      "title": "Network",
-     "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead."
+     "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead."
     },
     {
      "slug": "mod-api/replays",
@@ -18795,7 +18795,7 @@
   },
   "mod-api/network": {
    "title": "Network",
-   "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead.",
+   "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead.",
    "blocks": [
     {
      "kind": "heading",
@@ -18825,7 +18825,7 @@
        "text": "status"
       },
       {
-       "text": " is 0 when the server couldn't be reached. Without "
+       "text": " is 0 when the server couldn't be reached or the answer was cut. Without "
       },
       {
        "code": true,
