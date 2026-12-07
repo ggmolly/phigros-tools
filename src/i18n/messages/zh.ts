@@ -593,7 +593,6 @@ export const zh = {
     none: "没有符合这些筛选条件的内容。",
     posted: (date: string) => `发布于 ${date}`,
     fromSite: "发布自 phigros.tools",
-    discordId: (id: string) => `Discord ID ${id}`,
     upvote: "点赞",
     upvoted: "已点赞",
     upvotes: (n: number) => `${n} 个赞`,

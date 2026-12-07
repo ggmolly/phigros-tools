@@ -36,21 +36,19 @@ const ROW = {
   title: t.ideas.title,
   path: t.ideas.path,
   name: t.ideas.name,
-  discord: t.ideas.discord,
   player: t.players.id,
   votes,
 };
 interface Row extends Pick<IdeaRow, "id" | "kind" | "title" | "votes"> {
   path: [Stage, number][];
   name: string;
-  discord: string | null;
   player: string | null;
 }
 
-const rowOf = ({ path, name, discord, player, ...idea }: Row): IdeaRow => ({
+const rowOf = ({ path, name, player, ...idea }: Row): IdeaRow => ({
   ...idea,
   stage: path.at(-1)![0],
-  by: { name, ...(discord && { discord }), ...(player && { player }) },
+  by: { name, ...(player && { player }) },
 });
 
 // most upvoted first, then newest
@@ -90,9 +88,12 @@ export const ideaOf = cached(async (id: string): Promise<Idea | undefined> => {
     body,
     url,
     path: row.path,
-    replies: replies.map(({ idea: _, discord, name, ...reply }) => ({
-      ...reply,
-      by: { discord, name },
+    replies: replies.map(({ id, name, body, at, edited }) => ({
+      id,
+      by: { name },
+      body,
+      at,
+      edited,
     })),
   };
 });

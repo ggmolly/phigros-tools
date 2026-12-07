@@ -615,7 +615,6 @@ export const id = {
     none: "Tidak ada yang cocok dengan filter ini.",
     posted: (date: string) => `Diposting ${date}`,
     fromSite: "Diposting dari phigros.tools",
-    discordId: (id: string) => `ID Discord ${id}`,
     upvote: "Dukung",
     upvoted: "Didukung",
     upvotes: (n: number) => `${n} dukungan`,

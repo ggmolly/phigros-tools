@@ -609,7 +609,6 @@ export const ko = {
     none: "이 필터에 맞는 항목이 없습니다.",
     posted: (date: string) => `${date}에 게시됨`,
     fromSite: "phigros.tools에서 게시됨",
-    discordId: (id: string) => `Discord ID ${id}`,
     upvote: "추천",
     upvoted: "추천함",
     upvotes: (n: number) => `추천 ${n}개`,

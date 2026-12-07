@@ -18,11 +18,10 @@ export type Open = Record<Kind, number>;
 export const TITLE = 100; // a thread's name on Discord
 export const BODY = 1800; // a message's 2000, less who posted it from the site
 
-// `discord` is a Discord user's id and `name` their username when they posted. from the site, `player` is the
-// profile's id and `name` its name#number then
+// `name` is a Discord user's username when they posted. from the site, `player` is the profile's id and `name`
+// its name#number then
 export interface Author {
   name: string;
-  discord?: string;
   player?: string;
 }
 

@@ -593,7 +593,6 @@ export const zhHant = {
     none: "沒有符合這些篩選條件的內容。",
     posted: (date: string) => `發布於 ${date}`,
     fromSite: "發布自 phigros.tools",
-    discordId: (id: string) => `Discord ID ${id}`,
     upvote: "按讚",
     upvoted: "已按讚",
     upvotes: (n: number) => `${n} 個讚`,
