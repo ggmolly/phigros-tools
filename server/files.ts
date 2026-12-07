@@ -88,4 +88,6 @@ export async function serveFile(
 
 // the route of a folder's files under its own path
 export const serving = (dir: string) =>
-  defineHandler((event) => serveFile(dir, getRouterParam(event, "path") ?? "", event.req));
+  defineHandler((event) =>
+    serveFile(dir, unescaped(getRouterParam(event, "path") ?? ""), event.req),
+  );

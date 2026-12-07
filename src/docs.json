@@ -24066,7 +24066,14 @@
        "text": "blur.jpg"
       },
       {
-       "text": "."
+       "text": ". A level from a url lists the images its chart's lines show in "
+      },
+      {
+       "code": true,
+       "text": "images"
+      },
+      {
+       "text": ", named as the chart names them."
       }
      ]
     },
