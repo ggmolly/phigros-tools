@@ -264,8 +264,9 @@ this repository: they live in `data/game/` (`server/game.ts`), so a game update 
 updater made from the APK on Google Play keeps it on the latest build; the server and the worker load each version it
 publishes within 30 seconds, and the browser gets what it needs of it from `/game.json` (`src/client.tsx`).
 
-The Phigros++ custom chapters (`scripts/publish-charts.ts`, in `data/chapters/`) join that data as they're published:
-the chart list shows their songs tagged Custom, each with a page playing its charts, and they never count in RKS.
+The Phigros++ custom chapters (`scripts/publish-charts.ts`, in `data/chapters/` with the chart stats it computes)
+join that data as they're published: the chart list shows their songs tagged Custom, each with a page like the game's
+songs (credits, chart stats, the player) but no records or leaderboards, and they never count in RKS.
 
 ## Credits
 

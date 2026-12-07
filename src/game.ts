@@ -14,6 +14,8 @@ export interface Game {
   // server only
   accents?: Record<string, string>;
   chartStats?: Record<string, (ChartStats | null)[]>;
+  // a custom song's by the url of its folder, by CUSTOM_LEVELS
+  customStats?: Record<string, (ChartStats | null)[]>;
 }
 
 // on globalThis: the server's routes and its page renderer are bundled apart, each with its own copy of this module

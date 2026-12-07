@@ -34,17 +34,22 @@ export interface CustomSong {
 
 export const isCustom = (song: CatalogSong | CustomSong): song is CustomSong => "folder" in song;
 
-export const customLevels = (song: CustomSong): string[] => [
-  ...LEVELS.filter((_, index) => song.constants[index] != null),
-  ...(song.sp ? ["SP"] : []),
-];
+// the levels a custom chapter may have, which its songs' stats follow (server/game.ts)
+export const CUSTOM_LEVELS = [...LEVELS, "SP"] as const;
 
-// the route of a custom song's page, at `level` or its first one
-export const customParams = (song: CustomSong, level = customLevels(song)[0]!) => ({
+export const customLevels = (song: CustomSong): string[] =>
+  CUSTOM_LEVELS.filter((_, index) =>
+    index < LEVELS.length ? song.constants[index] != null : !!song.sp,
+  );
+
+// the route of a custom song's page
+export const customParams = (song: CustomSong) => ({
   chapter: song.code,
   song: chapterSlug(song.title),
-  level,
 });
+
+export const customSong = (chapter: string, slug: string) =>
+  customSongs.find((song) => song.code === chapter && chapterSlug(song.title) === slug);
 
 // catalog.json, made by scripts/build-catalog.ts
 export interface CatalogFile {

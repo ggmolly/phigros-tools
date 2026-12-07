@@ -330,6 +330,8 @@ export const zh = {
     chordOne: (n: number) => `${n} 个音符`,
     chordMany: (n: number) => `${n} 个音符`,
     chartConstant: "谱面定数",
+    chartLevel: "谱面等级",
+    customRecords: "自定义章节歌曲的记录由 Phigros++ 保存在你的游戏里，永远不计入 RKS。",
     topPlays: "最佳成绩",
     fullLeaderboards: "每张谱面的最佳成绩。完整排行榜：",
     recordsCta:

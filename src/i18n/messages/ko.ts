@@ -338,6 +338,9 @@ export const ko = {
     chordOne: (n: number) => `노트 ${n}개`,
     chordMany: (n: number) => `노트 ${n}개`,
     chartConstant: "채보 상수",
+    chartLevel: "채보 레벨",
+    customRecords:
+      "커스텀 챕터 곡의 기록은 Phigros++가 게임 안에 보관하며, RKS에는 절대 포함되지 않습니다.",
     topPlays: "최고 플레이",
     fullLeaderboards: "채보별 최고 플레이입니다. 전체 순위:",
     recordsCta:

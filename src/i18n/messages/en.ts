@@ -336,6 +336,9 @@ export const en = {
     chordOne: (n: number) => `${n} note`,
     chordMany: (n: number) => `${n} notes`,
     chartConstant: "chart constant",
+    chartLevel: "chart level",
+    customRecords:
+      "Phigros++ keeps your records of custom chapter songs in your game, and they never count in RKS.",
     topPlays: "Top Plays",
     fullLeaderboards: "The best play on each chart. Full leaderboards:",
     recordsCta:

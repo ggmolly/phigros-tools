@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { type ReactNode, useEffect } from "react";
 import { type CatalogSong, type CustomSong, chapterSlug, customParams, isCustom } from "../catalog";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
@@ -6,12 +7,14 @@ import { LEVELS } from "../modules";
 import { Arrow } from "./arrow";
 import { Difficulty, EMPTY, Scroll, TableHead } from "./primitives";
 
+type Song = CatalogSong | CustomSong;
+
 export function SongTable({
   songs,
   caption,
   chapters = true,
 }: {
-  songs: (CatalogSong | CustomSong)[];
+  songs: Song[];
   caption: string;
   chapters?: boolean;
 }) {
@@ -47,25 +50,10 @@ export function SongTable({
                 </td>
                 <td>
                   <div className="record-song">
-                    {custom ? (
-                      <Link
-                        to="/charts/custom/$chapter/$song/$level"
-                        params={customParams(song)}
-                        className="record-title record-pick arrow-link"
-                      >
-                        <span className="record-name">{song.title}</span>
-                        <Arrow />
-                      </Link>
-                    ) : (
-                      <Link
-                        to="/charts/$id"
-                        params={{ id: song.id }}
-                        className="record-title record-pick arrow-link"
-                      >
-                        <span className="record-name">{song.title}</span>
-                        <Arrow />
-                      </Link>
-                    )}
+                    <SongLink song={song} className="record-title record-pick arrow-link">
+                      <span className="record-name">{song.title}</span>
+                      <Arrow />
+                    </SongLink>
                     <Link
                       to="/charts"
                       search={{ q: song.artist }}
@@ -135,5 +123,106 @@ export function ChapterLink({ chapter, className }: { chapter: string; className
     >
       {chapter}
     </Link>
+  );
+}
+
+// the page of a song, the game's or a custom chapter's
+export function SongLink({
+  song,
+  className,
+  children,
+}: {
+  song: Song;
+  className?: string;
+  children: ReactNode;
+}) {
+  return isCustom(song) ? (
+    <Link to="/charts/custom/$chapter/$song" params={customParams(song)} className={className}>
+      {children}
+    </Link>
+  ) : (
+    <Link to="/charts/$id" params={{ id: song.id }} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+// up to `limit` songs of `songs` matching, starting after `song` so neighbouring pages link to different songs
+export function related(song: Song, songs: Song[], match: (other: Song) => boolean, limit = 8) {
+  const start = songs.indexOf(song);
+  return [...songs.slice(start + 1), ...songs.slice(0, start)].filter(match).slice(0, limit);
+}
+
+export function SongLinks({ heading, songs }: { heading: string; songs: Song[] }) {
+  if (!songs.length) return null;
+  return (
+    <section className="panel song-links">
+      <div className="panel-head">
+        <h2 className="panel-title">{heading}</h2>
+      </div>
+      <ul>
+        {songs.map((other) => (
+          <li key={isCustom(other) ? other.folder : other.id}>
+            <SongLink song={other}>
+              <span className="record-title">{other.title}</span>
+              <span className="record-artist">{other.artist}</span>
+            </SongLink>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+// the songs around `song` in `songs`, which ← and → step through too unless a field or a modified shortcut wants the key
+export function SongPager({ song, songs }: { song: Song; songs: Song[] }) {
+  const t = useT();
+  const navigate = useNavigate();
+  const index = songs.indexOf(song);
+  const previous = songs[(index - 1 + songs.length) % songs.length]!;
+  const next = songs[(index + 1) % songs.length]!;
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      const step = { ArrowLeft: previous, ArrowRight: next }[event.key];
+      const target = event.target as HTMLElement;
+      if (
+        !step ||
+        event.defaultPrevented ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey
+      )
+        return;
+      if (target.closest("input, textarea, select, [contenteditable], dialog[open]")) return;
+      event.preventDefault();
+      void (isCustom(step)
+        ? navigate({ to: "/charts/custom/$chapter/$song", params: customParams(step) })
+        : navigate({ to: "/charts/$id", params: { id: step.id } }));
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate, previous, next]);
+  return (
+    <nav className="song-pager" aria-label={t.song.adjacent}>
+      <SongLink song={previous} className="arrow-row import-option song-pager-prev">
+        <span className="arrow-chip">
+          <Arrow />
+        </span>
+        <span>
+          <span className="import-description">{t.song.previous}</span>
+          <strong>{previous.title}</strong>
+        </span>
+      </SongLink>
+      <SongLink song={next} className="arrow-row import-option song-pager-next">
+        <span>
+          <span className="import-description">{t.song.next}</span>
+          <strong>{next.title}</strong>
+        </span>
+        <span className="arrow-chip">
+          <Arrow />
+        </span>
+      </SongLink>
+    </nav>
   );
 }
