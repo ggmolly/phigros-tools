@@ -5,7 +5,6 @@ import type { Mod } from "../../src/mods";
 import { releaseTag } from "../../src/release";
 import type { Release } from "../../src/releases";
 import { type Idea, stageInk } from "../../src/roadmap";
-import { DISCORD_MARK } from "../../src/site";
 import { cached, today } from "../cache";
 import {
   Chip,
@@ -232,14 +231,6 @@ function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: string }) {
         >
           {idea.title}
         </span>
-        <div style={{ ...row, gap: 12, marginTop: 16, fontSize: 30, color: DIM }}>
-          {!idea.by.player && (
-            <svg width={32} height={32} viewBox="0 0 24 24" fill={DIM} aria-hidden="true">
-              <path d={DISCORD_MARK} />
-            </svg>
-          )}
-          <span>{idea.by.name}</span>
-        </div>
         <span
           style={{
             display: "block",
@@ -263,7 +254,6 @@ function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: string }) {
         {[
           said.kind[idea.kind],
           ...(idea.kind === "suggestions" ? [said.upvotes(idea.votes)] : []),
-          said.replies(idea.replies.length),
         ].map((fact) => (
           <Para
             key={fact}
