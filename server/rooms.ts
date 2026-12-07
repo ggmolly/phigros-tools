@@ -341,7 +341,7 @@ const Message = v.variant("t", [
   }),
   v.object({ t: v.literal("unqueue"), entry: count(1_000_000) }),
   v.object({ t: v.literal("move"), entry: count(1_000_000), to: count(ROOM_QUEUE) }),
-  v.object({ t: v.literal("pick"), level: v.picklist(LEVELS), mods: v.number() }),
+  v.object({ t: v.literal("pick"), level: v.picklist(FAN_LEVELS), mods: v.number() }),
   v.object({ t: v.literal("ready"), ready: v.boolean() }),
   v.object({ t: v.literal("able"), able: v.boolean() }),
   v.object({ t: v.literal("start") }),
@@ -569,7 +569,7 @@ function act(seat: Seat, m: Message) {
       return push(room);
     }
     case "pick":
-      if (room.playing || !validMods(m.mods, 0)) return;
+      if (room.playing || !validMods(m.mods, 0) || (m.level === "SP" && !room.chart?.file)) return;
       // a fan chart has one level
       Object.assign(seat, {
         level: room.chart?.file ? room.chart.level : m.level,
