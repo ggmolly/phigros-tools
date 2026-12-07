@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { type CatalogSong, type CustomSong, chapterSlug, isCustom } from "../catalog";
+import { type CatalogSong, type CustomSong, chapterSlug, customParams, isCustom } from "../catalog";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { LEVELS } from "../modules";
@@ -48,9 +48,14 @@ export function SongTable({
                 <td>
                   <div className="record-song">
                     {custom ? (
-                      <span className="record-title">
+                      <Link
+                        to="/charts/custom/$chapter/$song/$level"
+                        params={customParams(song)}
+                        className="record-title record-pick arrow-link"
+                      >
                         <span className="record-name">{song.title}</span>
-                      </span>
+                        <Arrow />
+                      </Link>
                     ) : (
                       <Link
                         to="/charts/$id"

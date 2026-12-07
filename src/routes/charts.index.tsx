@@ -11,6 +11,7 @@ import {
   catalogTotal,
   chapterSearchText,
   customChapters,
+  customParams,
   customSongs,
   isCustom,
   searchFold,

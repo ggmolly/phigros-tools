@@ -73,17 +73,22 @@ type ChapterIndex = {
 function customSongs(indexes: string[]): CustomSong[] {
   return indexes.flatMap((file) => {
     const { code, title, songs, files }: ChapterIndex = JSON.parse(readFileSync(file, "utf8"));
-    return songs.map((song) => ({
-      title: song.title,
-      artist: song.artist,
-      illustrator: song.illustrator,
-      chapter: title,
-      // made next to the cover by publish-charts.ts, so the cover's hash tells when it changed
-      thumb: `/chapters/${[code, ...song.cover.replace(/cover\.jpg$/, "thumb.avif").split("/")].map(encodeURIComponent).join("/")}?v=${files[song.cover]!.slice(0, 8)}`,
-      constants: LEVELS.map((level) => song.levels[level]?.difficulty ?? null),
-      charters: LEVELS.map((level) => song.levels[level]?.charter ?? null),
-      sp: song.levels.SP?.charter,
-    }));
+    return songs.map((song) => {
+      // publish-charts.ts writes a song's files to the folder of its cover.jpg, its thumb.avif there too
+      const folder = `/chapters/${[code, ...song.cover.split("/").slice(0, -1)].map(encodeURIComponent).join("/")}/`;
+      return {
+        title: song.title,
+        artist: song.artist,
+        illustrator: song.illustrator,
+        chapter: title,
+        code,
+        folder,
+        thumb: `${folder}thumb.avif?v=${files[song.cover]!.slice(0, 8)}`,
+        constants: LEVELS.map((level) => song.levels[level]?.difficulty ?? null),
+        charters: LEVELS.map((level) => song.levels[level]?.charter ?? null),
+        sp: song.levels.SP?.charter,
+      };
+    });
   });
 }
 

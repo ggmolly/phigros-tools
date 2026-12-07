@@ -15,12 +15,15 @@ export interface CatalogSong {
   unranked?: true;
 }
 
-// a song of the Phigros++ custom chapters (data/chapters, see server/game.ts): listed, never played or ranked here
+// a song of the Phigros++ custom chapters (data/chapters, see server/game.ts): listed and previewed, never ranked here
 export interface CustomSong {
   title: string;
   artist: string;
   illustrator: string;
   chapter: string;
+  // its chapter's code and the url of its folder: cover.jpg, thumb.avif, music.webm and <LEVEL>.phc
+  code: string;
+  folder: string;
   thumb: string;
   // the chapter's levels, whole numbers since the game shows no constant for them
   constants: (number | null)[];
@@ -29,7 +32,19 @@ export interface CustomSong {
   sp?: string;
 }
 
-export const isCustom = (song: CatalogSong | CustomSong): song is CustomSong => "thumb" in song;
+export const isCustom = (song: CatalogSong | CustomSong): song is CustomSong => "folder" in song;
+
+export const customLevels = (song: CustomSong): string[] => [
+  ...LEVELS.filter((_, index) => song.constants[index] != null),
+  ...(song.sp ? ["SP"] : []),
+];
+
+// the route of a custom song's page, at `level` or its first one
+export const customParams = (song: CustomSong, level = customLevels(song)[0]!) => ({
+  chapter: song.code,
+  song: chapterSlug(song.title),
+  level,
+});
 
 // catalog.json, made by scripts/build-catalog.ts
 export interface CatalogFile {
