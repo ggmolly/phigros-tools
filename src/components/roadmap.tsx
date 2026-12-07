@@ -365,10 +365,7 @@ export function Roadmap({
         </Link>
       )}
       <div className="leaderboard-head">
-        <div>
-          <h1>{r.title}</h1>
-          <p className="ppp-cta">{r.description}</p>
-        </div>
+        <h1>{r.title}</h1>
         <button
           type="button"
           className="btn"
