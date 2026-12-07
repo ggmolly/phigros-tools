@@ -848,6 +848,16 @@
    "anchor": "phigrospp-viewport-rect"
   },
   {
+   "name": "phigrospp.zoom(z?)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-zoom-z"
+  },
+  {
+   "name": "phigrospp.drawn(x, y)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-drawn-x-y"
+  },
+  {
    "name": "phigrospp.leave(scene?)",
    "page": "mod-api/playing",
    "anchor": "phigrospp-leave-scene"
@@ -19856,7 +19866,7 @@
        "text": "from"
       },
       {
-       "text": ", as a replay of their own, and how many there are now (nil, from when none is new): a play streams with it, Rooms sends one twice a second."
+       "text": ", as a replay of their own with their pauses, and how many there are now (nil, from when none is new): a play streams with it, Rooms sends one twice a second."
       }
      ]
     },
@@ -21745,6 +21755,177 @@
        ],
        []
       ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.zoom(z?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Draws the lines, notes and hits of the song being played "
+      },
+      {
+       "code": true,
+       "text": "z"
+      },
+      {
+       "text": " times smaller around the screen's middle, the score, pause button, background and touches as they are. Without one, or with 1, they're drawn as the game does again, as they are in the next song. A replay of a wider screen than the device's is watched zoomed out until it fits."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.zoom(1.5)\nphigrospp.zoom()",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "z?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.drawn(x, y)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Where a point of the screen, as touches give it, shows on the stage once "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.zoom"
+      },
+      {
+       "text": " drew it smaller: itself otherwise."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local x, y = phigrospp.drawn(touch.x, touch.y)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "x"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "y"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
+      },
+      {
+       "text": " (x)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
+      },
+      {
+       "text": " (y)"
+      }
      ]
     },
     {
