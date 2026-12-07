@@ -38,7 +38,7 @@ async function card(thread: AnyThreadChannel, kind: Kind, stage: (typeof STAGES)
         description:
           kind === "suggestions"
             ? "This is on the roadmap. Players signed in on phigros.tools upvote it there, reactions here aren't counted."
-            : "This is on the roadmap, with where it stands.",
+            : undefined,
         color: Number.parseInt(stageInk(kind, stage)[0].slice(1), 16),
         image: { url: "attachment://idea.jpg" },
       },
