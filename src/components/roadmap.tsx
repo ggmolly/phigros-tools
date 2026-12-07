@@ -13,6 +13,7 @@ import {
   type IdeaRow,
   KINDS,
   type Kind,
+  type Open,
   STAGES,
   type Stage,
   TITLE,
@@ -281,12 +282,14 @@ const Up = () => (
 export function Roadmap({
   kind,
   ideas,
+  open,
   picked,
   alone = false,
   search,
 }: {
   kind: Kind;
   ideas: IdeaRow[];
+  open: Open;
   picked: Idea | null;
   alone?: boolean;
   search: RoadmapSearch;
@@ -366,6 +369,7 @@ export function Roadmap({
               aria-current={each === kind ? "page" : undefined}
             >
               {r.kinds[each]}
+              <small>{open[each]}</small>
             </Link>
           ))}
         </nav>
