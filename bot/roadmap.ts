@@ -63,7 +63,10 @@ async function tell(client: Client<true>, thread: AnyThreadChannel) {
   // a thread's first message has the thread's id
   const starter = messages.find((message) => message.id === thread.id);
   const [first = "", ...rest] = starter?.content.split("\n") ?? [];
-  const player = starter?.author.id === client.user.id ? from(first) : undefined;
+  const own = starter?.author.id === client.user.id;
+  const player = own ? from(first) : undefined;
+  // a thread the bot opened for nobody is a notice of the forum, not an idea
+  if (own && !player) return;
   const names = tagsOf(thread)
     .filter((tag) => thread.appliedTags.includes(tag.id))
     .map((tag) => tag.name.toLowerCase());

@@ -1,6 +1,6 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Roadmap } from "../components/roadmap";
-import { getIdea, getIdeas, ideaImage, roadmapSearch } from "../ideas";
+import { getIdea, getIdeas, getOpen, ideaImage, roadmapSearch } from "../ideas";
 import { stageInk } from "../roadmap";
 import { headT, pageHead } from "../seo";
 
@@ -11,7 +11,8 @@ export const Route = createFileRoute("/roadmap/$id")({
   loader: async ({ params }) => {
     const picked = await getIdea({ data: params.id });
     if (!picked) throw notFound();
-    return { kind: picked.kind, ideas: await getIdeas({ data: picked.kind }), picked };
+    const [ideas, open] = await Promise.all([getIdeas({ data: picked.kind }), getOpen()]);
+    return { kind: picked.kind, ideas, open, picked };
   },
   head: ({ loaderData, match }) => {
     if (!loaderData) return {};

@@ -9,6 +9,8 @@ import {
   type IdeaRow,
   KINDS,
   type Kind,
+  OPEN,
+  type Open,
   STAGES,
   type Stage,
   TITLE,
@@ -61,6 +63,16 @@ const ideasOf = cached((kind: Kind) =>
     .orderBy(desc(votes), desc(t.ideas.created))
     .then((rows) => rows.map(rowOf)),
 );
+
+export const open = async () =>
+  Object.fromEntries(
+    await Promise.all(
+      KINDS.map(async (kind) => [
+        kind,
+        (await ideasOf(kind)).filter((idea) => OPEN.includes(idea.stage)).length,
+      ]),
+    ),
+  ) as Open;
 
 export const ideaOf = cached(async (id: string): Promise<Idea | undefined> => {
   const [[found], replies] = await Promise.all([

@@ -11,6 +11,10 @@ export const STAGES = {
 } as const;
 export type Stage = (typeof STAGES)[Kind][number];
 
+// where an idea still waits for something, what a forum's count is of
+export const OPEN: readonly Stage[] = ["new", "wip", "beta"];
+export type Open = Record<Kind, number>;
+
 export const TITLE = 100; // a thread's name on Discord
 export const BODY = 1800; // a message's 2000, less who posted it from the site
 
