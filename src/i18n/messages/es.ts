@@ -616,7 +616,6 @@ export const es = {
     none: "Nada coincide con estos filtros.",
     posted: (date: string) => `Publicado el ${date}`,
     fromSite: "Publicado desde phigros.tools",
-    discordId: (id: string) => `ID de Discord ${id}`,
     upvote: "Votar a favor",
     upvoted: "Votado",
     upvotes: (n: number) => (n === 1 ? `1 voto` : `${n} votos`),

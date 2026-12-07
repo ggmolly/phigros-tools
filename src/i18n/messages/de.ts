@@ -621,7 +621,6 @@ export const de = {
     none: "Nichts passt zu diesen Filtern.",
     posted: (date: string) => `Gepostet am ${date}`,
     fromSite: "Von phigros.tools aus gepostet",
-    discordId: (id: string) => `Discord-ID ${id}`,
     upvote: "Dafür stimmen",
     upvoted: "Dafür gestimmt",
     upvotes: (n: number) => (n === 1 ? `1 Stimme` : `${n} Stimmen`),

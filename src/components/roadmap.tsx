@@ -32,7 +32,7 @@ const pathOf = (kind: Kind) => (kind === "bugs" ? "/roadmap/bugs" : "/roadmap");
 function By({ by }: { by: Author }) {
   return (
     <span className="road-by">
-      {by.discord && (
+      {!by.player && (
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d={DISCORD_MARK} />
         </svg>
@@ -201,9 +201,7 @@ function IdeaPanel({
         ) : (
           <By by={idea.by} />
         )}
-        <span className="road-id">
-          {idea.by.discord ? r.discordId(idea.by.discord) : r.fromSite}
-        </span>
+        {idea.by.player && <span className="road-id">{r.fromSite}</span>}
       </p>
       <p className="road-message">{idea.body}</p>
       <Track idea={idea} />

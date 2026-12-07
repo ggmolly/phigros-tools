@@ -608,7 +608,6 @@ export const en = {
     none: "Nothing matches these filters.",
     posted: (date: string) => `Posted ${date}`,
     fromSite: "Posted from phigros.tools",
-    discordId: (id: string) => `Discord ID ${id}`,
     upvote: "Upvote",
     upvoted: "Upvoted",
     upvotes: (n: number) => (n === 1 ? "1 upvote" : `${n} upvotes`),

@@ -614,7 +614,6 @@ export const vi = {
     none: "Không có gì khớp với các bộ lọc này.",
     posted: (date: string) => `Đăng ngày ${date}`,
     fromSite: "Đăng từ phigros.tools",
-    discordId: (id: string) => `ID Discord ${id}`,
     upvote: "Ủng hộ",
     upvoted: "Đã ủng hộ",
     upvotes: (n: number) => `${n} lượt ủng hộ`,

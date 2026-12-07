@@ -619,7 +619,6 @@ export const ms = {
     none: "Tiada yang sepadan dengan penapis ini.",
     posted: (date: string) => `Dihantar pada ${date}`,
     fromSite: "Dihantar dari phigros.tools",
-    discordId: (id: string) => `ID Discord ${id}`,
     upvote: "Undi",
     upvoted: "Telah diundi",
     upvotes: (n: number) => `${n} undian`,

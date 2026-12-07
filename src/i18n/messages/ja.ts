@@ -617,7 +617,6 @@ export const ja = {
     none: "このフィルターに一致するものはありません。",
     posted: (date: string) => `${date} に投稿`,
     fromSite: "phigros.tools から投稿",
-    discordId: (id: string) => `Discord ID ${id}`,
     upvote: "高評価",
     upvoted: "高評価済み",
     upvotes: (n: number) => `高評価 ${n} 件`,

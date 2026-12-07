@@ -233,7 +233,7 @@ function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: string }) {
           {idea.title}
         </span>
         <div style={{ ...row, gap: 12, marginTop: 16, fontSize: 30, color: DIM }}>
-          {idea.by.discord && (
+          {!idea.by.player && (
             <svg width={32} height={32} viewBox="0 0 24 24" fill={DIM} aria-hidden="true">
               <path d={DISCORD_MARK} />
             </svg>
