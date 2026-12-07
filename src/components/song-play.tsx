@@ -179,7 +179,11 @@ export function SongPlay({
           title={song.title}
           level={`${level}  Lv.${chart.badge}`}
           startAt={startAt}
-          chartKey={`${songKey(song)}.${level}`}
+          chartKey={
+            isCustom(song)
+              ? `custom/${song.code}/${customParams(song).song}.${level}`
+              : `${song.id}.${level}`
+          }
         />
       ) : (
         <div className="chart-player">
