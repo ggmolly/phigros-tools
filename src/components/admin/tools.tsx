@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { FAN_SITES, fanSource } from "../../fancharts";
+import { SITE } from "../../site";
 import { REPLAYS, STATUSES, why } from "./game";
 import {
   Act,
@@ -223,6 +224,83 @@ function FanCharts() {
   );
 }
 
+function Tokens() {
+  const { data, error, again } = useAdmin("tokens");
+  const [made, setMade] = useState("");
+  const [said, setSaid] = useState("");
+  const tokens = data ?? [];
+  const make = async (form: HTMLFormElement) => {
+    const name = String(new FormData(form).get("name"));
+    const response = await fetch("/api/admin/token", { method: "POST", body: name });
+    if (!response.ok) return setSaid(`Refused with ${response.status}`);
+    setSaid("");
+    setMade((await response.json()).token);
+    form.reset();
+    again();
+  };
+  return (
+    <Panel title="Agent Tokens" side={<span className="panel-count">{tokens.length} tokens</span>}>
+      <p className="meta">
+        A token lets an agent read the roadmap, the errors and the logs, move an idea’s stage and
+        mark errors through the MCP server at {SITE}/api/mcp, as the admin who made it, and opens
+        nothing else.
+      </p>
+      <form
+        className="admin-search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void make(event.currentTarget).catch((error: Error) => setSaid(error.message));
+        }}
+      >
+        <input
+          className="field"
+          name="name"
+          required
+          maxLength={32}
+          aria-label="What the token is for"
+          placeholder="What it’s for, as Claude Code on the laptop"
+          autoComplete="off"
+        />
+        <button type="submit" className="btn">
+          Make a token
+        </button>
+      </form>
+      <Failed error={error ?? said} />
+      {made && (
+        <div className="admin-found">
+          <p className="warning">
+            This token is shown this once. The agent sends it with each request as this header.
+          </p>
+          <pre>Authorization: Bearer {made}</pre>
+        </div>
+      )}
+      <Table
+        rows={tokens}
+        first={15}
+        id={(token) => token.id}
+        columns={[
+          { name: "Name", of: (token) => token.name },
+          {
+            name: "Admin",
+            of: (token) => token.player,
+            show: (token) => <Player id={token.player}>{token.player}</Player>,
+          },
+          { name: "Made", of: (token) => token.created, show: (token) => when(token.created) },
+          { name: "Last used", of: (token) => token.used, show: (token) => when(token.used) },
+        ]}
+        more={(token) => (
+          <p className="admin-acts">
+            <Act what="dropToken" text={token.id} sure="Revoke this token?" then={again} ghost>
+              Revoke it
+            </Act>
+          </p>
+        )}
+        empty="No token was made yet."
+      />
+    </Panel>
+  );
+}
+
 // converts between database times (ms) and log times
 function Times() {
   const [typed, setTyped] = useState("");
@@ -287,6 +365,7 @@ export function ToolsTab() {
       </Panel>
       <DeadLetters />
       <FanCharts />
+      <Tokens />
       <Panel title="Find a Replay">
         <Ask name="replay" label="Replay" placeholder="sha256 or its page’s address" />
         {replay && <FoundReplay typed={replay} />}

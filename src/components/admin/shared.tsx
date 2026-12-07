@@ -3,6 +3,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import * as v from "valibot";
 import type { Asked } from "../../admin";
 import { catalogSong } from "../../catalog";
+import type { Line } from "../../errors";
 import { tagNumber } from "../../plays";
 import { percent, Spark, sum } from "../plots";
 import { Group } from "../primitives";
@@ -59,7 +60,8 @@ const UNITS = { m: 60_000, h: 3_600_000, d: 86_400_000 };
 const span = (written: string) =>
   Number.parseInt(written, 10) * UNITS[written.at(-1) as keyof typeof UNITS];
 
-export type Line = Record<string, string>;
+export type { Line };
+
 type Loaded<T> = { data?: T; error?: string; again: () => void };
 
 const json = (response: Response) => response.json();
