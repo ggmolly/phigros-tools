@@ -8672,7 +8672,7 @@
        "text": "CONVERTER"
       },
       {
-       "text": ": a chart converted before shows Update, and Play asks to update it first, which downloads it again and converts it with the new one."
+       "text": ": a chart converted before shows Update, and Play, a room, a friend's play or a challenge asks to update it first, which downloads it again and converts it with the new one."
       }
      ]
     },
@@ -24339,7 +24339,7 @@
        "text": "phigrospp.charts.has"
       },
       {
-       "text": ", after the mods that can get a missing file tried to: Fan charts asks the player, then downloads the chart from its site. From a coroutine."
+       "text": ", after the mods that can get a missing file or update an outdated one tried to: Fan charts asks the player, then downloads the chart from its site. From a coroutine."
       }
      ]
     },
@@ -24444,20 +24444,20 @@
        "text": "phigrospp.charts.get"
       },
       {
-       "text": " a way to get a file the device lacks. "
+       "text": " a way to get a file the device lacks, or to update one an older Phigros++ made. "
       },
       {
        "code": true,
        "text": "fn"
       },
       {
-       "text": " runs in its coroutine, asks the player first, and tells them when it couldn't."
+       "text": " runs in its coroutine for each file named, does nothing when the device has it as it should, asks the player first otherwise, and tells them when it couldn't."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "phigrospp.charts.getter(function(id, level, hash)\n  if id:find(\"^mysite%-\") and phigrospp.ui.confirm({ title = \"Download this chart?\" }) then download(id) end\nend)",
+     "text": "phigrospp.charts.getter(function(id, level, hash)\n  if not id:find(\"^mysite%-\") or phigrospp.charts.has(id, level, hash) then return end\n  if phigrospp.ui.confirm({ title = \"Download this chart?\" }) then download(id) end\nend)",
      "lang": "lua"
     },
     {
