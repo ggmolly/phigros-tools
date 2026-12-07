@@ -625,8 +625,6 @@ export const it = {
     upvotes: (n: number) => (n === 1 ? `1 voto` : `${n} voti`),
     replies: (n: number) => (n === 1 ? `1 risposta nel thread` : `${n} risposte nel thread`),
     openDiscord: "Apri in Discord",
-    followsDiscord:
-      "Questo è un thread del forum del server Discord. La sua fase è il tag del thread, e ciò che viene modificato o eliminato lì viene modificato o eliminato anche qui.",
     followsSite:
       "Geopelia ha aperto questo thread su Discord per un post fatto qui. La sua fase è il tag del thread, e ciò che viene modificato o eliminato lì viene modificato o eliminato anche qui.",
     setStage: "Fase, impostata come tag del thread su Discord",

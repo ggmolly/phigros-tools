@@ -598,8 +598,6 @@ export const zh = {
     upvotes: (n: number) => `${n} 个赞`,
     replies: (n: number) => `帖子中有 ${n} 条回复`,
     openDiscord: "在 Discord 中打开",
-    followsDiscord:
-      "这是 Discord 服务器论坛里的一个帖子。它的阶段就是帖子的标签，那边编辑或删除的内容，这里也会同样编辑或删除。",
     followsSite:
       "Geopelia 为这里发布的内容在 Discord 上开了这个帖子。它的阶段就是帖子的标签，那边编辑或删除的内容，这里也会同样编辑或删除。",
     setStage: "阶段，会设为 Discord 上帖子的标签",

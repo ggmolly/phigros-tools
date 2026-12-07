@@ -622,8 +622,6 @@ export const ja = {
     upvotes: (n: number) => `高評価 ${n} 件`,
     replies: (n: number) => `スレッドに返信 ${n} 件`,
     openDiscord: "Discord で開く",
-    followsDiscord:
-      "これは Discord サーバーのフォーラムのスレッドです。ステージはスレッドのタグで決まり、向こうで編集・削除されたものはここでも編集・削除されます。",
     followsSite:
       "ここでの投稿のために Geopelia が Discord でこのスレッドを立てました。ステージはスレッドのタグで決まり、向こうで編集・削除されたものはここでも編集・削除されます。",
     setStage: "ステージ（Discord のスレッドのタグとして設定されます）",

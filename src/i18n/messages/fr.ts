@@ -627,8 +627,6 @@ export const fr = {
     upvotes: (n: number) => (n <= 1 ? `${n} vote` : `${n} votes`),
     replies: (n: number) => (n <= 1 ? `${n} réponse dans le fil` : `${n} réponses dans le fil`),
     openDiscord: "Ouvrir dans Discord",
-    followsDiscord:
-      "C’est un fil du forum du serveur Discord. Son étape est l’étiquette du fil, et ce qui est modifié ou supprimé là-bas l’est aussi ici.",
     followsSite:
       "Geopelia a ouvert ce fil sur Discord pour une publication faite ici. Son étape est l’étiquette du fil, et ce qui est modifié ou supprimé là-bas l’est aussi ici.",
     setStage: "Étape, définie comme étiquette du fil sur Discord",

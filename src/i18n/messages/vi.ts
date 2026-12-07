@@ -619,8 +619,6 @@ export const vi = {
     upvotes: (n: number) => `${n} lượt ủng hộ`,
     replies: (n: number) => `${n} trả lời trong chủ đề`,
     openDiscord: "Mở trong Discord",
-    followsDiscord:
-      "Đây là một chủ đề trong diễn đàn của máy chủ Discord. Giai đoạn của nó là thẻ của chủ đề, và những gì được sửa hoặc xóa ở đó cũng được sửa hoặc xóa ở đây.",
     followsSite:
       "Geopelia đã mở chủ đề này trên Discord cho một bài đăng tại đây. Giai đoạn của nó là thẻ của chủ đề, và những gì được sửa hoặc xóa ở đó cũng được sửa hoặc xóa ở đây.",
     setStage: "Giai đoạn, được đặt làm thẻ của chủ đề trên Discord",

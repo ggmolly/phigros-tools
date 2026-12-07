@@ -614,8 +614,6 @@ export const ko = {
     upvotes: (n: number) => `추천 ${n}개`,
     replies: (n: number) => `스레드에 답글 ${n}개`,
     openDiscord: "Discord에서 열기",
-    followsDiscord:
-      "Discord 서버 포럼의 스레드입니다. 단계는 스레드의 태그이며, 그곳에서 수정되거나 삭제된 것은 여기에서도 수정되거나 삭제됩니다.",
     followsSite:
       "여기에 올린 게시물을 위해 Geopelia가 Discord에 연 스레드입니다. 단계는 스레드의 태그이며, 그곳에서 수정되거나 삭제된 것은 여기에서도 수정되거나 삭제됩니다.",
     setStage: "단계, Discord 스레드의 태그로 설정됩니다",

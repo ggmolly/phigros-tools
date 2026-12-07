@@ -613,8 +613,6 @@ export const en = {
     upvotes: (n: number) => (n === 1 ? "1 upvote" : `${n} upvotes`),
     replies: (n: number) => (n === 1 ? "1 reply in the thread" : `${n} replies in the thread`),
     openDiscord: "Open in Discord",
-    followsDiscord:
-      "This is a thread of the Discord server's forum. Its stage is the thread's tag, and what is edited or deleted there is edited or deleted here.",
     followsSite:
       "Geopelia opened this thread on Discord for a post made here. Its stage is the thread's tag, and what is edited or deleted there is edited or deleted here.",
     setStage: "Stage, set as the thread's tag on Discord",
