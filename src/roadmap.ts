@@ -32,7 +32,6 @@ export interface IdeaRow {
   title: string;
   stage: Stage;
   votes: number;
-  by: Author;
 }
 
 // a message under a thread, by its id on Discord. `edited` is when it last was, if ever
@@ -48,8 +47,13 @@ export interface Reply {
 export interface Idea extends IdeaRow {
   body: string;
   path: [Stage, number][];
-  replies: Reply[];
+}
+
+// what only admins are given of an idea: who posted it, its thread and what was answered there
+export interface Behind {
+  by: Author;
   url: string;
+  replies: Reply[];
 }
 
 const INK: Record<Exclude<Stage, "new">, [fill: string, ink: string]> = {

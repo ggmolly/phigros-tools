@@ -20,7 +20,7 @@ export const getIdea = createServerFn({ method: "GET" })
 export const ideaImage = (idea: IdeaRow) => ({
   url: `${SITE}/og/roadmap/${idea.id}.jpg`,
   ...CARDS.replay,
-  alt: `${idea.title}, by ${idea.by.name}`,
+  alt: idea.title,
 });
 
 // what narrows the list, kept in the address from one idea to the next

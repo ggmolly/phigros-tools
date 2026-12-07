@@ -9,7 +9,7 @@ import { log } from "./log";
 import { fold, mayHold, rolesOf } from "./players";
 import { deadLetters, queueCatalog, queueVerify } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
-import { erase, move } from "./roadmap";
+import { behind, erase, move } from "./roadmap";
 import { devices, error_marks, labels, players, replays, saves } from "./schema";
 import { SESSION, sessionClaim, sessionPlayer } from "./session";
 import { minutely, peopleNow, played, rows, state, storage, together, traffic } from "./stats";
@@ -159,6 +159,8 @@ async function dead() {
 const span = (query: Asked) => Math.min(365, Math.max(1, Math.floor(Number(query.days)) || 30));
 
 export const ASKED = {
+  // an idea of the roadmap as only admins see it
+  idea: (query: Asked) => behind(String(query.id)),
   state,
   storage,
   offered,

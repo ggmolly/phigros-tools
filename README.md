@@ -153,7 +153,8 @@ where it stands. An idea is a thread of the Discord server's suggestions or bug-
 thread's tag (New, WIP, Beta, Stable, Abandoned; New, WIP, Fixed for bugs): the Discord bot tells the site every
 thread as it is with the replies under it, and puts a card under it that links to its page (`bot/roadmap.ts`,
 `server/roadmap.ts`). Ideas are picked like songs, the one read beside the list, with the stages it went through,
-their dates and the thread's replies. A message edited on Discord is edited on the site, and one deleted there is
+their dates. Who posted it, the link to its thread and the thread's replies are only given to admins
+(`/api/admin/idea`), never by the public API. A message edited on Discord is edited on the site, and one deleted there is
 erased from the site's database: each change tells the whole thread again, so nothing Discord lost stays.
 
 A signed-in player upvotes suggestions, which sorts them, and posts a suggestion or a bug from the site: the bot

@@ -4,6 +4,7 @@ import * as v from "valibot";
 import type { Thread } from "../src/bot";
 import { tagOf } from "../src/plays";
 import {
+  type Behind,
   BODY,
   type Idea,
   type IdeaRow,
@@ -35,28 +36,19 @@ const ROW = {
   kind: t.ideas.kind,
   title: t.ideas.title,
   path: t.ideas.path,
-  name: t.ideas.name,
-  player: t.players.id,
   votes,
 };
 interface Row extends Pick<IdeaRow, "id" | "kind" | "title" | "votes"> {
   path: [Stage, number][];
-  name: string;
-  player: string | null;
 }
 
-const rowOf = ({ path, name, player, ...idea }: Row): IdeaRow => ({
-  ...idea,
-  stage: path.at(-1)![0],
-  by: { name, ...(player && { player }) },
-});
+const rowOf = ({ path, ...idea }: Row): IdeaRow => ({ ...idea, stage: path.at(-1)![0] });
 
 // most upvoted first, then newest
 const ideasOf = cached((kind: Kind) =>
   db
     .select(ROW)
     .from(t.ideas)
-    .leftJoin(t.players, eq(t.players.key, t.ideas.player))
     .where(eq(t.ideas.kind, kind))
     .orderBy(desc(votes), desc(t.ideas.created))
     .then((rows) => rows.map(rowOf)),
@@ -73,21 +65,27 @@ export const open = async () =>
   ) as Open;
 
 export const ideaOf = cached(async (id: string): Promise<Idea | undefined> => {
+  const [found] = await db
+    .select({ ...ROW, body: t.ideas.body })
+    .from(t.ideas)
+    .where(eq(t.ideas.id, id));
+  return found && { ...rowOf(found), body: found.body, path: found.path };
+});
+
+// who wrote what stays between the admins and Discord
+export async function behind(id: string): Promise<Behind> {
   const [[found], replies] = await Promise.all([
     db
-      .select({ ...ROW, body: t.ideas.body, url: t.ideas.url })
+      .select({ name: t.ideas.name, player: t.players.id, url: t.ideas.url })
       .from(t.ideas)
       .leftJoin(t.players, eq(t.players.key, t.ideas.player))
       .where(eq(t.ideas.id, id)),
     db.select().from(t.idea_replies).where(eq(t.idea_replies.idea, id)).orderBy(t.idea_replies.at),
   ]);
-  if (!found) return undefined;
-  const { body, url, ...row } = found;
+  const { name, player, url } = or404(found);
   return {
-    ...rowOf(row),
-    body,
+    by: { name, ...(player && { player }) },
     url,
-    path: row.path,
     replies: replies.map(({ id, name, body, at, edited }) => ({
       id,
       by: { name },
@@ -96,7 +94,7 @@ export const ideaOf = cached(async (id: string): Promise<Idea | undefined> => {
       edited,
     })),
   };
-});
+}
 
 whenChanged(topics.roadmap, () => {
   ideasOf.clear();
@@ -263,7 +261,7 @@ const Erased = v.object({ id: v.string(), message: v.optional(v.string()) });
 // the bot deletes the thread on Discord, or the reply under it, which then leaves the site as any deleted there
 export async function erase(text: string) {
   const { id, message } = v.parse(Erased, JSON.parse(text));
-  const idea = or404(await ideaOf(id));
-  if (message) or404(idea.replies.some((reply) => reply.id === message));
+  const { replies } = await behind(id);
+  if (message) or404(replies.some((reply) => reply.id === message));
   await post({ t: "erase", id, message });
 }

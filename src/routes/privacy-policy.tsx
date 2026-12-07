@@ -231,7 +231,7 @@ const PARTS: Part[] = [
   {
     title: "The roadmap",
     text: [
-      "The roadmap shows the threads of the suggestions and bug-reports forums of the site's Discord server. A thread you open there and the replies you write under one are copied here as they are: what you edit on Discord is edited here, and what is deleted there is erased from the site at once. Reactions and attached files are never read.",
+      "The roadmap shows the threads of the suggestions and bug-reports forums of the site's Discord server. A thread you open there and the replies you write under one are copied here as they are: what you edit on Discord is edited here, and what is deleted there is erased from the site at once. The roadmap shows a thread's title and text to everyone. Who wrote it, the link to the thread and the replies under it are only shown to the site's admins. Reactions and attached files are never read.",
       "A suggestion or a bug you post from the site is opened as a thread on Discord by the site's bot, signed with your name and a link to your profile. It stays there until a moderator of the server or an admin of the site removes it.",
     ],
     rows: [
@@ -275,7 +275,7 @@ const PUBLIC = [
   "Your name, self-introduction, avatar, background, RKS, records, recent plays and activity show on your profile page, and your best plays on each chart's leaderboard. An unlisted profile is left out of the rankings.",
   "Uploaded replays can be downloaded by anyone, device model and system included (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
-  "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, show on the roadmap with your Discord username. What you post on the roadmap from the site shows there and on Discord with your name. Your upvotes only show as a count.",
+  "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, are copied to the roadmap: a thread's title and text are public, your Discord username and your replies are only shown to the site's admins. What you post on the roadmap from the site shows on Discord with your name, and on the site without it. Your upvotes only show as a count.",
 ];
 
 const OTHERS = [

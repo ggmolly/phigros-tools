@@ -8,6 +8,7 @@ import type { Signer } from "../phigrospp";
 import { tagOf } from "../plays";
 import {
   type Author,
+  type Behind,
   BODY,
   type Idea,
   type IdeaRow,
@@ -178,6 +179,19 @@ function IdeaPanel({
   const format = useFormat();
   const { home } = useSave();
   const admin = home?.profile.roles.includes("admin");
+  // who posted it and what was answered, asked again whenever the idea is told again
+  const [behind, setBehind] = useState<Behind>();
+  useEffect(() => {
+    setBehind(undefined);
+    if (!admin) return;
+    let stale = false;
+    void fetch(`/api/admin/idea?id=${idea.id}`)
+      .then((response) => response.json())
+      .then((got: Behind) => stale || setBehind(got));
+    return () => {
+      stale = true;
+    };
+  }, [admin, idea]);
   // the bot does it on Discord, which comes back as any change made there (server/roadmap.ts)
   const ask = (what: "stage" | "erase", asked: { stage?: Stage; message?: string }) =>
     void fetch(`/api/admin/${what}`, {
@@ -193,16 +207,18 @@ function IdeaPanel({
         <span>{r.posted(day(idea.path[0]![1]))}</span>
       </p>
       <h2>{idea.title}</h2>
-      <p className="road-author">
-        {idea.by.player ? (
-          <Link to="/players/$id" params={{ id: idea.by.player }} className="road-by text-link">
-            {idea.by.name}
-          </Link>
-        ) : (
-          <By by={idea.by} />
-        )}
-        {idea.by.player && <span className="road-id">{r.fromSite}</span>}
-      </p>
+      {behind && (
+        <p className="road-author">
+          {behind.by.player ? (
+            <Link to="/players/$id" params={{ id: behind.by.player }} className="road-by text-link">
+              {behind.by.name}
+            </Link>
+          ) : (
+            <By by={behind.by} />
+          )}
+          {behind.by.player && <span className="road-id">{r.fromSite}</span>}
+        </p>
+      )}
       <p className="road-message">{idea.body}</p>
       <Track idea={idea} />
       {admin && (
@@ -238,33 +254,40 @@ function IdeaPanel({
             <span>{idea.votes}</span>
           </button>
         )}
-        <a className="btn btn-ghost" href={idea.url} target="_blank" rel="noopener noreferrer">
-          {r.openDiscord} <Arrow />
-        </a>
-        <span className="meta">{r.replies(idea.replies.length)}</span>
+        {behind && (
+          <>
+            <a
+              className="btn btn-ghost"
+              href={behind.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {r.openDiscord} <Arrow />
+            </a>
+            <span className="meta">{r.replies(behind.replies.length)}</span>
+          </>
+        )}
       </footer>
       <ol className="road-replies">
-        {idea.replies.map((reply) => (
+        {behind?.replies.map((reply) => (
           <li key={reply.id}>
             <p className="road-facts">
               <By by={reply.by} />
               <time dateTime={new Date(reply.at).toISOString()}>{day(reply.at)}</time>
               {reply.edited && <span>{r.edited}</span>}
-              {admin && (
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => confirm(r.eraseReply) && ask("erase", { message: reply.id })}
-                >
-                  {r.erase}
-                </button>
-              )}
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => confirm(r.eraseReply) && ask("erase", { message: reply.id })}
+              >
+                {r.erase}
+              </button>
             </p>
             <p className="road-message">{reply.body}</p>
           </li>
         ))}
       </ol>
-      {idea.by.player && <p className="road-sync">{r.followsSite}</p>}
+      {behind?.by.player && <p className="road-sync">{r.followsSite}</p>}
     </article>
   );
 }
@@ -329,9 +352,7 @@ export function Roadmap({
   const filter = (changed: RoadmapSearch) =>
     void navigate({ to: ".", search: { ...search, ...changed }, replace: true });
   const q = search.q?.toLowerCase();
-  const found = ideas.filter(
-    ({ title, by }) => !q || `${title}\n${by.name}`.toLowerCase().includes(q),
-  );
+  const found = ideas.filter(({ title }) => !q || title.toLowerCase().includes(q));
   const shown = found.filter(({ stage }) => !search.stage || stage === search.stage);
   return (
     <Page className={`mods-page roadmap${kind === "bugs" ? " bugs" : ""}${alone ? " alone" : ""}`}>
@@ -434,7 +455,6 @@ export function Roadmap({
                   )}
                   <span className="min-w-0">
                     <span className="pick-title">{idea.title}</span>
-                    <By by={idea.by} />
                   </span>
                   <span
                     className={
