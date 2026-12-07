@@ -37,6 +37,9 @@ import { Route as PlayersIdRouteImport } from './routes/players.$id'
 import { Route as ReleasesIndexRouteImport } from './routes/releases.index'
 import { Route as ReleasesSlugRouteImport } from './routes/releases.$slug'
 import { Route as ReplaysIdRouteImport } from './routes/replays.$id'
+import { Route as RoadmapIndexRouteImport } from './routes/roadmap.index'
+import { Route as RoadmapIdRouteImport } from './routes/roadmap.$id'
+import { Route as RoadmapBugsRouteImport } from './routes/roadmap.bugs'
 import { Route as RoomsIndexRouteImport } from './routes/rooms.index'
 import { Route as RoomsIdRouteImport } from './routes/rooms.$id'
 import { Route as ChartsChaptersChapterRouteImport } from './routes/charts.chapters.$chapter'
@@ -184,6 +187,21 @@ const ReplaysIdRoute = ReplaysIdRouteImport.update({
   path: '/replays/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoadmapIndexRoute = RoadmapIndexRouteImport.update({
+  id: '/roadmap/',
+  path: '/roadmap/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadmapIdRoute = RoadmapIdRouteImport.update({
+  id: '/roadmap/$id',
+  path: '/roadmap/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadmapBugsRoute = RoadmapBugsRouteImport.update({
+  id: '/roadmap/bugs',
+  path: '/roadmap/bugs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RoomsIndexRoute = RoomsIndexRouteImport.update({
   id: '/rooms/',
   path: '/rooms/',
@@ -242,6 +260,8 @@ export interface FileRoutesByFullPath {
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
   '/replays/$id': typeof ReplaysIdRoute
+  '/roadmap/$id': typeof RoadmapIdRoute
+  '/roadmap/bugs': typeof RoadmapBugsRoute
   '/rooms/$id': typeof RoomsIdRoute
   '/charts/': typeof ChartsIndexRoute
   '/docs/': typeof DocsIndexRoute
@@ -249,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/leaderboard/': typeof LeaderboardIndexRoute
   '/mods/': typeof ModsIndexRoute
   '/releases/': typeof ReleasesIndexRoute
+  '/roadmap/': typeof RoadmapIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/leaderboard/fan/$id': typeof LeaderboardFanIdRoute
@@ -275,6 +296,8 @@ export interface FileRoutesByTo {
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
   '/replays/$id': typeof ReplaysIdRoute
+  '/roadmap/$id': typeof RoadmapIdRoute
+  '/roadmap/bugs': typeof RoadmapBugsRoute
   '/rooms/$id': typeof RoomsIdRoute
   '/': typeof ToolIndexRoute
   '/charts': typeof ChartsIndexRoute
@@ -283,6 +306,7 @@ export interface FileRoutesByTo {
   '/leaderboard': typeof LeaderboardIndexRoute
   '/mods': typeof ModsIndexRoute
   '/releases': typeof ReleasesIndexRoute
+  '/roadmap': typeof RoadmapIndexRoute
   '/rooms': typeof RoomsIndexRoute
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/leaderboard/fan/$id': typeof LeaderboardFanIdRoute
@@ -313,6 +337,8 @@ export interface FileRoutesById {
   '/players/$id': typeof PlayersIdRoute
   '/releases/$slug': typeof ReleasesSlugRoute
   '/replays/$id': typeof ReplaysIdRoute
+  '/roadmap/$id': typeof RoadmapIdRoute
+  '/roadmap/bugs': typeof RoadmapBugsRoute
   '/rooms/$id': typeof RoomsIdRoute
   '/_tool/': typeof ToolIndexRoute
   '/charts/': typeof ChartsIndexRoute
@@ -321,6 +347,7 @@ export interface FileRoutesById {
   '/leaderboard/': typeof LeaderboardIndexRoute
   '/mods/': typeof ModsIndexRoute
   '/releases/': typeof ReleasesIndexRoute
+  '/roadmap/': typeof RoadmapIndexRoute
   '/rooms/': typeof RoomsIndexRoute
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/leaderboard_/fan/$id': typeof LeaderboardFanIdRoute
@@ -352,6 +379,8 @@ export interface FileRouteTypes {
     | '/players/$id'
     | '/releases/$slug'
     | '/replays/$id'
+    | '/roadmap/$id'
+    | '/roadmap/bugs'
     | '/rooms/$id'
     | '/charts/'
     | '/docs/'
@@ -359,6 +388,7 @@ export interface FileRouteTypes {
     | '/leaderboard/'
     | '/mods/'
     | '/releases/'
+    | '/roadmap/'
     | '/rooms/'
     | '/charts/chapters/$chapter'
     | '/leaderboard/fan/$id'
@@ -385,6 +415,8 @@ export interface FileRouteTypes {
     | '/players/$id'
     | '/releases/$slug'
     | '/replays/$id'
+    | '/roadmap/$id'
+    | '/roadmap/bugs'
     | '/rooms/$id'
     | '/'
     | '/charts'
@@ -393,6 +425,7 @@ export interface FileRouteTypes {
     | '/leaderboard'
     | '/mods'
     | '/releases'
+    | '/roadmap'
     | '/rooms'
     | '/charts/chapters/$chapter'
     | '/leaderboard/fan/$id'
@@ -422,6 +455,8 @@ export interface FileRouteTypes {
     | '/players/$id'
     | '/releases/$slug'
     | '/replays/$id'
+    | '/roadmap/$id'
+    | '/roadmap/bugs'
     | '/rooms/$id'
     | '/_tool/'
     | '/charts/'
@@ -430,6 +465,7 @@ export interface FileRouteTypes {
     | '/leaderboard/'
     | '/mods/'
     | '/releases/'
+    | '/roadmap/'
     | '/rooms/'
     | '/charts/chapters/$chapter'
     | '/leaderboard_/fan/$id'
@@ -455,11 +491,14 @@ export interface RootRouteChildren {
   PlayersIdRoute: typeof PlayersIdRoute
   ReleasesSlugRoute: typeof ReleasesSlugRoute
   ReplaysIdRoute: typeof ReplaysIdRoute
+  RoadmapIdRoute: typeof RoadmapIdRoute
+  RoadmapBugsRoute: typeof RoadmapBugsRoute
   RoomsIdRoute: typeof RoomsIdRoute
   ChartsIndexRoute: typeof ChartsIndexRoute
   EditorIndexRoute: typeof EditorIndexRoute
   ModsIndexRoute: typeof ModsIndexRoute
   ReleasesIndexRoute: typeof ReleasesIndexRoute
+  RoadmapIndexRoute: typeof RoadmapIndexRoute
   RoomsIndexRoute: typeof RoomsIndexRoute
   ChartsChaptersChapterRoute: typeof ChartsChaptersChapterRoute
   LeaderboardFanIdRoute: typeof LeaderboardFanIdRoute
@@ -666,6 +705,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReplaysIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/roadmap/': {
+      id: '/roadmap/'
+      path: '/roadmap'
+      fullPath: '/roadmap/'
+      preLoaderRoute: typeof RoadmapIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roadmap/$id': {
+      id: '/roadmap/$id'
+      path: '/roadmap/$id'
+      fullPath: '/roadmap/$id'
+      preLoaderRoute: typeof RoadmapIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roadmap/bugs': {
+      id: '/roadmap/bugs'
+      path: '/roadmap/bugs'
+      fullPath: '/roadmap/bugs'
+      preLoaderRoute: typeof RoadmapBugsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/rooms/': {
       id: '/rooms/'
       path: '/rooms'
@@ -777,11 +837,14 @@ const rootRouteChildren: RootRouteChildren = {
   PlayersIdRoute: PlayersIdRoute,
   ReleasesSlugRoute: ReleasesSlugRoute,
   ReplaysIdRoute: ReplaysIdRoute,
+  RoadmapIdRoute: RoadmapIdRoute,
+  RoadmapBugsRoute: RoadmapBugsRoute,
   RoomsIdRoute: RoomsIdRoute,
   ChartsIndexRoute: ChartsIndexRoute,
   EditorIndexRoute: EditorIndexRoute,
   ModsIndexRoute: ModsIndexRoute,
   ReleasesIndexRoute: ReleasesIndexRoute,
+  RoadmapIndexRoute: RoadmapIndexRoute,
   RoomsIndexRoute: RoomsIndexRoute,
   ChartsChaptersChapterRoute: ChartsChaptersChapterRoute,
   LeaderboardFanIdRoute: LeaderboardFanIdRoute,
