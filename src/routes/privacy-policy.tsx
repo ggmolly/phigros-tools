@@ -243,7 +243,7 @@ const PARTS: Part[] = [
       [
         "The Discord username and id of who wrote each",
         "kairos_7, 903344102938477620",
-        "Saying who wrote it, and telling apart two users of the same name",
+        "Saying who wrote it. The id is kept to tell apart two users of the same name and is never shown",
       ],
       [
         "For a post made here, your profile and its name then",
@@ -275,7 +275,7 @@ const PUBLIC = [
   "Your name, self-introduction, avatar, background, RKS, records, recent plays and activity show on your profile page, and your best plays on each chart's leaderboard. An unlisted profile is left out of the rankings.",
   "Uploaded replays can be downloaded by anyone, device model and system included (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
-  "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, show on the roadmap with your Discord username and id. What you post on the roadmap from the site shows there and on Discord with your name. Your upvotes only show as a count.",
+  "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, show on the roadmap with your Discord username. What you post on the roadmap from the site shows there and on Discord with your name. Your upvotes only show as a count.",
 ];
 
 const OTHERS = [
