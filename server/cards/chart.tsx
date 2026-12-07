@@ -1,5 +1,6 @@
 "use no memo";
 
+import { getQuery, type H3Event, HTTPError } from "nitro/h3";
 import sharp from "sharp";
 import { catalogSong, constantOf } from "../../src/catalog";
 import { MOD_COLORS, MOD_PATHS, multiplierLabel } from "../../src/components/modifiers";
@@ -10,7 +11,9 @@ import { LEVEL_COLORS } from "../../src/modules";
 import { CARD_PLACES, type ChartPlays, type Play, type ReplayInfo } from "../../src/plays";
 import type { RoomPage } from "../../src/rooms";
 import { cached, today } from "../cache";
-import { DRAWN } from "../page";
+import { addressOf } from "../client";
+import { DRAWN, jpegResponse } from "../page";
+import { limiter } from "../socket";
 import {
   baseline,
   Chip,
@@ -438,3 +441,17 @@ export const renderChartMoment = cached(
   },
   { always: true, ttl: 0, max: 256 },
 );
+
+// link previews ask for a few moments of a chart, one per second asked
+const moments = limiter({ moment: 30 });
+
+// the response of a chart's link preview (og/chart and og/custom): its card `base` at the second ?t= asks
+export async function chartMomentResponse(event: H3Event, base: string, length: number) {
+  const requested = Math.floor(Number(getQuery(event).t));
+  const t = Number.isFinite(requested) ? Math.min(Math.max(requested, 0), Math.floor(length)) : 0;
+  if (t && moments(addressOf(event.req), "moment")) throw HTTPError.status(429);
+  return jpegResponse(
+    await renderChartMoment(base, t, length),
+    "public, max-age=86400, stale-while-revalidate=604800",
+  );
+}

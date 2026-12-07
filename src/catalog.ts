@@ -1,4 +1,4 @@
-import { onGame } from "./game";
+import { gameFile, onGame } from "./game";
 import { LEVELS, type LevelName } from "./modules";
 
 export interface CatalogSong {
@@ -21,10 +21,11 @@ export interface CustomSong {
   artist: string;
   illustrator: string;
   chapter: string;
-  // its chapter's code and the url of its folder: cover.jpg, thumb.avif, music.webm and <LEVEL>.phc
+  // its chapter's code, the url of its folder (cover.jpg, music.webm, <LEVEL>.phc and the site's files of
+  // scripts/chapter-site.ts) and the version of the site's files
   code: string;
   folder: string;
-  thumb: string;
+  version: string;
   // the chapter's levels, whole numbers since the game shows no constant for them
   constants: (number | null)[];
   charters: (string | null)[];
@@ -33,6 +34,33 @@ export interface CustomSong {
 }
 
 export const isCustom = (song: CatalogSong | CustomSong): song is CustomSong => "folder" in song;
+
+// what names a song in chartStats, accents and ChartRow: its id, or a custom song's folder
+export const songKey = (song: CatalogSong | CustomSong) => (isCustom(song) ? song.folder : song.id);
+
+export const songOfKey = (key: string) =>
+  catalogSong(key) ?? customSongs.find((song) => song.folder === key);
+
+// one of the site's files of a custom song: thumb.avif, cover.avif, og.jpg or <LEVEL>.og.jpg
+export const customFile = (song: CustomSong, name: string) =>
+  `${song.folder}${name}?v=${song.version}`;
+
+// a song's cover: the list's thumbnail, the page's 1024w AVIF, or its JPEG for link previews
+export function songCover(song: CatalogSong | CustomSong, size: "thumb" | "full" | "og") {
+  const [custom, game] = {
+    thumb: ["thumb.avif", ".thumb.avif"],
+    full: ["cover.avif", ".avif"],
+    og: ["og.jpg", ".og.jpg"],
+  }[size];
+  return isCustom(song)
+    ? customFile(song, custom!)
+    : gameFile(`/covers/${encodeURIComponent(song.id)}${game}`);
+}
+
+export const songPath = (song: CatalogSong | CustomSong) =>
+  isCustom(song)
+    ? `/charts/custom/${song.code}/${encodeURIComponent(chapterSlug(song.title))}`
+    : `/charts/${encodeURIComponent(song.id)}`;
 
 // the levels a custom chapter may have, which its songs' stats follow (server/game.ts)
 export const CUSTOM_LEVELS = [...LEVELS, "SP"] as const;
@@ -122,7 +150,7 @@ export const chapterPath = (label: string) =>
   `/charts/chapters/${encodeURIComponent(chapterSlug(label))}`;
 
 export const chapterOfSlug = (slug: string) =>
-  catalogChapters.find((label) => chapterSlug(label) === slug);
+  [...catalogChapters, ...customChapters].find((label) => chapterSlug(label) === slug);
 
 export function chapterSearchText(label: string): string {
   return chapterSearch.get(label) ?? label;

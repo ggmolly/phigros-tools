@@ -1,6 +1,13 @@
 import { statSync } from "node:fs";
 import { defineHandler } from "nitro/h3";
-import { catalogChapters, catalogSongs, chapterPath } from "../../src/catalog";
+import {
+  catalogChapters,
+  catalogSongs,
+  chapterPath,
+  customChapters,
+  customSongs,
+  songPath,
+} from "../../src/catalog";
 import { sitemap, sitemapEntry } from "../../src/seo";
 import { GAME_DIR } from "../game";
 import { notes } from "../releases";
@@ -24,10 +31,10 @@ export default defineHandler(async () => {
       "/roadmap/bugs",
     ].map((path) => sitemapEntry(path, day)),
     sitemapEntry("/charts/constants", day, true),
-    ...catalogChapters.map((chapter) => sitemapEntry(chapterPath(chapter), day, true)),
-    ...catalogSongs.map((song) =>
-      sitemapEntry(`/charts/${encodeURIComponent(song.id)}`, day, true),
+    ...[...catalogChapters, ...customChapters].map((chapter) =>
+      sitemapEntry(chapterPath(chapter), day, true),
     ),
+    ...[...catalogSongs, ...customSongs].map((song) => sitemapEntry(songPath(song), day, true)),
     ...released.slice(0, 1).map((note) => sitemapEntry("/releases", note.date)),
     ...released.map((note) => sitemapEntry(`/releases/${note.slug}`, note.date)),
   ];

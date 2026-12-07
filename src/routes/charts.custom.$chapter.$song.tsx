@@ -1,77 +1,48 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { catalogSongs, customSong, customSongs } from "../catalog";
-import { getCustomStats } from "../chartStats";
-import { ChartGlance, ChartStatsPanel, chartsOf } from "../components/chart-overview";
+import { getSongDetails } from "../chartStats";
+import {
+  ChartGlance,
+  ChartStatsPanel,
+  chartsOf,
+  SongBreadcrumb,
+  SongHero,
+  SongNotFound,
+  songHead,
+} from "../components/chart-overview";
 import { Page } from "../components/chrome";
-import { Difficulty } from "../components/primitives";
 import { related, SongLinks, SongPager } from "../components/song-table";
 import { useT } from "../i18n";
-import { headT, pageMeta } from "../seo";
+import { headT } from "../seo";
 
-// a song of a Phigros++ custom chapter, like the game's songs have but without records or leaderboards: its plays
+// a song of a Phigros++ custom chapter, as the game's songs have but without records or leaderboards: its plays
 // stay in the game
 export const Route = createFileRoute("/charts/custom/$chapter/$song")({
   loader: ({ params }) => {
     const song = customSong(params.chapter, params.song);
     if (!song) throw notFound();
-    return getCustomStats({ data: song.folder });
+    return getSongDetails({ data: song.folder });
   },
-  head: ({ params, match }) => {
+  head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
-    const song = customSong(params.chapter, params.song);
-    return {
-      meta: pageMeta({
-        title: song ? `${song.title} — ${song.artist}` : t.seo.songNotFound,
-        description: song
-          ? t.seo.songIntro(song.title, song.artist, song.chapter)
-          : t.seo.songNotFoundDescription,
-        path: `/charts/custom/${params.chapter}/${encodeURIComponent(params.song)}`,
-        locale,
-      }),
-    };
+    return songHead(customSong(params.chapter, params.song), loaderData, locale, t);
   },
+  notFoundComponent: SongNotFound,
   component: CustomSongPage,
 });
 
 function CustomSongPage() {
   const params = Route.useParams();
   const song = customSong(params.chapter, params.song)!; // the loader 404s unknown songs
-  const stats = Route.useLoaderData();
+  const { stats } = Route.useLoaderData();
   const t = useT();
   const charts = chartsOf(song, stats);
   return (
     <Page>
-      <p className="meta breadcrumb">
-        <Link to="/charts">{t.tabs.charts}</Link> /{" "}
-        <Link to="/charts" search={{ chapter: song.chapter }}>
-          {song.chapter}
-        </Link>{" "}
-        / {song.title}
-      </p>
+      <SongBreadcrumb song={song} />
       <div className="song-layout">
         <div className="song-main">
-          <section className="panel song-detail">
-            <div className="song-detail-media">
-              <img
-                src={`${song.folder}cover.jpg`}
-                width={1024}
-                height={540}
-                alt={t.seo.coverAltBy(song.title, song.illustrator)}
-                decoding="async"
-                fetchPriority="high"
-              />
-            </div>
-            <div className="song-detail-body">
-              <h1 className="panel-title">{song.title}</h1>
-              <p className="meta">
-                <Link to="/charts" search={{ q: song.artist }} className="artist-link">
-                  {song.artist}
-                </Link>{" "}
-                · <Difficulty level="Custom" /> {song.chapter}
-              </p>
-              <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>
-            </div>
-          </section>
+          <SongHero song={song} />
           <SongLinks
             heading={t.song.moreFrom(song.chapter)}
             songs={related(song, customSongs, (other) => other.chapter === song.chapter)}
@@ -96,6 +67,7 @@ function CustomSongPage() {
             <ChartGlance song={song} charts={charts} />
             <ChartStatsPanel charts={charts} />
           </section>
+          {/* outside the scroll area so it stays in place from one song to the next */}
           <SongPager song={song} songs={customSongs} />
         </div>
       </div>

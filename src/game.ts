@@ -12,10 +12,9 @@ export interface Game {
   avatars: Record<string, string>;
   keys: KeysFile;
   // server only
+  // by a song's id, or a custom song's folder (server/game.ts)
   accents?: Record<string, string>;
   chartStats?: Record<string, (ChartStats | null)[]>;
-  // a custom song's by the url of its folder, by CUSTOM_LEVELS
-  customStats?: Record<string, (ChartStats | null)[]>;
 }
 
 // on globalThis: the server's routes and its page renderer are bundled apart, each with its own copy of this module

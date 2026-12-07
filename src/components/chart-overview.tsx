@@ -1,18 +1,183 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import {
   type CatalogSong,
   CUSTOM_LEVELS,
   type CustomSong,
+  chapterPath,
   customLevels,
   customParams,
   isCustom,
+  songCover,
+  songPath,
 } from "../catalog";
 import { bpmRange, type ChartStats } from "../chartStats";
 import { useFormat, useT } from "../i18n";
-import type { Messages } from "../i18n/messages";
+import type { Locale } from "../i18n/locales";
+import { type Messages, messagesOf } from "../i18n/messages";
 import { LEVELS, type LevelName } from "../modules";
 import { playLink } from "../rooms";
+import {
+  breadcrumbs,
+  englishOnlyMeta,
+  joinSentences,
+  jsonLd,
+  localeUrl,
+  pageLinks,
+  pageMeta,
+  SITE,
+  SITE_NAME,
+} from "../seo";
+import { Page } from "./chrome";
 import { Difficulty, EMPTY } from "./primitives";
+import { ChapterLink } from "./song-table";
+
+// the head of a song's page, `details` from getSongDetails
+export function songHead(
+  song: CatalogSong | CustomSong | undefined,
+  details: { stats: (ChartStats | null)[] | null; themeColor?: string } | undefined,
+  locale: Locale,
+  t: Messages,
+) {
+  if (!song)
+    return {
+      meta: [
+        ...pageMeta({
+          title: t.seo.songNotFound,
+          description: t.seo.songNotFoundDescription,
+          path: "/charts",
+          locale,
+        }),
+        { name: "robots", content: "noindex" },
+      ],
+    };
+  const path = songPath(song);
+  const image = `${SITE}${songCover(song, "og")}`;
+  const description = songSentences(song, chartsOf(song, details?.stats ?? null), locale);
+  return {
+    meta: [
+      ...pageMeta({
+        title: `${song.title} — ${song.artist}`,
+        description,
+        path,
+        locale,
+        type: "music.song",
+        themeColor: details?.themeColor,
+        image: {
+          url: image,
+          width: 1024,
+          height: 540,
+          alt: song.illustrator
+            ? t.seo.coverAltBy(song.title, song.illustrator)
+            : t.seo.coverAlt(song.title),
+        },
+      }),
+      ...englishOnlyMeta(locale),
+    ],
+    links: pageLinks(path, locale, true),
+    scripts: [
+      jsonLd({
+        "@graph": [
+          breadcrumbs(
+            [
+              [SITE_NAME, "/"],
+              [t.tabs.charts, "/charts"],
+              [song.title, path],
+            ],
+            locale,
+          ),
+          {
+            "@type": "MusicRecording",
+            name: song.title,
+            url: localeUrl(path, locale),
+            inLanguage: locale,
+            description,
+            image,
+            byArtist: { "@type": "MusicGroup", name: song.artist },
+            ...(song.illustrator
+              ? { contributor: { "@type": "Person", name: song.illustrator } }
+              : {}),
+            inAlbum: {
+              "@type": "MusicAlbum",
+              name: song.chapter,
+              url: localeUrl(chapterPath(song.chapter), locale),
+            },
+          },
+        ],
+      }),
+    ],
+  };
+}
+
+export function SongNotFound() {
+  const t = useT();
+  return (
+    <Page>
+      <section className="panel">
+        <h1 className="panel-title">{t.seo.songNotFound}</h1>
+        <p className="meta">
+          {t.song.notFoundBody} <Link to="/charts">{t.song.backToList}</Link>
+        </p>
+      </section>
+    </Page>
+  );
+}
+
+export function SongBreadcrumb({ song }: { song: CatalogSong | CustomSong }) {
+  const t = useT();
+  return (
+    <p className="meta breadcrumb">
+      <Link to="/charts">{t.tabs.charts}</Link> / <ChapterLink chapter={song.chapter} /> /{" "}
+      {song.title}
+    </p>
+  );
+}
+
+// the cover and credits of a song's page, `children` under them
+export function SongHero({
+  song,
+  children,
+}: {
+  song: CatalogSong | CustomSong;
+  children?: ReactNode;
+}) {
+  const t = useT();
+  return (
+    <section className="panel song-detail">
+      <div className="song-detail-media">
+        <img
+          src={songCover(song, "full")}
+          width={1024}
+          height={540}
+          alt={
+            song.illustrator
+              ? t.seo.coverAltBy(song.title, song.illustrator)
+              : t.seo.coverAlt(song.title)
+          }
+          decoding="async"
+          fetchPriority="high"
+        />
+      </div>
+      <div className="song-detail-body">
+        <h1 className="panel-title">{song.title}</h1>
+        <p className="meta">
+          <Link to="/charts" search={{ q: song.artist }} className="artist-link">
+            {song.artist}
+          </Link>{" "}
+          ·{" "}
+          {isCustom(song) && (
+            <>
+              <Difficulty level="Custom" />{" "}
+            </>
+          )}
+          <ChapterLink chapter={song.chapter} className="chapter-link" />
+        </p>
+        {song.illustrator && <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>}
+        {children}
+      </div>
+    </section>
+  );
+}
 
 export function mmss(totalSeconds: number) {
   const seconds = Math.round(totalSeconds);
@@ -39,10 +204,12 @@ function character(stats: ChartStats) {
   return { type: main, percent: main === "mixed" ? 0 : Math.round(share(main) * 100) };
 }
 
-type Chart = {
+export type Chart = {
   level: string;
   // the constant, or a custom chapter's level ("?" for SP)
   constant: string;
+  // the level's whole number, as the game shows it
+  badge: string;
   charter: string | null;
   stats: ChartStats | null;
 };
@@ -55,24 +222,75 @@ export function chartsOf(
   if (isCustom(song))
     return customLevels(song).map((level) => {
       const index = CUSTOM_LEVELS.indexOf(level as (typeof CUSTOM_LEVELS)[number]);
+      const constant = String(song.constants[index] ?? "?");
       return {
         level,
-        constant: String(song.constants[index] ?? "?"),
+        constant,
+        badge: constant,
         charter: (index < LEVELS.length ? song.charters[index] : song.sp) ?? null,
         stats: stats?.[index] ?? null,
       };
     });
-  return LEVELS.flatMap((level, index) =>
-    song.constants[index] == null
+  return LEVELS.flatMap((level, index) => {
+    const constant = song.constants[index];
+    return constant == null
       ? []
       : [
           {
             level,
-            constant: song.constants[index]!.toFixed(1),
+            constant: constant.toFixed(1),
+            badge: String(Math.floor(constant)),
             charter: song.charters[index] ?? null,
             stats: stats?.[index] ?? null,
           },
-        ],
+        ];
+  });
+}
+
+const list = (items: string[], locale: Locale) =>
+  new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
+
+// the description of a song's page for search engines and link previews
+export function songSentences(song: CatalogSong | CustomSong, charts: Chart[], locale: Locale) {
+  const t = messagesOf(locale).seo;
+  const byCharter = new Map<string, string[]>();
+  for (const { level, charter } of charts) {
+    const name = charter?.trim();
+    if (name) byCharter.set(name, [...(byCharter.get(name) ?? []), level]);
+  }
+  const charters =
+    byCharter.size === 1
+      ? t.allChartedBy([...byCharter.keys()][0]!)
+      : byCharter.size > 1
+        ? t.chartedBy(
+            list(
+              [...byCharter].map(([name, charted]) => `${name} (${charted.join("/")})`),
+              locale,
+            ),
+          )
+        : "";
+  const hardest = charts.at(-1);
+  const stats = hardest?.stats;
+  const chartList = list(
+    charts.map(({ level, constant }) => `${level} ${constant}`),
+    locale,
+  );
+  return joinSentences(
+    [
+      t.songIntro(song.title, song.artist, song.chapter),
+      charts.length === 1
+        ? t.oneChart(chartList, charters)
+        : t.nCharts(charts.length, chartList, charters),
+      stats &&
+        t.hardest(
+          hardest.level,
+          stats.notes.toLocaleString(locale),
+          mmss(stats.lengthSec),
+          bpmRange(stats),
+        ),
+      song.illustrator && t.coverBy(song.illustrator),
+    ],
+    locale,
   );
 }
 

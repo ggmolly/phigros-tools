@@ -1,7 +1,21 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { catalogChapters, catalogSong, catalogSongs, chapterOfSlug, chapterPath } from "../catalog";
+import {
+  type CatalogSong,
+  CUSTOM_LEVELS,
+  type CustomSong,
+  catalogChapters,
+  catalogSongs,
+  chapterOfSlug,
+  chapterPath,
+  customChapters,
+  customSongs,
+  isCustom,
+  songKey,
+  songOfKey,
+  songPath,
+} from "../catalog";
 import { type ChartRow, getChartRows } from "../chartStats";
-import { mmss } from "../components/chart-overview";
+import { chartsOf, mmss } from "../components/chart-overview";
 import { Page } from "../components/chrome";
 import { ChapterLink, SongTable } from "../components/song-table";
 import { useLocale, useT } from "../i18n";
@@ -67,7 +81,7 @@ export const Route = createFileRoute("/charts/chapters/$chapter")({
                 "@type": "MusicRecording",
                 name: song.title,
                 byArtist: { "@type": "MusicGroup", name: song.artist },
-                url: localeUrl(`/charts/${encodeURIComponent(song.id)}`, locale),
+                url: localeUrl(songPath(song), locale),
               })),
             },
           ],
@@ -78,20 +92,34 @@ export const Route = createFileRoute("/charts/chapters/$chapter")({
   component: ChapterPage,
 });
 
-const songsOf = (chapter: string) => catalogSongs.filter((song) => song.chapter === chapter);
+const songsOf = (chapter: string) =>
+  [...catalogSongs, ...customSongs].filter((song) => song.chapter === chapter);
+
+const levelsOf = (song: CatalogSong | CustomSong): readonly string[] =>
+  isCustom(song) ? CUSTOM_LEVELS : LEVELS;
 
 function sentences(chapter: string, rows: ChartRow[], locale: Locale) {
   const t = messagesOf(locale).chapter;
   const songs = songsOf(chapter);
-  const name = (row: { song: string; level: number }) =>
-    `${catalogSong(row.song)!.title} ${LEVELS[row.level]}`;
-  const constant = (row: { song: string; level: number }) =>
-    catalogSong(row.song)!.constants[row.level]!;
-  const charts = songs.flatMap((song) =>
-    song.constants.flatMap((value, level) => (value == null ? [] : [{ song: song.id, level }])),
-  );
-  const hardest = charts.reduce((a, b) => (constant(b) > constant(a) ? b : a));
-  const hardestRow = rows.find((row) => row.song === hardest.song && row.level === hardest.level);
+  const name = (row: ChartRow) => {
+    const song = songOfKey(row.song)!;
+    return `${song.title} ${levelsOf(song)[row.level]}`;
+  };
+  const charts = songs.flatMap((song) => chartsOf(song, null).map((chart) => ({ song, chart })));
+  // April Fools' SP charts have no level to compare
+  const hardest = charts
+    .filter(({ chart }) => chart.constant !== "?")
+    .reduce<(typeof charts)[number] | undefined>(
+      (a, b) => (!a || Number(b.chart.constant) > Number(a.chart.constant) ? b : a),
+      undefined,
+    );
+  const hardestRow =
+    hardest &&
+    rows.find(
+      (row) =>
+        row.song === songKey(hardest.song) &&
+        levelsOf(hardest.song)[row.level] === hardest.chart.level,
+    );
   const densest = rows.length ? rows.reduce((a, b) => (b.peakNps > a.peakNps ? b : a)) : undefined;
   // a song's length is the same in each of its charts: the longest one stands for it
   const lengths = new Map<string, number>();
@@ -101,7 +129,12 @@ function sentences(chapter: string, rows: ChartRow[], locale: Locale) {
   return joinSentences(
     [
       t.intro(chapter, songs.length, charts.length),
-      t.hardest(name(hardest), constant(hardest).toFixed(1), hardestRow?.notes),
+      hardest &&
+        t.hardest(
+          `${hardest.song.title} ${hardest.chart.level}`,
+          hardest.chart.constant,
+          hardestRow?.notes,
+        ),
       densest && t.densest(name(densest), densest.peakNps),
       length > 0 && t.length(mmss(length)),
     ],
@@ -132,7 +165,7 @@ function ChapterPage() {
           <h2 className="panel-title">{t.chapter.others}</h2>
         </div>
         <ul>
-          {catalogChapters
+          {[...catalogChapters, ...customChapters]
             .filter((other) => other !== chapter)
             .map((other) => (
               <li key={other}>

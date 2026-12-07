@@ -71,15 +71,19 @@ type ChapterIndex = {
   files: Record<string, string>;
 };
 
-// a chapter's songs for the browser, and their chart stats by the url of their folder for the server
+// a chapter's songs for the browser, and their chart stats and accents by the url of their folder for the server,
+// next to the game's songs by their id
 function customChapters(dirs: string[]) {
   const songs: CustomSong[] = [];
   const stats: Record<string, (ChartStats | null)[]> = {};
+  const accents: Record<string, string> = {};
   for (const dir of dirs) {
     const index: ChapterIndex = JSON.parse(readFileSync(`${dir}/index.json`, "utf8"));
-    const levels: (ChartStats | null)[][] = JSON.parse(readFileSync(`${dir}/stats.json`, "utf8"));
+    const site: { accent: string; stats: (ChartStats | null)[] }[] = JSON.parse(
+      readFileSync(`${dir}/site.json`, "utf8"),
+    );
     index.songs.forEach((song, place) => {
-      // publish-charts.ts writes a song's files to the folder of its cover.jpg, its thumb.avif there too
+      // publish-charts.ts writes a song's files to the folder of its cover.jpg, the site's there too
       const folder = `/chapters/${[index.code, ...song.cover.split("/").slice(0, -1)].map(encodeURIComponent).join("/")}/`;
       songs.push({
         title: song.title,
@@ -88,15 +92,19 @@ function customChapters(dirs: string[]) {
         chapter: index.title,
         code: index.code,
         folder,
-        thumb: `${folder}thumb.avif?v=${index.files[song.cover]!.slice(0, 8)}`,
+        // what the site's files of the song are made from (scripts/chapter-site.ts)
+        version: Bun.hash(JSON.stringify([song, index.files[song.cover], site[place]])).toString(
+          36,
+        ),
         constants: LEVELS.map((level) => song.levels[level]?.difficulty ?? null),
         charters: LEVELS.map((level) => song.levels[level]?.charter ?? null),
         sp: song.levels.SP?.charter,
       });
-      stats[folder] = levels[place]!;
+      stats[folder] = site[place]!.stats;
+      accents[folder] = site[place]!.accent;
     });
   }
-  return { songs, stats };
+  return { songs, stats, accents };
 }
 
 // made and compressed once per version
@@ -110,13 +118,13 @@ export function loadGame(): boolean {
     ? readdirSync(CHAPTERS)
         .sort()
         .map((code) => `${CHAPTERS}/${code}`)
-        .filter((dir) => existsSync(`${dir}/index.json`) && existsSync(`${dir}/stats.json`))
+        .filter((dir) => existsSync(`${dir}/index.json`) && existsSync(`${dir}/site.json`))
     : [];
   const seen = [
     files,
     ...chapters.flatMap((dir) => [
       statSync(`${dir}/index.json`).mtimeMs,
-      statSync(`${dir}/stats.json`).mtimeMs,
+      statSync(`${dir}/site.json`).mtimeMs,
     ]),
   ].join(":");
   if (seen === loaded) return false;
@@ -135,9 +143,8 @@ export function loadGame(): boolean {
   setGame({
     version,
     ...browser,
-    accents: read("accents.json"),
-    chartStats: read("chart-stats.json").songs,
-    customStats: customs.stats,
+    accents: { ...read("accents.json"), ...customs.accents },
+    chartStats: { ...read("chart-stats.json").songs, ...customs.stats },
   } satisfies Game);
   loaded = seen;
   log.info("game.loaded", { game: game().catalog.manifest.gameVersion, version });
