@@ -5,6 +5,7 @@ import {
   escapeMarkdown,
   type ForumChannel,
   type Message,
+  MessageFlags,
 } from "discord.js";
 import { log } from "../server/log";
 import type { Post } from "../src/bot";
@@ -106,7 +107,11 @@ async function tell(client: Client<true>, thread: AnyThreadChannel) {
   // a closed thread isn't opened again for a card, and one without its first message gets none
   if (thread.archived || !starter) return;
   if (!reply) {
-    const sent = await thread.send(await card(thread, kind, stage));
+    // silent, so its poster isn't notified for a card
+    const sent = await thread.send({
+      ...(await card(thread, kind, stage)),
+      flags: MessageFlags.SuppressNotifications,
+    });
     await ask("replied", { id: thread.id, reply: sent.id });
   } else if (moved)
     await thread.messages.edit(reply, { ...(await card(thread, kind, stage)), attachments: [] });
