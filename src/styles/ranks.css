@@ -45,12 +45,14 @@
 .level-at {
   --level: var(--at);
 }
-/* fan charts only: a level their site names its own way, drawn as the game's mod does */
+/* fan charts and custom chapters only: a level the game itself lacks, drawn as the game's mod does */
 .level-sp {
   --level: var(--at);
 }
-/* not a level: the plate before a fan chart's level, where it's listed among the game's charts */
-.level-fan {
+/* not levels: the plate before a fan chart's level, where it's listed among the game's charts, and before a custom
+   chapter's song in the chart list */
+.level-fan,
+.level-custom {
   --level: #fff;
   color: #000;
 }

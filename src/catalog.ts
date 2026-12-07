@@ -15,6 +15,22 @@ export interface CatalogSong {
   unranked?: true;
 }
 
+// a song of the Phigros++ custom chapters (data/chapters, see server/game.ts): listed, never played or ranked here
+export interface CustomSong {
+  title: string;
+  artist: string;
+  illustrator: string;
+  chapter: string;
+  thumb: string;
+  // the chapter's levels, whole numbers since the game shows no constant for them
+  constants: (number | null)[];
+  charters: (string | null)[];
+  // the charter of its SP chart, the April Fools level that has no number
+  sp?: string;
+}
+
+export const isCustom = (song: CatalogSong | CustomSong): song is CustomSong => "thumb" in song;
+
 // catalog.json, made by scripts/build-catalog.ts
 export interface CatalogFile {
   manifest: { gameVersion: number; sourceRevision: string };
@@ -30,6 +46,8 @@ export let catalogSongs: CatalogSong[];
 export let catalogChapters: string[];
 export let catalogChartTotals: number[];
 export let catalogTotal: number;
+export let customSongs: CustomSong[];
+export let customChapters: string[];
 let aliases: Record<string, string>;
 let songs: Map<string, CatalogSong>;
 let chapterAliases: Record<string, string>;
@@ -40,7 +58,7 @@ let chapterSearch: Map<string, string>;
 export const revisionOf = (manifest: CatalogFile["manifest"]) =>
   `${manifest.gameVersion}-${manifest.sourceRevision.slice(0, 8)}`;
 
-onGame(({ catalog }) => {
+onGame(({ catalog, customs }) => {
   catalogManifest = catalog.manifest;
   catalogRevision = revisionOf(catalog.manifest);
   catalogSongs = catalog.songs;
@@ -56,6 +74,8 @@ onGame(({ catalog }) => {
   chapterSearch = new Map();
   for (const [old, label] of Object.entries(chapterAliases))
     chapterSearch.set(label, `${chapterSearch.get(label) ?? label} ${old}`);
+  customSongs = customs;
+  customChapters = [...new Set(customs.map((song) => song.chapter))];
 });
 
 export function canonicalChapter(label: string): string {

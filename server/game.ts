@@ -2,8 +2,9 @@ import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "n
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { inArray } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { catalogSongs } from "../src/catalog";
+import { type CustomSong, catalogSongs } from "../src/catalog";
 import { type Game, game, setGame } from "../src/game";
+import { LEVELS } from "../src/modules";
 import type { Tally } from "../src/pigeon";
 import { decodePhc } from "../src/player/phc";
 import { log } from "./log";
@@ -52,16 +53,59 @@ export const known = (song: AnyPgColumn) =>
 
 const read = (file: string) => JSON.parse(readFileSync(`${GAME_DIR}/${file}`, "utf8"));
 let loaded = "";
+
+// the Phigros++ custom chapters scripts/publish-charts.ts writes, which it publishes without a deploy
+const CHAPTERS = "./data/chapters";
+
+type ChapterIndex = {
+  code: string;
+  title: string;
+  songs: {
+    title: string;
+    artist: string;
+    illustrator: string;
+    cover: string;
+    levels: Record<string, { difficulty?: number; charter: string }>;
+  }[];
+  files: Record<string, string>;
+};
+
+function customSongs(indexes: string[]): CustomSong[] {
+  return indexes.flatMap((file) => {
+    const { code, title, songs, files }: ChapterIndex = JSON.parse(readFileSync(file, "utf8"));
+    return songs.map((song) => ({
+      title: song.title,
+      artist: song.artist,
+      illustrator: song.illustrator,
+      chapter: title,
+      // made next to the cover by publish-charts.ts, so the cover's hash tells when it changed
+      thumb: `/chapters/${[code, ...song.cover.replace(/cover\.jpg$/, "thumb.avif").split("/")].map(encodeURIComponent).join("/")}?v=${files[song.cover]!.slice(0, 8)}`,
+      constants: LEVELS.map((level) => song.levels[level]?.difficulty ?? null),
+      charters: LEVELS.map((level) => song.levels[level]?.charter ?? null),
+      sp: song.levels.SP?.charter,
+    }));
+  });
+}
+
 // made and compressed once per version
 export let gameJson = { json: "", br: new Uint8Array(), gzip: new Uint8Array() };
 
-// reloads when the link (or, without the updater, the catalog) changed, returns whether it did
+// reloads when the link (or, without the updater, the catalog) or a custom chapter changed, returns whether it did
 export function loadGame(): boolean {
-  const seen = `${realpathSync(GAME_DIR)}:${statSync(`${GAME_DIR}/catalog.json`).mtimeMs}`;
+  const files = `${realpathSync(GAME_DIR)}:${statSync(`${GAME_DIR}/catalog.json`).mtimeMs}`;
+  // rsync makes a chapter's folder before its index.json
+  const indexes = existsSync(CHAPTERS)
+    ? readdirSync(CHAPTERS)
+        .sort()
+        .map((code) => `${CHAPTERS}/${code}/index.json`)
+        .filter((file) => existsSync(file))
+    : [];
+  const seen = [files, ...indexes.map((file) => statSync(file).mtimeMs)].join(":");
   if (seen === loaded) return false;
   const browser = {
-    files: Bun.hash(seen).toString(36),
+    files: Bun.hash(files).toString(36),
     catalog: read("catalog.json"),
+    customs: customSongs(indexes),
     palettes: read("palettes.json"),
     avatars: read("avatars.json"),
     keys: read("keys.json"),
