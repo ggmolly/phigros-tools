@@ -13,6 +13,7 @@ import { behind, erase, move } from "./roadmap";
 import { devices, error_marks, labels, players, replays, saves } from "./schema";
 import { SESSION, sessionClaim, sessionPlayer } from "./session";
 import { minutely, peopleNow, played, rows, state, storage, together, traffic } from "./stats";
+import { mint, revoke, tokens } from "./tokens";
 
 // only the admins named in data/config.toml get /admin, anyone else a 404 as if nothing were there
 export async function holds(event: H3Event) {
@@ -173,6 +174,7 @@ export const ASKED = {
   marks: () => db.select().from(error_marks),
   dead,
   fans: fanBoards,
+  tokens,
 };
 
 // an empty text means every dead letter
@@ -241,6 +243,9 @@ export const DONE = {
         .delete(error_marks)
         .where(and(eq(error_marks.source, of.source), eq(error_marks.message, of.message)));
   },
+  // a token for an admin's agent (server/tokens.ts), and one taken back
+  token: mint,
+  dropToken: revoke,
 };
 export const did = (who: { id: string }, what: string, text: string) =>
   log.info(`admin.${what}`, { player: who.id, text });

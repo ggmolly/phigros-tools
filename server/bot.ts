@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { getRouterParam, type H3Event, HTTPError } from "nitro/h3";
 import { ANSWERED, type Asked, type Totals } from "../src/bot";
 import { catalogSong, catalogSongs, isLevel, searchFold, songLevels } from "../src/catalog";
-import { newer } from "../src/errors";
+import { nextOf } from "../src/errors";
 import { LEVELS } from "../src/modules";
 import { tagOf } from "../src/plays";
 import { seal } from "../src/signing";
@@ -66,11 +66,7 @@ const ASKED: { [W in keyof Asked]: (query: Asked[W][0]) => Asked[W][1] | Promise
       .where(eq(error_posts.source, source));
     const message = posts.find((post) => postId(post.message) === id)?.message;
     if (message === undefined) throw HTTPError.status(404);
-    // "fixed in next" means after the latest release, or after a newer version that already has the error
-    const after =
-      source === "game"
-        ? [(await latest()) ?? "", version].reduce((a, b) => (newer(b, a) ? b : a))
-        : build;
+    const after = nextOf(source, (await latest()) ?? "", [version], build);
     const text = JSON.stringify({ source, message, state, version: after });
     await DONE.mark(text, { id: by });
     did({ id: by }, "mark", text);

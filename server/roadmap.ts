@@ -45,7 +45,7 @@ interface Row extends Pick<IdeaRow, "id" | "kind" | "title" | "votes"> {
 const rowOf = ({ path, ...idea }: Row): IdeaRow => ({ ...idea, stage: path.at(-1)![0] });
 
 // most upvoted first, then newest
-const ideasOf = cached((kind: Kind) =>
+export const ideasOf = cached((kind: Kind) =>
   db
     .select(ROW)
     .from(t.ideas)

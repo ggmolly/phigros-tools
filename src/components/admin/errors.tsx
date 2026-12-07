@@ -1,7 +1,16 @@
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import type { Asked } from "../../admin";
-import { isBack, newer, shape } from "../../errors";
+import {
+  COUNTS,
+  type Issue,
+  issuesOf,
+  linesOf,
+  NAMES,
+  nextOf,
+  SOURCES,
+  type Source,
+  type State,
+} from "../../errors";
 import { Columns, Shares, Spark } from "../plots";
 import {
   Act,
@@ -13,11 +22,9 @@ import {
   Common,
   clocked,
   Failed,
-  type Line,
   Panel,
   Pick,
   perStep,
-  quoted,
   RANGES,
   route,
   searching,
@@ -30,33 +37,6 @@ import {
   when,
 } from "./shared";
 
-// an error marked fixed (error_marks in server/schema.ts) hides until a later release or build has it again
-// `by` tells errors apart, `where` says where they happen and starts with the version (site build or Phigros++)
-const SOURCES = {
-  server: {
-    name: "Server",
-    picked: "level:=error",
-    by: ["_msg", "error", "message", "route", "status"],
-    where: ["build"],
-    counted: ["proc", "route", "player"],
-  },
-  page: {
-    name: "Pages",
-    picked: '_msg:="client.error"',
-    by: ["message"],
-    where: ["build", "browser"],
-    counted: ["path", "kind", "device", "country"],
-  },
-  game: {
-    name: "Game",
-    picked: '_msg:="game.error"',
-    by: ["message"],
-    where: ["phigrospp", "game", "os"],
-    counted: ["path", "song", "language", "country", "installed"],
-  },
-} as const;
-type Source = keyof typeof SOURCES;
-const NAMES = Object.keys(SOURCES) as Source[];
 const WHERE = [
   ["phigrospp", "Phigros++"],
   ["game", "Game"],
@@ -80,35 +60,9 @@ const COMMON = [
   ["player", "Player"],
   ["song", "Song"],
 ] as const;
-const STATES = { new: "New", back: "Back", read: "Read", fixed: "Fixed" };
-type State = keyof typeof STATES;
+const STATES: Record<State, string> = { new: "New", back: "Back", read: "Read", fixed: "Fixed" };
 const KINDS: Record<State, string> = { new: "new", back: "bad", read: "", fixed: "good" };
 
-// a failed request has no message of its own
-const said = (row: Line) =>
-  row._msg === "http"
-    ? `${row.status} on ${row.route}`
-    : [row._msg?.endsWith(".error") ? "" : row._msg, row.error || row.message]
-        .filter(Boolean)
-        .join(": ");
-
-type Mark = Asked["marks"][number];
-interface Issue {
-  source: Source;
-  message: string;
-  state: State;
-  mark?: Mark;
-  n: number;
-  first: number;
-  last: number;
-  trend: number[];
-  versions: Map<string, { first: number; last: number }>;
-  // the LogsQL filters of the `by` values that make up this error
-  lines: Set<string>;
-}
-
-const linesOf = (issue: Issue, narrowed: string) =>
-  `${SOURCES[issue.source].picked} (${[...issue.lines].slice(0, 20).join(" or ")})${narrowed}`;
 const markOf = (issue: Issue, state: string, version: string) =>
   JSON.stringify({ source: issue.source, message: issue.message, state, version });
 
@@ -221,72 +175,23 @@ export function ErrorsTab() {
   // counts of each error per time column and place, everything else is derived from these
   const told = (from: Source) => {
     const { picked, by, where } = SOURCES[from];
-    return perStep(range, picked + narrowed, "count() n, min(_time) first, max(_time) last", [
-      ...by,
-      ...where,
-    ]);
+    return perStep(range, picked + narrowed, COUNTS, [...by, ...where]);
   };
-  // "fixed in next" means after the latest release, or after a newer version that already has the error
   const versionOf = (issue: Issue) =>
-    issue.source === "game"
-      ? [phigrospp ?? "", ...issue.versions.keys()].reduce((a, b) => (newer(b, a) ? b : a))
-      : build;
+    nextOf(issue.source, phigrospp ?? "", [...issue.versions.keys()], build);
   const found = {
     server: useLogs(told("server")),
     page: useLogs(told("page")),
     game: useLogs(told("game")),
   };
   const times = buckets(range);
-  const column = new Map(times.map((time, at) => [time, at]));
   const all = NAMES.flatMap((from) => (found[from].data ?? []).map((row) => ({ from, row })));
   const kept = all.filter(
     ({ from, row }) =>
       (!source || from === source) &&
       WHERE.every(([field]) => !search[field] || row[field] === search[field]),
   );
-  const issues = new Map<string, Issue>();
-  for (const { from, row } of kept) {
-    const message = shape(said(row));
-    const key = `${from}\n${message}`;
-    const issue: Issue = issues.get(key) ?? {
-      source: from,
-      message,
-      state: "new",
-      n: 0,
-      first: Number.POSITIVE_INFINITY,
-      last: 0,
-      trend: times.map(() => 0),
-      versions: new Map(),
-      lines: new Set(),
-    };
-    const [first, last, n] = [Date.parse(row.first!), Date.parse(row.last!), Number(row.n)];
-    const version = row[SOURCES[from].where[0]] ?? "";
-    const seen = issue.versions.get(version) ?? { first, last };
-    issue.versions.set(version, {
-      first: Math.min(first, seen.first),
-      last: Math.max(last, seen.last),
-    });
-    issue.n += n;
-    issue.first = Math.min(issue.first, first);
-    issue.last = Math.max(issue.last, last);
-    issue.trend[column.get(Date.parse(row._time!)) ?? 0]! += n;
-    issue.lines.add(
-      `(${SOURCES[from].by.map((field) => `${field}:=${quoted(row[field] ?? "")}`).join(" ")})`,
-    );
-    issues.set(key, issue);
-  }
-  for (const issue of issues.values()) {
-    const mark = marks.data?.find(
-      (each) => each.source === issue.source && each.message === issue.message,
-    );
-    if (!mark) continue;
-    issue.mark = mark;
-    const back = [...issue.versions].some(([version, seen]) =>
-      isBack(issue.source, mark, version, seen.first),
-    );
-    issue.state = mark.state === "read" ? "read" : back ? "back" : "fixed";
-  }
-  const listed = [...issues.values()];
+  const listed = issuesOf(kept, marks.data, times);
   const counted = (of: State) => listed.filter((issue) => issue.state === of).length;
   const shown = listed.filter((issue) =>
     state === "all"

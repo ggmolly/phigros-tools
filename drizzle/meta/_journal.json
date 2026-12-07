@@ -120,6 +120,13 @@
       "when": 1796603325671,
       "tag": "0016_roadmap",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796646609364,
+      "tag": "0017_mcp-tokens",
+      "breakpoints": true
     }
   ]
 }

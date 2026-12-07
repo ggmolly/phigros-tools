@@ -452,6 +452,14 @@ export const error_posts = pgTable(
   },
   (t) => [primaryKey({ columns: [t.source, t.message] })],
 );
+// what lets an admin's agent use /api/mcp (server/tokens.ts): `hash` is the token's sha256, the token isn't kept
+export const mcp_tokens = pgTable("mcp_tokens", {
+  hash: bytes().primaryKey(),
+  owner: owner(),
+  name: text().notNull(),
+  created: ms().notNull(),
+  used: ms().notNull().default(0),
+});
 // players only keep their last seen time, so these counts can't be rebuilt later
 export const seen_days = pgTable("seen_days", {
   day: date().primaryKey(),
