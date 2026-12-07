@@ -8672,7 +8672,7 @@
        "text": "CONVERTER"
       },
       {
-       "text": ": a chart converted before shows Update, and downloading it again converts it with the new one."
+       "text": ": a chart converted before shows Update, and Play asks to update it first, which downloads it again and converts it with the new one."
       }
      ]
     },
