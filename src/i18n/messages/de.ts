@@ -596,6 +596,60 @@ export const de = {
     description: "Was jede Version von Phigros++ und jedes Update von phigros.tools mitbringt.",
     contents: "Inhalt",
   },
+  roadmap: {
+    title: "Roadmap",
+    description:
+      "Was sich Spieler gewünscht und welche Fehler sie gefunden haben, mit dem Stand zu jedem Beitrag. Die Beiträge folgen den Foren des Discord-Servers, die Stimmen kommen von Spielern, die hier angemeldet sind.",
+    forum: "Forum",
+    kinds: { suggestions: "Vorschläge", bugs: "Fehlerberichte" },
+    kind: { suggestions: "Vorschlag", bugs: "Fehlerbericht" },
+    post: { suggestions: "Vorschlag posten", bugs: "Fehler melden" },
+    stage: "Status",
+    stages: {
+      new: "Neu",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Stabil",
+      fixed: "Behoben",
+      abandoned: "Verworfen",
+    },
+    search: "Roadmap durchsuchen",
+    empty: {
+      suggestions: "Noch kein Vorschlag. Poste den ersten hier oder im Forum des Discord-Servers.",
+      bugs: "Noch kein Fehler gemeldet. Melde einen hier oder im Forum des Discord-Servers.",
+    },
+    none: "Nichts passt zu diesen Filtern.",
+    posted: (date: string) => `Gepostet am ${date}`,
+    fromSite: "Von phigros.tools aus gepostet",
+    discordId: (id: string) => `Discord-ID ${id}`,
+    upvote: "Dafür stimmen",
+    upvoted: "Dafür gestimmt",
+    upvotes: (n: number) => (n === 1 ? `1 Stimme` : `${n} Stimmen`),
+    replies: (n: number) => (n === 1 ? `1 Antwort im Thread` : `${n} Antworten im Thread`),
+    openDiscord: "In Discord öffnen",
+    followsDiscord:
+      "Das ist ein Thread aus dem Forum des Discord-Servers. Sein Status ist der Tag des Threads, und was dort bearbeitet oder gelöscht wird, wird auch hier bearbeitet oder gelöscht.",
+    followsSite:
+      "Geopelia hat diesen Thread auf Discord für einen Beitrag eröffnet, der hier geschrieben wurde. Sein Status ist der Tag des Threads, und was dort bearbeitet oder gelöscht wird, wird auch hier bearbeitet oder gelöscht.",
+    setStage: "Status, als Tag des Threads auf Discord gesetzt",
+    edited: "bearbeitet",
+    erase: "Löschen",
+    eraseReply: "Diese Antwort hier und auf Discord löschen?",
+    eraseThread: "Diesen Thread und seine Antworten hier und auf Discord löschen?",
+    form: {
+      title: "Titel",
+      body: {
+        suggestions: "Was sich ändern sollte, und warum",
+        bugs: "Was passiert, und wie es sich wieder auslösen lässt",
+      },
+      note: (name: string) =>
+        `Geopelia postet ihn im Forum des Discord-Servers, unterschrieben mit ${name} und einem Link zu deiner Seite. Einmal gepostet bleibt er dort: Nur die Moderatoren des Servers können ihn entfernen.`,
+      as: (name: string) => `Du postest als ${name}`,
+      submit: { suggestions: "Vorschlag posten", bugs: "Fehlerbericht posten" },
+      pending:
+        "Gepostet. Er erscheint hier, sobald Geopelia seinen Thread auf Discord eröffnet hat.",
+    },
+  },
   pppPage: {
     description:
       "Phigros mit Replays, Räumen, um einen Chart mit anderen zu spielen, einem HUD und Lua-Mods, installiert als eigene App neben dem Spiel. Es bewahrt deinen Spielstand, deine Rekorde und Replays auf phigros.tools auf, wo deine Runs in der Rangliste zählen.",

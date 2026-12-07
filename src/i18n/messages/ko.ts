@@ -584,6 +584,59 @@ export const ko = {
     description: "Phigros++의 각 버전과 phigros.tools의 각 업데이트에서 달라진 점입니다.",
     contents: "목차",
   },
+  roadmap: {
+    title: "로드맵",
+    description:
+      "플레이어들이 요청한 것과 찾아낸 버그, 그리고 각각의 진행 상황입니다. 게시물은 Discord 서버의 포럼을 따르고, 추천은 여기에 로그인한 플레이어들이 남깁니다.",
+    forum: "포럼",
+    kinds: { suggestions: "제안", bugs: "버그 제보" },
+    kind: { suggestions: "제안", bugs: "버그 제보" },
+    post: { suggestions: "제안 올리기", bugs: "버그 제보하기" },
+    stage: "단계",
+    stages: {
+      new: "신규",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "안정",
+      fixed: "수정됨",
+      abandoned: "중단됨",
+    },
+    search: "로드맵 검색",
+    empty: {
+      suggestions: "아직 제안이 없습니다. 여기나 Discord 서버의 포럼에 첫 제안을 올려 보세요.",
+      bugs: "아직 제보된 버그가 없습니다. 여기나 Discord 서버의 포럼에 제보해 보세요.",
+    },
+    none: "이 필터에 맞는 항목이 없습니다.",
+    posted: (date: string) => `${date}에 게시됨`,
+    fromSite: "phigros.tools에서 게시됨",
+    discordId: (id: string) => `Discord ID ${id}`,
+    upvote: "추천",
+    upvoted: "추천함",
+    upvotes: (n: number) => `추천 ${n}개`,
+    replies: (n: number) => `스레드에 답글 ${n}개`,
+    openDiscord: "Discord에서 열기",
+    followsDiscord:
+      "Discord 서버 포럼의 스레드입니다. 단계는 스레드의 태그이며, 그곳에서 수정되거나 삭제된 것은 여기에서도 수정되거나 삭제됩니다.",
+    followsSite:
+      "여기에 올린 게시물을 위해 Geopelia가 Discord에 연 스레드입니다. 단계는 스레드의 태그이며, 그곳에서 수정되거나 삭제된 것은 여기에서도 수정되거나 삭제됩니다.",
+    setStage: "단계, Discord 스레드의 태그로 설정됩니다",
+    edited: "수정됨",
+    erase: "삭제",
+    eraseReply: "이 답글을 여기와 Discord에서 삭제할까요?",
+    eraseThread: "이 스레드와 답글을 여기와 Discord에서 삭제할까요?",
+    form: {
+      title: "제목",
+      body: {
+        suggestions: "무엇이 왜 바뀌어야 하는지",
+        bugs: "어떤 일이 일어나는지, 어떻게 하면 다시 일어나는지",
+      },
+      note: (name: string) =>
+        `Geopelia가 Discord 서버의 포럼에 ${name} 이름으로 내 페이지 링크와 함께 게시합니다. 한번 게시되면 그대로 남으며, 서버의 관리자만 삭제할 수 있습니다.`,
+      as: (name: string) => `${name}(으)로 게시합니다`,
+      submit: { suggestions: "제안 게시", bugs: "버그 제보 게시" },
+      pending: "게시했습니다. Geopelia가 Discord에 스레드를 열면 여기에 표시됩니다.",
+    },
+  },
   pppPage: {
     description:
       "리플레이, 다른 플레이어와 같은 채보를 플레이하는 방, HUD, Lua 모드를 갖춘 Phigros로, 게임 옆에 별도의 앱으로 설치됩니다. 세이브, 기록, 리플레이를 phigros.tools에 보관하며, 플레이가 리더보드에 반영됩니다.",

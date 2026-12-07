@@ -9,6 +9,7 @@ import { log } from "./log";
 import { fold, mayHold, rolesOf } from "./players";
 import { deadLetters, queueCatalog, queueVerify } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
+import { erase, move } from "./roadmap";
 import { devices, error_marks, labels, players, replays, saves } from "./schema";
 import { SESSION, sessionClaim, sessionPlayer } from "./session";
 import { minutely, peopleNow, played, rows, state, storage, together, traffic } from "./stats";
@@ -200,6 +201,9 @@ async function judge(which: SQL | undefined) {
 }
 
 export const DONE = {
+  // an idea of the roadmap to another stage, and one or a reply under it deleted
+  stage: move,
+  erase,
   judge: (sha256: string) => judge(eq(replays.sha256, sha256)),
   judgeAll: (game: string) => judge(eq(replays.game, Number(game))),
   catalog: () => queueCatalog(),

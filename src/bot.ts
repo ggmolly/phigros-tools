@@ -1,3 +1,4 @@
+import type { Kind, Stage } from "./roadmap";
 import type { RoomSummary } from "./rooms";
 
 // what the site and its Discord bot say to each other, see the README's Discord bot section
@@ -79,10 +80,36 @@ export type Post =
       // name#number
       player: string;
       date: number;
-    };
+    }
+  // posted on the site by the profile `player`, named `name` then: the bot opens its thread
+  | { t: "idea"; kind: Kind; title: string; body: string; player: string; name: string }
+  // an admin moved an idea on the site: its thread gets the stage's tag
+  | { t: "stage"; id: string; stage: Stage }
+  // an admin deleted a thread on the site, or the `message` under it: the bot deletes it on Discord
+  | { t: "erase"; id: string; message?: string };
 
-// `from` is the sending process, whose `time` only goes forward
-export type Told = (Post | ({ t: "count" } & Totals)) & { from: string; time: number };
+// a thread of the roadmap's forums as it is now, with every message under it but the bot's own
+// its first message is gone once deleted. its poster is a Discord user, or the profile the bot opened it for
+export interface Thread {
+  id: string;
+  kind: Kind;
+  title: string;
+  url: string;
+  stage: Stage;
+  starter: {
+    body: string;
+    created: number;
+    by: { discord: string; name: string } | { player: string };
+  } | null;
+  replies: {
+    id: string;
+    discord: string;
+    name: string;
+    body: string;
+    at: number;
+    edited: number | null;
+  }[];
+}
 
 type Named = { id: string; name: string };
 
@@ -101,4 +128,10 @@ export interface Asked {
     { source: string; id: string; state: "" | "read" | "fixed"; version: string; by: string },
     { version: string },
   ];
+  // `reply` is the bot's message under the thread once it has one, `moved` says its stage changed
+  idea: [Thread, { reply: string | null; moved: boolean }];
+  replied: [{ id: string; reply: string }, null];
+  // the threads the site has, and one that's gone from Discord
+  ideas: [object, string[]];
+  gone: [{ id: string }, null];
 }

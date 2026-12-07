@@ -228,6 +228,35 @@ const PARTS: Part[] = [
       ["The songs you star", "Rrharil.TeamGrimoire", "Your favourites on every device"],
     ],
   },
+  {
+    title: "The roadmap",
+    text: [
+      "The roadmap shows the threads of the suggestions and bug-reports forums of the site's Discord server. A thread you open there and the replies you write under one are copied here as they are: what you edit on Discord is edited here, and what is deleted there is erased from the site at once. Reactions and attached files are never read.",
+      "A suggestion or a bug you post from the site is opened as a thread on Discord by the site's bot, signed with your name and a link to your profile. It stays there until a moderator of the server or an admin of the site removes it.",
+    ],
+    rows: [
+      [
+        "The title and text of a thread, and the text of each reply under it",
+        "Practice mode that loops a section",
+        "Showing them on the roadmap",
+      ],
+      [
+        "The Discord username and id of who wrote each",
+        "kairos_7, 903344102938477620",
+        "Saying who wrote it, and telling apart two users of the same name",
+      ],
+      [
+        "For a post made here, your profile and its name then",
+        "3f9a1c07be52, Rhythm#0042",
+        "Signing the thread and linking your page",
+      ],
+      [
+        "The suggestions you upvote, and when",
+        "3f9a1c07be52 on a suggestion, 2026-12-09",
+        "Counting one upvote per profile",
+      ],
+    ],
+  },
 ];
 
 const NEVER = [
@@ -246,6 +275,7 @@ const PUBLIC = [
   "Your name, self-introduction, avatar, background, RKS, records, recent plays and activity show on your profile page, and your best plays on each chart's leaderboard. An unlisted profile is left out of the rankings.",
   "Uploaded replays can be downloaded by anyone, device model and system included (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
+  "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, show on the roadmap with your Discord username and id. What you post on the roadmap from the site shows there and on Discord with your name. Your upvotes only show as a count.",
 ];
 
 const OTHERS = [
@@ -296,7 +326,7 @@ function PrivacyPage() {
         <p>
           This is everything phigros.tools and Phigros++ keep about you, with an example of each
           value and why it's kept. Most of it serves diagnostics, finding out what breaks and fixing
-          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 6
+          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 7
           December 2026.
         </p>
 

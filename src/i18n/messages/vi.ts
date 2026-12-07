@@ -588,6 +588,60 @@ export const vi = {
     description: "Những gì mỗi phiên bản Phigros++ và mỗi bản cập nhật của phigros.tools mang lại.",
     contents: "Mục lục",
   },
+  roadmap: {
+    title: "Lộ trình",
+    description:
+      "Những gì người chơi đề xuất và các lỗi họ tìm thấy, cùng tiến độ của từng mục. Bài đăng đi theo các diễn đàn của máy chủ Discord, còn lượt ủng hộ đến từ người chơi đã đăng nhập tại đây.",
+    forum: "Diễn đàn",
+    kinds: { suggestions: "Đề xuất", bugs: "Báo lỗi" },
+    kind: { suggestions: "Đề xuất", bugs: "Báo lỗi" },
+    post: { suggestions: "Đăng đề xuất", bugs: "Báo một lỗi" },
+    stage: "Giai đoạn",
+    stages: {
+      new: "Mới",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Ổn định",
+      fixed: "Đã sửa",
+      abandoned: "Đã hủy bỏ",
+    },
+    search: "Tìm trong lộ trình",
+    empty: {
+      suggestions:
+        "Chưa có đề xuất nào. Hãy đăng đề xuất đầu tiên tại đây hoặc trong diễn đàn của máy chủ Discord.",
+      bugs: "Chưa có lỗi nào được báo. Hãy báo lỗi tại đây hoặc trong diễn đàn của máy chủ Discord.",
+    },
+    none: "Không có gì khớp với các bộ lọc này.",
+    posted: (date: string) => `Đăng ngày ${date}`,
+    fromSite: "Đăng từ phigros.tools",
+    discordId: (id: string) => `ID Discord ${id}`,
+    upvote: "Ủng hộ",
+    upvoted: "Đã ủng hộ",
+    upvotes: (n: number) => `${n} lượt ủng hộ`,
+    replies: (n: number) => `${n} trả lời trong chủ đề`,
+    openDiscord: "Mở trong Discord",
+    followsDiscord:
+      "Đây là một chủ đề trong diễn đàn của máy chủ Discord. Giai đoạn của nó là thẻ của chủ đề, và những gì được sửa hoặc xóa ở đó cũng được sửa hoặc xóa ở đây.",
+    followsSite:
+      "Geopelia đã mở chủ đề này trên Discord cho một bài đăng tại đây. Giai đoạn của nó là thẻ của chủ đề, và những gì được sửa hoặc xóa ở đó cũng được sửa hoặc xóa ở đây.",
+    setStage: "Giai đoạn, được đặt làm thẻ của chủ đề trên Discord",
+    edited: "đã sửa",
+    erase: "Xóa",
+    eraseReply: "Xóa trả lời này, ở đây và trên Discord?",
+    eraseThread: "Xóa chủ đề này và các trả lời của nó, ở đây và trên Discord?",
+    form: {
+      title: "Tiêu đề",
+      body: {
+        suggestions: "Điều gì nên thay đổi, và vì sao",
+        bugs: "Chuyện gì xảy ra, và làm sao để nó xảy ra lại",
+      },
+      note: (name: string) =>
+        `Geopelia sẽ đăng nó trong diễn đàn của máy chủ Discord, ký tên ${name} kèm liên kết đến trang của bạn. Một khi đã đăng thì nó ở lại đó: chỉ người kiểm duyệt của máy chủ mới gỡ được.`,
+      as: (name: string) => `Đăng với tên ${name}`,
+      submit: { suggestions: "Đăng đề xuất", bugs: "Đăng báo lỗi" },
+      pending: "Đã đăng. Nó sẽ hiện ở đây khi Geopelia mở xong chủ đề trên Discord.",
+    },
+  },
   pppPage: {
     description:
       "Phigros với replay, phòng để chơi một chart cùng người chơi khác, HUD và mod Lua, được cài như một ứng dụng riêng bên cạnh game. Nó giữ save, kỷ lục và replay của bạn trên phigros.tools, nơi lượt chơi của bạn được tính trên bảng xếp hạng.",

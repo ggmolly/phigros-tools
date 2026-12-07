@@ -591,6 +591,60 @@ export const ja = {
     description: "Phigros++ の各バージョンと phigros.tools の各アップデートの内容です。",
     contents: "目次",
   },
+  roadmap: {
+    title: "ロードマップ",
+    description:
+      "プレイヤーからの要望と見つかったバグ、それぞれの進み具合です。投稿は Discord サーバーのフォーラムと連動していて、高評価はここでサインインしたプレイヤーが付けたものです。",
+    forum: "フォーラム",
+    kinds: { suggestions: "提案", bugs: "バグ報告" },
+    kind: { suggestions: "提案", bugs: "バグ報告" },
+    post: { suggestions: "提案を投稿", bugs: "バグを報告" },
+    stage: "ステージ",
+    stages: {
+      new: "新規",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "安定版",
+      fixed: "修正済み",
+      abandoned: "中止",
+    },
+    search: "ロードマップを検索",
+    empty: {
+      suggestions:
+        "まだ提案がありません。ここか Discord サーバーのフォーラムで最初の提案を投稿しましょう。",
+      bugs: "まだバグ報告がありません。ここか Discord サーバーのフォーラムで報告できます。",
+    },
+    none: "このフィルターに一致するものはありません。",
+    posted: (date: string) => `${date} に投稿`,
+    fromSite: "phigros.tools から投稿",
+    discordId: (id: string) => `Discord ID ${id}`,
+    upvote: "高評価",
+    upvoted: "高評価済み",
+    upvotes: (n: number) => `高評価 ${n} 件`,
+    replies: (n: number) => `スレッドに返信 ${n} 件`,
+    openDiscord: "Discord で開く",
+    followsDiscord:
+      "これは Discord サーバーのフォーラムのスレッドです。ステージはスレッドのタグで決まり、向こうで編集・削除されたものはここでも編集・削除されます。",
+    followsSite:
+      "ここでの投稿のために Geopelia が Discord でこのスレッドを立てました。ステージはスレッドのタグで決まり、向こうで編集・削除されたものはここでも編集・削除されます。",
+    setStage: "ステージ（Discord のスレッドのタグとして設定されます）",
+    edited: "編集済み",
+    erase: "削除",
+    eraseReply: "この返信をここと Discord から削除しますか？",
+    eraseThread: "このスレッドとその返信をここと Discord から削除しますか？",
+    form: {
+      title: "タイトル",
+      body: {
+        suggestions: "何をどう変えてほしいか、その理由",
+        bugs: "何が起きるか、どうすれば再現できるか",
+      },
+      note: (name: string) =>
+        `Geopelia が Discord サーバーのフォーラムに投稿し、${name} の署名とあなたのページへのリンクを添えます。投稿後はそのまま残り、削除できるのはサーバーのモデレーターだけです。`,
+      as: (name: string) => `${name} として投稿します`,
+      submit: { suggestions: "提案を投稿", bugs: "バグ報告を投稿" },
+      pending: "投稿しました。Geopelia が Discord でスレッドを立てると、ここに表示されます。",
+    },
+  },
   pppPage: {
     description:
       "リプレイ、ほかのプレイヤーと同じ譜面を遊べるルーム、HUD、Lua Mod を備えた Phigros で、ゲームとは別のアプリとしてインストールされます。セーブ、記録、リプレイを phigros.tools に保存し、プレイはランキングに反映されます。",

@@ -590,6 +590,60 @@ export const id = {
     description: "Yang dibawa setiap versi Phigros++ dan setiap pembaruan phigros.tools.",
     contents: "Daftar isi",
   },
+  roadmap: {
+    title: "Peta jalan",
+    description:
+      "Hal yang diminta pemain dan bug yang mereka temukan, beserta perkembangan masing-masing. Postingan mengikuti forum server Discord, dan dukungan berasal dari pemain yang login di sini.",
+    forum: "Forum",
+    kinds: { suggestions: "Saran", bugs: "Laporan bug" },
+    kind: { suggestions: "Saran", bugs: "Laporan bug" },
+    post: { suggestions: "Kirim saran", bugs: "Laporkan bug" },
+    stage: "Tahap",
+    stages: {
+      new: "Baru",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "Stabil",
+      fixed: "Diperbaiki",
+      abandoned: "Dihentikan",
+    },
+    search: "Cari di peta jalan",
+    empty: {
+      suggestions: "Belum ada saran. Kirim yang pertama di sini atau di forum server Discord.",
+      bugs: "Belum ada bug yang dilaporkan. Laporkan di sini atau di forum server Discord.",
+    },
+    none: "Tidak ada yang cocok dengan filter ini.",
+    posted: (date: string) => `Diposting ${date}`,
+    fromSite: "Diposting dari phigros.tools",
+    discordId: (id: string) => `ID Discord ${id}`,
+    upvote: "Dukung",
+    upvoted: "Didukung",
+    upvotes: (n: number) => `${n} dukungan`,
+    replies: (n: number) => `${n} balasan di utas`,
+    openDiscord: "Buka di Discord",
+    followsDiscord:
+      "Ini adalah utas dari forum server Discord. Tahapnya adalah tag utas tersebut, dan apa yang diedit atau dihapus di sana juga diedit atau dihapus di sini.",
+    followsSite:
+      "Geopelia membuka utas ini di Discord untuk postingan yang dibuat di sini. Tahapnya adalah tag utas tersebut, dan apa yang diedit atau dihapus di sana juga diedit atau dihapus di sini.",
+    setStage: "Tahap, dipasang sebagai tag utas di Discord",
+    edited: "diedit",
+    erase: "Hapus",
+    eraseReply: "Hapus balasan ini, di sini dan di Discord?",
+    eraseThread: "Hapus utas ini beserta balasannya, di sini dan di Discord?",
+    form: {
+      title: "Judul",
+      body: {
+        suggestions: "Apa yang sebaiknya berubah, dan alasannya",
+        bugs: "Apa yang terjadi, dan cara membuatnya terjadi lagi",
+      },
+      note: (name: string) =>
+        `Geopelia mempostingnya di forum server Discord, atas nama ${name} dengan tautan ke halamanmu. Setelah diposting, postingan itu tetap di sana: hanya moderator server yang bisa menghapusnya.`,
+      as: (name: string) => `Memposting sebagai ${name}`,
+      submit: { suggestions: "Kirim saran", bugs: "Kirim laporan bug" },
+      pending:
+        "Terkirim. Postingan ini muncul di sini setelah Geopelia membuka utasnya di Discord.",
+    },
+  },
   pppPage: {
     description:
       "Phigros dengan replay, room untuk memainkan chart bersama pemain lain, HUD, dan mod Lua, terpasang sebagai aplikasi tersendiri di samping game. Save, rekor, dan replay kamu disimpan di phigros.tools, tempat permainanmu dihitung di papan peringkat.",

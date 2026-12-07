@@ -568,6 +568,56 @@ export const zh = {
     description: "Phigros++ 每个版本和 phigros.tools 每次更新带来的内容。",
     contents: "目录",
   },
+  roadmap: {
+    title: "路线图",
+    description:
+      "玩家提出的建议和发现的 Bug，以及每一项的进展。帖子与 Discord 服务器的论坛同步，点赞来自在这里登录的玩家。",
+    forum: "论坛",
+    kinds: { suggestions: "建议", bugs: "Bug 反馈" },
+    kind: { suggestions: "建议", bugs: "Bug 反馈" },
+    post: { suggestions: "发布建议", bugs: "反馈 Bug" },
+    stage: "阶段",
+    stages: {
+      new: "新",
+      wip: "WIP",
+      beta: "Beta",
+      stable: "稳定",
+      fixed: "已修复",
+      abandoned: "已放弃",
+    },
+    search: "搜索路线图",
+    empty: {
+      suggestions: "还没有建议。在这里或 Discord 服务器的论坛发布第一条吧。",
+      bugs: "还没有 Bug 反馈。在这里或 Discord 服务器的论坛反馈一个吧。",
+    },
+    none: "没有符合这些筛选条件的内容。",
+    posted: (date: string) => `发布于 ${date}`,
+    fromSite: "发布自 phigros.tools",
+    discordId: (id: string) => `Discord ID ${id}`,
+    upvote: "点赞",
+    upvoted: "已点赞",
+    upvotes: (n: number) => `${n} 个赞`,
+    replies: (n: number) => `帖子中有 ${n} 条回复`,
+    openDiscord: "在 Discord 中打开",
+    followsDiscord:
+      "这是 Discord 服务器论坛里的一个帖子。它的阶段就是帖子的标签，那边编辑或删除的内容，这里也会同样编辑或删除。",
+    followsSite:
+      "Geopelia 为这里发布的内容在 Discord 上开了这个帖子。它的阶段就是帖子的标签，那边编辑或删除的内容，这里也会同样编辑或删除。",
+    setStage: "阶段，会设为 Discord 上帖子的标签",
+    edited: "已编辑",
+    erase: "删除",
+    eraseReply: "要在这里和 Discord 上删除这条回复吗？",
+    eraseThread: "要在这里和 Discord 上删除这个帖子及其回复吗？",
+    form: {
+      title: "标题",
+      body: { suggestions: "应该改什么，为什么", bugs: "发生了什么，怎样能再次触发" },
+      note: (name: string) =>
+        `Geopelia 会把它发到 Discord 服务器的论坛，署名 ${name} 并附上你的主页链接。发布后会一直留在那里：只有服务器的管理员才能删除。`,
+      as: (name: string) => `以 ${name} 的身份发布`,
+      submit: { suggestions: "发布建议", bugs: "发布 Bug 反馈" },
+      pending: "已发布。等 Geopelia 在 Discord 上开好帖子后就会显示在这里。",
+    },
+  },
   pppPage: {
     description:
       "带有回放、与其他玩家同玩一张谱面的房间、HUD 和 Lua 模组的 Phigros，作为独立应用安装在游戏旁边。它把你的存档、成绩和回放保存在 phigros.tools 上，你的成绩会计入排行榜。",

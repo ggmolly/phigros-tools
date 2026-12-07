@@ -1,9 +1,10 @@
-import { Client, Events, GatewayIntentBits } from "discord.js";
+import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
 import { flush, log } from "../server/log";
 import { COUNTS, openQueue, POSTS_QUEUE } from "../server/queue";
 import { answer, COMMANDS } from "./commands";
 import { config } from "./config";
 import { send } from "./posts";
+import { erase, move, open, watch } from "./roadmap";
 import { heard } from "./site";
 import { counted, showStats } from "./stats";
 
@@ -11,13 +12,22 @@ import { counted, showStats } from "./stats";
 const TRIES = 5; // a post Discord refuses is tried again a minute later, this many times
 
 // a player's name may hold a mention: nothing pings unless a message says so
-const client = new Client({ intents: [GatewayIntentBits.Guilds], allowedMentions: { parse: [] } });
+// the roadmap's forums are read: their messages, and the edits of those sent before the bot started
+const client = new Client({
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+  ],
+  partials: [Partials.Message],
+  allowedMentions: { parse: [] },
+});
 client.on(Events.InteractionCreate, (asked) => {
   answer(asked).catch((error) => log.error("command.failed", { error }));
 });
-const ready = new Promise((done) => client.once(Events.ClientReady, done));
+const ready = new Promise<Client<true>>((done) => client.once(Events.ClientReady, done));
 await client.login(config.DISCORD_TOKEN);
-await ready;
+const online = await ready;
 await client.application!.commands.set(COMMANDS, config.GUILD);
 
 const channel = await openQueue();
@@ -43,7 +53,10 @@ async function post(content: Uint8Array) {
   if (!told || told.t === "count") return log.warn("post.refused");
   for (let tries = 1; ; tries++) {
     try {
-      await send(client, told);
+      if (told.t === "idea") await open(online, told);
+      else if (told.t === "stage") await move(online, told);
+      else if (told.t === "erase") await erase(online, told);
+      else await send(client, told);
       return log.info("post.sent", { post: told.t });
     } catch (error) {
       log.warn("post.failed", { post: told.t, tries, error });
@@ -58,3 +71,5 @@ await channel.consume(POSTS_QUEUE, (message) => {
   if (message) void post(message.content).then(() => channel.ack(message));
 });
 log.info("start", { queue: POSTS_QUEUE });
+// the rest of the bot goes on without the roadmap
+watch(online).catch((error) => log.error("roadmap.failed", { error }));

@@ -1,0 +1,450 @@
+/* ---------- Roadmap ---------- */
+/* a stage wears one colour wherever it shows: its chip, its slab, its step. the game's own inks, a bug's New in red */
+.stage-new {
+  --stage: rgb(255 255 255 / 0.16);
+  --stage-ink: #fff;
+}
+.stage-wip {
+  --stage: var(--phi);
+  --stage-ink: #2b2a00;
+}
+.stage-beta {
+  --stage: var(--glow);
+  --stage-ink: #06202b;
+}
+.stage-stable,
+.stage-fixed {
+  --stage: #5fc45f;
+  --stage-ink: #06240a;
+}
+.stage-abandoned {
+  --stage: transparent;
+  --stage-ink: var(--dim);
+}
+.bugs .stage-new {
+  --stage: var(--in);
+}
+.status[class*="stage-"] {
+  color: var(--stage-ink);
+  white-space: nowrap;
+  cursor: inherit;
+}
+.status[class*="stage-"]::before {
+  background: var(--stage);
+}
+.status.stage-abandoned::before,
+.road-track .stage-abandoned::before {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+.roadmap .leaderboard-head .ppp-cta {
+  max-width: 44rem;
+}
+.road-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.375rem;
+  padding-inline: 0.25rem;
+}
+.road-bar .search-field {
+  margin-left: auto;
+}
+.road-bar .seg {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.seg-option small {
+  margin-left: 0.5rem;
+  opacity: 0.6;
+}
+
+/* an upvote, white once it's the reader's, like every selection in the game */
+.vote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4375rem;
+  min-width: 3.75rem;
+  height: 2rem;
+  padding: 0 0.75rem;
+  font-size: 0.9375rem;
+}
+.vote::before {
+  background: var(--glass-strong);
+}
+.vote:hover::before {
+  background: #000;
+}
+.vote[aria-pressed="true"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+.vote[aria-pressed="true"]::before {
+  background: var(--white);
+}
+.vote svg {
+  width: 0.75rem;
+  height: 0.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+.vote:focus-visible {
+  outline: 0;
+}
+.vote:focus-visible::before {
+  outline: 2px solid var(--glow);
+  outline-offset: 3px;
+}
+
+.road-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  color: var(--dim);
+  font-size: 0.9375rem;
+}
+.road-by svg {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: currentcolor;
+  opacity: 0.75;
+}
+.road-by > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.road-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.125rem;
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+/* ---------- picked like a song, read beside the list ---------- */
+.road-select {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: start;
+  gap: 1.125rem 2.25rem;
+}
+.road-picks {
+  display: grid;
+  padding: 1rem 1.75rem 1.25rem 1.5rem;
+  background: var(--glass);
+}
+.road-pick {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3.5rem;
+  padding: 0 1rem;
+}
+.road-pick::before {
+  inset: 0.1875rem 0;
+}
+.road-pick:hover::before {
+  background: rgb(0 0 0 / 0.25);
+}
+.road-pick:focus-visible {
+  outline: 0;
+}
+.road-pick:focus-visible::before {
+  outline: 2px solid var(--glow);
+}
+.pick-votes {
+  color: var(--dim);
+  text-align: right;
+}
+.pick-votes.mine {
+  color: var(--text);
+  font-weight: 600;
+}
+.pick-title {
+  display: block;
+  overflow: hidden;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.road-pick .road-by {
+  display: none;
+}
+/* bugs aren't upvoted, their rows start with the title */
+.bugs .road-pick {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+/* the one read: the game's black slab, its stage where a song's level stands */
+.road-pick[aria-current] {
+  grid-template-columns: 2.5rem minmax(0, 1fr) 8.5rem;
+  min-height: 6.25rem;
+  margin: 0.5rem 0;
+  padding-right: 0;
+}
+.bugs .road-pick[aria-current] {
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+}
+.road-pick[aria-current]::before {
+  inset: 0 1rem 0 -0.75rem;
+  background: rgb(0 0 0 / 0.72);
+}
+.road-pick[aria-current] .pick-title {
+  display: -webkit-box;
+  font-size: 1.5rem;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.road-pick[aria-current] .road-by {
+  display: inline-flex;
+}
+.road-pick[aria-current] .pick-votes {
+  color: var(--text);
+  font-size: 1.25rem;
+}
+.road-pick[aria-current] .pick-stage {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  color: var(--stage-ink);
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+.road-pick[aria-current] .pick-stage::before {
+  background: var(--stage);
+}
+.road-pick[aria-current] .stage-new.pick-stage::before {
+  background: var(--white);
+}
+.road-pick[aria-current] .stage-new.pick-stage {
+  color: var(--ink);
+}
+.bugs .road-pick[aria-current] .stage-new.pick-stage::before {
+  background: var(--in);
+}
+.bugs .road-pick[aria-current] .stage-new.pick-stage {
+  color: #fff;
+}
+
+/* ---------- an idea, beside the list. on a phone it has its own page, where the bot's card leads ---------- */
+.road-idea {
+  display: grid;
+  gap: 0.875rem;
+  padding: 1.5rem 2rem 1.75rem;
+}
+/* beside a long list it follows the reader down, under the top bar, and scrolls its own replies */
+@container (min-width: 62rem) {
+  .road-idea {
+    position: sticky;
+    top: calc(var(--topbar) + 1rem);
+    max-height: calc(100dvh - var(--topbar) - 2rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+.road-idea > h2 {
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.375rem);
+  font-weight: 300;
+  line-height: 1.15;
+}
+.road-author {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 1rem;
+}
+.road-author .road-by {
+  color: var(--text);
+  font-size: 1.0625rem;
+}
+.road-id {
+  color: var(--faint);
+  font-size: 0.8125rem;
+}
+.road-message {
+  max-width: 66ch;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+/* the stages gone through, then the ones ahead: a strip that fills from the left */
+.road-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  margin: 0.5rem 0.4375rem 0;
+}
+.road-track li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 1rem;
+  color: var(--stage-ink);
+  font-weight: 500;
+  line-height: 2.25rem;
+  white-space: nowrap;
+}
+.road-track li::before {
+  background: var(--stage);
+}
+.road-track time {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  opacity: 0.8;
+}
+.road-track li.ahead {
+  color: var(--faint);
+  font-weight: 400;
+}
+.road-track li.ahead::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--hairline);
+}
+.road-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 0.5rem;
+}
+.road-actions .vote {
+  height: 2.25rem;
+  padding: 0 1.125rem;
+  font-size: 1rem;
+}
+/* what was answered in the thread, oldest first */
+.road-replies {
+  display: grid;
+  gap: 0.875rem;
+}
+.road-replies:empty {
+  display: none;
+}
+.road-replies li {
+  display: grid;
+  gap: 0.125rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--hairline);
+}
+.road-replies .road-message {
+  font-size: 1rem;
+}
+.road-replies .link-button {
+  margin-left: auto;
+}
+.road-sync {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--dim);
+  font-size: 0.875rem;
+}
+/* an admin moves the stage from here: the bot sets the thread's tag */
+.road-admin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.625rem 0.875rem;
+  background: rgb(0 0 0 / 0.3);
+}
+.road-admin .seg-option {
+  height: 2rem;
+  min-width: 0;
+}
+.road-admin .seg-option[aria-pressed="true"] {
+  color: var(--stage-ink);
+}
+.road-admin .seg-option[aria-pressed="true"]::before {
+  background: var(--stage);
+}
+.road-admin .btn {
+  min-height: 2rem;
+  margin-left: auto;
+}
+/* the way back from an idea's own page, which only a phone shows */
+.road-back {
+  display: none;
+  align-items: center;
+  gap: 0.5rem;
+  justify-self: start;
+  padding-inline: 0.625rem;
+  color: var(--dim);
+}
+.road-back .button-arrow {
+  transform: scaleX(-1);
+}
+
+/* ---------- posting from the site ---------- */
+.road-post form {
+  display: grid;
+  gap: 0.875rem;
+  margin-top: 1rem;
+}
+.road-post label {
+  display: grid;
+  gap: 0.25rem;
+}
+.road-post textarea.field {
+  height: auto;
+  padding: 0.625rem 0.875rem;
+  resize: vertical;
+}
+.road-post .dialog-actions {
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.25rem;
+}
+
+@container (max-width: 62rem) {
+  .road-select {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* on a phone a row opens its idea's page, which shows nothing else */
+  .roadmap:not(.alone) .road-idea,
+  .alone > :is(.leaderboard-head, .road-bar),
+  .alone .road-picks {
+    display: none;
+  }
+  .road-back {
+    display: inline-flex;
+  }
+  .road-picks {
+    padding: 0.5rem 1.25rem 0.75rem 1rem;
+  }
+  .road-pick[aria-current] {
+    grid-template-columns: 2.5rem minmax(0, 1fr) 5.5rem;
+  }
+  .bugs .road-pick[aria-current] {
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+  }
+  .road-pick[aria-current] .pick-title {
+    font-size: 1.25rem;
+    white-space: normal;
+  }
+  .road-pick[aria-current] .pick-stage {
+    font-size: 1rem;
+  }
+  .road-pick:not([aria-current]) {
+    padding: 0 0.5rem;
+  }
+}
+@media (max-width: 40em) {
+  .road-idea {
+    padding: 1.125rem 1.125rem 1.375rem;
+  }
+  .road-track {
+    grid-auto-flow: row;
+  }
+}

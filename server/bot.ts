@@ -15,6 +15,7 @@ import { build } from "./log";
 import { profilePage } from "./profiles";
 import { latest } from "./releases";
 import { chartPlays, playerRanking } from "./replays";
+import { gone, known, replied, synced } from "./roadmap";
 import { openRooms } from "./rooms";
 import { error_posts } from "./schema";
 import { site } from "./tell";
@@ -75,6 +76,10 @@ const ASKED: { [W in keyof Asked]: (query: Asked[W][0]) => Asked[W][1] | Promise
     did({ id: by }, "mark", text);
     return { version: after };
   },
+  idea: synced,
+  replied,
+  ideas: known,
+  gone,
 };
 
 // signed like the game's by the bot's key only. the sealed answer carries the request's nonce, so the bot

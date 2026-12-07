@@ -6,7 +6,7 @@ import { GAME_DIR } from "../game";
 import { notes } from "../releases";
 
 // the tool's own tabs are noindex (src/routes/_tool.*.tsx), catalog pages are English only (englishOnlyMeta
-// in src/seo.ts) and the mods have their own sitemap
+// in src/seo.ts), the mods have their own sitemap and the roadmap's ideas are what players wrote, never listed
 export default defineHandler(async () => {
   const day = statSync(`${GAME_DIR}/catalog.json`).mtime.toISOString().slice(0, 10);
   const released = await notes();
@@ -20,6 +20,8 @@ export default defineHandler(async () => {
       "/leaderboard",
       "/rooms",
       "/rks",
+      "/roadmap",
+      "/roadmap/bugs",
     ].map((path) => sitemapEntry(path, day)),
     sitemapEntry("/charts/constants", day, true),
     ...catalogChapters.map((chapter) => sitemapEntry(chapterPath(chapter), day, true)),
