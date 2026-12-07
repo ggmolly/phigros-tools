@@ -27004,7 +27004,14 @@
        "text": "float[]"
       },
       {
-       "text": ", channels and rate."
+       "text": ", channels and rate, "
+      },
+      {
+       "code": true,
+       "text": "job:cancel()"
+      },
+      {
+       "text": " stops it when its audio isn't wanted any more."
       }
      ]
     },
@@ -27054,7 +27061,7 @@
       },
       {
        "code": true,
-       "text": "{ poll: fun(self): (Unity?, integer, integer) }"
+       "text": "{ poll: fun(self): (Unity?, integer, integer), cancel: fun(self) }"
       }
      ]
     },
