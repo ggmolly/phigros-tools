@@ -1,7 +1,14 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
-import { type CatalogSong, type CustomSong, chapterSlug, customParams, isCustom } from "../catalog";
-import { gameFile } from "../game";
+import {
+  type CatalogSong,
+  type CustomSong,
+  chapterSlug,
+  customParams,
+  isCustom,
+  songCover,
+  songKey,
+} from "../catalog";
 import { useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { Arrow } from "./arrow";
@@ -36,11 +43,11 @@ export function SongTable({
           {songs.map((song) => {
             const custom = isCustom(song);
             return (
-              <tr key={custom ? song.thumb : song.id}>
+              <tr key={songKey(song)}>
                 <td>
                   <img
                     className="song-thumb"
-                    src={custom ? song.thumb : gameFile(`/covers/${song.id}.thumb.avif`)}
+                    src={songCover(song, "thumb")}
                     width={48}
                     height={27}
                     loading="lazy"
@@ -66,13 +73,12 @@ export function SongTable({
                 </td>
                 {chapters && (
                   <td className="meta">
-                    {custom ? (
+                    {custom && (
                       <>
-                        <Difficulty level="Custom" /> {song.chapter}
+                        <Difficulty level="Custom" />{" "}
                       </>
-                    ) : (
-                      <ChapterLink chapter={song.chapter} className="chapter-link" />
                     )}
+                    <ChapterLink chapter={song.chapter} className="chapter-link" />
                   </td>
                 )}
                 {LEVELS.map((level, index) => (
@@ -162,7 +168,7 @@ export function SongLinks({ heading, songs }: { heading: string; songs: Song[] }
       </div>
       <ul>
         {songs.map((other) => (
-          <li key={isCustom(other) ? other.folder : other.id}>
+          <li key={songKey(other)}>
             <SongLink song={other}>
               <span className="record-title">{other.title}</span>
               <span className="record-artist">{other.artist}</span>

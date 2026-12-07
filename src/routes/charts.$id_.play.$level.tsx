@@ -1,154 +1,25 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import * as v from "valibot";
-import { catalogSong, isLevel, songLevels } from "../catalog";
-import { bpmRange, getSongDetails } from "../chartStats";
-import { BackLink } from "../components/arrow";
-import { ChartPlayer } from "../components/chart-player";
-import { Page } from "../components/chrome";
-import { chartDataFile, fetchBytes, gameFile } from "../game";
-import { useT } from "../i18n";
-import { LEVELS, type LevelName } from "../modules";
-import { type Chart, parseChart } from "../player/chart";
-import { decodePhc } from "../player/phc";
-import { headT, pageHead, pageMeta, SITE } from "../seo";
-
-const PlaySearch = v.object({
-  t: v.fallback(
-    v.optional(
-      v.pipe(v.unknown(), v.transform(Number), v.finite(), v.minValue(1), v.transform(Math.floor)),
-    ),
-    undefined,
-  ),
-});
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { catalogSong } from "../catalog";
+import { getSongDetails } from "../chartStats";
+import { chartOf, PlaySearch, playHead, SongPlay } from "../components/song-play";
+import { headT } from "../seo";
 
 export const Route = createFileRoute("/charts/$id_/play/$level")({
   validateSearch: PlaySearch,
   loader: ({ params }) => {
-    if (!isLevel(params.level) || !songLevels(params.id).includes(params.level)) throw notFound();
+    if (!chartOf(catalogSong(params.id), params.level, null)) throw notFound();
     return getSongDetails({ data: params.id });
   },
   head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
     const song = catalogSong(params.id);
-    const path = `/charts/${encodeURIComponent(params.id)}/play/${params.level}`;
-    if (!song)
-      return {
-        meta: pageMeta({
-          title: t.seo.playFallbackTitle,
-          description: t.seo.playFallbackDescription,
-          path,
-          locale,
-          noindex: true,
-        }),
-      };
-    const stats = loaderData?.stats?.[LEVELS.indexOf(params.level as LevelName)];
-    const time = match.search.t;
-    const at = time
-      ? t.seo.playAt(`${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}`)
-      : "";
-    const bpm = stats && bpmRange(stats);
-    return pageHead({
-      title: `${t.seo.playTitle(song.title, params.level)}${at}`,
-      description: [
-        t.seo.playDescription(params.level, song.title, song.artist, at),
-        stats && t.seo.playStats(stats.notes.toLocaleString(locale), bpm!),
-      ]
-        .filter(Boolean)
-        .join(" "),
-      path,
-      locale,
-      themeColor: loaderData?.themeColor,
-      image: {
-        url: `${SITE}/og/chart/${encodeURIComponent(song.id)}/${params.level}.jpg${time ? `?t=${time}` : ""}`,
-        width: 1200,
-        height: 630,
-        alt: [
-          `${song.title} (${params.level} ${song.constants[LEVELS.indexOf(params.level as LevelName)]?.toFixed(1)}) · ${song.artist}`,
-          stats && t.seo.playStats(stats.notes.toLocaleString(locale), bpm!),
-        ]
-          .filter(Boolean)
-          .join(" · "),
-      },
-      noindex: true,
-    });
+    return playHead(song, params.level, loaderData, match.search.t, locale, t);
   },
   component: PlayPage,
 });
 
 function PlayPage() {
-  const params = Route.useParams();
-  const { t: startAt } = Route.useSearch();
-  const t = useT();
-  const song = catalogSong(params.id)!; // the loader 404s unknown songs and levels
-  const levels = songLevels(song.id);
-  const level = params.level as LevelName;
-
-  const [chart, setChart] = useState<Chart>();
-  const [error, setError] = useState<string>();
-
-  useEffect(() => {
-    let live = true;
-    setChart(undefined);
-    setError(undefined);
-    fetchBytes(chartDataFile(song.id, level))
-      .then((data) => live && setChart(parseChart(decodePhc(data))))
-      .catch((reason: Error) => live && setError(t.player.loadError(reason.message)));
-    return () => {
-      live = false;
-    };
-  }, [song.id, level, t]);
-
-  const constant = song.constants[LEVELS.indexOf(level)] ?? 0;
-  const charter = song.charters[LEVELS.indexOf(level)]?.trim();
-  return (
-    <Page>
-      <div className="player-head">
-        <BackLink to="/charts/$id" params={{ id: song.id }} aria-label={t.player.back}></BackLink>
-        <div className="player-heading">
-          <h1>
-            <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
-              {song.title}
-            </Link>
-          </h1>
-          <p className="meta">
-            {song.artist}
-            {charter && ` · ${t.player.chartedBy(charter)}`}
-          </p>
-        </div>
-        <nav className="seg player-levels" aria-label={t.common.difficulty}>
-          {levels.map((name) => (
-            <Link
-              key={name}
-              to="/charts/$id/play/$level"
-              params={{ id: song.id, level: name }}
-              className={`num seg-option level-${name.toLowerCase()}`}
-              aria-current={name === level ? "page" : undefined}
-            >
-              <small>{name}</small>
-              {song.constants[LEVELS.indexOf(name)]?.toFixed(1)}
-            </Link>
-          ))}
-        </nav>
-      </div>
-      {chart ? (
-        <ChartPlayer
-          key={song.id}
-          chart={chart}
-          background={gameFile(`/covers/${song.id}.avif`)}
-          music={gameFile(`/music/${song.id}.webm`)}
-          title={song.title}
-          level={`${level}  Lv.${Math.floor(constant)}`}
-          startAt={startAt}
-          chartKey={`${song.id}.${level}`}
-        />
-      ) : (
-        <div className="chart-player">
-          <div className="chart-player-stage" role="status">
-            <p className="meta">{error ?? t.player.loading}</p>
-          </div>
-        </div>
-      )}
-    </Page>
-  );
+  const { id, level } = Route.useParams();
+  const { t } = Route.useSearch();
+  return <SongPlay song={catalogSong(id)!} level={level} startAt={t} />;
 }

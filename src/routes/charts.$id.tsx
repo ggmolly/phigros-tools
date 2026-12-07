@@ -4,89 +4,31 @@ import {
   canonicalSongId,
   catalogSong,
   catalogSongs,
-  chapterPath,
   songLevels,
 } from "../catalog";
-import { bpmRange, type ChartStats, getSongDetails } from "../chartStats";
-import { ChartGlance, ChartStatsPanel, chartsOf, mmss } from "../components/chart-overview";
+import { getSongDetails } from "../chartStats";
+import {
+  ChartGlance,
+  ChartStatsPanel,
+  chartsOf,
+  SongBreadcrumb,
+  SongHero,
+  SongNotFound,
+  songHead,
+} from "../components/chart-overview";
 import { Page } from "../components/chrome";
 import { FavouriteStar } from "../components/favourites";
 import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
 import { Difficulty, Rank, score7, TableHead } from "../components/primitives";
-import { ChapterLink, related, SongLinks, SongPager } from "../components/song-table";
-import { gameFile } from "../game";
+import { related, SongLinks, SongPager } from "../components/song-table";
 import { useT } from "../i18n";
-import type { Locale } from "../i18n/locales";
-import { messagesOf } from "../i18n/messages";
 import { calculateRanking } from "../metrics";
 import { LEVELS, type LevelName } from "../modules";
 import { getChartPlays, type Play } from "../plays";
 import { useSave } from "../save-context";
-import {
-  breadcrumbs,
-  englishOnlyMeta,
-  headT,
-  joinSentences,
-  jsonLd,
-  localeUrl,
-  pageLinks,
-  pageMeta,
-  SITE,
-  SITE_NAME,
-} from "../seo";
-
-const list = (items: string[], locale: Locale) =>
-  new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
-
-function sentences(
-  song: CatalogSong,
-  songStats: (ChartStats | null)[] | null,
-  locale: Locale,
-): string {
-  const t = messagesOf(locale).seo;
-  const levels = LEVELS.flatMap((level, index) =>
-    song.constants[index] == null ? [] : [{ level, index, constant: song.constants[index]! }],
-  );
-  const byCharter = new Map<string, string[]>();
-  for (const { level, index } of levels) {
-    const charter = song.charters[index]?.trim();
-    if (charter) byCharter.set(charter, [...(byCharter.get(charter) ?? []), level]);
-  }
-  const charters =
-    byCharter.size === 1
-      ? t.allChartedBy([...byCharter.keys()][0]!)
-      : byCharter.size > 1
-        ? t.chartedBy(
-            list(
-              [...byCharter].map(([name, charted]) => `${name} (${charted.join("/")})`),
-              locale,
-            ),
-          )
-        : "";
-  const hardest = levels.at(-1);
-  const stats = hardest && songStats?.[hardest.index];
-  const bpm = stats && bpmRange(stats);
-  const chartList = list(
-    levels.map(({ level, constant }) => `${level} ${constant.toFixed(1)}`),
-    locale,
-  );
-  return joinSentences(
-    [
-      t.songIntro(song.title, song.artist, song.chapter),
-      levels.length === 1
-        ? t.oneChart(chartList, charters)
-        : t.nCharts(levels.length, chartList, charters),
-      stats &&
-        t.hardest(hardest.level, stats.notes.toLocaleString(locale), mmss(stats.lengthSec), bpm!),
-      song.illustrator && t.coverBy(song.illustrator),
-    ],
-    locale,
-  );
-}
+import { headT } from "../seo";
 
 const TOP_PLAYS = 1;
-
-const songPath = (song: CatalogSong) => `/charts/${encodeURIComponent(song.id)}`;
 
 export const Route = createFileRoute("/charts/$id")({
   loader: async ({ params }) => {
@@ -106,93 +48,11 @@ export const Route = createFileRoute("/charts/$id")({
   },
   head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
-    const song = catalogSong(params.id);
-    if (!song)
-      return {
-        meta: [
-          ...pageMeta({
-            title: t.seo.songNotFound,
-            description: t.seo.songNotFoundDescription,
-            path: "/charts",
-            locale,
-          }),
-          { name: "robots", content: "noindex" },
-        ],
-      };
-    const title = `${song.title} — ${song.artist}`;
-    const image = gameFile(`${SITE}/covers/${encodeURIComponent(song.id)}.og.jpg`);
-    const description = sentences(song, loaderData?.stats ?? null, locale);
-    return {
-      meta: [
-        ...pageMeta({
-          title,
-          description,
-          path: songPath(song),
-          locale,
-          type: "music.song",
-          themeColor: loaderData?.themeColor,
-          image: {
-            url: image,
-            width: 1024,
-            height: 540,
-            alt: song.illustrator
-              ? t.seo.coverAltBy(song.title, song.illustrator)
-              : t.seo.coverAlt(song.title),
-          },
-        }),
-        ...englishOnlyMeta(locale),
-      ],
-      links: pageLinks(songPath(song), locale, true),
-      scripts: [
-        jsonLd({
-          "@graph": [
-            breadcrumbs(
-              [
-                [SITE_NAME, "/"],
-                [t.tabs.charts, "/charts"],
-                [song.title, songPath(song)],
-              ],
-              locale,
-            ),
-            {
-              "@type": "MusicRecording",
-              name: song.title,
-              url: localeUrl(songPath(song), locale),
-              inLanguage: locale,
-              description,
-              image,
-              byArtist: { "@type": "MusicGroup", name: song.artist },
-              ...(song.illustrator
-                ? { contributor: { "@type": "Person", name: song.illustrator } }
-                : {}),
-              inAlbum: {
-                "@type": "MusicAlbum",
-                name: song.chapter,
-                url: localeUrl(chapterPath(song.chapter), locale),
-              },
-            },
-          ],
-        }),
-      ],
-    };
+    return songHead(catalogSong(params.id), loaderData, locale, t);
   },
   notFoundComponent: SongNotFound,
   component: SongPage,
 });
-
-function SongNotFound() {
-  const t = useT();
-  return (
-    <Page>
-      <section className="panel">
-        <h1 className="panel-title">{t.seo.songNotFound}</h1>
-        <p className="meta">
-          {t.song.notFoundBody} <Link to="/charts">{t.song.backToList}</Link>
-        </p>
-      </section>
-    </Page>
-  );
-}
 
 function YourRecords({ song }: { song: CatalogSong }) {
   const { loaded } = useSave();
@@ -326,41 +186,14 @@ function SongPage() {
   const t = useT();
   return (
     <Page>
-      <p className="meta breadcrumb">
-        <Link to="/charts">{t.tabs.charts}</Link> / <ChapterLink chapter={song.chapter} /> /{" "}
-        {song.title}
-      </p>
+      <SongBreadcrumb song={song} />
       <div className="song-layout">
         <div className="song-main">
-          <section className="panel song-detail">
-            <div className="song-detail-media">
-              <img
-                src={gameFile(`/covers/${song.id}.avif`)}
-                width={1024}
-                height={540}
-                alt={
-                  song.illustrator
-                    ? t.seo.coverAltBy(song.title, song.illustrator)
-                    : t.seo.coverAlt(song.title)
-                }
-                decoding="async"
-                fetchPriority="high"
-              />
-            </div>
-            <div className="song-detail-body">
-              <h1 className="panel-title">{song.title}</h1>
-              <p className="meta">
-                <Link to="/charts" search={{ q: song.artist }} className="artist-link">
-                  {song.artist}
-                </Link>{" "}
-                · <ChapterLink chapter={song.chapter} className="chapter-link" />
-              </p>
-              {song.illustrator && <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>}
-              {credential && (
-                <FavouriteStar key={credential.playerId} credential={credential} song={song.id} />
-              )}
-            </div>
-          </section>
+          <SongHero song={song}>
+            {credential && (
+              <FavouriteStar key={credential.playerId} credential={credential} song={song.id} />
+            )}
+          </SongHero>
           <SongLinks
             heading={t.song.moreFrom(song.chapter)}
             songs={related(song, catalogSongs, (other) => other.chapter === song.chapter)}

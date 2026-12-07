@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { canonicalSongId, catalogSongs } from "./catalog";
+import { canonicalSongId, catalogSongs, customChapters, customSongs, songKey } from "./catalog";
 import { game } from "./game";
 
 export interface ChartStats {
@@ -30,7 +30,7 @@ export interface ChartStats {
 export const bpmRange = (s: ChartStats) =>
   s.bpmMin === s.bpmMax ? `${s.bpm}` : `${s.bpmMin}–${s.bpmMax}`;
 
-// a server function so the browser never gets all the stats
+// a server function so the browser never gets all the stats. `songId` is a song's id or a custom song's folder
 export const getSongDetails = createServerFn({ method: "GET" })
   .validator((songId: string) => songId)
   .handler(({ data: songId }) => {
@@ -41,10 +41,7 @@ export const getSongDetails = createServerFn({ method: "GET" })
     };
   });
 
-// a custom song's, by the url of its folder (server/game.ts)
-export const getCustomStats = createServerFn({ method: "GET" })
-  .validator((folder: string) => folder)
-  .handler(({ data: folder }) => game().customStats![folder] ?? null);
+// `song` is a song's id or a custom song's folder, `level` an index of LEVELS or CUSTOM_LEVELS
 export interface ChartRow {
   song: string;
   level: number;
@@ -54,17 +51,18 @@ export interface ChartRow {
   lengthSec: number;
 }
 
+// the game's charts, or a chapter's (a custom one too)
 export const getChartRows = createServerFn({ method: "GET" })
   .validator((chapter?: string) => chapter)
   .handler(({ data: chapter }) =>
-    catalogSongs.flatMap((song) =>
+    (chapter && customChapters.includes(chapter) ? customSongs : catalogSongs).flatMap((song) =>
       chapter && song.chapter !== chapter
         ? []
-        : (game().chartStats![song.id] ?? []).flatMap((stats, level): ChartRow[] =>
+        : (game().chartStats![songKey(song)] ?? []).flatMap((stats, level): ChartRow[] =>
             stats
               ? [
                   {
-                    song: song.id,
+                    song: songKey(song),
                     level,
                     notes: stats.notes,
                     avgNps: stats.avgNps,

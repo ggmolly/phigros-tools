@@ -14,13 +14,14 @@ import {
   customSongs,
   isCustom,
   searchFold,
+  songCover,
+  songKey,
 } from "../catalog";
 import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { useFavourites } from "../components/favourites";
 import { Difficulty, DifficultyFilter, Group, Select, Switch } from "../components/primitives";
 import { SongLink, SongTable } from "../components/song-table";
-import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { useSave } from "../save-context";
@@ -203,29 +204,18 @@ function ChartsPage() {
         ) : view === "gallery" ? (
           <ul className="gallery" aria-label={t.charts.covers}>
             {rows.map((song) => (
-              <li key={isCustom(song) ? song.folder : song.id}>
+              <li key={songKey(song)}>
                 <SongLink song={song} className="gallery-card">
-                  {isCustom(song) ? (
-                    <img
-                      src={song.thumb}
-                      width={256}
-                      height={135}
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                    />
-                  ) : (
-                    <img
-                      src={gameFile(`/covers/${song.id}.thumb.avif`)}
-                      srcSet={`${gameFile(`/covers/${song.id}.thumb.avif`)} 256w, ${gameFile(`/covers/${song.id}.avif`)} 1024w`}
-                      sizes="(max-width: 40em) 50vw, 15rem"
-                      width={256}
-                      height={135}
-                      loading="lazy"
-                      decoding="async"
-                      alt=""
-                    />
-                  )}
+                  <img
+                    src={songCover(song, "thumb")}
+                    srcSet={`${songCover(song, "thumb")} 256w, ${songCover(song, "full")} 1024w`}
+                    sizes="(max-width: 40em) 50vw, 15rem"
+                    width={256}
+                    height={135}
+                    loading="lazy"
+                    decoding="async"
+                    alt=""
+                  />
                   <GalleryInfo song={song} />
                 </SongLink>
               </li>
