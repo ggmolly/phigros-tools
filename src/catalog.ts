@@ -15,7 +15,8 @@ export interface CatalogSong {
   unranked?: true;
 }
 
-// a song of the Phigros++ custom chapters (data/chapters, see server/game.ts): listed and previewed, never ranked here
+// a song of the Phigros++ custom chapters (data/chapters, see server/game.ts): listed and previewed, never in RKS. its
+// charts rank like fan charts (server/fancharts.ts)
 export interface CustomSong {
   title: string;
   artist: string;
@@ -31,6 +32,8 @@ export interface CustomSong {
   charters: (string | null)[];
   // the charter of its SP chart, the April Fools level that has no number
   sp?: string;
+  // the leaderboard of each level's chart (`boardOf` in server/game.ts)
+  boards: Record<string, string>;
 }
 
 export const isCustom = (song: CatalogSong | CustomSong): song is CustomSong => "folder" in song;
@@ -44,6 +47,14 @@ export const songOfKey = (key: string) =>
 // one of the site's files of a custom song: thumb.avif, cover.avif, og.jpg or <LEVEL>.og.jpg
 export const customFile = (song: CustomSong, name: string) =>
   `${song.folder}${name}?v=${song.version}`;
+
+// the url of the folder of a file of a custom chapter, by its path in data/chapters
+export const chapterFolder = (path: string) =>
+  `/chapters/${path.split("/").slice(0, -1).map(encodeURIComponent).join("/")}/`;
+
+// a custom song by the id its charts have on their leaderboards: their path in data/chapters
+export const customOfChart = (chart: string) =>
+  customSongs.find((song) => song.folder === chapterFolder(chart));
 
 // a song's cover: the list's thumbnail, the page's 1024w AVIF, or its JPEG for link previews
 export function songCover(song: CatalogSong | CustomSong, size: "thumb" | "full" | "og") {

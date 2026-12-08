@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { catalogSong, constantOf } from "../../src/catalog";
 import { MOD_COLORS, MOD_PATHS, multiplierLabel } from "../../src/components/modifiers";
 import { avatarUrl, score7 } from "../../src/components/primitives";
-import { type FanChart, fanFile } from "../../src/fancharts";
+import { type FanChart, fanDifficulty, fanFile } from "../../src/fancharts";
 import { activeMods } from "../../src/modifiers";
 import { LEVEL_COLORS } from "../../src/modules";
 import { CARD_PLACES, type ChartPlays, type Play, type ReplayInfo } from "../../src/plays";
@@ -90,7 +90,7 @@ function SongCard({
               style={{ height: 40, paddingLeft: 22, paddingRight: 22 }}
             >
               <span style={{ fontSize: 24, fontWeight: 600 }}>
-                {level} {(fan?.difficulty ?? constantOf(song!, level) ?? 0).toFixed(1)}
+                {level} {fanDifficulty(fan?.difficulty ?? constantOf(song!, level) ?? 0)}
               </span>
             </Para>
             {note && <span style={{ fontSize: 24, color: DIM }}>{note}</span>}

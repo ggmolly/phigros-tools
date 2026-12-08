@@ -7,7 +7,7 @@ import { Page } from "../components/chrome";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
-import { FAN_SITES, fanFile, fanSource, texturesOf } from "../fancharts";
+import { FAN_SITES, fanDifficulty, fanFile, fanSource, texturesOf } from "../fancharts";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { judge } from "../judge";
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/replays/$id")({
     return {
       meta: pageMeta({
         title: `${tag} · ${on.title} (${info.level})`,
-        description: `${on.artist} · ${info.level} ${on.constant.toFixed(1)} · ${score7(info.total)} · ${info.accuracy.toFixed(2)}%${modifiers}`,
+        description: `${on.artist} · ${info.level} ${fanDifficulty(on.constant)} · ${score7(info.total)} · ${info.accuracy.toFixed(2)}%${modifiers}`,
         path: `/replays/${params.id}`,
         locale,
         themeColor: info.themeColor,
@@ -173,7 +173,7 @@ function ReplayPage() {
             )}
           </h1>
           <p className="meta">
-            <Difficulty level={level} /> {on.constant.toFixed(1)} · {format.date(info.date)}
+            <Difficulty level={level} /> {fanDifficulty(on.constant)} · {format.date(info.date)}
             {fan && (
               <>
                 {" · "}
