@@ -327,6 +327,7 @@ export const vi = {
     pageOf: (page: string, pages: string) => `Trang ${page}/${pages}`,
     noPlays: "Chưa ai chơi chart này",
     playedWith: (version: string) => `Chơi với Phigros++ ${version}`,
+    skin: "Skin",
     illustratedBy: (name: string) => `Minh họa bởi ${name}`,
     moreFrom: (chapter: string) => `Thêm từ ${chapter}`,
     moreBy: (artist: string) => `Thêm của ${artist}`,

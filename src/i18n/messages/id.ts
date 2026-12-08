@@ -329,6 +329,7 @@ export const id = {
     pageOf: (page: string, pages: string) => `Halaman ${page} dari ${pages}`,
     noPlays: "Belum ada yang memainkan chart ini",
     playedWith: (version: string) => `Dimainkan dengan Phigros++ ${version}`,
+    skin: "Skin",
     illustratedBy: (name: string) => `Ilustrasi oleh ${name}`,
     moreFrom: (chapter: string) => `Lainnya dari ${chapter}`,
     moreBy: (artist: string) => `Lainnya dari ${artist}`,

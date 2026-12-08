@@ -318,6 +318,7 @@ export const zhHant = {
     pageOf: (page: string, pages: string) => `第 ${page} / ${pages} 頁`,
     noPlays: "還沒有人玩過這張譜面",
     playedWith: (version: string) => `使用 Phigros++ ${version} 遊玩`,
+    skin: "皮膚",
     illustratedBy: (name: string) => `畫師：${name}`,
     moreFrom: (chapter: string) => `更多來自 ${chapter} 的曲目`,
     moreBy: (artist: string) => `更多 ${artist} 的曲目`,

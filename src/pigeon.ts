@@ -3,8 +3,10 @@
 export const replayDomain = (version: number) => `phigros++ replay v${version}\0`;
 export const REPLAY_SIGNED = 96;
 const MAGIC = "PIGEON";
-// version 6 added the modifiers and 7 where a fan chart is from, the frames are the same
-const VERSIONS = [5, 6, 7];
+// the first field each version added, the ones after it coming with it (the modifiers, where a fan chart is from, the
+// mods dressing the game), the frames are the same. a play is written as the oldest version that says it all
+const ADDED: Record<number, keyof ReplayHeader | undefined> = { 6: "mods", 7: "site", 8: "skin" };
+const VERSIONS = [5, 6, 7, 8];
 
 export interface Tally {
   score: number;
@@ -57,6 +59,9 @@ export interface ReplayHeader extends Tally {
   site: string;
   chart: string;
   hash: string;
+  // the mods dressing the game and what each dresses, "" without any: "owner/name@v1.0.0:effect+note,mods/mine:line"
+  // (`phigrospp.skins` in mod/phigrospp/lua/skin.lua)
+  skin: string;
 }
 
 // the header's fields after the version byte, with their string.pack formats
@@ -92,10 +97,13 @@ const FIELDS: [keyof ReplayHeader, Format][] = [
   ["site", "s1"],
   ["chart", "s1"],
   ["hash", "s1"],
+  ["skin", "s2"],
 ];
 // a version's header ends where the next one's additions start
-const fieldsOf = (version: number) =>
-  FIELDS.slice(0, FIELDS.length - (version === 5 ? 5 : version === 6 ? 3 : 0));
+const fieldsOf = (version: number) => {
+  const next = FIELDS.findIndex(([name]) => name === ADDED[version + 1]);
+  return next < 0 ? FIELDS : FIELDS.slice(0, next);
+};
 type Format = "B" | "s1" | "s2" | "I2" | "i2" | "I4" | "i4" | "i8" | "f" | "d";
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
@@ -135,6 +143,7 @@ function readHeader(bytes: Uint8Array): [ReplayHeader, number] {
     site: "",
     chart: "",
     hash: "",
+    skin: "",
   };
   for (const [name, format] of fieldsOf(version as number)) header[name] = read[format]();
   return [header as unknown as ReplayHeader, at];
@@ -498,7 +507,10 @@ class Encoder {
 // touches are rounded to whole pixels. the other clocks are written as predicted from the delta times, nothing
 // on the site reads them
 export function encodeReplay(header: ReplayHeader, frames: ReplayFrame[]): Uint8Array {
-  const version = header.site ? 7 : header.mods ? 6 : 5;
+  const version = VERSIONS.findLast((v) => {
+    const field = ADDED[v];
+    return !field || header[field];
+  })!;
   const head: number[] = [...MAGIC].map((char) => char.charCodeAt(0));
   const put = (n: number, write: (view: DataView) => void) => {
     const view = new DataView(new ArrayBuffer(n));

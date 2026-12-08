@@ -215,6 +215,8 @@ export const told = (header: ReplayHeader, mods: number) => ({
   bad: header.bad,
   miss: header.miss,
   phigrospp: header.phigrospp,
+  // headers stored before version 8 have none
+  skin: header.skin ?? "",
 });
 
 export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefined> => {

@@ -201,6 +201,11 @@ const PARTS: Part[] = [
         "mods/hud.lua:9f2c01ab",
         "Knowing whether a mod could change how the play was judged",
       ],
+      [
+        "The mods changing how your game looks or sounds (note skins, hit effects, line colours, hitsounds) and their versions",
+        "someone/neon-notes@v1.2.0: note, effect",
+        "Showing which skin a play was made with",
+      ],
     ],
   },
   {

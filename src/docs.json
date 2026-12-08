@@ -1038,6 +1038,11 @@
    "anchor": "hitsound-kind-file"
   },
   {
+   "name": "skin",
+   "page": "mod-api/cosmetics",
+   "anchor": "skin"
+  },
+  {
    "name": "skin.note(kind, source)",
    "page": "mod-api/cosmetics",
    "anchor": "skin-note-kind-source"
@@ -4412,7 +4417,42 @@
        "text": "Fan charts"
       },
       {
-       "text": ") is a version 7 file: its header goes on with the site, the chart's id there and the SHA-512 of its file, which phigros.tools judges it against. Any other play stays a version 5 file, so older versions of Phigros++ keep reading it. A clock next to the play button slides in the chart's replays, laid out like the song list: the replays where the songs are, the chosen one's result over its cover and in the record panel, a bin to delete it and the play button to watch it. Every recorded frame is fed back with its touches, song time and delta time, so the game judges exactly what it judged the first time, and a play that jumped in its song ("
+       "text": ") is a version 7 file: its header goes on with the site, the chart's id there and the SHA-512 of its file, which phigros.tools judges it against. A play while a mod dresses the game through "
+      },
+      {
+       "code": true,
+       "text": "skin"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "hitsound"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "link": "https://docs.phigros.tools/mod-api",
+       "text": "Mod API"
+      },
+      {
+       "text": ") is a version 8 file: its header ends with each of those mods ("
+      },
+      {
+       "code": true,
+       "text": "owner/name@version"
+      },
+      {
+       "text": " once installed, "
+      },
+      {
+       "code": true,
+       "text": "mods/<name>"
+      },
+      {
+       "text": " otherwise) and what it dresses, which a replay's page on phigros.tools shows. Any other play stays a version 5 file, so older versions of Phigros++ keep reading it. A clock next to the play button slides in the chart's replays, laid out like the song list: the replays where the songs are, the chosen one's result over its cover and in the record panel, a bin to delete it and the play button to watch it. Every recorded frame is fed back with its touches, song time and delta time, so the game judges exactly what it judged the first time, and a play that jumped in its song ("
       },
       {
        "code": true,
@@ -24799,6 +24839,45 @@
        ],
        []
       ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "skin"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "How the game looks. A replay names each mod that calls "
+      },
+      {
+       "code": true,
+       "text": "skin"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "hitsound"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "owner/name@version"
+      },
+      {
+       "text": " once installed) and what it changes, and its page on phigros.tools shows them."
+      }
      ]
     },
     {

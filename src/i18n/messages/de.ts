@@ -330,6 +330,7 @@ export const de = {
     pageOf: (page: string, pages: string) => `Seite ${page} von ${pages}`,
     noPlays: "Noch niemand hat diesen Chart gespielt",
     playedWith: (version: string) => `Gespielt mit Phigros++ ${version}`,
+    skin: "Skin",
     illustratedBy: (name: string) => `Illustriert von ${name}`,
     moreFrom: (chapter: string) => `Mehr aus ${chapter}`,
     moreBy: (artist: string) => `Mehr von ${artist}`,
