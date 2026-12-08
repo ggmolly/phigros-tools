@@ -1,5 +1,5 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { catalogSongs, customSong, customSongs } from "../catalog";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { catalogSongs, customLevels, customSong, customSongs } from "../catalog";
 import { getSongDetails } from "../chartStats";
 import {
   ChartGlance,
@@ -11,17 +11,29 @@ import {
   songHead,
 } from "../components/chart-overview";
 import { Page } from "../components/chrome";
+import { TopPlays } from "../components/plays";
 import { related, SongLinks, SongPager } from "../components/song-table";
+import { getFanPlays } from "../fancharts";
 import { useT } from "../i18n";
 import { headT } from "../seo";
 
-// a song of a Phigros++ custom chapter, as the game's songs have but without records or leaderboards: its plays
-// stay in the game
+// a song of a Phigros++ custom chapter, as the game's songs have but without records: its charts rank like fan
+// charts, on leaderboards of their own (server/fancharts.ts)
 export const Route = createFileRoute("/charts/custom/$chapter/$song")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const song = customSong(params.chapter, params.song);
     if (!song) throw notFound();
-    return getSongDetails({ data: song.folder });
+    const levels = customLevels(song);
+    const [details, ...boards] = await Promise.all([
+      getSongDetails({ data: song.folder }),
+      ...levels.map((level) => getFanPlays({ data: { id: song.boards[level]!, page: 1 } })),
+    ]);
+    // a board nobody played has no leaderboard yet
+    const tops = levels.flatMap((level, index) => {
+      const { chart, plays } = boards[index]!;
+      return chart ? [{ level, plays: plays.slice(0, 1) }] : [];
+    });
+    return { ...details, tops };
   },
   head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
@@ -34,7 +46,7 @@ export const Route = createFileRoute("/charts/custom/$chapter/$song")({
 function CustomSongPage() {
   const params = Route.useParams();
   const song = customSong(params.chapter, params.song)!; // the loader 404s unknown songs
-  const { stats } = Route.useLoaderData();
+  const { stats, tops } = Route.useLoaderData();
   const t = useT();
   const charts = chartsOf(song, stats);
   return (
@@ -66,6 +78,18 @@ function CustomSongPage() {
             </section>
             <ChartGlance song={song} charts={charts} />
             <ChartStatsPanel charts={charts} />
+            <TopPlays
+              tops={tops}
+              link={(level, children, className) => (
+                <Link
+                  to="/leaderboard/fan/$id"
+                  params={{ id: song.boards[level]! }}
+                  className={className}
+                >
+                  {children}
+                </Link>
+              )}
+            />
           </section>
           {/* outside the scroll area so it stays in place from one song to the next */}
           <SongPager song={song} songs={customSongs} />

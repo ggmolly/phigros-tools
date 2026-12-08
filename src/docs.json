@@ -2389,7 +2389,14 @@
        "text": "Fan charts"
       },
       {
-       "text": "). "
+       "text": "). The official chapters' levels say "
+      },
+      {
+       "code": true,
+       "text": "site = \"phigrospp\""
+      },
+      {
+       "text": ", their chart's path on phigros.tools being its id. "
       },
       {
        "code": true,
@@ -2632,7 +2639,14 @@
        "text": ".phc"
       },
       {
-       "text": " charts, any music ffmpeg reads and any cover image. The script checks the credits and decodes every chart. It encodes the music to Opus, makes the JPEG covers, hashes everything and signs the manifest, then sends it to "
+       "text": " charts, any music ffmpeg reads and any cover image. The script checks the credits and decodes every chart. It encodes the music to Opus, makes the JPEG covers, hashes everything, gives each level its "
+      },
+      {
+       "code": true,
+       "text": "source"
+      },
+      {
+       "text": " so its plays rank on the song's page, and signs the manifest, then sends it to "
       },
       {
        "code": true,
@@ -8820,6 +8834,28 @@
      "spans": [
       {
        "text": "A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays and activity of the player's page, never in their RKS or in their stats. A chart downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The charts of the official custom chapters ("
+      },
+      {
+       "link": "https://docs.phigros.tools/custom-charts",
+       "text": "Custom charts"
+      },
+      {
+       "text": ") rank the same way, their site being phigros.tools itself ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp"
+      },
+      {
+       "text": "): their leaderboards are on their songs' pages there rather than under Fan charts."
       }
      ]
     },

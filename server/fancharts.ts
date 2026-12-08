@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, rmSync } from "node:fs";
-import { and, count, desc, eq, gt, inArray, like, lt, sql } from "drizzle-orm";
+import { existsSync, linkSync, mkdirSync, rmSync } from "node:fs";
+import { and, count, desc, eq, gt, inArray, like, lt, ne, sql } from "drizzle-orm";
+import { chapterFolder } from "../src/catalog";
 import { official } from "../src/fan/chart";
 import { g9 } from "../src/fan/rpe";
 import {
@@ -13,10 +14,11 @@ import {
 } from "../src/fancharts";
 import type { ReplayHeader } from "../src/pigeon";
 import type { RawChart } from "../src/player/chart";
-import { encodePhc } from "../src/player/phc";
+import { decodePhc, encodePhc } from "../src/player/phc";
 import type { PlayedChart, ReplayInfo } from "../src/plays";
 import { cached, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
+import { boardOf, CHAPTERS, chapterIndex } from "./game";
 import { log } from "./log";
 import { ffmpeg } from "./media";
 import { files, manifest } from "./pez";
@@ -37,17 +39,17 @@ const HASH = /^[0-9a-f]{128}$/;
 
 type Piece = () => Promise<Uint8Array | undefined>;
 
-// what a site has of a chart besides its file: its song, its picture and an image its lines show, by its name
+// what a site has of a chart besides its file: its song, its picture and an image its lines show, by its name. a song
+// or picture given as a path is one of our own already as the site serves it (data/chapters)
 interface Media {
-  song: Piece;
-  cover: Piece;
+  song: Piece | string;
+  cover: Piece | string;
   texture: (name: string) => ReturnType<Piece>;
 }
 
-// what a site says of a chart: its text, where its file may be downloaded from, and how the file becomes a chart
+// what a site says of a chart: its text, its file, and how the file becomes a chart
 interface Listed extends Omit<FanChart, "board" | "site" | "chart"> {
-  file: string;
-  hosts: string[];
+  file: () => Promise<Uint8Array>;
   convert: (file: Uint8Array) => RawChart;
   media: (file: Uint8Array) => Media;
 }
@@ -100,8 +102,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
       const got = async (url?: string | null) => (url ? download(url, PHIZONE) : undefined);
       return (
         c && {
-          file: c.file,
-          hosts: PHIZONE,
+          file: () => download(c.file, PHIZONE),
           title: c.song.title || "Unknown",
           composer: names(c.song.authorName),
           charter: names(c.authorName),
@@ -133,8 +134,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
       const level = c?.level.match(/^[a-z]+/i)?.[0].toUpperCase() ?? "";
       return (
         c && {
-          file: c.file,
-          hosts: PHIRA,
+          file: () => download(c.file, PHIRA),
           title: c.name || "Unknown",
           composer: c.composer || "Unknown",
           charter: c.charter || "Unknown",
@@ -160,6 +160,38 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
           },
         }
       );
+    },
+  },
+  // a chart of a custom chapter, its id being its path in data/chapters: only files the chapter's index lists are read
+  phigrospp: {
+    id: /^\w+\/[^\\]+\.phc$/,
+    async listed(id) {
+      const code = id.slice(0, id.indexOf("/"));
+      const path = id.slice(code.length + 1);
+      const index = chapterIndex(code);
+      const files = index?.files ?? {};
+      const dir = `${CHAPTERS}/${code}/`;
+      const folder = path.slice(0, path.lastIndexOf("/") + 1);
+      for (const song of index?.songs ?? [])
+        for (const [level, chart] of Object.entries(song.levels))
+          if (chart.chart === path)
+            return {
+              file: () => Bun.file(dir + path).bytes(),
+              title: song.title,
+              composer: song.artist,
+              charter: chart.charter,
+              level,
+              difficulty: chart.difficulty ?? 0,
+              cover: `${chapterFolder(id)}thumb.avif`,
+              convert: decodePhc,
+              media: () => ({
+                song: dir + song.music,
+                cover: dir + song.cover,
+                texture: async (name) =>
+                  files[folder + name] ? Bun.file(dir + folder + name).bytes() : undefined,
+              }),
+            };
+      return undefined;
     },
   },
 };
@@ -200,18 +232,6 @@ async function download(url: string, hosts: string[]) {
   throw new Refused("Its file is behind too many redirects");
 }
 
-// the leaderboard of a chart: its played notes (what, when and how long, to the millisecond), so the same chart on
-// both sites or with other visuals shares one
-function boardOf(chart: RawChart) {
-  const notes = chart.judgeLineList.flatMap((line) => {
-    const ms = (time: number) => Math.round((time * 1875) / line.bpm);
-    return [...line.notesAbove, ...line.notesBelow].map(
-      (note) => `${note.type} ${ms(note.time)} ${note.type === 3 ? ms(note.holdTime) : 0}`,
-    );
-  });
-  return createHash("sha256").update(notes.sort().join("\n")).digest("hex").slice(0, 32);
-}
-
 // what ffmpeg reads a file as, told by its first bytes: naming it stops ffmpeg from guessing (see server/media.ts)
 const FORMATS = {
   audio: [
@@ -230,12 +250,13 @@ const FORMATS = {
 
 // what the site's player shows a replay of the chart with, in the chart's folder: its song as Opus (song.webm),
 // its picture (cover.jpg) and the images its lines show (tex-<place in texturesOf>.png). each is made again by
-// ffmpeg, so nothing of a file as its site has it is served, and one that can't be made is only missing
+// ffmpeg, so nothing of a file as its site has it is served, and one that can't be made is only missing. our own
+// song and picture are hard links, kept when their chapter changes
 async function keep(hash: string, chart: RawChart, from: Media) {
   const dir = fanDir(hash);
   mkdirSync(dir, { recursive: true });
   const source = `${dir}/source`;
-  const pieces: [Piece, keyof typeof FORMATS, string, ...string[]][] = [
+  const pieces: [Piece | string, keyof typeof FORMATS, string, ...string[]][] = [
     // 15 minutes at most
     [
       from.song,
@@ -272,6 +293,11 @@ async function keep(hash: string, chart: RawChart, from: Media) {
   ];
   for (const [get, kind, name, ...output] of pieces) {
     try {
+      if (typeof get === "string") {
+        rmSync(`${dir}/${name}`, { force: true });
+        linkSync(get, `${dir}/${name}`);
+        continue;
+      }
       const data = await get();
       const head = Buffer.from(data?.subarray(0, 12) ?? []).toString("latin1");
       const format = FORMATS[kind].find(([magic]) => magic.test(head))?.[1];
@@ -295,10 +321,10 @@ async function have(site: FanSite, id: string, hash: string) {
   try {
     const listed = await SITES[site].listed(id);
     if (!listed) throw new Refused("Its site has no such chart");
-    const file = await download(listed.file, listed.hosts);
+    const file = await listed.file();
     if (createHash("sha512").update(file).digest("hex") !== hash)
       throw new Refused("Its site has another version of this chart");
-    const { hosts: _, file: __, convert, media, ...text } = listed;
+    const { file: _, convert, media, ...text } = listed;
     let chart: RawChart;
     try {
       chart = convert(file);
@@ -623,7 +649,8 @@ export const fanPlays = cached(
   { ttl: 60_000, always: true },
 );
 
-// the boards with plays, the most played first, each shown as the first file of it the site saw
+// the boards of fan charts with plays, the most played first, each shown as the first file of it the site saw. those
+// of custom chapters are on their songs' pages
 export const fanCharts = cached(
   async (search: string, limit: number, offset: number): Promise<FanCharts> => {
     const counts = db
@@ -636,7 +663,7 @@ export const fanCharts = cached(
     const first = db
       .selectDistinctOn([fan_charts.board], { ...TEXT, fold: fan_charts.fold })
       .from(fan_charts)
-      .where(eq(fan_charts.hidden, false))
+      .where(and(eq(fan_charts.hidden, false), ne(fan_charts.site, "phigrospp")))
       .orderBy(fan_charts.board, fan_charts.created)
       .as("first");
     const matching = like(first.fold, `%${fold(search.trim()).replace(/[\\%_]/g, "\\$&")}%`);

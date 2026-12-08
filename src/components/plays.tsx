@@ -9,7 +9,7 @@ import type { Board, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
 import { tagNumber } from "../plays";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
-import { Avatar, Group, Rank, score7 } from "./primitives";
+import { Avatar, Difficulty, Group, Rank, score7 } from "./primitives";
 
 export function PlayerTag({ player, children }: { player: PlayerName; children?: ReactNode }) {
   return (
@@ -212,6 +212,58 @@ export function PlayHeadings({ before = [], after = [] }: { before?: string[]; a
         ))}
       </tr>
     </thead>
+  );
+}
+
+// the best play on each level of a song, `tops` holding the levels with a leaderboard and `link` linking one to it
+export function TopPlays({
+  tops,
+  link,
+}: {
+  tops: { level: string; plays: Play[] }[];
+  link: (level: string, children: ReactNode, className?: string) => ReactNode;
+}) {
+  const t = useT();
+  // a song nobody played yet says so, with the way to be its first
+  if (!tops.some(({ plays }) => plays.length))
+    return (
+      <section className="panel">
+        <h2 className="panel-title">{t.tabs.leaderboard}</h2>
+        <p className="meta">{t.song.noPlays}</p>
+        <PlaysFrom />
+      </section>
+    );
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="panel-title">{t.song.topPlays}</h2>
+      </div>
+      <p className="meta">
+        {t.song.fullLeaderboards}{" "}
+        {tops.map(({ level }, index) => (
+          <span key={level}>
+            {index > 0 && " · "}
+            {link(level, level, "text-link")}
+          </span>
+        ))}
+      </p>
+      <PlaysFrom />
+      <div className="chart-stats-scroll">
+        <table className="song-diff-table">
+          <PlayHeadings before={[t.song.difficulty]} />
+          <tbody>
+            {tops.flatMap(({ level, plays }) =>
+              plays.map((play) => (
+                <tr key={play.id + level}>
+                  <td>{link(level, <Difficulty level={level} />)}</td>
+                  <PlayCells play={play} />
+                </tr>
+              )),
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
   );
 }
 

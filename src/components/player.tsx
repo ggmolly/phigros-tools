@@ -184,7 +184,7 @@ export function ChartName({
 }) {
   return (
     <span className="profile-chart">
-      {chart.fan && <Difficulty level="Fan" />}
+      {chart.fan && chart.fan.site !== "phigrospp" && <Difficulty level="Fan" />}
       <Difficulty level={chart.level} />
       {chart.fan ? (
         <FanLink chart={chart.fan} />

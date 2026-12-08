@@ -1,11 +1,13 @@
 import { createServerFn } from "@tanstack/react-start";
+import { customOfChart, songPath } from "./catalog";
 import { LEVELS } from "./editor/project";
 import type { RawChart } from "./player/chart";
 import { type Play, ranking } from "./plays";
 
-// a fan chart is one of PhiZone or Phira a player sent a replay of. the site keeps its text and links, and what
-// its player shows a replay of it with (/fan/, server/fancharts.ts)
-export const FAN_SITES = { phizone: "PhiZone", phira: "Phira" } as const;
+// a fan chart is one of PhiZone or Phira a player sent a replay of, or of a Phigros++ custom chapter (`phigrospp`,
+// data/chapters). the site keeps its text and links, and what its player shows a replay of it with (/fan/,
+// server/fancharts.ts)
+export const FAN_SITES = { phizone: "PhiZone", phira: "Phira", phigrospp: "Phigros++" } as const;
 // a level the game doesn't have is played as SP
 export const FAN_LEVELS: string[] = LEVELS;
 export type FanSite = keyof typeof FAN_SITES;
@@ -57,9 +59,19 @@ export interface FanCharts {
 
 export const FANS_PAGE = 30;
 
-/** a chart's page on its site */
-export const fanSource = ({ site, chart }: Pick<FanChart, "site" | "chart">) =>
-  site === "phira" ? `https://phira.moe/chart/${chart}` : `https://www.phi.zone/charts/${chart}`;
+/** a chart's page on its site, a custom chapter's being its song's here */
+export function fanSource({ site, chart }: Pick<FanChart, "site" | "chart">) {
+  if (site === "phigrospp") {
+    const song = customOfChart(chart);
+    return song ? songPath(song) : "/charts";
+  }
+  return site === "phira"
+    ? `https://phira.moe/chart/${chart}`
+    : `https://www.phi.zone/charts/${chart}`;
+}
+
+// a chart's difficulty, "?" for one that has none (the April Fools charts)
+export const fanDifficulty = (difficulty: number) => (difficulty ? difficulty.toFixed(1) : "?");
 
 // Phira's pictures are large, it serves a small one next to each
 export const fanThumb = ({ site, cover }: Pick<FanChart, "site" | "cover">) =>

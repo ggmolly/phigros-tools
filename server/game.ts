@@ -1,12 +1,14 @@
+import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { inArray } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { type CustomSong, catalogSongs } from "../src/catalog";
+import { type CustomSong, catalogSongs, chapterFolder } from "../src/catalog";
 import type { ChartStats } from "../src/chartStats";
 import { type Game, game, setGame } from "../src/game";
 import { LEVELS } from "../src/modules";
 import type { Tally } from "../src/pigeon";
+import type { RawChart } from "../src/player/chart";
 import { decodePhc } from "../src/player/phc";
 import { log } from "./log";
 
@@ -56,35 +58,54 @@ const read = (file: string) => JSON.parse(readFileSync(`${GAME_DIR}/${file}`, "u
 let loaded = "";
 
 // the Phigros++ custom chapters scripts/publish-charts.ts writes, which it publishes without a deploy
-const CHAPTERS = "./data/chapters";
+export const CHAPTERS = "./data/chapters";
 
-type ChapterIndex = {
+export type ChapterIndex = {
   code: string;
   title: string;
   songs: {
     title: string;
     artist: string;
     illustrator: string;
+    music: string;
     cover: string;
-    levels: Record<string, { difficulty?: number; charter: string }>;
+    levels: Record<string, { difficulty?: number; charter: string; chart: string }>;
   }[];
   files: Record<string, string>;
 };
 
+export const chapterIndex = (code: string): ChapterIndex | undefined => {
+  const path = `${CHAPTERS}/${code}/index.json`;
+  return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
+};
+
+// the leaderboard of a fan or custom chart: its played notes (what, when and how long, to the millisecond), so the
+// same chart on several sites or with other visuals shares one
+export function boardOf(chart: RawChart) {
+  const notes = chart.judgeLineList.flatMap((line) => {
+    const ms = (time: number) => Math.round((time * 1875) / line.bpm);
+    return [...line.notesAbove, ...line.notesBelow].map(
+      (note) => `${note.type} ${ms(note.time)} ${note.type === 3 ? ms(note.holdTime) : 0}`,
+    );
+  });
+  return createHash("sha256").update(notes.sort().join("\n")).digest("hex").slice(0, 32);
+}
+
 // a chapter's songs for the browser, and their chart stats and accents by the url of their folder for the server,
 // next to the game's songs by their id
-function customChapters(dirs: string[]) {
+function customChapters(codes: string[]) {
   const songs: CustomSong[] = [];
   const stats: Record<string, (ChartStats | null)[]> = {};
   const accents: Record<string, string> = {};
-  for (const dir of dirs) {
-    const index: ChapterIndex = JSON.parse(readFileSync(`${dir}/index.json`, "utf8"));
+  for (const code of codes) {
+    const dir = `${CHAPTERS}/${code}`;
+    const index = chapterIndex(code)!;
     const site: { accent: string; stats: (ChartStats | null)[] }[] = JSON.parse(
       readFileSync(`${dir}/site.json`, "utf8"),
     );
     index.songs.forEach((song, place) => {
       // publish-charts.ts writes a song's files to the folder of its cover.jpg, the site's there too
-      const folder = `/chapters/${[index.code, ...song.cover.split("/").slice(0, -1)].map(encodeURIComponent).join("/")}/`;
+      const folder = chapterFolder(`${index.code}/${song.cover}`);
       songs.push({
         title: song.title,
         artist: song.artist,
@@ -99,6 +120,12 @@ function customChapters(dirs: string[]) {
         constants: LEVELS.map((level) => song.levels[level]?.difficulty ?? null),
         charters: LEVELS.map((level) => song.levels[level]?.charter ?? null),
         sp: song.levels.SP?.charter,
+        boards: Object.fromEntries(
+          Object.entries(song.levels).map(([level, { chart }]) => [
+            level,
+            boardOf(decodePhc(new Uint8Array(readFileSync(`${dir}/${chart}`)))),
+          ]),
+        ),
       });
       stats[folder] = site[place]!.stats;
       accents[folder] = site[place]!.accent;
@@ -117,15 +144,15 @@ export function loadGame(): boolean {
   const chapters = existsSync(CHAPTERS)
     ? readdirSync(CHAPTERS)
         .sort()
-        .map((code) => `${CHAPTERS}/${code}`)
-        .filter((dir) => existsSync(`${dir}/index.json`) && existsSync(`${dir}/site.json`))
+        .filter((code) =>
+          ["index.json", "site.json"].every((file) => existsSync(`${CHAPTERS}/${code}/${file}`)),
+        )
     : [];
   const seen = [
     files,
-    ...chapters.flatMap((dir) => [
-      statSync(`${dir}/index.json`).mtimeMs,
-      statSync(`${dir}/site.json`).mtimeMs,
-    ]),
+    ...chapters.flatMap((code) =>
+      ["index.json", "site.json"].map((file) => statSync(`${CHAPTERS}/${code}/${file}`).mtimeMs),
+    ),
   ].join(":");
   if (seen === loaded) return false;
   const customs = customChapters(chapters);

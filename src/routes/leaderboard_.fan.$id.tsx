@@ -1,8 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { customOfChart, customParams } from "../catalog";
 import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { Pager, PlaysFrom, PlaysTable, RankingSearch } from "../components/plays";
-import { FAN_SITES, fanSource, fanThumb, getFanPlays } from "../fancharts";
+import { FAN_SITES, fanDifficulty, fanSource, fanThumb, getFanPlays } from "../fancharts";
 import { useT } from "../i18n";
 import { useLiveReload } from "../live";
 import { CARDS, PLAYS_PAGE } from "../plays";
@@ -40,13 +41,21 @@ function FanPage() {
   const { chart, count, plays } = Route.useLoaderData();
   const t = useT();
   const site = FAN_SITES[chart.site];
+  // a custom chapter's chart goes back to its song
+  const song = chart.site === "phigrospp" ? customOfChart(chart.chart) : undefined;
   useLiveReload([topics.fan(chart.board)]);
   return (
     <Page>
       <div className="chart-player-bar">
-        <BackLink to="/leaderboard" search={{ fan: true }}>
-          {t.tabs.leaderboard}
-        </BackLink>
+        {song ? (
+          <BackLink to="/charts/custom/$chapter/$song" params={customParams(song)}>
+            {song.title}
+          </BackLink>
+        ) : (
+          <BackLink to="/leaderboard" search={{ fan: true }}>
+            {t.tabs.leaderboard}
+          </BackLink>
+        )}
         <div className="chart-player-heading song-heading">
           <h1 className="panel-title">
             <span className="song-link">
@@ -55,11 +64,16 @@ function FanPage() {
             </span>
           </h1>
           <p className="meta">
-            {chart.composer} · {chart.level} {chart.difficulty.toFixed(1)} ·{" "}
-            {t.player.chartedBy(chart.charter)} ·{" "}
-            <a href={fanSource(chart)} className="text-link" rel="noreferrer" target="_blank">
-              {t.leaderboard.fanOn(site)}
-            </a>
+            {chart.composer} · {chart.level} {fanDifficulty(chart.difficulty)} ·{" "}
+            {t.player.chartedBy(chart.charter)}
+            {!song && (
+              <>
+                {" · "}
+                <a href={fanSource(chart)} className="text-link" rel="noreferrer" target="_blank">
+                  {t.leaderboard.fanOn(site)}
+                </a>
+              </>
+            )}
           </p>
         </div>
       </div>

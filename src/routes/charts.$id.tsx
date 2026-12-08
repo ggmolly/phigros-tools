@@ -18,13 +18,13 @@ import {
 } from "../components/chart-overview";
 import { Page } from "../components/chrome";
 import { FavouriteStar } from "../components/favourites";
-import { PlayCells, PlayHeadings, PlaysFrom } from "../components/plays";
+import { TopPlays } from "../components/plays";
 import { Difficulty, Rank, score7, TableHead } from "../components/primitives";
 import { related, SongLinks, SongPager } from "../components/song-table";
 import { useT } from "../i18n";
 import { calculateRanking } from "../metrics";
-import { LEVELS, type LevelName } from "../modules";
-import { getChartPlays, type Play } from "../plays";
+import { LEVELS } from "../modules";
+import { getChartPlays } from "../plays";
 import { useSave } from "../save-context";
 import { headT } from "../seo";
 
@@ -126,57 +126,6 @@ function YourRecords({ song }: { song: CatalogSong }) {
   );
 }
 
-function TopPlays({ id, tops }: { id: string; tops: { level: LevelName; plays: Play[] }[] }) {
-  const t = useT();
-  // a song nobody played yet says so, with the way to be its first
-  if (!tops.some(({ plays }) => plays.length))
-    return (
-      <section className="panel">
-        <h2 className="panel-title">{t.tabs.leaderboard}</h2>
-        <p className="meta">{t.song.noPlays}</p>
-        <PlaysFrom />
-      </section>
-    );
-  return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.song.topPlays}</h2>
-      </div>
-      <p className="meta">
-        {t.song.fullLeaderboards}{" "}
-        {tops.map(({ level }, index) => (
-          <span key={level}>
-            {index > 0 && " · "}
-            <Link to="/charts/$id/plays/$level" params={{ id, level }} className="text-link">
-              {level}
-            </Link>
-          </span>
-        ))}
-      </p>
-      <PlaysFrom />
-      <div className="chart-stats-scroll">
-        <table className="song-diff-table">
-          <PlayHeadings before={[t.song.difficulty]} />
-          <tbody>
-            {tops.flatMap(({ level, plays }) =>
-              plays.map((play) => (
-                <tr key={play.id + level}>
-                  <td>
-                    <Link to="/charts/$id/plays/$level" params={{ id, level }}>
-                      <Difficulty level={level} />
-                    </Link>
-                  </td>
-                  <PlayCells play={play} />
-                </tr>
-              )),
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
-  );
-}
-
 function SongPage() {
   const { id } = Route.useParams();
   const song = catalogSong(id)!; // the loader 404s unknown IDs
@@ -208,7 +157,18 @@ function SongPage() {
             {loaded && <YourRecords song={song} />}
             <ChartGlance song={song} charts={charts} />
             <ChartStatsPanel charts={charts} />
-            <TopPlays id={song.id} tops={tops} />
+            <TopPlays
+              tops={tops}
+              link={(level, children, className) => (
+                <Link
+                  to="/charts/$id/plays/$level"
+                  params={{ id: song.id, level }}
+                  className={className}
+                >
+                  {children}
+                </Link>
+              )}
+            />
             {!loaded && <YourRecords song={song} />}
           </section>
           {/* outside the scroll area so it stays in place from one song to the next */}
