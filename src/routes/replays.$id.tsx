@@ -23,6 +23,40 @@ import { playLink, replayLink } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
 
+// the mods dressing the game, from the replay's header: "owner/name@v1.0.0:effect+note,mods/mine:line". one installed
+// from GitHub links to its repository
+function Skins({ skin }: { skin: string }) {
+  const t = useT();
+  if (!skin) return null;
+  return (
+    <span>
+      {t.song.skin}:{" "}
+      {skin.split(",").map((entry, index) => {
+        const [mod = "", parts = ""] = entry.split(":");
+        const [repo, version] = mod.split("@");
+        return (
+          <span key={mod}>
+            {index > 0 && ", "}
+            {version ? (
+              <a
+                href={`https://github.com/${repo}`}
+                className="text-link"
+                rel="noreferrer"
+                target="_blank"
+              >
+                {repo}
+              </a>
+            ) : (
+              repo
+            )}
+            {version && ` ${version}`} ({parts.replaceAll("+", ", ")})
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 // what a replay was played on: a chart of the game, or a fan chart with the files the site kept of it
 function playedOn(info: ReplayInfo) {
   const { fan } = info;
@@ -189,6 +223,7 @@ function ReplayPage() {
             <PlayerTag player={info.player} />
             <PlayStatusLabel status={info.status} />
             {t.song.playedWith(info.phigrospp)}
+            <Skins skin={info.skin} />
             <a href={replayLink(id)} className="link-button">
               {t.song.watchInGame}
             </a>

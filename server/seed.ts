@@ -205,6 +205,7 @@ async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boole
     mods: 0,
     seed: 0,
     ...(fan ?? { site: "", chart: "", hash: "" }),
+    skin: "",
   };
   // the replay is judged as the worker will read it back
   const judged = judge(raw, decodeReplay(encodeReplay(header, frames)).frames, header);
