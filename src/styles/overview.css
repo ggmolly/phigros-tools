@@ -443,14 +443,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.target-why {
-  grid-column: 1 / -1;
-  overflow: hidden;
-  color: var(--dim);
-  font-size: 0.8125rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .target-accuracy {
   text-align: right;
   white-space: nowrap;
