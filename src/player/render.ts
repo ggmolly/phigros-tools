@@ -321,8 +321,10 @@ export function drawScene(
   const lineColor = bads + misses ? LINE_COLORS.none : goods ? LINE_COLORS.fc : LINE_COLORS.ap;
   // Hidden and Flashlight show a note by how far it is from its line, in screen heights (unitY is 0.6 of one)
   const shown = (y: number) => noteAlpha(mods, y * 0.6, combo);
-  for (const line of chart.order) {
-    const { x: lx, y: ly, cos, sin } = pose(line, t, W, H);
+  // the game draws notes above every line and its image, so all lines go first
+  const poses = chart.order.map((line) => pose(line, t, W, H));
+  chart.order.forEach((line, i) => {
+    const { x: lx, y: ly, cos, sin } = poses[i]!;
     const alpha = Math.max(0, Math.min(1, valueAt(segmentAt(line.alpha, t), t)));
     ctx.setTransform(cos, sin, -sin, cos, lx, ly);
     if (alpha > 0) {
@@ -332,7 +334,10 @@ export function drawScene(
       ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
     }
     if (line.drawn) drawLine(ctx, line.drawn, t, W, H, lineColor, textures);
-    ctx.globalAlpha = 1;
+  });
+  ctx.globalAlpha = 1;
+  chart.order.forEach((line, i) => {
+    const { x: lx, y: ly, cos, sin } = poses[i]!;
     const floor = lineFloor(line, t);
     const every = 30 / line.bpm; // holds burst every half beat while held
     const hidden = line.hide?.some((h) => h.s <= t && t < h.e);
@@ -400,7 +405,7 @@ export function drawScene(
       ctx.globalAlpha *= shown(y);
       put(art[NOTE_ART[n.type]![n.multi ? 1 : 0]], x, -(y + offset) * unitY, wide);
     }
-  }
+  });
   ctx.globalAlpha = 1;
   drawBlocks(ctx, chart.blocks, t, W, H);
   for (const hit of hits)
