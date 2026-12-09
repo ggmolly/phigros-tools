@@ -65,13 +65,12 @@ export function NextTarget({
         <ul className="target-list">
           {candidates.map((candidate) => {
             const why = expectation(t, candidate);
-            const whyId = `target-why-${candidate.key}`;
             return (
               <li key={candidate.key}>
                 <button
                   type="button"
                   className="arrow-row target-item"
-                  aria-describedby={why ? whyId : undefined}
+                  title={why}
                   onClick={() => onPick(candidate.key, candidate.targetAccuracy.toFixed(2))}
                 >
                   <span
@@ -89,11 +88,6 @@ export function NextTarget({
                   <span className="arrow-chip">
                     <Arrow />
                   </span>
-                  {why && (
-                    <span id={whyId} className="target-why">
-                      {why}
-                    </span>
-                  )}
                 </button>
               </li>
             );
