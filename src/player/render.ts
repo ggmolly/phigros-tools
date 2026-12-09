@@ -452,7 +452,7 @@ export function drawHud(
   const state = play?.state(t);
   // a part of the HUD a line stands for moves, turns, scales and fades with it, around (x, y)
   const part = (name: UiPart, x: number, y: number, draw: () => void) => {
-    const line = chart.lines.find((l) => l.drawn?.ui === name);
+    const line = chart.lines.findLast((l) => l.drawn?.ui === name);
     if (!line) return draw();
     const at = linePose(line, t);
     const { alpha, sx, sy } = look(line.drawn!, t);
