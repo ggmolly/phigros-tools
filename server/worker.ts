@@ -28,6 +28,7 @@ import {
   type MatchPlayed,
   openQueue,
   type Passed,
+  RELEASES_QUEUE,
   RIVALS,
   VERIFY_QUEUE,
 } from "./queue";
@@ -214,6 +215,23 @@ async function verifyMatch(play: MatchPlayed) {
   void announce(topics.room(room));
 }
 
+// a fan replay that died is tried again alone, after a growing wait (a site that couldn't be reached), then hourly
+const BACKOFF = [30_000, 120_000, 600_000, HOUR];
+const retries = new Map<string, { tries: number; timer: ReturnType<typeof setTimeout> }>();
+const retryFan = (sha256: string) => {
+  const { tries = 0, timer } = retries.get(sha256) ?? {};
+  clearTimeout(timer);
+  const wait = BACKOFF[Math.min(tries, BACKOFF.length - 1)]!;
+  const next = setTimeout(
+    () =>
+      deadLetters(({ sha256: dead }) => dead === sha256)
+        .then((taken) => (taken.length ? attempt(sha256) : undefined))
+        .catch((error) => log.error("replay.retry.failed", { sha256, error })),
+    wait,
+  );
+  retries.set(sha256, { tries: tries + 1, timer: next });
+};
+
 const attempt = (sha256: string) =>
   (sha256.startsWith("fan:") ? verifyFan(sha256.slice(4)) : verify(sha256))
     .catch((error: Error) => {
@@ -221,9 +239,14 @@ const attempt = (sha256: string) =>
       return error.message;
     })
     .then(async (reason) => {
-      if (!reason) return;
+      if (!reason) {
+        clearTimeout(retries.get(sha256)?.timer);
+        retries.delete(sha256);
+        return;
+      }
       log.info("replay.dead", { sha256, reason });
       await deadLetter(sha256, reason);
+      if (sha256.startsWith("fan:")) retryFan(sha256);
     })
     .catch((error) => log.error("replay.dead.failed", { sha256, error }));
 
@@ -239,16 +262,29 @@ const follow = (what: string, refresh: () => Promise<unknown>) => () =>
   refresh().catch((error) => log.warn("refresh.failed", { what, error }));
 let reading: Promise<unknown> | undefined;
 const mods = () => (reading ??= follow("mods", refreshMods)().finally(() => (reading = undefined)));
-for (const run of [
-  mods,
-  // a release note waits for its pack, so the pack is kept before the note is posted
-  () => follow("phigrospp.ios", refreshIos)().then(follow("releases", announceReleases)),
-]) {
-  void run();
-  setInterval(run, 900_000);
+// a release note waits for its pack, so the pack is kept before the note is posted
+const releases = () =>
+  follow("phigrospp.ios", refreshIos)().then(follow("releases", announceReleases));
+// GitHub's webhook (server/routes/api/github.post.ts) says when, a burst of events is one run and one more
+let releasing = false;
+let again = false;
+function release() {
+  if (releasing) {
+    again = true;
+    return;
+  }
+  releasing = true;
+  void releases().finally(() => {
+    releasing = false;
+    if (again) {
+      again = false;
+      release();
+    }
+  });
 }
 
-// refreshed on POST /api/catalog at most once a minute, an ask within the minute runs at its end
+// refreshed when the catalog is read (server/routes/catalog) or on POST /api/catalog, at most once a minute: an ask
+// within the minute runs at its end
 let asked = 0;
 let soon: ReturnType<typeof setTimeout> | undefined;
 function ask() {
@@ -275,6 +311,13 @@ await channel.consume(CATALOG_QUEUE, (message) => {
   channel.ack(message);
   ask();
 });
+await channel.consume(RELEASES_QUEUE, (message) => {
+  if (!message) return;
+  channel.ack(message);
+  release();
+});
+// what was published while the site was down, GitHub doesn't send it again
+release();
 await channel.consume(MATCH_QUEUE, (message) => {
   if (!message) return;
   const play = JSON.parse(message.content.toString()) as MatchPlayed;
@@ -301,8 +344,9 @@ const redrain = (taken: Parameters<typeof deadLetters>[0]) =>
     .then(drain)
     .catch((error) => log.error("drain.failed", { error }));
 followGame(() => redrain(() => true));
-// a fan chart's site that couldn't be reached is tried again
-setInterval(() => redrain(({ sha256 }) => sha256.startsWith("fan:")), 900_000);
+// the fan replays already dead start their retries
+for (const { letter } of await deadLetters())
+  if (letter.sha256.startsWith("fan:")) retryFan(letter.sha256);
 void follow("fan charts", keepFans)();
 // the next replay is only handed over once this one is acked
 await channel.consume(VERIFY_QUEUE, (message) => {

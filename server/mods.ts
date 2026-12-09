@@ -2,10 +2,12 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { strFromU8, unzipSync } from "fflate";
 import type { Block, Media, Mod } from "../src/mods";
+import { topics } from "../src/topics";
 import { verifySignature } from "./auth";
 import { config } from "./config";
 import { log } from "./log";
 import { shown } from "./media";
+import { announce } from "./queue";
 import { parse } from "./readme";
 
 // follows the mods of the signed registry.txt on GitHub into index.json and <repo>/readme.json
@@ -157,6 +159,15 @@ const same = (known: Media) =>
     () => true,
   );
 
+let changed = false;
+
+// a file of the catalog is only written, and the site told, when its text changed
+function store(file: string, text: string) {
+  if (existsSync(file) && readFileSync(file, "utf8") === text) return;
+  replaceFile(file, text);
+  changed = true;
+}
+
 // a medium is made again only when it changed
 async function document(repo: string, readme: string, branch: string): Promise<Block[]> {
   const file = `${MODS_DIR}/${repo}/readme.json`;
@@ -187,7 +198,7 @@ async function document(repo: string, readme: string, branch: string): Promise<B
     }
   }
   mkdirSync(`${MODS_DIR}/${repo}`, { recursive: true });
-  replaceFile(file, JSON.stringify(blocks));
+  store(file, JSON.stringify(blocks));
   return blocks;
 }
 
@@ -244,6 +255,7 @@ export async function refreshMods() {
   const { authors, repos } = registry();
   const old = listedMods();
   const mods: Mod[] = [];
+  changed = false;
   for (const repo of repos) {
     const known = old.find((mod) => mod.repo === repo);
     try {
@@ -255,5 +267,6 @@ export async function refreshMods() {
   }
   mods.sort((a, b) => b.stars - a.stars);
   mkdirSync(MODS_DIR, { recursive: true });
-  replaceFile(INDEX, JSON.stringify({ mods }));
+  store(INDEX, JSON.stringify({ mods }));
+  if (changed) await announce(topics.mods);
 }
