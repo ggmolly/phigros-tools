@@ -19,6 +19,7 @@ import { socketPlayer } from "./auth";
 import { HOUR } from "./cache";
 import { countryOf, peerAddress } from "./client";
 import { deviceName } from "./devices";
+import { takeOver } from "./handover";
 import { log } from "./log";
 import { serial } from "./serial";
 import {
@@ -36,7 +37,8 @@ import {
 } from "./socket";
 
 // wire protocol: see the wiki's Editor.md, the desk and error codes are in src/editor-pair.ts
-// the relay only checks the fields of `Message`, keeps nothing in storage and never reads the cookie
+// the relay only checks the fields of `Message` and keeps nothing in storage: a deploy hands who sits where to the
+// next process for a minute (server/handover.ts), never what was said
 
 const MAX_DESKS = 2000;
 const MESSAGES = 3000; // per minute, then the socket is closed
@@ -466,25 +468,27 @@ export function message(peer: Peer, raw: string | Uint8Array) {
 }
 
 // an end of the pair keeps its seat for `AWAY`, the others leave at once
+function gone(seat: Seat) {
+  const { table } = seat;
+  seat.peer = undefined;
+  if (!other(table, seat)) {
+    drop(table, seat);
+    return settle(table);
+  }
+  table.linked = 0;
+  seat.away = setTimeout(() => {
+    endPair(table, "away");
+    settle(table);
+  }, AWAY);
+  push(table);
+}
+
 export function closed(peer: Peer) {
   const session = sessions.get(peer);
   session
     ?.turn(() => {
       sessions.delete(peer);
-      const { seat } = session;
-      if (seat?.peer !== peer) return;
-      const { table } = seat;
-      seat.peer = undefined;
-      if (!other(table, seat)) {
-        drop(table, seat);
-        return settle(table);
-      }
-      table.linked = 0;
-      seat.away = setTimeout(() => {
-        endPair(table, "away");
-        settle(table);
-      }, AWAY);
-      push(table);
+      if (session.seat?.peer === peer) gone(session.seat);
     })
     .catch(failed());
 }
@@ -499,3 +503,35 @@ setInterval(() => {
 export const gauges = () => ({
   paired: [...tables.values()].filter((table) => table.paired).length,
 });
+
+// each seat comes back to the next process as if its connection dropped: a pair waits `AWAY` for both ends, a PIN
+// being asked is taken back
+type KeptSeat = Omit<Seat, "table" | "peer" | "away">;
+type KeptTable = Omit<Table, "game" | "windows" | "asked" | "paired" | "wanted" | "linked"> & {
+  game?: KeptSeat;
+  windows: (KeptSeat & { id: string })[];
+  paired?: string;
+  wanted?: string;
+};
+
+const kept = ({ table, peer, away, ...seat }: Seat): KeptSeat => seat;
+
+export const keptDesks = (): KeptTable[] =>
+  [...tables.values()].map(({ game, windows, asked, paired, wanted, linked, ...table }) => ({
+    ...table,
+    game: game && kept(game),
+    windows: [...windows.values()].map((window) => ({ ...kept(window), id: window.id })),
+    paired: paired?.tag,
+    wanted: wanted?.tag,
+  }));
+
+const handed = (await takeOver<KeptTable[]>("editor")) ?? [];
+for (const { game, windows, paired, wanted, ...was } of handed) {
+  const table: Table = { ...was, windows: new Map(), linked: 0 };
+  if (game) table.game = { ...game, table };
+  for (const window of windows) table.windows.set(window.tag, { ...window, table });
+  table.paired = paired === undefined ? undefined : table.windows.get(paired);
+  table.wanted = seats(table).find((seat) => seat.tag === wanted);
+  tables.set(table.player, table);
+  for (const seat of seats(table)) gone(seat);
+}
