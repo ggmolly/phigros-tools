@@ -1,10 +1,10 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { createContext, type RefObject, use, useEffect, useRef, useState } from "react";
 import type { SaveDocumentV1 } from "./document";
-import { getHome, type Home } from "./home";
+import { getHome, HOME_PATH, type Home } from "./home";
 import { useT } from "./i18n";
 import { errorText } from "./i18n/errors";
-import { useLive } from "./live";
+import { restartLive, useLiveData } from "./live";
 import { calculateRanking } from "./metrics";
 import { recordLines } from "./modules";
 import { applyPalette } from "./palettes";
@@ -103,13 +103,19 @@ export function SaveProvider({
   }, [accentSong]);
 
   // the save the profile's game uploads replaces the one shown
-  useLive([account && topics.player(account)], (event) => {
-    if (event === "save") void getHome().then(setHome, fail);
-  });
+  const pushed = useLiveData(
+    account ? { path: HOME_PATH, topics: [topics.player(account)] } : undefined,
+    undefined as Home | undefined,
+  );
+  useEffect(() => {
+    // the socket reads the cookie it opened with, the other account until restartLive
+    if (pushed && pushed.id === account) setHome(pushed);
+  }, [pushed, account]);
   // the cookie the signed-in player's pages render with (server/session.ts)
   async function startSession(signedIn: Credential) {
     const ppp = await import("./phigrospp");
     await ppp.request(signedIn.signer!, "POST", "/api/session");
+    restartLive();
     const next = await getHome();
     setHome(next);
     setChartKey(firstChart(next));
@@ -132,6 +138,7 @@ export function SaveProvider({
     // the server forgets this browser's key too, it's only kept here otherwise
     await ppp.call(signer, "DELETE", "/api/devices", signer.public.toHex()).catch(() => undefined);
     await fetch("/api/session", { method: "DELETE" });
+    restartLive();
     await deleteCredential(signedIn.playerId);
     setCredential(undefined);
     setHome(null);

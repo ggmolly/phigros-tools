@@ -6,6 +6,8 @@ export const topics = {
   rooms: "rooms",
   room: (id: string) => `room:${id}`,
   fan: (board: string) => `fan:${board}`,
+  // a player's friends list on the site changed
+  friends: (id: string) => `friends:${id}`,
 };
 
 // "save" carries the upload time in ms, "room" the room as a RoomView JSON, "change" is for anything else

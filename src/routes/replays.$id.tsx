@@ -11,13 +11,13 @@ import { FAN_SITES, fanDifficulty, fanFile, fanSource, texturesOf } from "../fan
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { judge } from "../judge";
-import { useLiveReload } from "../live";
+import { useLiveData } from "../live";
 import { activeMods, modChart } from "../modifiers";
 import { LEVELS, type LevelName } from "../modules";
 import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../pigeon";
 import { type Chart, parseChart, type RawChart } from "../player/chart";
 import { decodePhc } from "../player/phc";
-import { CARDS, getReplayInfo, type ReplayInfo, tagOf } from "../plays";
+import { CARDS, getReplayInfo, type ReplayInfo, replayInfoPath, tagOf } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
 import { playLink, replayLink } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
@@ -122,7 +122,19 @@ export const Route = createFileRoute("/replays/$id")({
 
 function ReplayPage() {
   const { id } = Route.useParams();
-  const { info, on } = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
+  // its status shows up once the worker judged it
+  const { info, on } = useLiveData(
+    loaded.info.status === "pending" && {
+      path: replayInfoPath(id),
+      topics: [topics.player(loaded.info.player.id)],
+    },
+    loaded,
+    (raw: ReplayInfo, current) => ({
+      ...current,
+      info: { ...raw, themeColor: current.info.themeColor },
+    }),
+  );
   const t = useT();
   const format = useFormat();
   const [replay, setReplay] = useState<{ header: ReplayHeader; frames: ReplayFrame[] }>();
@@ -135,8 +147,6 @@ function ReplayPage() {
   const file = on.chart;
   const hash = fan?.file;
   const [error, setError] = useState<string>();
-  // its status shows up once the worker judged it
-  useLiveReload([info.status === "pending" && topics.player(info.player.id)]);
 
   useEffect(() => {
     setReplay(undefined);

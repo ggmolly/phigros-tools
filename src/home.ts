@@ -9,6 +9,8 @@ export interface Home {
   document?: SaveDocumentV1;
 }
 
+export const HOME_PATH = "/api/home";
+
 export const getHome = createServerFn({ method: "GET" }).handler(() =>
-  api<Home>("/api/home", { headers: { cookie: getRequestHeader("cookie") ?? "" } }),
+  api<Home>(HOME_PATH, { headers: { cookie: getRequestHeader("cookie") ?? "" } }),
 );

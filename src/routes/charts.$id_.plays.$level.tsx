@@ -12,9 +12,9 @@ import {
 } from "../components/plays";
 import { Difficulty } from "../components/primitives";
 import { useT } from "../i18n";
-import { useLiveReload } from "../live";
+import { useLiveData } from "../live";
 import { LEVELS, type LevelName } from "../modules";
-import { boardOf, CARDS, getChartPlays, PLAYS_PAGE } from "../plays";
+import { boardOf, CARDS, chartPlaysPath, getChartPlays, PLAYS_PAGE } from "../plays";
 import { headT, pageHead, SITE } from "../seo";
 import { topics } from "../topics";
 
@@ -54,13 +54,15 @@ function PlaysPage() {
   const { page, board } = Route.useLoaderDeps();
   // the other levels and the way back keep the board, the leaderboard has none for modifiers
   const kept = { verified: board === 1 || undefined, mods: board === 2 || undefined };
-  const chart = Route.useLoaderData();
   const t = useT();
   const song = catalogSong(params.id)!; // the loader 404s unknown songs and levels
   const level = params.level as LevelName;
+  const chart = useLiveData(
+    { path: chartPlaysPath(song.id, level, page, board), topics: [topics.chart(song.id, level)] },
+    Route.useLoaderData(),
+  );
   const pages = Math.ceil(chart.count / PLAYS_PAGE);
   const constant = song.constants[LEVELS.indexOf(level)] ?? 0;
-  useLiveReload([topics.chart(song.id, level)]);
   return (
     <Page>
       <div className="chart-player-bar">

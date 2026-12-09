@@ -174,11 +174,13 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T | null
 // a song's cover colour (scripts/build-accents.ts), the stripe of its link previews like on the chart pages
 const accentOf = (song: string | undefined): string | undefined => song && game().accents![song];
 
+export const profilePath = (id: string) => `/api/players/${encodeURIComponent(id)}`;
+
 // coloured by their illustration, else by their top chart
 export const getProfile = createServerFn({ method: "GET" })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
-    const profile = await api<PlayerProfile>(`/api/players/${encodeURIComponent(id)}`);
+    const profile = await api<PlayerProfile>(profilePath(id));
     return (
       profile && {
         ...profile,
@@ -187,45 +189,50 @@ export const getProfile = createServerFn({ method: "GET" })
     );
   });
 
+export const replayInfoPath = (id: string) => `/api/replays/${encodeURIComponent(id)}/info`;
+
 export const getReplayInfo = createServerFn({ method: "GET" })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
-    const info = await api<ReplayInfo>(`/api/replays/${encodeURIComponent(id)}/info`);
+    const info = await api<ReplayInfo>(replayInfoPath(id));
     return info && { ...info, themeColor: accentOf(info.song) };
   });
 
 export const boardOf = (search: { verified?: boolean; mods?: boolean }): Board =>
   search.mods ? 2 : search.verified ? 1 : 0;
 
-// a ranking always answers, nothing back is the server failing. q searches the players
-export async function ranking<T>(
-  path: string,
-  page: number,
-  board: Board,
-  q = "",
-  init?: RequestInit,
-): Promise<T> {
+// q searches the players
+export function rankingPath(path: string, page: number, board: Board, q = "") {
   const query = new URLSearchParams({ page: String(page), q });
   if (board) query.set(board === 2 ? "mods" : "verified", "1");
-  const data = await api<T>(`${path}?${query}`, init);
+  return `${path}?${query}`;
+}
+
+// a ranking always answers, nothing back is the server failing
+export async function ranking<T>(path: string, init?: RequestInit): Promise<T> {
+  const data = await api<T>(path, init);
   if (!data) throw new Error(`${path} failed`);
   return data;
 }
 
+export const chartCountsPath = (verified: boolean) =>
+  rankingPath("/api/charts", 1, verified ? 1 : 0);
+
 export const getChartCounts = createServerFn({ method: "GET" })
   .validator((verified: boolean) => verified)
-  .handler(({ data }) => ranking<ChartCount[]>("/api/charts", 1, data ? 1 : 0));
+  .handler(({ data }) => ranking<ChartCount[]>(chartCountsPath(data)));
+
+export const chartPlaysPath = (song: string, level: string, page: number, board: Board) =>
+  rankingPath(`/api/charts/${encodeURIComponent(song)}/${encodeURIComponent(level)}`, page, board);
 
 export const getChartPlays = createServerFn({ method: "GET" })
   .validator((search: { song: string; level: string; page: number; board: Board }) => search)
   .handler(({ data }) =>
-    ranking<ChartPlays>(
-      `/api/charts/${encodeURIComponent(data.song)}/${encodeURIComponent(data.level)}`,
-      data.page,
-      data.board,
-    ),
+    ranking<ChartPlays>(chartPlaysPath(data.song, data.level, data.page, data.board)),
   );
 
+export const FIRSTS_PATH = "/api/firsts";
+
 export const getFirsts = createServerFn({ method: "GET" }).handler(
-  async () => (await api<Firsts>("/api/firsts")) ?? { firsts: [], rooms: 0 },
+  async () => (await api<Firsts>(FIRSTS_PATH)) ?? { firsts: [], rooms: 0 },
 );

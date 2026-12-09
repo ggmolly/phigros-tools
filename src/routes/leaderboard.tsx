@@ -12,10 +12,12 @@ import {
   ScopeSwitch,
 } from "../components/plays";
 import { Difficulty, Group, TableHead } from "../components/primitives";
-import { FANS_PAGE, type FanCharts, getFanCharts } from "../fancharts";
+import { FANS_PAGE, type FanCharts, fanChartsPath, getFanCharts } from "../fancharts";
 import { useFormat, useT } from "../i18n";
-import { type ChartCount, getChartCounts } from "../plays";
+import { useLiveData } from "../live";
+import { type ChartCount, chartCountsPath, getChartCounts } from "../plays";
 import { headT, pageHead } from "../seo";
+import { topics } from "../topics";
 
 // the chart list stays loaded while the players' search and pages change (leaderboard.index.tsx)
 // the server counts them once a minute (server/replays.ts), so they're cached as long
@@ -184,7 +186,16 @@ function Charts({ charts }: { charts: ChartCount[] }) {
 }
 
 function LeaderboardPage() {
-  const listed = Route.useLoaderData();
+  const { verified, fan, fq, fpage } = Route.useLoaderDeps();
+  const loaded = Route.useLoaderData();
+  const listed = useLiveData(
+    fan
+      ? { path: fanChartsPath(fpage, fq), topics: ["fan:*", topics.ranking] }
+      : { path: chartCountsPath(verified), topics: ["chart:*", topics.ranking] },
+    loaded,
+    (raw: ChartCount[] | FanCharts, current) =>
+      "fans" in current ? { fans: raw as FanCharts } : { charts: raw as ChartCount[] },
+  );
   const t = useT();
   return (
     <Page>

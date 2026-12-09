@@ -13,9 +13,11 @@ import {
 import { Page } from "../components/chrome";
 import { TopPlays } from "../components/plays";
 import { related, SongLinks, SongPager } from "../components/song-table";
-import { getFanPlays } from "../fancharts";
+import { fanPlaysPath, getFanPlays } from "../fancharts";
 import { useT } from "../i18n";
+import { useLiveEach } from "../live";
 import { headT } from "../seo";
+import { topics } from "../topics";
 
 // a song of a Phigros++ custom chapter, as the game's songs have but without records: its charts rank like fan
 // charts, on leaderboards of their own (server/fancharts.ts)
@@ -28,12 +30,7 @@ export const Route = createFileRoute("/charts/custom/$chapter/$song")({
       getSongDetails({ data: song.folder }),
       ...levels.map((level) => getFanPlays({ data: { id: song.boards[level]!, page: 1 } })),
     ]);
-    // a board nobody played has no leaderboard yet
-    const tops = levels.flatMap((level, index) => {
-      const { chart, plays } = boards[index]!;
-      return chart ? [{ level, plays: plays.slice(0, 1) }] : [];
-    });
-    return { ...details, tops };
+    return { ...details, boards };
   },
   head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
@@ -46,9 +43,22 @@ export const Route = createFileRoute("/charts/custom/$chapter/$song")({
 function CustomSongPage() {
   const params = Route.useParams();
   const song = customSong(params.chapter, params.song)!; // the loader 404s unknown songs
-  const { stats, tops } = Route.useLoaderData();
+  const { stats, boards } = Route.useLoaderData();
   const t = useT();
   const charts = chartsOf(song, stats);
+  const levels = customLevels(song);
+  const live = useLiveEach(
+    levels.map((level) => ({
+      path: fanPlaysPath(song.boards[level]!, 1),
+      topics: [topics.fan(song.boards[level]!)],
+    })),
+    boards,
+  );
+  // a board nobody played has no leaderboard yet
+  const tops = levels.flatMap((level, index) => {
+    const { chart, plays } = live[index]!;
+    return chart ? [{ level, plays: plays.slice(0, 1) }] : [];
+  });
   return (
     <Page>
       <SongBreadcrumb song={song} />

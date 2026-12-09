@@ -11,10 +11,13 @@ export interface Friendship {
   playing: { id: string; level: string; title?: string } | null;
 }
 
-const friendships = (signer: Signer, method: string, player = "") =>
-  request<Friendship[]>(signer, method, "/api/friendships", player);
+// the GET routes of a signed-in browser, the games sign a POST to them
+export const FRIENDSHIPS_PATH = "/api/friendships";
+export const CHALLENGES_PATH = "/api/challenges";
 
-export const listFriends = (signer: Signer) => friendships(signer, "POST");
+const friendships = (signer: Signer, method: string, player: string) =>
+  request<Friendship[]>(signer, method, FRIENDSHIPS_PATH, player);
+
 // `player` is an id, or a name#0042 as typed
 export const addFriend = (signer: Signer, player: string) => friendships(signer, "PUT", player);
 export const removeFriend = (signer: Signer, id: string) => friendships(signer, "DELETE", id);
@@ -33,6 +36,3 @@ export interface Challenge {
   verified: boolean;
   expires: number;
 }
-
-export const listChallenges = (signer: Signer) =>
-  request<Challenge[]>(signer, "POST", "/api/challenges", "");

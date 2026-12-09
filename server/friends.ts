@@ -3,6 +3,7 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
+import { topics } from "../src/topics";
 import { signedPlayer, socketPlayer } from "./auth";
 import {
   dropBetween,
@@ -17,7 +18,7 @@ import { db } from "./db";
 import { takeOver } from "./handover";
 import { log } from "./log";
 import { clean, fold, keyOf, NAME, playerId } from "./players";
-import type { Passed } from "./queue";
+import { announce, type Passed } from "./queue";
 import { roomOf, STREAM } from "./rooms";
 import * as t from "./schema";
 import { serial } from "./serial";
@@ -110,6 +111,9 @@ export async function friendships(key: Uint8Array) {
   });
 }
 
+// the browsers signed in to these players show a new friends list or challenges
+const relist = (...ids: string[]) => Promise.all(ids.map((id) => announce(topics.friends(id))));
+
 const tell = async (p: Presence | undefined) =>
   p && send(p.peer, { t: "friends", friends: await friendships(p.key) });
 
@@ -132,9 +136,11 @@ async function shout(p: Presence) {
     return;
   }
   p.announced = Date.now();
-  await Promise.all(
-    (await listed(p.key)).map((row) => row.mine && row.theirs && tell(online.get(row.player.id))),
-  );
+  const mutual = (await listed(p.key)).filter((row) => row.mine && row.theirs);
+  await Promise.all([
+    ...mutual.map((row) => tell(online.get(row.player.id))),
+    relist(...mutual.map((row) => row.player.id)),
+  ]);
 }
 
 function unfollow(p: Presence) {
@@ -247,7 +253,11 @@ export async function befriend(who: Who, typed: string) {
       and not exists (select 1 from ${friends} b where b.player = a.friend and b.friend = a.player)
     order by a.added desc offset ${MAX_ASKED})`);
   log.info("friends.add", { player: who.player.id, friend: playerId(key) });
-  await Promise.all([tell(online.get(playerId(key))), tell(online.get(who.player.id))]);
+  await Promise.all([
+    tell(online.get(playerId(key))),
+    tell(online.get(who.player.id)),
+    relist(who.player.id, playerId(key)),
+  ]);
 }
 
 // ends a friendship, declines or takes back a request, returns the refusal code if any
@@ -270,7 +280,7 @@ export async function unfriend(who: Who, id: string) {
   const [mine, other] = [online.get(who.player.id), online.get(id)];
   if (mine && other?.follows === mine) unfollow(other);
   if (mine && other && mine.follows === other) unfollow(mine);
-  await Promise.all([tell(other), tell(mine)]);
+  await Promise.all([tell(other), tell(mine), relist(who.player.id, id)]);
 }
 
 const REFUSED = { unknown: 404, self: 400, full: 400, slow: 429 };
@@ -348,6 +358,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       if (!replay || replay.status === "unverified")
         return fail(peer, replay ? "unverified" : "unsent");
       await keep(p.key, key, replay.sha256, m.file !== undefined);
+      await relist(p.player.id, m.player);
       log.info("friends.challenge", {
         player: p.player.id,
         friend: m.player,
@@ -438,13 +449,18 @@ export function rivals(m: Passed) {
 export function challenged(m: { replay: string; verified: boolean; settled: Settled[] }) {
   turn(async () => {
     if (m.verified)
-      for (const { key } of await sentWith(m.replay)) await offer(online.get(playerId(key)));
+      for (const { from, to } of await sentWith(m.replay)) {
+        await offer(online.get(playerId(to)));
+        await relist(playerId(from), playerId(to));
+      }
     else
       for (const { from } of await dropUnverified(m.replay)) {
         const p = online.get(playerId(from));
         if (p?.challenges) send(p.peer, { t: "error", code: "unverified" });
+        await relist(playerId(from));
       }
     for (const { from, to, ...told } of m.settled) {
+      await relist(from.id, to.id);
       const [sender, player] = [online.get(from.id), online.get(to.id)];
       if (sender?.challenges) send(sender.peer, { t: "settled", player: to, sent: true, ...told });
       if (player?.challenges)

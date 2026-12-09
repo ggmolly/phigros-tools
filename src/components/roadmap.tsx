@@ -2,8 +2,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { useFormat, useT } from "../i18n";
 import { errorText } from "../i18n/errors";
-import type { RoadmapSearch } from "../ideas";
-import { useLiveReload, useReload } from "../live";
+import { ideaPath, ideasPath, OPEN_IDEAS_PATH, type RoadmapSearch } from "../ideas";
+import { useLiveData } from "../live";
 import type { Signer } from "../phigrospp";
 import { tagOf } from "../plays";
 import {
@@ -302,9 +302,9 @@ const Up = () => (
 // shows without the list. what players wrote stays out of search results: no snippet here, no index there
 export function Roadmap({
   kind,
-  ideas,
-  open,
-  picked,
+  ideas: loadedIdeas,
+  open: loadedOpen,
+  picked: loadedPicked,
   alone = false,
   search,
 }: {
@@ -319,11 +319,16 @@ export function Roadmap({
   const r = t.roadmap;
   const { credential, openSignIn } = useSave();
   const navigate = useNavigate();
-  const reload = useReload();
   const post = useRef<HTMLDialogElement>(null);
   const picks = useRef<HTMLElement>(null);
   const [said, setSaid] = useState("");
-  useLiveReload([topics.roadmap]);
+  const live = [topics.roadmap];
+  const ideas = useLiveData({ path: ideasPath(kind), topics: live }, loadedIdeas);
+  const open = useLiveData({ path: OPEN_IDEAS_PATH, topics: live }, loadedOpen);
+  const picked = useLiveData(
+    !!loadedPicked && { path: ideaPath(loadedPicked.id), topics: live },
+    loadedPicked,
+  );
   const {
     data: mine,
     setData: setMine,
@@ -336,19 +341,14 @@ export function Roadmap({
     if (!signer) return openSignIn.current?.();
     void import("../ideas-signed")
       .then((api) => api.voteIdea(signer, id, !mine?.includes(id)))
-      .then(
-        (votes) => {
-          setMine(votes);
-          reload();
-        },
-        (error) => setSaid(`✗ ${errorText(error)}`),
-      );
+      .then(setMine, (error) => setSaid(`✗ ${errorText(error)}`));
   };
   // a pick keeps the list where it was scrolled to, but a phone opens the idea's page from its top
+  const pickedId = picked?.id;
   useEffect(() => {
-    if (picked && picks.current && getComputedStyle(picks.current).display === "none")
+    if (pickedId && picks.current && getComputedStyle(picks.current).display === "none")
       scrollTo(0, 0);
-  }, [picked]);
+  }, [pickedId]);
   const filter = (changed: RoadmapSearch) =>
     void navigate({ to: ".", search: { ...search, ...changed }, replace: true });
   const q = search.q?.toLowerCase();

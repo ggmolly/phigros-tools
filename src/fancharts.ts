@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { customOfChart, songPath } from "./catalog";
 import { LEVELS } from "./editor/project";
 import type { RawChart } from "./player/chart";
-import { type Play, ranking } from "./plays";
+import { type Play, ranking, rankingPath } from "./plays";
 
 // a fan chart is one of PhiZone or Phira a player sent a replay of, or of a Phigros++ custom chapter (`phigrospp`,
 // data/chapters). the site keeps its text and links, and what its player shows a replay of it with (/fan/,
@@ -77,12 +77,15 @@ export const fanDifficulty = (difficulty: number) => (difficulty ? difficulty.to
 export const fanThumb = ({ site, cover }: Pick<FanChart, "site" | "cover">) =>
   cover && site === "phira" ? `${cover}.thumbnail` : cover;
 
+export const fanChartsPath = (page: number, q: string) => rankingPath("/api/fancharts", page, 0, q);
+
+export const fanPlaysPath = (id: string, page: number) =>
+  rankingPath(`/api/fancharts/${encodeURIComponent(id)}`, page, 0);
+
 export const getFanCharts = createServerFn({ method: "GET" })
   .validator((search: { q: string; page: number }) => search)
-  .handler(({ data }) => ranking<FanCharts>("/api/fancharts", data.page, 0, data.q));
+  .handler(({ data }) => ranking<FanCharts>(fanChartsPath(data.page, data.q)));
 
 export const getFanPlays = createServerFn({ method: "GET" })
   .validator((search: { id: string; page: number }) => search)
-  .handler(({ data }) =>
-    ranking<FanPlays>(`/api/fancharts/${encodeURIComponent(data.id)}`, data.page, 0),
-  );
+  .handler(({ data }) => ranking<FanPlays>(fanPlaysPath(data.id, data.page)));

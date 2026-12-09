@@ -4,8 +4,8 @@ import { Page } from "../components/chrome";
 import { FriendBar } from "../components/friends";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
 import { useT } from "../i18n";
-import { useLiveReload } from "../live";
-import { CARDS, getProfile, tagOf } from "../plays";
+import { useLiveData } from "../live";
+import { CARDS, getProfile, type PlayerProfile, profilePath, tagOf } from "../plays";
 import { useSave } from "../save-context";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
@@ -64,10 +64,14 @@ export const Route = createFileRoute("/players/$id")({
 });
 
 function PlayerPage() {
-  const profile = Route.useLoaderData();
+  const { id } = Route.useParams();
   const { loaded, credential } = useSave();
   const navigate = useNavigate();
-  useLiveReload([topics.player(profile.player.id), topics.ranking]);
+  const profile = useLiveData(
+    { path: profilePath(id), topics: [topics.player(id), topics.ranking] },
+    Route.useLoaderData(),
+    (raw: PlayerProfile, current) => ({ ...raw, themeColor: current.themeColor }),
+  );
   const t = useT();
   const asVisitor = Route.useSearch().public;
   const mine = loaded?.playerId === profile.player.id;

@@ -3,8 +3,8 @@ import { Arrow } from "../components/arrow";
 import { Pager, Place, PlayerTag, Unlisted } from "../components/plays";
 import { Avatar, TableHead } from "../components/primitives";
 import { useT } from "../i18n";
-import { getPlayerRanking } from "../leaderboard";
-import { useLiveReload } from "../live";
+import { getPlayerRanking, playerRankingPath } from "../leaderboard";
+import { useLiveData } from "../live";
 import { PLAYS_PAGE, tagNumber } from "../plays";
 import { topics } from "../topics";
 
@@ -19,10 +19,12 @@ export const Route = createFileRoute("/leaderboard/")({
 
 function Players() {
   const { page, q } = Route.useLoaderDeps();
-  const ranking = Route.useLoaderData();
+  const ranking = useLiveData(
+    { path: playerRankingPath(page, q), topics: [topics.ranking] },
+    Route.useLoaderData(),
+  );
   const navigate = useNavigate({ from: Route.fullPath });
   const t = useT();
-  useLiveReload([topics.ranking]);
   // the first three stand on a podium, on the ranking's first page only: a search or a later page is a plain list
   const podium = page === 1 && !q ? ranking.players.filter((player) => player.rank <= 3) : [];
   const rest = ranking.players.slice(podium.length);
