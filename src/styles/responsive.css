@@ -14,13 +14,10 @@
     margin-top: -0.5rem;
   }
 }
-/* Header: the tabs tighten on narrower screens, then scroll */
+/* Header: the strip tightens on narrower screens, then scrolls */
 @media (max-width: 100em) {
   .tabs {
     padding: 0 0.875rem;
-  }
-  .tab {
-    padding: 0 1.25rem;
   }
 }
 /* the tabs scroll once they and the player don't fit one row */

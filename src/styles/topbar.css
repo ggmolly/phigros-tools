@@ -67,10 +67,14 @@
   inset: 0.5625rem 0;
   background: var(--glass-strong);
 }
+/* inset so its slant stays inside the strip, which would otherwise scroll and fade its last tab */
+.topbar .tabs::before {
+  inset-inline: 0.5rem;
+}
 .tab {
   display: grid;
   place-items: center;
-  padding: 0 1.875rem;
+  padding: 0 clamp(0.75rem, 5vw - 3.75rem, 1.875rem);
   font-size: 1.1875rem;
   white-space: nowrap;
   transition: color 0.15s ease;
