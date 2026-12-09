@@ -1,5 +1,15 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import {
+  existsSync,
+  type FSWatcher,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  statSync,
+  watch,
+} from "node:fs";
+import { dirname } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
 import { inArray } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
@@ -178,4 +188,24 @@ export function loadGame(): boolean {
   return true;
 }
 
-export const followGame = (then?: () => void) => setInterval(() => loadGame() && then?.(), 30_000);
+// the updater swaps data/game's link, publish-charts.ts rsyncs a chapter: reloads once their writes settle
+export function followGame(then?: () => void) {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let current: FSWatcher | undefined;
+  // the link's own folder, for a catalog changed in place without the updater
+  const followLink = () => {
+    current?.close();
+    current = watch(realpathSync(GAME_DIR), changed);
+  };
+  function changed() {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      followLink();
+      if (loadGame()) then?.();
+    }, 1000);
+  }
+  mkdirSync(CHAPTERS, { recursive: true });
+  watch(dirname(GAME_DIR), changed);
+  watch(CHAPTERS, { recursive: true }, changed);
+  followLink();
+}
