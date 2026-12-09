@@ -14,6 +14,7 @@ import {
   untold,
 } from "./challenges";
 import { db } from "./db";
+import { takeOver } from "./handover";
 import { log } from "./log";
 import { clean, fold, keyOf, NAME, playerId } from "./players";
 import type { Passed } from "./queue";
@@ -380,14 +381,17 @@ export function message(peer: Peer, raw: string) {
 }
 
 // a dropped connection stays online for `AWAY`, so friends see nothing of a short cut
+function away(p: Presence) {
+  p.peer = undefined;
+  unfollow(p);
+  p.away = setTimeout(() => turn(() => leave(p)).catch(failed()), AWAY);
+}
+
 export function closed(peer: Peer) {
   turn(() => {
     const p = sessions.get(peer)?.presence;
     sessions.delete(peer);
-    if (p?.peer !== peer) return;
-    p.peer = undefined;
-    unfollow(p);
-    p.away = setTimeout(() => turn(() => leave(p)).catch(failed()), AWAY);
+    if (p?.peer === peer) away(p);
   }).catch(failed());
 }
 
@@ -458,3 +462,31 @@ export const shown = () =>
       .filter((p) => p.visible)
       .map((p) => [p.player.id, p.playing && { song: p.playing.id, level: p.playing.level }]),
   );
+
+// a deploy hands who is online to the next process (server/handover.ts) as if each connection dropped, so friends see
+// nothing of it and a play goes on with its frames. `plays` goes on too, a new play is never told apart from an old one
+type KeptPresence = Omit<
+  Presence,
+  "key" | "peer" | "away" | "watchers" | "follows" | "announcing"
+> & {
+  key: string;
+};
+type KeptFriends = { plays: number; online: KeptPresence[] };
+
+export const keptFriends = (): KeptFriends => ({
+  plays,
+  online: [...online.values()].map(
+    ({ key, peer, away, watchers, follows, announcing, ...p }): KeptPresence => ({
+      ...p,
+      key: Buffer.from(key).toString("hex"),
+    }),
+  ),
+});
+
+const handed = await takeOver<KeptFriends>("friends");
+if (handed) plays = handed.plays;
+for (const { key, ...kept } of handed?.online ?? []) {
+  const p: Presence = { ...kept, key: Buffer.from(key, "hex"), watchers: new Set() };
+  online.set(p.player.id, p);
+  away(p);
+}

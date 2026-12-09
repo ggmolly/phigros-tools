@@ -4,7 +4,9 @@ import { getCookie, type H3Event } from "nitro/h3";
 import { splitLocale } from "../../src/i18n/locales";
 import { HOUR } from "../cache";
 import { clientOf, countryOf } from "../client";
+import { keptDesks } from "../editor";
 import { flushEvents } from "../events";
+import { keptFriends } from "../friends";
 import { handOver } from "../handover";
 import { flush, log } from "../log";
 import { keptRooms } from "../rooms";
@@ -79,7 +81,11 @@ export default definePlugin((nitro) => {
   // before the lines are flushed, so the handover's own line goes too. then the process ends: its timers would
   // otherwise keep it until Docker kills it, and the next server waits for that
   nitro.hooks.hook("close", async () => {
-    await handOver("rooms", keptRooms());
+    await Promise.all([
+      handOver("rooms", keptRooms()),
+      handOver("friends", keptFriends()),
+      handOver("editor", keptDesks()),
+    ]);
     await Promise.all([flushEvents(), flush()]);
     process.exit();
   });

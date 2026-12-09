@@ -195,8 +195,8 @@ The tables are declared in `server/schema.ts` (Drizzle). After changing them, `b
 Production: `bun run build && bun run start`, with the replay worker beside it: `bun .output/worker.mjs`. They share
 `data/`, a PostgreSQL database (`DATABASE_URL`, `postgres://phigros@localhost/phigros` by default) and a RabbitMQ
 queue (`AMQP_URL`, `amqp://localhost` by default), and the game's data in `GAME_DIR` (`./data/game`, see Data). With
-`DRAGONFLY_URL` naming a [Dragonfly](https://www.dragonflydb.io/), the server hands its rooms to the next one when it
-stops (`server/handover.ts`).
+`DRAGONFLY_URL` naming a [Dragonfly](https://www.dragonflydb.io/), the server hands its rooms, who is online among
+friends and the editor's pairs to the next one when it stops (`server/handover.ts`).
 
 Both write one JSON line per event to stdout (`server/log.ts`): each request with its route, status and duration, what
 happens in rooms and between friends, the editor's pairs (windows opened, PINs asked and typed, pairs ended, ends
