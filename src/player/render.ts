@@ -148,9 +148,11 @@ function drawLine(
     for (const [i, text] of (lines ?? []).entries())
       ctx.fillText(text, 0, (i - (lines!.length - 1) / 2) * size);
   } else if (!drawn.texture) {
+    // as long as Phira draws a line: 4000 pixels of Re:PhiEdit's screen
     const thickness = (H * LINE_THICKNESS) / 1080;
+    const half = (W * 2000) / RPE_W;
     ctx.fillStyle = color ?? lineColor;
-    ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
+    ctx.fillRect(-half, -thickness / 2, half * 2, thickness);
   }
 }
 
