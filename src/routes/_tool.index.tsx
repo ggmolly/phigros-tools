@@ -1,10 +1,10 @@
 import { createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { catalogSongs } from "../catalog";
 import { Features, LatestFirsts, MainMenu } from "../components/main-menu";
 import { Overview } from "../components/overview";
-import { useLiveReload } from "../live";
-import { getFirsts, getProfile, type PlayerProfile } from "../plays";
+import { useLiveData } from "../live";
+import { FIRSTS_PATH, getFirsts, type PlayerProfile, profilePath } from "../plays";
 import { getReleases } from "../releases";
 import { useSave } from "../save-context";
 import { headT, jsonLd, localeUrl, pageMeta, SITE_NAME } from "../seo";
@@ -44,20 +44,21 @@ export const Route = createFileRoute("/_tool/")({
 
 function OverviewRoute() {
   const { loaded, home } = useSave();
-  const { notes, firsts, songs } = Route.useLoaderData();
-  // the signed-in player's save is their public page too: the server rendered it with the page, and it's fetched
-  // again when it changes
+  const { notes, firsts: loadedFirsts, songs } = Route.useLoaderData();
+  const firsts = useLiveData(
+    !loaded && { path: FIRSTS_PATH, topics: ["chart:*", topics.ranking] },
+    loadedFirsts,
+  );
+  // the signed-in player's save is their public page too: home renders it without the bests, which the first push of
+  // the profile brings
   const profileId = loaded?.playerId;
-  const [fetched, setFetched] = useState<PlayerProfile>();
+  const fetched = useLiveData(
+    profileId
+      ? { path: profilePath(profileId), topics: [topics.player(profileId), topics.ranking] }
+      : undefined,
+    undefined as PlayerProfile | undefined,
+  );
   const rendered = home?.id === profileId ? home?.profile : undefined;
-  const fetch = () =>
-    void getProfile({ data: profileId! }).then((found) => setFetched(found ?? undefined));
-  // biome-ignore lint/correctness/useExhaustiveDependencies: fetches once per profile; fetch isn't wrapped in useCallback (the React Compiler handles memoisation).
-  useEffect(() => {
-    // the page renders without the bests (see home), which the Best list joins
-    if (profileId) fetch();
-  }, [profileId]);
-  useLiveReload([profileId && topics.player(profileId), profileId && topics.ranking], fetch);
   const profile = (fetched?.player.id === profileId ? fetched : undefined) ?? rendered;
   const navigate = useNavigate();
   const masked = useRouterState({ select: (state) => !!state.location.maskedLocation });

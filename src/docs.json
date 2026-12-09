@@ -6143,21 +6143,21 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A browser signed in to the profile has a Friends tab on phigros.tools, next to Devices: the same list, with who is online and what they play, a field to add a friend by name and number, and the requests to accept, decline or take back. Under it are the challenges still open, sent and received, each with its score, chart and modifiers and a Watch button opening its replay ("
+       "text": "A browser signed in to the profile has a Friends tab on phigros.tools, next to Devices: the same list, with who is online and what they play, a field to add a friend by name and number, and the requests to accept, decline or take back. Under it are the challenges still open, sent and received, each with its score, chart and modifiers and a Watch button opening its replay. Another player's page offers to add them, or says what they already are. The browser reads both lists ("
       },
       {
        "code": true,
-       "text": "POST /api/challenges"
+       "text": "GET /api/friendships"
       },
       {
-       "text": "). Another player's page offers to add them, or says what they already are. The browser signs these requests with its own key, as it does for Devices ("
+       "text": " and "
       },
       {
        "code": true,
-       "text": "POST"
+       "text": "GET /api/challenges"
       },
       {
-       "text": ", "
+       "text": ") with its session cookie and they update by themselves when a friend comes online, leaves or starts a play, or a challenge is sent or settled. It signs its changes with its own key, as it does for Devices ("
       },
       {
        "code": true,

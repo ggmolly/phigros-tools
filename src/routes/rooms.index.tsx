@@ -8,8 +8,8 @@ import { DATE_TIME } from "../components/primitives";
 import { RoomChartLabel, RoomName } from "../components/rooms";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
-import { useLiveReload } from "../live";
-import { fetchPlayedRooms, getRooms, ROOM_PLAYERS } from "../rooms";
+import { useLiveData } from "../live";
+import { fetchPlayedRooms, getRooms, PLAYED_ROOMS_PATH, ROOM_PLAYERS, ROOMS_PATH } from "../rooms";
 import { headT, pageHead } from "../seo";
 import { topics } from "../topics";
 
@@ -28,11 +28,22 @@ export const Route = createFileRoute("/rooms/")({
 });
 
 function RoomsPage() {
-  const { open, played } = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
   const t = useT();
   const format = useFormat();
-  const pages = usePages(played, played, fetchPlayedRooms);
-  useLiveReload([topics.rooms]);
+  const open = useLiveData({ path: ROOMS_PATH, topics: [topics.rooms] }, loaded.open);
+  const first = useLiveData(
+    { path: PLAYED_ROOMS_PATH, topics: [topics.rooms, "room:*"] },
+    loaded.played,
+  );
+  // pages shown through "show more" stay as loaded, only the first page follows the pushes
+  const pages = usePages(loaded.played, loaded.played, fetchPlayedRooms);
+  const later = pages.shown.items.slice(loaded.played.items.length);
+  const items = [
+    ...first.items,
+    ...later.filter((room) => !first.items.some((each) => each.id === room.id)),
+  ];
+  const played = { ...pages, shown: { items, more: later.length ? pages.shown.more : first.more } };
   return (
     <Page className="rooms-page">
       <div className="leaderboard-head">
@@ -73,13 +84,13 @@ function RoomsPage() {
           </Row>
         ))}
       </ul>
-      {pages.shown.items.length > 0 && (
+      {played.shown.items.length > 0 && (
         <section className="rooms-played" aria-labelledby="rooms-played">
           <h2 id="rooms-played" className="panel-title">
             {t.rooms.played}
           </h2>
           <ul className="rooms">
-            {pages.shown.items.map((room) => (
+            {played.shown.items.map((room) => (
               <Row key={room.id} id={room.id} song={room.songs[0]}>
                 <h3 className="room-name">{room.name}</h3>
                 <p className="meta room-on">
@@ -97,7 +108,7 @@ function RoomsPage() {
               </Row>
             ))}
           </ul>
-          <ShowMore pages={pages} />
+          <ShowMore pages={played} />
         </section>
       )}
     </Page>

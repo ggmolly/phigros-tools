@@ -22,11 +22,15 @@ import { TopPlays } from "../components/plays";
 import { Difficulty, Rank, score7, TableHead } from "../components/primitives";
 import { related, SongLinks, SongPager } from "../components/song-table";
 import { useT } from "../i18n";
+import { useLiveEach } from "../live";
 import { calculateRanking } from "../metrics";
 import { LEVELS } from "../modules";
-import { getChartPlays } from "../plays";
+import { type ChartPlays, chartPlaysPath, getChartPlays } from "../plays";
 import { useSave } from "../save-context";
 import { headT } from "../seo";
+import { topics } from "../topics";
+
+type Tops = { level: string; plays: ChartPlays["plays"] }[];
 
 const TOP_PLAYS = 1;
 
@@ -126,6 +130,27 @@ function YourRecords({ song }: { song: CatalogSong }) {
   );
 }
 
+function SongTops({ song, tops }: { song: CatalogSong; tops: Tops }) {
+  const live = useLiveEach(
+    tops.map(({ level }) => ({
+      path: chartPlaysPath(song.id, level, 1, 0),
+      topics: [topics.chart(song.id, level)],
+    })),
+    tops,
+    (raw: ChartPlays, current) => ({ ...current, plays: raw.plays.slice(0, TOP_PLAYS) }),
+  );
+  return (
+    <TopPlays
+      tops={live}
+      link={(level, children, className) => (
+        <Link to="/charts/$id/plays/$level" params={{ id: song.id, level }} className={className}>
+          {children}
+        </Link>
+      )}
+    />
+  );
+}
+
 function SongPage() {
   const { id } = Route.useParams();
   const song = catalogSong(id)!; // the loader 404s unknown IDs
@@ -157,18 +182,7 @@ function SongPage() {
             {loaded && <YourRecords song={song} />}
             <ChartGlance song={song} charts={charts} />
             <ChartStatsPanel charts={charts} />
-            <TopPlays
-              tops={tops}
-              link={(level, children, className) => (
-                <Link
-                  to="/charts/$id/plays/$level"
-                  params={{ id: song.id, level }}
-                  className={className}
-                >
-                  {children}
-                </Link>
-              )}
-            />
+            <SongTops song={song} tops={tops} />
             {!loaded && <YourRecords song={song} />}
           </section>
           {/* outside the scroll area so it stays in place from one song to the next */}

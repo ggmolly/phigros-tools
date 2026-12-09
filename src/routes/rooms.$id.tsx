@@ -7,9 +7,17 @@ import { Share, score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
 import { Lobby, Matches, RoomName, Standings } from "../components/rooms";
 import { useT } from "../i18n";
-import { useLive, useReload } from "../live";
+import { useLive, useLiveData } from "../live";
 import { CARDS, type PlayerName, tagOf } from "../plays";
-import { getRoom, ROOM_PLAYERS, type RoomChart, type RoomPlayer, roomLink } from "../rooms";
+import {
+  getRoom,
+  ROOM_PLAYERS,
+  type RoomChart,
+  type RoomPage as RoomPageData,
+  type RoomPlayer,
+  roomLink,
+  roomPath,
+} from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
 
@@ -68,20 +76,24 @@ const played = (chart: RoomChart, seat: { level: string; mods: number }): RoomCh
 });
 
 function RoomPage() {
-  const page = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const page = useLiveData(
+    { path: roomPath(id), topics: [topics.room(id), topics.rooms] },
+    loaded,
+    (raw: RoomPageData, current) => ({ ...raw, themeColor: current.themeColor }),
+  );
   const t = useT();
-  const reload = useReload();
-  // the room as the server last sent it, until the page loads again (a match ended, the room closed)
+  // the room as the server last sent it, until a push of the page (a match ended, the room closed)
   const [room, setRoom] = useState(page.room);
   const [from, setFrom] = useState(page);
   if (from !== page) {
     setFrom(page);
     setRoom(page.room);
   }
-  // a room with a password only tells the list how many play in it
-  useLive([topics.room(page.id), page.open?.locked && topics.rooms], (event, data) => {
+  // a room playing sends its view every second, between the pushes of the page
+  useLive([topics.room(id)], (event, data) => {
     if (event === "room") setRoom(JSON.parse(data));
-    else reload();
   });
   // watching it, the room comes from its own socket, with a password too
   const watching = useRoomWatch(page.id);
@@ -112,10 +124,6 @@ function RoomPage() {
     const timer = setTimeout(() => setFollowed(undefined), MATCH_SHOWN);
     return () => clearTimeout(timer);
   }, [over]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reload is made anew each render, the room closing is what counts
-  useEffect(() => {
-    if (live === null || watching.error === "gone") reload();
-  }, [live, watching.error]);
   const playing = shown?.playing ?? page.open?.playing;
   const players = shown
     ? shown.players.filter((seat) => !seat.watching).length

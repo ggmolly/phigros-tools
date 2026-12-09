@@ -4,18 +4,22 @@ import { api, CARDS } from "./plays";
 import { type Idea, type IdeaRow, type Kind, type Open, STAGES } from "./roadmap";
 import { SITE } from "./site";
 
+export const ideasPath = (kind: Kind) => `/api/ideas?kind=${kind}`;
+export const OPEN_IDEAS_PATH = "/api/ideas/open";
+export const ideaPath = (id: string) => `/api/ideas/${encodeURIComponent(id)}`;
+
 // what the roadmap's pages ask the server (server/roadmap.ts)
 export const getIdeas = createServerFn({ method: "GET" })
   .validator((kind: Kind) => kind)
-  .handler(async ({ data: kind }) => (await api<IdeaRow[]>(`/api/ideas?kind=${kind}`)) ?? []);
+  .handler(async ({ data: kind }) => (await api<IdeaRow[]>(ideasPath(kind))) ?? []);
 
 export const getOpen = createServerFn({ method: "GET" }).handler(
-  async () => (await api<Open>("/api/ideas/open")) ?? { suggestions: 0, bugs: 0 },
+  async () => (await api<Open>(OPEN_IDEAS_PATH)) ?? { suggestions: 0, bugs: 0 },
 );
 
 export const getIdea = createServerFn({ method: "GET" })
   .validator((id: string) => id)
-  .handler(({ data: id }) => api<Idea>(`/api/ideas/${encodeURIComponent(id)}`));
+  .handler(({ data: id }) => api<Idea>(ideaPath(id)));
 
 export const ideaImage = (idea: IdeaRow) => ({
   url: `${SITE}/og/roadmap/${idea.id}.jpg`,

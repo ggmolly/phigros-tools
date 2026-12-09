@@ -3,9 +3,17 @@ import { customOfChart, customParams } from "../catalog";
 import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { Pager, PlaysFrom, PlaysTable, RankingSearch } from "../components/plays";
-import { FAN_SITES, fanDifficulty, fanSource, fanThumb, getFanPlays } from "../fancharts";
+import {
+  FAN_SITES,
+  type FanPlays,
+  fanDifficulty,
+  fanPlaysPath,
+  fanSource,
+  fanThumb,
+  getFanPlays,
+} from "../fancharts";
 import { useT } from "../i18n";
-import { useLiveReload } from "../live";
+import { useLiveData } from "../live";
 import { CARDS, PLAYS_PAGE } from "../plays";
 import { headT, pageHead, SITE } from "../seo";
 import { topics } from "../topics";
@@ -37,13 +45,18 @@ export const Route = createFileRoute("/leaderboard_/fan/$id")({
 });
 
 function FanPage() {
+  const { id } = Route.useParams();
   const { page } = Route.useLoaderDeps();
-  const { chart, count, plays } = Route.useLoaderData();
+  const loaded = Route.useLoaderData();
+  const { chart, count, plays } = useLiveData(
+    { path: fanPlaysPath(id, page), topics: [topics.fan(loaded.chart.board)] },
+    loaded,
+    ({ chart, ...rest }: FanPlays, current) => ({ chart: chart ?? current.chart, ...rest }),
+  );
   const t = useT();
   const site = FAN_SITES[chart.site];
   // a custom chapter's chart goes back to its song
   const song = chart.site === "phigrospp" ? customOfChart(chart.chart) : undefined;
-  useLiveReload([topics.fan(chart.board)]);
   return (
     <Page>
       <div className="chart-player-bar">

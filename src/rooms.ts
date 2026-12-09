@@ -121,13 +121,17 @@ export const playLink = (song: string, level: string, mods = 0, seed = 0) =>
 
 export const replayLink = (sha256: string) => `phigrospp://replay/${sha256}`;
 
+export const ROOMS_PATH = "/api/rooms";
+export const PLAYED_ROOMS_PATH = "/api/rooms/past";
+export const roomPath = (id: string) => `/api/rooms/${encodeURIComponent(id)}`;
+
 export const fetchPlayedRooms = (offset: number): Promise<Page<PlayedRoom>> =>
-  fetch(`/api/rooms/past?offset=${offset}`).then((response) => response.json());
+  fetch(`${PLAYED_ROOMS_PATH}?offset=${offset}`).then((response) => response.json());
 
 export const getRooms = createServerFn({ method: "GET" }).handler(async () => {
   const [open, played] = await Promise.all([
-    api<RoomSummary[]>("/api/rooms"),
-    api<Page<PlayedRoom>>("/api/rooms/past"),
+    api<RoomSummary[]>(ROOMS_PATH),
+    api<Page<PlayedRoom>>(PLAYED_ROOMS_PATH),
   ]);
   return { open: open ?? [], played: played ?? { items: [], more: false } };
 });
@@ -135,7 +139,7 @@ export const getRooms = createServerFn({ method: "GET" }).handler(async () => {
 export const getRoom = createServerFn({ method: "GET" })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
-    const page = await api<RoomPage>(`/api/rooms/${encodeURIComponent(id)}`);
+    const page = await api<RoomPage>(roomPath(id));
     const song = page?.room?.chart?.song ?? page?.matches[0]?.song;
     return page && { ...page, themeColor: song && game().accents![song] };
   });

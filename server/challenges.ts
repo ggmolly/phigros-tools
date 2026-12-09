@@ -108,7 +108,7 @@ export async function untold(to: Uint8Array) {
 
 export const sentWith = (replay: string) =>
   db
-    .selectDistinct({ key: challenges.to })
+    .selectDistinct({ from: challenges.from, to: challenges.to })
     .from(challenges)
     .where(and(on(replay), open()));
 

@@ -1,42 +1,40 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { catalogSong } from "../catalog";
-import type { Challenge, Friendship } from "../friends";
+import { CHALLENGES_PATH, type Challenge, FRIENDSHIPS_PATH, type Friendship } from "../friends";
 import { useT } from "../i18n";
+import { useLiveData } from "../live";
 import { totalOf } from "../modifiers";
 import { type PlayerName, tagOf } from "../plays";
 import { useSave } from "../save-context";
 import type { Credential } from "../store";
+import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
 import { PlayerTag } from "./plays";
-import { useProfileData } from "./primitives";
 
-const POLL = 15_000; // online status changes on its own, so an open page reloads the list this often
 // the requests to answer first, then the friends who are online, the others, and the requests sent
 const ORDER = { incoming: 0, friend: 1, outgoing: 3 };
 const place = (f: Friendship) => ORDER[f.state] + (f.state === "friend" && !f.online ? 1 : 0);
 
-function useFriends(credential: Credential | undefined) {
-  const { data, setData, signer, fail } = useProfileData<[Friendship[], Challenge[]?]>(
-    credential,
-    (signer) =>
-      import("../friends").then((api) =>
-        Promise.all([api.listFriends(signer), api.listChallenges(signer)]),
-      ),
-    POLL,
+// a profile's friends and challenges are on the server's pushes (topics.friends), the lists of the game's own
+const useFriendLists = <T,>(credential: Credential | undefined, path: string) =>
+  useLiveData<T | undefined>(
+    credential?.signer ? { path, topics: [topics.friends(credential.playerId)] } : undefined,
+    undefined,
   );
+
+function useFriends(credential: Credential | undefined) {
+  const { fail } = useSave();
+  const friends = useFriendLists<Friendship[]>(credential, FRIENDSHIPS_PATH);
   const change = (act: "addFriend" | "removeFriend") => (player: string) => {
-    if (signer)
-      void import("../friends")
-        .then((api) => api[act](signer, player))
-        .then((friends) => setData((was) => [friends, was?.[1]]), fail);
+    if (credential?.signer)
+      void import("../friends").then((api) => api[act](credential.signer!, player)).catch(fail);
   };
-  const [friends, challenges] = data ?? [];
-  return { friends, challenges, add: change("addFriend"), remove: change("removeFriend") };
+  return { friends, add: change("addFriend"), remove: change("removeFriend") };
 }
 
-type Friends = Omit<ReturnType<typeof useFriends>, "challenges">;
+type Friends = ReturnType<typeof useFriends>;
 
 const songTitle = (id: string) => catalogSong(id.replace(/\.0$/, ""))?.title ?? id;
 
@@ -96,7 +94,17 @@ function Actions({
 export function FriendsPanel({ credential }: { credential: Credential }) {
   const { home } = useSave();
   const t = useT();
-  const { friends, challenges, add, remove } = useFriends(credential);
+  const { friends, add, remove } = useFriends(credential);
+  const listed = useFriendLists<Challenge[]>(credential, CHALLENGES_PATH);
+  // nothing is pushed when a challenge expires, so it goes away at its own time
+  const [now, setNow] = useState(Date.now);
+  const challenges = useMemo(() => listed?.filter((c) => c.expires > now), [listed, now]);
+  useEffect(() => {
+    if (!challenges?.length) return;
+    const next = Math.min(...challenges.map((c) => c.expires));
+    const timer = setTimeout(() => setNow(Date.now()), next - now);
+    return () => clearTimeout(timer);
+  }, [challenges, now]);
   const [typed, setTyped] = useState("");
   const me = home?.profile.player;
   return (

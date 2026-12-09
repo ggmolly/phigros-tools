@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Rich, useFormat, useT } from "../i18n";
 import { errorText } from "../i18n/errors";
-import { useLiveReload } from "../live";
+import { useLiveData } from "../live";
 import type { Device } from "../phigrospp";
 import { useSave } from "../save-context";
 import type { Credential } from "../store";
@@ -121,19 +121,19 @@ export function DevicesPanel({ credential }: { credential: Credential }) {
   const { fail, signOut } = useSave();
   const t = useT();
   const format = useFormat();
-  const [devices, setDevices] = useState<Device[]>();
+  const devices = useLiveData<Device[] | undefined>(
+    { path: "/api/devices", topics: [topics.player(credential.playerId)] },
+    undefined,
+  );
   const [invite, setInvite] = useState<{ code: string; expires: number }>();
   const [editing, setEditing] = useState<string>();
-  async function load() {
-    const ppp = await import("../phigrospp");
-    const listed = await ppp.request<Device[]>(credential.signer!, "POST", "/api/devices");
-    if (devices && listed.length > devices.length) setInvite(undefined);
-    setDevices(listed);
-  }
-  // biome-ignore lint/correctness/useExhaustiveDependencies: loads once per profile; load isn't wrapped in useCallback (the React Compiler handles memoisation).
+  const known = useRef(0);
+  // a device joining closes the invite
   useEffect(() => {
-    load().catch(fail);
-  }, [credential.playerId]);
+    if (!devices) return;
+    if (known.current && devices.length > known.current) setInvite(undefined);
+    known.current = devices.length;
+  }, [devices]);
   async function addDevice() {
     const ppp = await import("../phigrospp");
     setInvite(await ppp.request(credential.signer!, "POST", "/api/invite"));
@@ -148,15 +148,12 @@ export function DevicesPanel({ credential }: { credential: Credential }) {
       "/api/devices",
       JSON.stringify({ key: device.key, name }),
     );
-    await load();
   }
   async function remove(device: Device) {
     if (!confirm(t.ppp.removeConfirm(device.name))) return;
     const ppp = await import("../phigrospp");
     await ppp.request(credential.signer!, "DELETE", "/api/devices", device.key);
-    await load();
   }
-  useLiveReload([topics.player(credential.playerId)], () => void load().catch(fail));
   return (
     <section className="panel" aria-labelledby="devices-heading">
       <div className="panel-head devices-head">

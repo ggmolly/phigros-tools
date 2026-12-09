@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import type { SaveDocumentV1 } from "../src/document";
 import { openArchive, parseArchive } from "../src/save";
 import { ownerOf } from "./auth";
@@ -36,6 +37,14 @@ export function sessionClaim(cookie: string | undefined) {
 
 export const sessionPlayer = (cookie: string | undefined) =>
   sessionClaim(cookie) ? sessionOf(cookie!) : Promise.resolve(undefined);
+
+// the player and the device a browser's cookie is signed in as, for the GET routes that answer the signed ones
+export async function signedIn(event: H3Event) {
+  const cookie = getCookie(event, SESSION);
+  const who = await sessionPlayer(cookie);
+  if (!who) throw HTTPError.status(401, "Not signed in");
+  return { ...who, device: sessionClaim(cookie)!.device };
+}
 
 const sessionOf = cached(
   async (cookie: string) => {

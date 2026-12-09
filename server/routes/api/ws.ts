@@ -1,14 +1,27 @@
 import { defineWebSocketHandler } from "nitro/h3";
 import * as v from "valibot";
 import { peerAddress } from "../../client";
-import { consume, follow, leave } from "../../live";
+import { consume, follow, LIVE_PATH, leave } from "../../live";
 
-const Topics = v.pipe(v.array(v.pipe(v.string(), v.maxLength(256))), v.maxLength(32));
+const Topic = v.pipe(v.string(), v.maxLength(256));
+const Follows = v.pipe(
+  v.array(
+    v.union([
+      Topic,
+      v.object({
+        path: v.pipe(v.string(), v.maxLength(512), v.regex(LIVE_PATH)),
+        topics: v.pipe(v.array(Topic), v.maxLength(32)),
+      }),
+    ]),
+  ),
+  v.maxLength(32),
+);
 // pages open at once from one address, a few tabs on each device behind it
 const MAX_OPEN = 32;
 const open = new Map<string, number>();
 
-// a page's live events: it sends the topics it follows as they change (src/topics.ts), and gets { topic, event, data }
+// a page's live events: it sends the topics and API paths it follows as they change (src/live.ts), and gets
+// { topic, event, data } for a topic, { path, data } for a path
 export default defineWebSocketHandler({
   open(peer) {
     const address = peerAddress(peer);
@@ -19,9 +32,9 @@ export default defineWebSocketHandler({
   },
   message(peer, message) {
     try {
-      follow(peer, v.parse(Topics, message.json()));
+      follow(peer, v.parse(Follows, message.json()));
     } catch {
-      peer.close(1003, "Not a list of topics");
+      peer.close(1003, "Not a list of topics and paths");
     }
   },
   close(peer) {
