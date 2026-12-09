@@ -5991,7 +5991,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Rooms live in the server's memory: restarting it closes them. The matches of rooms without a password are kept in its database ("
+       "text": "Rooms live in the server's memory: a restart hands them to the next server through Dragonfly, games reconnect to their seats and matches go on, only a crash closes them. The matches of rooms without a password are kept in its database ("
       },
       {
        "code": true,
