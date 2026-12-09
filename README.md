@@ -248,8 +248,9 @@ It reads no database and no file of the site's. It asks the site (`POST /api/bot
 requests signed like the game's, by a key the site knows as `bot_key`, and the site seals each answer with its own key
 (`site_secret`). The site tells it what to post and what moved the totals through RabbitMQ (`server/tell.ts`), sealed
 the same way: the bot acts on nothing the site didn't sign, and the site answers no one but the bot. What they say to
-each other is typed once, in `src/bot.ts`. The totals are read when the bot starts and every hour, and moved in
-between by what the site counts; Discord lets a channel be renamed twice in 10 minutes, so a name follows within 6.
+each other is typed once, in `src/bot.ts`. The totals are read when the bot starts (it restarts when the broker is
+lost, the only way it misses a count) and moved by what the site counts: each count renames the channels, no sooner
+than 6 minutes after the last time, as Discord lets a channel be renamed twice in 10 minutes.
 
 To set it up: `bun bot/keys.ts` twice, for the site's pair and the bot's. The site's secret and the bot's public key go
 in `data/config.toml` (`config.example.toml`), the other halves in the bot's environment with its token and the ids of

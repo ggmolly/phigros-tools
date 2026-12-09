@@ -3,18 +3,34 @@ import type { Totals } from "../src/bot";
 import { config } from "./config";
 import { ask } from "./site";
 
-// the totals shown as the names of channels or categories: read from the site, then moved by what it tells
+// the totals shown as the names of channels or categories: read from the site when the bot starts (it restarts when
+// the broker is lost, the only way a count is missed), then moved by what it tells
 const totals: Totals = { players: 0, notes: 0, seconds: 0 };
 const RENAMED = 360_000; // Discord lets a channel be renamed twice in 10 minutes
-const READ = 3_600_000; // the totals are read again, which mends a count that was lost
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const whole = (value: number) => Math.round(value).toLocaleString("en-US");
 
-export function counted(moved: Totals) {
-  for (const stat of Object.keys(totals) as (keyof Totals)[]) totals[stat] += moved[stat];
+let shown: (() => void) | undefined;
+let renamed = 0;
+let soon: ReturnType<typeof setTimeout> | undefined;
+
+// a count heard before the first read only moves the totals, the first read shows them
+function rename() {
+  if (!shown || soon) return;
+  soon = setTimeout(
+    () => {
+      soon = undefined;
+      renamed = Date.now();
+      shown!();
+    },
+    Math.max(0, renamed + RENAMED - Date.now()),
+  );
 }
 
-const read = async () => void Object.assign(totals, await ask("stats"));
+export function counted(moved: Totals) {
+  for (const stat of Object.keys(totals) as (keyof Totals)[]) totals[stat] += moved[stat];
+  rename();
+}
 
 async function show(client: Client) {
   const names = {
@@ -28,12 +44,10 @@ async function show(client: Client) {
   }
 }
 
-// waits for the first read, as no total is worth showing before. `failed` hears of a later read or rename
-// that didn't work, which is tried again at the next
+// waits for the first read, as no total is worth showing before. `failed` hears of a rename that didn't work,
+// which is tried again at the next count
 export async function showStats(client: Client, failed: (error: unknown) => void) {
-  await read();
-  const shown = () => show(client).catch(failed);
-  void shown();
-  setInterval(() => read().catch(failed), READ);
-  setInterval(shown, RENAMED);
+  Object.assign(totals, await ask("stats"));
+  shown = () => void show(client).catch(failed);
+  rename();
 }
