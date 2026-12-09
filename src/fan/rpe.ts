@@ -133,10 +133,12 @@ type Knot = {
   l: number;
   r: number;
 };
+type Channel = Knot[] & { eased: boolean };
 
-// one event list sorted by start, events of the same start in the chart's order
-function channel(events: Ev[], clock: Clock, scale: number, eased: boolean): Knot[] {
-  return events
+// one event list sorted by start, events of the same start in the chart's order. `eased` says it runs back past its
+// first event, see at()
+function channel(events: Ev[], clock: Clock, scale: number, eased: boolean): Channel {
+  const knots = events
     .map((e, i) => ({
       i,
       s: clock(e.startTime),
@@ -148,11 +150,13 @@ function channel(events: Ev[], clock: Clock, scale: number, eased: boolean): Kno
       r: e.easingRight ?? 1,
     }))
     .sort((x, y) => x.s - y.s || x.i - y.i);
+  return Object.assign(knots, { eased });
 }
 
-// a channel at t: its last event started by then says, before the first it holds the first start. with `left` an
-// event starting at t hasn't started, unless it has no length
-function at(ev: Knot[], t: number, left?: boolean) {
+// a channel at t: its last event started by then says. before the first, an eased list runs that event's easing back
+// from its start as Phira does (a line shrinking to a scale at beat 300 is that much larger before), others hold its
+// start. with `left` an event starting at t hasn't started, unless it has no length
+function at(ev: Channel, t: number, left?: boolean) {
   let lo = 0;
   let hi = ev.length;
   while (lo < hi) {
@@ -162,9 +166,11 @@ function at(ev: Knot[], t: number, left?: boolean) {
     else hi = mid - 1;
   }
   while (left && lo < ev.length && ev[lo]!.s === t && ev[lo]!.e === t) lo++;
-  const v = ev[lo - 1];
-  if (!v) return ev[0]!.a;
-  if (t >= v.e) return v.b;
+  let v = ev[lo - 1];
+  if (!v) {
+    v = ev[0]!;
+    if (!ev.eased || v.e === v.s) return v.a;
+  } else if (t >= v.e) return v.b;
   const from = ease(v.kind, v.l);
   const to = ease(v.kind, v.r);
   if (from === to) return v.a;
@@ -175,7 +181,7 @@ function at(ev: Knot[], t: number, left?: boolean) {
   );
 }
 
-function total(channels: Knot[][], t: number, left?: boolean) {
+function total(channels: Channel[], t: number, left?: boolean) {
   let sum = 0;
   for (const ev of channels) sum += at(ev, t, left);
   return sum;
@@ -506,13 +512,20 @@ export function convert(chart: RpeChart, between?: () => void): RawChart {
         step(a + ((b - a) * j) / n, a + ((b - a) * (j + 1)) / n);
     }
     step(bounds.at(-1)!, bounds.at(-1)! + 1000);
+    // the game reads an event's ticks and speed as floats and sums the line's scroll from them: notes are placed on
+    // the same sums, or one resting on its line sits below it by the rounding and isn't drawn
     let fp = 0;
     const speedEvents = sp.map((g, k) => {
+      const s = Math.fround(g.a / tick);
+      const e = Math.fround(g.b / tick);
+      g.a = s * tick;
+      g.b = e * tick;
+      g.v = Math.fround(g.v);
       g.fp = fp;
       fp += (g.b - g.a) * g.v;
       return {
-        startTime: g9(g.a / tick),
-        endTime: g9(k === sp.length - 1 ? LAST : g.b / tick),
+        startTime: g9(s),
+        endTime: g9(k === sp.length - 1 ? LAST : e),
         value: g9(g.v),
       };
     });
