@@ -82,19 +82,29 @@ const indexOf = (topic: string) =>
   topic.endsWith("*") ? ([prefixed, topic.slice(0, -1)] as const) : ([exact, topic] as const);
 
 let consuming = false;
+let tries = 0;
+let again: ReturnType<typeof setTimeout> | undefined;
+
+// tried again once lost, sooner when a page connects meanwhile (server/routes/api/ws.ts)
+function retry() {
+  consuming = false;
+  clearTimeout(again);
+  again = setTimeout(consume, Math.min(30_000, 1000 * 2 ** tries++));
+}
 
 export function consume() {
   if (consuming) return;
   consuming = true;
+  clearTimeout(again);
   openQueue()
     .then(async (channel) => {
       // the pages reconnect, which consumes again and fetches what they missed
       channel.on("close", () => {
-        consuming = false;
         heard(false);
         log.warn("live.broker.lost", { topics: followers.size });
         for (const peers of followers.values()) for (const peer of peers) peer.close(1012);
         for (const peer of lives.keys()) peer.close(1012);
+        retry();
       });
       const { queue } = await channel.assertQueue("", { exclusive: true, autoDelete: true });
       await channel.bindQueue(queue, EVENTS, "");
@@ -118,10 +128,11 @@ export function consume() {
         { noAck: true },
       );
       heard(true);
+      tries = 0;
     })
     .catch((error) => {
-      consuming = false;
       log.error("live.broker.failed", { error });
+      retry();
     });
 }
 
