@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import type { Asked } from "../../admin";
+import { topics } from "../../topics";
 import { Parts, Shares, Trend } from "../plots";
 import {
   Chip,
@@ -39,12 +40,12 @@ const highest = (fields: readonly string[]) =>
 
 export function LiveTab({ first }: { first: Asked["state"] }) {
   const { range = "24h" } = route.useSearch();
-  const { data = first, error } = useAdmin("state", "", 5000);
+  const { data = first, error } = useAdmin("state", "", [topics.adminState, topics.adminGauges]);
   const kept = useAdmin("storage");
   const past = useLogs(
     perStep(range, "_msg:=gauges", highest(GAUGES.map(([field]) => field))),
     5000,
-    60_000,
+    [topics.adminGauges],
   );
   const grown = useLogs(
     `_time:90d _msg:=kept | stats by (_time:1d) ${highest(["database", "free"])}`,

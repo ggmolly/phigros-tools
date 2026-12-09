@@ -33,6 +33,9 @@ export const LIVE_PATH = new RegExp(
     "devices",
     "friendships",
     "challenges",
+    "favourites",
+    `admin/${SEGMENT}${QUERY}`,
+    `admin/logs/query${QUERY}`,
   ].join("|")})$`,
 );
 
@@ -134,13 +137,15 @@ function settle(topic: string) {
 }
 
 // each page of the feed gets what changed for it, an older read still going is dropped for the newer one
+// a JSON answer is sent as it is, any other text (VictoriaLogs' lines) as a JSON string
 function refresh(feed: Feed) {
   feed.timer = undefined;
   const { path, cookie } = feed;
-  const loading = serverFetch(path, { headers: { cookie } }).then(
-    async (response) =>
-      `{"path":${JSON.stringify(path)},"data":${(response.ok && (await response.text())) || "null"}}`,
-  );
+  const loading = serverFetch(path, { headers: { cookie } }).then(async (response) => {
+    const text = response.ok && (await response.text());
+    const json = response.headers.get("content-type")?.includes("json");
+    return `{"path":${JSON.stringify(path)},"data":${(text && (json ? text : JSON.stringify(text))) || "null"}}`;
+  });
   feed.loading = loading;
   loading
     .then((message) => {

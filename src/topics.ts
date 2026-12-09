@@ -8,6 +8,14 @@ export const topics = {
   fan: (board: string) => `fan:${board}`,
   // a player's friends list on the site changed
   friends: (id: string) => `friends:${id}`,
+  // a player starred or unstarred songs, or voted on the roadmap
+  favourites: (id: string) => `favourites:${id}`,
+  votes: (id: string) => `votes:${id}`,
+  // what /admin shows changed: the counts of server/admin.ts' state, or a minute of gauges was logged
+  adminState: "admin:state",
+  adminGauges: "admin:gauges",
+  // lines were stored in the logs, the Logs tab follows them
+  adminLogs: "admin:logs",
 };
 
 // "save" carries the upload time in ms, "room" the room as a RoomView JSON, "change" is for anything else

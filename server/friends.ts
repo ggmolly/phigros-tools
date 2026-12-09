@@ -136,6 +136,7 @@ async function shout(p: Presence) {
     return;
   }
   p.announced = Date.now();
+  void announce(topics.adminState);
   const mutual = (await listed(p.key)).filter((row) => row.mine && row.theirs);
   await Promise.all([
     ...mutual.map((row) => tell(online.get(row.player.id))),
@@ -214,6 +215,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   p.peer = peer;
   p.player = who.player;
   online.set(p.player.id, p);
+  void announce(topics.adminState);
   session.presence = p;
   send(peer, { t: "welcome", player: p.player, playing: p.playing !== null });
   log.info("friends.online", { player: p.player.id });
@@ -377,6 +379,7 @@ async function offer(p: Presence | undefined) {
 
 export function open(peer: Peer) {
   sessions.set(peer, { nonce: greet(peer) });
+  void announce(topics.adminState);
 }
 
 export function message(peer: Peer, raw: string) {
@@ -402,6 +405,7 @@ export function closed(peer: Peer) {
   turn(() => {
     const p = sessions.get(peer)?.presence;
     sessions.delete(peer);
+    void announce(topics.adminState);
     if (p?.peer === peer) away(p);
   }).catch(failed());
 }
@@ -410,6 +414,7 @@ export function closed(peer: Peer) {
 async function leave(p: Presence) {
   if (p.peer) return;
   online.delete(p.player.id);
+  void announce(topics.adminState);
   stop(p);
   log.info("friends.offline", { player: p.player.id });
   if (p.visible) await shout(p);
