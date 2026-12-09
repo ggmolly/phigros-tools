@@ -348,11 +348,10 @@ export function Share({ path = "" }: { path?: string }) {
   );
 }
 
-// reads the profile's data once per profile, then every `poll` ms where a failure keeps the last data
+// reads the profile's data once per profile
 export function useProfileData<T>(
   credential: Credential | undefined,
   read: (signer: Signer) => Promise<T>,
-  poll = 0,
 ) {
   const { fail } = useSave();
   const [data, setData] = useState<T>();
@@ -360,12 +359,7 @@ export function useProfileData<T>(
   // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail, read and the signer are that profile's)
   useEffect(() => {
     setData(undefined);
-    if (!signer) return;
-    const load = (told: (error: unknown) => void) => read(signer).then(setData, told);
-    void load(fail);
-    if (!poll) return;
-    const timer = setInterval(() => void load(() => undefined), poll);
-    return () => clearInterval(timer);
+    if (signer) read(signer).then(setData, fail);
   }, [credential?.playerId]);
   return { data, setData, signer, fail };
 }
