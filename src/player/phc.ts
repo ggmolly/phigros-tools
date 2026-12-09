@@ -618,16 +618,14 @@ export function encodePhc(raw: RawChart): Uint8Array {
   };
   for (const line of raw.judgeLineList as (RawLine & Counted)[]) {
     const body: Body = {
-      sp: line.speedEvents.map(
-        (e: RawLine["speedEvents"][number] & { floorPosition?: number }) => ({
-          ...timed(),
-          start: bits(e.startTime),
-          end: bits(e.endTime),
-          a: bits(e.value),
-          b: bits(e.floorPosition ?? 0),
-          shape: "floorPosition" in e ? 1 : 0,
-        }),
-      ),
+      sp: line.speedEvents.map((e) => ({
+        ...timed(),
+        start: bits(e.startTime),
+        end: bits(e.endTime),
+        a: bits(e.value),
+        b: bits(e.floorPosition ?? 0),
+        shape: "floorPosition" in e ? 1 : 0,
+      })),
       notes: [line.notesAbove, line.notesBelow].map((list) =>
         list.map((q) => ({
           type: q.type,
