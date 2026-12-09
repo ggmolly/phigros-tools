@@ -15,12 +15,14 @@ import {
   PIN_TRIES,
   TAGS,
 } from "../src/editor-pair";
+import { topics } from "../src/topics";
 import { socketPlayer } from "./auth";
 import { HOUR } from "./cache";
 import { countryOf, peerAddress } from "./client";
 import { deviceName } from "./devices";
 import { takeOver } from "./handover";
 import { log } from "./log";
+import { announce } from "./queue";
 import { serial } from "./serial";
 import {
   Auth,
@@ -222,6 +224,7 @@ function endPair(table: Table, why: string) {
     bytes: table.bytes,
   });
   table.paired = table.wanted = undefined;
+  void announce(topics.adminState);
   table.linked = table.owed = 0;
   for (const seat of [table.game!, paired]) {
     clearTimeout(seat.away);
@@ -362,6 +365,7 @@ function typed(peer: Peer, seat: Seat, pin: string) {
   if (pin === asked.pin) {
     cancel(table);
     table.paired = asked.window;
+    void announce(topics.adminState);
     table.since = Date.now();
     log.info("editor.pair.ok", { player: table.player });
     return link(table);

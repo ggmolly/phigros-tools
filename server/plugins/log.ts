@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { definePlugin } from "nitro";
 import { getCookie, type H3Event } from "nitro/h3";
 import { splitLocale } from "../../src/i18n/locales";
+import { topics } from "../../src/topics";
 import { HOUR } from "../cache";
 import { clientOf, countryOf } from "../client";
 import { keptDesks } from "../editor";
@@ -9,6 +10,7 @@ import { flushEvents } from "../events";
 import { keptFriends } from "../friends";
 import { handOver } from "../handover";
 import { flush, log } from "../log";
+import { announce } from "../queue";
 import { keptRooms } from "../rooms";
 import { SESSION, sessionClaim } from "../session";
 import { gauges, kept } from "../stats";
@@ -91,7 +93,11 @@ export default definePlugin((nitro) => {
   });
   setInterval(() => flushEvents().catch((error) => log.error("events.failed", { error })), 5000);
   // what the server holds is only known now: these lines are what /admin draws of before (its Live tab)
-  setInterval(() => log.info("gauges", gauges()), 60_000);
+  setInterval(() => {
+    log.info("gauges", gauges());
+    // the tabs read the line back once it's stored
+    void flush().then(() => announce(topics.adminGauges));
+  }, 60_000);
   const keep = () =>
     kept().then(
       (bytes) => log.info("kept", bytes),

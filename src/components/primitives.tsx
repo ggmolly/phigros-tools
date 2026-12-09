@@ -8,11 +8,8 @@ import {
 import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
-import type { Signer } from "../phigrospp";
 import type { Role } from "../roles";
-import { useSave } from "../save-context";
 import { COPIED_NOTE, shareLink } from "../share";
-import type { Credential } from "../store";
 
 // toLocaleDateString rejects timeStyle, so the time is asked for field by field
 export const DATE_TIME: Intl.DateTimeFormatOptions = {
@@ -346,20 +343,4 @@ export function Share({ path = "" }: { path?: string }) {
       </span>
     </button>
   );
-}
-
-// reads the profile's data once per profile
-export function useProfileData<T>(
-  credential: Credential | undefined,
-  read: (signer: Signer) => Promise<T>,
-) {
-  const { fail } = useSave();
-  const [data, setData] = useState<T>();
-  const signer = credential?.signer;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reads again per profile, not per render (fail, read and the signer are that profile's)
-  useEffect(() => {
-    setData(undefined);
-    if (signer) read(signer).then(setData, fail);
-  }, [credential?.playerId]);
-  return { data, setData, signer, fail };
 }

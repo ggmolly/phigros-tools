@@ -4,6 +4,7 @@ import * as v from "valibot";
 import type { Asked } from "../../admin";
 import { catalogSong } from "../../catalog";
 import type { Line } from "../../errors";
+import { useLiveData } from "../../live";
 import { tagNumber } from "../../plays";
 import { percent, Spark, sum } from "../plots";
 import { Group } from "../primitives";
@@ -65,15 +66,22 @@ export type { Line };
 type Loaded<T> = { data?: T; error?: string; again: () => void };
 
 const json = (response: Response) => response.json();
+const same = <T,>(raw: T) => raw;
 // VictoriaLogs answers a query with one JSON object per line
-const lines = async (response: Response) =>
-  (await response.text())
+const lines = (text: string) =>
+  text
     .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line) as Line);
 
-// asks `path` again when it changes, every `every` ms and on `again`, keeping the last answer meanwhile
-function useAsked<T>(path: string, read: (response: Response) => Promise<T>, every = 0) {
+// asks `path` when it changes and on `again`, keeping the last answer meanwhile. with `topics` the server also
+// sends the answer again whenever one fires, `parse` turning what it pushes into the answer
+function useAsked<T, Raw>(
+  path: string,
+  read: (response: Response) => Promise<Raw>,
+  parse: (raw: Raw) => T,
+  topics?: string[] | false,
+) {
   const [loaded, setLoaded] = useState<{ data?: T; error?: string }>({});
   const [asked, setAsked] = useState(0);
   // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` only says to ask again
@@ -83,31 +91,40 @@ function useAsked<T>(path: string, read: (response: Response) => Promise<T>, eve
       const response = await fetch(path);
       if (!response.ok)
         throw new Error((await response.text()).slice(0, 300) || response.statusText);
-      return read(response);
+      return parse(await read(response));
     };
-    const load = () =>
-      ask().then(
-        (data) => shown && setLoaded({ data }),
-        (error: Error) => shown && setLoaded((last) => ({ ...last, error: error.message })),
-      );
-    void load();
-    const timer = every ? setInterval(load, every) : undefined;
+    ask().then(
+      (data) => shown && setLoaded({ data }),
+      (error: Error) => shown && setLoaded((last) => ({ ...last, error: error.message })),
+    );
     return () => {
       shown = false;
-      clearInterval(timer);
     };
-  }, [path, read, every, asked]);
-  return { ...loaded, again: () => setAsked((times) => times + 1) } as Loaded<T>;
+  }, [path, read, parse, asked]);
+  const data = useLiveData<Raw, T | undefined>(topics && { path, topics }, loaded.data, parse);
+  return { data, error: loaded.error, again: () => setAsked((times) => times + 1) } as Loaded<T>;
 }
 
-export const useAdmin = <What extends keyof Asked>(what: What, query = "", every = 0) =>
-  useAsked<Asked[What]>(`/api/admin/${what}${query && `?${query}`}`, json, every);
+export const useAdmin = <What extends keyof Asked>(
+  what: What,
+  query = "",
+  topics?: string[] | false,
+) =>
+  useAsked<Asked[What], Asked[What]>(
+    `/api/admin/${what}${query && `?${query}`}`,
+    json,
+    same,
+    topics,
+  );
 
-export const useLogs = (query: string, limit = 5000, every = 0) =>
+const readLines = async (response: Response) => response.text();
+
+export const useLogs = (query: string, limit = 5000, topics?: string[] | false) =>
   useAsked(
     `/api/admin/logs/query?${new URLSearchParams({ query, limit: String(limit) })}`,
+    readLines,
     lines,
-    every,
+    topics,
   );
 
 export const quoted = (value: string) => JSON.stringify(value);

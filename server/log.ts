@@ -28,6 +28,12 @@ declare module "h3" {
 const waiting: string[] = [];
 let dropped = 0;
 let sending: Promise<void> | undefined;
+let sentHook: (() => void) | undefined;
+
+// runs after a flush stored lines: server/queue.ts tells the Logs tab of /admin (it imports this file, not the reverse)
+export const onSent = (hook: () => void) => {
+  sentHook = hook;
+};
 
 // drizzle's error message quotes the query's values and h3 wraps it
 // so the line keeps the database's own error and the query without its values
@@ -67,6 +73,7 @@ function write(level: Level, event: string, { error, ...fields }: Fields = {}) {
 }
 
 async function send() {
+  let stored = false;
   while (waiting.length) {
     const batch = waiting.splice(0, BATCH);
     try {
@@ -84,11 +91,13 @@ async function send() {
     } catch {
       // retried first next time, a request never waits for its log line
       waiting.unshift(...batch);
-      return;
+      break;
     }
+    stored = true;
     if (dropped) write("warn", "log.dropped", { count: dropped });
     dropped = 0;
   }
+  if (stored) sentHook?.();
 }
 
 export function flush(): Promise<void> {

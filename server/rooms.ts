@@ -168,6 +168,7 @@ function publish(room: Room, shown: RoomView) {
   if (listed === room.listed) return;
   room.listed = listed;
   void announce(topics.rooms);
+  void announce(topics.adminState);
 }
 
 function push(room: Room) {
@@ -266,6 +267,7 @@ function close(room: Room) {
     send(watcher.peer, { t: "room", room: null });
   }
   void announce(topics.rooms);
+  void announce(topics.adminState);
   void announce(topics.room(room.id));
 }
 
@@ -459,6 +461,7 @@ function unwatch(peer: Peer) {
   const watcher = watching.get(peer);
   if (!watcher) return;
   watching.delete(peer);
+  void announce(topics.adminState);
   watcher.room.watchers.delete(watcher);
   push(watcher.room);
 }
@@ -471,6 +474,7 @@ function watch(peer: Peer, m: Extract<Message, { t: "watch" }>) {
   unwatch(peer);
   const watcher = { peer, room, follows: "" };
   watching.set(peer, watcher);
+  void announce(topics.adminState);
   room.watchers.add(watcher);
   push(room);
 }

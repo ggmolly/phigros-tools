@@ -25,7 +25,7 @@ import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { Page } from "./chrome";
 import { SignInDialog } from "./phigrospp";
-import { DialogHead, useProfileData } from "./primitives";
+import { DialogHead } from "./primitives";
 
 const pathOf = (kind: Kind) => (kind === "bugs" ? "/roadmap/bugs" : "/roadmap");
 
@@ -329,19 +329,20 @@ export function Roadmap({
     !!loadedPicked && { path: ideaPath(loadedPicked.id), topics: live },
     loadedPicked,
   );
-  const {
-    data: mine,
-    setData: setMine,
-    signer,
-  } = useProfileData(credential, (signer) =>
-    import("../ideas-signed").then((api) => api.listVotes(signer)),
+  const signer = credential?.signer;
+  // the vote's answer shows at once, the server pushes the same list after
+  const [answered, setAnswered] = useState<string[]>();
+  const listed = useLiveData(
+    !!credential && { path: "/api/ideas/votes", topics: [topics.votes(credential.playerId)] },
+    answered,
   );
+  const mine = credential ? listed : undefined;
   // the count follows from the server, for everyone reading
   const vote = (id: string) => {
     if (!signer) return openSignIn.current?.();
     void import("../ideas-signed")
       .then((api) => api.voteIdea(signer, id, !mine?.includes(id)))
-      .then(setMine, (error) => setSaid(`✗ ${errorText(error)}`));
+      .then(setAnswered, (error) => setSaid(`✗ ${errorText(error)}`));
   };
   // a pick keeps the list where it was scrolled to, but a phone opens the idea's page from its top
   const pickedId = picked?.id;

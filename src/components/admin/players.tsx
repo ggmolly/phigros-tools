@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Asked } from "../../admin";
+import { topics } from "../../topics";
 import { Columns, Steps, Trend } from "../plots";
 import {
   ago,
@@ -28,7 +29,7 @@ const doing = (player: Listed) => (player.playing ? 3 : player.room ? 2 : player
 
 export function PlayersTab() {
   const { days = 30 } = route.useSearch();
-  const { data, error } = useAdmin("players", `days=${days}`, 60_000);
+  const { data, error } = useAdmin("players", `days=${days}`, [topics.adminGauges]);
   const [typed, setTyped] = useState("");
   if (!data) return <Failed error={error} />;
   const { totals, after, marks } = data;

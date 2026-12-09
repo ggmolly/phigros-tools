@@ -21,7 +21,7 @@ import { signedJson, signedPlayer } from "./auth";
 import { cached, DAY, whenChanged } from "./cache";
 import { db, lock, taking } from "./db";
 import { or404 } from "./page";
-import { keyOf, player } from "./players";
+import { keyOf, player, playerId } from "./players";
 import { announce } from "./queue";
 import * as t from "./schema";
 import { limiter } from "./socket";
@@ -190,7 +190,7 @@ export async function gone({ id }: { id: string }) {
 
 // ---------- what a signed-in player does ----------
 
-const votedBy = async (key: Uint8Array) =>
+export const votedBy = async (key: Uint8Array) =>
   (
     await db
       .select({ idea: t.idea_votes.idea })
@@ -219,7 +219,7 @@ export async function vote(event: H3Event) {
     await db
       .delete(t.idea_votes)
       .where(and(eq(t.idea_votes.idea, idea.id), eq(t.idea_votes.player, key)));
-  await announce(topics.roadmap);
+  await Promise.all([announce(topics.roadmap), announce(topics.votes(playerId(key)))]);
   return votedBy(key);
 }
 

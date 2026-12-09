@@ -1,7 +1,7 @@
 import amqp, { type ConfirmChannel } from "amqplib";
-import type { LiveEvent } from "../src/topics";
+import { type LiveEvent, topics } from "../src/topics";
 import { changed } from "./cache";
-import { log } from "./log";
+import { log, onSent } from "./log";
 
 export const VERIFY_QUEUE = "replays.verify";
 export const MATCH_QUEUE = "matches.verify";
@@ -47,6 +47,15 @@ export function openQueue(): Promise<ConfirmChannel> {
     });
   return channel;
 }
+
+// the Logs tab follows what is stored. only on a channel already open and without a log line of its own on failure,
+// which would be stored and announce again
+onSent(() => {
+  const message = JSON.stringify({ topic: topics.adminLogs, event: "change", data: "" });
+  void channel
+    ?.then((opened) => opened.publish(EVENTS, "", Buffer.from(message)))
+    .catch(() => undefined);
+});
 
 // resolves once the broker has written them to disk
 export async function keep(queue: string, messages: (string | Buffer)[]) {

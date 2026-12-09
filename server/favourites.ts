@@ -1,8 +1,10 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
 import { gameSongId } from "../src/catalog";
+import { topics } from "../src/topics";
 import { signedPlayer } from "./auth";
 import { db } from "./db";
+import { announce } from "./queue";
 import * as t from "./schema";
 
 // requests and changes: see the wiki's Favourites.md. a song the site doesn't know yet (a newer game)
@@ -12,7 +14,7 @@ const MAX = 1000; // more than the game has songs
 const MAX_CHANGES = 200;
 const SONG = /^\S{1,128}$/;
 
-async function favourites(key: Uint8Array) {
+export async function favourites(key: Uint8Array) {
   const rows = await db
     .select({ song: t.favourites.song })
     .from(t.favourites)
@@ -33,7 +35,7 @@ function parse(body: string) {
 }
 
 export async function change(event: H3Event) {
-  const { key, body } = await signedPlayer(event);
+  const { key, body, found } = await signedPlayer(event);
   const changes = parse(new TextDecoder().decode(body));
   const now = Date.now();
   await db.transaction(async (tx) => {
@@ -58,6 +60,7 @@ export async function change(event: H3Event) {
       .where(eq(t.favourites.player, key));
     if (count > MAX) throw HTTPError.status(400, "Too many favourites");
   });
+  await announce(topics.favourites(found.id));
   return favourites(key);
 }
 

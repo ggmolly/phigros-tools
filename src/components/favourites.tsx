@@ -1,26 +1,42 @@
+import { useState } from "react";
 import { useT } from "../i18n";
+import { useLiveData } from "../live";
+import { useSave } from "../save-context";
 import type { Credential } from "../store";
-import { useProfileData } from "./primitives";
+import { topics } from "../topics";
 
 export function useFavourites(credential: Credential | undefined) {
-  const {
-    data: songs,
-    setData: setSongs,
-    signer,
-    fail,
-  } = useProfileData(credential, (signer) =>
-    import("../favourites").then((api) => api.listFavourites(signer)),
+  const { fail } = useSave();
+  const signer = credential?.signer;
+  const live = useLiveData<string[] | undefined>(
+    credential && {
+      path: "/api/favourites",
+      topics: [topics.favourites(credential.playerId)],
+    },
+    undefined,
   );
+  // a change shows until the server pushes the list again (a push makes `base` stale) or refuses it
+  const [local, setLocal] = useState<{ base: typeof live; songs: string[] }>();
+  const songs = local && local.base === live ? local.songs : live;
   const star = (song: string, on: boolean) => {
     if (!signer) return;
-    // optimistic update, a refusal puts the star back
-    setSongs((list) => (on ? [song, ...(list ?? [])] : list?.filter((id) => id !== song)));
+    setLocal((now) => {
+      const list = (now && now.base === live ? now.songs : live) ?? [];
+      return { base: live, songs: on ? [song, ...list] : list.filter((id) => id !== song) };
+    });
     void import("../favourites")
       .then((api) => api.starSong(signer, song, on))
-      .then(setSongs, (error) => {
-        setSongs((list) => (on ? list?.filter((id) => id !== song) : [song, ...(list ?? [])]));
-        fail(error);
-      });
+      .then(
+        (answer) => setLocal({ base: live, songs: answer }),
+        (error) => {
+          setLocal((now) => {
+            if (!now) return now;
+            const { songs: list } = now;
+            return { ...now, songs: on ? list.filter((id) => id !== song) : [song, ...list] };
+          });
+          fail(error);
+        },
+      );
   };
   return { songs, star };
 }

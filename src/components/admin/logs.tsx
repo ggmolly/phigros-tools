@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { topics } from "../../topics";
 import { Columns } from "../plots";
 import {
   Ask,
@@ -118,7 +119,7 @@ export function LogsTab() {
       ? `${asked} | ${pipes.join(" | ")}`
       : `${asked}${before ? ` _time:<${before}` : ""} | sort by (_time) desc | limit ${PAGE}`,
     counts ? 1000 : PAGE,
-    follow && !before ? 5000 : 0,
+    follow && !before && [topics.adminLogs],
   );
   const over = useLogs(
     perStep(
@@ -129,7 +130,7 @@ export function LogsTab() {
         .join(", "),
     ),
     5000,
-    follow ? 5000 : 0,
+    follow && [topics.adminLogs],
   );
   const common = useLogs(`${asked} | facets 6`);
   const points = timed(range, over.data);
