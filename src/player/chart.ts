@@ -78,7 +78,7 @@ export type RawLine = {
   bpm: number;
   notesAbove: RawNote[];
   notesBelow: RawNote[];
-  speedEvents: { startTime: number; endTime: number; value: number }[];
+  speedEvents: { startTime: number; endTime: number; value: number; floorPosition?: number }[];
   judgeLineMoveEvents: RawSegment[];
   judgeLineRotateEvents: RawSegment[];
   judgeLineDisappearEvents: RawSegment[];
@@ -154,12 +154,15 @@ export function parseChart(raw: RawChart): Chart {
             const [b, b2] = unpack(segment.b);
             return { ...segment, a, b, a2, b2 };
           });
-    // speed events carry no floor position in these files: integrate the speed from t = 0
+    // a chart of the 2.x format brings each speed event's floor position, which its notes were placed with: those are
+    // kept. the others carry none: the speed is integrated from t = 0
+    const own = line.speedEvents.some((ev, k) => k > 0 && ev.floorPosition);
     let fp = 0;
     let prev: SpeedSegment | undefined;
     const speed = line.speedEvents.map((ev) => {
       const s = Math.max(0, sec(ev.startTime));
-      if (prev) fp += (s - prev.s) * prev.v;
+      if (own) fp = (ev.floorPosition ?? 0) + (s - sec(ev.startTime)) * ev.value;
+      else if (prev) fp += (s - prev.s) * prev.v;
       prev = { s, e: sec(ev.endTime), v: ev.value, fp };
       return prev;
     });
