@@ -3,6 +3,8 @@ hash_secret = "replace-with-a-long-random-value"
 # admins = ["0123..."]
 # optional: a GitHub token (no scope needed) for the mod catalog, which is limited to 60 requests an hour without
 # github_token = "github_pat_..."
+# optional: the secret of the GitHub webhook (release events, POST /api/github) of ggmolly/PhigrosPlusPlus
+# github_webhook_secret = "replace-with-a-long-random-value"
 # optional: the Discord bot (bot.example.env). the site's own key and the bot's public key, both in hex:
 # `bun bot/keys.ts` makes a pair, whose other halves are the bot's
 # site_secret = "302e..."

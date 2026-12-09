@@ -7,6 +7,8 @@ export const VERIFY_QUEUE = "replays.verify";
 export const MATCH_QUEUE = "matches.verify";
 export const DEAD_QUEUE = "replays.dead";
 export const CATALOG_QUEUE = "catalog.refresh";
+// a Phigros++ release was published on GitHub (server/routes/api/github.post.ts)
+export const RELEASES_QUEUE = "releases.published";
 export const EVENTS = "events";
 // friends.ts tells these to games, no page hears them
 export const RIVALS = "rivals";
@@ -32,6 +34,7 @@ export function openQueue(): Promise<ConfirmChannel> {
       await opened.assertQueue(DEAD_QUEUE, { durable: true });
       await opened.assertQueue(MATCH_QUEUE, { durable: true });
       await opened.assertQueue(CATALOG_QUEUE);
+      await opened.assertQueue(RELEASES_QUEUE, { durable: true });
       await opened.assertExchange(EVENTS, "fanout", { durable: false });
       await opened.assertQueue(POSTS_QUEUE, { durable: true });
       await opened.assertExchange(COUNTS, "fanout", { durable: false });
@@ -147,13 +150,18 @@ export async function deadLetters(taken: (letter: DeadLetter) => boolean = () =>
   return read;
 }
 
-// a lost ask only waits for the next quarter-hour refresh
+// a lost ask only waits for the next one
 export async function queueCatalog() {
   try {
     (await openQueue()).sendToQueue(CATALOG_QUEUE, Buffer.from(""));
   } catch (error) {
     log.error("queue.catalog.failed", { error });
   }
+}
+
+// kept until the worker reads it, so a release published while it restarts isn't lost
+export async function queueReleases() {
+  (await openQueue()).sendToQueue(RELEASES_QUEUE, Buffer.from(""), { persistent: true });
 }
 
 // a lost event only waits for the pages' next reconnect

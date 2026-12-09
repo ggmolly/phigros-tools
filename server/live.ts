@@ -14,7 +14,7 @@ const QUERY = "(\\?[^#\\s]*)?";
 // the GET routes a page may follow, a topic ending with * matches every topic starting with what precedes it. a
 // dot segment, plain or escaped, would resolve to another route
 export const LIVE_PATH = new RegExp(
-  `^(?!.*(/\\.{1,2}(/|\\?|$)|%2[eE]))/api/(${[
+  `^(?!.*(/\\.{1,2}(/|\\?|$)|%2[eE]))/(api/(${[
     `players${QUERY}`,
     `players/${SEGMENT}`,
     `charts${QUERY}`,
@@ -36,7 +36,7 @@ export const LIVE_PATH = new RegExp(
     "favourites",
     `admin/${SEGMENT}${QUERY}`,
     `admin/logs/query${QUERY}`,
-  ].join("|")})$`,
+  ].join("|")})|catalog/(index\\.json|${SEGMENT}/${SEGMENT}/readme\\.json))$`,
 );
 
 // what a path answers with one cookie, read again once for all the pages on it

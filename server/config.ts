@@ -9,6 +9,8 @@ const configSchema = v.object({
   bot_key: v.optional(v.string()),
   // lets the worker ask GitHub about the catalog's mods more than 60 times an hour (server/mods.ts)
   github_token: v.optional(v.string()),
+  // the secret of the webhook of Phigros++'s GitHub repository, which tells the worker a release changed (POST /api/github)
+  github_webhook_secret: v.optional(v.string()),
   // the public keys (hex) of the players who see /admin (server/admin.ts)
   admins: v.optional(v.array(v.string()), []),
 });

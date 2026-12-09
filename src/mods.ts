@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { api, CARDS } from "./plays";
 import { SITE } from "./seo";
+import { topics } from "./topics";
 
 export interface Span {
   text: string;
@@ -63,14 +64,20 @@ export const modImage = (mod?: Mod) => ({
   alt: mod ? `${mod.name}, a mod for Phigros++ by ${mod.author}` : "Mods for Phigros++",
 });
 
+export const MODS_PATH = "/catalog/index.json";
+export const readmePath = (repo: string) => `/catalog/${repo}/readme.json`;
+
+// the listing and each README are followed on the mods topic
+export const modsSource = (path: string) => ({ path, topics: [topics.mods] });
+
 export const getMod = createServerFn({ method: "GET" })
   .validator((repo: string) => repo)
   .handler(async ({ data: repo }) => {
     const mod = (await getMods()).find((listed) => listed.repo === repo.toLowerCase());
     if (!mod) return null;
-    return { mod, blocks: (await api<Block[]>(`/catalog/${mod.repo}/readme.json`)) ?? [] };
+    return { mod, blocks: (await api<Block[]>(readmePath(mod.repo))) ?? [] };
   });
 
 export const getMods = createServerFn({ method: "GET" }).handler(async () => {
-  return (await api<{ mods: Mod[] }>("/catalog/index.json"))?.mods ?? [];
+  return (await api<{ mods: Mod[] }>(MODS_PATH))?.mods ?? [];
 });

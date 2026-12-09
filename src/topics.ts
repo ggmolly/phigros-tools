@@ -4,6 +4,8 @@ export const topics = {
   ranking: "ranking",
   roadmap: "roadmap",
   rooms: "rooms",
+  // the mod catalog changed: its listing or a README
+  mods: "mods",
   room: (id: string) => `room:${id}`,
   fan: (board: string) => `fan:${board}`,
   // a player's friends list on the site changed
