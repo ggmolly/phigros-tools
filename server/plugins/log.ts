@@ -5,7 +5,9 @@ import { splitLocale } from "../../src/i18n/locales";
 import { HOUR } from "../cache";
 import { clientOf, countryOf } from "../client";
 import { flushEvents } from "../events";
+import { handOver } from "../handover";
 import { flush, log } from "../log";
+import { keptRooms } from "../rooms";
 import { SESSION, sessionClaim } from "../session";
 import { gauges, kept } from "../stats";
 
@@ -74,7 +76,13 @@ export default definePlugin((nitro) => {
     if (context && typeof code === "string") context.log = { ...context.log, code };
   });
 
-  nitro.hooks.hook("close", () => Promise.all([flushEvents(), flush()]));
+  // before the lines are flushed, so the handover's own line goes too. then the process ends: its timers would
+  // otherwise keep it until Docker kills it, and the next server waits for that
+  nitro.hooks.hook("close", async () => {
+    await handOver("rooms", keptRooms());
+    await Promise.all([flushEvents(), flush()]);
+    process.exit();
+  });
   setInterval(() => flushEvents().catch((error) => log.error("events.failed", { error })), 5000);
   // what the server holds is only known now: these lines are what /admin draws of before (its Live tab)
   setInterval(() => log.info("gauges", gauges()), 60_000);

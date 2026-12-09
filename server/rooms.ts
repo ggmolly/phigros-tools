@@ -21,6 +21,7 @@ import { socketPlayer } from "./auth";
 import { peerAddress } from "./client";
 import { db } from "./db";
 import { moved } from "./friends";
+import { takeOver } from "./handover";
 import { log } from "./log";
 import { keepMatch, matchesOf } from "./matches";
 import { clean } from "./players";
@@ -95,7 +96,7 @@ interface Room {
   entries: number;
   last: Match | null;
   playing: boolean;
-  results: { seat: Seat; result: Omit<MatchPlay, "player" | "rank"> }[];
+  results: { player: PlayerName; key: Uint8Array; result: Omit<MatchPlay, "player" | "rank"> }[];
   // by player id, kept for late followers and for the worker to judge
   streams: Map<string, Stream>;
   watchers: Set<Watcher>;
@@ -215,11 +216,7 @@ function finish(room: Room) {
     level: chart.level,
     mods: chart.mods,
     date: Date.now(),
-    plays: results.map(({ seat, result }, index) => ({
-      ...result,
-      player: seat.player,
-      rank: index + 1,
-    })),
+    plays: results.map(({ player, result }, index) => ({ ...result, player, rank: index + 1 })),
   };
   room.last = match;
   const kept = !room.password && catalogSong(chart.song) !== undefined;
@@ -230,23 +227,23 @@ function finish(room: Room) {
     ...played(room, chart),
   });
   if (!kept) return;
-  const plays = results.map(({ seat, result: { total, ...result } }, place) => ({
+  const plays = results.map(({ key, result: { total, ...result } }, place) => ({
     ...result,
-    key: seat.key,
+    key,
     place,
   }));
   // not awaited: the room goes on while the match is saved, then queued for judging
   keepMatch(room, match, plays)
     .then(() =>
       queueMatch(
-        results.flatMap(({ seat, result }) => {
-          const stream = streams.get(seat.player.id);
+        results.flatMap(({ player, key, result }) => {
+          const stream = streams.get(player.id);
           if (!stream?.chunks.length || stream.cut) return [];
           const { score, maxcombo, perfect, good, bad, miss, level, mods } = result;
           return {
             match: match.id,
             room: room.id,
-            key: Buffer.from(seat.key).toString("hex"),
+            key: Buffer.from(key).toString("hex"),
             song: chart.song,
             level,
             mods,
@@ -300,7 +297,8 @@ async function freeId(): Promise<string> {
 
 function sit(room: Room, who: Who, peer: Peer, spectating: boolean) {
   const seat: Seat = {
-    ...who,
+    player: who.player,
+    key: who.key,
     room,
     peer,
     ready: false,
@@ -484,6 +482,14 @@ function follow(viewer: Seat | Watcher, { player, from }: { player: string; from
     send(viewer.peer, { t: "frames", player, data });
 }
 
+function limit(room: Room) {
+  room.limit = setTimeout(() => {
+    log.warn("room.match.timeout", { room: room.id });
+    finish(room);
+    push(room);
+  }, MATCH_LIMIT);
+}
+
 function start(room: Room, host: Seat) {
   const waits = (seat: Seat) => seat !== host && !seat.watching && seat.able && !seat.ready;
   // a seat whose connection is down wouldn't hear the start, so it doesn't play
@@ -496,11 +502,7 @@ function start(room: Room, host: Seat) {
     seat.playing = plays(seat);
     seat.score = seat.accuracy = seat.combo = 0;
   }
-  room.limit = setTimeout(() => {
-    log.warn("room.match.timeout", { room: room.id });
-    finish(room);
-    push(room);
-  }, MATCH_LIMIT);
+  limit(room);
   log.info("room.match.start", {
     room: room.id,
     player: host.player.id,
@@ -600,7 +602,8 @@ function act(seat: Seat, m: Message) {
       const { level, mods } = seat;
       const total = totalOf(score, mods);
       room.results.push({
-        seat,
+        player: seat.player,
+        key: seat.key,
         result: { score, accuracy, maxcombo, perfect, good, bad, miss, level, mods, total },
       });
       Object.assign(seat, { playing: false, score, accuracy });
@@ -732,4 +735,55 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
     matches: kept.matches,
     standings: kept.standings,
   };
+}
+
+// a deploy hands the rooms to the next process (server/handover.ts): each seat is away until its game reconnects, a
+// match goes on with the frames it had, and browsers watch again on their own
+type KeptSeat = Omit<Seat, "room" | "peer" | "away" | "key"> & { key: string };
+type KeptRoom = Omit<
+  Room,
+  "seats" | "banned" | "results" | "streams" | "watchers" | "limit" | "pushing" | "listed"
+> & {
+  seats: KeptSeat[];
+  banned: string[];
+  results: (Omit<Room["results"][number], "key"> & { key: string })[];
+  streams: [string, Stream][];
+};
+
+export const keptRooms = (): KeptRoom[] =>
+  [...rooms.values()].map(
+    ({ seats, banned, results, streams, watchers, limit, pushing, listed, ...kept }) => ({
+      ...kept,
+      seats: seats.map(({ room, peer, away, key, ...seat }) => ({
+        ...seat,
+        key: Buffer.from(key).toString("hex"),
+      })),
+      banned: [...banned],
+      results: results.map(({ key, ...result }) => ({
+        ...result,
+        key: Buffer.from(key).toString("hex"),
+      })),
+      streams: [...streams],
+    }),
+  );
+
+const handed = (await takeOver<KeptRoom[]>("rooms")) ?? [];
+for (const { seats, banned, results, streams, ...kept } of handed) {
+  const room: Room = {
+    ...kept,
+    seats: [],
+    banned: new Set(banned),
+    results: results.map(({ key, ...result }) => ({ ...result, key: Buffer.from(key, "hex") })),
+    streams: new Map(streams),
+    watchers: new Set(),
+    listed: "",
+  };
+  for (const { key, ...was } of seats) {
+    const seat: Seat = { ...was, key: Buffer.from(key, "hex"), room };
+    seat.away = setTimeout(() => leave(seat), AWAY);
+    room.seats.push(seat);
+    seated.set(seat.player.id, seat);
+  }
+  if (room.playing) limit(room);
+  rooms.set(room.id, room);
 }
