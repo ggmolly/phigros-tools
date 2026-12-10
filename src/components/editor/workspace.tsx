@@ -8,7 +8,7 @@ import {
 } from "react";
 import { bake, type Side, secOf, TPB, tempo, tickOf, verify } from "../../coo";
 import type { Link as EditorLink } from "../../editor-link";
-import { parseChart } from "../../player/chart";
+import { freeChart, parseChart } from "../../player/chart";
 import { type Clock, passed, stepped } from "../../player/clock";
 import { HitSounds } from "../../player/hit-sounds";
 import { Group } from "../primitives";
@@ -80,6 +80,12 @@ export function Workspace({
   const marks = useMemo(() => tempo(doc.bpm), [doc.bpm]);
   const raw = useMemo(() => bake(doc), [doc]);
   const chart = useMemo(() => parseChart(raw), [raw]);
+  // a drag parses a chart per preview: the one replaced is freed once the new one is drawn
+  const drawn = useRef(chart);
+  useEffect(() => {
+    if (drawn.current !== chart) freeChart(drawn.current);
+    drawn.current = chart;
+  }, [chart]);
   const checked = useDeferredValue(doc);
   const issues = useMemo(() => verify(checked, song?.duration), [checked, song]);
   const start = Math.min(0, -doc.offset);
