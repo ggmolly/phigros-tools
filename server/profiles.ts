@@ -1,8 +1,8 @@
 import { and, count, desc, eq, gt, like, lt, or, sql } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
 import { catalogSong, constantOf, gameSongId, isLevel } from "../src/catalog";
+import { totalOf, validMods } from "../src/coo";
 import { chartRks } from "../src/metrics";
-import { totalOf, validMods } from "../src/modifiers";
 import { decodeSummary } from "../src/modules";
 import {
   type Activity,

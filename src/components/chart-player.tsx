@@ -1,7 +1,7 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import { Mod, rateOf } from "../coo";
 import type { Files, KeptGif } from "../fancharts";
 import { useT } from "../i18n";
-import { Mod, rateOf } from "../modifiers";
 import type { Chart } from "../player/chart";
 import { Clock, follow, passed, stepped } from "../player/clock";
 import type { Effects } from "../player/effects";

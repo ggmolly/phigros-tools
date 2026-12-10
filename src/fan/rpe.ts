@@ -1,16 +1,17 @@
-import { EASES, ease } from "../editor/ease";
-import type {
-  RawChart,
-  RawEffect,
-  RawExtras,
-  RawLine,
-  RawLineExtras,
-  RawLook,
-  RawNote,
-  RawSegment,
-  RawVideo,
-  UiPart,
-} from "../player/chart";
+import {
+  EASES,
+  ease,
+  type RawChart,
+  type RawEffect,
+  type RawExtras,
+  type RawLine,
+  type RawLineExtras,
+  type RawLook,
+  type RawNote,
+  type RawSegment,
+  type RawVideo,
+  type UiPart,
+} from "../coo";
 
 // a Re:PhiEdit chart as an official chart (version 3) and its extras, a port of the game's mods/fancharts/rpe.lua:
 // both must give the same chart, so every step runs in its order, and a number goes through nine digits as the

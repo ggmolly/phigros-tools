@@ -8,6 +8,13 @@ import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
 import {
+  activeMods,
+  decodeReplay,
+  type RawChart,
+  type ReplayFrame,
+  type ReplayHeader,
+} from "../coo";
+import {
   FAN_SITES,
   type Files,
   fanDifficulty,
@@ -20,10 +27,9 @@ import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { judge } from "../judge";
 import { useLiveData } from "../live";
-import { activeMods, modChart } from "../modifiers";
+import { modChart } from "../modifiers";
 import { LEVELS, type LevelName } from "../modules";
-import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../pigeon";
-import { type Chart, parseChart, type RawChart } from "../player/chart";
+import { type Chart, parseChart } from "../player/chart";
 import { decodePhc } from "../player/phc";
 import { CARDS, getReplayInfo, type ReplayInfo, replayInfoPath, tagOf } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";

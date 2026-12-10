@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
+import { decodeReplay, type RawChart, type ReplayFrame } from "../coo";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
 import { createJudge } from "../judge";
 import { wsUrl } from "../live";
 import { modChart } from "../modifiers";
 import { LEVELS, type LevelName } from "../modules";
-import { decodeReplay, type ReplayFrame } from "../pigeon";
-import { type Chart, parseChart, type RawChart } from "../player/chart";
+import { type Chart, parseChart } from "../player/chart";
 import { decodePhc } from "../player/phc";
 import type { Play } from "../player/render";
 import type { PlayerName } from "../plays";

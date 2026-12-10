@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { serverFetch } from "nitro/app";
+import type { Tally } from "./coo";
 import type { FanChart, FanPlayed } from "./fancharts";
 import { game } from "./game";
-import type { Tally } from "./pigeon";
 import type { Role } from "./roles";
 
 export interface PlayerName {

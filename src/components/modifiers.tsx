@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { activeMods, type ModId, multiplierOf } from "../modifiers";
+import { activeMods, type ModId, multiplierOf } from "../coo";
 
 // same glyphs as `mod/phigrospp/lua/modifiers.lua`, stroked in a 24x24 box
 export const MOD_PATHS: Record<ModId, string> = {

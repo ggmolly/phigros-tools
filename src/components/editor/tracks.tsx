@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { ease } from "../../editor/ease";
+import { ease } from "../../coo";
 import { makeEvent, move, moveEdge, remove, valueAt } from "../../editor/edit";
 import {
   type Ev,

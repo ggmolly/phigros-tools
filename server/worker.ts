@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { and, eq } from "drizzle-orm";
 import { catalogManifest, gameSongId } from "../src/catalog";
+import { decodeReplay, Mod, type ReplayFrame, type ReplayHeader, rateOf } from "../src/coo";
 import { judge, timingAccuracy } from "../src/judge";
-import { Mod, modChart, rateOf } from "../src/modifiers";
-import { decodeReplay, type ReplayFrame, type ReplayHeader } from "../src/pigeon";
+import { modChart } from "../src/modifiers";
 import { decodePhc } from "../src/player/phc";
 import { topics } from "../src/topics";
 import { HOUR } from "./cache";

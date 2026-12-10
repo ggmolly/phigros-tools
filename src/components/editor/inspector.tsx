@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { EASES, ease } from "../../editor/ease";
+import { EASES, ease } from "../../coo";
 import { flipSide, moveEdge, setEvents, setHold, setSpeed, setType, setX } from "../../editor/edit";
 import { type Ev, type Note, type Op, type Project, TPB, TRACKS } from "../../editor/project";
 import { round } from "../../editor/time";

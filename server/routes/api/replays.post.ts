@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { defineHandler, HTTPError } from "nitro/h3";
 import { gameSongId, isLevel } from "../../../src/catalog";
-import { validMods } from "../../../src/modifiers";
-import { REPLAY_SIGNED, replayDomain, replayHeader } from "../../../src/pigeon";
+import { REPLAY_SIGNED, replayDomain, replayHeader, validMods } from "../../../src/coo";
 import { topics } from "../../../src/topics";
 import { signedPlayer, verifySignature } from "../../auth";
 import { addFanReplay, fanBusy, fanPlayedBy, isFan } from "../../fancharts";

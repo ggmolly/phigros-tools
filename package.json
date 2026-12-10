@@ -4,8 +4,9 @@
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
-    "dev": "bun --bun vite",
-    "build": "vite build && tsc --noEmit && bun build server/worker.ts --target=bun --outfile=.output/worker.mjs && bun build bot/bot.ts --target=bun --outfile=.output/bot/bot.mjs && cp -r drizzle .output/ && git describe --always --dirty | tee .output/build > .output/bot/build",
+    "coo": "cd coo && zig build wasm",
+    "dev": "bun run coo && bun --bun vite",
+    "build": "bun run coo && vite build && tsc --noEmit && bun build server/worker.ts --target=bun --outfile=.output/worker.mjs && bun build bot/bot.ts --target=bun --outfile=.output/bot/bot.mjs && cp -r drizzle coo/zig-out/bin/coo.wasm .output/ && git describe --always --dirty | tee .output/build > .output/bot/build",
     "generate": "drizzle-kit generate",
     "db": "mkdir -p data/pg && docker run --rm --name phigros-postgres --user $(id -u):$(id -g) -p 127.0.0.1:5432:5432 -e POSTGRES_USER=phigros -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_INITDB_ARGS=--locale=C -v ./data/pg:/var/lib/postgresql postgres:18",
     "queue": "docker run --rm --name phigros-rabbitmq -p 127.0.0.1:5672:5672 rabbitmq:4",

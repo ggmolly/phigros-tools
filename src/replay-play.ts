@@ -1,7 +1,6 @@
+import { lifted, type RawChart, type ReplayFrame, type ReplayHeader, windowsOf } from "./coo";
 import { CHALLENGE, type Result } from "./judge";
-import { windowsOf } from "./modifiers";
-import { lifted, type ReplayFrame, type ReplayHeader } from "./pigeon";
-import { type Chart, countUpTo, type RawChart } from "./player/chart";
+import { type Chart, countUpTo } from "./player/chart";
 import type { Play } from "./player/render";
 
 // like the taps mod (mod/mods/taps.lua): an outlined diamond, yellow on the frame it lands, fading out once lifted
