@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
-import { decodeReplay, type RawChart, type ReplayFrame } from "../coo";
+import { createJudge, modChart, type RawChart, type ReplayFrame, replayHeader } from "../coo";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
-import { createJudge } from "../judge";
 import { wsUrl } from "../live";
-import { modChart } from "../modifiers";
 import { LEVELS, type LevelName } from "../modules";
 import { type Chart, parseChart } from "../player/chart";
-import { decodePhc } from "../player/phc";
 import type { Play } from "../player/render";
 import type { PlayerName } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
@@ -160,18 +157,18 @@ export function RoomWatch({
 
   // frames that arrive before the chart loads wait for it
   useEffect(() => {
-    let raw: RawChart | undefined;
+    let phc: Uint8Array | undefined;
     let judging: { raw: RawChart; judge: ReturnType<typeof createJudge> } | undefined;
     let current: Stream | undefined;
+    let stopped = false;
     const waiting: string[] = [];
     const take = (data: string) => {
-      const { header, frames: list } = decodeReplay(
-        Uint8Array.from(atob(data), (c) => c.charCodeAt(0)),
-      );
+      const chunk = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      const header = replayHeader(chunk);
       if (!judging || !current) {
-        const played = modChart(raw!, header.mods, header.seed, header.mirror === 1);
+        const played = modChart(phc!, header.mods, header.seed, header.mirror === 1);
         const all: ReplayFrame[] = [];
-        judging = { raw: played, judge: createJudge(played, header) };
+        judging = { raw: played, judge: createJudge(phc!, header) };
         current = {
           parsed: parseChart(played),
           frames: all,
@@ -180,22 +177,26 @@ export function RoomWatch({
         };
         setStream(current);
       }
-      current.frames.push(...list);
-      judging.judge.feed(list);
+      current.frames.push(...judging.judge.feed(chunk));
       setPlay(toPlay(judging.raw, current.parsed, judging.judge.result, header));
     };
     const stop = frames((id, data) => {
       if (id !== player.id) return;
-      if (raw) take(data);
+      if (phc) take(data);
       else waiting.push(data);
     });
     fetchBytes(chartDataFile(chart.song, chart.level))
       .then((data) => {
-        raw = decodePhc(data);
+        if (stopped) return;
+        phc = data;
         for (const each of waiting.splice(0)) take(each);
       })
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));
-    return stop;
+    return () => {
+      stopped = true;
+      stop();
+      judging?.judge.free();
+    };
   }, [chart.song, chart.level, player.id, frames, t]);
 
   if (!song) return null;

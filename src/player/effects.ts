@@ -1,4 +1,5 @@
-import { type Chart, type Effect, progress, segmentAt, type Tween } from "./chart";
+import { chart as tracks } from "../coo";
+import { type Chart, type Effect, ticksOf } from "./chart";
 import { BACKGROUND } from "./render";
 
 // Phira's presets (prpr/src/core/shaders, GPL-3.0, adapted there from godotshaders.com and shadertoy.com), their
@@ -287,14 +288,18 @@ type Pass = {
   effect: Effect;
   program: WebGLProgram;
   defaults: [WebGLUniformLocation | null, Float32Array][];
-  vars: [WebGLUniformLocation | null, Tween[], Float32Array][];
+  vars: [WebGLUniformLocation | null, Uint32Array, Float32Array][];
   time: WebGLUniformLocation | null;
   screenSize: WebGLUniformLocation | null;
   uvScale: WebGLUniformLocation | null;
 };
 
-const runs = ({ effect }: Pass, t: number, global: boolean) =>
-  effect.global === global && effect.s <= t && t < effect.e;
+// `at` in the chart's ticks
+const runs = ({ effect }: Pass, at: number, global: boolean) =>
+  effect.global === global && effect.start <= at && at < effect.end;
+
+// a var's values at a time, as coo gives them: a uniform has 4 at most
+const sampled = new Float64Array(4);
 
 // CSS pixels of the background a pixel of its blurred copy stands for, as the player's blur(0.625rem)
 const BLUR = 20;
@@ -309,6 +314,7 @@ export class Effects {
 
   constructor(
     private gl: WebGLRenderingContext,
+    private bpm: number,
     list: [Effect, string | undefined][],
     private image?: HTMLImageElement,
   ) {
@@ -340,8 +346,8 @@ export class Effects {
     for (const [effect, source] of list) {
       if (!source) continue;
       const sizes = vars.get(source) ?? new Map<string, number>();
-      for (const [name, tweens] of effect.vars)
-        if (tweens.length) sizes.set(name, tweens[0]!.a.length);
+      for (const [name, components] of effect.vars)
+        if (components.length) sizes.set(name, components.length);
       vars.set(source, sizes);
     }
     const programs = new Map<string, WebGLProgram | undefined>();
@@ -352,7 +358,7 @@ export class Effects {
       const program = programs.get(source!);
       if (!program) continue;
       const at = (name: string) => gl.getUniformLocation(program, name);
-      const own = effect.vars.filter(([, tweens]) => tweens.length);
+      const own = effect.vars.filter(([, components]) => components.length);
       const set = new Set([...values, ...own].map(([name]) => name));
       const zeros = [...vars.get(source!)!]
         .filter(([name]) => !set.has(name))
@@ -361,10 +367,10 @@ export class Effects {
         effect,
         program,
         defaults: [...values, ...zeros].map(([name, value]) => [at(name), value]),
-        vars: own.map(([name, tweens]) => [
+        vars: own.map(([name, components]) => [
           at(name),
-          tweens,
-          new Float32Array(tweens[0]!.a.length),
+          components,
+          new Float32Array(components.length),
         ]),
         time: at("time"),
         screenSize: at("screenSize"),
@@ -431,8 +437,9 @@ export class Effects {
     h: number,
   ) {
     const { gl, passes } = this;
+    const tick = ticksOf(this.bpm, t);
     let last = -1;
-    for (let i = 0; i < passes.length; i++) if (runs(passes[i]!, t, global)) last = i;
+    for (let i = 0; i < passes.length; i++) if (runs(passes[i]!, tick, global)) last = i;
     if (last < 0 || gl.isContextLost()) return;
     const { canvas } = ctx;
     const [W, H] = [canvas.width, canvas.height];
@@ -444,17 +451,15 @@ export class Effects {
     let into = 0;
     for (let i = 0; i <= last; i++) {
       const pass = passes[i]!;
-      if (!runs(pass, t, global)) continue;
+      if (!runs(pass, tick, global)) continue;
       const target = this.targets[into]!;
       gl.bindFramebuffer(gl.FRAMEBUFFER, i === last ? null : target.buffer);
       // biome-ignore lint/correctness/useHookAtTopLevel: WebGL's, not a React hook
       gl.useProgram(pass.program);
       for (const [at, value] of pass.defaults) uniform(gl, at, value);
-      for (const [at, tweens, value] of pass.vars) {
-        const tween = segmentAt(tweens, t)!;
-        const k = progress(tween, t);
-        for (let j = 0; j < value.length; j++)
-          value[j] = tween.a[j]! + (tween.b[j]! - tween.a[j]!) * k;
+      for (const [at, components, value] of pass.vars) {
+        tracks.valuesAt(components, tick, sampled);
+        value.set(sampled.subarray(0, value.length));
         uniform(gl, at, value);
       }
       gl.uniform1f(pass.time, t);
@@ -516,6 +521,7 @@ export async function loadEffects(
     gl &&
     new Effects(
       gl,
+      chart.bpm,
       chart.effects!.map((effect) => [
         effect,
         effect.shader ? PRESETS[effect.shader] : files.get(effect.file!),

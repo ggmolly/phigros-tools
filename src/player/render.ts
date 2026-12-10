@@ -2,28 +2,30 @@ import { MOD_COLORS, MOD_PATHS } from "../components/modifiers";
 import { rankOf, score7 } from "../components/primitives";
 import {
   activeMods,
+  type BlockPose,
+  blockPose,
   clamp,
+  enabled,
+  type Judgement,
   type ModId,
   noteAlpha,
   type RawBlockArea,
   totalOf,
+  chart as tracks,
   type UiPart,
+  visible,
 } from "../coo";
-import type { Judgement } from "../judge";
-import { type BlockPose, blockPose, enabled, visible } from "./blocks";
 import {
   type Chart,
   countUpTo,
-  curveAt,
   type Drawn,
   type Line,
   lineFloor,
   linePose,
   type Note,
-  type Segment,
-  segmentAt,
+  ticksOf,
+  trackAt,
   type Video,
-  valueAt,
 } from "./chart";
 import type { Effects } from "./effects";
 
@@ -150,19 +152,15 @@ function pose(line: Line, t: number, W: number, H: number, x0: number, y0: numbe
   return { ...at, x: at.x * W + x0, y: at.y * H + y0 };
 }
 
-const sized = (events: Segment[] | undefined, t: number) =>
-  events ? valueAt(segmentAt(events, t), t) : 1;
-
-// how a drawn line shows at t: its alpha, its colour when the chart gives one, and its size
-function look(drawn: Drawn, t: number) {
-  const tint = drawn.color && segmentAt(drawn.color, t);
-  const k = tint && tint.e > tint.s ? clamp((t - tint.s) / (tint.e - tint.s)) : 1;
-  const rgb = tint?.a.map((a, i) => Math.round((a + (tint.b[i]! - a) * k) * 255));
+// how a drawn line shows at `at`, its line's ticks: its alpha, its colour when the chart gives one, and its size
+const rgb = new Float64Array(3);
+function look(drawn: Drawn, at: number) {
+  if (drawn.color) tracks.valuesAt(drawn.color, at, rgb);
   return {
-    alpha: clamp(valueAt(segmentAt(drawn.alpha, t), t)),
-    color: rgb && `rgb(${rgb.join(" ")})`,
-    sx: sized(drawn.scaleX, t),
-    sy: sized(drawn.scaleY, t),
+    alpha: clamp(trackAt(drawn.alpha, at)),
+    color: drawn.color && `rgb(${rgb.map((v) => Math.round(v * 255)).join(" ")})`,
+    sx: trackAt(drawn.scaleX, at),
+    sy: trackAt(drawn.scaleY, at),
   };
 }
 
@@ -176,12 +174,12 @@ function frameAt({ delays, total }: Frames, p: number) {
 
 // Phira's brush, by its drawn line: a canvas as large as the player's, where it stamps a disc of its radius in the
 // line's colour each frame it's above 0, at the line's alpha times 2.55. a radius of 0 or below wipes it
-const trails = new WeakMap<Drawn, { canvas: HTMLCanvasElement; t: number; painted: boolean }>();
+const trails = new WeakMap<Drawn, { canvas: HTMLCanvasElement; at: number; painted: boolean }>();
 
 function brush(
   ctx: CanvasRenderingContext2D,
   drawn: Drawn,
-  t: number,
+  at: number,
   radius: number,
   alpha: number,
   color: string | undefined,
@@ -189,13 +187,13 @@ function brush(
   const { width, height } = ctx.canvas;
   let trail = trails.get(drawn);
   // a seek back or a resized player starts over
-  if (!trail || t < trail.t || trail.canvas.width !== width || trail.canvas.height !== height) {
-    trail = { canvas: document.createElement("canvas"), t, painted: false };
+  if (!trail || at < trail.at || trail.canvas.width !== width || trail.canvas.height !== height) {
+    trail = { canvas: document.createElement("canvas"), at, painted: false };
     trail.canvas.width = width;
     trail.canvas.height = height;
     trails.set(drawn, trail);
   }
-  trail.t = t;
+  trail.at = at;
   const paint = trail.canvas.getContext("2d")!;
   if (radius <= 0) {
     if (trail.painted) paint.clearRect(0, 0, width, height);
@@ -217,29 +215,29 @@ function brush(
   ctx.restore();
 }
 
-// a line's image, its text (the last one that came), its brush or the plain line, in the line's frame
+// a line's image, its text (the last one that came), its brush or the plain line, in the line's frame, at its ticks
 function drawLine(
   ctx: CanvasRenderingContext2D,
   drawn: Drawn,
-  t: number,
+  at: number,
   W: number,
   H: number,
   lineColor: string,
   stage?: Stage,
 ) {
-  const { alpha, color, sx, sy } = look(drawn, t);
+  const { alpha, color, sx, sy } = look(drawn, at);
   ctx.scale(sx, sy);
-  if (drawn.brush) {
-    const radius = (valueAt(segmentAt(drawn.brush, t), t) * W) / RPE_W;
-    return brush(ctx, drawn, t, radius, alpha, color);
+  if (drawn.brush !== undefined) {
+    const radius = (trackAt(drawn.brush, at) * W) / RPE_W;
+    return brush(ctx, drawn, at, radius, alpha, color);
   }
   if (alpha <= 0 || drawn.ui) return;
   ctx.globalAlpha = alpha;
   ctx.fillStyle = color ?? "#fff";
-  const gif = drawn.gif && drawn.texture ? stage?.gifs.get(drawn.texture) : undefined;
+  const gif = drawn.gif !== undefined && drawn.texture ? stage?.gifs.get(drawn.texture) : undefined;
   const image = drawn.texture && stage?.textures.get(drawn.texture);
   if (gif) {
-    const i = frameAt(gif, valueAt(segmentAt(drawn.gif!, t), t));
+    const i = frameAt(gif, trackAt(drawn.gif, at));
     const [w, h] = [(gif.width / RPE_W) * W, (gif.height / RPE_W) * W];
     const [fw, fh] = [gif.frameW, gif.frameH];
     const column = i % gif.columns;
@@ -259,7 +257,7 @@ function drawLine(
     ctx.drawImage(image, -w / 2, -h / 2, w, h);
   } else if (drawn.text) {
     const size = TEXT_SIZE * W;
-    const lines = drawn.text[countUpTo(drawn.text, t, (step) => step.sec) - 1]?.text.split("\n");
+    const lines = drawn.text[countUpTo(drawn.text, at, (step) => step.time) - 1]?.text.split("\n");
     ctx.font = `${size}px ${HUD_FONT}`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -275,12 +273,13 @@ function drawLine(
 }
 
 // the videos playing at t in the box from (x0, y0): cropped to fill it, whole inside it or stretched to it. a black
-// veil under each makes Phira's rgb * (1 - dim) at its alpha over what's below
+// veil under each makes Phira's rgb * (1 - dim) at its alpha over what's below. `tick` is the chart's at t
 function drawVideos(
   ctx: CanvasRenderingContext2D,
   videos: Video[],
   loaded: Map<string, HTMLVideoElement>,
   t: number,
+  tick: number,
   x0: number,
   y0: number,
   W: number,
@@ -297,8 +296,8 @@ function drawVideos(
       at >= element.duration
     )
       continue;
-    const alpha = clamp(valueAt(segmentAt(video.alpha, t), t));
-    const dim = clamp(valueAt(segmentAt(video.dim, t), t));
+    const alpha = clamp(trackAt(video.alpha, tick));
+    const dim = clamp(trackAt(video.dim, tick));
     const { videoWidth: vw, videoHeight: vh } = element;
     const fit = video.scale === "fit";
     const k = (video.scale === "inside" ? Math.min : Math.max)(W / vw, H / vh);
@@ -496,7 +495,8 @@ export function drawScene(
     ctx.fillRect(x0, y0, W, H);
     ctx.globalAlpha = 1;
   }
-  if (chart.videos && stage) drawVideos(ctx, chart.videos, stage.videos, t, x0, y0, W, H);
+  if (chart.videos && stage)
+    drawVideos(ctx, chart.videos, stage.videos, t, ticksOf(chart.bpm, t), x0, y0, W, H);
   const unitX = W * UNIT_X;
   const unitY = H * 0.6;
   const k = W / ART_W; // canvas pixels per texture pixel
@@ -532,7 +532,7 @@ export function drawScene(
   const poses = chart.order.map((line) => pose(line, t, W, H, x0, y0));
   chart.order.forEach((line, i) => {
     const { x: lx, y: ly, cos, sin } = poses[i]!;
-    const alpha = Math.max(0, Math.min(1, valueAt(segmentAt(line.alpha, t), t)));
+    const alpha = clamp(poses[i]!.alpha);
     ctx.setTransform(cos, sin, -sin, cos, lx, ly);
     if (alpha > 0) {
       const thickness = (H * LINE_THICKNESS) / 1080;
@@ -540,16 +540,18 @@ export function drawScene(
       ctx.fillStyle = lineColor;
       ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
     }
-    if (line.drawn) drawLine(ctx, line.drawn, t, W, H, lineColor, stage);
+    if (line.drawn) drawLine(ctx, line.drawn, ticksOf(line.bpm, t), W, H, lineColor, stage);
   });
   ctx.globalAlpha = 1;
   chart.order.forEach((line, i) => {
     const { x: lx, y: ly, cos, sin } = poses[i]!;
     const floor = lineFloor(line, t);
     const every = 30 / line.bpm; // holds burst every half beat while held
-    const hidden = line.hide?.some((h) => h.s <= t && t < h.e);
+    const at = ticksOf(line.bpm, t);
+    const hidden = line.hide !== undefined && tracks.inside(line.hide, at);
     const { below, control } = line;
-    const tilt = line.incline && Math.sin((valueAt(segmentAt(line.incline, t), t) * Math.PI) / 180);
+    const tilt =
+      line.incline !== undefined && Math.sin((trackAt(line.incline, at) * Math.PI) / 180);
 
     for (const n of line.notes) {
       const since = t - n.sec;
@@ -586,14 +588,14 @@ export function drawScene(
       const offset = n.yOffset ?? 0;
       // Phira's control lists take the note's distance to its line without its own speed
       const d = control ? n.fp - floor + (n.type === 3 ? 0 : offset / n.speed) : 0;
-      const pace = control?.speed ? curveAt(control.speed, d) : 1;
+      const pace = control?.speed ? tracks.curveAt(control.speed, d) : 1;
       // a note with a visible time shows from that long before its own only
       const seen = -since > (n.visibleTime ?? Number.POSITIVE_INFINITY) ? 0 : (n.alpha ?? 1);
       ctx.globalAlpha =
         (fading ? 1 - since / MISSED_LIFE : 1) *
         seen *
-        (control?.alpha ? curveAt(control.alpha, d) : 1);
-      const wide = (n.size ?? 1) * (control?.size ? curveAt(control.size, d) : 1);
+        (control?.alpha ? tracks.curveAt(control.alpha, d) : 1);
+      const wide = (n.size ?? 1) * (control?.size ? tracks.curveAt(control.size, d) : 1);
       const noteW = NOTE_W * k * wide;
       // notes below the line are drawn in a frame turned by 180 degrees, so "up" always points away from the line
       const sign = n.above ? 1 : -1;
@@ -631,7 +633,8 @@ export function drawScene(
       ctx.globalAlpha *= shown(y);
       // Phira moves a tap, drag or flick along its line by its control and by the line's tilt
       const along =
-        (control?.x ? curveAt(control.x, d) : 1) * (tilt ? 1 - 1.5 * tilt * (y + offset) : 1);
+        (control?.x ? tracks.curveAt(control.x, d) : 1) *
+        (tilt ? 1 - 1.5 * tilt * (y + offset) : 1);
       put(
         sprite(art, NOTE_ART[n.type]![n.multi ? 1 : 0], n.tint),
         x * along,
@@ -733,7 +736,7 @@ export function drawHud(
   const part = (name: UiPart, [l, top, r, bottom]: Box, draw: () => void) => {
     const line = chart.ui![name]!;
     const at = linePose(line, t);
-    const { alpha, color, sx, sy } = look(line.drawn!, t);
+    const { alpha, color, sx, sy } = look(line.drawn!, ticksOf(line.bpm, t));
     const [tx, ty, gx, gy] = PIVOTS[name];
     const turnX = l + (r - l) * tx;
     const turnY = top + (bottom - top) * ty;

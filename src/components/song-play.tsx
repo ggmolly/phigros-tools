@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as v from "valibot";
 import {
   type CatalogSong,
@@ -11,13 +11,13 @@ import {
   songPath,
 } from "../catalog";
 import { bpmRange, type ChartStats } from "../chartStats";
+import { decodePhc } from "../coo";
 import { type Files, filesAt } from "../fancharts";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
 import type { Messages } from "../i18n/messages";
-import { type Chart as PlayerChart, parseChart } from "../player/chart";
-import { decodePhc } from "../player/phc";
+import { freeChart, type Chart as PlayerChart, parseChart } from "../player/chart";
 import { pageHead, pageMeta, SITE } from "../seo";
 import { BackLink } from "./arrow";
 import { type Chart, chartsOf } from "./chart-overview";
@@ -131,6 +131,13 @@ export function SongPlay({
       live = false;
     };
   }, [song, level, t]);
+
+  // the chart another level replaced is freed once that one is drawn
+  const drawn = useRef(loaded?.chart);
+  useEffect(() => {
+    if (drawn.current && drawn.current !== loaded?.chart) freeChart(drawn.current);
+    drawn.current = loaded?.chart;
+  }, [loaded]);
 
   const charts = chartsOf(song, null);
   const chart = charts.find((other) => other.level === level)!; // the route 404s levels the song lacks
