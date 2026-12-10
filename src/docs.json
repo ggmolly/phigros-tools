@@ -8505,7 +8505,7 @@
      "depth": 0,
      "spans": [
       {
-       "text": "the images its lines are drawn with, under their own names"
+       "text": "the files its chart names, under their own names: the images and GIFs its lines are drawn with, its notes' hit sounds, its videos and its shaders"
       }
      ]
     },
@@ -8618,7 +8618,7 @@
        "text": "info.txt"
       },
       {
-       "text": ") names the chart, the song and the illustration, and only those and the lines' images are unpacked, by "
+       "text": ") names the chart, the song and the illustration, and only those and the files the chart names are unpacked, by "
       },
       {
        "code": true,
@@ -8706,49 +8706,14 @@
        "text": "Custom charts"
       },
       {
-       "text": "): fake notes, a note's alpha, size, visible time and offset, a line's notes hidden while its alpha is below 0, and lines drawn as an image, a text, a colour, a size or a part of the screen."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "code": true,
-       "text": "web/src/fan/"
-      },
-      {
-       "text": " is the same conversion for phigros.tools, which judges the replays with it: it must write the same chart, so neither changes alone."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "The device keeps no chart file to convert again, so a change to what the conversion writes bumps "
-      },
-      {
-       "code": true,
-       "text": "CONVERTER"
-      },
-      {
-       "text": ": a chart converted before shows Update, and Play, a room, a friend's play or a challenge asks to update it first, which downloads it again and converts it with the new one."
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "Still ignored: "
+       "text": "): fake notes, a note's alpha, size, visible time, offset, tint, hit sound and judge area, a line's notes hidden while its alpha is below 0 or drawn under it ("
       },
       {
        "code": true,
        "text": "isCover"
       },
       {
-       "text": " 0, the controls by distance ("
+       "text": " 0), the controls by distance ("
       },
       {
        "code": true,
@@ -8783,32 +8748,89 @@
        "text": "inclineEvents"
       },
       {
-       "text": ", "
+       "text": ", lines drawn as an image, a GIF, a text, a colour, a size or a part of the screen, and the chart's own dim, play area (black bars on a wider screen), videos behind its lines and shaders ("
+      },
+      {
+       "code": true,
+       "text": "extra.json"
+      },
+      {
+       "text": "). A file the chart names that its "
+      },
+      {
+       "code": true,
+       "text": ".pez"
+      },
+      {
+       "text": " lacks is left out, and an "
+      },
+      {
+       "code": true,
+       "text": "extra.json"
+      },
+      {
+       "text": " that can't be read or names a shader Phira doesn't have refuses the chart, as Phira does."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "web/src/fan/"
+      },
+      {
+       "text": " is the same conversion for phigros.tools, which judges the replays with it: it must write the same chart, so neither changes alone."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The device keeps no chart file to convert again, so a change to what the conversion writes bumps "
+      },
+      {
+       "code": true,
+       "text": "CONVERTER"
+      },
+      {
+       "text": ": a chart converted before shows Update, and Play, a room, a friend's play or a challenge asks to update it first, which downloads it again and converts it with the new one."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The shaders of "
+      },
+      {
+       "code": true,
+       "text": "extra.json"
+      },
+      {
+       "text": ", Phira's presets as well as the chart's own GLSL, are drawn on Android over each frame right before it shows, as Phira draws them. Those Phira keeps under the HUD cover it too, over the play area only (the game has no point between its HUD and the rest to draw at), and a shader the phone can't compile is left out. iOS draws none, as Metal runs no GLSL. Chart effects, in the Phigros++ settings, turns them off."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Still ignored: "
       },
       {
        "code": true,
        "text": "paintEvents"
       },
       {
-       "text": ", "
+       "text": " (a line with them draws nothing), a play area wider than 16:9, and Phira's "
       },
       {
        "code": true,
-       "text": "gifEvents"
-      },
-      {
-       "text": ", a note's own sound, tint and judge area, "
-      },
-      {
-       "code": true,
-       "text": "useRpe170Speed"
-      },
-      {
-       "text": ", and the shaders and videos of "
-      },
-      {
-       "code": true,
-       "text": "extra.json"
+       "text": "unlockVideo"
       },
       {
        "text": "."
