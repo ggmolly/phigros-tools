@@ -8743,7 +8743,14 @@
        "text": "inclineEvents"
       },
       {
-       "text": ", lines drawn as an image, a GIF, a text, a colour, a size or a part of the screen, and the chart's own dim, play area (black bars on a wider screen), videos behind its lines and shaders ("
+       "text": ", lines drawn as an image, a GIF, a text, a colour, a size, a part of the screen or Phira's brush ("
+      },
+      {
+       "code": true,
+       "text": "paintEvents"
+      },
+      {
+       "text": ", a trail of discs left where the line goes), and the chart's own dim, play area (black bars on a wider screen), videos behind its lines and shaders ("
       },
       {
        "code": true,
@@ -8814,14 +8821,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Still ignored: "
-      },
-      {
-       "code": true,
-       "text": "paintEvents"
-      },
-      {
-       "text": " (a line with them draws nothing), a play area wider than 16:9, and Phira's "
+       "text": "Still ignored: a play area wider than 16:9 and Phira's "
       },
       {
        "code": true,
