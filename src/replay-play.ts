@@ -1,5 +1,12 @@
-import { lifted, type RawChart, type ReplayFrame, type ReplayHeader, windowsOf } from "./coo";
-import { CHALLENGE, type Result } from "./judge";
+import {
+  CHALLENGE,
+  lifted,
+  type RawChart,
+  type ReplayFrame,
+  type ReplayHeader,
+  type Result,
+  windowsOf,
+} from "./coo";
 import { type Chart, countUpTo } from "./player/chart";
 import type { Play } from "./player/render";
 
