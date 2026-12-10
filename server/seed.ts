@@ -3,8 +3,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { catalogManifest, catalogSongs } from "../src/catalog";
 import {
-  decodeReplay,
+  decodePhc,
   encodeReplay,
+  judge,
   NO_TALLY,
   type RawChart,
   REPLAY_SIGNED,
@@ -13,11 +14,9 @@ import {
 } from "../src/coo";
 import { blankDocument } from "../src/document";
 import { game } from "../src/game";
-import { judge } from "../src/judge";
 import { LEVELS, type SongRecord } from "../src/modules";
 import { pack, seedSigner } from "../src/phigrospp";
-import { linePose, parseChart } from "../src/player/chart";
-import { decodePhc } from "../src/player/phc";
+import { freeChart, linePose, parseChart } from "../src/player/chart";
 import { buildSave } from "../src/save";
 import { KEYS, openPref, PREFS, setKey, unlock } from "../src/unlocks";
 import { db } from "./db";
@@ -113,7 +112,8 @@ const play = (chart: Chart, counts: ReturnType<typeof result>, date: number, mod
 
 // hits `sigma` seconds off on average and misses a `misses` share of the notes
 function bot(raw: RawChart, sigma: number, misses: number): ReplayFrame[] {
-  const { lines, duration } = parseChart(raw);
+  const chart = parseChart(raw);
+  const { lines, duration } = chart;
   const frames = Math.ceil((duration + 2) * FPS);
   const time = (k: number) => Math.fround(k / FPS - 1);
   const frame = (t: number) => Math.round((t + 1) * FPS);
@@ -174,12 +174,14 @@ function bot(raw: RawChart, sigma: number, misses: number): ReplayFrame[] {
     });
     list.push({ t: time(k), dt: DT, touches });
   }
+  freeChart(chart);
   return list;
 }
 
 async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boolean, fan?: Fan) {
   const file = fan ? fanPath(fan.hash) : `${GAME_DIR}/chart-data/${chart.song}/${chart.level}.phc`;
-  const raw = decodePhc(new Uint8Array(readFileSync(file)));
+  const phc = readFileSync(file);
+  const raw = decodePhc(phc);
   const gap = Math.max(0, chart.constant - skill);
   const frames = bot(raw, 0.015 + gap * 0.012, gap * 0.02);
   const header: ReplayHeader = {
@@ -209,7 +211,7 @@ async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boole
     skin: "",
   };
   // the replay is judged as the worker will read it back
-  const judged = judge(raw, decodeReplay(encodeReplay(header, frames)).frames, header);
+  const judged = judge(phc, encodeReplay(header, frames)).result;
   const { perfect, good, bad, miss, maxcombo } = judged;
   const total = perfect + good + bad + miss;
   const counts = cheat
