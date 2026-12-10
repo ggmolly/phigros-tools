@@ -1,5 +1,5 @@
 import * as v from "valibot";
-import { ease } from "./ease";
+import { ease } from "../coo";
 import {
   BLANK,
   type Bpm,

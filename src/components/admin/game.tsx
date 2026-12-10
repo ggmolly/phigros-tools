@@ -2,8 +2,8 @@ import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import type { Asked } from "../../admin";
 import { catalogSong } from "../../catalog";
+import { MODS } from "../../coo";
 import { gameFile } from "../../game";
-import { MODS } from "../../modifiers";
 import { Columns, Parts, Ring, Shares, Trend } from "../plots";
 import {
   ago,

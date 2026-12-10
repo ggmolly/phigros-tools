@@ -1,5 +1,4 @@
-import type { RawChart, RawLine, RawNote } from "../player/chart";
-import { ease } from "./ease";
+import { ease, type RawChart, type RawLine, type RawNote } from "../coo";
 import { BLANK, type Bpm, type Ev, type Line, type Project, TPB, type Track } from "./project";
 import { round, secOf, tempo } from "./time";
 

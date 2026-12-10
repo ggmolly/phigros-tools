@@ -1,5 +1,5 @@
 import { deflateSync, inflateSync, strFromU8, strToU8 } from "fflate";
-import type { NoteType, RawChart } from "./chart";
+import type { NoteType, RawChart } from "../coo";
 
 // port of ../chart-codec/codec.py: every float64 step runs in the same order, so it gives the same bytes and values
 // as codec.py and phc.c (scripts/build-chart-data.ts checks every chart both ways)

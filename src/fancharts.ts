@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { customOfChart, songPath } from "./catalog";
+import type { RawChart } from "./coo";
 import { LEVELS } from "./editor/project";
-import type { RawChart } from "./player/chart";
 import { type Play, ranking, rankingPath } from "./plays";
 
 // a fan chart is one of PhiZone or Phira a player sent a replay of, or of a Phigros++ custom chapter (`phigrospp`,

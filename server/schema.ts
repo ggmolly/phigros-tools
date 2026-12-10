@@ -12,8 +12,8 @@ import {
   text,
   unique,
 } from "drizzle-orm/pg-core";
+import type { ReplayHeader } from "../src/coo";
 import type { FanSite } from "../src/fancharts";
-import type { ReplayHeader } from "../src/pigeon";
 import type { Kind, Stage } from "../src/roadmap";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)

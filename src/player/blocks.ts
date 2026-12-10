@@ -1,4 +1,4 @@
-import type { RawBlockArea } from "./chart";
+import type { RawBlockArea } from "../coo";
 
 // GameInformation.BlockArea and PreviewBlockControl: positions are fractions of the play area with y up, times are
 // seconds on the notes' clock

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { catalogSong } from "../catalog";
+import { totalOf } from "../coo";
 import { useFormat, useT } from "../i18n";
-import { totalOf } from "../modifiers";
 import type { PlayerName } from "../plays";
 import type { Match, RoomChart, RoomView, Standing } from "../rooms";
 import { Modifiers } from "./modifiers";

@@ -1,7 +1,15 @@
-import { WINDOWS, windowsOf } from "./modifiers";
-import { BEGAN, lifted, NO_TALLY, type ReplayFrame, type ReplayHeader, type Tally } from "./pigeon";
+import {
+  BEGAN,
+  lifted,
+  NO_TALLY,
+  type RawChart,
+  type ReplayFrame,
+  type ReplayHeader,
+  type Tally,
+  WINDOWS,
+  windowsOf,
+} from "./coo";
 import { blocking, mirrorBlock } from "./player/blocks";
-import type { RawChart } from "./player/chart";
 
 // port of Phigros 4.0.1's judgement (FingerManagement, JudgeControl, note controls, ScoreControl): every value is
 // an f32 and every operation rounds once, like the game. special songs' effects aren't covered

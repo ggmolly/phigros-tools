@@ -15,10 +15,9 @@ import { inArray } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { type CustomSong, catalogSongs, chapterFolder } from "../src/catalog";
 import type { ChartStats } from "../src/chartStats";
+import type { RawChart, Tally } from "../src/coo";
 import { type Game, game, setGame } from "../src/game";
 import { LEVELS } from "../src/modules";
-import type { Tally } from "../src/pigeon";
-import type { RawChart } from "../src/player/chart";
 import { decodePhc } from "../src/player/phc";
 import { log } from "./log";
 

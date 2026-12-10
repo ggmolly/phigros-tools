@@ -1,6 +1,6 @@
 import { desc, eq, inArray, notExists, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import { totalOf } from "../src/modifiers";
+import { totalOf } from "../src/coo";
 import type { Page } from "../src/plays";
 import type { Match, PlayedRoom, Standing } from "../src/rooms";
 import { topics } from "../src/topics";

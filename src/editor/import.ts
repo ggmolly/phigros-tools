@@ -1,4 +1,4 @@
-import type { RawChart, RawLine, RawNote } from "../player/chart";
+import type { RawChart, RawLine, RawNote } from "../coo";
 import {
   BLANK,
   type Ev,

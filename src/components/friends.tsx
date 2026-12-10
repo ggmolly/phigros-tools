@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { catalogSong } from "../catalog";
+import { totalOf } from "../coo";
 import { CHALLENGES_PATH, type Challenge, FRIENDSHIPS_PATH, type Friendship } from "../friends";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
-import { totalOf } from "../modifiers";
 import { type PlayerName, tagOf } from "../plays";
 import { useSave } from "../save-context";
 import type { Credential } from "../store";

@@ -3,8 +3,8 @@ import type { Peer } from "crossws";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
 import { catalogSong, gameSongId } from "../src/catalog";
+import { totalOf, validMods } from "../src/coo";
 import { FAN_LEVELS } from "../src/fancharts";
-import { totalOf, validMods } from "../src/modifiers";
 import { LEVELS } from "../src/modules";
 import type { PlayerName } from "../src/plays";
 import {

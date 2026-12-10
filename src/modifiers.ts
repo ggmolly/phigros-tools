@@ -1,4 +1,4 @@
-import type { RawChart } from "./player/chart";
+import type { RawChart } from "./coo";
 
 // must agree with mod/phigrospp/lua/modifiers.lua on every rule. bits are osu!'s values
 // [bit, acronym, name, percent of the score it gives, kind: 0 easier, 1 harder, 2 neither]

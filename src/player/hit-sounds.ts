@@ -1,5 +1,4 @@
-import { random } from "../modifiers";
-import type { NoteType } from "./chart";
+import { type NoteType, random } from "../coo";
 
 const SOUNDS = { 1: "hit-tap", 2: "hit-drag", 3: "hit-tap", 4: "hit-flick" } as const;
 // the game's sounds a note may take instead of its own kind's

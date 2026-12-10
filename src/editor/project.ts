@@ -1,4 +1,4 @@
-import type { RawBlockArea } from "../player/chart";
+import type { RawBlockArea } from "../coo";
 
 /** ticks per beat: 2^5 * 3^2 * 5 * 7, one official tick (1/32 beat) is 315 */
 export const TPB = 10080;

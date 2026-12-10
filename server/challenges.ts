@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { gameSongId } from "../src/catalog";
-import type { ReplayHeader } from "../src/pigeon";
+import type { ReplayHeader } from "../src/coo";
 import type { PlayerName } from "../src/plays";
 import { DAY } from "./cache";
 import { db } from "./db";

@@ -1,5 +1,5 @@
 import { strFromU8 } from "fflate";
-import type { RawChart } from "../player/chart";
+import type { RawChart } from "../coo";
 import { parse } from "./pec";
 import { convert, type Package, type RpeChart } from "./rpe";
 

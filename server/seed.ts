@@ -2,20 +2,21 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
 import { catalogManifest, catalogSongs } from "../src/catalog";
+import {
+  decodeReplay,
+  encodeReplay,
+  NO_TALLY,
+  type RawChart,
+  REPLAY_SIGNED,
+  type ReplayFrame,
+  type ReplayHeader,
+} from "../src/coo";
 import { blankDocument } from "../src/document";
 import { game } from "../src/game";
 import { judge } from "../src/judge";
 import { LEVELS, type SongRecord } from "../src/modules";
 import { pack, seedSigner } from "../src/phigrospp";
-import {
-  decodeReplay,
-  encodeReplay,
-  NO_TALLY,
-  REPLAY_SIGNED,
-  type ReplayFrame,
-  type ReplayHeader,
-} from "../src/pigeon";
-import { linePose, parseChart, type RawChart } from "../src/player/chart";
+import { linePose, parseChart } from "../src/player/chart";
 import { decodePhc } from "../src/player/phc";
 import { buildSave } from "../src/save";
 import { KEYS, openPref, PREFS, setKey, unlock } from "../src/unlocks";

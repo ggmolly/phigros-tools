@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { and, count, desc, eq, gt, inArray, like, lt, ne, sql } from "drizzle-orm";
 import { chapterFolder } from "../src/catalog";
+import type { RawChart, ReplayHeader } from "../src/coo";
 import { official } from "../src/fan/chart";
 import { g9 } from "../src/fan/rpe";
 import {
@@ -15,8 +16,6 @@ import {
   type KeptGif,
   keptName,
 } from "../src/fancharts";
-import type { ReplayHeader } from "../src/pigeon";
-import type { RawChart } from "../src/player/chart";
 import { decodePhc, encodePhc } from "../src/player/phc";
 import type { PlayedChart, ReplayInfo } from "../src/plays";
 import { cached, whenChanged } from "./cache";

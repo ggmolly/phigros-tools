@@ -1,7 +1,15 @@
 import { MOD_COLORS, MOD_PATHS } from "../components/modifiers";
 import { rankOf, score7 } from "../components/primitives";
+import {
+  activeMods,
+  clamp,
+  type ModId,
+  noteAlpha,
+  type RawBlockArea,
+  totalOf,
+  type UiPart,
+} from "../coo";
 import type { Judgement } from "../judge";
-import { activeMods, clamp, type ModId, noteAlpha, totalOf } from "../modifiers";
 import { type BlockPose, blockPose, enabled, visible } from "./blocks";
 import {
   type Chart,
@@ -12,10 +20,8 @@ import {
   lineFloor,
   linePose,
   type Note,
-  type RawBlockArea,
   type Segment,
   segmentAt,
-  type UiPart,
   type Video,
   valueAt,
 } from "./chart";
