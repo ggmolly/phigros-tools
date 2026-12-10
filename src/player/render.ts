@@ -6,6 +6,7 @@ import { type BlockPose, blockPose, enabled, visible } from "./blocks";
 import {
   type Chart,
   countUpTo,
+  curveAt,
   type Drawn,
   type Line,
   lineFloor,
@@ -15,8 +16,10 @@ import {
   type Segment,
   segmentAt,
   type UiPart,
+  type Video,
   valueAt,
 } from "./chart";
+import type { Effects } from "./effects";
 
 const NOTES = [
   "tap",
@@ -32,6 +35,43 @@ const NOTES = [
   "hold-end",
 ] as const;
 export type Art = Record<(typeof NOTES)[number], HTMLImageElement>;
+
+/** an image a line shows */
+export type Texture = CanvasImageSource & { width: number; height: number };
+/** a GIF's frames on `sheet`, `columns` across and `frameW` by `frameH` each, `width` by `height` as the chart shows
+ * them and each shown its delay in ms */
+export type Frames = {
+  sheet: Texture;
+  columns: number;
+  frameW: number;
+  frameH: number;
+  width: number;
+  height: number;
+  delays: number[];
+  total: number;
+};
+/** what the player draws a chart with besides the notes' art: the files it names once loaded, where its box starts on
+ * a larger canvas, the background when the canvas holds it, and the effects reading it */
+export interface Stage {
+  textures: Map<string, Texture>;
+  gifs: Map<string, Frames>;
+  videos: Map<string, HTMLVideoElement>;
+  x: number;
+  y: number;
+  backdrop?: CanvasImageSource;
+  effects?: Effects;
+}
+// how bright the background is around the box: Phira darkens all of it by 0.3, then the box by the chart's dim. this
+// keeps our 0.3 in the box at Phira's usual dim of 0.6
+export const BACKGROUND = 0.75;
+
+/** the box a chart is drawn in on a W by H canvas, as Phira's play area (resource.rs): its shape, centred, no wider
+ * than the canvas unless forced */
+export function boxOf({ aspect = 16 / 9, forceAspect }: Chart, W: number, H: number) {
+  const shape = forceAspect ? aspect : Math.min(aspect, W / H);
+  const [w, h] = H * shape > W ? [W, W / shape] : [H * shape, H];
+  return [Math.round((W - w) / 2), Math.round((H - h) / 2), Math.trunc(w), Math.trunc(h)] as const;
+}
 
 // plain, then highlighted when another note falls at the same time
 const NOTE_ART = {
@@ -99,9 +139,9 @@ export function loadArt() {
   return artLoading;
 }
 
-function pose(line: Line, t: number, W: number, H: number) {
+function pose(line: Line, t: number, W: number, H: number, x0: number, y0: number) {
   const at = linePose(line, t);
-  return { ...at, x: at.x * W, y: at.y * H };
+  return { ...at, x: at.x * W + x0, y: at.y * H + y0 };
 }
 
 const sized = (events: Segment[] | undefined, t: number) =>
@@ -120,6 +160,14 @@ function look(drawn: Drawn, t: number) {
   };
 }
 
+// the frame a GIF shows once it played p times (Phira's GifFrames)
+function frameAt({ delays, total }: Frames, p: number) {
+  let ms = Math.floor(Math.max(0, p) * total) % total;
+  let i = 0;
+  while (i < delays.length - 1 && ms >= delays[i]!) ms -= delays[i++]!;
+  return i;
+}
+
 // a line's image, its text (the last one that came) or the plain line, in the line's frame
 function drawLine(
   ctx: CanvasRenderingContext2D,
@@ -128,15 +176,32 @@ function drawLine(
   W: number,
   H: number,
   lineColor: string,
-  textures?: Map<string, CanvasImageSource & { width: number; height: number }>,
+  stage?: Stage,
 ) {
   const { alpha, color, sx, sy } = look(drawn, t);
   if (alpha <= 0 || drawn.ui) return;
   ctx.globalAlpha = alpha;
   ctx.scale(sx, sy);
   ctx.fillStyle = color ?? "#fff";
-  const image = drawn.texture && textures?.get(drawn.texture);
-  if (image) {
+  const gif = drawn.gif && drawn.texture ? stage?.gifs.get(drawn.texture) : undefined;
+  const image = drawn.texture && stage?.textures.get(drawn.texture);
+  if (gif) {
+    const i = frameAt(gif, valueAt(segmentAt(drawn.gif!, t), t));
+    const [w, h] = [(gif.width / RPE_W) * W, (gif.height / RPE_W) * W];
+    const [fw, fh] = [gif.frameW, gif.frameH];
+    const column = i % gif.columns;
+    ctx.drawImage(
+      gif.sheet,
+      column * fw,
+      ((i - column) / gif.columns) * fh,
+      fw,
+      fh,
+      -w / 2,
+      -h / 2,
+      w,
+      h,
+    );
+  } else if (image) {
     const [w, h] = [(image.width / RPE_W) * W, (image.height / RPE_W) * W];
     ctx.drawImage(image, -w / 2, -h / 2, w, h);
   } else if (drawn.text) {
@@ -156,6 +221,49 @@ function drawLine(
   }
 }
 
+// the videos playing at t in the box from (x0, y0): cropped to fill it, whole inside it or stretched to it. a black
+// veil under each makes Phira's rgb * (1 - dim) at its alpha over what's below
+function drawVideos(
+  ctx: CanvasRenderingContext2D,
+  videos: Video[],
+  loaded: Map<string, HTMLVideoElement>,
+  t: number,
+  x0: number,
+  y0: number,
+  W: number,
+  H: number,
+) {
+  for (const video of videos) {
+    const element = loaded.get(video.file);
+    const at = t - video.s;
+    // mid-seek a video still shows its last frame
+    if (
+      !element ||
+      (element.readyState < 2 && !element.seeking) ||
+      at < 0 ||
+      at >= element.duration
+    )
+      continue;
+    const alpha = clamp(valueAt(segmentAt(video.alpha, t), t));
+    const dim = clamp(valueAt(segmentAt(video.dim, t), t));
+    const { videoWidth: vw, videoHeight: vh } = element;
+    const fit = video.scale === "fit";
+    const k = (video.scale === "inside" ? Math.min : Math.max)(W / vw, H / vh);
+    const sw = fit ? vw : Math.min(vw, W / k);
+    const sh = fit ? vh : Math.min(vh, H / k);
+    const dw = fit ? W : sw * k;
+    const dh = fit ? H : sh * k;
+    const dx = x0 + (W - dw) / 2;
+    const dy = y0 + (H - dh) / 2;
+    ctx.globalAlpha = alpha * dim && (alpha * dim) / (1 - alpha + alpha * dim);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(dx, dy, dw, dh);
+    ctx.globalAlpha = alpha * (1 - dim);
+    ctx.drawImage(element, (vw - sw) / 2, (vh - sh) / 2, sw, sh, dx, dy, dw, dh);
+  }
+  ctx.globalAlpha = 1;
+}
+
 // the game uses shaders: here enabled areas are a veil (normal xor subtract, like touches), the others an outline
 // that fades in as they appear and brightens just before they enable
 const BLOCK_VEIL = "rgba(255, 255, 255, 0.22)";
@@ -169,15 +277,24 @@ function drawBlocks(
   t: number,
   W: number,
   H: number,
+  x0: number,
+  y0: number,
 ) {
   const shown = blocks.filter((b) => visible(b, t));
   if (!shown.length) return;
   veil ??= document.createElement("canvas");
   [veil.width, veil.height] = [W, H];
   const mask = veil.getContext("2d")!;
-  const place = (c: CanvasRenderingContext2D, p: BlockPose) => {
+  const place = (c: CanvasRenderingContext2D, p: BlockPose, ox: number, oy: number) => {
     const r = (p.rot * Math.PI) / 180;
-    c.setTransform(Math.cos(r), -Math.sin(r), Math.sin(r), Math.cos(r), W / 2 + p.x, H / 2 - p.y);
+    c.setTransform(
+      Math.cos(r),
+      -Math.sin(r),
+      Math.sin(r),
+      Math.cos(r),
+      ox + W / 2 + p.x,
+      oy + H / 2 - p.y,
+    );
   };
   ctx.lineWidth = Math.max(1, H / 360);
   for (const subtract of [false, true])
@@ -186,7 +303,7 @@ function drawBlocks(
       const p = blockPose(b, t, W, H);
       if (enabled(b, t)) {
         mask.globalCompositeOperation = subtract ? "xor" : "source-over";
-        place(mask, p);
+        place(mask, p, 0, 0);
         mask.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       }
       const ready = !enabled(b, t) && t >= b.enableTime - BLOCK_READY && t < b.enableTime;
@@ -194,7 +311,7 @@ function drawBlocks(
       const alpha = (enabled(b, t) ? 0.9 : ready ? 0.6 : 0.3) * shownFor;
       ctx.strokeStyle = `rgb(${BLOCK_EDGE} / ${alpha})`;
       ctx.setLineDash(subtract ? [ctx.lineWidth * 4, ctx.lineWidth * 3] : []);
-      place(ctx, p);
+      place(ctx, p, x0, y0);
       ctx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
     }
   ctx.setLineDash([]);
@@ -203,7 +320,7 @@ function drawBlocks(
   mask.fillStyle = BLOCK_VEIL;
   mask.fillRect(0, 0, W, H);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.drawImage(veil, 0, 0);
+  ctx.drawImage(veil, x0, y0);
 }
 
 function noise(seed: number) {
@@ -282,6 +399,28 @@ function drawHit(
   }
 }
 
+// a sprite times a note's colour, made once per colour: a canvas has no vertex colour
+const tinted = new Map<string, HTMLCanvasElement>();
+function sprite(art: Art, name: keyof Art, tint?: number[]): Texture {
+  if (!tint) return art[name];
+  const key = `${name} ${tint}`;
+  let made = tinted.get(key);
+  if (!made) {
+    const img = art[name];
+    made = document.createElement("canvas");
+    [made.width, made.height] = [img.width, img.height];
+    const c = made.getContext("2d")!;
+    c.drawImage(img, 0, 0);
+    c.globalCompositeOperation = "multiply";
+    c.fillStyle = `rgb(${tint.map((v) => v * 255).join(" ")})`;
+    c.fillRect(0, 0, img.width, img.height);
+    c.globalCompositeOperation = "destination-in";
+    c.drawImage(img, 0, 0);
+    tinted.set(key, made);
+  }
+  return made;
+}
+
 export function drawScene(
   ctx: CanvasRenderingContext2D,
   art: Art,
@@ -290,14 +429,25 @@ export function drawScene(
   W: number,
   H: number,
   play?: Play,
-  textures?: Parameters<typeof drawLine>[6],
+  stage?: Stage,
 ) {
+  const x0 = stage?.x ?? 0;
+  const y0 = stage?.y ?? 0;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, W, H);
+  if (stage?.backdrop) ctx.drawImage(stage.backdrop, 0, 0);
+  else ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+  clip(ctx, chart, x0, y0, W, H);
+  if (chart.dim !== undefined) {
+    ctx.globalAlpha = clamp(chart.dim);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(x0, y0, W, H);
+    ctx.globalAlpha = 1;
+  }
+  if (chart.videos && stage) drawVideos(ctx, chart.videos, stage.videos, t, x0, y0, W, H);
   const unitX = W * UNIT_X;
   const unitY = H * 0.6;
   const k = W / ART_W; // canvas pixels per texture pixel
-  const put = (img: HTMLImageElement, x: number, y: number, wide: number) =>
+  const put = (img: Texture, x: number, y: number, wide: number) =>
     ctx.drawImage(
       img,
       x - (img.width * k * wide) / 2,
@@ -305,15 +455,17 @@ export function drawScene(
       img.width * k * wide,
       img.height * k,
     );
-  const hits: { x: number; y: number; p: number; seed: number; good: boolean }[] = [];
+  const hits: { x: number; y: number; p: number; seed: number; good: boolean; tint?: number[] }[] =
+    [];
   const hitAt = (line: Line, n: Note, when: number, good = false) => {
-    const at = pose(line, when, W, H);
+    const at = pose(line, when, W, H, x0, y0);
     hits.push({
       x: at.x + at.cos * n.x * unitX,
       y: at.y + at.sin * n.x * unitX,
       p: (t - when) / HIT_LIFE,
       seed: noise(when + n.x),
       good,
+      tint: n.hitTint,
     });
   };
   const mods = play?.mods ?? 0;
@@ -324,7 +476,7 @@ export function drawScene(
   // Hidden and Flashlight show a note by how far it is from its line, in screen heights (unitY is 0.6 of one)
   const shown = (y: number) => noteAlpha(mods, y * 0.6, combo);
   // the game draws notes above every line and its image, so all lines go first
-  const poses = chart.order.map((line) => pose(line, t, W, H));
+  const poses = chart.order.map((line) => pose(line, t, W, H, x0, y0));
   chart.order.forEach((line, i) => {
     const { x: lx, y: ly, cos, sin } = poses[i]!;
     const alpha = Math.max(0, Math.min(1, valueAt(segmentAt(line.alpha, t), t)));
@@ -335,7 +487,7 @@ export function drawScene(
       ctx.fillStyle = lineColor;
       ctx.fillRect(-W * 3, -thickness / 2, W * 6, thickness);
     }
-    if (line.drawn) drawLine(ctx, line.drawn, t, W, H, lineColor, textures);
+    if (line.drawn) drawLine(ctx, line.drawn, t, W, H, lineColor, stage);
   });
   ctx.globalAlpha = 1;
   chart.order.forEach((line, i) => {
@@ -343,6 +495,8 @@ export function drawScene(
     const floor = lineFloor(line, t);
     const every = 30 / line.bpm; // holds burst every half beat while held
     const hidden = line.hide?.some((h) => h.s <= t && t < h.e);
+    const { below, control } = line;
+    const tilt = line.incline && Math.sin((valueAt(segmentAt(line.incline, t), t) * Math.PI) / 180);
 
     for (const n of line.notes) {
       const since = t - n.sec;
@@ -361,58 +515,113 @@ export function drawScene(
       } else if (hit !== undefined && n.type !== 3 && t >= hit && t - hit < HIT_LIFE)
         hitAt(line, n, hit, good);
       if (hidden) continue;
-      const fading = play && !n.fake && hit === undefined && since > 0;
+      // a line that isn't a cover (`below`) shows its notes behind it until judged, unfaded, and its fakes go on
+      // past it (Phira's show_below)
+      const fading = play && !n.fake && hit === undefined && since > 0 && !below;
       if (
         fading
           ? since > MISSED_LIFE
           : n.type === 3
             ? since >= n.holdSec
             : n.fake
-              ? since >= 0
-              : hit !== undefined && t >= hit
+              ? since >= 0 && !below
+              : hit !== undefined
+                ? t >= hit
+                : below && judged !== undefined && t >= judged.end
       )
         continue;
+      const offset = n.yOffset ?? 0;
+      // Phira's control lists take the note's distance to its line without its own speed
+      const d = control ? n.fp - floor + (n.type === 3 ? 0 : offset / n.speed) : 0;
+      const pace = control?.speed ? curveAt(control.speed, d) : 1;
       // a note with a visible time shows from that long before its own only
       const seen = -since > (n.visibleTime ?? Number.POSITIVE_INFINITY) ? 0 : (n.alpha ?? 1);
-      ctx.globalAlpha = (fading ? 1 - since / MISSED_LIFE : 1) * seen;
-      const wide = n.size ?? 1;
+      ctx.globalAlpha =
+        (fading ? 1 - since / MISSED_LIFE : 1) *
+        seen *
+        (control?.alpha ? curveAt(control.alpha, d) : 1);
+      const wide = (n.size ?? 1) * (control?.size ? curveAt(control.size, d) : 1);
       const noteW = NOTE_W * k * wide;
-      const offset = n.yOffset ?? 0;
       // notes below the line are drawn in a frame turned by 180 degrees, so "up" always points away from the line
       const sign = n.above ? 1 : -1;
       const x = sign * n.x * unitX;
       ctx.setTransform(sign * cos, sign * sin, -sign * sin, sign * cos, lx, ly);
       if (n.type === 3) {
-        const head = since >= 0 ? 0 : n.fp - floor;
-        const tail = (since >= 0 ? -since * n.speed : head) + n.holdSec * n.speed;
-        if (head < -0.001 && since < 0) continue; // behind its line: hidden until it comes round
+        const from = since >= 0 ? 0 : n.fp - floor;
+        const head = from * pace;
+        const tail = ((since >= 0 ? -since * n.speed : from) + n.holdSec * n.speed) * pace;
+        if (head < -0.001 && since < 0 && !below) continue; // behind its line: hidden until it comes round
         ctx.globalAlpha *= shown(head);
         const bottom = -(head + offset) * unitY;
         const top = -(tail + offset) * unitY;
         const cap = HOLD_CAP * k;
         const bodyW = (n.multi ? HOLD_BODY_HL_W : NOTE_W) * k * wide;
         ctx.drawImage(
-          art[n.multi ? "hold-body-hl" : "hold-body"],
+          sprite(art, n.multi ? "hold-body-hl" : "hold-body", n.tint),
           x - bodyW / 2,
           top,
           bodyW,
           bottom - top,
         );
-        ctx.drawImage(art["hold-end"], x - noteW / 2, top - cap, noteW, cap);
-        if (since < 0) put(art[n.multi ? "hold-head-hl" : "hold-head"], x, bottom + cap / 2, wide);
+        ctx.drawImage(sprite(art, "hold-end", n.tint), x - noteW / 2, top - cap, noteW, cap);
+        if (since < 0)
+          put(
+            sprite(art, n.multi ? "hold-head-hl" : "hold-head", n.tint),
+            x,
+            bottom + cap / 2,
+            wide,
+          );
         continue;
       }
-      const y = (n.fp - floor) * n.speed;
-      if (y < -0.001 && !fading) continue;
+      const y = (n.fp - floor) * n.speed * pace;
+      if (y < -0.001 && !fading && !below) continue;
       ctx.globalAlpha *= shown(y);
-      put(art[NOTE_ART[n.type]![n.multi ? 1 : 0]], x, -(y + offset) * unitY, wide);
+      // Phira moves a tap, drag or flick along its line by its control and by the line's tilt
+      const along =
+        (control?.x ? curveAt(control.x, d) : 1) * (tilt ? 1 - 1.5 * tilt * (y + offset) : 1);
+      put(
+        sprite(art, NOTE_ART[n.type]![n.multi ? 1 : 0], n.tint),
+        x * along,
+        -(y + offset) * unitY,
+        wide,
+      );
     }
   });
   ctx.globalAlpha = 1;
-  drawBlocks(ctx, chart.blocks, t, W, H);
+  drawBlocks(ctx, chart.blocks, t, W, H, x0, y0);
+  stage?.effects?.run(ctx, t, false, x0, y0, W, H);
   for (const hit of hits)
-    drawHit(ctx, hit.x, hit.y, hit.p, HIT_SCALE * k, hit.seed, hit.good ? GOOD_TINT : HIT_TINT);
+    drawHit(
+      ctx,
+      hit.x,
+      hit.y,
+      hit.p,
+      HIT_SCALE * k,
+      hit.seed,
+      hit.tint
+        ? hit.tint.map((c) => Math.round(c * 255)).join(" ")
+        : hit.good
+          ? GOOD_TINT
+          : HIT_TINT,
+    );
   ctx.globalAlpha = 1;
+  if (chart.aspect) ctx.restore();
+}
+
+// a chart giving its shape is drawn inside its box only, as Phira draws it in a viewport. restored by the caller
+function clip(
+  ctx: CanvasRenderingContext2D,
+  chart: Chart,
+  x: number,
+  y: number,
+  W: number,
+  H: number,
+) {
+  if (!chart.aspect) return;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, W, H);
+  ctx.clip();
 }
 
 function drawCredit(ctx: CanvasRenderingContext2D, x: number, baseline: number, size: number) {
@@ -438,6 +647,20 @@ function drawCredit(ctx: CanvasRenderingContext2D, x: number, baseline: number, 
   ctx.restore();
 }
 
+// where Phira turns a part of the HUD a line stands for and, unless the chart has its fix (uiFix: it scales where it
+// turns), where it scales it: fractions of the part's box across and down (scene/game.rs)
+const PIVOTS: Record<UiPart, readonly [number, number, number, number]> = {
+  pause: [0, 0, 0.5, 0.5],
+  score: [1, 0, 0.5, 0.5],
+  combonumber: [0.5, 0.5, 0.5, 0.5],
+  combo: [0.5, 0.5, 0.5, 0.5],
+  name: [0, 1, 0.5, 0.5],
+  level: [1, 1, 0.5, 0.5],
+  bar: [0, 0.5, 0, 0.5],
+};
+
+type Box = [left: number, top: number, right: number, bottom: number];
+
 export function drawHud(
   ctx: CanvasRenderingContext2D,
   chart: Chart,
@@ -448,77 +671,132 @@ export function drawHud(
   title: string,
   level: string,
   play?: Play,
+  stage?: Stage,
 ) {
   const px = H / 1080;
   const right = W / px;
   const state = play?.state(t);
-  // a part of the HUD a line stands for moves, turns, scales and fades with it, around (x, y)
-  const part = (name: UiPart, x: number, y: number, draw: () => void) => {
-    const line = chart.lines.findLast((l) => l.drawn?.ui === name);
-    if (!line) return draw();
+  // a part of the HUD a line stands for moves, turns, scales and fades with it, and takes its colour but the bar
+  const part = (name: UiPart, [l, top, r, bottom]: Box, draw: () => void) => {
+    const line = chart.ui![name]!;
     const at = linePose(line, t);
-    const { alpha, sx, sy } = look(line.drawn!, t);
+    const { alpha, color, sx, sy } = look(line.drawn!, t);
+    const [tx, ty, gx, gy] = PIVOTS[name];
+    const turnX = l + (r - l) * tx;
+    const turnY = top + (bottom - top) * ty;
+    const growX = chart.uiFix ? turnX : l + (r - l) * gx;
+    const growY = chart.uiFix ? turnY : top + (bottom - top) * gy;
     ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate((at.x - 0.5) * W + x * px, (at.y - 0.5) * H + y * px);
-    ctx.transform(at.cos * sx, at.sin * sx, -at.sin * sy, at.cos * sy, 0, 0);
-    ctx.translate(-x * px, -y * px);
+    if (color) ctx.fillStyle = color;
+    ctx.translate((at.x - 0.5) * W + turnX, (at.y - 0.5) * H + turnY);
+    ctx.transform(at.cos, at.sin, -at.sin, at.cos, 0, 0);
+    ctx.translate(growX - turnX, growY - turnY);
+    ctx.scale(sx, sy);
+    ctx.translate(-growX, -growY);
     draw();
     ctx.restore();
   };
   const combo = state ? state.combo : countUpTo(chart.judged, t, (x) => x);
+  type Options = { family?: string; maxWidth?: number };
   const text = (
     str: string,
     x: number,
     y: number,
     size: number,
     align: CanvasTextAlign,
-    { family = HUD_FONT, maxWidth }: { family?: string; maxWidth?: number } = {},
+    { family = HUD_FONT, maxWidth }: Options = {},
   ) => {
     ctx.font = `${size * px}px ${family}`;
     ctx.textAlign = align;
     if (maxWidth) ctx.fillText(str, x * px, y * px, maxWidth * px);
     else ctx.fillText(str, x * px, y * px);
   };
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  // a text of the HUD, after what `before` draws, which a line may stand for
+  const words = (
+    name: UiPart,
+    str: string,
+    x: number,
+    y: number,
+    size: number,
+    align: CanvasTextAlign,
+    options?: Options,
+    before?: () => void,
+  ) => {
+    if (!chart.ui?.[name]) {
+      before?.();
+      return text(str, x, y, size, align, options);
+    }
+    ctx.font = `${size * px}px ${options?.family ?? HUD_FONT}`;
+    ctx.textAlign = align;
+    const m = ctx.measureText(str);
+    // a text past its max width is squeezed toward where it's aligned
+    const k = Math.min(1, ((options?.maxWidth ?? Number.POSITIVE_INFINITY) * px) / m.width);
+    const box: Box = [
+      x * px - m.actualBoundingBoxLeft * k,
+      y * px - m.actualBoundingBoxAscent,
+      x * px + m.actualBoundingBoxRight * k,
+      y * px + m.actualBoundingBoxDescent,
+    ];
+    part(name, box, () => {
+      before?.();
+      text(str, x, y, size, align, options);
+    });
+  };
+  const x0 = stage?.x ?? 0;
+  const y0 = stage?.y ?? 0;
+  ctx.setTransform(1, 0, 0, 1, x0, y0);
+  clip(ctx, chart, 0, 0, W, H);
   ctx.globalAlpha = 1;
   const progress = W * Math.min(1, Math.max(0, t / duration));
-  part("bar", 0, 5.5, () => {
+  const bar = () => {
     ctx.fillStyle = "rgb(145 145 145 / 0.88)";
     ctx.fillRect(0, 0, progress, 11 * px);
     ctx.fillStyle = "#fff";
     ctx.fillRect(progress - 2 * px, 0, 2 * px, 11 * px); // the progress bar's tip
-  });
+  };
+  if (chart.ui?.bar) part("bar", [0, 0, W, 11 * px], bar);
+  else bar();
   ctx.fillStyle = "#fff";
   ctx.textBaseline = "alphabetic";
   const mods = play?.mods ?? 0;
-  part("score", right - 40.5, 79.2, () =>
-    text(
-      score7(state ? totalOf(state.score, mods) : (1_000_000 * combo) / chart.noteCount),
-      right - 40.5,
-      79.2,
-      60.6,
-      "right",
-    ),
+  words(
+    "score",
+    score7(state ? totalOf(state.score, mods) : (1_000_000 * combo) / chart.noteCount),
+    right - 40.5,
+    79.2,
+    60.6,
+    "right",
   );
-  // title and level stop short of the center, where the watermark is
-  part("name", 48.4, 1043, () => {
-    ctx.fillRect(30 * px, 1009 * px, 7 * px, 36 * px); // bar before the title
-    text(title, 48.4, 1043, 42.7, "left", { maxWidth: right / 2 - 190 });
-  });
-  part("level", right - 43.2, 1041, () =>
-    text(level, right - 43.2, 1041, 37.75, "right", { maxWidth: right / 2 - 190 }),
+  // the game's pause button, drawn only for a line standing for it: Phira's two bars, in its units of half the width
+  if (chart.ui?.pause) {
+    const unit = (right / 2) * px;
+    const [w, h, middle, top] = [0.015 * unit, 0.048 * unit, 0.06 * unit, 37.8 * px];
+    part("pause", [middle - 1.5 * w, top, middle + 1.5 * w, top + h], () => {
+      ctx.fillRect(middle - 1.5 * w, top, w, h);
+      ctx.fillRect(middle + 0.5 * w, top, w, h);
+    });
+  }
+  // title and level stop short of the center, where the watermark is. a bar comes before the title
+  words("name", title, 48.4, 1043, 42.7, "left", { maxWidth: right / 2 - 190 }, () =>
+    ctx.fillRect(30 * px, 1009 * px, 7 * px, 36 * px),
   );
+  words("level", level, right - 43.2, 1041, 37.75, "right", { maxWidth: right / 2 - 190 });
   drawCredit(ctx, (right / 2) * px, 1041 * px, 30 * px);
   if (combo >= 3) {
-    part("combonumber", right / 2, 80, () => text(String(combo), right / 2, 80, 82, "center"));
-    part("combo", right / 2, 117.4, () =>
-      text("combo", right / 2, 117.4, 39, "center", { family: "Saira, sans-serif" }),
-    );
+    words("combonumber", String(combo), right / 2, 80, 82, "center");
+    words("combo", "combo", right / 2, 117.4, 39, "center", { family: "Saira, sans-serif" });
   }
   if (play && state) drawJudgements(ctx, play, state, t, px, right, text);
   activeMods(mods).forEach(([, id, , , kind], i) => {
-    ctx.setTransform(MOD.size * px, 0, 0, MOD.size * px, (MOD.x + i * MOD.step) * px, MOD.y * px);
+    ctx.setTransform(
+      MOD.size * px,
+      0,
+      0,
+      MOD.size * px,
+      x0 + (MOD.x + i * MOD.step) * px,
+      y0 + MOD.y * px,
+    );
     ctx.fillStyle = MOD_COLORS[kind]!;
     ctx.beginPath();
     ctx.roundRect(0, 0, 1, 1, 0.15);
@@ -528,14 +806,15 @@ export function drawHud(
       0,
       0,
       (MOD.size * px) / 30,
-      (MOD.x + i * MOD.step + MOD.size / 10) * px,
-      (MOD.y + MOD.size / 10) * px,
+      x0 + (MOD.x + i * MOD.step + MOD.size / 10) * px,
+      y0 + (MOD.y + MOD.size / 10) * px,
     );
     ctx.strokeStyle = "#06202b";
     ctx.lineWidth = 2;
     ctx.lineCap = ctx.lineJoin = "round";
     ctx.stroke(modPath(id));
   });
+  if (chart.aspect) ctx.restore();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
 }
 

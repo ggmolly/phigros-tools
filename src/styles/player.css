@@ -115,7 +115,7 @@
 }
 .chart-player-stage img {
   object-fit: cover;
-  filter: blur(0.625rem) brightness(0.3);
+  filter: blur(0.625rem) brightness(var(--brightness, 0.3));
   transform: scale(1.05);
 }
 .chart-player-stage canvas {

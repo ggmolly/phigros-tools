@@ -7,7 +7,15 @@ import { Page } from "../components/chrome";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
-import { FAN_SITES, fanDifficulty, fanFile, fanSource, texturesOf } from "../fancharts";
+import {
+  FAN_SITES,
+  type Files,
+  fanDifficulty,
+  fanFile,
+  fanSource,
+  filesAt,
+  keptName,
+} from "../fancharts";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { judge } from "../judge";
@@ -141,7 +149,7 @@ function ReplayPage() {
   const [chart, setChart] = useState<{
     raw: RawChart;
     parsed: Chart;
-    textures?: Record<string, string>;
+    files?: Files;
   }>();
   const { fan } = info;
   const file = on.chart;
@@ -163,12 +171,10 @@ function ReplayPage() {
         setChart({
           raw,
           parsed: parseChart(raw),
-          textures:
+          files:
             hash === undefined
               ? undefined
-              : Object.fromEntries(
-                  texturesOf(raw).map((name, place) => [name, fanFile(hash, `tex-${place}.png`)]),
-                ),
+              : filesAt(raw, (kind, _, place) => fanFile(hash, keptName(kind, place))),
         });
       })
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));
@@ -279,7 +285,7 @@ function ReplayPage() {
           music={on.music}
           title={on.title}
           level={`${level}  Lv.${Math.floor(on.constant)}`}
-          textures={chart.textures}
+          files={chart.files}
           overlay={overlay}
           play={play}
           chartKey={fan ? fan.file : `${info.song}.${level}`}

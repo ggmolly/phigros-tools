@@ -14,6 +14,20 @@ export function passed(
     each(hits[i]!);
 }
 
+// how far a video may drift from the clock before it's sought, in seconds: a seek takes a while, as it decodes from
+// the last keyframe (the site keeps one every half second)
+const DRIFT = 0.25;
+
+// keeps a video at `at` seconds of itself while the clock runs at `rate`, still while it doesn't or the video is out
+export function follow(video: HTMLVideoElement, at: number, playing: boolean, rate: number) {
+  const within = at >= 0 && at < video.duration;
+  if (playing && within) {
+    if (video.playbackRate !== rate) video.playbackRate = rate;
+    if (video.paused) video.play().catch(() => undefined);
+  } else if (!video.paused) video.pause();
+  if (within && !video.seeking && Math.abs(video.currentTime - at) > DRIFT) video.currentTime = at;
+}
+
 // follows the music while it plays. with no music, or when the browser refuses to play it until a click, time
 // runs on a wall clock at `rate`
 export class Clock {
