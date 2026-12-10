@@ -1,5 +1,21 @@
+import {
+  apply,
+  cut,
+  DRIFT,
+  type Have,
+  type Meta,
+  type Op,
+  outcome,
+  type Project,
+  SAY_EVERY,
+  type Side,
+  snapshot,
+  TICK,
+  type Transport,
+  transportOff,
+  transportTarget,
+} from "./coo";
 import { songHash } from "./editor/audio";
-import { apply, CHILDREN, head, type Meta, type Op, type Project } from "./editor/project";
 import { emptyProject } from "./editor/projects";
 import { BURST, type Desk, DOMAIN, type EditorError, MAX_AUDIO, PART } from "./editor-pair";
 import type { Signer } from "./phigrospp";
@@ -7,30 +23,6 @@ import type { Clock } from "./player/clock";
 
 // the editor's end of its link with the game, ported message for message by link.lua: see the wiki's Editor.md
 // it can also play the game's end, to try the link with two windows
-
-export type Side = "game" | "window";
-
-// `id` is "" for none, `ahead` counts the transactions the server didn't ack yet
-export interface Have {
-  id: string;
-  name: string;
-  edited: number;
-  count: number;
-  n: number;
-  dirty: boolean;
-  ahead: number;
-}
-
-// the song is at `at` seconds when the game's clock says `time` ms
-interface Transport {
-  v: number;
-  playing: boolean;
-  at: number;
-  time: number;
-  rate: number;
-  sound: Side;
-  test: boolean;
-}
 
 export interface Action {
   playing?: boolean;
@@ -90,74 +82,11 @@ type Message =
   | { t: "want"; hash: string; from: number }
   | { t: "none"; hash: string };
 
-// characters of JSON per message, a longer op goes alone (`MAX_MESSAGE`)
-const TEXT = 12_000;
-const TICK = 250;
 // pings at each link then every PING_EVERY ms, the clock offset comes from the fastest of the last SAMPLES
 const PINGS = 5;
 const PING_EVERY = 10_000;
 const SAMPLES = 8;
-// seconds a playing follower may drift before it seeks, or the sound's owner before it corrects
-const JUMP = 0.25;
-const DRIFT = 0.02;
-// min ms between two playback states sent, so a drag stays far under the relay's message limit
-const SAY_EVERY = 100;
 const FATAL: EditorError[] = ["auth", "no-profile", "full", "elsewhere"];
-
-// both ends compute the same outcome from the two `have`
-type Outcome =
-  | { do: "live" }
-  | { do: "open"; by: Side }
-  | { do: "ask"; what: "project" | "version" }
-  | { do: "snap"; from: Side };
-
-function outcome(game: Have, window: Have): Outcome {
-  if (!game.id && !window.id) return { do: "live" };
-  if (!game.id || !window.id) return { do: "open", by: game.id ? "window" : "game" };
-  if (game.id !== window.id) return { do: "ask", what: "project" };
-  // cold: changes made unpaired or before a reload, whose transactions are gone
-  const cold = (have: Have) => have.dirty && !have.ahead;
-  if (game.n === window.n) {
-    if (!cold(game) && !cold(window)) return { do: "live" };
-    if (cold(game) && !window.dirty) return { do: "snap", from: "game" };
-    if (cold(window) && !game.dirty) return { do: "snap", from: "window" };
-  } else {
-    const [high, low]: [Side, Have] = game.n > window.n ? ["game", window] : ["window", game];
-    if (!cold(low)) return { do: "snap", from: high };
-  }
-  return { do: "ask", what: "version" };
-}
-
-// each message must be valid alone
-function cut(ops: Op[]): Op[][] {
-  const parts: Op[][] = [[]];
-  let size = 0;
-  for (const op of ops) {
-    const length = JSON.stringify(op).length + 1;
-    if (size + length > TEXT && parts.at(-1)!.length) {
-      parts.push([]);
-      size = 0;
-    }
-    parts.at(-1)!.push(op);
-    size += length;
-  }
-  return parts;
-}
-
-// ops that build the whole project from `blank`
-function snapshot(doc: Project): Op[] {
-  const root = Object.entries(doc).filter(([k]) => !["v", "id", "bpm", "lines"].includes(k));
-  return [
-    ...root.map(([k, v]): Op => ({ op: "set", id: "root", k, v })),
-    ...doc.bpm.map((v): Op => ({ op: "put", list: "bpm", v })),
-    ...doc.lines.flatMap((line): Op[] => [
-      { op: "put", list: "lines", v: head(line) },
-      ...CHILDREN.flatMap((list) =>
-        line[list].map((v): Op => ({ op: "put", list, in: line.id, v })),
-      ),
-    ]),
-  ];
-}
 
 // the tab's own id, kept across reloads so that it finds its seat again. it is only stored while the page unloads, so
 // a duplicated tab, which copies the storage of a live one, makes its own
@@ -550,10 +479,8 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
     if (clock.rate !== transport.rate) clock.setRate(transport.rate);
     if (transport.playing && !clock.playing) void clock.play();
     if (!transport.playing && clock.playing) clock.pause();
-    const target = transport.playing
-      ? transport.at + ((gameNow() - transport.time) / 1000) * transport.rate
-      : transport.at;
-    if (Math.abs(clock.now() - target) > (transport.playing ? JUMP : 0.001)) clock.seek(target);
+    const now = gameNow();
+    if (transportOff(transport, clock.now(), now)) clock.seek(transportTarget(transport, now));
     clock.setVolume(!linked || transport.sound === as ? 1 : 0);
   }
 
@@ -566,7 +493,7 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
     }
     if (transport.sound !== as) return follow();
     if (!transport.playing) return;
-    const said = transport.at + ((gameNow() - transport.time) / 1000) * transport.rate;
+    const said = transportTarget(transport, gameNow());
     const at = host.clock.now();
     if (Math.abs(at - said) <= DRIFT) return;
     transport = { ...transport, at, time: gameNow() };

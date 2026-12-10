@@ -1,5 +1,5 @@
+import { META, type Project } from "../coo";
 import { database } from "../store";
-import { META, type Project } from "./project";
 
 export interface ProjectRow {
   id: string;

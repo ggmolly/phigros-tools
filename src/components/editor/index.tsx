@@ -1,6 +1,6 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { apply, type Project } from "../../editor/project";
+import { apply, type Project, type Session, type Side, session } from "../../coo";
 import {
   emptyProject,
   loadFile,
@@ -9,8 +9,7 @@ import {
   type ProjectFile,
   saveProject,
 } from "../../editor/projects";
-import { type Session, session } from "../../editor/session";
-import { type Link as EditorLink, type Host, link, type Side } from "../../editor-link";
+import { type Link as EditorLink, type Host, link } from "../../editor-link";
 import { Clock } from "../../player/clock";
 import { useSave } from "../../save-context";
 import { EditorText, useEditorT } from "./context";
@@ -83,7 +82,8 @@ function Shell({ id }: { id: string }) {
       save.later();
     });
     s.select([], doc.lines[0]?.id);
-    const h: Held = { ...marks, s, doc };
+    // the session's mirror: a project read from storage is unknown to coo, which loads it in `session`
+    const h: Held = { ...marks, s, doc: s.state.doc };
     held.current = h;
     setOpen((was) => {
       const kept: Partial<Open> = typeof was === "object" && was.id === doc.id ? was : {};
@@ -106,9 +106,12 @@ function Shell({ id }: { id: string }) {
     },
     remote(ops) {
       const h = held.current!;
-      h.doc = apply(h.doc, ops).doc;
-      h.edited = Date.now();
+      // no gesture under way: the committed document is the session's, else it is copied
+      const idle = h.doc === h.s.state.doc;
+      if (!idle) h.doc = apply(h.doc, ops).doc;
       h.s.remote(ops);
+      if (idle) h.doc = h.s.state.doc;
+      h.edited = Date.now();
       save.later();
     },
     load(doc) {

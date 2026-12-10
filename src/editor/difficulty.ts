@@ -1,5 +1,5 @@
 import { LEVELS, type LevelName } from "../modules";
-import { type Chart, linePose, segmentAt } from "../player/chart";
+import { type Chart, linePose, lineSpeed } from "../player/chart";
 import model from "./difficulty.json";
 
 // estimates a chart's constant from note density, length, reading difficulty and off-beat notes
@@ -26,7 +26,7 @@ export function onsets(chart: Chart): Onset[] {
         type: n.type - 1,
         // a line turned upside down sends its notes from below
         below: +((n.above ? 1 : -1) * linePose(line, n.sec).cos < 0),
-        slow: +(n.speed * (segmentAt(line.speed, n.sec)?.v ?? 0) <= SCREEN / SLOW),
+        slow: +(n.speed * lineSpeed(line, n.sec) <= SCREEN / SLOW),
         off: +(Math.round((n.sec * line.bpm) / 1.875) % BEAT !== 0),
       },
     })),

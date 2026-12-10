@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import type { Link as EditorLink, Have, LinkState, Side } from "../../editor-link";
+import type { Have, Side } from "../../coo";
+import type { Link as EditorLink, LinkState } from "../../editor-link";
 import type { DeskWindow } from "../../editor-pair";
 import { useFormat, useLocale } from "../../i18n";
 import { useEditorT } from "./context";

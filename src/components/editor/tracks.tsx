@@ -1,16 +1,23 @@
 import { useRef } from "react";
-import { ease } from "../../coo";
-import { makeEvent, move, moveEdge, remove, valueAt } from "../../editor/edit";
 import {
   type Ev,
+  ease,
   type Id,
   type Line,
+  type Mark,
+  makeEvent,
+  move,
+  moveEdge,
   newId,
   type Op,
+  remove,
+  secOf,
+  snap,
   TRACKS,
   type Track,
-} from "../../editor/project";
-import { type Mark, secOf, snap, tickOf } from "../../editor/time";
+  tickOf,
+  valueAt,
+} from "../../coo";
 import { type Axis, axis, drawGrid, drawPlayhead } from "./axis";
 import { fit, hold, useEditor, useEditorT, useFrame } from "./context";
 

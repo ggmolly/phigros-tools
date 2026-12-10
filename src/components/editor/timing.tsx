@@ -7,10 +7,10 @@ import {
   removeBpm,
   setBpm,
   setOffset,
+  TPB,
   tapBpm,
-} from "../../editor/edit";
-import { TPB } from "../../editor/project";
-import { tickOf } from "../../editor/time";
+  tickOf,
+} from "../../coo";
 import { Group } from "../primitives";
 import { useEditor, useEditorT, useFrame } from "./context";
 import { Field, numeric } from "./inspector";

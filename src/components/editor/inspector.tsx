@@ -1,8 +1,22 @@
 import { useId, useState } from "react";
-import { EASES, ease } from "../../coo";
-import { flipSide, moveEdge, setEvents, setHold, setSpeed, setType, setX } from "../../editor/edit";
-import { type Ev, type Note, type Op, type Project, TPB, TRACKS } from "../../editor/project";
-import { round } from "../../editor/time";
+import {
+  EASES,
+  type Ev,
+  ease,
+  flipSide,
+  moveEdge,
+  type Note,
+  type Op,
+  type Project,
+  round,
+  setEvents,
+  setHold,
+  setSpeed,
+  setType,
+  setX,
+  TPB,
+  TRACKS,
+} from "../../coo";
 import { Group } from "../primitives";
 import { useEditor, useEditorT } from "./context";
 

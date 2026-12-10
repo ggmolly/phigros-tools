@@ -1,6 +1,5 @@
 import { type PointerEvent, useRef, useState } from "react";
-import { editableAt, setValueAt, valueAt } from "../../editor/edit";
-import { tickOf } from "../../editor/time";
+import { editableAt, setValueAt, tickOf, valueAt } from "../../coo";
 import { linePose } from "../../player/chart";
 import { hold, useEditor } from "./context";
 

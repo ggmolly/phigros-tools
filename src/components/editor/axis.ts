@@ -1,5 +1,4 @@
-import { TPB } from "../../editor/project";
-import { gridOf, type Mark, secOf, tickOf } from "../../editor/time";
+import { gridOf, type Mark, secOf, TPB, tickOf } from "../../coo";
 import type { View } from "./context";
 
 /** where the playhead stays, from the top */

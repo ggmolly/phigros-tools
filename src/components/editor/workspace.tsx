@@ -6,11 +6,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { bake } from "../../editor/bake";
-import { TPB } from "../../editor/project";
-import { secOf, tempo, tickOf } from "../../editor/time";
-import { verify } from "../../editor/verify";
-import type { Link as EditorLink, Side } from "../../editor-link";
+import { bake, type Side, secOf, TPB, tempo, tickOf, verify } from "../../coo";
+import type { Link as EditorLink } from "../../editor-link";
 import { parseChart } from "../../player/chart";
 import { type Clock, passed, stepped } from "../../player/clock";
 import { HitSounds } from "../../player/hit-sounds";
