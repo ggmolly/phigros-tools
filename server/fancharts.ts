@@ -2,9 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, linkSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { and, count, desc, eq, gt, inArray, like, lt, ne, sql } from "drizzle-orm";
 import { chapterFolder } from "../src/catalog";
-import type { RawChart, ReplayHeader } from "../src/coo";
-import { official } from "../src/fan/chart";
-import { g9 } from "../src/fan/rpe";
+import { convertFan, decodePhc, type RawChart, type ReplayHeader } from "../src/coo";
 import {
   FAN_LEVELS,
   type FanChart,
@@ -16,7 +14,6 @@ import {
   type KeptGif,
   keptName,
 } from "../src/fancharts";
-import { decodePhc, encodePhc } from "../src/player/phc";
 import type { PlayedChart, ReplayInfo } from "../src/plays";
 import { cached, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
@@ -29,7 +26,7 @@ import { byTiming, PASSED, sharper, told } from "./replays";
 import { activity, fan_bests, fan_charts, fan_replays, players } from "./schema";
 
 // fan charts (PhiZone, Phira) rank on leaderboards of their own. the site knows one from the first replay naming
-// it: the worker gets its file from its site, converts it like the game did (src/fan/) and keeps the .phc here to
+// it: the worker gets its file from its site, converts it like the game does (coo) and keeps the .phc here to
 // judge replays on, with what the site's player shows a replay of it with (see `keep`)
 export const FAN_DIR = "./data/fancharts";
 mkdirSync(FAN_DIR, { recursive: true });
@@ -49,10 +46,10 @@ interface Media {
   file: (name: string) => ReturnType<Piece>;
 }
 
-// what a site says of a chart: its text, its file, and how the file becomes a chart
+// what a site says of a chart: its text, its file, and how the file becomes a .phc
 interface Listed extends Omit<FanChart, "board" | "site" | "chart"> {
   file: () => Promise<Uint8Array>;
-  convert: (file: Uint8Array) => RawChart;
+  convert: (file: Uint8Array) => Uint8Array;
   media: (file: Uint8Array) => Media;
 }
 
@@ -112,7 +109,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
           difficulty: c.difficulty,
           cover: c.song.illustration ?? "",
           // 1 is PEC, else the file tells
-          convert: (file) => official(file, { pec: c.format === 1 }),
+          convert: (file) => convertFan(file, { pec: c.format === 1 }).phc,
           media: () => ({
             song: () => got(c.song.file),
             cover: () => got(c.song.illustration),
@@ -154,16 +151,14 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
             if (!held.has(info.music)) throw new Error("its .pez has no song");
             if (!held.has(info.illustration)) throw new Error("its .pez has no picture");
             const extra = file("extra.json");
-            const chart = official(source, {
+            return convertFan(source, {
               info,
+              offset: Number(info.offset) || 0,
               // as Phira reads it: a BOM makes it invalid
               extra: extra && new TextDecoder("utf-8", { ignoreBOM: true }).decode(extra),
               file,
               has: (name) => held.has(name),
-            });
-            const offset = Number(info.offset) || 0;
-            if (offset) chart.offset = g9(chart.offset + offset);
-            return chart;
+            }).phc;
           },
           media(pez) {
             const info = manifest(pez);
@@ -199,7 +194,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
               level,
               difficulty: chart.difficulty ?? 0,
               cover: `${chapterFolder(id)}thumb.avif`,
-              convert: decodePhc,
+              convert: (file) => file,
               media: () => ({
                 song: dir + song.music,
                 cover: dir + song.cover,
@@ -455,7 +450,8 @@ async function fetched(site: FanSite, id: string, hash: string) {
     throw new Refused("Its site has another version of this chart");
   const { file: _, convert, media, ...text } = listed;
   try {
-    return { chart: convert(file), text, media: media(file) };
+    const phc = convert(file);
+    return { phc, chart: decodePhc(phc), text, media: media(file) };
   } catch (error) {
     throw new Refused(`Its file can't be converted: ${(error as Error).message}`);
   }
@@ -467,9 +463,9 @@ async function have(site: FanSite, id: string, hash: string) {
     .from(fan_charts)
     .where(eq(fan_charts.hash, hash));
   if (known && existsSync(fanPath(hash))) return known.board;
-  const { chart, text, media } = await fetched(site, id, hash);
+  const { phc, chart, text, media } = await fetched(site, id, hash);
   const board = boardOf(chart);
-  await Bun.write(fanPath(hash), encodePhc(chart));
+  await Bun.write(fanPath(hash), phc);
   await db
     .insert(fan_charts)
     .values({

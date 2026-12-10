@@ -1,10 +1,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import { and, eq } from "drizzle-orm";
 import { catalogManifest, gameSongId } from "../src/catalog";
-import { decodeReplay, Mod, type ReplayFrame, type ReplayHeader, rateOf } from "../src/coo";
-import { judge, timingAccuracy } from "../src/judge";
-import { modChart } from "../src/modifiers";
-import { decodePhc } from "../src/player/phc";
+import {
+  createJudge,
+  judge,
+  Mod,
+  REPLAY_SIGNED,
+  type ReplayFrame,
+  type ReplayHeader,
+  type Result,
+  rateOf,
+  replayHeader,
+  timingAccuracy,
+} from "../src/coo";
 import { topics } from "../src/topics";
 import { HOUR } from "./cache";
 import { challenging, expireChallenges, type Settled, settle, settleFan } from "./challenges";
@@ -50,16 +58,22 @@ function pace(frames: ReplayFrame[]) {
 }
 const PACE = 0.02;
 
-// a replay played again on a chart file, and whether it gives the result its header says
-function replayOn(
-  chart: string,
+type Fields = readonly (typeof RESULT)[number][];
+interface Compared {
+  same: boolean;
+  recorded: Record<string, number>;
+  replayed: Record<string, number>;
+  timing: number | null;
+}
+
+// a replay played again, and whether it gives the result its header says
+function compare(
   header: ReplayHeader,
   frames: ReplayFrame[],
-  fields: readonly (typeof RESULT)[number][] = RESULT,
-) {
-  const { mods, seed, mirror } = header;
-  const played = modChart(decodePhc(new Uint8Array(readFileSync(chart))), mods, seed, mirror === 1);
-  const judged = judge(played, frames, header);
+  judged: Result,
+  fields: Fields = RESULT,
+): Compared {
+  const { mods } = header;
   const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
   const replayed = Object.fromEntries(fields.map((field) => [field, judged[field]]));
   // Sudden Death and Perfect end at their first bad or good, so no real replay has one
@@ -72,33 +86,41 @@ function replayOn(
   return { same, recorded, replayed, timing: timingAccuracy(judged.hits, mods) };
 }
 
-// a replay of a chart of the game. returns a string when it can't be judged yet
+// an upload played again on a chart file
+function replayOn(chart: string, data: Uint8Array) {
+  const { header, frames, result } = judge(readFileSync(chart), data, true);
+  return compare(header, frames, result);
+}
+
+// a replay of a chart of the game, played again by `play` on its file. returns a string when it can't be judged yet
 function replay(
   song: string,
   level: string,
   header: ReplayHeader,
-  frames: ReplayFrame[],
-  fields?: readonly (typeof RESULT)[number][],
+  play: (chart: string) => Compared,
 ) {
   const chart = `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`;
   if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
-  const judged = replayOn(chart, header, frames, fields);
+  const judged = play(chart);
   // the chart of another game version may have changed since
   if (!judged.same && header.game !== catalogManifest.gameVersion)
     return `Played on game ${header.game}, its result differs on the site's ${catalogManifest.gameVersion}`;
   return judged;
 }
 
-const read = (sha256: string) =>
-  decodeReplay(new Uint8Array(readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`)), true);
+// an upload and its header
+function read(sha256: string) {
+  const data = readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`);
+  return { data, header: replayHeader(data.subarray(0, -REPLAY_SIGNED)) };
+}
 
 async function verify(sha256: string): Promise<string | undefined> {
   const [row] = await db.select().from(replays).where(eq(replays.sha256, sha256));
   if (row?.status !== "pending") return;
   const { key, song, level } = row;
   const began = performance.now();
-  const { header, frames } = read(sha256);
-  const judged = replay(song, level, header, frames);
+  const { data, header } = read(sha256);
+  const judged = replay(song, level, header, (chart) => replayOn(chart, data));
   if (typeof judged === "string") return judged;
   const { same, recorded, replayed, timing } = judged;
   const { mods } = header;
@@ -164,9 +186,9 @@ async function passed(
 async function verifyFan(sha256: string) {
   const [row] = await db.select().from(fan_replays).where(eq(fan_replays.sha256, sha256));
   if (row?.status !== "pending") return;
-  const { header, frames } = read(sha256);
+  const { data, header } = read(sha256);
   const { board, refused = "" } = await fanChart(header);
-  const judged = board ? replayOn(fanPath(header.hash), header, frames) : undefined;
+  const judged = board ? replayOn(fanPath(header.hash), data) : undefined;
   const status = judged?.same ? "verified" : "unverified";
   const result = judged
     ? { recorded: judged.recorded, replayed: judged.replayed }
@@ -195,14 +217,24 @@ async function verifyFan(sha256: string) {
 
 // a play of another chart or other modifiers than the room's isn't verified
 async function verifyMatch(play: MatchPlayed) {
-  const parts = play.chunks.map((chunk) => decodeReplay(Buffer.from(chunk, "base64")));
-  const header = { ...parts[0]!.header, ...play.result };
-  const frames = parts.flatMap((part) => part.frames);
+  const chunks = play.chunks.map((chunk) => Buffer.from(chunk, "base64"));
+  const header = { ...replayHeader(chunks[0]!), ...play.result };
   const ours =
     gameSongId(header.id) === play.song &&
     header.difficulty === play.level &&
     header.mods === play.mods;
-  const judged = ours ? replay(play.song, play.level, header, frames, MATCHED) : { same: false };
+  // the room's play came chunk by chunk as it was played, fed the same way
+  const judged = ours
+    ? replay(play.song, play.level, header, (chart) => {
+        const live = createJudge(readFileSync(chart), header);
+        try {
+          const frames = chunks.flatMap((chunk) => live.feed(chunk));
+          return compare(header, frames, live.result, MATCHED);
+        } finally {
+          live.free();
+        }
+      })
+    : { same: false };
   const { match, room } = play;
   const player = playerId(Buffer.from(play.key, "hex"));
   if (typeof judged === "string")

@@ -15,10 +15,9 @@ import { inArray } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { type CustomSong, catalogSongs, chapterFolder } from "../src/catalog";
 import type { ChartStats } from "../src/chartStats";
-import type { RawChart, Tally } from "../src/coo";
+import { decodePhc, type RawChart, type Tally } from "../src/coo";
 import { type Game, game, setGame } from "../src/game";
 import { LEVELS } from "../src/modules";
-import { decodePhc } from "../src/player/phc";
 import { log } from "./log";
 
 // the updater writes each game version to its own folder and points this link at it,
@@ -30,7 +29,7 @@ const notesOf = (path: string) => {
   const real = realpathSync(path);
   let notes = noteCounts.get(real);
   if (notes === undefined) {
-    const chart = decodePhc(new Uint8Array(readFileSync(real)));
+    const chart = decodePhc(readFileSync(real));
     notes = chart.judgeLineList.reduce(
       (n, line) => n + line.notesAbove.length + line.notesBelow.length,
       0,
@@ -132,7 +131,7 @@ function customChapters(codes: string[]) {
         boards: Object.fromEntries(
           Object.entries(song.levels).map(([level, { chart }]) => [
             level,
-            boardOf(decodePhc(new Uint8Array(readFileSync(`${dir}/${chart}`)))),
+            boardOf(decodePhc(readFileSync(`${dir}/${chart}`))),
           ]),
         ),
       });
