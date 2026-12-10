@@ -334,6 +334,16 @@ export class Effects {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const vertex = this.shader(gl.VERTEX_SHADER, VERTEX);
+    // programs are shared by source and keep what the last pass gave them, where Phira gives each effect its own,
+    // zero for the vars it doesn't set: the vars of each source, with their sizes
+    const vars = new Map<string, Map<string, number>>();
+    for (const [effect, source] of list) {
+      if (!source) continue;
+      const sizes = vars.get(source) ?? new Map<string, number>();
+      for (const [name, tweens] of effect.vars)
+        if (tweens.length) sizes.set(name, tweens[0]!.a.length);
+      vars.set(source, sizes);
+    }
     const programs = new Map<string, WebGLProgram | undefined>();
     for (const [effect, source] of list) {
       const values = source && defaults(source);
@@ -342,13 +352,20 @@ export class Effects {
       const program = programs.get(source!);
       if (!program) continue;
       const at = (name: string) => gl.getUniformLocation(program, name);
+      const own = effect.vars.filter(([, tweens]) => tweens.length);
+      const set = new Set([...values, ...own].map(([name]) => name));
+      const zeros = [...vars.get(source!)!]
+        .filter(([name]) => !set.has(name))
+        .map(([name, size]) => [name, new Float32Array(size)] as const);
       this.passes.push({
         effect,
         program,
-        defaults: values.map(([name, value]) => [at(name), value]),
-        vars: effect.vars
-          .filter(([, tweens]) => tweens.length)
-          .map(([name, tweens]) => [at(name), tweens, new Float32Array(tweens[0]!.a.length)]),
+        defaults: [...values, ...zeros].map(([name, value]) => [at(name), value]),
+        vars: own.map(([name, tweens]) => [
+          at(name),
+          tweens,
+          new Float32Array(tweens[0]!.a.length),
+        ]),
         time: at("time"),
         screenSize: at("screenSize"),
         uvScale: at("UVScale"),
