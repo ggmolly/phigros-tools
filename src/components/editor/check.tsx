@@ -1,5 +1,4 @@
-import { secOf } from "../../editor/time";
-import type { Issue } from "../../editor/verify";
+import { type Issue, secOf } from "../../coo";
 import { useEditor, useEditorT } from "./context";
 
 export function Check() {

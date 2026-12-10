@@ -3,16 +3,19 @@ import {
   clone,
   copy,
   flipSide,
+  type Mark,
   mirror,
   move,
+  type Project,
   paste,
   readClip,
   remove,
+  type Session,
   selectAll,
-} from "../../editor/edit";
-import { type Project, TPB } from "../../editor/project";
-import type { Session } from "../../editor/session";
-import { type Mark, snap, tickOf } from "../../editor/time";
+  snap,
+  TPB,
+  tickOf,
+} from "../../coo";
 import { type Editor, inDialog, typing, type View } from "./context";
 import { TOOLS, X_STEP } from "./lane";
 

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { addLine, LEVELS, removeLine, reorder, TRACKS } from "../../coo";
 import { estimate } from "../../editor/difficulty";
-import { addLine, removeLine, reorder } from "../../editor/edit";
-import { LEVELS, TRACKS } from "../../editor/project";
 import type { ProjectFile } from "../../editor/projects";
 import { Check } from "./check";
 import { useEditor, useEditorT } from "./context";

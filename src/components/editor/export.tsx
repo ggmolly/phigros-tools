@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { covers, download, exportPhc, exportZip } from "../../editor/export";
+import { exportPhc, verify } from "../../coo";
+import { covers, download, exportZip } from "../../editor/export";
 import type { EditorMessages } from "../../editor/messages/en";
 import { loadFile } from "../../editor/projects";
-import { verify } from "../../editor/verify";
 import { useEditor, useEditorT } from "./context";
 
 type Credit = keyof EditorMessages["export"]["missing"];

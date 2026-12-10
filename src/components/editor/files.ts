@@ -1,6 +1,6 @@
+import { newId, type Project } from "../../coo";
 import { loadSong, songHash } from "../../editor/audio";
 import { type Opened, openFile } from "../../editor/export";
-import { newId, type Project } from "../../editor/project";
 import { emptyProject, loadFile, saveFile, saveProject } from "../../editor/projects";
 
 /** a project with one line at 120 BPM */
@@ -37,12 +37,16 @@ export async function storeCover(id: string, file: Blob) {
 export async function saveOpened(file: File) {
   const opened: Opened | "unknown" = await openFile(file);
   if (opened === "unknown") return opened;
-  const { doc } = opened;
+  let { doc } = opened;
   const song = opened.audio && (await storeAudio(doc.id, opened.audio));
+  // a new object: the imported one mirrors coo's document and is never changed
   if (song && typeof song !== "string")
-    doc.meta = { ...doc.meta, audio: { hash: song.hash, size: song.size, type: song.type } };
+    doc = {
+      ...doc,
+      meta: { ...doc.meta, audio: { hash: song.hash, size: song.size, type: song.type } },
+    };
   const cover = opened.cover && (await storeCover(doc.id, opened.cover));
-  if (cover && cover !== "decode") doc.meta = { ...doc.meta, cover: cover.hash };
+  if (cover && cover !== "decode") doc = { ...doc, meta: { ...doc.meta, cover: cover.hash } };
   await saveProject(doc);
   return doc;
 }

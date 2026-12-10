@@ -1,8 +1,5 @@
 import { strFromU8, strToU8, unzipSync, type Zippable, zipSync } from "fflate";
-import { decodePhc, encodePhc } from "../player/phc";
-import { bake } from "./bake";
-import { importChart } from "./import";
-import { LEVELS, type Meta, newId, type Project } from "./project";
+import { exportPhc, importChart, LEVELS, newId, type Project } from "../coo";
 import type { ProjectFile } from "./projects";
 
 type Stored = Pick<ProjectFile, "bytes" | "type">;
@@ -16,8 +13,6 @@ const BLUR = 512;
 const BLUR_FROM = 32;
 
 const base = (path: string) => path.slice(path.lastIndexOf("/") + 1);
-
-export const exportPhc = (doc: Project) => encodePhc(bake(doc));
 
 // the files the game and `scripts/publish-charts.ts` read, plus `project.json`, the document itself
 // pure: `covers` makes the images
@@ -50,11 +45,6 @@ export function exportZip(
   return zipSync(zip);
 }
 
-const chart = (raw: ReturnType<typeof decodePhc>, meta: Partial<Meta>) => {
-  if (raw.formatVersion !== 1 && raw.formatVersion !== 3) throw new Error("format");
-  return importChart(raw, meta);
-};
-
 function openZip(bytes: Uint8Array): Opened {
   const files = unzipSync(bytes);
   const find = (match: (name: string) => boolean) => {
@@ -76,7 +66,7 @@ function openZip(bytes: Uint8Array): Opened {
     const level = LEVELS.find((l) => song?.levels?.[l] && find((n) => n === `${l}.phc`));
     if (!level) throw new Error("song");
     const { difficulty, charter } = song.levels[level];
-    doc = chart(decodePhc(find((n) => n === `${level}.phc`)!), {
+    doc = importChart(find((n) => n === `${level}.phc`)!, {
       title: song.title,
       composer: song.artist,
       illustrator: song.illustrator,
@@ -101,10 +91,9 @@ function openZip(bytes: Uint8Array): Opened {
 export async function openFile(file: File): Promise<Opened | "unknown"> {
   const bytes = new Uint8Array(await file.arrayBuffer());
   try {
-    // "PK" starts a zip, "{" a json chart
+    // "PK" starts a zip
     if (bytes[0] === 0x50 && bytes[1] === 0x4b) return openZip(bytes);
-    const raw = bytes[0] === 0x7b ? JSON.parse(strFromU8(bytes)) : decodePhc(bytes);
-    return { doc: chart(raw, { title: file.name.replace(/\.[^.]*$/, "") }) };
+    return { doc: importChart(bytes, { title: file.name.replace(/\.[^.]*$/, "") }) };
   } catch {
     return "unknown";
   }

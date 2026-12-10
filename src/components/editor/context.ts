@@ -6,12 +6,9 @@ import {
   useEffect,
   useState,
 } from "react";
-import type { RawChart } from "../../coo";
+import type { Issue, Mark, RawChart, Session, State } from "../../coo";
 import type { EditorMessages } from "../../editor/messages/en";
 import type { ProjectFile } from "../../editor/projects";
-import type { Session, State } from "../../editor/session";
-import type { Mark } from "../../editor/time";
-import type { Issue } from "../../editor/verify";
 import { useLocale } from "../../i18n";
 import type { Chart } from "../../player/chart";
 import type { Clock } from "../../player/clock";

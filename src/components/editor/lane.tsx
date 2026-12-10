@@ -1,8 +1,22 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  endOf,
+  type Id,
+  type Line,
+  move,
+  type Note,
+  newId,
+  notesIn,
+  type Project,
+  placeNote,
+  remove,
+  secOf,
+  setHold,
+  snap,
+  TPB,
+  tickOf,
+} from "../../coo";
 import { PEAKS_PER_SECOND } from "../../editor/audio";
-import { endOf, move, notesIn, placeNote, remove, setHold } from "../../editor/edit";
-import { type Id, type Line, type Note, newId, type Project, TPB } from "../../editor/project";
-import { secOf, snap, tickOf } from "../../editor/time";
 import {
   ART_W,
   type Art,

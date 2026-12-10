@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import type { Project } from "../../editor/project";
+import type { Project } from "../../coo";
 import {
   deleteProject,
   listProjects,

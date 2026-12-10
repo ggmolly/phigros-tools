@@ -6,8 +6,6 @@ import { fit, useEditor, useEditorT, useFrame } from "./context";
 import { useHandles } from "./handles";
 
 const ACTIVE = "#8fdcff";
-/** linePose holds the old value at a jump's exact time, so draw this many seconds later */
-const JUST_AFTER = 1e-6;
 /** how close to a line or its number a click picks it, in CSS pixels */
 const REACH = 16;
 
@@ -35,8 +33,7 @@ export function Stage({ cover }: { cover?: ProjectFile }) {
     return () => URL.revokeObjectURL(url);
   }, [cover]);
 
-  useFrame((time) => {
-    const now = time + JUST_AFTER;
+  useFrame((now) => {
     const fitted = fit(canvas.current);
     if (!fitted || !art) return;
     const { ctx, W, H, dpr } = fitted;
