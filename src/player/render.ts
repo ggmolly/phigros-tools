@@ -168,7 +168,50 @@ function frameAt({ delays, total }: Frames, p: number) {
   return i;
 }
 
-// a line's image, its text (the last one that came) or the plain line, in the line's frame
+// Phira's brush, by its drawn line: a canvas as large as the player's, where it stamps a disc of its radius in the
+// line's colour each frame it's above 0, at the line's alpha times 2.55. a radius of 0 or below wipes it
+const trails = new WeakMap<Drawn, { canvas: HTMLCanvasElement; t: number; painted: boolean }>();
+
+function brush(
+  ctx: CanvasRenderingContext2D,
+  drawn: Drawn,
+  t: number,
+  radius: number,
+  alpha: number,
+  color: string | undefined,
+) {
+  const { width, height } = ctx.canvas;
+  let trail = trails.get(drawn);
+  // a seek back or a resized player starts over
+  if (!trail || t < trail.t || trail.canvas.width !== width || trail.canvas.height !== height) {
+    trail = { canvas: document.createElement("canvas"), t, painted: false };
+    trail.canvas.width = width;
+    trail.canvas.height = height;
+    trails.set(drawn, trail);
+  }
+  trail.t = t;
+  const paint = trail.canvas.getContext("2d")!;
+  if (radius <= 0) {
+    if (trail.painted) paint.clearRect(0, 0, width, height);
+    trail.painted = false;
+  } else {
+    paint.setTransform(ctx.getTransform());
+    paint.globalAlpha = Math.min(1, alpha * 2.55);
+    paint.fillStyle = color ?? "#fff";
+    paint.beginPath();
+    paint.arc(0, 0, radius, 0, Math.PI * 2);
+    paint.fill();
+    trail.painted = true;
+  }
+  if (!trail.painted) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.drawImage(trail.canvas, 0, 0);
+  ctx.restore();
+}
+
+// a line's image, its text (the last one that came), its brush or the plain line, in the line's frame
 function drawLine(
   ctx: CanvasRenderingContext2D,
   drawn: Drawn,
@@ -179,9 +222,13 @@ function drawLine(
   stage?: Stage,
 ) {
   const { alpha, color, sx, sy } = look(drawn, t);
+  ctx.scale(sx, sy);
+  if (drawn.brush) {
+    const radius = (valueAt(segmentAt(drawn.brush, t), t) * W) / RPE_W;
+    return brush(ctx, drawn, t, radius, alpha, color);
+  }
   if (alpha <= 0 || drawn.ui) return;
   ctx.globalAlpha = alpha;
-  ctx.scale(sx, sy);
   ctx.fillStyle = color ?? "#fff";
   const gif = drawn.gif && drawn.texture ? stage?.gifs.get(drawn.texture) : undefined;
   const image = drawn.texture && stage?.textures.get(drawn.texture);

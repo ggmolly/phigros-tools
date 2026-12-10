@@ -1292,16 +1292,20 @@ export function convert(chart: RpeChart, pkg: Package = {}, between?: () => void
   lines.forEach((l, i) => {
     between?.();
     const ext = l.extended ?? {};
-    // an image the package lacks, a paint line (Phira's brush, not drawn here) or an empty text draws nothing, a
-    // text is only on a plain line
+    // an image the package lacks or an empty text draws nothing, a text is only on a plain line, and a paint line
+    // (Phira's brush) only stamps while its radius is above 0
     let texture = l.Texture !== "line.png" && set(l.Texture) ? l.Texture! : undefined;
     const lost = texture !== undefined && !has(texture);
     if (lost) texture = undefined;
+    const paints = texture === undefined && !lost ? ext.paintEvents : undefined;
+    let brush = paints ? extended(paints, TOL.x, -1, -1) : undefined;
+    if (!brush?.some((g) => g.va[0]! > 0 || g.vb[0]! > 0)) brush = undefined;
     const blank =
       lost ||
-      (texture === undefined &&
-        (ext.paintEvents != null || (ext.textEvents != null && !ext.textEvents[0])));
-    const words = texture === undefined && !blank ? (ext.textEvents ?? undefined) : undefined;
+      (paints != null && !brush) ||
+      (texture === undefined && paints == null && ext.textEvents != null && !ext.textEvents[0]);
+    const words =
+      texture === undefined && !blank && paints == null ? (ext.textEvents ?? undefined) : undefined;
     const tint = blank ? undefined : extended(ext.colorEvents, TOL.c, 255, 255);
     const wide = blank ? undefined : extended(ext.scaleXEvents, TOL.s, 1);
     const tall = blank ? undefined : extended(ext.scaleYEvents, TOL.s, 1);
@@ -1312,7 +1316,7 @@ export function convert(chart: RpeChart, pkg: Package = {}, between?: () => void
         : undefined;
     const ui = set(l.attachUI);
     // the game can only draw a plain line, so such a line is hidden there and the extras say how it shows
-    const drawn = texture !== undefined || words || ui || tint || wide || tall;
+    const drawn = texture !== undefined || words || brush || ui || tint || wide || tall;
     const alpha = channels(l, "alphaEvents", 1 / 255);
     const fades = bake(
       (t, left) => [Math.min(1, Math.max(0, total(alpha, t, left)))],
@@ -1449,6 +1453,7 @@ export function convert(chart: RpeChart, pkg: Package = {}, between?: () => void
       ...(looks.length ? { looks } : {}),
       ...(texture !== undefined ? { texture } : {}),
       ...(words ? { text: says(words, clock, tick, curves) } : {}),
+      ...(brush ? { brush: official(brush, tick, pair) } : {}),
       ...(ui ? { ui: l.attachUI as UiPart } : {}),
       ...((l.zOrder ?? 0) !== 0 ? { z: g9(l.zOrder!) } : {}),
       ...(tint ? { color: official(tint, tick, rgb) } : {}),

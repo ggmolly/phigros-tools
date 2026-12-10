@@ -43,6 +43,8 @@ export type Line = {
 export type Drawn = {
   texture?: string;
   text?: { sec: number; text: string }[];
+  /** Phira's brush: the radius, in Re:PhiEdit's pixels, of the disc stamped where the line stands each frame */
+  brush?: Segment[];
   ui?: UiPart;
   alpha: Segment[];
   color?: Tween[];
@@ -161,6 +163,8 @@ export type RawLineExtras = {
   looks?: (RawLook & { above: 0 | 1; i: number })[];
   texture?: string;
   text?: { time: number; text: string }[];
+  /** the radius of the disc Phira's brush stamps where the line stands each frame, kept until it's 0 or below */
+  brush?: RawSegment[];
   ui?: UiPart;
   z?: number;
   alpha?: RawSegment[];
@@ -321,6 +325,7 @@ export function parseChart(raw: RawChart): Chart {
         drawn: {
           texture: extra.texture,
           text: extra.text?.map(({ time, text }) => ({ sec: sec(time), text })),
+          brush: extra.brush && segments(extra.brush),
           ui: extra.ui,
           alpha: segments(extra.alpha),
           color: extra.color && tweensOf(extra.color, sec),
