@@ -1113,11 +1113,6 @@
    "anchor": "il2cpp-unbytes-array"
   },
   {
-   "name": "il2cpp.gc(on)",
-   "page": "mod-api/helpers",
-   "anchor": "il2cpp-gc-on"
-  },
-  {
    "name": "phigrospp.hex(s)",
    "page": "mod-api/helpers",
    "anchor": "phigrospp-hex-s"
@@ -8811,7 +8806,7 @@
        "text": "extra.json"
       },
       {
-       "text": ", Phira's presets as well as the chart's own GLSL, are drawn on Android over each frame right before it shows, as Phira draws them. Those Phira keeps under the HUD cover it too, over the play area only (the game has no point between its HUD and the rest to draw at), and a shader the phone can't compile is left out. iOS draws none, as Metal runs no GLSL. Chart effects, in the Phigros++ settings, turns them off."
+       "text": ", Phira's presets as well as the chart's own GLSL, are drawn over each frame right before it shows, as Phira draws them. Those Phira keeps under the HUD cover it too, over the play area only (the game has no point between its HUD and the rest to draw at), and a shader the phone can't compile is left out. Metal takes no GLSL, so on iOS the game turns each shader into MSL itself as the level starts (with glslang and SPIRV-Cross). Chart effects, in the Phigros++ settings, turns them off."
       }
      ]
     },
@@ -25996,62 +25991,6 @@
        "code": true,
        "text": "string"
       }
-     ]
-    },
-    {
-     "kind": "heading",
-     "level": 3,
-     "spans": [
-      {
-       "code": true,
-       "text": "il2cpp.gc(on)"
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "Stops the game's garbage collector, or starts it again with a collection (the core stops it during songs)."
-      }
-     ]
-    },
-    {
-     "kind": "code",
-     "text": "il2cpp.gc(false) -- no hitch while this runs\nbuild()\nil2cpp.gc(true)",
-     "lang": "lua"
-    },
-    {
-     "kind": "table",
-     "rows": [
-      [
-       [
-        {
-         "text": "Parameter"
-        }
-       ],
-       [
-        {
-         "text": "Type"
-        }
-       ],
-       []
-      ],
-      [
-       [
-        {
-         "code": true,
-         "text": "on"
-        }
-       ],
-       [
-        {
-         "code": true,
-         "text": "boolean"
-        }
-       ],
-       []
-      ]
      ]
     },
     {
