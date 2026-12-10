@@ -7,13 +7,7 @@ import { Page } from "../components/chrome";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
-import {
-  activeMods,
-  decodeReplay,
-  type RawChart,
-  type ReplayFrame,
-  type ReplayHeader,
-} from "../coo";
+import { activeMods, type Judged, judge, modChart, type RawChart } from "../coo";
 import {
   FAN_SITES,
   type Files,
@@ -25,12 +19,9 @@ import {
 } from "../fancharts";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
-import { judge } from "../judge";
 import { useLiveData } from "../live";
-import { modChart } from "../modifiers";
 import { LEVELS, type LevelName } from "../modules";
 import { type Chart, parseChart } from "../player/chart";
-import { decodePhc } from "../player/phc";
 import { CARDS, getReplayInfo, type ReplayInfo, replayInfoPath, tagOf } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
 import { playLink, replayLink } from "../rooms";
@@ -151,7 +142,7 @@ function ReplayPage() {
   );
   const t = useT();
   const format = useFormat();
-  const [replay, setReplay] = useState<{ header: ReplayHeader; frames: ReplayFrame[] }>();
+  const [replay, setReplay] = useState<Judged>();
   const [chart, setChart] = useState<{
     raw: RawChart;
     parsed: Chart;
@@ -169,10 +160,10 @@ function ReplayPage() {
     if (!file) return;
     Promise.all([fetchBytes(`/api/replays/${encodeURIComponent(id)}`), fetchBytes(file)])
       .then(([sent, data]) => {
-        const replay = decodeReplay(sent, true);
+        // judged like the game did, on the chart as it was played, which is also the one drawn
+        const replay = judge(data, sent, true);
         const { mods, seed, mirror } = replay.header;
-        // the chart as it was played, for the judge and the picture alike
-        const raw = modChart(decodePhc(data), mods, seed, mirror === 1);
+        const raw = modChart(data, mods, seed, mirror === 1);
         setReplay(replay);
         setChart({
           raw,
@@ -188,17 +179,8 @@ function ReplayPage() {
 
   const level = info.level;
   const overlay = useMemo(() => replay && drawFingers(replay.header, replay.frames), [replay]);
-  // the replay judged like the game did, so the chart is drawn as it was played
   const play = useMemo(
-    () =>
-      replay &&
-      chart &&
-      toPlay(
-        chart.raw,
-        chart.parsed,
-        judge(chart.raw, replay.frames, replay.header),
-        replay.header,
-      ),
+    () => replay && chart && toPlay(chart.raw, chart.parsed, replay.result, replay.header),
     [replay, chart],
   );
 
