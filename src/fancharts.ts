@@ -27,9 +27,71 @@ export interface FanChart {
   cover: string;
 }
 
-/** the images a chart's lines show, each once: the site keeps them named by their place here */
-export const texturesOf = (chart: RawChart) =>
-  [...new Set(chart.extras?.lines.flatMap((line) => line.texture ?? []))].sort();
+/** what a chart names next to its file. `gifs` are its textures shown as GIFs, whose frames the site keeps too */
+export type FileKind = "textures" | "gifs" | "sounds" | "videos" | "shaders";
+
+// the hit sounds of the game a note may take instead of its own
+const BUILT_IN = { tap: 1, drag: 1, flick: 1 };
+
+const sorted = (names: (string | false | undefined)[]) =>
+  [...new Set(names.filter((name) => typeof name === "string"))].sort();
+
+/** the files a chart names, each once by kind: the site keeps them named by their place here */
+export function filesOf(chart: RawChart): Record<FileKind, string[]> {
+  const { lines = [], videos = [], effects = [] } = chart.extras ?? {};
+  return {
+    textures: sorted(lines.map((line) => line.texture)),
+    gifs: sorted(lines.map((line) => line.gif && line.texture)),
+    sounds: sorted(
+      lines.flatMap((line) =>
+        (line.looks ?? []).map(({ sound }) => !(sound && sound in BUILT_IN) && sound),
+      ),
+    ),
+    videos: sorted(videos.map((video) => video.file)),
+    shaders: sorted(effects.map((effect) => effect.file)),
+  };
+}
+
+// a GIF's frames are laid in its `.png`, their size and delays in its `.json`
+const KEPT: Record<FileKind, [string, string]> = {
+  textures: ["tex-", ".png"],
+  gifs: ["gif-", ""],
+  sounds: ["sound-", ".webm"],
+  videos: ["video-", ".mp4"],
+  shaders: ["shader-", ".txt"],
+};
+
+/** the name the site keeps a chart's file under, by its kind and place in `filesOf` */
+export const keptName = (kind: FileKind, place: number) =>
+  `${KEPT[kind][0]}${place}${KEPT[kind][1]}`;
+
+/** where a chart's files are, by kind and the name the chart gives each */
+export type Files = Partial<Record<FileKind, Record<string, string>>>;
+
+/** a chart's files at `url`, leaving out those it gives none */
+export function filesAt(
+  chart: RawChart,
+  url: (kind: FileKind, name: string, place: number) => string | undefined,
+): Files {
+  const files: Files = {};
+  for (const [kind, names] of Object.entries(filesOf(chart)) as [FileKind, string[]][]) {
+    const found = names.flatMap((name, place) => {
+      const at = url(kind, name, place);
+      return at ? [[name, at] as const] : [];
+    });
+    files[kind] = Object.fromEntries(found);
+  }
+  return files;
+}
+
+/** what the site keeps of a GIF's frames next to them: its size, how many frames are across their sheet and how
+ * long each shows in ms */
+export interface KeptGif {
+  width: number;
+  height: number;
+  columns: number;
+  delays: number[];
+}
 
 /** a file the site keeps of a chart, by the sha512 of the chart's file */
 export const fanFile = (hash: string, name: string) => `/fan/${hash}/${name}`;

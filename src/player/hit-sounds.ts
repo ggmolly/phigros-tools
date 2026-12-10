@@ -2,6 +2,8 @@ import { random } from "../modifiers";
 import type { NoteType } from "./chart";
 
 const SOUNDS = { 1: "hit-tap", 2: "hit-drag", 3: "hit-tap", 4: "hit-flick" } as const;
+// the game's sounds a note may take instead of its own kind's
+const KINDS: Partial<Record<string, NoteType>> = { tap: 1, drag: 2, flick: 4 };
 const SHARE = 0.65; // here i took 65% (of the music's volume) because we can still here it and i didn't wanted to add a volume control for it
 
 // Opus is ~10× smaller and starts on the exact sample (MP3 has an encoder delay), Safari before 18.4 gets the WAVs
@@ -35,8 +37,15 @@ const BEAT = ["kick", "hat", "clap", "hat"] as const; // a half beat each
 export class HitSounds {
   enabled = true;
   private volume = 1;
-  private audio?: { ctx: AudioContext; gain: GainNode; buffers: Map<string, AudioBuffer> };
+  private audio?: {
+    ctx: AudioContext;
+    gain: GainNode;
+    buffers: Map<string, AudioBuffer>;
+    own: Map<string, AudioBuffer>;
+  };
   private ahead = new Set<AudioBufferSourceNode>();
+  // the chart's own sounds, by the name it gives each
+  private files: Record<string, string> = {};
 
   start() {
     if (this.audio) return void this.audio.ctx.resume();
@@ -44,13 +53,26 @@ export class HitSounds {
     const gain = ctx.createGain();
     gain.gain.value = SHARE * this.volume;
     gain.connect(ctx.destination);
-    const buffers = new Map<string, AudioBuffer>();
-    this.audio = { ctx, gain, buffers };
+    this.audio = { ctx, gain, buffers: new Map(), own: new Map() };
     for (const name of new Set(Object.values(SOUNDS)))
-      void fetch(`/player/${name}.${FORMAT}`)
-        .then((res) => res.arrayBuffer())
-        .then((data) => ctx.decodeAudioData(data))
-        .then((buffer) => buffers.set(name, buffer));
+      this.load(`/player/${name}.${FORMAT}`, this.audio.buffers, name);
+    this.use(this.files);
+  }
+
+  use(files: Record<string, string>) {
+    this.files = files;
+    if (this.audio)
+      for (const [name, url] of Object.entries(files)) this.load(url, this.audio.own, name);
+  }
+
+  // one that can't be had is left out
+  private load(url: string, into: Map<string, AudioBuffer>, name: string) {
+    const { ctx } = this.audio!;
+    fetch(url)
+      .then((res) => res.arrayBuffer())
+      .then((data) => ctx.decodeAudioData(data))
+      .then((buffer) => into.set(name, buffer))
+      .catch(() => undefined);
   }
 
   setVolume(volume: number) {
@@ -63,8 +85,11 @@ export class HitSounds {
     this.audio = undefined;
   }
 
-  play(type: NoteType, delay = 0) {
-    if (this.enabled) this.emit(this.audio?.buffers.get(SOUNDS[type]), delay);
+  // a note's own `sound` is one of the game's or a file of the chart, which sounds as its kind until loaded
+  play(type: NoteType, delay = 0, sound?: string) {
+    if (!this.enabled || !this.audio) return;
+    const own = sound && this.audio.own.get(sound);
+    this.emit(own || this.audio.buffers.get(SOUNDS[(sound && KINDS[sound]) || type]), delay);
   }
 
   // plays even when hit sounds are off

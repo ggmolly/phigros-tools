@@ -11,7 +11,7 @@ import {
   songPath,
 } from "../catalog";
 import { bpmRange, type ChartStats } from "../chartStats";
-import { texturesOf } from "../fancharts";
+import { type Files, filesAt } from "../fancharts";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
@@ -95,16 +95,16 @@ export function playHead(
   });
 }
 
-// a custom chart's line images are next to it
+// a custom chart's files are next to it, as the chart names them: its GIFs show their first frame only, as the site
+// lays out the frames of the fan charts' alone
 async function loadChart(song: Song, level: string) {
   if (!isCustom(song))
     return { chart: parseChart(decodePhc(await fetchBytes(chartDataFile(song.id, level)))) };
   const raw = decodePhc(await fetchBytes(`${song.folder}${level}.phc`));
-  const textures = texturesOf(raw).map((name) => [
-    name,
-    song.folder + name.split("/").map(encodeURIComponent).join("/"),
-  ]);
-  return { chart: parseChart(raw), textures: Object.fromEntries(textures) };
+  const files = filesAt(raw, (kind, name) =>
+    kind === "gifs" ? undefined : song.folder + name.split("/").map(encodeURIComponent).join("/"),
+  );
+  return { chart: parseChart(raw), files };
 }
 
 export function SongPlay({
@@ -117,7 +117,7 @@ export function SongPlay({
   startAt?: number;
 }) {
   const t = useT();
-  const [loaded, setLoaded] = useState<{ chart: PlayerChart; textures?: Record<string, string> }>();
+  const [loaded, setLoaded] = useState<{ chart: PlayerChart; files?: Files }>();
   const [error, setError] = useState<string>();
 
   useEffect(() => {
@@ -173,7 +173,7 @@ export function SongPlay({
         <ChartPlayer
           key={songKey(song)}
           chart={loaded.chart}
-          textures={loaded.textures}
+          files={loaded.files}
           background={songCover(song, "full")}
           music={isCustom(song) ? `${song.folder}music.webm` : gameFile(`/music/${song.id}.webm`)}
           title={song.title}

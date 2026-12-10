@@ -1,7 +1,7 @@
 import { strFromU8 } from "fflate";
 import type { RawChart } from "../player/chart";
 import { parse } from "./pec";
-import { convert, type RpeChart } from "./rpe";
+import { convert, type Package, type RpeChart } from "./rpe";
 
 // a community chart file as the game plays it, the same as the game's mods/fancharts/library.lua
 
@@ -12,15 +12,17 @@ const json = (text: string) =>
   );
 
 /**
- * a chart file (Re:PhiEdit json, official json or PEC text) as an official chart with its extras. `pec` says the
- * file is one when the source does, else the content tells as Phira does. `between` runs between lines
+ * a chart file (Re:PhiEdit json, official json or PEC text) as an official chart with its extras. `pkg.pec` says
+ * the file is one when its site does, else the content tells as Phira does. `pkg` is the .pez it came in.
+ * `between` runs between lines
  */
-export function official(bytes: Uint8Array, pec?: boolean, between?: () => void): RawChart {
+export function official(bytes: Uint8Array, pkg: Package = {}, between?: () => void): RawChart {
   const text = strFromU8(
     bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf ? bytes.subarray(3) : bytes,
   );
-  if (pec ?? !text.startsWith("{")) return convert(parse(text), between);
+  const pec = pkg.pec || !text.startsWith("{");
+  if (pec) return convert(parse(text), { ...pkg, pec }, between);
   return text.includes('"META"')
-    ? convert(json(text) as RpeChart, between)
+    ? convert(json(text) as RpeChart, pkg, between)
     : (json(text) as RawChart);
 }

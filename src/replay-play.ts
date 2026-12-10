@@ -83,7 +83,7 @@ export function toPlay(
       line.notes[(hit.below ? raw.judgeLineList[hit.line]!.notesAbove.length : 0) + hit.index]!;
     judged.set(note, { judgement: hit.judgement, hit: hit.hit, end: hit.t });
     if (hit.hit !== undefined && hit.judgement !== "bad" && hit.judgement !== "miss")
-      hits.push({ sec: hit.hit, type: note.type });
+      hits.push({ sec: hit.hit, type: note.type, sound: note.sound });
   }
   hits.sort((a, b) => a.sec - b.sec);
   const KINDS = ["perfect", "good", "bad", "miss"] as const;

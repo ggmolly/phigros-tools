@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, linkSync, mkdirSync, rmSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { and, count, desc, eq, gt, inArray, like, lt, ne, sql } from "drizzle-orm";
 import { chapterFolder } from "../src/catalog";
 import { official } from "../src/fan/chart";
@@ -10,7 +10,10 @@ import {
   type FanCharts,
   type FanPlays,
   type FanSite,
-  texturesOf,
+  type FileKind,
+  filesOf,
+  type KeptGif,
+  keptName,
 } from "../src/fancharts";
 import type { ReplayHeader } from "../src/pigeon";
 import type { RawChart } from "../src/player/chart";
@@ -21,7 +24,7 @@ import { db, type Tx, taking } from "./db";
 import { boardOf, CHAPTERS, chapterIndex } from "./game";
 import { log } from "./log";
 import { ffmpeg } from "./media";
-import { files, manifest } from "./pez";
+import { files, manifest, paths } from "./pez";
 import { fold, NAME } from "./players";
 import { byTiming, PASSED, sharper, told } from "./replays";
 import { activity, fan_bests, fan_charts, fan_replays, players } from "./schema";
@@ -39,12 +42,12 @@ const HASH = /^[0-9a-f]{128}$/;
 
 type Piece = () => Promise<Uint8Array | undefined>;
 
-// what a site has of a chart besides its file: its song, its picture and an image its lines show, by its name. a song
-// or picture given as a path is one of our own already as the site serves it (data/chapters)
+// what a site has of a chart besides its file: its song, its picture and a file the chart names. a song or picture
+// given as a path is one of our own already as the site serves it (data/chapters)
 interface Media {
   song: Piece | string;
   cover: Piece | string;
-  texture: (name: string) => ReturnType<Piece>;
+  file: (name: string) => ReturnType<Piece>;
 }
 
 // what a site says of a chart: its text, its file, and how the file becomes a chart
@@ -110,12 +113,12 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
           difficulty: c.difficulty,
           cover: c.song.illustration ?? "",
           // 1 is PEC, else the file tells
-          convert: (file) => official(file, c.format === 1 || undefined),
+          convert: (file) => official(file, { pec: c.format === 1 }),
           media: () => ({
             song: () => got(c.song.file),
             cover: () => got(c.song.illustration),
-            // PhiZone lists the images of a chart apart from its file
-            async texture(name) {
+            // PhiZone lists the files of a chart apart from it
+            async file(name) {
               const assets = await asked<{ data: { name: string; file: string }[] }>(
                 `${api}/assets?PerPage=200`,
               );
@@ -144,7 +147,21 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
           // the file is a .pez: its manifest names the chart, and may shift its offset
           convert(pez) {
             const info = manifest(pez);
-            const chart = official(files(pez, [info.chart], CAP)[info.chart]!);
+            const file = (name: string) => files(pez, [name], CAP)[name];
+            const held = paths(pez);
+            if (!held.has(info.chart)) throw new Error("its .pez has no chart");
+            const source = file(info.chart);
+            if (!source) throw new Error("its chart is too large");
+            if (!held.has(info.music)) throw new Error("its .pez has no song");
+            if (!held.has(info.illustration)) throw new Error("its .pez has no picture");
+            const extra = file("extra.json");
+            const chart = official(source, {
+              info,
+              // as Phira reads it: a BOM makes it invalid
+              extra: extra && new TextDecoder("utf-8", { ignoreBOM: true }).decode(extra),
+              file,
+              has: (name) => held.has(name),
+            });
             const offset = Number(info.offset) || 0;
             if (offset) chart.offset = g9(chart.offset + offset);
             return chart;
@@ -155,7 +172,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
             return {
               song: () => one(info.music),
               cover: () => one(info.illustration),
-              texture: one,
+              file: one,
             };
           },
         }
@@ -187,7 +204,7 @@ const SITES: Record<FanSite, { id: RegExp; listed(id: string): Promise<Listed | 
               media: () => ({
                 song: dir + song.music,
                 cover: dir + song.cover,
-                texture: async (name) =>
+                file: async (name) =>
                   files[folder + name] ? Bun.file(dir + folder + name).bytes() : undefined,
               }),
             };
@@ -245,70 +262,204 @@ const FORMATS = {
     [/^\x89PNG/, "png_pipe"],
     [/^\xff\xd8/, "jpeg_pipe"],
     [/^RIFF....WEBP/s, "webp_pipe"],
+    [/^GIF8/, "gif"],
+  ],
+  video: [
+    [/^....ftyp/s, "mov"],
+    [/^.E\xdf\xa3/s, "matroska"],
   ],
 } as const;
 
-// what the site's player shows a replay of the chart with, in the chart's folder: its song as Opus (song.webm),
-// its picture (cover.jpg) and the images its lines show (tex-<place in texturesOf>.png). each is made again by
-// ffmpeg, so nothing of a file as its site has it is served, and one that can't be made is only missing. our own
-// song and picture are hard links, kept when their chapter changes
+// a GIF's frames are laid on one image of this many pixels at most, made smaller when they don't fit. ffmpeg makes
+// a GIF's own canvas for each frame, so one larger is refused
+const SHEET = 4096 * 4096;
+const FRAMES = 4096;
+// a shader is text the viewers' GPUs run, never the server: kept only as UTF-8 this large at most
+const SHADER = 64 << 10;
+// at most this many files of each kind are kept of a chart, the quick ones first, and none once it took this long
+const MOST: Record<FileKind, number> = {
+  textures: 256,
+  shaders: 32,
+  sounds: 64,
+  gifs: 16,
+  videos: 4,
+};
+const KEEPING = 10 * 60_000;
+
+// a GIF's size and how long each frame shows in ms (Phira keeps a delay of 0), read from its blocks
+function gifOf(gif: Uint8Array) {
+  const u16 = (at: number) => gif[at]! | (gif[at + 1]! << 8);
+  const table = (packed: number) => (packed & 0x80 ? 3 << ((packed & 7) + 1) : 0);
+  // past sub-blocks, each its length then its bytes, up to an empty one
+  const skip = () => {
+    while (gif[at]) at += gif[at]! + 1;
+    at++;
+  };
+  const delays: number[] = [];
+  let delay = 0;
+  let at = 13 + table(gif[10]!);
+  while (at < gif.length && delays.length <= FRAMES)
+    if (gif[at] === 0x21) {
+      // a graphic control extension gives the delay of the image after it, in hundredths of a second
+      if (gif[at + 1] === 0xf9) delay = u16(at + 4) * 10;
+      at += 2;
+      skip();
+    } else if (gif[at] === 0x2c) {
+      delays.push(delay);
+      delay = 0;
+      at += 11 + table(gif[at + 9]!);
+      skip();
+    } else break;
+  const [width, height] = [u16(6), u16(8)];
+  if (!delays.length || delays.length > FRAMES || !width || !height) throw new Error("Not a GIF");
+  if (width * height > SHEET) throw new Error("Too large a GIF");
+  return { width, height, delays };
+}
+
+type Make = (data: Uint8Array, kept: string) => Promise<unknown>;
+
+// what the site's player shows a replay of the chart with, in the chart's folder: its song as Opus (song.webm), its
+// picture (cover.jpg) and the files the chart names (`keptName`). each is made again by ffmpeg, so nothing of a file
+// as its site has it is served, but a shader, checked to be text. one that can't be made is only missing. our own
+// song and picture are hard links, kept when their chapter changes. the folder is made apart and moved in whole:
+// one there is complete, one a crash cut is made again by `keepFans`
 async function keep(hash: string, chart: RawChart, from: Media) {
   const dir = fanDir(hash);
-  mkdirSync(dir, { recursive: true });
-  const source = `${dir}/source`;
-  const pieces: [Piece | string, keyof typeof FORMATS, string, ...string[]][] = [
+  if (existsSync(dir)) return;
+  const part = `${dir}.part`;
+  rmSync(part, { recursive: true, force: true });
+  mkdirSync(part);
+  const source = `${part}/source`;
+  const remake =
+    (kind: keyof typeof FORMATS, ...output: string[]): Make =>
+    async (data, kept) => {
+      const head = Buffer.from(data.subarray(0, 12)).toString("latin1");
+      const format = FORMATS[kind].find(([magic]) => magic.test(head))?.[1];
+      if (!format) throw new Error("Not a file ffmpeg is given");
+      if (format === "gif") gifOf(data);
+      await Bun.write(source, data);
+      await ffmpeg(format, source, ...output, `${part}/${kept}`);
+    };
+  const makes: Record<FileKind, Make> = {
+    // a line is as large as its image: never scaled. a GIF's is its first frame
+    textures: remake("image", "-frames:v", "1"),
+    // all frames on one image, about as wide as high, their size and delays beside
+    async gifs(data, kept) {
+      const gif = gifOf(data);
+      const count = gif.delays.length;
+      const fit = Math.min(1, Math.sqrt(SHEET / (count * gif.width * gif.height)));
+      const [w, h] = [
+        Math.max(1, Math.floor(gif.width * fit)),
+        Math.max(1, Math.floor(gif.height * fit)),
+      ];
+      const columns = Math.min(count, Math.max(1, Math.round(Math.sqrt((count * h) / w))));
+      const tile = `scale=${w}:${h},tile=${columns}x${Math.ceil(count / columns)}`;
+      await remake("image", "-vf", tile, "-frames:v", "1")(data, `${kept}.png`);
+      await Bun.write(
+        `${part}/${kept}.json`,
+        JSON.stringify({ ...gif, columns } satisfies KeptGif),
+      );
+    },
+    // 30 seconds at most
+    sounds: remake("audio", "-map", "0:a:0", "-c:a", "libopus", "-b:a", "96k", "-t", "30"),
+    // H.264 any browser plays, without sound: 720p, 30 fps, 15 minutes and 64 MiB at most, a keyframe every half
+    // second so the player seeks it quickly
+    videos: remake(
+      "video",
+      "-map",
+      "0:v:0",
+      "-an",
+      "-t",
+      "900",
+      "-fpsmax",
+      "30",
+      "-vf",
+      "scale='min(1280,iw)':'min(720,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+      "-c:v",
+      "libx264",
+      "-g",
+      "15",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "28",
+      "-maxrate",
+      "2M",
+      "-bufsize",
+      "4M",
+      "-movflags",
+      "+faststart",
+      "-fs",
+      "64M",
+    ),
+    async shaders(data, kept) {
+      if (data.length > SHADER) throw new Error("Too large a shader");
+      await Bun.write(`${part}/${kept}`, new TextDecoder("utf-8", { fatal: true }).decode(data));
+    },
+  };
+  const named = filesOf(chart);
+  const pieces: [Piece | string, string, Make][] = [
     // 15 minutes at most
     [
       from.song,
-      "audio",
       "song.webm",
-      "-map",
-      "0:a:0",
-      "-c:a",
-      "libopus",
-      "-b:a",
-      "128k",
-      "-t",
-      "900",
+      remake("audio", "-map", "0:a:0", "-c:a", "libopus", "-b:a", "128k", "-t", "900"),
     ],
     [
       from.cover,
-      "image",
       "cover.jpg",
-      "-frames:v",
-      "1",
-      "-vf",
-      "scale='min(1280,iw)':-2",
-      "-q:v",
-      "4",
+      remake("image", "-frames:v", "1", "-vf", "scale='min(1280,iw)':-2", "-q:v", "4"),
     ],
-    // a line is as large as its image: never scaled
-    ...texturesOf(chart).map((name, place): [Piece, "image", string, ...string[]] => [
-      () => from.texture(name),
-      "image",
-      `tex-${place}.png`,
-      "-frames:v",
-      "1",
-    ]),
+    ...(Object.keys(MOST) as FileKind[]).flatMap((kind) =>
+      named[kind]
+        .slice(0, MOST[kind])
+        .map((name, place): [Piece, string, Make] => [
+          () => from.file(name),
+          keptName(kind, place),
+          makes[kind],
+        ]),
+    ),
   ];
-  for (const [get, kind, name, ...output] of pieces) {
+  const until = Date.now() + KEEPING;
+  for (const [get, kept, make] of pieces) {
     try {
+      if (Date.now() > until) throw new Error("Its files took too long");
       if (typeof get === "string") {
-        rmSync(`${dir}/${name}`, { force: true });
-        linkSync(get, `${dir}/${name}`);
+        linkSync(get, `${part}/${kept}`);
         continue;
       }
       const data = await get();
-      const head = Buffer.from(data?.subarray(0, 12) ?? []).toString("latin1");
-      const format = FORMATS[kind].find(([magic]) => magic.test(head))?.[1];
-      if (!data || !format) throw new Error("Not a file ffmpeg is given");
-      await Bun.write(source, data);
-      await ffmpeg(format, source, ...output, `${dir}/${name}`);
+      if (!data) throw new Error("Its site has no such file");
+      await make(data, kept);
     } catch (error) {
-      log.warn("fan.unkept", { hash, name, error });
+      log.warn("fan.unkept", { hash, name: kept, error });
     }
   }
   rmSync(source, { force: true });
+  renameSync(part, dir);
+}
+
+// charts are kept one at a time and apart from judging, which only needs the .phc: until its folder is there, the
+// site's player goes without its files
+let keeping = Promise.resolve();
+const keepLater = (hash: string, chart: RawChart, from: Media) =>
+  (keeping = keeping
+    .then(() => keep(hash, chart, from))
+    .catch((error) => log.warn("fan.unkept", { hash, error })));
+
+// a chart's file from its site, checked to be the one named, and converted
+async function fetched(site: FanSite, id: string, hash: string) {
+  const listed = await SITES[site].listed(id);
+  if (!listed) throw new Refused("Its site has no such chart");
+  const file = await listed.file();
+  if (createHash("sha512").update(file).digest("hex") !== hash)
+    throw new Refused("Its site has another version of this chart");
+  const { file: _, convert, media, ...text } = listed;
+  try {
+    return { chart: convert(file), text, media: media(file) };
+  } catch (error) {
+    throw new Refused(`Its file can't be converted: ${(error as Error).message}`);
+  }
 }
 
 async function have(site: FanSite, id: string, hash: string) {
@@ -316,46 +467,26 @@ async function have(site: FanSite, id: string, hash: string) {
     .select({ board: fan_charts.board })
     .from(fan_charts)
     .where(eq(fan_charts.hash, hash));
-  const judged = known && existsSync(fanPath(hash));
-  if (judged && existsSync(fanDir(hash))) return known.board;
-  try {
-    const listed = await SITES[site].listed(id);
-    if (!listed) throw new Refused("Its site has no such chart");
-    const file = await listed.file();
-    if (createHash("sha512").update(file).digest("hex") !== hash)
-      throw new Refused("Its site has another version of this chart");
-    const { file: _, convert, media, ...text } = listed;
-    let chart: RawChart;
-    try {
-      chart = convert(file);
-    } catch (error) {
-      throw new Refused(`Its file can't be converted: ${(error as Error).message}`);
-    }
-    const board = boardOf(chart);
-    await Bun.write(fanPath(hash), encodePhc(chart));
-    await db
-      .insert(fan_charts)
-      .values({
-        ...text,
-        hash,
-        board,
-        site,
-        chart: id,
-        fold: fold(`${text.title} ${text.composer} ${text.charter}`),
-        // a hidden board stays hidden whatever file of it comes next
-        hidden: sql`exists (select 1 from ${fan_charts} where ${fan_charts.board} = ${board} and ${fan_charts.hidden})`,
-        created: Date.now(),
-      })
-      .onConflictDoNothing();
-    await keep(hash, chart, media(file));
-    return board;
-  } catch (error) {
-    // a chart judged before the site kept these files stays judged when its site has another version since: its
-    // empty folder tells not to ask again
-    if (!judged) throw error;
-    if (error instanceof Refused) mkdirSync(fanDir(hash), { recursive: true });
-    return known.board;
-  }
+  if (known && existsSync(fanPath(hash))) return known.board;
+  const { chart, text, media } = await fetched(site, id, hash);
+  const board = boardOf(chart);
+  await Bun.write(fanPath(hash), encodePhc(chart));
+  await db
+    .insert(fan_charts)
+    .values({
+      ...text,
+      hash,
+      board,
+      site,
+      chart: id,
+      fold: fold(`${text.title} ${text.composer} ${text.charter}`),
+      // a hidden board stays hidden whatever file of it comes next
+      hidden: sql`exists (select 1 from ${fan_charts} where ${fan_charts.board} = ${board} and ${fan_charts.hidden})`,
+      created: Date.now(),
+    })
+    .onConflictDoNothing();
+  void keepLater(hash, chart, media);
+  return board;
 }
 
 const having = new Map<string, Promise<string>>();
@@ -378,14 +509,21 @@ export async function fanChart(named: Pick<ReplayHeader, "site" | "chart" | "has
   }
 }
 
-// the charts judged before the site kept their files, had from their sites again
+// the charts without their files (judged before the site kept them, or a restart cut their keeping), had from their
+// sites again. one its site has another version of since gets an empty folder, not to ask again
 export async function keepFans() {
   const charts = await db
     .select({ site: fan_charts.site, chart: fan_charts.chart, hash: fan_charts.hash })
     .from(fan_charts);
-  for (const chart of charts)
-    if (!existsSync(fanDir(chart.hash)))
-      await fanChart(chart).catch((error) => log.warn("fan.unkept", { hash: chart.hash, error }));
+  for (const { site, chart, hash } of charts)
+    if (!existsSync(fanDir(hash)))
+      await fetched(site as FanSite, chart, hash).then(
+        (had) => keepLater(hash, had.chart, had.media),
+        (error) => {
+          log.warn("fan.unkept", { hash, error });
+          if (error instanceof Refused) mkdirSync(fanDir(hash), { recursive: true });
+        },
+      );
 }
 
 export async function fanTitle(hash: string) {

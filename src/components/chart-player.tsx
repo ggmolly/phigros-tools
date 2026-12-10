@@ -1,10 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import type { Files, KeptGif } from "../fancharts";
 import { useT } from "../i18n";
 import { Mod, rateOf } from "../modifiers";
 import type { Chart } from "../player/chart";
-import { Clock, passed, stepped } from "../player/clock";
+import { Clock, follow, passed, stepped } from "../player/clock";
+import type { Effects } from "../player/effects";
 import { HitSounds } from "../player/hit-sounds";
-import { type Art, drawHud, drawScene, loadArt, type Play } from "../player/render";
+import {
+  type Art,
+  BACKGROUND,
+  boxOf,
+  drawHud,
+  drawScene,
+  loadArt,
+  type Play,
+  type Stage,
+} from "../player/render";
 import { COPIED_NOTE, shareLink } from "../share";
 import { Slider, Switch } from "./primitives";
 
@@ -94,7 +105,7 @@ export function ChartPlayer({
   title,
   level,
   startAt = 0,
-  textures,
+  files,
   overlay,
   play,
   live,
@@ -107,8 +118,8 @@ export function ChartPlayer({
   title: string;
   level: string;
   startAt?: number;
-  /** where the images its lines show are, by the name the chart gives each */
-  textures?: Record<string, string>;
+  /** where the files it names are (its lines' images, its hit sounds, videos and shaders) */
+  files?: Files;
   /** drawn over the chart each frame, at chart time t on a W×H canvas */
   overlay?: (ctx: CanvasRenderingContext2D, t: number, W: number, H: number) => void;
   /** a replay's judged play: the chart is drawn as it was played, its hit sounds where notes were hit */
@@ -191,15 +202,88 @@ export function ChartPlayer({
   useEffect(() => {
     void loadArt().then(setArt);
   }, []);
-  // an image is only drawn once it loaded: one that can't be would stop every frame
-  const images = useRef(new Map<string, HTMLImageElement>());
+  // what a chart is drawn with besides its notes, each file once it loaded: one that can't be would stop every frame
+  const stage = useRef<Stage>({
+    textures: new Map(),
+    gifs: new Map(),
+    videos: new Map(),
+    x: 0,
+    y: 0,
+  });
   useEffect(() => {
-    for (const [name, url] of Object.entries(textures ?? {})) {
+    const textures: Stage["textures"] = new Map();
+    const gifs: Stage["gifs"] = new Map();
+    const videos: Stage["videos"] = new Map();
+    Object.assign(stage.current, { textures, gifs, videos });
+    for (const [name, url] of Object.entries(files?.textures ?? {})) {
+      // a GIF's first frame, never the browser's animation of it
+      if (/\.gif$/i.test(url)) {
+        fetch(url)
+          .then((res) => res.blob())
+          .then((blob) => createImageBitmap(blob))
+          .then((bitmap) => textures.set(name, bitmap))
+          .catch(() => undefined);
+        continue;
+      }
       const image = new Image();
-      image.onload = () => images.current.set(name, image);
+      image.onload = () => textures.set(name, image);
       image.src = url;
     }
-  }, [textures]);
+    for (const [name, url] of Object.entries(files?.gifs ?? {})) {
+      const sheet = new Image();
+      sheet.src = `${url}.png`;
+      Promise.all([
+        fetch(`${url}.json`).then((res) => res.json() as Promise<KeptGif>),
+        sheet.decode(),
+      ])
+        .then(([gif]) =>
+          gifs.set(name, {
+            ...gif,
+            sheet,
+            frameW: sheet.width / gif.columns,
+            frameH: sheet.height / Math.ceil(gif.delays.length / gif.columns),
+            total: gif.delays.reduce((sum, delay) => sum + delay, 0),
+          }),
+        )
+        .catch(() => undefined);
+    }
+    for (const [name, url] of Object.entries(files?.videos ?? {})) {
+      const video = document.createElement("video");
+      Object.assign(video, { muted: true, playsInline: true, preload: "auto", src: url });
+      videos.set(name, video);
+    }
+    hitSounds.use(files?.sounds ?? {});
+    return () => {
+      for (const video of videos.values()) {
+        video.removeAttribute("src");
+        video.load();
+      }
+    };
+  }, [files, hitSounds]);
+  // the chart's shader passes, made only for a chart with some and a viewer who doesn't ask for less motion: drawn
+  // over the background, which the canvas then holds
+  const [effects, setEffects] = useState<Effects>();
+  useEffect(() => {
+    if (!chart.effects || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let made: Effects | undefined;
+    let live = true;
+    import("../player/effects")
+      .then(({ loadEffects }) =>
+        loadEffects(chart, files?.shaders ?? {}, mods & Mod.FL ? undefined : background),
+      )
+      .then((loaded) => {
+        if (!loaded) return;
+        if (!live) return loaded.dispose();
+        made = loaded;
+        setEffects(loaded);
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      made?.dispose();
+      setEffects(undefined);
+    };
+  }, [chart, files, mods, background]);
 
   // the player is remounted per song, so its music is made once
   // biome-ignore lint/correctness/useExhaustiveDependencies: volume and rate follow their setters afterwards.
@@ -271,6 +355,15 @@ export function ChartPlayer({
       const W = Math.round(el.clientWidth * dpr);
       const H = Math.round(el.clientHeight * dpr);
       if (el.width !== W || el.height !== H) Object.assign(el, { width: W, height: H });
+      // the chart's box on the canvas, all of it but for a chart giving its shape
+      const scene = stage.current;
+      let w = W;
+      let h = H;
+      scene.x = 0;
+      scene.y = 0;
+      if (chart.aspect) [scene.x, scene.y, w, h] = boxOf(chart, W, H);
+      scene.backdrop = effects?.backdrop(W, H, dpr);
+      scene.effects = effects;
       let t = clock.now();
       if (t > duration) {
         t = duration;
@@ -298,7 +391,7 @@ export function ChartPlayer({
       const prev = lastT.current;
       lastT.current = t;
       const hits = play?.hits ?? chart.hits;
-      if (clock.playing) passed(hits, prev, t, (hit) => hitSounds.play(hit.type));
+      if (clock.playing) passed(hits, prev, t, (hit) => hitSounds.play(hit.type, 0, hit.sound));
       // Nightcore's drums, a half beat apart from the chart's start, at the first line's tempo (halved from 300)
       if (mods & Mod.NC && clock.playing && stepped(prev, t)) {
         let bpm = chart.lines[0]!.bpm;
@@ -307,8 +400,14 @@ export function ChartPlayer({
         for (let i = Math.max(0, Math.floor(prev / half) + 1); i * half <= t; i++)
           hitSounds.drum(i);
       }
-      drawScene(ctx, art, chart, t, W, H, play, images.current);
-      drawHud(ctx, chart, t, duration, W, H, title, level, play);
+      if (chart.videos)
+        for (const video of chart.videos) {
+          const element = scene.videos.get(video.file);
+          if (element) follow(element, t - video.s, clock.playing, clock.rate);
+        }
+      drawScene(ctx, art, chart, t, w, h, play, scene);
+      drawHud(ctx, chart, t, duration, w, h, title, level, play, scene);
+      effects?.run(ctx, t, true, scene.x, scene.y, w, h);
       overlay?.(ctx, t, W, H);
       // the seek bar and clock follow playback without re-rendering React every frame
       if (scrub.current && document.activeElement !== scrub.current)
@@ -319,7 +418,7 @@ export function ChartPlayer({
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [chart, duration, start, title, level, art, hitSounds, overlay, play, mods, live]);
+  }, [chart, duration, start, title, level, art, hitSounds, overlay, play, mods, live, effects]);
 
   // a live play starts near where its player is
   const toggle = () => {
@@ -388,8 +487,18 @@ export function ChartPlayer({
       onPointerDown={wake}
     >
       <div className="chart-player-stage">
-        {/* Flashlight plays in the dark */}
-        {!(mods & Mod.FL) && <img src={background} alt="" />}
+        {/* Flashlight plays in the dark. a chart's box is dimmed on the canvas, its effects draw the background there */}
+        {!(mods & Mod.FL) && !effects && (
+          <img
+            src={background}
+            alt=""
+            style={
+              chart.dim === undefined
+                ? undefined
+                : ({ "--brightness": BACKGROUND } as CSSProperties)
+            }
+          />
+        )}
         {/* biome-ignore lint/a11y/useSemanticElements: a canvas can't be a button */}
         <canvas
           ref={canvas}

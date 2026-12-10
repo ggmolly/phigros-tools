@@ -36,6 +36,8 @@ interface Note {
   isJudgedForFlick: boolean;
   // its index in its line's list (above, then below), for the viewer
   source: { line: number; below: boolean; index: number };
+  // a fan chart's judge area: a touch's distance along the line to it is divided by this (Phigros++'s extras.lua)
+  reach: number | undefined;
 }
 
 interface Segment {
@@ -212,8 +214,16 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
   let [P, G, B] = windowsOf(screen.mods);
   const lastDeltas: number[] = [];
   const aspect = f(screen.width / screen.height);
+  // lines and notes are laid out in the chart's play area when it's narrower than the screen (extras.lua's
+  // phigrospp.box, the same sums), touches on the whole screen
+  const box = raw.extras?.aspect;
+  const width =
+    box !== undefined && box < screen.width / screen.height && box < 16 / 9
+      ? Math.floor(screen.height * box + 0.5)
+      : screen.width;
+  const layout = f(width / screen.height);
   const mirror = screen.mirror === 1;
-  const narrow = aspect <= C;
+  const narrow = layout <= C;
   const lines: Line[] = [];
   const byTime: Note[] = [];
   const created: Note[][] = [[], [], [], []]; // taps, drags, holds, flicks, in the order the game makes them
@@ -221,12 +231,14 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
   raw.judgeLineList.forEach((rawLine, i) => {
     const bpm = f(rawLine.bpm);
     const toSec = (x: number) => f(f(f(Math.trunc(x)) * 1.875) / bpm);
+    const reach: (number | undefined)[][] = [[], []]; // by notesBelow, notesAbove
+    for (const look of raw.extras?.lines[i]?.looks ?? []) reach[look.above]![look.i] = look.reach;
     const notes = (list: typeof rawLine.notesAbove, below: boolean) => {
       const sorted = list.map((note, index) => ({ note, index }));
       introsort(sorted, (a, b) => compare(f(a.note.floorPosition), f(b.note.floorPosition)));
       return sorted.map(({ note, index }): Note => {
         let positionX = mirror ? -f(note.positionX) : f(note.positionX);
-        if (aspect < C) positionX = f(f(aspect / C2) * positionX);
+        if (layout < C) positionX = f(f(layout / C2) * positionX);
         return {
           type: note.type,
           realTime: f(f(f(note.time) * 1.875) / bpm),
@@ -237,6 +249,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
           isJudged: false,
           isJudgedForFlick: false,
           source: { line: i, below, index },
+          reach: reach[below ? 0 : 1]![index],
         };
       });
     };
@@ -248,11 +261,11 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
 
     const x = (v: number) =>
       narrow
-        ? f(f(screen.width) * f(f(f(f(v) - 0.5) * 10) / f(screen.height)))
+        ? f(f(width) * f(f(f(f(v) - 0.5) * 10) / f(screen.height)))
         : f(f(f(f(f(v) - 0.5) * 10) / 9) * 16);
     const packedX = (q: number) =>
       narrow
-        ? f(f(screen.width) * f(f(f(f(f(q - 440) / 440) * 5)) / f(screen.height)))
+        ? f(f(width) * f(f(f(f(f(q - 440) / 440) * 5)) / f(screen.height)))
         : f(f(f(f(f(f(q - 440) / 440) * 5) / 9) * 16));
     // mirror mode flips the chart before anything else (Chart.Mirror)
     const flip = (v: number) =>
@@ -447,10 +460,18 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
             return f(f(f(line.x - fx) * sin2) - f(cos1 * f(line.y - fy)));
           });
         }
+        // where finger k's tests read a note: one with a reach is moved toward the finger, as extras.lua does to the
+        // game's note for the time of CheckNote and CheckFlick
+        const at = (note: Note, k: number) => {
+          const x = lines[note.line]!.fingerX[k]!;
+          return note.reach === undefined
+            ? note.positionX
+            : f(x + (note.positionX - x) / note.reach);
+        };
         const distance = (note: Note, k: number) => {
           const line = lines[note.line]!;
           return f(
-            Math.abs(f(note.positionX - line.fingerX[k]!)) +
+            Math.abs(f(at(note, k) - line.fingerX[k]!)) +
               Math.abs(f(line.fingerY[k]! / 2.200000047683716)),
           );
         };
@@ -469,7 +490,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
             if (start >= 0 && start <= end) {
               for (let i = start; i <= end; i++) {
                 const n = byTime[i]!;
-                const along = Math.abs(f(n.positionX - lines[n.line]!.fingerX[k]!));
+                const along = Math.abs(f(at(n, k) - lines[n.line]!.fingerX[k]!));
                 if (n.isJudged) continue;
                 if (!(f(n.realTime - now) < f(min + NEAR))) continue;
                 if (!(along < TAP_REACH)) continue;
@@ -505,7 +526,7 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
                 const n = byTime[i]!;
                 if (n.type !== 4 || n.isJudgedForFlick) continue;
                 if (!(f(n.realTime - now) < f(min + NEAR))) continue;
-                if (!(Math.abs(f(n.positionX - lines[n.line]!.fingerX[k]!)) < REACH)) continue;
+                if (!(Math.abs(f(at(n, k) - lines[n.line]!.fingerX[k]!)) < REACH)) continue;
                 let take = code < 0;
                 if (!take) {
                   if (Math.abs(f(byTime[code]!.realTime - n.realTime)) > NEAR) continue;
@@ -542,8 +563,13 @@ export function createJudge(raw: RawChart, screen: ReplayHeader) {
           if (r) line.theta = lerp(r, now, r.start, r.end);
         }
       }
+      // a note with a reach has the fingers moved toward it instead, as extras.lua does for drags and holds
       const fingersNear = (note: Note, reach: number) =>
-        lines[note.line]!.fingerX.some((x) => Math.abs(f(x - note.positionX)) < reach);
+        lines[note.line]!.fingerX.some((x) => {
+          const moved =
+            note.reach === undefined ? x : f(note.positionX + (x - note.positionX) / note.reach);
+          return Math.abs(f(moved - note.positionX)) < reach;
+        });
       const judgeNote = (note: Note): boolean => {
         const c = control.get(note)!;
         const d = f(note.realTime - now);
