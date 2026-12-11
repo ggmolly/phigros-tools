@@ -11,8 +11,8 @@ import { type Chart, countUpTo } from "./player/chart";
 import type { Play } from "./player/render";
 
 // like the taps mod (mod/mods/taps.lua): an outlined diamond, yellow on the frame it lands, fading out once lifted
-const TAP = 110;
-const OUTLINE = 14;
+const TAP = 0.05; // of the screen's height
+const OUTLINE = 0.0065;
 const FADE = 0.35; // seconds of song time
 const TRAIL = 0.2; // how long a finger's path stays behind it
 const LANDED = "255 217 77";
@@ -21,15 +21,14 @@ const HELD = "255 255 255";
 // the recorded screen has its origin at the bottom left
 export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
   return (ctx: CanvasRenderingContext2D, t: number, W: number, H: number) => {
-    const scale = H / header.height;
     const screenX = (x: number) => (x / header.width) * W;
     const screenY = (y: number) => (1 - y / header.height) * H;
     const diamond = (x: number, y: number, rgb: string, alpha: number) => {
       ctx.save();
       ctx.translate(screenX(x), screenY(y));
       ctx.rotate(Math.PI / 4);
-      const outer = ((TAP + OUTLINE) / 2) * scale;
-      const inner = (TAP / 2) * scale;
+      const outer = ((TAP + OUTLINE) / 2) * H;
+      const inner = (TAP / 2) * H;
       ctx.fillStyle = `rgb(0 0 0 / ${0.55 * alpha})`;
       ctx.fillRect(-outer, -outer, outer * 2, outer * 2);
       ctx.fillStyle = `rgb(${rgb} / ${0.9 * alpha})`;
@@ -50,7 +49,7 @@ export function drawFingers(header: ReplayHeader, frames: ReplayFrame[]) {
         const from = phase === 0 ? undefined : last.get(id);
         if (from && fade > 0) {
           ctx.globalAlpha = 0.5 * fade;
-          ctx.lineWidth = TAP * 0.5 * scale * fade;
+          ctx.lineWidth = TAP * 0.5 * H * fade;
           ctx.beginPath();
           ctx.moveTo(screenX(from.x), screenY(from.y));
           ctx.lineTo(screenX(x), screenY(y));
