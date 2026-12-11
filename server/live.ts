@@ -154,7 +154,7 @@ function refresh(feed: Feed) {
   const { path, cookie } = feed;
   const loading = serverFetch(path, { headers: { cookie } }).then(async (response) => {
     const text = response.ok && (await response.text());
-    const json = response.headers.get("content-type")?.includes("json");
+    const json = response.headers.get("content-type")?.startsWith("application/json");
     return `{"path":${JSON.stringify(path)},"data":${(text && (json ? text : JSON.stringify(text))) || "null"}}`;
   });
   feed.loading = loading;
