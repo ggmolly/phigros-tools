@@ -29,7 +29,7 @@ function sendTopics() {
   sending = true;
   queueMicrotask(() => {
     sending = false;
-    if (socket?.readyState !== WebSocket.OPEN) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) return;
     const text = JSON.stringify([
       ...listeners.keys(),
       ...[...watches].map(([path, each]) => ({
