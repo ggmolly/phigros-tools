@@ -11,5 +11,6 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "server", "coo/ts", "vite.config.ts", "drizzle.config.ts"]
+  "include": ["src", "server", "coo/ts", "vite.config.ts", "drizzle.config.ts"],
+  "exclude": ["coo/ts/*.test.ts"]
 }
