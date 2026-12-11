@@ -1,0 +1,3 @@
+[submodule "coo"]
+	path = coo
+	url = https://github.com/ggmolly/coo
