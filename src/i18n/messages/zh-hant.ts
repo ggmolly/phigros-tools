@@ -739,6 +739,8 @@ export const zhHant = {
     clear: "清空",
     finish: "保存到個人資料中",
     name: "名字",
+    existing:
+      "已經在這裡或 Phigros++ 建立過個人資料了嗎？請先登入：這份存檔會送到該個人資料，而不會建立新的。",
     nameHelp: "顯示在 phigros.tools 和遊戲中，之後可以在遊戲裡變更。",
     words: "你的 phigros.tools 密碼",
     wordsText:

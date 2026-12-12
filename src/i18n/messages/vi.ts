@@ -770,6 +770,8 @@ export const vi = {
     clear: "Bỏ chọn",
     finish: "Giữ save trên một hồ sơ",
     name: "Tên",
+    existing:
+      "Bạn đã có hồ sơ, tạo ở đây hoặc trong Phigros++? Hãy đăng nhập trước: save này sẽ được gửi đến hồ sơ đó thay vì tạo hồ sơ mới.",
     nameHelp: "Hiển thị trên phigros.tools và trong game, nơi bạn có thể đổi tên sau.",
     words: "Mật khẩu phigros.tools của bạn",
     wordsText:

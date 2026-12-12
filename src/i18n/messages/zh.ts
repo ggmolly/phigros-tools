@@ -738,6 +738,8 @@ export const zh = {
     clear: "清空",
     finish: "保存到资料中",
     name: "名字",
+    existing:
+      "已经在这里或 Phigros++ 创建过资料了吗？请先登录：这份存档会发送到该资料，而不会创建新的。",
     nameHelp: "显示在 phigros.tools 和游戏中，之后可以在游戏里更改。",
     words: "你的 phigros.tools 密码",
     wordsText:

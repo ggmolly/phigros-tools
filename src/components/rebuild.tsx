@@ -165,7 +165,7 @@ function Keys({
 }
 
 export function Rebuild() {
-  const { credential: profile, loaded, storageReady, publish } = useSave();
+  const { credential: profile, loaded, storageReady, publish, openSignIn } = useSave();
   const t = useT();
   const format = useFormat();
   const r = t.rebuild;
@@ -449,6 +449,14 @@ export function Rebuild() {
         }}
       >
         <h2 className="panel-title">{profile ? r.send : r.finish}</h2>
+        {!profile && !phrase && (
+          <>
+            <p className="warning">{r.existing}</p>
+            <button type="button" className="btn" onClick={() => openSignIn.current?.()}>
+              {t.ppp.signIn} <Arrow />
+            </button>
+          </>
+        )}
         {!profile && (
           <label className="select">
             <span className="select-label">{r.name}</span>

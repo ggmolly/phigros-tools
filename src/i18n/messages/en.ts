@@ -763,6 +763,8 @@ export const en = {
     clear: "Clear",
     finish: "Keep It on a Profile",
     name: "Name",
+    existing:
+      "Already have a profile, made here or in Phigros++? Sign in first: this save then goes to it instead of making a new one.",
     nameHelp: "Shown on phigros.tools and in the game, where you can change it later.",
     words: "Your phigros.tools password",
     wordsText:

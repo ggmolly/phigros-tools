@@ -773,6 +773,8 @@ export const es = {
     clear: "Quitar todo",
     finish: "Guárdala en un perfil",
     name: "Nombre",
+    existing:
+      "¿Ya tienes un perfil, creado aquí o en Phigros++? Inicia sesión primero: esta partida irá a ese perfil en lugar de crear uno nuevo.",
     nameHelp: "Se muestra en phigros.tools y en el juego, donde puedes cambiarlo más adelante.",
     words: "Tu contraseña de phigros.tools",
     wordsText:

@@ -763,6 +763,8 @@ export const ko = {
     clear: "선택 해제",
     finish: "프로필에 보관하기",
     name: "이름",
+    existing:
+      "여기나 Phigros++에서 만든 프로필이 이미 있나요? 먼저 로그인하세요. 새 프로필을 만들지 않고 이 세이브가 그 프로필로 갑니다.",
     nameHelp: "phigros.tools와 게임에 표시되며, 게임에서 나중에 바꿀 수 있습니다.",
     words: "phigros.tools 비밀번호",
     wordsText:

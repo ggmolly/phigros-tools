@@ -777,6 +777,8 @@ export const it = {
     clear: "Deseleziona tutto",
     finish: "Conservalo su un profilo",
     name: "Nome",
+    existing:
+      "Hai già un profilo, creato qui o in Phigros++? Accedi prima: questo salvataggio andrà a quel profilo invece di crearne uno nuovo.",
     nameHelp: "Mostrato su phigros.tools e nel gioco, dove potrai cambiarlo in seguito.",
     words: "La tua password di phigros.tools",
     wordsText:
