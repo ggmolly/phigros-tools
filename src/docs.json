@@ -2579,7 +2579,7 @@
        "text": "phigros++/charts/<code>_<title>_<artist>/"
       },
       {
-       "text": ". The covers come when the song list shows them, the music and the charts when a song is picked. Play waits for them under a progress bar. The last good manifest is kept, so the chapter shows offline and as soon as the game starts."
+       "text": ", and again when the manifest gives one another hash (a chart fixed since). The covers come when the song list shows them, the music and the charts when a song is picked. Play waits for them under a progress bar. The last good manifest is kept, so the chapter shows offline and as soon as the game starts."
       }
      ]
     },
