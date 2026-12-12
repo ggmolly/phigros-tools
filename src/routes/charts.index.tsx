@@ -10,6 +10,7 @@ import {
   catalogSongs,
   catalogTotal,
   chapterSearchText,
+  customBadge,
   customChapters,
   customSongs,
   isCustom,
@@ -242,7 +243,8 @@ function GalleryInfo({ song }: { song: CatalogSong | CustomSong }) {
       )}
       {custom && (
         <span className="gallery-line">
-          <Difficulty level="Custom" /> {song.chapter}
+          <Difficulty level={customBadge(song)} />
+          {customBadge(song) === "Custom" && ` ${song.chapter}`}
         </span>
       )}
       {LEVELS.map(

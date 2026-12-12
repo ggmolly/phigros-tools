@@ -1,6 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { catalogChartTotals, catalogSong, catalogTotal } from "../catalog";
+import {
+  catalogChartTotals,
+  catalogSong,
+  catalogTotal,
+  customBadge,
+  customOfChart,
+} from "../catalog";
 import type { FanChart } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
@@ -177,6 +183,13 @@ export function Card({
   );
 }
 
+// a fan chart's plate, or its custom chapter's
+function FanBadge({ chart }: { chart: FanChart }) {
+  if (chart.site !== "phigrospp") return <Difficulty level="Fan" />;
+  const song = customOfChart(chart.chart);
+  return song ? <Difficulty level={customBadge(song)} /> : null;
+}
+
 export function ChartName({
   chart,
 }: {
@@ -184,7 +197,7 @@ export function ChartName({
 }) {
   return (
     <span className="profile-chart">
-      {chart.fan && chart.fan.site !== "phigrospp" && <Difficulty level="Fan" />}
+      {chart.fan && <FanBadge chart={chart.fan} />}
       <Difficulty level={chart.level} />
       {chart.fan ? (
         <FanLink chart={chart.fan} />

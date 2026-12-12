@@ -4,6 +4,7 @@ import {
   type CatalogSong,
   type CustomSong,
   chapterSlug,
+  customBadge,
   customParams,
   isCustom,
   songCover,
@@ -73,12 +74,7 @@ export function SongTable({
                 </td>
                 {chapters && (
                   <td className="meta">
-                    {custom && (
-                      <>
-                        <Difficulty level="Custom" />{" "}
-                      </>
-                    )}
-                    <ChapterLink chapter={song.chapter} className="chapter-link" />
+                    <SongChapter song={song} className="chapter-link" />
                   </td>
                 )}
                 {LEVELS.map((level, index) => (
@@ -129,6 +125,34 @@ export function ChapterLink({ chapter, className }: { chapter: string; className
     >
       {chapter}
     </Link>
+  );
+}
+
+// a song's chapter, after the Custom plate for a custom one. an official custom chapter's plate names it, so it
+// stands for the link
+export function SongChapter({
+  song,
+  className,
+}: {
+  song: CatalogSong | CustomSong;
+  className?: string;
+}) {
+  const badge = isCustom(song) ? customBadge(song) : undefined;
+  if (badge && badge !== "Custom")
+    return (
+      <Link to="/charts/chapters/$chapter" params={{ chapter: chapterSlug(song.chapter) }}>
+        <Difficulty level={badge} />
+      </Link>
+    );
+  return (
+    <>
+      {badge && (
+        <>
+          <Difficulty level={badge} />{" "}
+        </>
+      )}
+      <ChapterLink chapter={song.chapter} className={className} />
+    </>
   );
 }
 

@@ -30,7 +30,7 @@ import {
 } from "../seo";
 import { Page } from "./chrome";
 import { Difficulty, EMPTY } from "./primitives";
-import { ChapterLink } from "./song-table";
+import { ChapterLink, SongChapter } from "./song-table";
 
 // the head of a song's page, `details` from getSongDetails
 export function songHead(
@@ -164,13 +164,7 @@ export function SongHero({
           <Link to="/charts" search={{ q: song.artist }} className="artist-link">
             {song.artist}
           </Link>{" "}
-          ·{" "}
-          {isCustom(song) && (
-            <>
-              <Difficulty level="Custom" />{" "}
-            </>
-          )}
-          <ChapterLink chapter={song.chapter} className="chapter-link" />
+          · <SongChapter song={song} className="chapter-link" />
         </p>
         {song.illustrator && <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>}
         {children}

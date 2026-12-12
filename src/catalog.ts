@@ -38,6 +38,15 @@ export interface CustomSong {
 
 export const isCustom = (song: CatalogSong | CustomSong): song is CustomSong => "folder" in song;
 
+// the plates of the official custom chapters (the game's old reworked charts, songs it removed, its April Fools
+// charts), which name their chapter. any other is Custom
+const BADGES: Record<string, string> = {
+  Nostalgia: "Nostalgia",
+  Removed: "Removed",
+  AprilFools: "Fools",
+};
+export const customBadge = (song: CustomSong) => BADGES[song.code] ?? "Custom";
+
 // what names a song in chartStats, accents and ChartRow: its id, or a custom song's folder
 export const songKey = (song: CatalogSong | CustomSong) => (isCustom(song) ? song.folder : song.id);
 

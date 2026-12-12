@@ -56,6 +56,20 @@
   --level: #fff;
   color: #000;
 }
+/* the official custom chapters: the old charts faded like an old photo, the removed songs greyed out, the April Fools
+   charts in party pink */
+.level-nostalgia {
+  --level: #c9b48a;
+  color: #000;
+}
+.level-removed {
+  --level: #8a8a8a;
+  color: #000;
+}
+.level-fools {
+  --level: #ff8fc8;
+  color: #000;
+}
 .difficulty::before {
   background: var(--level);
 }
