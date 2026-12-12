@@ -2,9 +2,10 @@ import { randomInt } from "node:crypto";
 import type { Peer } from "crossws";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
-import { catalogSong, gameSongId } from "../src/catalog";
+import { type CatalogSong, catalogSong, gameSongId } from "../src/catalog";
 import { replayHeader, totalOf, validMods } from "../src/coo";
 import { FAN_LEVELS } from "../src/fancharts";
+import { chartRks } from "../src/metrics";
 import { LEVELS } from "../src/modules";
 import type { PlayerName } from "../src/plays";
 import {
@@ -197,7 +198,14 @@ function turn(room: Room, chart: RoomChart | null) {
   }
 }
 
-const HARDEST: readonly string[] = LEVELS; // a fan chart's SP is nowhere, its plays all have it
+// a play's place in the room: the RKS curve over its score (as a percentage) on its chart's constant, times its
+// modifiers' multiplier. a harder chart played well goes first, the same chart ranks by score. a fan chart has no
+// constant, its plays compare scores
+function weight(song: CatalogSong | undefined, play: Room["results"][number]["result"]) {
+  const constant = song?.constants[(LEVELS as readonly string[]).indexOf(play.level)];
+  if (!constant || !play.score) return 0;
+  return (chartRks(play.score / 10_000, constant) * play.total) / play.score;
+}
 
 // the level a game played is the one its stream names, which isn't the room's when the game started another
 function playedLevel(room: Room, data: string) {
@@ -216,15 +224,15 @@ function finish(room: Room) {
   for (const seat of room.seats) seat.ready = seat.playing = false;
   const streams = new Map(room.streams);
   room.streams.clear();
-  // the hardest level first, so an IN play stays under an AT one whatever their scores
+  const chart = room.chart!;
+  const song = catalogSong(chart.song);
   const results = room.results.sort(
     (a, b) =>
-      HARDEST.indexOf(b.result.level) - HARDEST.indexOf(a.result.level) ||
+      weight(song, b.result) - weight(song, a.result) ||
       b.result.total - a.result.total ||
       b.result.accuracy - a.result.accuracy,
   );
   room.results = [];
-  const chart = room.chart!;
   room.played = true;
   if (room.queue.length) turn(room, room.queue.shift()!);
   if (!results.length) return;
@@ -237,7 +245,7 @@ function finish(room: Room) {
     plays: results.map(({ player, result }, index) => ({ ...result, player, rank: index + 1 })),
   };
   room.last = match;
-  const kept = !room.password && catalogSong(chart.song) !== undefined;
+  const kept = !room.password && song !== undefined;
   log.info("room.match.finish", {
     room: room.id,
     plays: results.length,
