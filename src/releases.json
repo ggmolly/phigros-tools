@@ -4,6 +4,7 @@
   "title": "Phira's charts come to Phigros with every shader, video and effect",
   "date": "2026-12-12",
   "phigrospp": "1.5.0",
+  "installer": true,
   "summary": "Phigros++ 1.5.0 lists Phira's charts next to PhiZone's and plays them the way Phira does, with their shaders, videos, GIFs and drawn lines. Every fan chart gets a leaderboard on phigros.tools, can be played in rooms, watched, sent as a challenge and starred, and three new chapters bring back the game's removed, April Fools and pre-rework charts. Under it all, the native side of Phigros++ was rewritten and shares its code with phigros.tools.",
   "shown": {
    "poster": "f0e5f51fa013.jpg",
