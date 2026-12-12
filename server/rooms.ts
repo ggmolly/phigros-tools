@@ -3,7 +3,7 @@ import type { Peer } from "crossws";
 import { eq } from "drizzle-orm";
 import * as v from "valibot";
 import { catalogSong, gameSongId } from "../src/catalog";
-import { totalOf, validMods } from "../src/coo";
+import { replayHeader, totalOf, validMods } from "../src/coo";
 import { FAN_LEVELS } from "../src/fancharts";
 import { LEVELS } from "../src/modules";
 import type { PlayerName } from "../src/plays";
@@ -197,14 +197,31 @@ function turn(room: Room, chart: RoomChart | null) {
   }
 }
 
+const HARDEST: readonly string[] = LEVELS; // a fan chart's SP is nowhere, its plays all have it
+
+// the level a game played is the one its stream names, which isn't the room's when the game started another
+function playedLevel(room: Room, data: string) {
+  try {
+    const header = replayHeader(Buffer.from(data, "base64"));
+    const ours = gameSongId(header.id) === room.chart?.song || header.id === room.chart?.song;
+    return ours && v.is(v.picklist(FAN_LEVELS), header.difficulty) ? header.difficulty : undefined;
+  } catch {
+    return undefined; // not a replay: the worker finds it unverified
+  }
+}
+
 function finish(room: Room) {
   clearTimeout(room.limit);
   room.playing = false;
   for (const seat of room.seats) seat.ready = seat.playing = false;
   const streams = new Map(room.streams);
   room.streams.clear();
+  // the hardest level first, so an IN play stays under an AT one whatever their scores
   const results = room.results.sort(
-    (a, b) => b.result.total - a.result.total || b.result.accuracy - a.result.accuracy,
+    (a, b) =>
+      HARDEST.indexOf(b.result.level) - HARDEST.indexOf(a.result.level) ||
+      b.result.total - a.result.total ||
+      b.result.accuracy - a.result.accuracy,
   );
   room.results = [];
   const chart = room.chart!;
@@ -643,6 +660,7 @@ function act(seat: Seat, m: Message) {
         room.streams.set(id, { ...stream, cut: true });
         return;
       }
+      if (!stream.chunks.length) seat.level = playedLevel(room, m.data) ?? seat.level;
       stream.chunks.push(m.data);
       stream.size += m.data.length;
       room.streams.set(id, stream);
