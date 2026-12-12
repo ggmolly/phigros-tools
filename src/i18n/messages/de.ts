@@ -781,6 +781,8 @@ export const de = {
     clear: "Auswahl aufheben",
     finish: "In einem Profil aufbewahren",
     name: "Name",
+    existing:
+      "Du hast schon ein Profil, hier oder in Phigros++ erstellt? Melde dich zuerst an: Dann geht dieser Spielstand an dieses Profil, statt ein neues zu erstellen.",
     nameHelp: "Wird auf phigros.tools und im Spiel angezeigt, wo du ihn später ändern kannst.",
     words: "Dein phigros.tools-Passwort",
     wordsText:

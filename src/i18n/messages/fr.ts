@@ -781,6 +781,8 @@ export const fr = {
     clear: "Tout désélectionner",
     finish: "La garder sur un profil",
     name: "Nom",
+    existing:
+      "Vous avez déjà un profil, créé ici ou dans Phigros++ ? Connectez-vous d’abord : cette save lui est alors envoyée au lieu d’en créer un nouveau.",
     nameHelp: "Affiché sur phigros.tools et dans le jeu, où vous pourrez le changer plus tard.",
     words: "Votre mot de passe phigros.tools",
     wordsText:

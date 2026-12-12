@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "../components/chrome";
+import { SignInDialog } from "../components/phigrospp";
 import { Rebuild } from "../components/rebuild";
 import { headT, pageMeta } from "../seo";
 
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/rebuild")({
   component: () => (
     <Page className="ppp-page">
       <Rebuild />
+      <SignInDialog />
     </Page>
   ),
 });

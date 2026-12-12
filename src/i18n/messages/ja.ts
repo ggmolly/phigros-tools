@@ -774,6 +774,8 @@ export const ja = {
     clear: "選択を解除",
     finish: "プロフィールに保存する",
     name: "名前",
+    existing:
+      "ここか Phigros++ で作ったプロフィールがすでにある場合は、先にサインインしてください。新しく作らずに、このセーブがそのプロフィールに送られます。",
     nameHelp: "phigros.tools とゲームに表示され、ゲームではあとから変更できます。",
     words: "phigros.tools のパスワード",
     wordsText:

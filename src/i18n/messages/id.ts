@@ -774,6 +774,8 @@ export const id = {
     clear: "Kosongkan",
     finish: "Simpan di Profil",
     name: "Nama",
+    existing:
+      "Sudah punya profil, dibuat di sini atau di Phigros++? Login dulu: save ini akan dikirim ke profil itu, bukan membuat profil baru.",
     nameHelp: "Ditampilkan di phigros.tools dan di game, tempat kamu bisa mengubahnya nanti.",
     words: "Kata sandi phigros.tools kamu",
     wordsText:

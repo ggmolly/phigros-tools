@@ -778,6 +778,8 @@ export const ms = {
     clear: "Kosongkan",
     finish: "Simpan dalam Profil",
     name: "Nama",
+    existing:
+      "Sudah ada profil, dicipta di sini atau dalam Phigros++? Log masuk dahulu: save ini akan pergi ke profil itu dan bukan mencipta profil baharu.",
     nameHelp:
       "Dipaparkan di phigros.tools dan dalam permainan, tempat anda boleh menukarnya kemudian.",
     words: "Kata laluan phigros.tools anda",
