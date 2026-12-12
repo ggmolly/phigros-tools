@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140d22" stop-opacity="0.6"/><stop offset="1" stop-color="#05070d" stop-opacity="0.88"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/Rrharil.TeamGrimoire.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(-6 800 720)">
+<rect x="-200" y="714" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/>
+<rect x="-200" y="717" width="2000" height="4" fill="#ff4d6d" opacity=".55" transform="translate(-6 0)"/>
+<rect x="-200" y="719" width="2000" height="4" fill="#4dd8ff" opacity=".55" transform="translate(6 0)"/>
+<rect x="-200" y="718" width="2000" height="4" fill="url(#line)" opacity=".8"/>
+</g>
+<image href="public/player/flick.png" x="1210" y="66" width="240" height="48.5" transform="rotate(-6 1330 90)"/>
+<image href="public/player/tap.png" x="90" y="790" width="220" height="22.2" transform="rotate(-6 200 801)"/>
+<text x="300" y="168" font-size="60" font-weight="300" fill="#fff" text-anchor="start">Fan charts</text>
+<polygon points="640,124 760,124 746,180 626,180" fill="#fff"/>
+<text x="693" y="161" font-size="26" font-weight="500" fill="#0b0613" text-anchor="middle">Both</text>
+<polygon points="768,124 908,124 894,180 754,180" fill="#fff" opacity=".16"/>
+<text x="831" y="161" font-size="26" font-weight="400" fill="#fff" text-anchor="middle" fill-opacity=".75">PhiZone</text>
+<polygon points="916,124 1036,124 1022,180 902,180" fill="#fff" opacity=".16"/>
+<text x="969" y="161" font-size="26" font-weight="400" fill="#fff" text-anchor="middle" fill-opacity=".75">Phira</text>
+<polygon points="288,220 1068,220 1042,324 262,324" fill="#000" opacity=".72"/>
+<clipPath id="cut1"><polygon points="288,220 474,220 448,324 262,324"/></clipPath><image href="data/game/covers/Spasmodic.姜米條颶風元力上人.thumb.avif" x="262" y="220" width="212" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)"/>
+<text x="498" y="268" font-size="34" font-weight="500" fill="#fff" text-anchor="start">Spasmodic</text>
+<text x="488" y="302" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">Nacre · Phira</text>
+<polygon points="875,250 1007,250 996,294 864,294" fill="#c43a33"/>
+<text x="935.5" y="281" font-size="24" font-weight="600" fill="#fff" text-anchor="middle">IN 15.8</text>
+<polyline points="796,272 807,283 829,260" fill="none" stroke="#7fe08a" stroke-width="5"/>
+<polygon points="257,344 1037,344 1011,448 231,448" fill="#000" opacity=".72"/>
+<clipPath id="cut2"><polygon points="257,344 443,344 417,448 231,448"/></clipPath><image href="data/game/covers/Cthugha.USAO.thumb.avif" x="231" y="344" width="212" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut2)"/>
+<text x="467" y="392" font-size="34" font-weight="500" fill="#fff" text-anchor="start">Cthugha</text>
+<text x="457" y="426" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">Lumi · Phira</text>
+<polygon points="844,374 976,374 965,418 833,418" fill="#4a4a52"/>
+<text x="904.5" y="405" font-size="24" font-weight="600" fill="#fff" text-anchor="middle">AT 16.4</text>
+<polygon points="226,468 1006,468 980,572 200,572" fill="#000" opacity=".72"/>
+<clipPath id="cut3"><polygon points="226,468 412,468 386,572 200,572"/></clipPath><image href="data/game/covers/DistortedFate.Sakuzyo.thumb.avif" x="200" y="468" width="212" height="104" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut3)"/>
+<text x="436" y="516" font-size="34" font-weight="500" fill="#fff" text-anchor="start">Distorted Fate</text>
+<text x="426" y="550" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">Tobi · PhiZone</text>
+<polygon points="813,498 945,498 934,542 802,542" fill="#c43a33"/>
+<text x="873.5" y="529" font-size="24" font-weight="600" fill="#fff" text-anchor="middle">IN 14.9</text>
+<polygon points="1135,252 1475,252 1416,488 1076,488" fill="#000" opacity=".6" filter="url(#soft)"/>
+<polygon points="1143,240 1483,240 1424,476 1084,476" fill="#000" opacity=".78"/>
+<polygon points="1170,264 1236,264 1228,296 1162,296" fill="#fff"/>
+<text x="1199" y="289" font-size="22" font-weight="600" fill="#0b0613" text-anchor="middle">Fan</text>
+<text x="1250" y="290" font-size="26" font-weight="500" fill="#fff" text-anchor="start">Spasmodic IN</text>
+<text x="1160" y="346" font-size="24" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">1</text>
+<text x="1188" y="346" font-size="26" font-weight="500" fill="#fff" text-anchor="start">Kessa<tspan dx="5" font-size="16" fill-opacity=".5">#2204</tspan></text>
+<text x="1440" y="346" font-size="26" font-weight="400" fill="#fff" text-anchor="end">0998412</text>
+<text x="1146" y="398" font-size="24" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">2</text>
+<text x="1174" y="398" font-size="26" font-weight="500" fill="#fff" text-anchor="start">Lumi<tspan dx="5" font-size="16" fill-opacity=".5">#0042</tspan></text>
+<text x="1426" y="398" font-size="26" font-weight="400" fill="#fff" text-anchor="end">0991870</text>
+<text x="1132" y="450" font-size="24" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">3</text>
+<text x="1160" y="450" font-size="26" font-weight="500" fill="#fff" text-anchor="start">Nacre<tspan dx="5" font-size="16" fill-opacity=".5">#1337</tspan></text>
+<text x="1412" y="450" font-size="26" font-weight="400" fill="#fff" text-anchor="end">0987654</text>
+</svg>

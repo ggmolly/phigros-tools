@@ -1,5 +1,1706 @@
 [
  {
+  "slug": "phira",
+  "title": "Phira's charts come to Phigros with every shader, video and effect",
+  "date": "2026-12-12",
+  "phigrospp": "1.5.0",
+  "summary": "Phigros++ 1.5.0 lists Phira's charts next to PhiZone's and plays them the way Phira does, with their shaders, videos, GIFs and drawn lines. Every fan chart gets a leaderboard on phigros.tools, can be played in rooms, watched, sent as a challenge and starred, and three new chapters bring back the game's removed, April Fools and pre-rework charts. Under it all, the native side of Phigros++ was rewritten and shares its code with phigros.tools.",
+  "shown": {
+   "poster": "f0e5f51fa013.jpg",
+   "small": "f0e5f51fa013-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.5.0 lists "
+     },
+     {
+      "link": "https://phira.moe/",
+      "text": "Phira"
+     },
+     {
+      "text": "'s charts next to PhiZone's and plays them the way Phira does, with their shaders, videos, GIFs and drawn lines. Every fan chart gets a leaderboard on phigros.tools, can be played in rooms, watched, sent as a challenge and starred, and three new chapters bring back the game's removed, April Fools and pre-rework charts. Under it all, the native side of Phigros++ was rewritten and shares its code with phigros.tools."
+     }
+    ]
+   },
+   {
+    "poster": "f0e5f51fa013.jpg",
+    "small": "f0e5f51fa013-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fan charts: PhiZone and Phira"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The PhiZone chapter is now "
+     },
+     {
+      "bold": true,
+      "text": "Fan charts"
+     },
+     {
+      "text": ", still after Legacy and shown before anything is downloaded. Tapping it, or the search button on the chapter screen and in its song list, opens the browser."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Each row shows the song, the charter, the level and the site it's from, newest first."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Source"
+     },
+     {
+      "text": " in the filters picks "
+     },
+     {
+      "bold": true,
+      "text": "Both"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "PhiZone"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Phira"
+     },
+     {
+      "text": ". With Both, the two sites are asked at the same time and their charts merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast, and the other one still lists."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Division"
+     },
+     {
+      "text": " picks one of Phira's: "
+     },
+     {
+      "bold": true,
+      "text": "Regular"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Troll"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Plain"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Visual"
+     },
+     {
+      "text": ". Any but Regular lists Phira alone."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phira's rows are the ones its own app lists first: reviewed charts rated at least 0.3 of 1, and its ranked ones with "
+     },
+     {
+      "bold": true,
+      "text": "Ranked only"
+     },
+     {
+      "text": ". Phira can't be asked for a level or a difficulty, so those two filters are applied on your device a few pages at a time. "
+     },
+     {
+      "bold": true,
+      "text": "Most played"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Most liked"
+     },
+     {
+      "text": " sort PhiZone alone, Phira counts neither."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Offset"
+     },
+     {
+      "text": ", a new switch after Mirror in the Fan charts song list, sets the selected chart's offset in milliseconds, since fan charts aren't always timed as carefully as the game's own. It adds to the game's Chart Offset, reads \"Offset (12 ms)\" and is lit while it isn't 0, and stays through an update of the chart. Replays are judged on the chart's own time, so it changes nothing to a leaderboard."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phira's covers are WebP: they show on iPhone and iPad too."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A Phira chart is a "
+     },
+     {
+      "code": true,
+      "text": ".pez"
+     },
+     {
+      "text": ": only its chart, song, illustration and the files the chart names are unpacked, into "
+     },
+     {
+      "code": true,
+      "text": "phigros++/phira/<id>/"
+     },
+     {
+      "text": ". Nothing of a download goes through phigros.tools."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Phira's charts as Phira shows them"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Charts made for Phira say a lot more than the game's own format. 1.5.0 plays almost all of it:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Shader effects"
+     },
+     {
+      "text": ": Phira's ten presets (chromatic, circle blur, fisheye, glitch, grayscale, noise, pixel, radial blur, shockwave and vignette) and a chart's own GLSL shaders are drawn over each frame, as Phira draws them. Those Phira keeps under the HUD cover the play area only. On iPhone and iPad they're drawn with Metal, each shader translated as the level starts. A shader your phone can't compile is left out."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Chart effects"
+     },
+     {
+      "text": ", a new switch in the Phigros++ tab of the settings (on by default), turns the shaders off."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Videos"
+     },
+     {
+      "text": " play behind the lines, and the chart's own "
+     },
+     {
+      "bold": true,
+      "text": "dim"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "play area"
+     },
+     {
+      "text": " apply (black bars on a wider screen)."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Lines"
+     },
+     {
+      "text": " can be drawn as an image, a GIF, a text, a colour or a size, and a line can carry a "
+     },
+     {
+      "bold": true,
+      "text": "part of the screen"
+     },
+     {
+      "text": " (the score, the combo, the pause button...), which starts where the game put it and moves with the last line naming it, as in Phira. Scaled lines are as long as Phira draws them and as thick as the game's."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Phira's brush"
+     },
+     {
+      "text": " ("
+     },
+     {
+      "code": true,
+      "text": "paintEvents"
+     },
+     {
+      "text": ") is drawn: a trail of discs left where the line goes."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Notes"
+     },
+     {
+      "text": " take their own tint, hit sound, alpha, size, visible time, offset and judge area. "
+     },
+     {
+      "bold": true,
+      "text": "Fake notes"
+     },
+     {
+      "text": " are drawn and count for nothing: not in the score, the combo or a replay."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A line's notes hide while its alpha is below 0, or are drawn under it ("
+     },
+     {
+      "code": true,
+      "text": "isCover"
+     },
+     {
+      "text": " 0), and the controls by distance ("
+     },
+     {
+      "code": true,
+      "text": "posControl"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "alphaControl"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "sizeControl"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "yControl"
+     },
+     {
+      "text": ") and "
+     },
+     {
+      "code": true,
+      "text": "inclineEvents"
+     },
+     {
+      "text": " move them as in Phira."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Notes sit where Phira places them: a line's first event runs back in time, notes are placed on the game's float speed sums, 2.x charts keep their own speed event floors, and lines are drawn by their z then their order in the file."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A chart whose "
+     },
+     {
+      "code": true,
+      "text": "extra.json"
+     },
+     {
+      "text": " can't be read, or names a shader Phira doesn't have, is refused, as Phira refuses it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Still left out: a play area wider than 16:9, and Phira's "
+     },
+     {
+      "code": true,
+      "text": "unlockVideo"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The HUD's accuracy, grade and judgement counts follow the score and combo when a chart moves them."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The conversion holds the game for up to a few seconds on the largest charts, so the download says \"Converting the chart\" first."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "A chart converted by an older Phigros++ shows "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": " in the browser, since this one draws more of it. Tapping "
+     },
+     {
+      "bold": true,
+      "text": "Play"
+     },
+     {
+      "text": " on one asks \"This chart was converted by an older Phigros++ and may show wrong. Update it?\", with "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Play anyway"
+     },
+     {
+      "text": ", and so do a room, a friend's play or a challenge about to play it. Charts downloaded before this release need it anyway: updating gives them the file's fingerprint their leaderboard needs."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "A leaderboard for every fan chart"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Every PhiZone and Phira chart has a leaderboard on phigros.tools: "
+     },
+     {
+      "link": "https://phigros.tools/leaderboard",
+      "text": "Leaderboard"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Charts"
+     },
+     {
+      "text": " on "
+     },
+     {
+      "bold": true,
+      "text": "Fan charts"
+     },
+     {
+      "text": ". In the game, the clock next to Play lists the other players' plays with your own replays, and watches them like any replay."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "With "
+     },
+     {
+      "bold": true,
+      "text": "Sync"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Upload replays"
+     },
+     {
+      "text": " on, a play without modifiers that none of your replays of the same chart file beats is sent. phigros.tools downloads the chart from its site, checks it's the very file you played, converts it and plays your replay back with the game's own judge: only a play it finds the same counts."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Charts that play the same (the same notes at the same times, fakes aside) share one leaderboard, whichever site or version they come from. A chart its site changed or removed since can't be checked, and its plays don't count."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Fan plays show on your profile's recent plays and activity, with a "
+     },
+     {
+      "bold": true,
+      "text": "Fan"
+     },
+     {
+      "text": " plate before the level and the charter and site under the title. They never count in your RKS or your stats."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Replays of fan charts open in phigros.tools' player, which draws their fake notes, note looks, drawn lines, effects, videos, GIFs, tints, hit sounds and brush too. phigros.tools keeps the converted chart, the song, the picture and the line images for that, unless the song couldn't be had from its site."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When someone beats your best on a fan chart, you hear it in a toast, as for the game's charts."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fan charts with friends and in rooms"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Fan charts can be queued in "
+     },
+     {
+      "link": "https://phigros.tools/rooms",
+      "text": "Rooms"
+     },
+     {
+      "text": ", show to your friends while you play them and can be watched, sent as challenges and starred as favourites, like the game's own charts."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A fan chart is named by its exact file. A game that doesn't have it offers to download it from its site first, or says the site doesn't have that chart any more or can't be reached: two players only ever play, watch or challenge each other on the same file."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A fan chart has one level in a room: a player without its file is marked "
+     },
+     {
+      "bold": true,
+      "text": "No chart"
+     },
+     {
+      "text": ", and tapping the level offers the download."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A challenge on a fan chart takes a play without modifiers, the only ones phigros.tools ranks."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A room's page on phigros.tools shows the scores of a fan chart's match without its plays."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Three new chapters"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Three chapters of the game's own charts, signed by phigros.tools, now come after Single:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "April Fools"
+     },
+     {
+      "text": ": the 15 April Fools charts, from Christmas and HAZARD to Rubbish Sorting, Wavetapper and もぺもぺ, each an SP."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Removed"
+     },
+     {
+      "text": ": Anomaly, Destination and テリトリーバトル, charts the game took out."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Nostalgia"
+     },
+     {
+      "text": ": 38 songs, from Glaciaxion to Chronostasis, with the charts they had before the game reworked them."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "They play like the game's chapters, stay out of your save and RKS, and their charts rank on their songs' pages on phigros.tools. Their songs are on the site's "
+     },
+     {
+      "link": "https://phigros.tools/charts",
+      "text": "chart list"
+     },
+     {
+      "text": ", badged "
+     },
+     {
+      "bold": true,
+      "text": "Fools"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Removed"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Nostalgia"
+     },
+     {
+      "text": ", each with a page like the game's songs: the credits, chart stats and the player."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A chapter's files download once, again only when one is fixed on phigros.tools, and the line images its charts show download with them."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Scrolling a big chapter no longer freezes the song list, the cover stays until the next one is ready, and the loading screen ends while covers still download."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A song's level names show on the slider right away."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Replays"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A replay recorded on a wider screen than yours is zoomed out until its whole stage fits, drawn only in the band that screen showed, with the rest dimmed."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A play that lagged plays back smoothly: the frames it dropped are drawn."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Replays play with their recorded "
+     },
+     {
+      "bold": true,
+      "text": "Mirror"
+     },
+     {
+      "text": ", the countdown after a pause is no longer judged, and skipping through one stays exact."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A replay going past the game's 20 fingers goes on, as the game does, instead of stopping."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A play that ties your best's score now takes its place when its timing is more accurate, on phigros.tools too, where ties on a leaderboard are broken by timing accuracy."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A replay names the mods that dressed the game (skins and hit sounds) with their version, and its page on phigros.tools shows them under "
+     },
+     {
+      "bold": true,
+      "text": "Skin"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Replays play fast without running out of memory."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Rooms"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A room's scores rank by the RKS curve over each score on its chart's constant, times its modifiers' multiplier: a harder chart played well comes first, the same chart ranks by score. Plays under 70% come last, and fan charts, which have no constant, compare scores."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Charts can be added to a room from chapter 9's maps, where a toast says it was added."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A room refuses the empty AT slots the game lists for many songs (Crave Wave's is one) and the songs of custom chapters, and says why."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Rooms, friends' presence and editor pairs now survive a restart of phigros.tools: games reconnect to their seats and matches go on."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Leaving a room no longer errors while its menu closes, and messages sent after its connection hung up are dropped."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Song list, HUD and restarts"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The Modifiers dialog says under its tiles what the last modifier picked does, \"Tap a modifier to see what it does\" before any."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The song list's switches start a line under Mirror instead of running into the buttons left of Play."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "bold": true,
+      "text": "SKIP button"
+     },
+     {
+      "text": " setting is now on by default."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Holding the pause button to restart is refused while a note is being hit near that finger, so a slide or a tap near the button no longer restarts the song."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The hit error bar follows the judge windows when they change during a song."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Finger diamonds are sized by the screen's height, the same on every screen shape."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Play is ignored while the song list scrolls to Random's pick, and the replays page stays shut once the song list's song starts."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Notes resting on a line stay put in long charts, a speed event's scroll starts from its own speed, and the music is put back on the song's clock after a long first frame."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "A rewritten Phigros++"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The native library is now written in Zig, and what the game and phigros.tools both compute (charts, replays, the judge, modifiers' rules, fan chart conversion and the chart editor's projects) is "
+     },
+     {
+      "link": "https://github.com/ggmolly/coo",
+      "text": "coo"
+     },
+     {
+      "text": ", one library built into the game and into the site. They can't disagree anymore, and it's much faster than the code it replaced:"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Opening a 2.2 MB editor project"
+     },
+     {
+      "text": ": 1025 ms, 61 ms"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "The editor's part of starting the game"
+     },
+     {
+      "text": ": 1067 ms, 55 ms"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Reading a 21 KB message"
+     },
+     {
+      "text": ": 5.75 ms, 0.20 ms"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Converting a fan chart"
+     },
+     {
+      "text": ": 40 times faster"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Reading and writing a replay"
+     },
+     {
+      "text": ": 52 and 60 times faster"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Baking an editor project into a chart"
+     },
+     {
+      "text": ": 263 times faster"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Each frame does less too: the game's objects are written only when they change, idle sockets and screens cost nothing, and Lua's memory is freed a little each frame instead of all at once, so a song no longer skips a frame for it. Phigros++ and its mods are now under the AGPL-3.0."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "1.5.0 changes the app, so it doesn't come as an in-game update from 1.3:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Android, open the installer and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": ". Your Phigros++ data stays."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, patch the game again on "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "phigros.tools"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The library grows from 0.90 MB to 1.89 MB and the in-game update download from 225 KB to 243 KB. The iPhone and iPad package grows from 2.65 MB to 14.8 MB: nearly all of it is what translates shaders for Metal."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "On phigros.tools"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/roadmap",
+      "text": "Roadmap"
+     },
+     {
+      "text": " follows the suggestions and bug reports of the Discord server, each with its stage. Signed in, you can upvote ideas and post one with "
+     },
+     {
+      "bold": true,
+      "text": "Post a suggestion"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Report a bug"
+     },
+     {
+      "text": ", which the bot posts on the forum under your name."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Pages update by themselves: friends coming online, challenges, favourites, votes and the rest are pushed to the page instead of fetched again."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The player remembers its offset, "
+     },
+     {
+      "bold": true,
+      "text": "Kept for every chart"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Only this chart"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Turning sync on in the game, or rebuilding a save on the site, first asks whether you already have a profile, so you sign in to it instead of making a second one."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Saves with Legacy chart records are read whole again, and a save past chapter 9's ending plays its legacy charts."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A "
+     },
+     {
+      "link": "https://phigros.tools/privacy-policy",
+      "text": "privacy policy"
+     },
+     {
+      "text": ", linked as "
+     },
+     {
+      "bold": true,
+      "text": "Privacy"
+     },
+     {
+      "text": " in the footer, says what the site keeps and why."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The player draws notes above every line and its image and colours judge lines by the replay's judgements."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phones get a pass over layouts, focus, contrast and empty states, the signed-in tab strip fits, a next target says why it was picked on hover, and older browsers and WebViews load the site."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Smaller changes and fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Turning sync on asks \"Do you have a phigros.tools profile?\": "
+     },
+     {
+      "bold": true,
+      "text": "Sign in"
+     },
+     {
+      "text": " opens Sign in to my profile, "
+     },
+     {
+      "bold": true,
+      "text": "Make a new one"
+     },
+     {
+      "text": " goes on as before."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Play in game"
+     },
+     {
+      "text": " links take the songs of custom chapters."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Charts with more lines than the game's own get room for all of them."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A cancelled fan chart download no longer deletes the next one's, the game stays on the Fan charts song list after a download from it, and folders made by hand in the Files app are skipped."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A friend's best and a challenge sent from the result screen name the right chart."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Importing the game's save on a rooted device finds the app again."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "An editor project unzipped from the site no longer stops the game from starting, and projects list again on devices where they didn't."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "For mod authors (all in the "
+     },
+     {
+      "link": "https://phigros.tools/docs/mod-api",
+      "text": "Mod API"
+     },
+     {
+      "text": "):"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.zoom(z)"
+     },
+     {
+      "text": " draws the stage smaller around the screen's middle, "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.drawn(x, y)"
+     },
+     {
+      "text": " says where a touch shows on it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.charts.source"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "has"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "get"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "getter"
+     },
+     {
+      "text": " name a chart by its site and file, and fetch the ones the device lacks. "
+     },
+     {
+      "code": true,
+      "text": "song()"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.unlocked"
+     },
+     {
+      "text": " take custom songs too."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.jpg"
+     },
+     {
+      "text": " makes a cover or a blurred background of an image, "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.webp"
+     },
+     {
+      "text": " reads what the game can't."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.phc"
+     },
+     {
+      "text": " returns a chart's extras and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.tophc"
+     },
+     {
+      "text": " keeps them, "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.unzip"
+     },
+     {
+      "text": " takes a filter, and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.decode"
+     },
+     {
+      "text": "'s job has "
+     },
+     {
+      "code": true,
+      "text": "cancel()"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.switch"
+     },
+     {
+      "text": " takes a label that changes, and "
+     },
+     {
+      "code": true,
+      "text": "ui.confirm"
+     },
+     {
+      "text": "'s grid an "
+     },
+     {
+      "code": true,
+      "text": "about"
+     },
+     {
+      "text": " drawn under it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.json"
+     },
+     {
+      "text": " is native: much faster, and it refuses text that isn't JSON."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A replay names the mods calling "
+     },
+     {
+      "code": true,
+      "text": "skin"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "code": true,
+      "text": "hitsound"
+     },
+     {
+      "text": ", with their version."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "il2cpp.gc"
+     },
+     {
+      "text": " is gone: the game's collector now always runs."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "challenge-a-friend",
   "title": "Challenge a friend to beat your score",
   "date": "2026-12-05",
