@@ -2334,7 +2334,14 @@
        "text": "formatVersion"
       },
       {
-       "text": " 1 or 3). Phigros++ decodes them in memory when a level starts."
+       "text": " 1 or 3). Phigros++ decodes them in memory when a level starts, with coo's "
+      },
+      {
+       "code": true,
+       "text": "src/phc/"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -2358,7 +2365,14 @@
        "text": "phigrospp/lua/extras.lua"
       },
       {
-       "text": "), the images being files of the song's folder named by the extras. Fake notes count for nothing: not in the score, the combo or a replay."
+       "text": ", on the stage coo's "
+      },
+      {
+       "code": true,
+       "text": "src/chart/"
+      },
+      {
+       "text": " makes of them, as phigros.tools' player does), the images being files of the song's folder named by the extras. Fake notes count for nothing: not in the score, the combo or a replay."
       }
      ]
     },
@@ -3502,7 +3516,14 @@
        "text": "vendor/"
       },
       {
-       "text": " (Lua, Opus, Dobby). "
+       "text": " (Lua, Opus, libogg, Tremor, Dobby, glslang and SPIRV-Cross), next to coo in "
+      },
+      {
+       "code": true,
+       "text": "vendor/coo"
+      },
+      {
+       "text": ". "
       },
       {
        "code": true,
@@ -3531,6 +3552,105 @@
       },
       {
        "text": " sends them along, they never ship."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The library is Zig ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp/*.zig"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "log.c"
+      },
+      {
+       "text": " aside), built by "
+      },
+      {
+       "code": true,
+       "text": "zig build"
+      },
+      {
+       "text": " from "
+      },
+      {
+       "code": true,
+       "text": "scripts/build-lib.sh"
+      },
+      {
+       "text": ". What the game shares with phigros.tools is coo ("
+      },
+      {
+       "code": true,
+       "text": "vendor/coo"
+      },
+      {
+       "text": "): the "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " charts, the replay files, the modifiers' rules, the judge, the fan chart conversion and the chart editor's documents, written once. The game calls it as "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.phc"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.replayfile"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.rules"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.fan"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.chart"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.editor"
+      },
+      {
+       "text": ", the site as WebAssembly through coo's "
+      },
+      {
+       "code": true,
+       "text": "ts/"
+      },
+      {
+       "text": ", so a change there changes both."
       }
      ]
     },
@@ -3982,7 +4102,7 @@
       },
       {
        "code": true,
-       "text": "phigrospp/bundle.c"
+       "text": "phigrospp/bundle.zig"
       },
       {
        "text": ":"
@@ -4022,7 +4142,14 @@
        ],
        [
         {
-         "text": "Bumped when the C changes anything the Lua sees: a bundle runs only on the native code it lists"
+         "text": "Bumped when the native code ("
+        },
+        {
+         "code": true,
+         "text": "phigrospp/"
+        },
+        {
+         "text": "'s Zig and coo) changes anything the Lua sees: a bundle runs only on the native code it lists"
         }
        ]
       ],
@@ -4200,7 +4327,7 @@
        "text": "channel=beta"
       },
       {
-       "text": ", which patches the game with that beta. A player going back to Stable from a beta is offered the stable release though it's older, warned that replays recorded on the beta may not open in it: a Lua beta is replaced by the stable bundle, written as it is (the C side refuses an older bundle from "
+       "text": ", which patches the game with that beta. A player going back to Stable from a beta is offered the stable release though it's older, warned that replays recorded on the beta may not open in it: a Lua beta is replaced by the stable bundle, written as it is (the native side refuses an older bundle from "
       },
       {
        "code": true,
@@ -4222,7 +4349,7 @@
        "text": "phigros++/bundle"
       },
       {
-       "text": ", its Ed25519 signature first. The C side runs it only when the signature is the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one runs. The signature protects the download: a tampered release file, a hijacked mirror or someone who can upload release files but has no key can't run code on players' devices. What's already in "
+       "text": ", its Ed25519 signature first. The native side runs it only when the signature is the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one runs. The signature protects the download: a tampered release file, a hijacked mirror or someone who can upload release files but has no key can't run code on players' devices. What's already in "
       },
       {
        "code": true,
@@ -4272,7 +4399,7 @@
        "text": "release"
       },
       {
-       "text": " environment's key and publishes it. A new app (C changes or a game update) is built locally and its APKs attached to the release before it's published. "
+       "text": " environment's key and publishes it. A new app (native changes or a game update) is built locally and its APKs attached to the release before it's published. "
       },
       {
        "code": true,
@@ -4384,11 +4511,25 @@
        "text": "phigros++/replays/<song id>.<difficulty>/<unix time>.pigeon"
       },
       {
-       "text": ", with its pauses and the game's other clocks (see "
+       "text": ", with its pauses and the game's other clocks, in the format of coo's "
       },
       {
        "code": true,
-       "text": "phigrospp/lua/replayfile.lua"
+       "text": "src/replay/"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.replayfile"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "link": "https://docs.phigros.tools/development",
+       "text": "Development"
       },
       {
        "text": "). A play with "
@@ -4861,6 +5002,23 @@
      "kind": "text",
      "spans": [
       {
+       "text": "The rules are written once, in coo's "
+      },
+      {
+       "code": true,
+       "text": "src/rules.zig"
+      },
+      {
+       "text": ": phigros.tools judges a replay with them, and the game takes from them ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.rules"
+      },
+      {
+       "text": ") the list, the totals and Random's lanes. What they do to a play is done in the game by "
+      },
+      {
        "code": true,
        "text": "phigrospp/lua/modifiers.lua"
       },
@@ -4872,14 +5030,14 @@
        "text": "mods/modifiers.lua"
       },
       {
-       "text": " in the game, "
+       "text": ", which change with "
       },
       {
        "code": true,
-       "text": "src/modifiers.ts"
+       "text": "src/rules.zig"
       },
       {
-       "text": " on the site: a rule changes in both or in neither, since the site only counts a replay whose touches give the recorded result."
+       "text": " or not at all, since the site only counts a replay whose touches give the recorded result."
       }
      ]
     },
@@ -7458,28 +7616,28 @@
        "text": "pair.lua"
       },
       {
-       "text": " draws the pairing panel. A project is the same document in the game and in the browser ("
+       "text": " draws the pairing panel. A project is the same document in the game and in the browser: coo's "
       },
       {
        "code": true,
-       "text": "model.lua"
+       "text": "src/editor/"
       },
       {
-       "text": " is a port of "
-      },
-      {
-       "code": true,
-       "text": "web/src/editor/project.ts"
-      },
-      {
-       "text": "), baked into a chart by "
+       "text": " holds it, its gestures, its undo history and its bake into a chart, which the game calls as "
       },
       {
        "code": true,
-       "text": "bake.lua"
+       "text": "phigrospp.editor"
       },
       {
-       "text": " as the browser bakes it."
+       "text": " and the browser as WebAssembly ("
+      },
+      {
+       "link": "https://docs.phigros.tools/development",
+       "text": "Development"
+      },
+      {
+       "text": ")."
       }
      ]
     },
@@ -8673,21 +8831,21 @@
        "text": ".pec"
       },
       {
-       "text": ") and official charts are read: "
+       "text": ") and official charts are read by coo's "
       },
       {
        "code": true,
-       "text": "pec.lua"
+       "text": "src/fan/"
       },
       {
-       "text": " reads a PEC chart as RPE, "
+       "text": " ("
       },
       {
        "code": true,
-       "text": "rpe.lua"
+       "text": "phigrospp.fan.convert"
       },
       {
-       "text": " turns RPE into the official chart format, a few lines at a time so the game keeps drawing. Eased events, event layers and parent lines are baked into linear events. What the official format can't say goes into the "
+       "text": "), which reads a PEC chart as RPE and turns RPE into the official chart format. The conversion holds the game until it's done, seconds for the largest charts, so the download's dialog says \"Converting the chart\" first. Eased events, event layers and parent lines are baked into linear events. What the official format can't say goes into the "
       },
       {
        "code": true,
@@ -8779,11 +8937,7 @@
      "kind": "text",
      "spans": [
       {
-       "code": true,
-       "text": "web/src/fan/"
-      },
-      {
-       "text": " is the same conversion for phigros.tools, which judges the replays with it: it must write the same chart, so neither changes alone."
+       "text": "phigros.tools converts with the same code, coo's WebAssembly, and judges the replays with it, so the game and the site always write the same chart."
       }
      ]
     },
@@ -8881,7 +9035,14 @@
        "text": "Modifiers"
       },
       {
-       "text": " that none of the player's replays of the same chart file beats sends its replay, which names the site, the chart's id there and the file's SHA-512. The server downloads that chart from its site the first time it sees it, checks the hash, converts it and plays the replay back with the game's own judge: only a play it finds the same counts. A chart its site changed or removed since can't be checked, and its plays don't count."
+       "text": " that none of the player's replays of the same chart file beats sends its replay, which names the site, the chart's id there and the file's SHA-512. The server downloads that chart from its site the first time it sees it, checks the hash, converts it and plays the replay back with coo's judge ("
+      },
+      {
+       "code": true,
+       "text": "src/judge/"
+      },
+      {
+       "text": ", the game's own statement by statement): only a play it finds the same counts. A chart its site changed or removed since can't be checked, and its plays don't count."
       }
      ]
     },
