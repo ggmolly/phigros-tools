@@ -219,6 +219,11 @@ function Tile({
         <div style={{ ...row, gap: 8 }}>
           <span style={{ fontSize: 16, color: FAINT, flexShrink: 0 }}>{labelOf(input, index)}</span>
           <span style={{ ...ellipsis, fontSize: 20 }}>{chart.title}</span>
+          {shown.declared && (
+            <span style={{ fontSize: 15, color: FAINT, flexShrink: 0, marginLeft: "auto" }}>
+              {WORDS.card.declared}
+            </span>
+          )}
         </div>
         <div style={{ ...row, gap: 10 }}>
           <Level
@@ -235,9 +240,12 @@ function Tile({
           </span>
         </div>
         <div style={{ ...row, gap: 10, fontSize: 15, color: DIM }}>
-          <span>{chart.accuracy.toFixed(2)}%</span>
-          {shown.declared && <span style={{ color: FAINT }}>{WORDS.card.declared}</span>}
-          {extra && <span style={{ color: input.theme.accent }}>{extra}</span>}
+          <span style={{ flexShrink: 0 }}>{chart.accuracy.toFixed(2)}%</span>
+          {extra && (
+            <span style={{ color: input.theme.accent, flexShrink: 0, whiteSpace: "nowrap" }}>
+              {extra}
+            </span>
+          )}
           {badge && (
             <span style={{ ...ellipsis, color: input.badge?.colour, marginLeft: "auto" }}>
               {badge}
