@@ -29,7 +29,9 @@ export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signe
   const asked = !paired && !!desk?.asked && desk.asked.window === desk.you;
   // the window asked for a PIN shows its field by itself
   useEffect(() => {
-    if (asked && !panel.current?.matches(":popover-open")) panel.current?.showPopover();
+    // browsers without popovers show the panel in place, and don't know :popover-open
+    const p = panel.current;
+    if (asked && p?.showPopover && !p.matches(":popover-open")) p.showPopover();
   }, [asked]);
   const label = !desk
     ? t.pair

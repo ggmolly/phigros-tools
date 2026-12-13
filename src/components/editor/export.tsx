@@ -15,6 +15,8 @@ export function Export() {
   const menu = useRef<HTMLDivElement>(null);
   const [missing, setMissing] = useState<Credit[]>([]);
   const name = `${doc.meta.title || t.list.untitled} ${doc.meta.level}`;
+  // browsers without popovers (Chrome before 114, Safari before 17) show the menu in place
+  const close = () => menu.current?.hidePopover?.();
 
   const zip = async () => {
     const image = await loadFile(doc.id, "cover");
@@ -22,7 +24,7 @@ export function Export() {
     download(exportZip(doc, { audio: song, ...files }), `${name}.zip`, "application/zip");
   };
   const pez = async () => {
-    menu.current?.hidePopover();
+    close();
     const own = new Map<string, Uint8Array>();
     for (const f of doc.files) {
       const file = await loadFile(doc.id, FILE(f.id));
@@ -31,7 +33,7 @@ export function Export() {
     download(exportPezZip(doc, { audio: song, cover, own }), `${name}.pez`, "application/zip");
   };
   const ask = () => {
-    menu.current?.hidePopover();
+    close();
     const lacking = verify(doc, song?.duration)
       .map((issue) => issue.kind)
       .filter((kind): kind is Credit => kind in t.export.missing);
@@ -50,7 +52,7 @@ export function Export() {
           type="button"
           className="editor-pick"
           onClick={() => {
-            menu.current?.hidePopover();
+            close();
             download(exportPhc(doc), `${name}.phc`, "application/octet-stream");
           }}
         >
