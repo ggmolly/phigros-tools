@@ -220,6 +220,7 @@ export const ms = {
     noRanked: "Belum ada pemain yang disenaraikan",
     noCharts:
       "Belum ada carta yang dimainkan. Mainkan satu dengan Phigros++ untuk menjadi yang pertama.",
+    vanilla: "Vanilla",
     points: "Mata",
     worth: "Nilai",
     mostPlayed: "Paling banyak dimainkan",

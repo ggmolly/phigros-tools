@@ -37,7 +37,7 @@ function Players() {
       <div className="panel-head">
         <h2 className="panel-title">{t.leaderboard.players}</h2>
         <Group label={t.leaderboard.players}>
-          {["RKS", t.leaderboard.points].map((label, option) => (
+          {[t.leaderboard.vanilla, "Phigros++"].map((label, option) => (
             <Link
               key={label}
               to="."

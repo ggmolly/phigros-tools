@@ -214,6 +214,7 @@ export const zhHant = {
     noPlayers: "沒有玩家叫這個名字",
     noRanked: "還沒有玩家上榜",
     noCharts: "還沒有譜面有遊玩記錄。用 Phigros++ 玩一首，成為第一個。",
+    vanilla: "原版",
     points: "積分",
     worth: "價值",
     mostPlayed: "最多遊玩",

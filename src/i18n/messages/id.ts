@@ -219,6 +219,7 @@ export const id = {
     noRanked: "Belum ada pemain yang diperingkat",
     noCharts:
       "Belum ada chart yang dimainkan. Mainkan satu dengan Phigros++ untuk jadi yang pertama.",
+    vanilla: "Vanilla",
     points: "Poin",
     worth: "Nilai",
     mostPlayed: "Paling banyak dimainkan",

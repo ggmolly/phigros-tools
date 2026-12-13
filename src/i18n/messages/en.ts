@@ -216,6 +216,7 @@ export const en = {
     noPlayers: "No player has this name",
     noRanked: "No player is ranked yet",
     noCharts: "No chart has plays yet. Play one with Phigros++ to be the first.",
+    vanilla: "Vanilla",
     points: "Points",
     worth: "Worth",
     mostPlayed: "Most played",

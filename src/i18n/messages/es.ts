@@ -218,6 +218,7 @@ export const es = {
     noPlayers: "Ningún jugador tiene este nombre",
     noRanked: "Aún no hay jugadores clasificados",
     noCharts: "Aún no hay charts con partidas. Juega uno con Phigros++ para ser el primero.",
+    vanilla: "Vanilla",
     points: "Puntos",
     worth: "Valor",
     mostPlayed: "Más jugados",

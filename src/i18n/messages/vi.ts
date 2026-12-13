@@ -219,6 +219,7 @@ export const vi = {
     noRanked: "Chưa có người chơi nào được xếp hạng",
     noCharts:
       "Chưa có chart nào có lượt chơi. Hãy chơi một chart với Phigros++ để là người đầu tiên.",
+    vanilla: "Bản gốc",
     points: "Điểm",
     worth: "Giá trị",
     mostPlayed: "Chơi nhiều nhất",

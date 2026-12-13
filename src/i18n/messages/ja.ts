@@ -216,6 +216,7 @@ export const ja = {
     noPlayers: "この名前のプレイヤーはいません",
     noRanked: "まだランキングにプレイヤーがいません",
     noCharts: "まだプレイのある譜面がありません。Phigros++ でプレイして最初の一人になりましょう。",
+    vanilla: "バニラ",
     points: "ポイント",
     worth: "価値",
     mostPlayed: "プレイ数順",

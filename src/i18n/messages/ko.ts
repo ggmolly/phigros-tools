@@ -217,6 +217,7 @@ export const ko = {
     noRanked: "아직 순위에 오른 플레이어가 없습니다",
     noCharts:
       "아직 플레이 기록이 있는 채보가 없습니다. Phigros++로 플레이해서 첫 번째가 되어 보세요.",
+    vanilla: "바닐라",
     points: "포인트",
     worth: "가치",
     mostPlayed: "많이 플레이한 순",

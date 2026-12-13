@@ -218,6 +218,7 @@ export const de = {
     noPlayers: "Kein Spieler hat diesen Namen",
     noRanked: "Noch kein Spieler in der Rangliste",
     noCharts: "Noch kein Chart hat Spiele. Spiel eins mit Phigros++, um der Erste zu sein.",
+    vanilla: "Vanilla",
     points: "Punkte",
     worth: "Wert",
     mostPlayed: "Meistgespielt",
