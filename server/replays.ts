@@ -328,14 +328,18 @@ export async function placeOf(
 
 export async function chartPlace(tx: Tx, key: Uint8Array, song: string, level: string) {
   const [mine] = await tx
-    .select({ score: bests.score, timing: replays.timing })
+    .select({ score: bests.score, accuracy: bests.accuracy, timing: replays.timing })
     .from(bests)
     .leftJoin(replays, eq(replays.sha256, bests.sha256))
     .where(
       and(eq(bests.key, key), eq(bests.song, song), eq(bests.level, level), eq(bests.scope, 0)),
     );
   return (
-    mine && { score: mine.score, place: await placeOf(tx, song, level, mine.score, mine.timing) }
+    mine && {
+      score: mine.score,
+      accuracy: mine.accuracy,
+      place: await placeOf(tx, song, level, mine.score, mine.timing),
+    }
   );
 }
 

@@ -86,9 +86,21 @@ export async function addAchievement(
   level: string,
   score: number,
   timing: number | null,
+  accuracy: number,
+  was?: { score: number; accuracy: number },
 ) {
   const rank = await placeOf(tx, song, level, score, timing);
-  await tx.insert(activity).values({ key, song, level, score, rank, at: Date.now() });
+  await tx.insert(activity).values({
+    key,
+    song,
+    level,
+    score,
+    rank,
+    at: Date.now(),
+    accuracy,
+    was: was?.score,
+    was_accuracy: was?.accuracy,
+  });
 }
 
 // the last call of a day wins
@@ -355,7 +367,8 @@ whenChanged("player:", (id) => {
 });
 whenChanged("ranking", () => rankOf.clear());
 
-export const latestFirsts = cached(async (): Promise<First[]> => {
+// the latest first places of everyone, or of one player
+export async function firstsOf(key?: Uint8Array, limit = FIRSTS): Promise<First[]> {
   const replay = db
     .select({ sha256: replays.sha256 })
     .from(replays)
@@ -380,9 +393,11 @@ export const latestFirsts = cached(async (): Promise<First[]> => {
     })
     .from(activity)
     .innerJoin(players, eq(players.key, activity.key))
-    .where(and(eq(activity.rank, 1), listed, known(activity.song)))
+    .where(and(eq(activity.rank, 1), listed, known(activity.song), key && eq(activity.key, key)))
     .orderBy(desc(activity.at))
-    .limit(FIRSTS);
-});
+    .limit(limit);
+}
+
+export const latestFirsts = cached(() => firstsOf());
 whenChanged("chart:", () => latestFirsts.clear());
 whenChanged("ranking", () => latestFirsts.clear());

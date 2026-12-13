@@ -13,7 +13,7 @@ export function byKey<T>(rows: Map<string, T>, key: string) {
 // "PHSM", u8 version, u8 dims, u16 LE chart count, u8 revision length, the catalog revision, then an int8 vector
 // per chart in catalog order (songs × LEVELS, skipping charts with no constant)
 
-function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
+export function parseSimilarity(bytes: Uint8Array): SimilarityFn | undefined {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (new TextDecoder().decode(bytes.subarray(0, 4)) !== "PHSM" || bytes[4] !== 1) return undefined;
   const dims = bytes[5]!;

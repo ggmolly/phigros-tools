@@ -9,3 +9,7 @@ hash_secret = "replace-with-a-long-random-value"
 # `bun bot/keys.ts` makes a pair, whose other halves are the bot's
 # site_secret = "302e..."
 # bot_key = "0123..."
+# optional: the public bot, answered over HTTP at /api/interactions. its application id and public key (hex), both
+# on the Discord developer portal
+# discord_app = "1234..."
+# discord_key = "0123..."

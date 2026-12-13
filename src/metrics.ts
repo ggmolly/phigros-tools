@@ -164,12 +164,15 @@ export function projectAccuracy(
   );
 }
 
-interface GoalCandidate extends ChartMetric {
+export interface GoalCandidate extends ChartMetric {
   targetAccuracy: number;
   targetChartRks: number;
 }
 
-function goalCandidates(result: RankingResult, targetRanking: number): GoalCandidate[] {
+// the smallest RKS that reads 0.01 higher at two decimals
+export const nextGoal = (rks: number) => (Math.floor(rks * 100 + 0.5) + 0.5) / 100;
+
+export function goalCandidates(result: RankingResult, targetRanking: number): GoalCandidate[] {
   const gap = (targetRanking - result.rankingScore) * result.divisor;
   if (gap <= 0) return [];
   const slots = SLOTS[result.ruleset];
@@ -217,7 +220,9 @@ const DROP_PER_LEVEL = 4;
 
 // a Gaussian weighted average of the player's records near that constant, falling steeply past their hardest chart
 // since nothing is known above it. undefined with too few records
-function constantModel(charts: readonly ChartMetric[]): (constant: number) => number | undefined {
+export function constantModel(
+  charts: readonly ChartMetric[],
+): (constant: number) => number | undefined {
   const points = charts.filter((chart) => chart.accuracy > 0);
   if (points.length < 5) return () => undefined;
   const constants = points.map((point) => point.constant);
@@ -239,6 +244,103 @@ function constantModel(charts: readonly ChartMetric[]): (constant: number) => nu
     if (constant < easiest) return Math.min(100, nearby(easiest) + (easiest - constant));
     return nearby(constant);
   };
+}
+
+export type ListKind = "b30" | "fc30" | "x30" | "ct30";
+
+// b30: what makes the RKS. fc30: Full Combos short of Phi. x30: Full Combos one Good short of Phi
+// (900000 * (n - 0.35) / n + 100000). ct30: charts above the RKS that would count once raised
+export function listOf(
+  kind: ListKind,
+  ranking: RankingResult,
+  notes: (chart: ChartMetric) => number | undefined,
+): { phi: ChartMetric[]; rows: ChartMetric[] } {
+  if (kind === "b30") return { phi: ranking.phi, rows: ranking.charts };
+  if (kind === "fc30")
+    return { phi: [], rows: ranking.charts.filter((c) => c.fc && c.score < 1_000_000) };
+  if (kind === "x30")
+    return {
+      phi: [],
+      rows: ranking.charts.filter((chart) => {
+        const n = notes(chart);
+        return n !== undefined && Math.abs(chart.score - Math.round(1_000_000 - 315_000 / n)) <= 2;
+      }),
+    };
+  const best = new Set(ranking.best.map((chart) => chart.key));
+  return {
+    phi: [],
+    rows: ranking.charts
+      .filter(
+        (c) =>
+          !best.has(c.key) &&
+          c.constant > ranking.rankingScore &&
+          c.accuracy >= 70 &&
+          c.accuracy < 100,
+      )
+      .sort((a, b) => b.constant - a.constant || a.accuracy - b.accuracy),
+  };
+}
+
+// population standard deviation, and how many values fall in each tenth from the lowest to the highest
+export function spread(values: number[]) {
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const sd = Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length);
+  const [low, high] = [Math.min(...values), Math.max(...values)];
+  const bins = Array<number>(10).fill(0);
+  for (const value of values)
+    bins[high > low ? Math.min(9, Math.floor(((value - low) / (high - low)) * 10)) : 0]!++;
+  return { mean, sd, bins };
+}
+
+export const SKILLS = [
+  "taps",
+  "holds",
+  "flicks",
+  "drags",
+  "chords",
+  "speed",
+  "stamina",
+  "reading",
+] as const;
+export type Skill = (typeof SKILLS)[number];
+
+export interface SkillScore {
+  skill: Skill;
+  score: number | undefined;
+  best?: ChartMetric;
+  worst?: ChartMetric;
+}
+
+// how much better than their usual accuracy at that constant a player does on charts heavy in each skill.
+// `weight` is how heavy a chart is in it, 0 to 1; the 1.5 shrinks scores built on few charts towards zero
+export function skillProfile(
+  charts: readonly ChartMetric[],
+  weight: (chart: ChartMetric, skill: Skill) => number | undefined,
+): SkillScore[] {
+  const baseline = constantModel(charts);
+  const residuals = charts.flatMap((chart) => {
+    const expected = chart.accuracy >= 70 ? baseline(chart.constant) : undefined;
+    return expected === undefined
+      ? []
+      : [{ chart, residual: Math.max(-4, Math.min(4, chart.accuracy - expected)) }];
+  });
+  return SKILLS.map((skill) => {
+    let weights = 0;
+    let sum = 0;
+    let best: { chart: ChartMetric; value: number } | undefined;
+    let worst: typeof best;
+    for (const { chart, residual } of residuals) {
+      const w = weight(chart, skill);
+      if (!w) continue;
+      weights += w;
+      sum += w * residual;
+      if (!best || w * residual > best.value) best = { chart, value: w * residual };
+      if (!worst || w * residual < worst.value) worst = { chart, value: w * residual };
+    }
+    return weights < 3
+      ? { skill, score: undefined }
+      : { skill, score: sum / (1.5 + weights), best: best?.chart, worst: worst?.chart };
+  });
 }
 
 // cosine similarity of how two charts are built (chartSimilarity.ts)

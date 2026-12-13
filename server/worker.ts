@@ -55,6 +55,7 @@ import {
 } from "./queue";
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
 import { fan_replays, match_plays, modded, players, replays } from "./schema";
+import { bytesOf, offsetBins, replayTouches, touchGrid } from "./touches";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
 // a replay it can't judge yet waits among the dead letters (queue.ts) until a game update or an admin
@@ -77,6 +78,8 @@ interface Compared {
   recorded: Record<string, number>;
   replayed: Record<string, number>;
   timing: number | null;
+  touches: Uint8Array;
+  offsets: Uint8Array;
 }
 
 // a replay played again, and whether it gives the result its header says
@@ -96,7 +99,14 @@ function compare(
     (mods & Mod.PF && judged.good + judged.bad + judged.miss) ||
     (mods && Math.abs(pace(frames) / rateOf(mods) - 1) > PACE);
   const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
-  return { same, recorded, replayed, timing: timingAccuracy(judged.hits, mods) };
+  return {
+    same,
+    recorded,
+    replayed,
+    timing: timingAccuracy(judged.hits, mods),
+    touches: bytesOf(touchGrid(header, frames)),
+    offsets: bytesOf(offsetBins(judged.hits)),
+  };
 }
 
 // an upload played again on a chart file
@@ -142,7 +152,7 @@ async function verify(sha256: string): Promise<string | undefined> {
   const { data, header } = read(sha256);
   const judged = replay(song, level, header, (chart) => replayOn(chart, data));
   if (typeof judged === "string") return judged;
-  const { same, recorded, replayed, timing } = judged;
+  const { same, recorded, replayed, timing, touches, offsets } = judged;
   const { mods } = header;
   const status = same ? "verified" : "unverified";
   const factor = same ? factorOn(chartFile(song, level, header), header) : 1;
@@ -151,14 +161,14 @@ async function verify(sha256: string): Promise<string | undefined> {
     await lock(tx, key);
     const settled = await tx
       .update(replays)
-      .set({ status, result: { recorded, replayed }, timing })
+      .set({ status, result: { recorded, replayed }, timing, touches, offsets })
       .where(and(eq(replays.sha256, sha256), eq(replays.status, "pending")))
       .returning({ sha256: replays.sha256 });
     if (!settled.length || !same) return;
     const was = await chartPlace(tx, key, song, level);
     const { raised, moved } = await countReplay(tx, row, header, factor);
     if (!raised) return { was, raised, moved, passed: [] };
-    await addAchievement(tx, key, song, level, header.score, timing);
+    await addAchievement(tx, key, song, level, header.score, timing, header.accuracy, was);
     const passed = await passedBy(tx, song, level, was?.score ?? -1, header.score);
     return { was, raised, moved, passed };
   });
@@ -220,7 +230,13 @@ async function verifyFan(sha256: string) {
     await lock(tx, row.key);
     const settled = await tx
       .update(fan_replays)
-      .set({ status, result, timing: judged?.timing })
+      .set({
+        status,
+        result,
+        timing: judged?.timing,
+        touches: judged?.touches,
+        offsets: judged?.offsets,
+      })
       .where(and(eq(fan_replays.sha256, sha256), eq(fan_replays.status, "pending")))
       .returning({ sha256: fan_replays.sha256 });
     if (!settled.length || !same) return { beaten: [], moved: false };
@@ -402,6 +418,51 @@ const drain = async () => {
   return waiting.length;
 };
 const pending = await drain();
+
+// replays verified before touches were kept get them, 20 at a time between other work. one whose chart file is
+// gone keeps its grid with no offsets, so it's never taken again
+const BACKFILL = 20;
+function touchesOf(sha256: string, chart: string) {
+  const { touches, offsets } = replayTouches(read(sha256).data, chart);
+  return { touches: bytesOf(touches), offsets: bytesOf(offsets) };
+}
+async function backfill() {
+  let count = 0;
+  for (;;) {
+    const rows = await db
+      .select({
+        sha256: replays.sha256,
+        song: replays.song,
+        level: replays.level,
+        header: replays.header,
+      })
+      .from(replays)
+      .where(and(eq(replays.status, "verified"), isNull(replays.touches)))
+      .limit(BACKFILL);
+    const fans = rows.length
+      ? []
+      : await db
+          .select({ sha256: fan_replays.sha256, header: fan_replays.header })
+          .from(fan_replays)
+          .where(and(eq(fan_replays.status, "verified"), isNull(fan_replays.touches)))
+          .limit(BACKFILL);
+    if (!rows.length && !fans.length) break;
+    for (const { sha256, song, level, header } of rows)
+      await db
+        .update(replays)
+        .set(touchesOf(sha256, `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`))
+        .where(eq(replays.sha256, sha256));
+    for (const { sha256, header } of fans)
+      await db
+        .update(fan_replays)
+        .set(touchesOf(sha256, fanPath(header.hash)))
+        .where(eq(fan_replays.sha256, sha256));
+    count += rows.length + fans.length;
+    await Bun.sleep(50);
+  }
+  if (count) log.info("touches.backfilled", { count });
+}
+void backfill().catch((error) => log.error("touches.failed", { error }));
 // a game update brings the charts dead letters waited for
 const redrain = (taken: Parameters<typeof deadLetters>[0]) =>
   deadLetters(taken)

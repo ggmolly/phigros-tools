@@ -13,7 +13,9 @@ import {
   unique,
 } from "drizzle-orm/pg-core";
 import type { ReplayHeader } from "../src/coo";
+import type { DiscordSettings } from "../src/discord";
 import type { FanSite } from "../src/fancharts";
+import type { Locale } from "../src/i18n/locales";
 import type { Kind, Stage } from "../src/roadmap";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
@@ -122,6 +124,10 @@ export const declared = pgTable("declared", record, (t) => [
   primaryKey({ columns: [t.key, t.song, t.level] }),
 ]);
 
+// where a verified replay's fingers first touched (32×18 cells) and how early or late its notes were hit (4 ms bins),
+// as Uint16Arrays (server/touches.ts)
+const touched = { touches: bytes(), offsets: bytes() };
+
 // `play` is the sha256 without the signature: anyone can sign a play, so it counts for whoever sent it first
 // `result` holds both results when the re-simulation finds it unverified
 export const replays = pgTable(
@@ -140,6 +146,7 @@ export const replays = pgTable(
     created: ms().notNull(),
     timing: doublePrecision(),
     mods: integer().notNull().default(0),
+    ...touched,
   },
   (t) => [
     index().on(t.key, t.song, t.level, t.score, t.mods),
@@ -238,6 +245,7 @@ export const fan_replays = pgTable(
     result: json<{ recorded: object; replayed: object } | { reason: string }>(),
     created: ms().notNull(),
     timing: doublePrecision(),
+    ...touched,
   },
   (t) => [
     index().on(t.created).where(sql`${t.status} = 'pending'`),
@@ -330,6 +338,10 @@ export const activity = pgTable(
     score: integer().notNull(),
     rank: integer().notNull(),
     at: ms().notNull(),
+    // the new best's accuracy and the best it replaced, unknown before they were kept and for fan charts
+    accuracy: doublePrecision(),
+    was: integer(),
+    was_accuracy: doublePrecision(),
   },
   (t) => [index().on(t.key, t.at.desc()), index().on(t.at.desc()).where(sql`${t.rank} = 1`)],
 );
@@ -507,6 +519,38 @@ export const mcp_tokens = pgTable("mcp_tokens", {
   created: ms().notNull(),
   used: ms().notNull().default(0),
 });
+// a Discord user of the public bot (server/interactions): the profile they approved on /link, what /settings keeps
+export const discord_users = pgTable("discord_users", {
+  id: text().primaryKey(),
+  player: bytes()
+    .references(() => players.key)
+    .unique(),
+  name: text().notNull(),
+  settings: json<DiscordSettings>().notNull(),
+  linked: ms(),
+});
+// a code /link gave, approved on the site within 10 minutes. `token` edits the command's answer once approved
+export const discord_codes = pgTable("discord_codes", {
+  code: text().primaryKey(),
+  discord: text().notNull().unique(),
+  name: text().notNull(),
+  avatar: text(),
+  token: text().notNull(),
+  locale: text().$type<Locale>().notNull(),
+  expires: ms().notNull(),
+});
+// the servers a linked user used the bot in, for their leaderboard
+export const discord_guilds = pgTable(
+  "discord_guilds",
+  {
+    guild: text().notNull(),
+    discord: text()
+      .notNull()
+      .references(() => discord_users.id, { onDelete: "cascade" }),
+    seen: ms().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.guild, t.discord] })],
+);
 // players only keep their last seen time, so these counts can't be rebuilt later
 export const seen_days = pgTable("seen_days", {
   day: date().primaryKey(),

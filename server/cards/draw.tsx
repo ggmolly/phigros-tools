@@ -5,9 +5,14 @@ import { mkdirSync, readFileSync } from "node:fs";
 import { Renderer } from "@takumi-rs/core";
 import { fromJsx } from "@takumi-rs/helpers/jsx";
 import sharp, { type Sharp } from "sharp";
+import { canonicalSongId } from "../../src/catalog";
 import { rankOf } from "../../src/components/primitives";
+import type { Locale } from "../../src/i18n/locales";
+import { messagesOf } from "../../src/i18n/messages";
+import { LEVEL_COLORS } from "../../src/modules";
 import { DEFAULT_PALETTE, FOG_LAYOUT } from "../../src/palettes";
 import { CARDS, type PlayerName, tagNumber } from "../../src/plays";
+import { SITE } from "../../src/site";
 import { cached, DAY } from "../cache";
 import { siteFile } from "../files";
 import { DRAWN } from "../page";
@@ -53,24 +58,22 @@ export function Para({
   style?: Style;
   children?: React.ReactNode;
 }) {
+  const layer: Style = {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: "100%",
+    height: "100%",
+    transform: SKEW,
+  };
   return (
     <div
       style={{ position: "relative", display: "flex", alignItems: "center", zIndex: 0, ...style }}
     >
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          zIndex: -1,
-          background: fill,
-          transform: SKEW,
-          ...(edge && { borderTop: `3px solid ${edge}` }),
-        }}
-      />
+      <div style={{ ...layer, zIndex: -1, background: fill }} />
       {children}
+      {/* drawn over the children so a cover never hides it */}
+      {edge && <div style={{ ...layer, zIndex: 1, borderTop: `3px solid ${edge}` }} />}
     </div>
   );
 }
@@ -151,22 +154,36 @@ export const fogOf = cached(
 
 export const defaultFog = () => fogOf(DEFAULT_PALETTE, RW, RH);
 
-function Header({ date }: { date: Date }) {
+function Header({ date, locale }: { date: Date; locale: Locale }) {
+  const tag = locale === "en" ? "en-US" : locale;
   return (
     <div style={{ ...row, height: 96 }}>
-      <Para fill="#000" style={{ width: 520, height: "100%", marginLeft: -60, paddingLeft: 116 }}>
-        <span style={{ fontSize: 44, fontWeight: 500 }}>phigros</span>
-        <span
-          style={{
-            fontSize: 44,
-            fontWeight: 500,
-            color: "#8fdcff",
-            textShadow: "0 0 15px #8fdcff",
-          }}
+      <Para
+        fill="#000"
+        // the slant hides the first 60px, so the brand is centred on what shows
+        style={{
+          width: 360,
+          height: "100%",
+          marginLeft: -60,
+          paddingLeft: 60,
+          justifyContent: "center",
+        }}
+      >
+        <span style={{ fontSize: 44, fontWeight: 500 }}>Phigros</span>
+        {/* the ++ tab of the Phigros++ icon (public/favicon.svg), raised to the cap height */}
+        <svg
+          width={54}
+          height={36}
+          viewBox="0 0 60 40"
+          aria-hidden="true"
+          style={{ marginLeft: 14, marginBottom: 12 }}
         >
-          .
-        </span>
-        <span style={{ fontSize: 44, fontWeight: 300, color: DIM }}>tools</span>
+          <path d="M12 0h48L48 40H0z" fill="#f4f2f6" />
+          <path
+            d="M15 17.5h16v5H15zM20.5 12h5v16h-5zM34 17.5h16v5H34zM39.5 12h5v16h-5z"
+            fill="#0d0a0e"
+          />
+        </svg>
       </Para>
       <Para fill="#fff" style={{ width: 11, height: "100%", marginLeft: 10 }} />
       <div
@@ -180,12 +197,12 @@ function Header({ date }: { date: Date }) {
         }}
       >
         <span style={{ fontSize: 26, color: DIM }}>
-          {date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
+          {date.toLocaleDateString(tag, { year: "numeric", month: "short", day: "numeric" })}
         </span>
         {/* chat apps keep a preview for long, this tells how old the one shown is */}
         <span style={{ fontSize: 16, color: FAINT }}>
-          Last updated at{" "}
-          {new Date().toLocaleString("en-US", {
+          {messagesOf(locale).discord.card.updated}{" "}
+          {new Date().toLocaleString(tag, {
             year: "numeric",
             month: "short",
             day: "numeric",
@@ -201,17 +218,22 @@ function Header({ date }: { date: Date }) {
   );
 }
 
+// the height a backdrop is drawn at for a card of that width (theme.tsx `backdropOf`)
+export const backdropHeight = (width: number) => (width === 900 ? 1600 : width === 1600 ? 900 : RH);
+
 export function Frame({
   date,
   backdrop,
   width = RW,
   height = RH,
+  locale = "en",
   children,
 }: {
   date: Date;
   backdrop?: string;
   width?: number;
   height?: number;
+  locale?: Locale;
   children: React.ReactNode;
 }) {
   return (
@@ -224,22 +246,35 @@ export function Frame({
         height,
         ...TEXT,
         background: "#14121a",
+        overflow: "hidden",
         zIndex: 0,
       }}
     >
-      {backdrop && (
-        <img
-          src={backdrop}
-          alt=""
-          width={width}
-          height={height}
-          style={{ position: "absolute", zIndex: -1 }}
-        />
-      )}
-      <Header date={date} />
+      {backdrop &&
+        // a tall card repeats the backdrop at its own size, every other copy mirrored so they join
+        Array.from({ length: Math.ceil(height / backdropHeight(width)) }, (_, i) => (
+          <img
+            // biome-ignore lint/suspicious/noArrayIndexKey: the copies never move
+            key={i}
+            src={backdrop}
+            alt=""
+            width={width}
+            height={backdropHeight(width)}
+            style={{
+              position: "absolute",
+              top: i * backdropHeight(width),
+              zIndex: -1,
+              ...(i % 2 && { transform: "scaleY(-1)" }),
+            }}
+          />
+        ))}
+      <Header date={date} locale={locale} />
       {children}
       <span style={{ position: "absolute", left: 64, bottom: 30, fontSize: 18, color: FAINT }}>
-        Unofficial fan-made tool · Not affiliated with Pigeon Games
+        {messagesOf(locale).discord.card.footer}
+      </span>
+      <span style={{ position: "absolute", right: 64, bottom: 30, fontSize: 18, color: DIM }}>
+        {SITE}
       </span>
     </div>
   );
@@ -358,6 +393,94 @@ export function Icon({ d, size, colour }: { d: string; size: number; colour: str
   );
 }
 
+// the RKS beside a white label, as the player card's
+export function Rks({
+  value,
+  label,
+  height = 120,
+}: {
+  value: number;
+  label: string;
+  height?: number;
+}) {
+  return (
+    <Para fill="rgba(8,4,12,.55)" style={{ height, paddingRight: 40 }}>
+      <Para
+        fill="#fff"
+        style={{ height: "100%", paddingLeft: 30, paddingRight: 30, justifyContent: "center" }}
+      >
+        <span style={{ color: "#000", fontSize: height * 0.3, fontWeight: 500 }}>{label}</span>
+      </Para>
+      <span style={{ marginLeft: 28, fontSize: height * 0.75, fontWeight: 300 }}>
+        {value.toFixed(2)}
+      </span>
+    </Para>
+  );
+}
+
+export function Level({
+  level,
+  text = level,
+  width = 64,
+}: {
+  level: string;
+  text?: string;
+  width?: number;
+}) {
+  return (
+    <Para
+      fill={LEVEL_COLORS[level] ?? "#888"}
+      style={{ width, height: 28, justifyContent: "center", flexShrink: 0 }}
+    >
+      <span style={{ fontSize: 16, fontWeight: 600 }}>{text}</span>
+    </Para>
+  );
+}
+
+// a song's cover as a small slanted tile (192×108 by default)
+export const tileOf = (song: string) =>
+  picture(`/covers/${encodeURIComponent(canonicalSongId(song))}.avif`, "tile");
+
+// a line through the values, as an svg path in a box of that size. a flat line sits in the middle
+export function linePath(values: number[], width: number, height: number) {
+  if (!values.length) return "";
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const span = Math.max(0.1, high - low);
+  const middle = (low + high) / 2;
+  return values
+    .map((value, i) => {
+      const x = values.length > 1 ? (i / (values.length - 1)) * width : width / 2;
+      const y = height / 2 - ((value - middle) / span) * height * 0.9;
+      return `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`;
+    })
+    .join(" ");
+}
+
+export function Line({
+  values,
+  width,
+  height,
+  colour,
+}: {
+  values: number[];
+  width: number;
+  height: number;
+  colour: string;
+}) {
+  return (
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+      <path
+        d={linePath(values, width, height)}
+        fill="none"
+        stroke={colour}
+        strokeWidth="3"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function Chip({ children }: { children: React.ReactNode }) {
   return (
     <Para fill="rgba(8,4,12,.6)" style={{ height: 44, paddingLeft: 24, paddingRight: 24 }}>
@@ -388,6 +511,7 @@ const EDITS = {
     "jpeg",
   ],
   thumb: [(image: Sharp) => image.resize(THUMB_W * 2, THUMB_H * 2, { fit: "cover" }), "jpeg"],
+  tile: [(image: Sharp) => image.resize(384, 216, { fit: "cover" }), "jpeg"],
 } as const;
 export type Edit = keyof typeof EDITS;
 
@@ -402,7 +526,8 @@ export const picture = cached(
       type,
     );
   },
-  { always: true, ttl: 0, max: 128 },
+  // a list card holds up to 99 covers
+  { always: true, ttl: 0, max: 2048 },
 );
 
 const FONT_FILES = [

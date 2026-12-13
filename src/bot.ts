@@ -1,5 +1,4 @@
 import type { Kind, Stage } from "./roadmap";
-import type { RoomSummary } from "./rooms";
 
 // what the site and its Discord bot say to each other, see the README's Discord bot section
 // the bot's request carries a nonce in its JSON, and the site seals its answer with it
@@ -111,19 +110,9 @@ export interface Thread {
   }[];
 }
 
-type Named = { id: string; name: string };
-
 // [what the bot sends, what it's answered]
 export interface Asked {
   stats: [object, Totals];
-  players: [{ q: string }, Named[]];
-  songs: [{ q: string }, Named[]];
-  player: [{ id: string }, (Named & { rks: number; rank: number | null }) | null];
-  chart: [
-    { song: string; level: string },
-    { title: string; constant: number; plays: number } | null,
-  ];
-  rooms: [object, RoomSummary[]];
   mark: [
     { source: string; id: string; state: "" | "read" | "fixed"; version: string; by: string },
     { version: string },

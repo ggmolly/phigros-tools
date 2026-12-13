@@ -1,0 +1,359 @@
+"use no memo";
+
+import { avatarUrl, challengeRank, score7 } from "../../src/components/primitives";
+import type { DiscordSettings } from "../../src/discord";
+import type { Locale } from "../../src/i18n/locales";
+import { messagesOf } from "../../src/i18n/messages";
+import type { ChartMetric, ListKind } from "../../src/metrics";
+import type { PlayerName } from "../../src/plays";
+import { cached } from "../cache";
+import type { Peer } from "../interactions/data";
+import {
+  DIM,
+  drawn,
+  ellipsis,
+  FAINT,
+  Frame,
+  Level,
+  Para,
+  picture,
+  RankGlyph,
+  Ribbon,
+  Rks,
+  render,
+  row,
+  Slanted,
+  Stat,
+  tileOf,
+} from "./draw";
+import { backdropOf, Stars, type Theme } from "./theme";
+
+export type Layout = "classic" | "table" | "portrait";
+
+export interface Row {
+  chart: ChartMetric;
+  // the accuracy that raises the RKS by 0.01
+  push?: number;
+  // how far above the RKS its constant is
+  gap?: number;
+  peer?: Peer;
+}
+
+export interface ListInput {
+  kind: ListKind;
+  layout: Layout;
+  locale: Locale;
+  theme: Theme;
+  day: string;
+  player: PlayerName;
+  rks: number;
+  rank: number | null;
+  challenge: number | null;
+  phi: Row[];
+  rows: Row[];
+  minAccuracy?: number;
+  stats?: { cleared: number; fc: number; phi: number; total: number };
+  analysis?: { mean: number; sd: number; bins: number[] };
+  skills?: { best: string[]; worst: string[] };
+  badge?: {
+    kind: NonNullable<DiscordSettings["badge"]>;
+    colour: string;
+    scope: NonNullable<DiscordSettings["rankScope"]>;
+    show: NonNullable<DiscordSettings["rankShow"]>;
+  };
+}
+
+const COLOURS: Record<NonNullable<DiscordSettings["badgeColour"]>, string> = {
+  red: "#f0606b",
+  gold: "#f5c94a",
+  blue: "#4f8df5",
+  green: "#5bd68f",
+};
+export const badgeColour = (colour: DiscordSettings["badgeColour"]) => COLOURS[colour ?? "blue"];
+
+const TITLES = { b30: "best", fc30: "fc", x30: "good", ct30: "climb" } as const;
+const WIDTH: Record<Layout, number> = { classic: 1600, table: 1200, portrait: 900 };
+const SUMMARY: Record<Layout, number> = { classic: 200, table: 190, portrait: 320 };
+
+// how the chart's best compares with others, nothing with too few players
+function badgeOf(input: ListInput, row: Row): string | undefined {
+  const { badge, locale } = input;
+  const peer = row.peer;
+  if (!badge || !peer || peer.total < 2) return undefined;
+  const c = messagesOf(locale).discord.card;
+  if (badge.kind === "average")
+    return peer.bandAccuracy === null
+      ? undefined
+      : `${peer.bandAccuracy.toFixed(2)}% ${row.chart.accuracy >= peer.bandAccuracy ? c.higher : c.lower}`;
+  const place = (above: number, total: number) =>
+    badge.kind === "top" || badge.show === "percent"
+      ? c.top(Math.max(1, Math.ceil(((above + 1) / total) * 100)))
+      : `#${above + 1}/${total}`;
+  const all = place(peer.above, peer.total);
+  const band = peer.band ? place(peer.bandAbove, peer.band) : undefined;
+  if (badge.kind === "top" || badge.scope === "all") return all;
+  return badge.scope === "band" ? band : [all, band].filter(Boolean).join(" · ");
+}
+
+function extraOf(row: Row) {
+  if (row.gap !== undefined) return `+${row.gap.toFixed(2)}`;
+  if (row.push === undefined) return undefined;
+  return `→ ${row.push >= 100 ? "φ" : `${row.push.toFixed(2)}%`}`;
+}
+
+const labelOf = (input: ListInput, index: number) =>
+  index < input.phi.length ? `φ${index + 1}` : `B${index - input.phi.length + 1}`;
+
+function Summary({ input, avatar, width }: { input: ListInput; avatar?: string; width: number }) {
+  const c = messagesOf(input.locale).discord.card;
+  const challenge = input.challenge === null ? undefined : challengeRank(input.challenge);
+  const stacked = input.layout === "portrait";
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: stacked ? "column" : "row",
+        height: SUMMARY[input.layout],
+        paddingLeft: 40,
+        paddingRight: 40,
+        gap: 24,
+        width,
+      }}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        <Ribbon player={input.player} avatar={avatar} width={stacked ? 820 : 620} size={44} />
+        <div style={{ ...row, gap: 18 }}>
+          <Rks value={input.rks} label={c.rks} height={56} />
+          {input.rank !== null && <span style={{ fontSize: 32, color: DIM }}>#{input.rank}</span>}
+          <span style={{ fontSize: 30, marginLeft: 12 }}>{c[TITLES[input.kind]]}</span>
+          {challenge && (
+            <Para fill={challenge.colour} style={{ height: 36, paddingLeft: 18, paddingRight: 18 }}>
+              <span style={{ fontSize: 22, fontWeight: 600 }}>{challenge.level}</span>
+            </Para>
+          )}
+          {input.minAccuracy ? (
+            <span style={{ fontSize: 20, color: input.theme.accent }}>
+              {c.limited(input.minAccuracy.toFixed(2))}
+            </span>
+          ) : null}
+        </div>
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+        {input.stats && (
+          <div style={{ ...row, gap: 8 }}>
+            <Stat small label={c.cleared} value={input.stats.cleared} total={input.stats.total} />
+            <Stat small label={c.fullCombo} value={input.stats.fc} total={input.stats.total} />
+            <Stat small label={c.phi} value={input.stats.phi} total={input.stats.total} />
+          </div>
+        )}
+        {input.analysis && (
+          <div style={{ ...row, gap: 16 }}>
+            <span style={{ fontSize: 22 }}>
+              {c.spread} {input.analysis.mean.toFixed(2)} ± {input.analysis.sd.toFixed(2)}
+            </span>
+            <div style={{ display: "flex", alignItems: "flex-end", height: 36, gap: 3 }}>
+              {input.analysis.bins.map((n, i) => (
+                <div
+                  // biome-ignore lint/suspicious/noArrayIndexKey: the bins never move
+                  key={i}
+                  style={{
+                    width: 12,
+                    height: Math.max(2, (n / Math.max(...input.analysis!.bins)) * 36),
+                    background: input.theme.accent,
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+        {input.skills && (input.skills.best.length > 0 || input.skills.worst.length > 0) && (
+          <span style={{ fontSize: 20, color: DIM }}>
+            {c.strengths}: {input.skills.best.join(", ") || "-"} · {c.weaknesses}:{" "}
+            {input.skills.worst.join(", ") || "-"}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Tile({
+  input,
+  row: shown,
+  index,
+  cover,
+  width,
+}: {
+  input: ListInput;
+  row: Row;
+  index: number;
+  cover?: string;
+  width: number;
+}) {
+  const { chart } = shown;
+  const extra = extraOf(shown);
+  const badge = badgeOf(input, shown);
+  const phi = index < input.phi.length;
+  const cut = 150; // the cover's width, cut to the tile's height
+  const text = width - cut - 16 - 40;
+  return (
+    <Para
+      fill={phi ? "rgba(40,34,8,.72)" : "rgba(8,4,12,.62)"}
+      edge={phi ? "#f5f25b" : undefined}
+      style={{ width, height: 112 }}
+    >
+      {cover ? (
+        <Slanted src={cover} width={cut} height={112} />
+      ) : (
+        <div style={{ width: cut, flexShrink: 0 }} />
+      )}
+      <div
+        style={{ display: "flex", flexDirection: "column", marginLeft: 16, gap: 6, width: text }}
+      >
+        <div style={{ ...row, gap: 8 }}>
+          <span style={{ fontSize: 16, color: FAINT, flexShrink: 0 }}>{labelOf(input, index)}</span>
+          <span style={{ ...ellipsis, fontSize: 20 }}>{chart.title}</span>
+        </div>
+        <div style={{ ...row, gap: 10 }}>
+          <Level
+            level={chart.level}
+            text={`${chart.level} ${chart.constant.toFixed(1)}`}
+            width={88}
+          />
+          <span style={{ fontSize: 24 }}>{score7(chart.score)}</span>
+          <span style={{ fontSize: 24 }}>
+            <RankGlyph score={chart.score} fc={chart.fc} />
+          </span>
+          <span style={{ fontSize: 26, fontWeight: 300, marginLeft: "auto" }}>
+            {chart.rks.toFixed(2)}
+          </span>
+        </div>
+        <div style={{ ...row, gap: 10, fontSize: 15, color: DIM }}>
+          <span>{chart.accuracy.toFixed(2)}%</span>
+          {extra && <span style={{ color: input.theme.accent }}>{extra}</span>}
+          {badge && (
+            <span style={{ ...ellipsis, color: input.badge?.colour, marginLeft: "auto" }}>
+              {badge}
+            </span>
+          )}
+        </div>
+      </div>
+    </Para>
+  );
+}
+
+const tableRow = { ...row, height: 38, paddingLeft: 40, paddingRight: 40 };
+
+function TableHeader({ input }: { input: ListInput }) {
+  const c = messagesOf(input.locale).discord.card;
+  const cell = { fontSize: 16, color: FAINT, flexShrink: 0 };
+  return (
+    <div style={{ ...tableRow, height: 30 }}>
+      <span style={{ ...cell, width: 382 }} />
+      <span style={{ ...cell, width: 110 }}>{c.constant}</span>
+      <span style={{ ...cell, width: 110 }}>{c.score}</span>
+      <span style={{ ...cell, width: 126 }}>{c.accuracy}</span>
+      <span style={{ ...cell, width: 70 }}>{c.rks}</span>
+      <span style={{ ...cell, width: 110 }}>{input.kind === "b30" ? c.push : ""}</span>
+    </div>
+  );
+}
+
+function TableRow({ input, row: shown, index }: { input: ListInput; row: Row; index: number }) {
+  const { chart } = shown;
+  const cell = { fontSize: 20, flexShrink: 0 };
+  return (
+    <div
+      style={{
+        ...tableRow,
+        background: index % 2 ? "rgba(8,4,12,.35)" : "rgba(8,4,12,.6)",
+      }}
+    >
+      <span style={{ ...cell, width: 52, color: FAINT }}>{labelOf(input, index)}</span>
+      <span style={{ ...ellipsis, fontSize: 20, width: 330 }}>{chart.title}</span>
+      <div style={{ display: "flex", width: 110 }}>
+        <Level
+          level={chart.level}
+          text={`${chart.level} ${chart.constant.toFixed(1)}`}
+          width={92}
+        />
+      </div>
+      <span style={{ ...cell, width: 110 }}>{score7(chart.score)}</span>
+      <span style={{ ...cell, width: 90 }}>{chart.accuracy.toFixed(2)}%</span>
+      <span style={{ ...cell, width: 36 }}>
+        <RankGlyph score={chart.score} fc={chart.fc} />
+      </span>
+      <span style={{ ...cell, width: 70 }}>{chart.rks.toFixed(2)}</span>
+      <span style={{ ...cell, width: 110, whiteSpace: "nowrap", color: input.theme.accent }}>
+        {extraOf(shown)}
+      </span>
+      <span style={{ ...ellipsis, fontSize: 18, flex: 1, color: input.badge?.colour }}>
+        {badgeOf(input, shown)}
+      </span>
+    </div>
+  );
+}
+
+export const listHeight = (layout: Layout, n: number) =>
+  layout === "classic"
+    ? 96 + 54 + 200 + Math.ceil(n / 3) * 136 + 80
+    : layout === "table"
+      ? 96 + 40 + 190 + 30 + n * 38 + 80
+      : 96 + 40 + 320 + n * 124 + 80;
+
+export const renderListCard = cached(async (input: ListInput) => {
+  const shown = [...input.phi, ...input.rows];
+  const width = WIDTH[input.layout];
+  const height = listHeight(input.layout, shown.length);
+  const [backdrop, avatar, covers] = await Promise.all([
+    backdropOf(input.theme, width),
+    picture(avatarUrl(input.player.avatar), "avatar"),
+    input.layout === "table" ? [] : Promise.all(shown.map(({ chart }) => tileOf(chart.songId))),
+  ]);
+  const c = messagesOf(input.locale).discord.card;
+  return render(
+    <Frame
+      date={new Date()}
+      backdrop={backdrop}
+      width={width}
+      height={height}
+      locale={input.locale}
+    >
+      {input.theme.stars && <Stars seed={input.player.id} width={width} height={height} />}
+      <div style={{ height: input.layout === "classic" ? 54 : 40 }} />
+      <Summary input={input} avatar={avatar} width={width} />
+      {input.layout === "table" ? (
+        <div style={{ display: "flex", flexDirection: "column" }}>
+          <TableHeader input={input} />
+          {shown.map((shownRow, i) => (
+            <TableRow key={shownRow.chart.key} input={input} row={shownRow} index={i} />
+          ))}
+        </div>
+      ) : (
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            gap: input.layout === "classic" ? 16 : 12,
+            paddingLeft: 40,
+          }}
+        >
+          {shown.map((shownRow, i) => (
+            <Tile
+              key={shownRow.chart.key}
+              input={input}
+              row={shownRow}
+              index={i}
+              cover={covers[i]}
+              width={input.layout === "classic" ? 500 : 820}
+            />
+          ))}
+        </div>
+      )}
+      {!shown.length && (
+        <span style={{ marginLeft: 40, fontSize: 26, color: DIM }}>{c.fewPlays}</span>
+      )}
+    </Frame>,
+    { width, height },
+  );
+}, drawn);

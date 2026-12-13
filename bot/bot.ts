@@ -1,9 +1,8 @@
 import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
 import { flush, log } from "../server/log";
 import { COUNTS, openQueue, POSTS_QUEUE } from "../server/queue";
-import { answer, COMMANDS } from "./commands";
 import { config } from "./config";
-import { send } from "./posts";
+import { mark, send } from "./posts";
 import { erase, move, open, watch } from "./roadmap";
 import { heard } from "./site";
 import { counted, showStats } from "./stats";
@@ -22,13 +21,15 @@ const client = new Client({
   partials: [Partials.Message],
   allowedMentions: { parse: [] },
 });
+// players' commands are the public bot's (server/interactions), this one only has the error posts' buttons
 client.on(Events.InteractionCreate, (asked) => {
-  answer(asked).catch((error) => log.error("command.failed", { error }));
+  if (asked.isButton()) mark(asked).catch((error) => log.error("command.failed", { error }));
 });
 const ready = new Promise<Client<true>>((done) => client.once(Events.ClientReady, done));
 await client.login(config.DISCORD_TOKEN);
 const online = await ready;
-await client.application!.commands.set(COMMANDS, config.GUILD);
+// clears the commands it once had
+await client.application!.commands.set([], config.GUILD);
 
 const channel = await openQueue();
 // the broker went away: exit so the container restarts and reconnects, the queue keeps the posts meanwhile

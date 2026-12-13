@@ -262,6 +262,25 @@ const PARTS: Part[] = [
       ],
     ],
   },
+  {
+    title: "The Discord bot",
+    text: [
+      "The phigros.tools bot answers commands on Discord from what your profile already shows. Linking it to your profile is your choice, approved on this site, and /unlink or this site's Link page undoes it.",
+    ],
+    rows: [
+      [
+        "Your Discord id and username, once you link your profile",
+        "903344102938477620, kairos_7",
+        "Knowing whose profile your commands are about",
+      ],
+      ["What you chose with /settings", "language fr, theme star", "Drawing your cards your way"],
+      [
+        "The servers you used the bot in, once linked",
+        "862922438182567976",
+        "That server's leaderboard",
+      ],
+    ],
+  },
 ];
 
 const NEVER = [
@@ -299,6 +318,7 @@ const CONTROL = [
   "Turn off Sync, or any of its uploads, in Phigros++'s settings at any time.",
   "Remove a device from Devices, or sign out of the site, which forgets its key and cookie.",
   "Make your profile unlisted to leave the rankings.",
+  "Unlink Discord with /unlink, or from the Link page of the site.",
 ];
 
 export const Route = createFileRoute("/privacy-policy")({

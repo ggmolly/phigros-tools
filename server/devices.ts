@@ -18,8 +18,11 @@ const tidy = (name: string) => name.replace(/\p{C}/gu, "").trim().slice(0, NAME_
 const owned = (owner: Uint8Array, key: Uint8Array) =>
   and(eq(devices.key, key), eq(devices.owner, owner), isNull(devices.removed));
 
+export const newCode = () =>
+  Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
+
 export async function createInvite(owner: Uint8Array): Promise<{ code: string; expires: number }> {
-  const code = Array.from({ length: 8 }, () => ALPHABET[randomInt(ALPHABET.length)]).join("");
+  const code = newCode();
   const expires = Date.now() + LIFETIME;
   await db.delete(invites).where(lt(invites.expires, Date.now()));
   await db
