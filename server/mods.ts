@@ -5,6 +5,7 @@ import type { Block, Media, Mod } from "../src/mods";
 import { topics } from "../src/topics";
 import { verifySignature } from "./auth";
 import { config } from "./config";
+import { MODS_DIR } from "./files";
 import { log } from "./log";
 import { shown } from "./media";
 import { announce } from "./queue";
@@ -12,7 +13,6 @@ import { parse } from "./readme";
 
 // follows the mods of the signed registry.txt on GitHub into index.json and <repo>/readme.json
 // the game trusts the registry and the authors' signatures, never this listing
-export const MODS_DIR = "./data/catalog";
 const ASSET_CAP = 32 * 1024 * 1024; // as the game refuses bigger ones
 const MEDIA_CAP = 64 * 1024 * 1024;
 const DOMAIN = "phigros++ mod v1\0"; // what mod/scripts/mod.mjs signs under

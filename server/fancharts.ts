@@ -40,6 +40,7 @@ import type { PlayedChart, ReplayInfo } from "../src/plays";
 import { topics } from "../src/topics";
 import { cached, DAY, whenChanged } from "./cache";
 import { db, lock, type Tx, taking } from "./db";
+import { FAN_DIR } from "./files";
 import { boardOf, CHAPTERS, chapterIndex } from "./game";
 import { log } from "./log";
 import { ffmpeg } from "./media";
@@ -61,7 +62,6 @@ import {
 // fan charts (PhiZone, Phira) rank on leaderboards of their own. the site knows one from the first replay naming
 // it: the worker gets its file from its site, converts it like the game does (coo) and keeps the .phc here to
 // judge replays on, with what the site's player shows a replay of it with (see `keep`)
-export const FAN_DIR = "./data/fancharts";
 mkdirSync(FAN_DIR, { recursive: true });
 export const fanPath = (hash: string) => `${FAN_DIR}/${hash}.phc`;
 const fanDir = (hash: string) => `${FAN_DIR}/${hash}`;

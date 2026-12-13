@@ -1,8 +1,8 @@
 import { existsSync } from "node:fs";
 import { defineHandler } from "nitro/h3";
 import { game } from "../../src/game";
-import { FAN_DIR, fanServed } from "../fancharts";
-import { serveFile, unescaped } from "../files";
+import { fanServed } from "../fancharts";
+import { FAN_DIR, serveFile, unescaped } from "../files";
 import { GAME_DIR } from "../game";
 
 // what the site keeps of a fan chart for its player (`keep` in server/fancharts.ts), under the sha512 of its file. a

@@ -1,6 +1,5 @@
 import { defineHandler, getRouterParam } from "nitro/h3";
-import { serving } from "../../files";
-import { MODS_DIR } from "../../mods";
+import { MODS_DIR, serving } from "../../files";
 import { queueCatalog } from "../../queue";
 
 const ASK = 60_000; // ms between two asks of this process, the worker throttles too

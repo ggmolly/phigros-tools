@@ -1,8 +1,10 @@
 import { existsSync, statSync } from "node:fs";
 import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
-import { FAN_DIR } from "./fancharts";
 import { GAME_DIR } from "./game";
-import { MODS_DIR } from "./mods";
+
+// here rather than with their code, which opens the database: the game's scripts draw cards without one
+export const FAN_DIR = "./data/fancharts";
+export const MODS_DIR = "./data/catalog";
 
 const TYPES: Record<string, string> = {
   json: "application/json",
