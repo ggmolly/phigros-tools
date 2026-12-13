@@ -125,7 +125,7 @@ export function Card({
         />
         <Stat
           label={t.leaderboard.points}
-          value={Math.round(profile.points)}
+          value={profile.points ? Math.round(profile.points) : "-"}
           total={
             profile.unlisted || !profile.pointsRank
               ? undefined
