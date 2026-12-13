@@ -6995,6 +6995,16 @@
         {
          "code": true,
          "text": "welcome"
+        },
+        {
+         "text": ", to a game of "
+        },
+        {
+         "code": true,
+         "text": "protocol"
+        },
+        {
+         "text": " 2 or more"
         }
        ]
       ],

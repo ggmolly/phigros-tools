@@ -23,7 +23,14 @@ export const hex = (bytes: number) =>
   v.pipe(v.string(), v.regex(/^[0-9a-f]*$/), v.length(bytes * 2));
 export const count = (max: number) =>
   v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(max));
-export const Auth = v.object({ t: v.literal("auth"), key: hex(32), sig: hex(64) });
+
+// protocol: the newest messages the game understands, older games send none (the wiki's Friends.md)
+export const Auth = v.object({
+  t: v.literal("auth"),
+  key: hex(32),
+  sig: hex(64),
+  protocol: v.optional(count(1000), 0),
+});
 export const Base64 = v.pipe(
   v.string(),
   v.regex(/^[A-Za-z0-9+/]*={0,2}$/),

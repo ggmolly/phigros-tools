@@ -58,6 +58,8 @@ interface Presence {
   rivals: Rivals;
   // older games don't hear of challenges
   challenges: boolean;
+  // games before protocol 2 don't hear of their points
+  protocol: number;
   // `play` tells a play apart from the next one of the same chart, a fan chart has its `file` (sha512) and title
   playing: { id: string; level: string; play: number; file?: string; title?: string } | null;
   // kept for friends who follow the play late
@@ -199,6 +201,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
     spectating: false,
     rivals: "none",
     challenges: false,
+    protocol: m.protocol,
     playing: null,
     chunks: [],
     size: 0,
@@ -215,6 +218,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   p.away = undefined;
   p.peer = peer;
   p.player = who.player;
+  p.protocol = m.protocol;
   online.set(p.player.id, p);
   void announce(topics.adminState);
   session.presence = p;
@@ -461,7 +465,7 @@ export function rivals(m: Passed) {
 export function pointed(m: { player: string }) {
   turn(async () => {
     const p = online.get(m.player);
-    if (p?.peer) send(p.peer, { t: "points", ...(await standing(p.key)) });
+    if (p?.peer && p.protocol >= 2) send(p.peer, { t: "points", ...(await standing(p.key)) });
   }).catch(failed());
 }
 
