@@ -1,5 +1,7 @@
-import { and, eq, gt, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNotNull, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { catalogSong, constantOf } from "../src/catalog";
+import { type ReplayHeader, totalOf } from "../src/coo";
 import { chartRks, pointsOf } from "../src/metrics";
 import type { PlayerProfile, PlayStatus } from "../src/plays";
 import { topics } from "../src/topics";
@@ -21,10 +23,13 @@ const constant = (song: string, level: string) => {
   return found.unranked ? 0 : (constantOf(found, level) ?? 0);
 };
 
+const accuracyOf = (header: AnyPgColumn) => sql`(${header}->>'accuracy')::float`;
+
 // what pays a player points: on each chart their best value, with modifiers or without, the best first. each is
-// valued like an RKS chart on the chart's worth times what its modifiers make of it
+// valued like an RKS chart on the chart's worth times what its modifiers make of it. a chart's best score is
+// valued, or the verified replay of their best accuracy on it, when that's worth more
 export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> {
-  const [plain, mods, fans, fansModded] = [
+  const [plain, mods, fans, fansModded, sharpest, sharpestFans] = [
     await q
       .select({ best: bests, status: replays.status, timing: replays.timing })
       .from(bests)
@@ -52,7 +57,55 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
       .innerJoin(fan_replays, eq(fan_replays.sha256, fan_modded.sha256))
       .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
       .where(and(eq(fan_modded.key, key), paying)),
+    await q
+      .selectDistinctOn([replays.song, replays.level, replays.mods], {
+        song: replays.song,
+        level: replays.level,
+        mods: replays.mods,
+        sha256: replays.sha256,
+        header: replays.header,
+        timing: replays.timing,
+      })
+      .from(replays)
+      .where(and(eq(replays.key, key), eq(replays.status, "verified"), known(replays.song)))
+      .orderBy(replays.song, replays.level, replays.mods, desc(accuracyOf(replays.header))),
+    await q
+      .selectDistinctOn([fan_charts.board, sql`${fan_replays.header}->>'mods'`], {
+        sha256: fan_replays.sha256,
+        header: fan_replays.header,
+        timing: fan_replays.timing,
+        chart: fanText,
+      })
+      .from(fan_replays)
+      .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
+      .where(and(eq(fan_replays.key, key), eq(fan_replays.status, "verified"), paying))
+      .orderBy(
+        fan_charts.board,
+        sql`${fan_replays.header}->>'mods'`,
+        desc(accuracyOf(fan_replays.header)),
+      ),
   ];
+  // what each set of modifiers makes of a chart's worth, as the modded boards keep it
+  const factors = new Map([
+    ...mods.map(({ best }) => [`${best.song}\t${best.level}\t${best.mods}`, best.factor] as const),
+    ...fansModded.map(({ best, chart }) => [`${chart.board}\t${best.mods}`, best.factor] as const),
+  ]);
+  const replayed = (
+    { sha256, header, timing }: { sha256: string; header: ReplayHeader; timing: number | null },
+    worth: number,
+  ) => ({
+    score: header.score,
+    mods: header.mods,
+    total: totalOf(header.score, header.mods),
+    accuracy: header.accuracy,
+    timing,
+    fc: header.bad + header.miss === 0,
+    date: header.date * 1000,
+    replay: sha256,
+    status: "verified" as PlayStatus,
+    rks: chartRks(header.accuracy, worth),
+    counted: false,
+  });
   const played = (
     best: {
       score: number;
@@ -104,6 +157,32 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
       mods: best.mods,
       fan: chart,
     })),
+    ...sharpest.flatMap((play) => {
+      const factor = play.mods ? factors.get(`${play.song}\t${play.level}\t${play.mods}`) : 1;
+      return factor
+        ? [
+            {
+              ...replayed(play, constant(play.song, play.level) * factor),
+              song: play.song,
+              level: play.level,
+            },
+          ]
+        : [];
+    }),
+    ...sharpestFans.flatMap((play) => {
+      const { chart } = play;
+      const factor = play.header.mods ? factors.get(`${chart.board}\t${play.header.mods}`) : 1;
+      return factor
+        ? [
+            {
+              ...replayed(play, chart.worth! * factor),
+              song: `${chart.site}-${chart.chart}`,
+              level: chart.level,
+              fan: chart,
+            },
+          ]
+        : [];
+    }),
   ];
   const best = new Map<string, Paid>();
   for (const play of all) {
