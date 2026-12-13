@@ -9,9 +9,9 @@ import { unescaped } from "../../../../../files";
 export default defineHandler((event) => {
   const { chapter, song: slug, file } = event.context.params as Record<string, string>;
   const song = customSong(unescaped(chapter!), unescaped(slug!));
-  const level = /^(EZ|HD|IN|AT|SP)\.jpg$/.exec(file!)?.[1];
+  const level = /^(EZ|HD|IN|AT|SP)\.png$/.exec(file!)?.[1];
   if (!song || !level || !customLevels(song).includes(level)) throw HTTPError.status(404);
-  const base = `./data${decodeURIComponent(song.folder)}${level}.og.jpg`;
+  const base = `./data${decodeURIComponent(song.folder)}${level}.og.avif`;
   if (!existsSync(base)) throw HTTPError.status(404);
   const index = CUSTOM_LEVELS.indexOf(level as (typeof CUSTOM_LEVELS)[number]);
   return chartMomentResponse(event, base, game().chartStats![song.folder]?.[index]?.lengthSec ?? 0);

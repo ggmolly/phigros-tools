@@ -40,10 +40,10 @@ async function card(thread: AnyThreadChannel, kind: Kind, stage: (typeof STAGES)
             ? "This is on the roadmap. Players signed in on phigros.tools upvote it there, reactions here aren't counted."
             : undefined,
         color: Number.parseInt(stageInk(kind, stage)[0].slice(1), 16),
-        image: { url: "attachment://idea.jpg" },
+        image: { url: "attachment://idea.png" },
       },
     ],
-    files: [await file(`/og/roadmap/${thread.id}.jpg`, "idea.jpg")],
+    files: [await file(`/og/roadmap/${thread.id}.png`, "idea.png")],
   };
 }
 

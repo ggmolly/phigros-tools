@@ -37,12 +37,12 @@ async function rank(play: Extract<Post, { t: "rank" }>): Promise<MessageCreateOp
         url: `${SITE}/charts/${id}/plays/${play.level}`,
         description: `${play.was ? `Up from #${play.was} with` : "With"} ${play.score.toLocaleString("en-US")} (${play.accuracy.toFixed(2)}%), [watch the replay](${SITE}/replays/${play.sha256})`,
         color: levelColour(play.level),
-        image: { url: "attachment://podium.jpg" },
+        image: { url: "attachment://podium.png" },
         footer: { text: "Verified replay" },
         timestamp: new Date(play.date).toISOString(),
       },
     ],
-    files: [await file(`/og/plays/${id}/${play.level}.jpg`, "podium.jpg")],
+    files: [await file(`/og/plays/${id}/${play.level}.png`, "podium.png")],
   };
 }
 
@@ -84,11 +84,11 @@ async function newcomer(joined: Extract<Post, { t: "player" }>): Promise<Message
         title: `${joined.player} joined phigros.tools`,
         url: `${SITE}/players/${joined.id}`,
         color: GLOW,
-        image: { url: "attachment://card.jpg" },
+        image: { url: "attachment://card.png" },
         timestamp: new Date(joined.date).toISOString(),
       },
     ],
-    files: [await file(`/og/player/${joined.id}.jpg`, "card.jpg")],
+    files: [await file(`/og/player/${joined.id}.png`, "card.png")],
   };
 }
 

@@ -115,7 +115,7 @@ export const Route = createFileRoute("/replays/$id")({
         locale,
         themeColor: info.themeColor,
         image: {
-          url: `${SITE}/og/replay/${params.id}.jpg`,
+          url: `${SITE}/og/replay/${params.id}.png`,
           ...CARDS.replay,
           alt: `${tag}, ${on.title} (${info.level}), ${score7(info.total)}`,
         },

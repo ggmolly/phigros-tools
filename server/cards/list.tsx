@@ -19,7 +19,7 @@ import {
   RankGlyph,
   Ribbon,
   Rks,
-  renderPng,
+  render,
   row,
   Slanted,
   Stat,
@@ -309,7 +309,7 @@ export const renderListCard = cached(async (input: ListInput) => {
     input.layout === "table" ? [] : Promise.all(shown.map(({ chart }) => tileOf(chart.songId))),
   ]);
   const c = WORDS.card;
-  return renderPng(
+  return render(
     <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
       {input.theme.stars && <Stars seed={input.player.id} width={width} height={height} />}
       <div style={{ height: input.layout === "classic" ? 54 : 40 }} />

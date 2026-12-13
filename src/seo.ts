@@ -73,10 +73,10 @@ const ogImage = (file: string, alt: string): Image => ({
   alt,
 });
 
-const siteImage = (locale: Locale) => ogImage("og.jpg", messagesOf(locale).seo.siteImageAlt);
+const siteImage = (locale: Locale) => ogImage("og.png", messagesOf(locale).seo.siteImageAlt);
 
 export const chartsImage = (locale: Locale) =>
-  ogImage("og-charts.jpg", messagesOf(locale).seo.chartsImageAlt);
+  ogImage("og-charts.png", messagesOf(locale).seo.chartsImageAlt);
 
 // CJK sentences run on without spaces
 export const joinSentences = (parts: unknown[], locale: Locale) =>

@@ -56,14 +56,14 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
         const touches = await touchesOf(typed);
         if (!touches) return { content: t.say.noReplay };
         const title = `${info.fan?.title ?? songTitle(info.song)} [${info.level}] ${score7(info.total)}`;
-        const jpeg = await renderTouchCard({
+        const png = await renderTouchCard({
           grid: [...touches.grid],
           bins: [...touches.bins],
           timing: touches.timing,
           title: `${tagOf(info.player)} · ${title}`,
           theme: themeOf(link.settings),
         });
-        return card(jpeg, `/replays/${typed}`, { title });
+        return card(png, `/replays/${typed}`, { title });
       };
     }
     const profile = await subject(asked);
@@ -71,14 +71,14 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
     const touches = await touchesBy((await keyOf(profile.player.id))!);
     if (!touches) return t.say.noReplay;
     return async () => {
-      const jpeg = await renderTouchCard({
+      const png = await renderTouchCard({
         grid: [...touches.grid],
         bins: [...touches.bins],
         timing: touches.timing,
         title: `${tagOf(profile.player)} · ${t.card.replays(touches.count)}`,
         theme: themeOf(link.settings, profile),
       });
-      return card(jpeg, `/players/${profile.player.id}`, {
+      return card(png, `/players/${profile.player.id}`, {
         title: tagOf(profile.player),
       });
     };

@@ -8,6 +8,7 @@ import {
   customLevels,
   customParams,
   isCustom,
+  songCard,
   songCover,
   songPath,
 } from "../catalog";
@@ -52,8 +53,9 @@ export function songHead(
       ],
     };
   const path = songPath(song);
-  const image = `${SITE}${songCover(song, "og")}`;
-  const description = songSentences(song, chartsOf(song, details?.stats ?? null), locale);
+  const charts = chartsOf(song, details?.stats ?? null);
+  const image = `${SITE}${songCard(song, charts.at(-1)!.level)}`;
+  const description = songSentences(song, charts, locale);
   return {
     meta: [
       ...pageMeta({
@@ -65,8 +67,8 @@ export function songHead(
         themeColor: details?.themeColor,
         image: {
           url: image,
-          width: 1024,
-          height: 540,
+          width: 1200,
+          height: 630,
           alt: song.illustrator
             ? t.seo.coverAltBy(song.title, song.illustrator)
             : t.seo.coverAlt(song.title),

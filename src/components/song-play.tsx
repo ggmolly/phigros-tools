@@ -6,6 +6,7 @@ import {
   type CustomSong,
   customParams,
   isCustom,
+  songCard,
   songCover,
   songKey,
   songPath,
@@ -43,12 +44,8 @@ export const chartOf = (
   stats: (ChartStats | null)[] | null,
 ) => song && chartsOf(song, stats).find((chart) => chart.level === level);
 
-// where a chart plays: its own page, and the link preview of a moment of it (server/routes/og)
+// where a chart plays
 const playPath = (song: Song, level: string) => `${songPath(song)}/play/${level}`;
-const cardPath = (song: Song, level: string) =>
-  isCustom(song)
-    ? `/og/custom/${song.code}/${encodeURIComponent(customParams(song).song)}/${level}.jpg`
-    : `/og/chart/${encodeURIComponent(song.id)}/${level}.jpg`;
 
 // the head of a chart's player, `details` from getSongDetails and `time` the second it starts at
 export function playHead(
@@ -84,7 +81,7 @@ export function playHead(
     locale,
     themeColor: details?.themeColor,
     image: {
-      url: `${SITE}${cardPath(song, level)}${time ? `?t=${time}` : ""}`,
+      url: `${SITE}${songCard(song, level)}${time ? `?t=${time}` : ""}`,
       width: 1200,
       height: 630,
       alt: [`${song.title} (${level} ${chart.constant}) · ${song.artist}`, statsLine]

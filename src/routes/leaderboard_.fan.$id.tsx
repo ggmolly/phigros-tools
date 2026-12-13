@@ -38,7 +38,7 @@ export const Route = createFileRoute("/leaderboard_/fan/$id")({
       description: title,
       path: `/leaderboard/fan/${params.id}`,
       locale,
-      image: chart && { url: `${SITE}/og/fan/${chart.board}.jpg`, ...CARDS.replay, alt: title },
+      image: chart && { url: `${SITE}/og/fan/${chart.board}.png`, ...CARDS.replay, alt: title },
       noindex: true,
     });
   },

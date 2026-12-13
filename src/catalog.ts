@@ -53,7 +53,7 @@ export const songKey = (song: CatalogSong | CustomSong) => (isCustom(song) ? son
 export const songOfKey = (key: string) =>
   catalogSong(key) ?? customSongs.find((song) => song.folder === key);
 
-// one of the site's files of a custom song: thumb.avif, cover.avif, og.jpg or <LEVEL>.og.jpg
+// one of the site's files of a custom song: thumb.avif or cover.avif
 export const customFile = (song: CustomSong, name: string) =>
   `${song.folder}${name}?v=${song.version}`;
 
@@ -65,17 +65,22 @@ export const chapterFolder = (path: string) =>
 export const customOfChart = (chart: string) =>
   customSongs.find((song) => song.folder === chapterFolder(chart));
 
-// a song's cover: the list's thumbnail, the page's 1024w AVIF, or its JPEG for link previews
-export function songCover(song: CatalogSong | CustomSong, size: "thumb" | "full" | "og") {
+// a song's cover: the list's thumbnail or the page's 1024w AVIF
+export function songCover(song: CatalogSong | CustomSong, size: "thumb" | "full") {
   const [custom, game] = {
     thumb: ["thumb.avif", ".thumb.avif"],
     full: ["cover.avif", ".avif"],
-    og: ["og.jpg", ".og.jpg"],
   }[size];
   return isCustom(song)
     ? customFile(song, custom!)
     : gameFile(`/covers/${encodeURIComponent(song.id)}${game}`);
 }
+
+// the link preview of a chart (server/routes/og/chart and og/custom)
+export const songCard = (song: CatalogSong | CustomSong, level: string) =>
+  isCustom(song)
+    ? `/og/custom/${song.code}/${encodeURIComponent(customParams(song).song)}/${level}.png`
+    : `/og/chart/${encodeURIComponent(song.id)}/${level}.png`;
 
 export const songPath = (song: CatalogSong | CustomSong) =>
   isCustom(song)

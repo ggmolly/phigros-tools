@@ -12,7 +12,7 @@ import { CARD_PLACES, type ChartPlays, type Play, type ReplayInfo } from "../../
 import type { RoomPage } from "../../src/rooms";
 import { cached, today } from "../cache";
 import { addressOf } from "../client";
-import { DRAWN, jpegResponse } from "../page";
+import { pngResponse } from "../page";
 import { limiter } from "../socket";
 import {
   baseline,
@@ -436,7 +436,7 @@ export const renderChartMoment = cached(
     );
     return sharp(base)
       .composite([{ input: await overlay.png().toBuffer() }])
-      .jpeg({ quality: 84, ...DRAWN })
+      .png()
       .toBuffer();
   },
   { always: true, ttl: 0, max: 256 },
@@ -450,7 +450,7 @@ export async function chartMomentResponse(event: H3Event, base: string, length: 
   const requested = Math.floor(Number(getQuery(event).t));
   const t = Number.isFinite(requested) ? Math.min(Math.max(requested, 0), Math.floor(length)) : 0;
   if (t && moments(addressOf(event.req), "moment")) throw HTTPError.status(429);
-  return jpegResponse(
+  return pngResponse(
     await renderChartMoment(base, t, length),
     "public, max-age=86400, stale-while-revalidate=604800",
   );

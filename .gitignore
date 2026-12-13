@@ -6,8 +6,8 @@ dist/
 .output/
 .tanstack/
 
-# Local-only: deploys happen from this machine, which keeps these (see scripts/build-cover-og.ts)
-public/covers/*.og.jpg
+# Local-only: deploys happen from this machine, which keeps these (see scripts/build-chart-og.tsx)
+public/covers/*.og.avif
 # the songs' music, encoded from the game (see scripts/build-music.ts)
 public/music/
 scripts/

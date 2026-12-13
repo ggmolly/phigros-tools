@@ -14,7 +14,6 @@ import { SITE } from "../../src/site";
 import { cached, DAY } from "../cache";
 import { siteFile } from "../files";
 import { WORDS } from "../interactions/words";
-import { DRAWN } from "../page";
 
 export const { width: RW, height: RH } = CARDS.replay;
 export const TAN = 0.25; // same slope as --skew in style.css
@@ -112,8 +111,7 @@ const BOKEH = [
   [0.62, 0.95, 22],
 ] as const;
 
-const dataUrl = (data: Buffer, type: string) =>
-  `data:image/${type};base64,${data.toString("base64")}`;
+const dataUrl = (data: Buffer) => `data:image/png;base64,${data.toString("base64")}`;
 
 const FOGS = "./data/fogs";
 mkdirSync(FOGS, { recursive: true });
@@ -121,9 +119,9 @@ mkdirSync(FOGS, { recursive: true });
 // kept on disk, one per palette and size
 export const fogOf = cached(
   async (palette: string[], width: number, height: number) => {
-    const file = Bun.file(`${FOGS}/${Bun.hash(JSON.stringify([palette, width, height]))}.jpg`);
-    if (await file.exists()) return dataUrl(Buffer.from(await file.arrayBuffer()), "jpeg");
-    const jpeg = await (
+    const file = Bun.file(`${FOGS}/${Bun.hash(JSON.stringify([palette, width, height]))}.png`);
+    if (await file.exists()) return dataUrl(Buffer.from(await file.arrayBuffer()));
+    const png = await (
       await draw(
         <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
           {BOKEH.map(([x, y, r]) => (
@@ -145,10 +143,10 @@ export const fogOf = cached(
         { width, height },
       )
     )
-      .jpeg({ quality: 90 })
+      .png()
       .toBuffer();
-    await Bun.write(file, jpeg);
-    return dataUrl(jpeg, "jpeg");
+    await Bun.write(file, png);
+    return dataUrl(png);
   },
   { always: true, ttl: 0, max: 512 },
 );
@@ -494,35 +492,25 @@ export const POSTER_H = 270;
 export const THUMB_W = 256;
 export const THUMB_H = 144;
 
-// how the cards cut each picture, and what keeps it: an avatar may be see-through
+// how the cards cut each picture
 const EDITS = {
-  avatar: [(image: Sharp) => image, "png"],
-  podium: [(image: Sharp) => image.resize(152, 152), "png"],
-  backdrop: [
-    (image: Sharp) => image.resize(RW, RH).blur(24).modulate({ brightness: 0.45 }),
-    "jpeg",
-  ],
-  cover: [(image: Sharp) => image.resize(COVER_W * 2), "jpeg"],
-  beside: [(image: Sharp) => image.resize(POSTER_W * 2, POSTER_H * 2, { fit: "cover" }), "jpeg"],
-  behind: [
-    (image: Sharp) => image.resize(RW, RH, { fit: "cover" }).blur(28).modulate({ brightness: 0.4 }),
-    "jpeg",
-  ],
-  thumb: [(image: Sharp) => image.resize(THUMB_W * 2, THUMB_H * 2, { fit: "cover" }), "jpeg"],
-  tile: [(image: Sharp) => image.resize(384, 216, { fit: "cover" }), "jpeg"],
-} as const;
+  avatar: (image: Sharp) => image,
+  podium: (image: Sharp) => image.resize(152, 152),
+  backdrop: (image: Sharp) => image.resize(RW, RH).blur(24).modulate({ brightness: 0.45 }),
+  cover: (image: Sharp) => image.resize(COVER_W * 2),
+  beside: (image: Sharp) => image.resize(POSTER_W * 2, POSTER_H * 2, { fit: "cover" }),
+  behind: (image: Sharp) =>
+    image.resize(RW, RH, { fit: "cover" }).blur(28).modulate({ brightness: 0.4 }),
+  thumb: (image: Sharp) => image.resize(THUMB_W * 2, THUMB_H * 2, { fit: "cover" }),
+  tile: (image: Sharp) => image.resize(384, 216, { fit: "cover" }),
+};
 export type Edit = keyof typeof EDITS;
 
 export const picture = cached(
   async (url: string, edit: Edit) => {
     const file = siteFile(url);
     if (!file) return undefined;
-    const [cut, type] = EDITS[edit];
-    const image = cut(sharp(file));
-    return dataUrl(
-      await (type === "png" ? image.png() : image.jpeg({ quality: 92 })).toBuffer(),
-      type,
-    );
+    return dataUrl(await EDITS[edit](sharp(file)).png().toBuffer());
   },
   // a list card holds up to 99 covers
   { always: true, ttl: 0, max: 2048 },
@@ -563,10 +551,6 @@ export async function draw(card: React.ReactElement, size: { width: number; heig
 }
 
 export const render = async (card: React.ReactElement, size = CARDS.replay) =>
-  (await draw(card, size)).jpeg({ quality: 86, ...DRAWN }).toBuffer();
-
-// the bot's cards are dense with small text that JPEG smears, so Discord gets them lossless
-export const renderPng = async (card: React.ReactElement, size = CARDS.replay) =>
   (await draw(card, size)).png().toBuffer();
 
 // a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day

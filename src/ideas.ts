@@ -22,7 +22,7 @@ export const getIdea = createServerFn({ method: "GET" })
   .handler(({ data: id }) => api<Idea>(ideaPath(id)));
 
 export const ideaImage = (idea: IdeaRow) => ({
-  url: `${SITE}/og/roadmap/${idea.id}.jpg`,
+  url: `${SITE}/og/roadmap/${idea.id}.png`,
   ...CARDS.replay,
   alt: idea.title,
 });

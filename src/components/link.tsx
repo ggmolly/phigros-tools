@@ -47,6 +47,7 @@ export function Link() {
   }, [storageReady]);
   // ../phigrospp holds the recovery words, so it's loaded once needed as DevicesPanel does
   // an answer to a code typed since is dropped, it would hide who asks with the newer one
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `asked` asks again after approving or unlinking
   useEffect(() => {
     if (!signer || code === undefined || (code && code.length !== 8)) return;
     let current = true;

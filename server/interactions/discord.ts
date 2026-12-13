@@ -70,23 +70,19 @@ export const buttons = (...links: [label: string, url: string][]) => [
 ];
 
 // every card comes with a way to its page and to the game
-// the bot's own cards are PNG, those it shares with the site's link previews JPEG
 export const card = (
-  image: Uint8Array,
+  png: Uint8Array,
   path: string,
   embed: { title: string; color?: number },
-): Reply => {
-  const name = image[0] === 0x89 ? "card.png" : "card.jpg";
-  return {
-    files: [{ name, data: image }],
-    embeds: [
-      {
-        color: ACCENT,
-        ...embed,
-        url: SITE + path,
-        image: { url: `attachment://${name}` },
-      },
-    ],
-    components: buttons([t.say.open, SITE + path], [t.say.get, `${SITE}/phigrospp`]),
-  };
-};
+): Reply => ({
+  files: [{ name: "card.png", data: png }],
+  embeds: [
+    {
+      color: ACCENT,
+      ...embed,
+      url: SITE + path,
+      image: { url: "attachment://card.png" },
+    },
+  ],
+  components: buttons([t.say.open, SITE + path], [t.say.get, `${SITE}/phigrospp`]),
+});

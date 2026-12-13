@@ -59,7 +59,7 @@ export interface Mod {
 export const modLink = (repo: string) => `phigrospp://install/${repo}`;
 
 export const modImage = (mod?: Mod) => ({
-  url: `${SITE}/og/mods/${mod ? `${mod.repo}.jpg` : "list.jpg"}`,
+  url: `${SITE}/og/mods/${mod ? `${mod.repo}.png` : "list.png"}`,
   ...CARDS.replay,
   alt: mod ? `${mod.name}, a mod for Phigros++ by ${mod.author}` : "Mods for Phigros++",
 });

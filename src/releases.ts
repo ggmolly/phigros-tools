@@ -30,7 +30,7 @@ export interface Releases {
 }
 
 export const releaseImage = (release: Release) => ({
-  url: `${SITE}/og/releases/${release.slug}.jpg`,
+  url: `${SITE}/og/releases/${release.slug}.png`,
   ...CARDS.replay,
   alt: `${release.title}, ${releaseTag(release)}`,
 });

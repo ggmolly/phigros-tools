@@ -74,8 +74,8 @@ const styleOf = (asked: Asked, kind: CardKind) => {
   return style && styles.includes(style) ? style : styles[0]!;
 };
 
-const playerCard = (profile: PlayerProfile, jpeg: Buffer): Reply =>
-  card(jpeg, `/players/${profile.player.id}`, { title: tagOf(profile.player) });
+const playerCard = (profile: PlayerProfile, png: Buffer): Reply =>
+  card(png, `/players/${profile.player.id}`, { title: tagOf(profile.player) });
 
 async function skillsOf(ranking: RankingResult) {
   const weights = await skillWeights();
@@ -119,7 +119,7 @@ const list = (kind: ListKind) => async (asked: Asked) => {
     });
     const skills =
       kind === "b30" && settings.skills ? strongAndWeak(await skillsOf(ranking)) : undefined;
-    const jpeg = await renderListCard({
+    const png = await renderListCard({
       kind,
       layout: styleOf(asked, kind) as Layout,
       theme: themeOf(link.settings, profile),
@@ -156,7 +156,7 @@ const list = (kind: ListKind) => async (asked: Asked) => {
           }
         : undefined,
     });
-    return playerCard(profile, jpeg);
+    return playerCard(profile, png);
   };
 };
 
@@ -240,7 +240,7 @@ export const SCORES: Answers<
     if (typeof profile === "string" && profile !== t.say.needLink) return profile;
     const shown = typeof profile === "string" ? undefined : profile;
     return async () => {
-      const jpeg = await renderSongCard({
+      const png = await renderSongCard({
         song,
         level,
         player: shown?.player,
@@ -250,7 +250,7 @@ export const SCORES: Answers<
         stats: await songStats(song.id),
         theme: themeOf(link.settings, shown),
       });
-      return card(jpeg, `/charts/${encodeURIComponent(song.id)}`, {
+      return card(png, `/charts/${encodeURIComponent(song.id)}`, {
         title: `${song.title} [${level} ${constantOf(song, level)!.toFixed(1)}]`,
       });
     };
@@ -381,7 +381,7 @@ export const SCORES: Answers<
         grades.find((g) => rankOf(g.score, g.fc) === rank && g.fc === (rank === "V" && play.fc))!
           .count++;
       }
-      const jpeg = await renderInfoCard({
+      const png = await renderInfoCard({
         layout: styleOf(asked, "profile") as "classic" | "table" | "portrait",
         theme: themeOf(link.settings, profile),
         player: profile.player,
@@ -401,7 +401,7 @@ export const SCORES: Answers<
           (_, i) => rankingOfProfile(profile, 70 + i / 2).rankingScore,
         ),
       });
-      return playerCard(profile, jpeg);
+      return playerCard(profile, png);
     };
   },
   history: async (asked) => {
@@ -438,14 +438,14 @@ export const SCORES: Answers<
         if (at > 0) day.change = history[at]!.rks - history[at - 1]!.rks;
       }
       const from = days.at(-1)!.day;
-      const jpeg = await renderHistoryCard({
+      const png = await renderHistoryCard({
         layout: styleOf(asked, "history") as "classic" | "timeline" | "summary",
         theme: themeOf(link.settings, profile),
         player: profile.player,
         days,
         trend: history.filter((h) => h.day >= from).map((h) => h.rks),
       });
-      return playerCard(profile, jpeg);
+      return playerCard(profile, png);
     };
   },
   skills: async (asked) => {
@@ -515,12 +515,12 @@ export const SCORES: Answers<
           .slice(0, 3)
           .map((b) => ({ ...b, by: Math.abs(b.by) })),
       });
-      const jpeg = await renderCompareCard({
+      const png = await renderCompareCard({
         sides: [sideOf(first, 1), sideOf(second, -1)],
         shared: both.length,
         theme: themeOf(link.settings, first),
       });
-      return card(jpeg, `/players/${first.player.id}`, {
+      return card(png, `/players/${first.player.id}`, {
         title: `${tagOf(first.player)} · ${tagOf(second.player)}`,
       });
     };

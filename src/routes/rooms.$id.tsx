@@ -55,7 +55,7 @@ export const Route = createFileRoute("/rooms/$id")({
         themeColor: page.themeColor,
         // the query skips any cached card from before the latest match
         image: {
-          url: `${SITE}/og/room/${page.id}.jpg?${latest?.id ?? 0}`,
+          url: `${SITE}/og/room/${page.id}.png?${latest?.id ?? 0}`,
           ...CARDS.replay,
           alt: title,
         },

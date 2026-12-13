@@ -39,7 +39,7 @@ export const Route = createFileRoute("/charts/$id_/plays/$level")({
       path,
       locale,
       image: song && {
-        url: `${SITE}/og/plays/${encodeURIComponent(song.id)}/${params.level}.jpg`,
+        url: `${SITE}/og/plays/${encodeURIComponent(song.id)}/${params.level}.png`,
         ...CARDS.replay,
         alt: title,
       },

@@ -52,7 +52,7 @@ export const Route = createFileRoute("/players/$id")({
         locale,
         themeColor: profile.themeColor,
         image: {
-          url: `${SITE}/og/player/${params.id}.jpg?rks=${profile.rks.toFixed(3)}`,
+          url: `${SITE}/og/player/${params.id}.png?rks=${profile.rks.toFixed(3)}`,
           ...CARDS.player,
           alt: `${tag}, ${rks}`,
         },
