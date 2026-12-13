@@ -20,6 +20,7 @@ import {
   type ListKind,
   listOf,
   nextGoal,
+  pointsAt,
   type RankingResult,
   skillProfile,
   songsOf,
@@ -79,8 +80,6 @@ const styleOf = (asked: Asked, kind: CardKind) => {
 };
 
 type Paid = PlayerProfile["paid"][number];
-// what a play adds to the points at its place among the player's best ones (pointsOf)
-const pointsAt = (play: Paid, place: number) => 100 * play.rks * 0.95 ** place;
 const customOf = ({ fan }: Paid) =>
   fan?.site === "phigrospp" ? customOfChart(fan.chart) : undefined;
 // where a paying play comes from: the game, a fan site, or a custom chapter by its badge
@@ -503,7 +502,7 @@ export const SCORES: Answers<
           fc: play.fc,
           rks: play.rks,
           mods: play.mods,
-          points: pointsAt(play, place),
+          points: pointsAt(play.rks, place),
           cover: custom
             ? songCover(custom, "full")
             : fan
@@ -517,7 +516,7 @@ export const SCORES: Answers<
       const sources = new Map<string, number>([[t.card.official, 0]]);
       paid.forEach((play, place) => {
         const source = tagOfPlay(play);
-        sources.set(source, (sources.get(source) ?? 0) + pointsAt(play, place));
+        sources.set(source, (sources.get(source) ?? 0) + pointsAt(play.rks, place));
       });
       return playerCard(
         profile,

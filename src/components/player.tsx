@@ -10,6 +10,7 @@ import {
 import type { FanChart } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
+import { POINTED, pointsAt } from "../metrics";
 import { LEVELS } from "../modules";
 import {
   type Activity,
@@ -347,17 +348,17 @@ export function TopPlays({ profile }: { profile: PlayerProfile }) {
       row={(play, place) => (
         <li
           key={`${play.fan?.board ?? play.song}:${play.level}:${play.status}`}
-          className={points || play.counted ? undefined : "profile-uncounted"}
+          className={(points ? place < POINTED : play.counted) ? undefined : "profile-uncounted"}
         >
           <ChartName chart={play} />
           <Result play={play} />
           <span className="num">
             {play.rks.toFixed(2)}
-            {points ? (
-              <span className="meta"> +{Math.round(100 * play.rks * 0.95 ** place)}</span>
-            ) : (
-              play.counted && <span className="meta"> +{(play.rks / 30).toFixed(3)}</span>
-            )}
+            {points
+              ? place < POINTED && (
+                  <span className="meta"> +{Math.round(pointsAt(play.rks, place))}</span>
+                )
+              : play.counted && <span className="meta"> +{(play.rks / 30).toFixed(3)}</span>}
           </span>
           <span className="meta">
             <PlayStatusLabel status={play.status} />
