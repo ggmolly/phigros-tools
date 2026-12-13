@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import { gameFile } from "../game";
 import { errorText } from "../i18n/errors";
+import { type PlayerName, tagNumber } from "../plays";
 import { useSave } from "../save-context";
+import { Avatar } from "./primitives";
 
 interface Linked {
-  profile: string;
+  player: PlayerName;
+  rks: number;
+  rank: number | null;
+  song: string | null;
   linked: string | null;
   asking: { id: string; name: string; avatar: string | null } | null;
 }
@@ -12,18 +18,15 @@ interface Linked {
 export const LINK = {
   title: "Link Discord",
   description: "Link your Discord account to your phigros.tools profile.",
-  code: "Code",
-  signIn: "Sign in to your profile to link it to Discord.",
-  ask: (discord: string, profile: string) => `Link the Discord account ${discord} to ${profile}?`,
-  approve: "Approve",
-  done: (discord: string) => `Linked to ${discord}. Back on Discord, try /b30.`,
-  linked: (discord: string) => `This profile is linked to the Discord account ${discord}.`,
-  unlink: "Unlink",
-  noCode:
-    "This code doesn't work: it was already used or is older than 10 minutes. Ask for a new one.",
 };
 
 const clean = (code: string) => code.replace(/\W/g, "").toUpperCase();
+
+// an account without a picture shows one of Discord's defaults, picked from its id as Discord does
+const discordAvatar = ({ id, avatar }: { id: string; avatar: string | null }) =>
+  avatar
+    ? `https://cdn.discordapp.com/avatars/${id}/${avatar}.png?size=128`
+    : `https://cdn.discordapp.com/embed/avatars/${(BigInt(id) >> 22n) % 6n}.png`;
 
 // /link of the public Discord bot: its code comes after the #, which never reaches the server, or is typed here
 export function Link() {
@@ -57,78 +60,104 @@ export function Link() {
         "/api/link",
         code,
       );
-      if (method === "PUT") setDone(LINK.done(linked!));
+      setDone(linked ?? "");
       setCode("");
       setState(await ppp.request<Linked>(signer!, "POST", "/api/link", ""));
     } catch (e) {
       setError(errorText(e));
     }
   }
+  const player = state?.player;
+  const asking = state?.asking;
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h1 className="panel-title">{LINK.title}</h1>
-      </div>
-      <p className="meta">{LINK.description}</p>
-      {!signer ? (
-        <>
-          <p>{LINK.signIn}</p>
-          <button type="button" className="btn" onClick={() => openSignIn.current?.()}>
-            Sign in
-          </button>
-        </>
-      ) : (
-        <>
-          <div className="link-code">
-            <label htmlFor="link-code" className="field-label">
-              {LINK.code}
-            </label>
-            <input
-              id="link-code"
-              className="field"
-              value={code}
-              maxLength={9}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              onChange={(e) => {
-                setDone("");
-                setCode(clean(e.currentTarget.value));
-              }}
-            />
+    <section className="link-screen">
+      {player && (
+        <div className="link-art">
+          {state.song && <img src={gameFile(`/covers/${state.song}.avif`)} alt="" />}
+          <div className="link-who">
+            <Avatar className="link-avatar" name={player.avatar} />
+            <div>
+              <h2>
+                {player.name}
+                <span>#{tagNumber(player.number)}</span>
+              </h2>
+              <p>
+                RKS {state.rks.toFixed(2)}
+                {state.rank && `, #${state.rank}`}
+              </p>
+            </div>
           </div>
-          {state?.asking ? (
-            <div className="panel-head">
-              {state.asking.avatar && (
-                <img
-                  src={`https://cdn.discordapp.com/avatars/${state.asking.id}/${state.asking.avatar}.png?size=64`}
-                  alt=""
-                  width={32}
-                  height={32}
-                />
-              )}
-              <p>{LINK.ask(state.asking.name, state.profile)}</p>
-              <button type="button" className="btn" onClick={() => void act("PUT")}>
-                {LINK.approve}
-              </button>
-            </div>
-          ) : (
-            code.length === 8 && !done && state && <p className="negative">{LINK.noCode}</p>
-          )}
-          {done && <p role="status">{done}</p>}
-          {state?.linked && !state.asking && (
-            <div className="panel-head">
-              <p>{LINK.linked(state.linked)}</p>
-              <button type="button" className="btn" onClick={() => void act("DELETE")}>
-                {LINK.unlink}
-              </button>
-            </div>
-          )}
-        </>
+        </div>
       )}
-      <p role="status" className="negative" hidden={!error}>
-        {error}
-      </p>
+      <div className="link-side">
+        {!signer ? (
+          <>
+            <h1>{LINK.title}</h1>
+            <p>Sign in to the profile you want the bot to show.</p>
+            <button type="button" className="btn" onClick={() => openSignIn.current?.()}>
+              Sign in
+            </button>
+          </>
+        ) : asking ? (
+          <>
+            <div className="link-asking">
+              <img src={discordAvatar(asking)} alt="" width={56} height={56} />
+              <b>{asking.name}</b>
+            </div>
+            <h1>wants to see this profile on Discord</h1>
+            <p>
+              Their /b30, /profile and /heatmap will show this profile. Nothing on it can be changed
+              from Discord, and /unlink undoes it.
+            </p>
+            <button type="button" className="btn" onClick={() => void act("PUT")}>
+              Approve
+            </button>
+          </>
+        ) : done ? (
+          <>
+            <h1>Linked to {done}</h1>
+            <p>Back on Discord, try /b30.</p>
+          </>
+        ) : (
+          <>
+            {state?.linked ? (
+              <>
+                <h1>Linked to {state.linked}</h1>
+                <p>The bot shows this profile for that Discord account.</p>
+                <button type="button" className="btn" onClick={() => void act("DELETE")}>
+                  Unlink
+                </button>
+              </>
+            ) : (
+              <>
+                <h1>{LINK.title}</h1>
+                <p>Type the code /link gave you on Discord.</p>
+                <label className="link-code">
+                  <span className="field-label">Code</span>
+                  <input
+                    className="field"
+                    value={code}
+                    maxLength={9}
+                    autoComplete="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    onChange={(e) => setCode(clean(e.currentTarget.value))}
+                  />
+                </label>
+              </>
+            )}
+            {code.length === 8 && state && (
+              <p className="negative">
+                This code doesn't work: it was already used or is older than 10 minutes. Ask for a
+                new one.
+              </p>
+            )}
+          </>
+        )}
+        <p role="status" className="negative" hidden={!error}>
+          {error}
+        </p>
+      </div>
     </section>
   );
 }
