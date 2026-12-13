@@ -18,8 +18,12 @@ export const tagNumber = (number: number) => String(number).padStart(4, "0");
 export const tagOf = ({ name, number }: PlayerName) => `${name}#${tagNumber(number)}`;
 
 // imported: sent by the player's game without a replay. declared: typed on the site, only their own page lists it
-// and it counts for nothing
-export type PlayStatus = "verified" | "imported" | "declared";
+// and it counts for nothing. outdated: verified, played before the rules changed and judged again with the new ones
+export type PlayStatus = "verified" | "outdated" | "imported" | "declared";
+
+// a best's status from its replay's row, imported without one
+export const statusOf = (status: string | null, outdated: boolean | null) =>
+  (outdated ? "outdated" : (status ?? "imported")) as PlayStatus;
 
 // 0: verified and imported. 1: verified only. 2: each player's best verified replay per set of modifiers, by total
 export type Board = 0 | 1 | 2;
@@ -55,7 +59,7 @@ export interface ReplayInfo
   chart: string;
   // of a fan chart's replay, whose `song` is its id in the game ("<site>-<id>")
   fan?: FanPlayed;
-  status: "pending" | "verified" | "unverified";
+  status: "pending" | "verified" | "outdated" | "unverified";
   date: number;
   accuracy: number;
   // null until the worker judged it

@@ -320,6 +320,7 @@ export const de = {
       declared: "Angegeben",
       pending: "Ausstehend",
       unverified: "Nicht verifiziert",
+      outdated: "Veraltet",
     },
     replayStatusHelp: {
       verified: "Wir haben dieses Spiel geprüft und es ist stimmig.",
@@ -329,6 +330,8 @@ export const de = {
       pending:
         "Noch nicht geprüft. Nach einem Spielupdate wartet es, bis phigros.tools die neue Version kennt.",
       unverified: "Die Berührungen erneut abgespielt ergeben nicht das gespeicherte Ergebnis.",
+      outdated:
+        "Vor einer Regeländerung gespielt und nach den neuen Regeln neu bewertet. Zählt wie ein verifiziertes Spiel.",
     },
     timing: "Timing",
     timingHelp:

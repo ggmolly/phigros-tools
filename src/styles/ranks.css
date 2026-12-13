@@ -133,6 +133,12 @@
 .status-unverified {
   color: var(--negative);
 }
+.status-outdated {
+  color: var(--text);
+}
+.status-outdated::before {
+  background: rgb(255 255 255 / 0.22);
+}
 
 /* The modifiers a score was played with: a plate each in its kind's colour, the glyph cut dark into it. */
 .modifiers {

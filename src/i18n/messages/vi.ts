@@ -317,6 +317,7 @@ export const vi = {
       declared: "Tự khai",
       pending: "Đang chờ",
       unverified: "Chưa xác minh được",
+      outdated: "Luật cũ",
     },
     replayStatusHelp: {
       verified: "Chúng tôi đã kiểm tra lượt chơi này và nó hợp lệ.",
@@ -326,6 +327,8 @@ export const vi = {
       pending:
         "Chưa được kiểm tra. Sau khi trò chơi cập nhật, nó chờ đến khi phigros.tools hỗ trợ phiên bản mới.",
       unverified: "Phát lại các lần chạm không cho ra kết quả đã ghi.",
+      outdated:
+        "Chơi trước khi luật thay đổi và được chấm lại theo luật mới. Được tính như một lượt đã xác minh.",
     },
     timing: "Timing",
     timingHelp:

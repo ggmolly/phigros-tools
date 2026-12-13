@@ -319,6 +319,7 @@ export const id = {
       declared: "Dideklarasikan",
       pending: "Menunggu",
       unverified: "Tidak terverifikasi",
+      outdated: "Usang",
     },
     replayStatusHelp: {
       verified: "Kami sudah memeriksa permainan ini dan hasilnya konsisten.",
@@ -328,6 +329,8 @@ export const id = {
       pending:
         "Belum diperiksa. Setelah pembaruan game, ini menunggu sampai phigros.tools mengenal versi baru.",
       unverified: "Memutar ulang sentuhannya tidak memberi hasil yang tercatat.",
+      outdated:
+        "Dimainkan sebelum aturan berubah dan dinilai ulang dengan aturan baru. Dihitung seperti permainan terverifikasi.",
     },
     timing: "Timing",
     timingHelp:

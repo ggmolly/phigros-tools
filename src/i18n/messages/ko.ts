@@ -316,6 +316,7 @@ export const ko = {
       declared: "신고됨",
       pending: "대기 중",
       unverified: "검증 실패",
+      outdated: "이전 규칙",
     },
     replayStatusHelp: {
       verified: "이 플레이를 확인했으며 일관성이 있습니다.",
@@ -325,6 +326,8 @@ export const ko = {
       pending:
         "아직 확인되지 않았습니다. 게임 업데이트 후에는 phigros.tools가 새 버전을 지원할 때까지 기다립니다.",
       unverified: "터치를 다시 재생해도 기록된 결과가 나오지 않습니다.",
+      outdated:
+        "규칙이 바뀌기 전의 플레이를 새 규칙으로 다시 판정했습니다. 검증된 플레이와 똑같이 인정됩니다.",
     },
     timing: "타이밍",
     timingHelp:

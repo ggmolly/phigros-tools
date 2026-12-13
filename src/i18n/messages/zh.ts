@@ -310,6 +310,7 @@ export const zh = {
       declared: "已申报",
       pending: "待验证",
       unverified: "未通过验证",
+      outdated: "旧规则",
     },
     replayStatusHelp: {
       verified: "我们检查过这次游玩，结果可信。",
@@ -317,6 +318,7 @@ export const zh = {
       declared: "由玩家为重建存档而手动填写，在游戏中的一次游玩达到或超过它之前不计入排名。",
       pending: "尚未检查。游戏更新后，会等到 phigros.tools 支持新版本。",
       unverified: "重放这些触摸得不到记录的结果。",
+      outdated: "在规则变更前游玩，并以新规则重新判定，计算方式与已验证的游玩相同。",
     },
     timing: "判定精度",
     timingHelp:

@@ -36,7 +36,7 @@ import {
   type KeptGif,
   keptName,
 } from "../src/fancharts";
-import type { PlayedChart, ReplayInfo } from "../src/plays";
+import { type PlayedChart, type ReplayInfo, statusOf } from "../src/plays";
 import { topics } from "../src/topics";
 import { cached, DAY, whenChanged } from "./cache";
 import { db, lock, type Tx, taking } from "./db";
@@ -685,14 +685,14 @@ export async function fanReplayInfo(sha256: string): Promise<ReplayInfo | undefi
     .innerJoin(players, eq(players.key, fan_replays.key))
     .where(and(eq(fan_replays.sha256, sha256), eq(fan_charts.hidden, false)));
   if (!row) return undefined;
-  const { header, hash, status, timing } = row.replay;
+  const { header, hash, status, timing, outdated } = row.replay;
   return {
     ...told(header, header.mods),
     player: row.player,
     song: `${row.chart.site}-${row.chart.chart}`,
     level: row.chart.level,
     chart: "",
-    status: status as ReplayInfo["status"],
+    status: statusOf(status, outdated) as ReplayInfo["status"],
     timing,
     fan: { ...row.chart, file: hash, kept: existsSync(`${fanDir(hash)}/song.webm`) },
   };
@@ -905,6 +905,7 @@ export const fanPlays = cached(
           fc: b.fc,
           played: b.played,
           timing: fan_replays.timing,
+          outdated: fan_replays.outdated,
           file: fan_replays.hash,
           player: NAME,
         })
@@ -917,12 +918,12 @@ export const fanPlays = cached(
         .offset(offset),
       db.select({ count: count() }).from(b).innerJoin(players, eq(players.key, b.key)).where(on),
     ]);
-    const plays = rows.map(({ sha256, played, ...row }, index) => ({
+    const plays = rows.map(({ sha256, played, outdated, ...row }, index) => ({
       ...row,
       id: sha256,
       replay: sha256,
       rank: offset + index + 1,
-      status: "verified" as const,
+      status: statusOf("verified", outdated),
       date: played,
     }));
     return { chart, count: total!.count, plays };

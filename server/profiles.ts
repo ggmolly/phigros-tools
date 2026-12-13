@@ -12,6 +12,7 @@ import {
   type PlayedChart,
   type PlayerProfile,
   type PlayStatus,
+  statusOf,
 } from "../src/plays";
 import { cached, DAY, today, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
@@ -267,7 +268,12 @@ const pageOf = cached(async (id: string) => {
   if (!row) return undefined;
   const [played, typed, days, [totals], recent, activity, summary, pays] = await Promise.all([
     db
-      .select({ best: bests, status: replays.status, timing: replays.timing })
+      .select({
+        best: bests,
+        status: replays.status,
+        outdated: replays.outdated,
+        timing: replays.timing,
+      })
       .from(bests)
       .leftJoin(replays, eq(replays.sha256, bests.sha256))
       .where(and(eq(bests.key, row.key), eq(bests.scope, 0), known(bests.song)))
@@ -298,7 +304,11 @@ const pageOf = cached(async (id: string) => {
     paid(db, row.key),
   ]);
   const top = [
-    ...played.map(({ best, status, timing }) => ({ ...best, status, timing })),
+    ...played.map(({ best, status, outdated, timing }) => ({
+      ...best,
+      status: statusOf(status, outdated),
+      timing,
+    })),
     ...typed.map((best) => ({
       ...best,
       played: null,
@@ -321,7 +331,7 @@ const pageOf = cached(async (id: string) => {
         fc: best.fc,
         date: best.played,
         replay: best.sha256,
-        status: (best.status ?? "imported") as PlayStatus,
+        status: best.status as PlayStatus,
         rks: constant == null ? 0 : chartRks(best.accuracy, constant),
         counted: false,
       };

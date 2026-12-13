@@ -317,6 +317,7 @@ export const ja = {
       declared: "申告",
       pending: "確認待ち",
       unverified: "未検証",
+      outdated: "旧ルール",
     },
     replayStatusHelp: {
       verified: "このプレイを確認し、整合性が取れていました。",
@@ -326,6 +327,8 @@ export const ja = {
       pending:
         "まだ確認されていません。ゲームのアップデート後は、phigros.tools が新しいバージョンに対応するまで待ちます。",
       unverified: "タッチを再生しても記録された結果になりません。",
+      outdated:
+        "ルール変更前のプレイを新しいルールで判定し直したものです。検証済みと同じように扱われます。",
     },
     timing: "タイミング",
     timingHelp:

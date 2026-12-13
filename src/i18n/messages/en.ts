@@ -314,6 +314,7 @@ export const en = {
       declared: "Declared",
       pending: "Pending",
       unverified: "Unverified",
+      outdated: "Outdated",
     },
     replayStatusHelp: {
       verified: "We checked this play and it holds up.",
@@ -323,6 +324,8 @@ export const en = {
       pending:
         "Not checked yet. After a game update, it waits until phigros.tools knows the new version.",
       unverified: "Replaying the touches doesn't give the recorded result.",
+      outdated:
+        "Played before the rules changed and judged again with the new ones. It counts like a verified play.",
     },
     timing: "Timing",
     timingHelp:

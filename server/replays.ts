@@ -3,13 +3,13 @@ import { and, count, desc, eq, gt, like, lt, lte, or, type SQL, sql } from "driz
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
 import { type ReplayHeader, totalOf } from "../src/coo";
 import { calculateRanking, songsOf } from "../src/metrics";
-import type {
-  Board,
-  ChartCount,
-  ChartPlays,
-  PlayerRanking,
-  PlayStatus,
-  ReplayInfo,
+import {
+  type Board,
+  type ChartCount,
+  type ChartPlays,
+  type PlayerRanking,
+  type ReplayInfo,
+  statusOf,
 } from "../src/plays";
 import { cached, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
@@ -232,14 +232,14 @@ export const infoOf = cached(async (sha256: string): Promise<ReplayInfo | undefi
     .innerJoin(players, eq(players.key, replays.key))
     .where(eq(replays.sha256, sha256));
   if (!row) return undefined;
-  const { header, song, level, status, timing, mods } = row.replay;
+  const { header, song, level, status, timing, mods, outdated } = row.replay;
   return {
     ...told(header, mods),
     player: row.player,
     song,
     level,
     chart: chartOf(song, level, header),
-    status: status as ReplayInfo["status"],
+    status: statusOf(status, outdated) as ReplayInfo["status"],
     timing,
   };
 });
@@ -272,6 +272,7 @@ export const chartPlays = cached(async function chartPlays(
         fc: b.fc,
         played: b.played,
         status: replays.status,
+        outdated: replays.outdated,
         timing: replays.timing,
         player: NAME,
       })
@@ -295,7 +296,7 @@ export const chartPlays = cached(async function chartPlays(
     accuracy: row.accuracy,
     timing: row.timing,
     fc: row.fc,
-    status: (row.status ?? "imported") as PlayStatus,
+    status: statusOf(row.status, row.outdated),
     date: row.played,
   }));
   return { count: total!.count, plays };

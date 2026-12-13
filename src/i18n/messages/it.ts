@@ -319,6 +319,7 @@ export const it = {
       declared: "Dichiarato",
       pending: "In attesa",
       unverified: "Non verificata",
+      outdated: "Superata",
     },
     replayStatusHelp: {
       verified: "Abbiamo controllato questa partita ed è coerente.",
@@ -328,6 +329,8 @@ export const it = {
       pending:
         "Non ancora controllata. Dopo un aggiornamento del gioco, attende che phigros.tools conosca la nuova versione.",
       unverified: "Rigiocando i tocchi non si ottiene il risultato registrato.",
+      outdated:
+        "Giocata prima di un cambio delle regole e giudicata di nuovo con quelle nuove. Conta come una partita verificata.",
     },
     timing: "Timing",
     timingHelp:

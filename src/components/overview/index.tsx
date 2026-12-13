@@ -103,7 +103,7 @@ export function Overview({
             ranking={ranking}
             selectedKey={chart.key}
             onPick={pick}
-            verified={(key) => bestOf(key)?.status === "verified"}
+            verified={(key) => ["verified", "outdated"].includes(bestOf(key)?.status ?? "")}
           />
           <div className="detail-column">
             <ChartDetail

@@ -321,6 +321,7 @@ export const fr = {
       declared: "Déclaré",
       pending: "En attente",
       unverified: "Non vérifiée",
+      outdated: "Ancienne règle",
     },
     replayStatusHelp: {
       verified: "Nous avons vérifié cette partie et elle est cohérente.",
@@ -330,6 +331,8 @@ export const fr = {
       pending:
         "Pas encore vérifiée. Après une mise à jour du jeu, elle attend que phigros.tools connaisse la nouvelle version.",
       unverified: "Rejouer les touches ne donne pas le résultat enregistré.",
+      outdated:
+        "Jouée avant un changement des règles et jugée à nouveau avec les nouvelles. Elle compte comme une partie vérifiée.",
     },
     timing: "Timing",
     timingHelp:

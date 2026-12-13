@@ -3,7 +3,7 @@ import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { catalogSong, constantOf } from "../src/catalog";
 import { type ReplayHeader, totalOf } from "../src/coo";
 import { chartRks, pointsOf } from "../src/metrics";
-import type { PlayerProfile, PlayStatus } from "../src/plays";
+import { type PlayerProfile, statusOf } from "../src/plays";
 import { topics } from "../src/topics";
 import { db, lock, type Tx } from "./db";
 import { known } from "./game";
@@ -31,17 +31,32 @@ const accuracyOf = (header: AnyPgColumn) => sql`(${header}->>'accuracy')::float`
 export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> {
   const [plain, mods, fans, fansModded, sharpest, sharpestFans] = [
     await q
-      .select({ best: bests, status: replays.status, timing: replays.timing })
+      .select({
+        best: bests,
+        status: replays.status,
+        outdated: replays.outdated,
+        timing: replays.timing,
+      })
       .from(bests)
       .leftJoin(replays, eq(replays.sha256, bests.sha256))
       .where(and(eq(bests.key, key), eq(bests.scope, 0), known(bests.song))),
     await q
-      .select({ best: modded, score: replays.score, timing: replays.timing })
+      .select({
+        best: modded,
+        score: replays.score,
+        timing: replays.timing,
+        outdated: replays.outdated,
+      })
       .from(modded)
       .innerJoin(replays, eq(replays.sha256, modded.sha256))
       .where(and(eq(modded.key, key), isNotNull(modded.factor), known(modded.song))),
     await q
-      .select({ best: fan_bests, timing: fan_replays.timing, chart: fanText })
+      .select({
+        best: fan_bests,
+        timing: fan_replays.timing,
+        outdated: fan_replays.outdated,
+        chart: fanText,
+      })
       .from(fan_bests)
       .innerJoin(fan_replays, eq(fan_replays.sha256, fan_bests.sha256))
       .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
@@ -51,6 +66,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
         best: fan_modded,
         score: fan_replays.score,
         timing: fan_replays.timing,
+        outdated: fan_replays.outdated,
         chart: fanText,
       })
       .from(fan_modded)
@@ -65,6 +81,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
         sha256: replays.sha256,
         header: replays.header,
         timing: replays.timing,
+        outdated: replays.outdated,
       })
       .from(replays)
       .where(and(eq(replays.key, key), eq(replays.status, "verified"), known(replays.song)))
@@ -74,6 +91,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
         sha256: fan_replays.sha256,
         header: fan_replays.header,
         timing: fan_replays.timing,
+        outdated: fan_replays.outdated,
         chart: fanText,
       })
       .from(fan_replays)
@@ -91,7 +109,12 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
     ...fansModded.map(({ best, chart }) => [`${chart.board}\t${best.mods}`, best.factor] as const),
   ]);
   const replayed = (
-    { sha256, header, timing }: { sha256: string; header: ReplayHeader; timing: number | null },
+    {
+      sha256,
+      header,
+      timing,
+      outdated,
+    }: { sha256: string; header: ReplayHeader; timing: number | null; outdated: boolean },
     worth: number,
   ) => ({
     score: header.score,
@@ -102,7 +125,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
     fc: header.bad + header.miss === 0,
     date: header.date * 1000,
     replay: sha256,
-    status: "verified" as PlayStatus,
+    status: statusOf("verified", outdated),
     rks: chartRks(header.accuracy, worth),
     counted: false,
   });
@@ -115,6 +138,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
       sha256: string | null;
     },
     timing: number | null,
+    outdated: boolean | null,
     worth: number,
   ) => ({
     score: best.score,
@@ -125,32 +149,32 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
     fc: best.fc,
     date: best.played,
     replay: best.sha256,
-    status: "verified" as PlayStatus,
+    status: statusOf("verified", outdated),
     rks: chartRks(best.accuracy, worth),
     counted: false,
   });
   const all: Paid[] = [
-    ...plain.map(({ best, status, timing }) => ({
-      ...played(best, timing, constant(best.song, best.level)),
+    ...plain.map(({ best, status, outdated, timing }) => ({
+      ...played(best, timing, outdated, constant(best.song, best.level)),
       song: best.song,
       level: best.level,
-      status: (status ?? "imported") as PlayStatus,
+      status: statusOf(status, outdated),
     })),
-    ...mods.map(({ best, score, timing }) => ({
-      ...played(best, timing, constant(best.song, best.level) * best.factor!),
+    ...mods.map(({ best, score, timing, outdated }) => ({
+      ...played(best, timing, outdated, constant(best.song, best.level) * best.factor!),
       song: best.song,
       level: best.level,
       score,
       mods: best.mods,
     })),
-    ...fans.map(({ best, timing, chart }) => ({
-      ...played(best, timing, chart.worth!),
+    ...fans.map(({ best, timing, outdated, chart }) => ({
+      ...played(best, timing, outdated, chart.worth!),
       song: `${chart.site}-${chart.chart}`,
       level: chart.level,
       fan: chart,
     })),
-    ...fansModded.map(({ best, score, timing, chart }) => ({
-      ...played(best, timing, chart.worth! * best.factor),
+    ...fansModded.map(({ best, score, timing, outdated, chart }) => ({
+      ...played(best, timing, outdated, chart.worth! * best.factor),
       song: `${chart.site}-${chart.chart}`,
       level: chart.level,
       score,

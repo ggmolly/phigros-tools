@@ -126,6 +126,8 @@ export const declared = pgTable("declared", record, (t) => [
 // where a verified replay's fingers first touched (32×18 cells) and how early or late its notes were hit (4 ms bins),
 // as Uint16Arrays (server/touches.ts)
 const touched = { touches: bytes(), offsets: bytes() };
+// a verified replay played before the rules changed, judged again with the new ones: its header holds that result
+const outdated = boolean().notNull().default(false);
 
 // `play` is the sha256 without the signature: anyone can sign a play, so it counts for whoever sent it first
 // `result` holds both results when the re-simulation finds it unverified
@@ -145,6 +147,7 @@ export const replays = pgTable(
     created: ms().notNull(),
     timing: doublePrecision(),
     mods: integer().notNull().default(0),
+    outdated,
     ...touched,
   },
   (t) => [
@@ -244,6 +247,7 @@ export const fan_replays = pgTable(
     result: json<{ recorded: object; replayed: object } | { reason: string }>(),
     created: ms().notNull(),
     timing: doublePrecision(),
+    outdated,
     ...touched,
   },
   (t) => [
