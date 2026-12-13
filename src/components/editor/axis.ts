@@ -1,5 +1,5 @@
 import { gridOf, type Mark, secOf, TPB, tickOf } from "../../coo";
-import type { View } from "./context";
+import { ACCENT, type View } from "./context";
 
 /** where the playhead stays, from the top */
 const PLAYHEAD = 0.85;
@@ -13,6 +13,8 @@ const GRID: Record<number, string> = {
   8: "#f5d63d",
   12: "#8a7420",
   16: "#6c3b8e",
+  24: "#5a4a18",
+  32: "#4a2a62",
 };
 const OTHER = "#777";
 
@@ -38,7 +40,7 @@ export function drawPlayhead(
   w: number,
   dpr: number,
 ) {
-  ctx.fillStyle = "#8fdcff";
+  ctx.fillStyle = ACCENT;
   ctx.fillRect(x, a.head - dpr, w, 2 * dpr);
 }
 

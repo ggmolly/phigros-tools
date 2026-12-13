@@ -304,18 +304,45 @@ const sampled = new Float64Array(4);
 // CSS pixels of the background a pixel of its blurred copy stands for, as the player's blur(0.625rem)
 const BLUR = 20;
 
-/** a chart's shader passes over the player's canvas, in WebGL. a shader that doesn't compile is left out */
+const UNREADABLE = "A uniform's default, its // %value% comment, can't be read.";
+
+/** a shader and its compile log, "" when it compiled */
+function compiled(gl: WebGLRenderingContext, type: number, source: string) {
+  const made = gl.createShader(type)!;
+  gl.shaderSource(made, source);
+  gl.compileShader(made);
+  const ok = gl.getShaderParameter(made, gl.COMPILE_STATUS) || gl.isContextLost();
+  return [made, ok ? "" : gl.getShaderInfoLog(made) || "compile failed"] as const;
+}
+
+let checker: WebGLRenderingContext | null | undefined;
+/** why a fragment shader of an effect can't run, "" when it can (or there is no WebGL to tell) */
+export function shaderLog(source: string) {
+  if (!defaults(source)) return UNREADABLE;
+  checker ??= document.createElement("canvas").getContext("webgl");
+  if (!checker) return "";
+  const [shader, log] = compiled(checker, checker.FRAGMENT_SHADER, source);
+  checker.deleteShader(shader);
+  return log;
+}
+
+/** a chart's shader passes over the player's canvas, in WebGL. a shader that doesn't compile is left out, its log in
+ * `failed` */
 export class Effects {
   private passes: Pass[] = [];
   private source: WebGLTexture;
   // passes write into one and read the other, as Phira's targets of the screen's size, which are RGB
   private targets: { texture: WebGLTexture; buffer: WebGLFramebuffer }[];
   private back?: HTMLCanvasElement;
+  private vertex: WebGLShader;
+  private programs = new Map<string, WebGLProgram | undefined>();
+  private bpm = 0;
+  /** why each shader that doesn't run doesn't, by its source */
+  readonly failed = new Map<string, string>();
 
   constructor(
     private gl: WebGLRenderingContext,
-    private bpm: number,
-    list: [Effect, string | undefined][],
+    private files: Map<string, string | undefined>,
     private image?: HTMLImageElement,
   ) {
     const texture = () => {
@@ -339,7 +366,19 @@ export class Effects {
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const vertex = this.shader(gl.VERTEX_SHADER, VERTEX);
+    this.vertex = compiled(gl, gl.VERTEX_SHADER, VERTEX)[0];
+  }
+
+  /** the passes of a chart's effects, each a preset or a file. programs are kept across charts, an editor
+   * calls this once per change */
+  use(chart: Chart) {
+    const { gl } = this;
+    this.bpm = chart.bpm;
+    this.passes = [];
+    const list = (chart.effects ?? []).map(
+      (effect) =>
+        [effect, effect.shader ? PRESETS[effect.shader] : this.files.get(effect.file!)] as const,
+    );
     // programs are shared by source and keep what the last pass gave them, where Phira gives each effect its own,
     // zero for the vars it doesn't set: the vars of each source, with their sizes
     const vars = new Map<string, Map<string, number>>();
@@ -350,17 +389,16 @@ export class Effects {
         if (components.length) sizes.set(name, components.length);
       vars.set(source, sizes);
     }
-    const programs = new Map<string, WebGLProgram | undefined>();
     for (const [effect, source] of list) {
-      const values = source && defaults(source);
-      if (!values) continue;
-      if (!programs.has(source!)) programs.set(source!, this.link(vertex, source!));
-      const program = programs.get(source!);
+      if (!source) continue;
+      const values = defaults(source);
+      if (!values) this.failed.set(source, UNREADABLE);
+      const program = values && this.program(source);
       if (!program) continue;
       const at = (name: string) => gl.getUniformLocation(program, name);
       const own = effect.vars.filter(([, components]) => components.length);
       const set = new Set([...values, ...own].map(([name]) => name));
-      const zeros = [...vars.get(source!)!]
+      const zeros = [...vars.get(source)!]
         .filter(([name]) => !set.has(name))
         .map(([name, size]) => [name, new Float32Array(size)] as const);
       this.passes.push({
@@ -379,21 +417,27 @@ export class Effects {
     }
   }
 
-  private shader(type: number, source: string) {
-    const made = this.gl.createShader(type)!;
-    this.gl.shaderSource(made, source);
-    this.gl.compileShader(made);
-    return made;
-  }
-
-  private link(vertex: WebGLShader, fragment: string) {
+  private program(fragment: string) {
+    if (this.programs.has(fragment)) return this.programs.get(fragment);
     const { gl } = this;
-    const program = gl.createProgram()!;
-    gl.attachShader(program, vertex);
-    gl.attachShader(program, this.shader(gl.FRAGMENT_SHADER, fragment));
+    const [shader, log] = compiled(gl, gl.FRAGMENT_SHADER, fragment);
+    let program: WebGLProgram | undefined = gl.createProgram()!;
+    gl.attachShader(program, this.vertex);
+    gl.attachShader(program, shader);
     gl.bindAttribLocation(program, 0, "position");
     gl.linkProgram(program);
-    return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : undefined;
+    const failed =
+      log ||
+      (gl.getProgramParameter(program, gl.LINK_STATUS) || gl.isContextLost()
+        ? ""
+        : gl.getProgramInfoLog(program) || "link failed");
+    if (failed) {
+      this.failed.set(fragment, failed);
+      console.warn("an effect's shader doesn't run:", failed);
+      program = undefined;
+    }
+    this.programs.set(fragment, program);
+    return program;
   }
 
   /** the background as the player's CSS shows it (blurred, scaled 1.05, darkened to BACKGROUND), for the canvas to
@@ -517,16 +561,8 @@ export async function loadEffects(
   const gl = document
     .createElement("canvas")
     .getContext("webgl", { alpha: false, antialias: false, depth: false });
-  return (
-    gl &&
-    new Effects(
-      gl,
-      chart.bpm,
-      chart.effects!.map((effect) => [
-        effect,
-        effect.shader ? PRESETS[effect.shader] : files.get(effect.file!),
-      ]),
-      image?.complete && image.naturalWidth ? image : undefined,
-    )
-  );
+  if (!gl) return undefined;
+  const effects = new Effects(gl, files, image?.complete && image.naturalWidth ? image : undefined);
+  effects.use(chart);
+  return effects;
 }

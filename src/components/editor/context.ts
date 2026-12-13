@@ -6,12 +6,14 @@ import {
   useEffect,
   useState,
 } from "react";
-import type { Issue, Mark, RawChart, Session, State } from "../../coo";
+import type { Issue, Mark, Note, RawChart, Session, State } from "../../coo";
 import type { EditorMessages } from "../../editor/messages/en";
 import type { ProjectFile } from "../../editor/projects";
+import type { Files } from "../../fancharts";
 import { useLocale } from "../../i18n";
 import type { Chart } from "../../player/chart";
 import type { Clock } from "../../player/clock";
+import type { Command } from "./commands";
 
 const FILES = import.meta.glob<EditorMessages>("../../editor/messages/*.ts", { import: "default" });
 const Text = createContext<EditorMessages | undefined>(undefined);
@@ -27,16 +29,34 @@ export function EditorText({ children }: { children: ReactNode }) {
 
 export const useEditorT = () => useContext(Text)!;
 
+/** what is active or selected, everywhere in the editor */
+export const ACCENT = "#8fdcff";
+/** how far from a note, an event or a handle the pointer still reaches it, in CSS pixels */
+export const REACH = 12;
+
 export type Tool = "select" | "tap" | "drag" | "hold" | "flick";
+/** the event tracks shown: those of motion (by layer), the looks of the line, or the chart's effects and videos */
+export type Tracks = "motion" | "looks" | "effects";
 
 export type View = {
   /** lane CSS pixels per second of chart time */
   zoom: number;
-  /** the beat is cut in this many: 1, 2, 3, 4, 6, 8, 12 or 16 */
+  /** the beat is cut in this many, one of DIVISORS */
   divisor: number;
+  /** new and moved notes land on multiples of this many line units, one of X_GRIDS */
+  xGrid: number;
   tool: Tool;
   above: boolean;
   snapping: boolean;
+  /** a tap adds to the selection, as Shift does */
+  multi: boolean;
+  tracks: Tracks;
+  /** the layer of the motion tracks edited */
+  layer: number;
+  /** the other lines' notes shown faintly on the lane */
+  ghosts: boolean;
+  metronome: boolean;
+  hitSounds: boolean;
 };
 
 export type Editor = {
@@ -45,16 +65,19 @@ export type Editor = {
   state: State;
   /** tempo(state.doc.bpm) */
   marks: Mark[];
-  /** bake(state.doc), the official chart the game and the `.phc` get */
+  /** bake(state.doc) once per frame at most, the official chart the game and the `.phc` get */
   raw: RawChart;
   /** parseChart(raw): the lines in the order of state.doc.lines */
   chart: Chart;
   /** what the checks found in the document, a render behind while a gesture previews */
   issues: Issue[];
+  /** the project's files by kind, as the chart player takes them */
+  files: Files;
 
   /** the song's time; seek and play through `seek` and `play`, which a paired game hears too */
   clock: Clock;
   song?: ProjectFile;
+  cover?: ProjectFile;
   /** the chart times the playhead can reach: the song's start and its end (or the last note's) */
   start: number;
   end: number;
@@ -68,8 +91,12 @@ export type Editor = {
 
   view: View;
   setView: (change: Partial<View>) => void;
-  /** how the pointer's running gesture is taken back, by Escape too (see `hold`) */
-  gesture: { abort?: () => void };
+  /** how the pointer's running gesture is taken back, by Escape too (see `hold`), or ended by a key */
+  gesture: { abort?: () => void; finish?: () => void };
+  /** the lane places a note of a type where the pointer is, false when it isn't over the lane */
+  lane: { place?: (type: Note["type"]) => boolean };
+  /** every command, by the keys, the palette, the tooltips and the touch toolbar */
+  commands: Command[];
   /** tap times in ms (DOM time) of the current BPM run */
   taps: number[];
   /** adds a tap at `at` ms (a run goes on unless it was 2 s ago), none starts over */
@@ -133,3 +160,7 @@ export function fit(canvas: HTMLCanvasElement | null) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   return { ctx, W, H, dpr };
 }
+
+/** a colour 0xRRGGBB as #rrggbb, and back */
+export const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
+export const colourOf = (text: string) => Number.parseInt(text.slice(1), 16);

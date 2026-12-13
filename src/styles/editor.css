@@ -74,8 +74,8 @@
 }
 .editor-stage-box {
   position: relative;
-  width: min(100cqw, 100cqh * 16 / 9);
-  aspect-ratio: 16 / 9;
+  width: min(100cqw, 100cqh * var(--aspect, 16 / 9));
+  aspect-ratio: var(--aspect, 16 / 9);
   overflow: hidden;
   background: #000;
   box-shadow: 0 1.125rem 3.125rem rgb(0 0 0 / 0.45);
@@ -86,7 +86,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: blur(0.625rem) brightness(0.3);
+  filter: blur(0.625rem) brightness(var(--brightness, 0.3));
   transform: scale(1.05);
 }
 .editor-stage-box canvas,
@@ -537,6 +537,241 @@
   color: rgb(0 0 0 / 0.6);
 }
 
+/* the sheets' parts: a label beside its control, a row of buttons, a switch, a disclosure, a colour */
+.editor-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.editor-inline .field {
+  width: auto;
+}
+.editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+.editor-toggle {
+  justify-content: space-between;
+}
+.editor-more {
+  flex-basis: 100%;
+}
+.editor-more > summary {
+  width: fit-content;
+  margin-bottom: 0.5rem;
+  color: var(--dim);
+  cursor: pointer;
+}
+.editor-more[open] > summary {
+  color: inherit;
+}
+.editor-more .editor-inspector-fields {
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+}
+.editor-colour {
+  width: 100%;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* an ease's curve, its bezier handles dragged */
+.editor-curve {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.editor-curve svg {
+  flex: none;
+  width: 8rem;
+  height: 8rem;
+  fill: none;
+  stroke: currentColor;
+  touch-action: none;
+}
+.editor-curve :is(path, line, rect) {
+  vector-effect: non-scaling-stroke;
+}
+.editor-curve path {
+  stroke-width: 2;
+}
+.editor-curve line,
+.editor-curve-box {
+  stroke: var(--dim);
+  stroke-dasharray: 2 3;
+}
+.editor-curve circle {
+  fill: #8fdcff;
+  stroke: none;
+  cursor: grab;
+}
+.editor-curve .editor-inspector-fields {
+  flex: 1;
+}
+
+/* the Lines tab: the lines as a tree, the active one's sheet under them */
+.editor-lines-tab {
+  display: grid;
+  gap: 1rem;
+}
+.editor-line-sheet .editor-inspector-fields {
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+}
+
+/* the Song tab's settings for Phira, and the Files tab */
+.editor-stage-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0.625rem 1rem;
+  margin-top: 1rem;
+}
+.editor-stage-settings > :is(h3, .meta) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.editor-files {
+  display: grid;
+  gap: 0.5rem;
+}
+.editor-files .editor-add {
+  justify-self: start;
+  margin: 0;
+}
+
+/* the Effects tab: effects and videos side by side, the selected one's sheet under them */
+.editor-effects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+}
+.editor-effects-list {
+  display: grid;
+  align-content: start;
+  gap: 0.375rem;
+}
+.editor-effect-sheet {
+  grid-column: 1 / -1;
+}
+.editor-var {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 1rem;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0.5rem 0.75rem 0.75rem;
+  border: 1px solid var(--hairline);
+}
+.editor-shader {
+  flex-basis: 100%;
+}
+.editor-code {
+  min-height: 12rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  tab-size: 2;
+  resize: vertical;
+}
+.editor-log {
+  margin: 0;
+  max-height: 8rem;
+  overflow: auto;
+  font-size: 0.75rem;
+  white-space: pre-wrap;
+}
+
+/* the command palette, Ctrl+K */
+.editor-palette {
+  width: min(32rem, calc(100% - 2rem));
+  margin: 12svh auto auto;
+  padding: 0.5rem;
+}
+.editor-palette > .field {
+  width: 100%;
+}
+.editor-palette-list {
+  display: grid;
+  gap: 0.125rem;
+  max-height: 50svh;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.editor-palette-list .editor-pick {
+  width: 100%;
+  background: none;
+}
+.editor-palette-list .editor-pick[aria-current="true"] {
+  background: var(--white);
+  color: var(--ink);
+}
+.editor-palette-list .editor-pick:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.editor-palette kbd {
+  font-family: inherit;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+/* the touch toolbar: what a finger can't reach by keys, at the bottom of the screen */
+.editor-toolbar {
+  display: none;
+}
+@media (pointer: coarse) {
+  .editor-toolbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem calc(0.25rem + env(safe-area-inset-right))
+      calc(0.25rem + env(safe-area-inset-bottom)) calc(0.25rem + env(safe-area-inset-left));
+    overflow-x: auto;
+    background: var(--glass-strong);
+    scrollbar-width: none;
+  }
+  .editor-tool {
+    flex: none;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0 0.875rem;
+    background: var(--glass-soft);
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+  .editor-tool[aria-pressed="true"] {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .editor-tool:disabled {
+    opacity: 0.3;
+  }
+  .editor {
+    grid-template:
+      "stage lane" minmax(0, 3fr)
+      "panels lane" minmax(11rem, 2fr)
+      "overview overview" 3rem
+      "transport transport" auto
+      "toolbar toolbar" auto
+      / minmax(0, 4fr) minmax(0, 5fr);
+  }
+  .editor-toolbar {
+    grid-area: toolbar;
+  }
+  .editor-lane-tools :is(.seg-option, .field) {
+    min-height: 2.75rem;
+  }
+}
+
 /* a test play: the stage fills the editor, the transport keeps its play, time, rate and the way back */
 .editor-testing {
   grid-template:
@@ -570,6 +805,12 @@
     min-height: 0;
   }
 }
+/* tablets: the lane takes the larger half, the stage and the panels share the other */
+@media (min-width: 56em) and (max-width: 80em) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
 /* phones: everything stacks, the lane gets most of a screen and its tools scroll in one row */
 @media (max-width: 56em) {
   .editor {
@@ -580,7 +821,7 @@
     container-type: normal;
   }
   .editor-stage-box {
-    width: 100%;
+    width: min(100%, 60svh * var(--aspect, 16 / 9));
   }
   .editor-overview {
     order: 1;

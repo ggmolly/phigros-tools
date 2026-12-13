@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   endOf,
   type Id,
+  LAYERS,
   type Line,
   move,
   type Note,
@@ -13,8 +14,10 @@ import {
   secOf,
   setHold,
   snap,
+  snapX,
   TPB,
   tickOf,
+  X_GRIDS,
 } from "../../coo";
 import { PEAKS_PER_SECOND } from "../../editor/audio";
 import {
@@ -28,35 +31,50 @@ import {
 } from "../../player/render";
 import { Group } from "../primitives";
 import { type Axis, axis, drawGrid } from "./axis";
-import { fit, hold, type Tool, useEditor, useEditorT, useFrame } from "./context";
+import { TOOLS, titled } from "./commands";
+import { ACCENT, fit, hold, REACH, useEditor, useEditorT, useFrame } from "./context";
 
-/** new and moved notes land on multiples of X_STEP line units */
-export const X_STEP = 0.5;
 /** the lane shows x from -SPAN to SPAN line units, the playfield's edges a bit inside */
 const SPAN = 10.5;
 const EDGE = 0.5 / UNIT_X;
-/** how far from a note the pointer still reaches it, in CSS pixels */
-const REACH = 12;
 /** how far the pointer goes before a press on empty space draws a box, in CSS pixels */
 const DRAG = 4;
 const UNDER = 0.45;
+const FAKE = 0.5;
 const GHOST = 0.2;
 const PREVIEW = 0.5;
 const WAVE = "rgb(255 255 255 / 0.14)";
-const SELECTED = "#8fdcff";
-export const TOOLS: Tool[] = ["select", "tap", "drag", "hold", "flick"];
 const TYPE = { tap: 1, drag: 2, hold: 3, flick: 4 } as const;
 const SPRITE = { 1: "tap", 2: "drag", 4: "flick" } as const;
+const LAYER_LIST = Array.from({ length: LAYERS }, (_, layer) => layer);
+/** a line's width in line units: the grids past the first three are parts of it */
+const WIDTH = 18;
 
 type At = Pick<Note, "type" | "beat" | "x" | "above" | "hold">;
 type Scale = { cx: number; ux: number; k: number };
 /** a pointer on the lane: device pixels, chart time and line units, and whether it ignores the grids */
 type Point = { px: number; py: number; sec: number; x: number; free: boolean };
+type Place = {
+  kind: "place";
+  doc: Project;
+  line: Id;
+  id: Id;
+  type: Note["type"];
+  beat: number;
+  x: number;
+  /** placed from the keyboard: the pointer moves its end with no button, a key ends it */
+  keyed?: boolean;
+};
 type Gesture =
-  | { kind: "place"; doc: Project; line: Id; id: Id; type: Note["type"]; beat: number; x: number }
+  | Place
   | { kind: "move"; doc: Project; ids: Id[]; note: Note; sec: number; x: number; moved: boolean }
   | { kind: "end"; doc: Project; note: Note }
   | { kind: "box"; sec: number; x: number; kept: Id[]; shift: boolean; moved: boolean };
+type Pointer = { clientX: number; clientY: number; altKey: boolean };
+
+/** an x grid as the lane's tools name it */
+export const gridName = (grid: number) =>
+  X_GRIDS.indexOf(grid) < 3 ? String(grid) : `W/${Math.round(WIDTH / grid)}`;
 
 /** device pixels per line unit and per texture pixel, the lane being W wide */
 const scale = (W: number): Scale => {
@@ -144,12 +162,22 @@ function drawNote(
 
 export function Lane() {
   const t = useEditorT();
-  const { view, setView, marks, state, session, clock, song, gesture: held } = useEditor();
+  const {
+    view,
+    setView,
+    marks,
+    state,
+    session,
+    clock,
+    song,
+    gesture: held,
+    lane,
+    commands,
+  } = useEditor();
   const canvas = useRef<HTMLCanvasElement>(null);
   const gesture = useRef<Gesture>(undefined);
-  const hover = useRef<{ px: number; py: number; free: boolean }>(undefined);
+  const hover = useRef<Pointer>(undefined);
   const [art, setArt] = useState<Art>();
-  const [ghosts, setGhosts] = useState(false);
   const { doc, selection } = state;
   const line = doc.lines.find((l) => l.id === state.line);
   // notes sharing their tick with another are highlighted, as the game does
@@ -171,7 +199,7 @@ export function Lane() {
   const tickAt = (sec: number, free: boolean) =>
     Math.max(0, free ? tickOf(marks, sec) : snap(tickOf(marks, sec), view.divisor));
   const xAt = (x: number, free: boolean) =>
-    free ? Math.round(x * 100) / 100 : Math.round(x / X_STEP) * X_STEP;
+    free ? Math.round(x * 100) / 100 : snapX(x, view.xGrid);
   // a note's centre, head and top (a hold's end cap) in device pixels
   const shape = (n: At, a: Axis, s: Scale) => {
     const y = a.y(secOf(marks, n.beat));
@@ -182,20 +210,39 @@ export function Lane() {
     };
   };
 
-  /** the new note a tool makes at a point */
-  const made = (p: Point, g?: Extract<Gesture, { kind: "place" }>): At => {
+  /** the new note of a type (the tool's unless placing) at a point */
+  const made = (
+    p: Point,
+    g?: Place,
+    type = g?.type ?? TYPE[view.tool as keyof typeof TYPE],
+  ): At => {
     const beat = tickAt(p.sec, p.free);
     if (g?.type === 3) {
       const hold = beat > g.beat ? beat - g.beat : TPB / view.divisor;
       return { type: 3, beat: g.beat, x: g.x, above: view.above, hold };
     }
-    const type = g?.type ?? TYPE[view.tool as keyof typeof TYPE];
     return {
       type,
       beat,
       x: xAt(p.x, p.free),
       above: view.above,
       hold: type === 3 ? TPB / view.divisor : 0,
+    };
+  };
+
+  const locate = (event: Pointer) => {
+    const c = canvas.current!;
+    const dpr = window.devicePixelRatio || 1;
+    const box = c.getBoundingClientRect();
+    const a = axis(view, clock.now(), c.height, dpr);
+    const s = scale(c.width);
+    const px = (event.clientX - box.left) * dpr;
+    const py = (event.clientY - box.top) * dpr;
+    return {
+      a,
+      s,
+      dpr,
+      p: { px, py, sec: a.sec(py), x: (px - s.cx) / s.ux, free: event.altKey || !view.snapping },
     };
   };
 
@@ -219,21 +266,21 @@ export function Lane() {
     const draw = (l: Line, alpha: number, active: boolean) =>
       visible(l.notes, from, to, longest.get(l) ?? 0, (n) => {
         const { x, y, top } = shape(n, a, s);
-        ctx.globalAlpha = alpha * (n.above ? 1 : UNDER);
+        ctx.globalAlpha = alpha * (n.above ? 1 : UNDER) * (n.fake ? FAKE : 1);
         drawNote(ctx, art, n, x, y, top, s.k, count.get(n.beat)! > 1);
         if (!active || !selection.has(n.id)) return;
         ctx.globalAlpha = 1;
-        ctx.strokeStyle = SELECTED;
+        ctx.strokeStyle = ACCENT;
         ctx.lineWidth = 2 * dpr;
         const w = NOTE_W * s.k + 6 * dpr;
         ctx.strokeRect(x - w / 2, top - 5 * dpr, w, y - top + 10 * dpr);
       });
-    if (ghosts) for (const l of doc.lines) if (l !== line) draw(l, GHOST, false);
+    if (view.ghosts) for (const l of doc.lines) if (l !== line) draw(l, GHOST, false);
     if (line) draw(line, 1, true);
     const g = gesture.current;
-    const h = hover.current;
+    const h = hover.current && locate(hover.current).p;
     if (h && !g && line && view.tool !== "select") {
-      const n = made({ ...h, sec: a.sec(h.py), x: (h.px - s.cx) / s.ux });
+      const n = made(h);
       const { x, y, top } = shape(n, a, s);
       ctx.globalAlpha = PREVIEW;
       drawNote(ctx, art, n, x, y, top, s.k, false);
@@ -242,31 +289,15 @@ export function Lane() {
       const x0 = s.cx + g.x * s.ux;
       const y0 = a.y(g.sec);
       ctx.globalAlpha = 0.15;
-      ctx.fillStyle = SELECTED;
+      ctx.fillStyle = ACCENT;
       ctx.fillRect(x0, y0, h.px - x0, h.py - y0);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = SELECTED;
+      ctx.strokeStyle = ACCENT;
       ctx.lineWidth = dpr;
       ctx.strokeRect(x0, y0, h.px - x0, h.py - y0);
     }
     ctx.globalAlpha = 1;
   });
-
-  const locate = (event: { clientX: number; clientY: number; altKey: boolean }) => {
-    const c = canvas.current!;
-    const dpr = window.devicePixelRatio || 1;
-    const box = c.getBoundingClientRect();
-    const a = axis(view, clock.now(), c.height, dpr);
-    const s = scale(c.width);
-    const px = (event.clientX - box.left) * dpr;
-    const py = (event.clientY - box.top) * dpr;
-    return {
-      a,
-      s,
-      dpr,
-      p: { px, py, sec: a.sec(py), x: (px - s.cx) / s.ux, free: event.altKey || !view.snapping },
-    };
-  };
 
   /** the note of the active line under a point, and whether it's a hold's end */
   const pick = ({ a, s, dpr, p }: ReturnType<typeof locate>) => {
@@ -288,7 +319,6 @@ export function Lane() {
   };
 
   const update = ({ s, a, dpr, p }: ReturnType<typeof locate>) => {
-    hover.current = { px: p.px, py: p.py, free: p.free };
     const g = gesture.current;
     if (!g) return;
     const far = (from: { sec: number; x: number }) =>
@@ -315,22 +345,45 @@ export function Lane() {
   const abort = () => {
     const g = gesture.current;
     gesture.current = undefined;
+    held.abort = held.finish = undefined;
     if (g?.kind === "box") session.select(g.kept);
     else if (g) session.cancel();
   };
 
-  const end = (event: PointerEvent) => {
+  const end = (event: Pointer) => {
     const g = gesture.current;
     if (!g) return;
     update(locate(event));
     gesture.current = undefined;
+    held.abort = held.finish = undefined;
     // a click on a note of a bigger selection selects it alone
     if (g.kind === "move" && !g.moved) session.select([g.note.id]);
     else if (g.kind !== "box") session.commit();
     else if (!g.moved && !g.shift) session.select([]);
   };
 
+  // Q, W, E and R: a note at the pointer, a hold's end following it until R again
+  useEffect(() => {
+    lane.place = (type) => {
+      const pointer = hover.current;
+      if (!pointer || !line || gesture.current) return false;
+      const at = locate(pointer);
+      const doc = session.state.doc;
+      const n = made(at.p, undefined, type);
+      if (type !== 3) {
+        session.commit(placeNote(doc, line.id, n));
+        return true;
+      }
+      gesture.current = { kind: "place", doc, line: line.id, id: newId(), ...n, keyed: true };
+      held.abort = abort;
+      held.finish = () => end(hover.current ?? pointer);
+      update(at);
+      return true;
+    };
+  });
+
   const down = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (gesture.current?.kind === "place" && gesture.current.keyed) return held.finish?.();
     if (!line || gesture.current) return;
     const at = locate(event);
     const { p } = at;
@@ -338,6 +391,7 @@ export function Lane() {
     const doc = session.state.doc;
     const sel = session.state.selection;
     const kept = [...sel];
+    const shift = event.shiftKey || view.multi;
     if (event.button === 1 || (event.button === 2 && event.shiftKey)) {
       event.preventDefault();
       if (!hit) return;
@@ -346,7 +400,7 @@ export function Lane() {
       return;
     }
     if (event.button !== 0) return;
-    if (view.tool === "select" && hit && event.shiftKey) {
+    if (view.tool === "select" && hit && shift) {
       session.select(
         sel.has(hit.n.id) ? kept.filter((id) => id !== hit.n.id) : [...kept, hit.n.id],
       );
@@ -356,28 +410,13 @@ export function Lane() {
       const { type, beat, x } = made(p);
       gesture.current = { kind: "place", doc, line: line.id, id: newId(), type, beat, x };
     } else if (!hit)
-      gesture.current = {
-        kind: "box",
-        sec: p.sec,
-        x: p.x,
-        kept,
-        shift: event.shiftKey,
-        moved: false,
-      };
+      gesture.current = { kind: "box", sec: p.sec, x: p.x, kept, shift, moved: false };
     else {
       const ids = sel.has(hit.n.id) ? kept : [hit.n.id];
       session.select(ids);
       gesture.current = hit.end
         ? { kind: "end", doc, note: hit.n }
-        : {
-            kind: "move",
-            doc,
-            ids,
-            note: hit.n,
-            sec: p.sec,
-            x: p.x,
-            moved: false,
-          };
+        : { kind: "move", doc, ids, note: hit.n, sec: p.sec, x: p.x, moved: false };
     }
     // moves go through onPointerMove, which sees the latest view
     hold(event, held, { end, abort });
@@ -390,17 +429,18 @@ export function Lane() {
     event.currentTarget.style.cursor = !hit ? "" : hit.end ? "ns-resize" : "move";
   };
 
+  const keyOf = (id: string) => commands.find((c) => c.id === id)!;
   return (
     <>
       <div className="editor-lane-tools">
         <Group label={t.lane.tools}>
-          {TOOLS.map((tool, i) => (
+          {TOOLS.map((tool) => (
             <button
               key={tool}
               type="button"
               className="seg-option"
               aria-pressed={view.tool === tool}
-              title={t.lane.key(t.lane[tool], String(i + 1))}
+              title={titled(t.commands[tool], keyOf(tool))}
               onClick={() => setView({ tool })}
             >
               {t.lane[tool]}
@@ -414,23 +454,64 @@ export function Lane() {
               type="button"
               className="seg-option"
               aria-pressed={view.above === above}
-              title={t.lane.key(t.lane.side, "Q")}
+              title={titled(t.commands.side, keyOf("side"))}
               onClick={() => setView({ above })}
             >
               {above ? t.lane.above : t.lane.below}
             </button>
           ))}
         </Group>
+        <label className="editor-inline">
+          <span className="meta">{t.lane.xGrid}</span>
+          <select
+            className="field"
+            value={view.xGrid}
+            onChange={(event) => setView({ xGrid: Number(event.target.value) })}
+          >
+            {X_GRIDS.map((grid) => (
+              <option key={grid} value={grid}>
+                {gridName(grid)}
+              </option>
+            ))}
+          </select>
+        </label>
         <div className="seg">
           <button
             type="button"
             className="seg-option"
-            aria-pressed={ghosts}
-            onClick={() => setGhosts(!ghosts)}
+            aria-pressed={view.ghosts}
+            title={titled(t.commands.ghosts, keyOf("ghosts"))}
+            onClick={() => setView({ ghosts: !view.ghosts })}
           >
             {t.lane.ghosts}
           </button>
         </div>
+        <Group label={t.lane.tracks}>
+          {LAYER_LIST.map((layer) => (
+            <button
+              key={layer}
+              type="button"
+              className="seg-option"
+              aria-pressed={view.tracks === "motion" && view.layer === layer}
+              aria-label={t.lane.layer(layer)}
+              title={t.lane.layer(layer)}
+              onClick={() => setView({ tracks: "motion", layer })}
+            >
+              {layer}
+            </button>
+          ))}
+          {(["looks", "effects"] as const).map((tracks) => (
+            <button
+              key={tracks}
+              type="button"
+              className="seg-option"
+              aria-pressed={view.tracks === tracks}
+              onClick={() => setView({ tracks })}
+            >
+              {t.lane[tracks]}
+            </button>
+          ))}
+        </Group>
       </div>
       <div className="editor-lane-part">
         <canvas
@@ -439,6 +520,11 @@ export function Lane() {
           style={{ cursor: view.tool === "select" ? "default" : "crosshair" }}
           onPointerDown={down}
           onPointerMove={(event) => {
+            hover.current = {
+              clientX: event.clientX,
+              clientY: event.clientY,
+              altKey: event.altKey,
+            };
             cursor(event);
             update(locate(event));
           }}

@@ -1,9 +1,8 @@
 import { type PointerEvent, useRef, useState } from "react";
-import { editableAt, setValueAt, tickOf, valueAt } from "../../coo";
+import { editableAt, layerAt, setValueAt, tickOf } from "../../coo";
 import { linePose } from "../../player/chart";
-import { hold, useEditor } from "./context";
+import { ACCENT, hold, useEditor } from "./context";
 
-const ACTIVE = "#8fdcff";
 /** CSS pixels: from the line's position to its rotate handle, and how close a pointer grabs a handle */
 const ARM = 64;
 const GRAB = 14;
@@ -11,19 +10,21 @@ const to = (v: number, places: number) => Math.round(v * 10 ** places) / 10 ** p
 
 type Grab = { kind: "move" | "rotate"; ok: boolean };
 
-// a handle inside an event is unavailable, `blocked` is true while one is pointed at
+// a handle inside an event of the layer edited is unavailable, `blocked` is true while one is pointed at
 // the pointer acts on the pose last drawn, at the time `draw` was given
 export function useHandles() {
-  const { state, chart, session, marks, playing, testing, gesture } = useEditor();
+  const { state, chart, session, marks, playing, testing, gesture, view } = useEditor();
   const [blocked, setBlocked] = useState(false);
   const drawn = useRef(0);
   const index = state.doc.lines.findIndex((line) => line.id === state.line);
   const line = state.doc.lines[index];
+  const layer = view.tracks === "motion" ? view.layer : 0;
 
   // the handles in CSS pixels of a w by h stage at chart time `now`, none while the line is moving by itself
   const place = (w: number, h: number, now: number) => {
-    if (!line || playing || testing) return;
-    const pose = linePose(chart.lines[index]!, now);
+    const drawnLine = chart.lines[index];
+    if (!line || !drawnLine || playing || testing) return;
+    const pose = linePose(drawnLine, now);
     const x = pose.x * w;
     const y = pose.y * h;
     const tick = tickOf(marks, now);
@@ -32,8 +33,8 @@ export function useHandles() {
       x,
       y,
       turn: { x: x + pose.cos * ARM, y: y + pose.sin * ARM },
-      moves: editableAt(line, "x", tick) && editableAt(line, "y", tick),
-      turns: editableAt(line, "rotate", tick),
+      moves: editableAt(line, "x", layer, tick) && editableAt(line, "y", layer, tick),
+      turns: editableAt(line, "rotate", layer, tick),
     };
   };
 
@@ -63,10 +64,8 @@ export function useHandles() {
     const { doc } = session.state;
     const { tick, x, y } = found.at;
     const { box } = found;
-    // the pointer relative to the line's position, kept through the drag
-    const dx = event.clientX - box.left - x;
-    const dy = event.clientY - box.top - y;
-    const start = valueAt(line, "rotate", tick);
+    // the layer's values move by what the pointer moved, whatever the other layers and the parent add
+    const [x0, y0, r0] = (["x", "y", "rotate"] as const).map((k) => layerAt(line, k, layer, tick));
     const angle = (p: { clientX: number; clientY: number }) =>
       Math.atan2(p.clientY - box.top - y, p.clientX - box.left - x);
     let last = angle(event);
@@ -76,9 +75,9 @@ export function useHandles() {
         found.kind === "move"
           ? (p) =>
               session.preview(
-                setValueAt(doc, line.id, tick, {
-                  x: to((p.clientX - box.left - dx) / box.width, 4),
-                  y: to(1 - (p.clientY - box.top - dy) / box.height, 4),
+                setValueAt(doc, line.id, tick, layer, {
+                  x: to(x0! + (p.clientX - event.clientX) / box.width, 4),
+                  y: to(y0! - (p.clientY - event.clientY) / box.height, 4),
                 }),
               )
           : // the turn follows the pointer's angle around the line's position, across full turns
@@ -87,7 +86,9 @@ export function useHandles() {
               turned += Math.atan2(Math.sin(now - last), Math.cos(now - last));
               last = now;
               session.preview(
-                setValueAt(doc, line.id, tick, { rotate: to(start - (turned * 180) / Math.PI, 2) }),
+                setValueAt(doc, line.id, tick, layer, {
+                  rotate: to(r0! - (turned * 180) / Math.PI, 2),
+                }),
               );
             },
       end: () => session.commit(),
@@ -114,9 +115,9 @@ export function useHandles() {
       const at = place(W / dpr, H / dpr, now);
       if (!at) return;
       ctx.save();
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.strokeStyle = "#fff";
-      ctx.fillStyle = ACTIVE;
+      ctx.fillStyle = ACCENT;
       ctx.lineWidth = 2;
       ctx.globalAlpha = at.moves ? 1 : 0.4;
       ctx.beginPath();

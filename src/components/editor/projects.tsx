@@ -83,7 +83,7 @@ function List() {
             <input
               className="file-input"
               type="file"
-              accept=".phc,.json,.zip"
+              accept=".phc,.json,.zip,.pez"
               onChange={(event) => {
                 void pick(event.target.files?.[0]);
                 event.target.value = "";

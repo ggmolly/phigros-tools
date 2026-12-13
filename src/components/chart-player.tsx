@@ -1,10 +1,9 @@
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import { Mod, rateOf } from "../coo";
-import type { Files, KeptGif } from "../fancharts";
+import type { Files } from "../fancharts";
 import { useT } from "../i18n";
 import type { Chart } from "../player/chart";
 import { Clock, follow, passed, stepped } from "../player/clock";
-import type { Effects } from "../player/effects";
 import { HitSounds } from "../player/hit-sounds";
 import {
   type Art,
@@ -14,8 +13,8 @@ import {
   drawScene,
   loadArt,
   type Play,
-  type Stage,
 } from "../player/render";
+import { useEffects, useStage } from "../player/stage";
 import { COPIED_NOTE, shareLink } from "../share";
 import { Slider, Switch } from "./primitives";
 
@@ -202,88 +201,9 @@ export function ChartPlayer({
   useEffect(() => {
     void loadArt().then(setArt);
   }, []);
-  // what a chart is drawn with besides its notes, each file once it loaded: one that can't be would stop every frame
-  const stage = useRef<Stage>({
-    textures: new Map(),
-    gifs: new Map(),
-    videos: new Map(),
-    x: 0,
-    y: 0,
-  });
-  useEffect(() => {
-    const textures: Stage["textures"] = new Map();
-    const gifs: Stage["gifs"] = new Map();
-    const videos: Stage["videos"] = new Map();
-    Object.assign(stage.current, { textures, gifs, videos });
-    for (const [name, url] of Object.entries(files?.textures ?? {})) {
-      // a GIF's first frame, never the browser's animation of it
-      if (/\.gif$/i.test(url)) {
-        fetch(url)
-          .then((res) => res.blob())
-          .then((blob) => createImageBitmap(blob))
-          .then((bitmap) => textures.set(name, bitmap))
-          .catch(() => undefined);
-        continue;
-      }
-      const image = new Image();
-      image.onload = () => textures.set(name, image);
-      image.src = url;
-    }
-    for (const [name, url] of Object.entries(files?.gifs ?? {})) {
-      const sheet = new Image();
-      sheet.src = `${url}.png`;
-      Promise.all([
-        fetch(`${url}.json`).then((res) => res.json() as Promise<KeptGif>),
-        sheet.decode(),
-      ])
-        .then(([gif]) =>
-          gifs.set(name, {
-            ...gif,
-            sheet,
-            frameW: sheet.width / gif.columns,
-            frameH: sheet.height / Math.ceil(gif.delays.length / gif.columns),
-            total: gif.delays.reduce((sum, delay) => sum + delay, 0),
-          }),
-        )
-        .catch(() => undefined);
-    }
-    for (const [name, url] of Object.entries(files?.videos ?? {})) {
-      const video = document.createElement("video");
-      Object.assign(video, { muted: true, playsInline: true, preload: "auto", src: url });
-      videos.set(name, video);
-    }
-    hitSounds.use(files?.sounds ?? {});
-    return () => {
-      for (const video of videos.values()) {
-        video.removeAttribute("src");
-        video.load();
-      }
-    };
-  }, [files, hitSounds]);
-  // the chart's shader passes, made only for a chart with some and a viewer who doesn't ask for less motion: drawn
-  // over the background, which the canvas then holds
-  const [effects, setEffects] = useState<Effects>();
-  useEffect(() => {
-    if (!chart.effects || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let made: Effects | undefined;
-    let live = true;
-    import("../player/effects")
-      .then(({ loadEffects }) =>
-        loadEffects(chart, files?.shaders ?? {}, mods & Mod.FL ? undefined : background),
-      )
-      .then((loaded) => {
-        if (!loaded) return;
-        if (!live) return loaded.dispose();
-        made = loaded;
-        setEffects(loaded);
-      })
-      .catch(() => undefined);
-    return () => {
-      live = false;
-      made?.dispose();
-      setEffects(undefined);
-    };
-  }, [chart, files, mods, background]);
+  const stage = useStage(files, hitSounds);
+  // Flashlight plays in the dark
+  const effects = useEffects(chart, files?.shaders, mods & Mod.FL ? undefined : background);
 
   // the player is remounted per song, so its music is made once
   // biome-ignore lint/correctness/useExhaustiveDependencies: volume and rate follow their setters afterwards.

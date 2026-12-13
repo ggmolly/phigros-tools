@@ -119,6 +119,8 @@ const Message = v.variant("t", [
     n: v.number(),
     dirty: v.boolean(),
     ahead: count(1_000_000),
+    // the version of the project's format, absent from games before the second
+    v: v.optional(count(1000)),
   }),
   v.object({ t: v.literal("keep"), keep: v.picklist(["game", "window"]) }),
   v.object({ t: v.literal("ops"), i: count(2 ** 32), ops: v.array(v.unknown()) }),

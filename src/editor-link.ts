@@ -3,7 +3,6 @@ import {
   cut,
   DRIFT,
   type Have,
-  type Meta,
   type Op,
   outcome,
   type Project,
@@ -14,6 +13,7 @@ import {
   type Transport,
   transportOff,
   transportTarget,
+  VERSION,
 } from "./coo";
 import { songHash } from "./editor/audio";
 import { emptyProject } from "./editor/projects";
@@ -42,8 +42,9 @@ export interface Host {
   // an empty project of that id, `n` 0 and not dirty, when the store lacks it
   open(id: string): Promise<void>;
   fork(): Promise<void>;
-  readAudio(hash: string): Promise<Uint8Array<ArrayBuffer> | undefined>;
-  saveAudio(bytes: Uint8Array, audio: NonNullable<Meta["audio"]>): Promise<void>;
+  // the song or a file of the open project, by its hash
+  readFile(hash: string): Promise<Uint8Array<ArrayBuffer> | undefined>;
+  saveFile(bytes: Uint8Array<ArrayBuffer>, file: Wanted): Promise<void>;
   // moved only through `transport` while linked
   clock: Pick<
     Clock,
@@ -61,8 +62,16 @@ export interface LinkState {
   error?: EditorError;
   // `test`: the game plays the chart and the window follows with its controls off
   transport: Transport;
-  audio?: { got: number; size: number; failed?: "none" | "hash" };
+  // the file arriving, the last that couldn't, those too big to be sent ("" names the song)
+  file?: { name?: string; got: number; size: number };
+  failed?: { name?: string; why: "none" | "hash" };
+  big: string[];
+  // the side to update before the two can pair, running an older version of the project's format
+  update?: Side;
 }
+
+/** a file the other end has, the song when it has no name */
+export type Wanted = { hash: string; size: number; type: string; name?: string };
 
 type Message =
   | { t: "hello"; nonce: string }
@@ -139,17 +148,21 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
   let pinged = 0;
   let told = false;
 
-  let known: string | undefined;
-  let song:
-    | (NonNullable<Meta["audio"]> & {
+  // the hashes this end has, and those that failed since the link
+  const present = new Set<string>();
+  const skipped = new Set<string>();
+  let file:
+    | (Wanted & {
         bytes: Uint8Array<ArrayBuffer>;
         got: number;
         parts: number;
         asked: boolean;
         retried: boolean;
-        failed?: "none" | "hash";
       })
     | undefined;
+  let failed: LinkState["failed"];
+  let big: string[] = [];
+  let update: Side | undefined;
   let held: { hash: string; bytes: Uint8Array<ArrayBuffer> } | undefined;
 
   let state!: LinkState;
@@ -163,7 +176,10 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
       pin,
       error,
       transport,
-      audio: song && { got: song.got, size: song.size, failed: song.failed },
+      file: file && { name: file.name, got: file.got, size: file.size },
+      failed,
+      big,
+      update,
     };
     for (const watcher of watchers) watcher();
   };
@@ -248,7 +264,7 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
         if (sync !== "live") return;
         host.remote([...m.ops, ...own()]);
         mark(m.n);
-        return wantSong();
+        return wantFiles();
       case "snap":
         // built aside and swapped at the last part: a drop never leaves half a project
         if (sync !== "receiving") return;
@@ -288,7 +304,7 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
       }
       case "want": {
         if (held?.hash !== m.hash) {
-          const bytes = await host.readAudio(m.hash);
+          const bytes = await host.readFile(m.hash);
           held = bytes && { hash: m.hash, bytes };
         }
         if (!held) return send({ t: "none", hash: m.hash });
@@ -298,9 +314,8 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
         return;
       }
       case "none":
-        if (song?.hash !== m.hash) return;
-        song.asked = false;
-        song.failed = "none";
+        if (file?.hash !== m.hash) return;
+        return fail("none");
     }
   }
 
@@ -320,7 +335,9 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
     samples = [];
     pings = as === "window" ? PINGS : 0;
     told = as === "game";
-    if (song) song.asked = false;
+    update = failed = undefined;
+    skipped.clear();
+    if (file) file.asked = false;
     if (told) send({ t: "transport", ...transport });
     follow();
     return say();
@@ -329,7 +346,7 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
   function down() {
     sync = "idle";
     theirs = asking = aside = undefined;
-    if (song) song.asked = false;
+    if (file) file.asked = false;
     host.clock.setVolume(1);
   }
 
@@ -343,6 +360,7 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
   async function open(id: string) {
     await host.open(id);
     pending = [];
+    present.clear();
   }
 
   function say(): Promise<void> {
@@ -356,8 +374,9 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
           n: p.n,
           dirty: p.dirty,
           ahead: pending.length,
+          v: VERSION,
         }
-      : { id: "", name: "", edited: 0, count: 0, n: 0, dirty: false, ahead: 0 };
+      : { id: "", name: "", edited: 0, count: 0, n: 0, dirty: false, ahead: 0, v: VERSION };
     send({ t: "have", ...mine });
     return decide();
   }
@@ -367,6 +386,10 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
     const { game, window } = sides(mine, theirs);
     const o = outcome(game, window);
     asking = undefined;
+    if (o.do === "update") {
+      update = o.side;
+      return send({ t: "unpair" });
+    }
     if (o.do === "open") {
       if (o.by !== as) return;
       await open(theirs.id);
@@ -423,55 +446,81 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
   function live() {
     sync = "live";
     for (const p of pending) send({ t: "ops", ...p });
-    return wantSong();
+    return wantFiles();
   }
 
-  async function wantSong() {
-    const audio = host.project()?.doc.meta.audio;
-    if (!audio || audio.size > MAX_AUDIO) return;
-    if (audio.hash !== known) {
-      known = audio.hash;
-      song = undefined;
-      if (await host.readAudio(audio.hash)) return;
-      const bytes = new Uint8Array(audio.size);
-      song = { ...audio, bytes, got: 0, parts: 0, asked: false, retried: false };
+  // the song then the project's files this end lacks, one at a time, each by its hash
+  async function wantFiles() {
+    const doc = host.project()?.doc;
+    if (!doc) return;
+    const wanted: Wanted[] = doc.files.map((f) => ({
+      hash: f.hash,
+      size: f.size,
+      type: f.mime,
+      name: f.id,
+    }));
+    if (doc.meta.audio) wanted.unshift(doc.meta.audio);
+    big = wanted.filter((w) => w.size > MAX_AUDIO).map((w) => w.name ?? "");
+    if (file && wanted.some((w) => w.hash === file!.hash)) {
+      if (!file.asked) ask();
+      return;
     }
-    if (song && !song.asked && !song.failed) ask();
+    file = undefined;
+    for (const w of wanted) {
+      if (w.size > MAX_AUDIO || present.has(w.hash) || skipped.has(w.hash)) continue;
+      if (await host.readFile(w.hash)) {
+        present.add(w.hash);
+        continue;
+      }
+      file = {
+        ...w,
+        bytes: new Uint8Array(w.size),
+        got: 0,
+        parts: 0,
+        asked: false,
+        retried: false,
+      };
+      return ask();
+    }
   }
 
   const ask = () => {
-    if (!song) return;
-    song.asked = true;
-    song.parts = 0;
-    send({ t: "want", hash: song.hash, from: song.got });
+    if (!file) return;
+    file.asked = true;
+    file.parts = 0;
+    send({ t: "want", hash: file.hash, from: file.got });
   };
 
-  // a part of the song, the next after what came, BURST of them after each `want`
+  function fail(why: "none" | "hash") {
+    skipped.add(file!.hash);
+    failed = { name: file!.name, why };
+    file = undefined;
+    return wantFiles();
+  }
+
+  // a part of the file, the next after what came, BURST of them after each `want`
   async function part(bytes: Uint8Array) {
-    if (!song?.asked) return;
-    if (song.got + bytes.length > song.size) {
-      song.asked = false;
-      song.failed = "hash";
+    if (!file?.asked) return;
+    if (file.got + bytes.length > file.size) return fail("hash");
+    file.bytes.set(bytes, file.got);
+    file.got += bytes.length;
+    file.parts += 1;
+    if (file.got < file.size) {
+      if (file.parts === BURST) ask();
       return;
     }
-    song.bytes.set(bytes, song.got);
-    song.got += bytes.length;
-    song.parts += 1;
-    if (song.got < song.size) {
-      if (song.parts === BURST) ask();
-      return;
+    file.asked = false;
+    const { bytes: whole, hash, size, type, name } = file;
+    if ((await songHash(whole)) === hash) {
+      await host.saveFile(whole, { hash, size, type, name });
+      present.add(hash);
+      file = undefined;
+      return wantFiles();
     }
-    song.asked = false;
-    const { hash, size, type } = song;
-    if ((await songHash(song.bytes)) === hash) {
-      await host.saveAudio(song.bytes, { hash, size, type });
-      song = undefined;
-    } else if (song.retried) song.failed = "hash";
-    else {
-      song.retried = true;
-      song.got = 0;
-      ask();
-    }
+    if (file.retried) return fail("hash");
+    file.retried = true;
+    file.got = 0;
+    ask();
   }
 
   function follow() {
@@ -543,6 +592,7 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
     opened() {
       pending = [];
       lastSnap = 0;
+      present.clear();
       if (!linked) return;
       // a resolved peer follows and answers, one still deciding uses what it was sent
       if (sync !== "syncing") theirs = undefined;

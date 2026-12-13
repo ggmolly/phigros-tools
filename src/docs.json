@@ -828,9 +828,9 @@
    "anchor": "phigrospp-speed-x"
   },
   {
-   "name": "phigrospp.rechart(json, index?)",
+   "name": "phigrospp.rechart(json, index?, extras?, folder?)",
    "page": "mod-api/playing",
-   "anchor": "phigrospp-rechart-json-index"
+   "anchor": "phigrospp-rechart-json-index-extras-folder"
   },
   {
    "name": "phigrospp.preview(t?, rate?, silent?)",
@@ -1031,6 +1031,11 @@
    "name": "phigrospp.charts.remove(code)",
    "page": "mod-api/cosmetics",
    "anchor": "phigrospp-charts-remove-code"
+  },
+  {
+   "name": "phigrospp.charts.manifest(pez)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-manifest-pez"
   },
   {
    "name": "phigrospp.charts.music(id)",
@@ -4985,7 +4990,7 @@
        "text": "Modifiers"
       },
       {
-       "text": " leaderboard only: a row for each set a player played with, by total. The replay picker's "
+       "text": " leaderboard, a fan chart's too: a row for each set a player played with, by total. The replay picker's "
       },
       {
        "bold": true,
@@ -4993,6 +4998,28 @@
       },
       {
        "text": " checkbox shows that leaderboard in the game."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "It counts in the player's points too (see "
+      },
+      {
+       "link": "https://docs.phigros.tools/Fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": "), never in their RKS: on the chart's worth times what its modifiers make of it. Nightcore, Half Time and Random rate the chart again as it's played, faster, slower or with its notes in other lanes (coo's "
+      },
+      {
+       "code": true,
+       "text": "difficulty.factor"
+      },
+      {
+       "text": "), and Easy, Hard Rock, Hidden and Flashlight multiply that by their percent above. A chart counts once in the points, with the play worth the most."
       }
      ]
     },
@@ -7732,7 +7759,7 @@
        "text": "<LEVEL>.phc"
       },
       {
-       "text": "). Each one with a song is a song of the private chapter \"My charts\", which is how a project opens and how the player plays it as any other song."
+       "text": "), and the project's files (images, shaders, videos, hit sounds) by their name. Each one with a song is a song of the private chapter \"My charts\", which is how a project opens and how the player plays it as any other song."
       }
      ]
     },
@@ -7741,6 +7768,176 @@
      "spans": [
       {
        "text": "Opening a project starts its level paused, with the editor over it: the stage in the top left, the song's timeline and the tools under it, the lines and the lane of the one edited on the right. Every gesture is a step to undo, the lines it changed are baked again for the stage, and the project is saved 3 seconds after the last one. Test plays the chart from two seconds before the playhead, nothing of it counts nor leaves the device, and the editor comes back when it's paused or the song ends."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The lane has two views: Notes, and Events, which shows the tracks of the layer picked (0 to 4) where a tap makes an event one beat long and its edges drag. Two fingers zoom and move through the song. Tapping a note, an event or a line opens its sheet, and the top menu holds the tempo (BPM list and offset), the stage settings, the effects and videos, the undo history and Export a .pez. Open a .pez on My charts makes a project of a Phira chart, as Edit a copy does on a Phira chart downloaded in "
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "On phigros.tools"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The editor on phigros.tools edits the same projects with a mouse, a keyboard or a touch screen. Every command has its shortcut (by key position, so it's the same on AZERTY), its tooltip says it, and Ctrl+K searches them all. Q, W, E and R place a tap, a drag, a flick and a hold under the pointer; a touch screen gets a toolbar instead. It opens "
+      },
+      {
+       "code": true,
+       "text": ".pez"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": ", official and RPE charts and "
+      },
+      {
+       "code": true,
+       "text": "project.json"
+      },
+      {
+       "text": ", and exports "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": ".pez"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Phira's features"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A project holds what Phira charts hold, and both ends edit it:"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "Notes: fake (never judged), opacity, size, how long before their time they show, an offset along their path, a tint, a hit colour, the width they judge over, a hit sound."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "Lines: a name, a parent they move with (turning with it or not), an image, a part of the game's UI they stand for, whether they hide the notes under them."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "Events: the five motion tracks in up to 5 layers that add up, plus width, height, colour and text. An easing can be cropped or be a bezier curve."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "Effects: a shader over the screen for a time, one of the 10 presets or a GLSL file of the project, each value either fixed or going from one to another. Videos from a beat, with their scale, opacity and dim."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "The stage: the background's dim and the aspect ratio."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A line using none of them bakes as before; one using any is converted the way "
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": " are, which is how the game and phigros.tools draw it while editing. Exporting a "
+      },
+      {
+       "code": true,
+       "text": ".pez"
+      },
+      {
+       "text": " writes the chart, its "
+      },
+      {
+       "code": true,
+       "text": "extra.json"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "info.yml"
+      },
+      {
+       "text": " with the song, the picture and the files, which Phira opens."
       }
      ]
     },
@@ -7772,7 +7969,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The button says how the pairing stands: Pair, the PIN while the window is asked for it, Paired, Offline while the browser is away (the pair waits 5 minutes for it to come back), Receiving chart while the project arrives whole, and the song's progress while its file arrives."
+       "text": "The button says how the pairing stands: Pair, the PIN while the window is asked for it, Paired, Offline while the browser is away (the pair waits 5 minutes for it to come back), Receiving chart while the project arrives whole, and the song's progress while its file arrives, then each file's."
       }
      ]
     },
@@ -7810,7 +8007,15 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Play, pause, seek and the rate move both ends. The sound only comes from the end where play was pressed, the other follows silently, with Hear it here to take the sound. The game's clock is the reference for both. A test play in the game is followed by the browser, whose controls wait meanwhile. The song's file (8 MB at most) goes to the end that lacks it, checked by its hash."
+       "text": "Play, pause, seek and the rate move both ends. The sound only comes from the end where play was pressed, the other follows silently, with Hear it here to take the sound. The game's clock is the reference for both. A test play in the game is followed by the browser, whose controls wait meanwhile. The song's file, then each file of the project (8 MB at most each), goes to the end that lacks it, checked by its hash."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Both ends say which version of the project's format they speak: when they differ, they unpair and say which one to update (Phigros++, or the page to reload)."
       }
      ]
     },
@@ -7856,7 +8061,7 @@
        "text": "t"
       },
       {
-       "text": " and binary frames for the song. "
+       "text": " and binary frames for the song and files. "
       },
       {
        "code": true,
@@ -8059,7 +8264,14 @@
          "text": "ahead"
         },
         {
-         "text": " (edits not acked)"
+         "text": " (edits not acked), "
+        },
+        {
+         "code": true,
+         "text": "v"
+        },
+        {
+         "text": " (the format's version)"
         }
        ]
       ],
@@ -8285,7 +8497,7 @@
        ],
        [
         {
-         "text": "The song of that "
+         "text": "The song or the file of that "
         },
         {
          "code": true,
@@ -8311,7 +8523,7 @@
        ],
        [
         {
-         "text": "A part of the song, 32 KB at most, 8 of them after each "
+         "text": "A part of the song or file, 32 KB at most, 8 of them after each "
         },
         {
          "code": true,
@@ -8513,7 +8725,7 @@
        "text": "have"
       },
       {
-       "text": ". Song parts not asked for are dropped. Past 32 MB relayed in an hour for a profile, its pair ends with "
+       "text": ". Parts not asked for are dropped. Past 32 MB relayed in an hour for a profile, its pair ends with "
       },
       {
        "code": true,
@@ -9094,7 +9306,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays and activity of the player's page, never in their RKS or in their stats. They count in the player's points, the second ranking of phigros.tools: every best on the game's charts and on fan charts, each valued like an RKS chart ("
+       "text": "A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays and activity of the player's page, never in their RKS or in their stats. They count in the player's points, the second ranking of phigros.tools: every best on the game's charts and on fan charts, with "
+      },
+      {
+       "link": "https://docs.phigros.tools/Modifiers#what-a-play-with-modifiers-counts-for",
+       "text": "modifiers"
+      },
+      {
+       "text": " or without, each chart once and valued like an RKS chart ("
       },
       {
        "code": true,
@@ -12582,6 +12801,44 @@
        [
         {
          "text": "a text box's placeholder: its text is returned second"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "value?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "the text box's text to start from"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "lines?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       [
+        {
+         "text": "the keyboard's enter starts a line instead of answering yes"
         }
        ]
       ],
@@ -21730,7 +21987,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.rechart(json, index?)"
+       "text": "phigrospp.rechart(json, index?, extras?, folder?)"
       }
      ]
     },
@@ -21759,13 +22016,34 @@
        "text": "phigrospp.counts(false)"
       },
       {
-       "text": "). Lines are made or removed to match, any number of them."
+       "text": "). Lines are made or removed to match, any number of them. Given a "
+      },
+      {
+       "code": true,
+       "text": "folder"
+      },
+      {
+       "text": ", a whole chart takes "
+      },
+      {
+       "code": true,
+       "text": "extras"
+      },
+      {
+       "text": " (what "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.phc"
+      },
+      {
+       "text": " returns second, nil for none) in place of the extras it had, their files read from that folder."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "phigrospp.rechart(phigrospp.phc(phigrospp.read(phigrospp.dir() .. \"IN.phc\")))\nphigrospp.rechart('{\"bpm\":120,\"notesAbove\":[],...}', 2)",
+     "text": "phigrospp.rechart(phigrospp.phc(phigrospp.read(phigrospp.dir() .. \"IN.phc\")))\nphigrospp.rechart('{\"bpm\":120,\"notesAbove\":[],...}', 2)\nlocal json, extras = phigrospp.phc(phigrospp.read(phigrospp.dir() .. \"IN.phc\"))\nphigrospp.rechart(json, nil, extras, phigrospp.dir())",
      "lang": "lua"
     },
     {
@@ -21810,6 +22088,36 @@
         {
          "code": true,
          "text": "integer"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "extras?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "folder?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
         }
        ],
        []
@@ -22019,7 +22327,7 @@
        "text": "{ x, y, width, height }"
       },
       {
-       "text": " from 0 to 1 from its bottom left, score and pause button included, the rest of the screen left to the mod. Without one it takes the whole screen again, as it does once the song is left or the mods reload."
+       "text": " from 0 to 1 from its bottom left, score, pause button and the chart's shader effects included, the rest of the screen left to the mod. Without one it takes the whole screen again, as it does once the song is left or the mods reload."
       }
      ]
     },
@@ -25061,6 +25369,88 @@
        ],
        []
       ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.manifest(pez)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The keys of a .pez's manifest (its "
+      },
+      {
+       "code": true,
+       "text": "info.yml"
+      },
+      {
+       "text": ", or the older "
+      },
+      {
+       "code": true,
+       "text": "info.txt"
+      },
+      {
+       "text": "), as Phira reads them. An error says why there's none."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local info = phigrospp.charts.manifest(pez)\nprint(info.chart, info.music) --> 41412.json\t41412.ogg",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pez"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "table<string, string>"
+      }
      ]
     },
     {

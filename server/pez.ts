@@ -1,4 +1,5 @@
 import { strFromU8, unzipSync } from "fflate";
+import { readInfoTxt } from "../src/editor/pez";
 
 // a Phira chart package (.pez): a zip of a manifest, a chart, its song, its picture and what its lines show
 
@@ -18,25 +19,6 @@ export type Manifest = {
   previewEnd?: number;
   aspectRatio?: number | string;
   backgroundDim?: number | string;
-};
-
-// the keys of info.txt, which Phira reads in `Key: value` lines
-const TXT: Record<string, string> = {
-  Name: "name",
-  Music: "music",
-  Song: "music",
-  Chart: "chart",
-  Image: "illustration",
-  Picture: "illustration",
-  Level: "level",
-  Illustrator: "illustrator",
-  Artist: "composer",
-  Composer: "composer",
-  Musician: "composer",
-  Charter: "charter",
-  Designer: "charter",
-  AspectRatio: "aspectRatio",
-  BackgroundDim: "backgroundDim",
 };
 
 /** the files of a .pez named in `names`, none larger than `limit` bytes once unpacked */
@@ -60,7 +42,7 @@ export function manifest(pez: Uint8Array): Manifest {
   const { "info.yml": yml, "info.txt": txt } = files(pez, ["info.yml", "info.txt"], 1 << 20);
   if (yml) return Bun.YAML.parse(strFromU8(yml)) as Manifest;
   if (!txt) throw new Error("its .pez has no info.yml");
-  const info: Manifest = {
+  return {
     name: "",
     music: "",
     chart: "",
@@ -69,11 +51,6 @@ export function manifest(pez: Uint8Array): Manifest {
     illustrator: "",
     composer: "",
     charter: "",
+    ...readInfoTxt(strFromU8(txt)),
   };
-  for (const line of strFromU8(txt).split(/[\r\n]+/)) {
-    const at = line.indexOf(": ");
-    const key = at < 0 ? undefined : TXT[line.slice(0, at).trim()];
-    if (key) Object.assign(info, { [key]: line.slice(at + 2) });
-  }
-  return info;
 }

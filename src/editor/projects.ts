@@ -1,4 +1,4 @@
-import { META, type Project } from "../coo";
+import { META, mirrorOf, type Project, STAGE } from "../coo";
 import { database } from "../store";
 
 export interface ProjectRow {
@@ -30,22 +30,31 @@ const transaction = database("phigros-editor", 1, {
 // not even a tempo: projects from elsewhere are built on it
 export const emptyProject = (id: string): Project => ({
   v: 1,
+  ...STAGE,
   id,
   meta: META,
   offset: 0,
   bpm: [],
   lines: [],
+  effects: [],
+  videos: [],
+  vars: [],
+  files: [],
 });
 
 const fileKey = (id: string, name: string) => `${id}/${name}`;
+/** where a file of the project's `files` is stored, next to its `audio` and `cover` */
+export const FILE = (name: string) => `file/${name}`;
 
 export async function listProjects(): Promise<ProjectRow[]> {
   const rows = await transaction<ProjectRow[]>("projects", "readonly", (rows) => rows.getAll());
   return rows.sort((a, b) => b.edited - a.edited);
 }
 
+// a stored project may be of version 1 or a mirror, coo gives it every list
 export async function loadProject(id: string): Promise<Project | undefined> {
-  return transaction<Project | undefined>("docs", "readonly", (docs) => docs.get(id));
+  const doc = await transaction<Project | undefined>("docs", "readonly", (docs) => docs.get(id));
+  return doc && mirrorOf(doc);
 }
 
 export async function loadRow(id: string): Promise<ProjectRow | undefined> {

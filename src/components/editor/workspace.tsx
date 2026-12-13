@@ -6,24 +6,27 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { bake, type Side, secOf, TPB, tempo, tickOf, verify } from "../../coo";
+import { bake, DIVISORS, type Side, secOf, TPB, tempo, tickOf, verify } from "../../coo";
 import type { Link as EditorLink } from "../../editor-link";
 import { freeChart, parseChart } from "../../player/chart";
 import { type Clock, passed, stepped } from "../../player/clock";
 import { HitSounds } from "../../player/hit-sounds";
+import { useEffects, useStage } from "../../player/stage";
 import { Group } from "../primitives";
+import { commands, type Live, nextDivisor, titled } from "./commands";
 import { EditorContext, type Editor as Shared, useEditorT, type View } from "./context";
 import { Export } from "./export";
-import type { Files, Open } from "./index";
-import { useKeys } from "./keys";
+import { useProjectFiles } from "./files";
+import type { Media, Open } from "./index";
+import { useKeys, usePinch } from "./keys";
 import { Lane } from "./lane";
 import { Overview } from "./overview";
 import { linkedTo, Pair, useLink } from "./pair";
+import { Palette, Toolbar } from "./palette";
 import { Panels } from "./panels";
 import { Stage } from "./stage";
 import { Tracks } from "./tracks";
 
-const DIVISORS = [1, 2, 3, 4, 6, 8, 12, 16];
 const RATES = [0.25, 0.5, 0.75, 1];
 /** hit sounds and the metronome are scheduled this far ahead of the frame, in seconds of audio */
 const AHEAD = 0.1;
@@ -39,17 +42,24 @@ function clockTime(seconds: number) {
   return `${seconds < 0 ? "-" : ""}${m}:${s}`;
 }
 
+/** a document baked and parsed for the stage, the lane's hits and the checks */
+function baked(doc: Live["doc"]) {
+  const raw = bake(doc);
+  return { doc, raw, chart: parseChart(raw) };
+}
+
 export function Workspace({
   s,
   song,
   cover,
-  setFiles,
+  stamp,
+  setMedia,
   clock,
   link,
   as,
   signedIn,
 }: Open & {
-  setFiles: (files: Files) => void;
+  setMedia: (media: Media) => void;
   clock: Clock;
   link: EditorLink;
   as: Side;
@@ -65,22 +75,30 @@ export function Workspace({
   const [sounds] = useState(() => new HitSounds());
   const [frames] = useState(() => new Set<(t: number) => void>());
   const [gesture] = useState<Shared["gesture"]>({});
+  const [lane] = useState<Shared["lane"]>({});
   const [view, setView] = useState<View>({
     zoom: 320,
     divisor: 4,
+    xGrid: 0.5,
     tool: "select",
     above: true,
     snapping: true,
+    multi: false,
+    tracks: "motion",
+    layer: 0,
+    ghosts: false,
+    metronome: false,
+    hitSounds: true,
   });
-  const [metronome, setMetronome] = useState(false);
-  const [hitSounds, setHitSounds] = useState(true);
+  const [palette, setPalette] = useState(false);
   // the time a test play started from while it runs, and the taps (ms) of the run for BPM
   const [test, setTest] = useState<number>();
   const [taps, setTaps] = useState<number[]>([]);
   const marks = useMemo(() => tempo(doc.bpm), [doc.bpm]);
-  const raw = useMemo(() => bake(doc), [doc]);
-  const chart = useMemo(() => parseChart(raw), [raw]);
-  // a drag parses a chart per preview: the one replaced is freed once the new one is drawn
+  // baked once per frame at most, however fast a drag previews: the frame loop bakes the latest document
+  const [made, setMade] = useState(() => baked(doc));
+  const { raw, chart } = made;
+  // the chart replaced is freed once the new one is drawn
   const drawn = useRef(chart);
   useEffect(() => {
     if (drawn.current !== chart) freeChart(drawn.current);
@@ -90,25 +108,21 @@ export function Workspace({
   const issues = useMemo(() => verify(checked, song?.duration), [checked, song]);
   const start = Math.min(0, -doc.offset);
   const end = Math.max(chart.duration, (song?.duration ?? 60) - doc.offset);
+  const files = useProjectFiles(doc.id, doc.files, stamp);
+  const [background, setBackground] = useState<string>();
+  useEffect(() => {
+    if (!cover) return setBackground(undefined);
+    const url = URL.createObjectURL(new Blob([cover.bytes as BlobPart], { type: cover.type }));
+    setBackground(url);
+    return () => URL.revokeObjectURL(url);
+  }, [cover]);
+  const scene = useStage(files, sounds);
+  // the author sees the effects whatever the motion asked for
+  const effects = useEffects(chart, files.shaders, background, true);
   const root = useRef<HTMLDivElement>(null);
+  const area = useRef<HTMLElement>(null);
   const elapsed = useRef<HTMLSpanElement>(null);
   const beat = useRef<HTMLSpanElement>(null);
-  // what the frame loop and the keys read, kept current by each render
-  const live = useRef({
-    s,
-    doc,
-    marks,
-    chart,
-    start,
-    end,
-    view,
-    metronome,
-    t,
-    test,
-    link,
-    readOnly,
-    following,
-  });
   // the hits and beats are scheduled up to `ahead`; a glide eases a paused seek to its end
   const loop = useRef<{
     ahead: number;
@@ -117,22 +131,25 @@ export function Workspace({
     last?: number;
   }>({ ahead: 0 });
 
+  // what the frame loop, the keys and the commands read, set while rendering so the toolbar's conditions see it
+  const latest = {
+    s,
+    doc,
+    marks,
+    chart,
+    made,
+    start,
+    end,
+    view: { ...view, metronome: view.metronome && test === undefined && hears },
+    t,
+    test,
+    link,
+    readOnly,
+    following,
+  };
+  const live = useRef(latest);
+  live.current = latest;
   useEffect(() => {
-    live.current = {
-      s,
-      doc,
-      marks,
-      chart,
-      start,
-      end,
-      view,
-      metronome: metronome && test === undefined && hears,
-      t,
-      test,
-      link,
-      readOnly,
-      following,
-    };
     clock.lead = doc.offset;
   });
 
@@ -180,8 +197,8 @@ export function Workspace({
     );
 
   useEffect(() => {
-    sounds.enabled = (hitSounds || test !== undefined) && hears;
-  }, [sounds, hitSounds, test, hears]);
+    sounds.enabled = (view.hitSounds || test !== undefined) && hears;
+  }, [sounds, view.hitSounds, test, hears]);
 
   // a new song keeps the playhead and the playing state, a dropped song's url lives a little longer
   // because its element may still be reading it
@@ -209,7 +226,15 @@ export function Workspace({
     let frame = 0;
     const tick = () => {
       frame = requestAnimationFrame(tick);
-      const { chart, marks, end, doc, metronome, t: text, test, link } = live.current;
+      const { s, made, marks, end, doc, view, t: text, test, link } = live.current;
+      // the document of the latest preview is baked now, and drawn from the next render
+      let { chart } = live.current;
+      if (s.state.doc !== made.doc) {
+        const next = baked(s.state.doc);
+        live.current.made = next;
+        chart = next.chart;
+        setMade(next);
+      }
       const at = loop.current;
       if (at.glide) {
         const p = Math.min(1, (performance.now() - at.glide.at) / GLIDE_MS);
@@ -234,8 +259,8 @@ export function Workspace({
       if (clock.playing) {
         const to = now + AHEAD * clock.rate;
         const delay = (sec: number) => Math.max(0, (sec - now) / clock.rate);
-        passed(chart.hits, at.ahead, to, (hit) => sounds.play(hit.type, delay(hit.sec)));
-        if (metronome && stepped(at.ahead, to))
+        passed(chart.hits, at.ahead, to, (hit) => sounds.play(hit.type, delay(hit.sec), hit.sound));
+        if (view.metronome && stepped(at.ahead, to))
           for (let b = Math.floor(tickOf(marks, at.ahead) / TPB); ; b++) {
             const sec = secOf(marks, b * TPB);
             if (sec > to) break;
@@ -266,28 +291,28 @@ export function Workspace({
 
   const changeView = (change: Partial<View>) => setView((view) => ({ ...view, ...change }));
   const divide = (by: number) =>
-    changeView({
-      divisor:
-        DIVISORS[
-          Math.min(
-            DIVISORS.length - 1,
-            Math.max(0, DIVISORS.indexOf(live.current.view.divisor) + by),
-          )
-        ],
-    });
+    changeView({ divisor: nextDivisor(live.current.view.divisor, by) });
 
-  useKeys(root, live, {
-    clock,
-    gesture,
-    play,
-    seek,
-    tap,
-    setView: changeView,
-    step,
-    divide,
-    startTest,
-    leave,
-  });
+  // made once: the commands read `live` and the session when they run
+  const [list] = useState(() =>
+    commands({
+      live,
+      clock,
+      gesture,
+      lane,
+      play,
+      seek,
+      tap,
+      setView: changeView,
+      step,
+      divide,
+      startTest,
+      palette: () => setPalette(true),
+    }),
+  );
+  useKeys(root, live, list, { clock, gesture, setView: changeView, step, leave });
+  usePinch(area, live, { clock, gesture, setView: changeView, seek });
+  const keyed = (id: string) => list.find((c) => c.id === id);
 
   const shared: Shared = {
     session: s,
@@ -296,8 +321,10 @@ export function Workspace({
     raw,
     chart,
     issues,
+    files,
     clock,
     song,
+    cover,
     start,
     end,
     playing,
@@ -308,6 +335,8 @@ export function Workspace({
     view,
     setView: changeView,
     gesture,
+    lane,
+    commands: list,
     taps,
     tap,
   };
@@ -317,15 +346,12 @@ export function Workspace({
       <div className={test === undefined ? "editor" : "editor editor-testing"} ref={root}>
         {/* while the project arrives from the paired end, nothing may edit it */}
         <div className="editor-edit" inert={readOnly}>
-          <Stage cover={cover} />
-          <section className="editor-lane" aria-label={t.lane.label}>
+          <Stage scene={scene} effects={effects} background={background} />
+          <section className="editor-lane" aria-label={t.lane.label} ref={area}>
             <Lane />
             <Tracks />
           </section>
-          <Panels
-            setSong={(song) => setFiles({ song })}
-            setCover={(cover) => setFiles({ cover })}
-          />
+          <Panels setMedia={setMedia} />
         </div>
         <Overview />
         <div className="editor-transport">
@@ -333,6 +359,7 @@ export function Workspace({
             type="button"
             className="btn editor-play"
             disabled={following}
+            title={titled(playing ? t.transport.pause : t.transport.play, keyed("play"))}
             onClick={() => play(!playing)}
           >
             {playing ? t.transport.pause : t.transport.play}
@@ -362,6 +389,7 @@ export function Workspace({
                   type="button"
                   className="step"
                   aria-label={t.transport.coarser}
+                  title={titled(t.transport.coarser, keyed("coarser"))}
                   disabled={view.divisor === DIVISORS[0]}
                   onClick={() => divide(-1)}
                 >
@@ -372,6 +400,7 @@ export function Workspace({
                   type="button"
                   className="step"
                   aria-label={t.transport.finer}
+                  title={titled(t.transport.finer, keyed("finer"))}
                   disabled={view.divisor === DIVISORS.at(-1)}
                   onClick={() => divide(1)}
                 >
@@ -382,6 +411,7 @@ export function Workspace({
                 <button
                   type="button"
                   className="btn btn-ghost"
+                  title={titled(t.transport.undo, keyed("undo"))}
                   disabled={!state.canUndo || readOnly}
                   onClick={s.undo}
                 >
@@ -390,6 +420,7 @@ export function Workspace({
                 <button
                   type="button"
                   className="btn btn-ghost"
+                  title={titled(t.transport.redo, keyed("redo"))}
                   disabled={!state.canRedo || readOnly}
                   onClick={s.redo}
                 >
@@ -400,16 +431,16 @@ export function Workspace({
                 <button
                   type="button"
                   className="seg-option"
-                  aria-pressed={metronome}
-                  onClick={() => setMetronome(!metronome)}
+                  aria-pressed={view.metronome}
+                  onClick={() => changeView({ metronome: !view.metronome })}
                 >
                   {t.transport.metronome}
                 </button>
                 <button
                   type="button"
                   className="seg-option"
-                  aria-pressed={hitSounds}
-                  onClick={() => setHitSounds(!hitSounds)}
+                  aria-pressed={view.hitSounds}
+                  onClick={() => changeView({ hitSounds: !view.hitSounds })}
                 >
                   {t.transport.hitSounds}
                 </button>
@@ -420,9 +451,24 @@ export function Workspace({
             {following ? (
               <span className="meta">{t.pair.testing}</span>
             ) : test === undefined ? (
-              <button type="button" className="btn btn-ghost" onClick={startTest}>
-                {t.test.start}
-              </button>
+              <>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  title={titled(t.commands.palette, keyed("palette"))}
+                  onClick={() => setPalette(true)}
+                >
+                  {t.transport.commands}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  title={titled(t.test.start, keyed("test"))}
+                  onClick={startTest}
+                >
+                  {t.test.start}
+                </button>
+              </>
             ) : (
               <>
                 <span className="meta">{t.test.hint}</span>
@@ -438,6 +484,8 @@ export function Workspace({
             {test === undefined && <Pair link={link} as={as} signedIn={signedIn} />}
           </span>
         </div>
+        {test === undefined && !readOnly && <Toolbar palette={() => setPalette(true)} />}
+        <Palette open={palette} close={() => setPalette(false)} />
       </div>
     </EditorContext.Provider>
   );

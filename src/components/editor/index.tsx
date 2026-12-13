@@ -3,10 +3,12 @@ import { useEffect, useRef, useState } from "react";
 import { apply, type Project, type Session, type Side, session } from "../../coo";
 import {
   emptyProject,
+  FILE,
   loadFile,
   loadProject,
   loadRow,
   type ProjectFile,
+  saveFile,
   saveProject,
 } from "../../editor/projects";
 import { type Link as EditorLink, type Host, link } from "../../editor-link";
@@ -29,8 +31,10 @@ export function Editor({ id }: { id: string }) {
 
 // the last committed document and the link's marks, saved together
 type Held = { s: Session; doc: Project; n: number; dirty: boolean; edited: number };
-export type Files = { song?: ProjectFile; cover?: ProjectFile };
-export type Open = Files & { s: Session; id: string; ready: boolean };
+/** the song and the cover of the open project, as stored */
+export type Media = { song?: ProjectFile; cover?: ProjectFile };
+// `stamp` counts the project's files that arrived from the paired end, whose entries were there before them
+export type Open = Media & { s: Session; id: string; ready: boolean; stamp: number };
 
 /** saves the open project a second after the first change not saved, or right away on flush */
 function saver(held: () => Held | undefined) {
@@ -71,7 +75,7 @@ function Shell({ id }: { id: string }) {
   const [save] = useState(() => saver(() => held.current));
 
   // a session whose steps are saved and sent, no `files` keeps the open ones when the song is the same
-  const start = (doc: Project, marks: Omit<Held, "s" | "doc">, files?: Files) => {
+  const start = (doc: Project, marks: Omit<Held, "s" | "doc">, files?: Media) => {
     save.flush();
     // a step of a project no longer open (a song decoding while another opened) is dropped
     const s = session(doc, (ops) => {
@@ -94,6 +98,7 @@ function Shell({ id }: { id: string }) {
         s,
         id: doc.id,
         ready: doc.bpm.length > 0,
+        stamp: kept.stamp ?? 0,
       };
     });
   };
@@ -131,15 +136,23 @@ function Shell({ id }: { id: string }) {
       const { doc } = held.current!;
       await duplicate(doc, t.list.copyOf(doc.meta.title || t.list.untitled));
     },
-    async readAudio(hash) {
-      const file = await loadFile(held.current!.doc.id, "audio");
-      return file?.hash === hash ? (file.bytes as Uint8Array<ArrayBuffer>) : undefined;
+    async readFile(hash) {
+      const { doc } = held.current!;
+      const entry = doc.files.find((f) => f.hash === hash);
+      const name = doc.meta.audio?.hash === hash ? "audio" : entry && FILE(entry.id);
+      const file = name && (await loadFile(doc.id, name));
+      return file && file.hash === hash ? (file.bytes as Uint8Array<ArrayBuffer>) : undefined;
     },
-    async saveAudio(bytes, audio) {
+    async saveFile(bytes, { name, hash, size, type }) {
       const { id } = held.current!.doc;
-      const song = await storeAudio(id, new Blob([bytes as BlobPart], { type: audio.type }));
-      if (typeof song !== "string")
-        setOpen((was) => (typeof was === "object" && was.id === id ? { ...was, song } : was));
+      const mine = (change: (was: Open) => Open) =>
+        setOpen((was) => (typeof was === "object" && was.id === id ? change(was) : was));
+      if (name) {
+        await saveFile(id, FILE(name), { bytes, type, size, hash });
+        return mine((was) => ({ ...was, stamp: was.stamp + 1 }));
+      }
+      const song = await storeAudio(id, new Blob([bytes], { type }));
+      if (typeof song !== "string") mine((was) => ({ ...was, song }));
     },
     clock,
   }));
@@ -203,9 +216,9 @@ function Shell({ id }: { id: string }) {
         <Workspace
           key={open.id}
           {...open}
-          setFiles={(files) =>
+          setMedia={(media) =>
             setOpen((was) =>
-              typeof was === "object" && was.id === open.id ? { ...was, ...files } : was,
+              typeof was === "object" && was.id === open.id ? { ...was, ...media } : was,
             )
           }
           clock={clock}

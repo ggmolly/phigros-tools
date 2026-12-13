@@ -1,21 +1,38 @@
-import { useEffect, useRef, useState } from "react";
-import type { ProjectFile } from "../../editor/projects";
+import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
 import { linePose } from "../../player/chart";
-import { type Art, drawHud, drawScene, loadArt } from "../../player/render";
-import { fit, useEditor, useEditorT, useFrame } from "./context";
+import { follow } from "../../player/clock";
+import type { Effects } from "../../player/effects";
+import {
+  type Art,
+  BACKGROUND,
+  boxOf,
+  drawHud,
+  drawScene,
+  loadArt,
+  type Stage as Scene,
+} from "../../player/render";
+import { ACCENT, fit, useEditor, useEditorT, useFrame } from "./context";
 import { useHandles } from "./handles";
 
-const ACTIVE = "#8fdcff";
 /** how close to a line or its number a click picks it, in CSS pixels */
 const REACH = 16;
 
-export function Stage({ cover }: { cover?: ProjectFile }) {
+// the chart as the fan chart player draws it: its textures, videos and effects from the project's files
+export function Stage({
+  scene,
+  effects,
+  background,
+}: {
+  scene: RefObject<Scene>;
+  effects?: Effects;
+  background?: string;
+}) {
   const t = useEditorT();
-  const { chart, state, session, testing, end } = useEditor();
+  const { chart, state, session, testing, end, clock } = useEditor();
+  const { doc } = state;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [art, setArt] = useState<Art>();
-  const [background, setBackground] = useState<string>();
-  const active = state.doc.lines.findIndex((line) => line.id === state.line);
+  const active = doc.lines.findIndex((line) => line.id === state.line);
   const handles = useHandles();
   // where each line and its number were drawn, in CSS pixels, for clicks
   const drawn = useRef<
@@ -26,20 +43,25 @@ export function Stage({ cover }: { cover?: ProjectFile }) {
     void loadArt().then(setArt);
   }, []);
 
-  useEffect(() => {
-    if (!cover) return setBackground(undefined);
-    const url = URL.createObjectURL(new Blob([cover.bytes as BlobPart], { type: cover.type }));
-    setBackground(url);
-    return () => URL.revokeObjectURL(url);
-  }, [cover]);
-
   useFrame((now) => {
     const fitted = fit(canvas.current);
     if (!fitted || !art) return;
     const { ctx, W, H, dpr } = fitted;
-    drawScene(ctx, art, chart, now, W, H);
-    if (testing)
-      return drawHud(ctx, chart, now, end, W, H, state.doc.meta.title, state.doc.meta.level);
+    const at = scene.current;
+    let [w, h] = [W, H];
+    [at.x, at.y] = [0, 0];
+    if (chart.aspect) [at.x, at.y, w, h] = boxOf(chart, W, H);
+    at.backdrop = effects?.backdrop(W, H, dpr);
+    at.effects = effects;
+    for (const video of chart.videos ?? []) {
+      const element = at.videos.get(video.file);
+      if (element) follow(element, now - video.s, clock.playing, clock.rate);
+    }
+    drawScene(ctx, art, chart, now, w, h, undefined, at);
+    if (testing) drawHud(ctx, chart, now, end, w, h, doc.meta.title, doc.meta.level, undefined, at);
+    effects?.run(ctx, now, true, at.x, at.y, w, h);
+    if (testing) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     const size = 11 * dpr;
     const pad = size;
     ctx.font = `500 ${size}px Saira, sans-serif`;
@@ -49,28 +71,28 @@ export function Stage({ cover }: { cover?: ProjectFile }) {
     drawn.current = taken;
     chart.lines.forEach((line, i) => {
       const pose = linePose(line, now);
-      const x = pose.x * W;
-      const y = pose.y * H;
+      const x = at.x + pose.x * w;
+      const y = at.y + pose.y * h;
       if (i === active) {
         ctx.setTransform(pose.cos, pose.sin, -pose.sin, pose.cos, x, y);
-        ctx.fillStyle = ACTIVE;
+        ctx.fillStyle = ACCENT;
         ctx.globalAlpha = 0.6;
-        ctx.fillRect(-W * 3, -1.5 * dpr, W * 6, 3 * dpr);
+        // above and below the line, which keeps its own colour or image
+        ctx.fillRect(-W * 3, -5 * dpr, W * 6, dpr);
+        ctx.fillRect(-W * 3, 4 * dpr, W * 6, dpr);
         ctx.globalAlpha = 1;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
       }
       // a line off the screen has its number at the edge it went past
       const label = String(i);
-      const w = ctx.measureText(label).width + size;
+      const lw = ctx.measureText(label).width + size;
       const ly = Math.min(H - pad, Math.max(pad, y));
       let lx = Math.min(W - pad, Math.max(pad, x));
       // lines in one place get their numbers side by side
-      while (
-        taken.some((at) => Math.abs(at.lx * dpr - lx) < w && Math.abs(at.ly * dpr - ly) < size)
-      )
-        lx += w;
-      ctx.fillStyle = i === active ? ACTIVE : "rgb(0 0 0 / 0.7)";
-      ctx.fillRect(lx - w / 2, ly - size * 0.75, w, size * 1.5);
+      while (taken.some((p) => Math.abs(p.lx * dpr - lx) < lw && Math.abs(p.ly * dpr - ly) < size))
+        lx += lw;
+      ctx.fillStyle = i === active ? ACCENT : "rgb(0 0 0 / 0.7)";
+      ctx.fillRect(lx - lw / 2, ly - size * 0.75, lw, size * 1.5);
       ctx.fillStyle = i === active ? "#000" : "#fff";
       ctx.fillText(label, lx, ly);
       taken.push({
@@ -101,14 +123,24 @@ export function Stage({ cover }: { cover?: ProjectFile }) {
       });
     closest((at) => Math.hypot(px - at.lx, py - at.ly));
     if (best < 0) closest((at) => Math.abs((py - at.y) * at.cos - (px - at.x) * at.sin));
-    const line = state.doc.lines[best];
+    const line = doc.lines[best];
     if (line) session.select([], line.id);
   };
 
   return (
     <div className="editor-stage">
-      <div className="editor-stage-box">
-        {background && <img src={background} alt="" />}
+      <div className="editor-stage-box" style={{ "--aspect": doc.aspect } as CSSProperties}>
+        {background && !effects && (
+          <img
+            src={background}
+            alt=""
+            style={
+              chart.dim === undefined
+                ? undefined
+                : ({ "--brightness": BACKGROUND } as CSSProperties)
+            }
+          />
+        )}
         <canvas
           ref={canvas}
           aria-label={t.stage}

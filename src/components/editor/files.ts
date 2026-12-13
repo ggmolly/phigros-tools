@@ -1,19 +1,38 @@
-import { newId, type Project } from "../../coo";
+import { useEffect, useState } from "react";
+import {
+  apply,
+  CHILDREN,
+  type File as Entry,
+  type Line,
+  newId,
+  type Op,
+  type Project,
+  putFile,
+} from "../../coo";
 import { loadSong, songHash } from "../../editor/audio";
 import { type Opened, openFile } from "../../editor/export";
-import { emptyProject, loadFile, saveFile, saveProject } from "../../editor/projects";
+import { mimeOf } from "../../editor/pez";
+import {
+  emptyProject,
+  FILE,
+  loadFile,
+  type ProjectFile,
+  saveFile,
+  saveProject,
+} from "../../editor/projects";
+import type { FileKind, Files } from "../../fancharts";
 
 /** a project with one line at 120 BPM */
 export const blank = (): Project => ({
   ...emptyProject(newId()),
   bpm: [{ id: newId(), beat: 0, bpm: 120 }],
-  lines: [{ id: newId(), z: 0, notes: [], x: [], y: [], rotate: [], alpha: [], speed: [] }],
+  lines: [{ id: newId(), z: 0, ...Object.fromEntries(CHILDREN.map((c) => [c, []])) } as Line],
 });
 
 export async function duplicate(doc: Project, title: string) {
   const copy = { ...doc, id: newId(), meta: { ...doc.meta, title } };
   await saveProject(copy);
-  for (const name of ["audio", "cover"]) {
+  for (const name of ["audio", "cover", ...doc.files.map((f) => FILE(f.id))]) {
     const file = await loadFile(doc.id, name);
     if (file) await saveFile(copy.id, name, file);
   }
@@ -34,19 +53,83 @@ export async function storeCover(id: string, file: Blob) {
   return { bytes, type: file.type, hash: await songHash(bytes) };
 }
 
+/** a file of the project stored under its name, and the ops naming it in the document */
+export async function storeFile(
+  doc: Project,
+  name: string,
+  bytes: Uint8Array,
+  type = mimeOf(name),
+) {
+  const file: ProjectFile = {
+    bytes,
+    type,
+    size: bytes.length,
+    hash: await songHash(bytes as Uint8Array<ArrayBuffer>),
+  };
+  await saveFile(doc.id, FILE(name), file);
+  return putFile(doc, name, file.hash!, bytes.length, type);
+}
+
 export async function saveOpened(file: File) {
   const opened: Opened | "unknown" = await openFile(file);
   if (opened === "unknown") return opened;
   let { doc } = opened;
   const song = opened.audio && (await storeAudio(doc.id, opened.audio));
-  // a new object: the imported one mirrors coo's document and is never changed
+  const ops: Op[] = [];
   if (song && typeof song !== "string")
-    doc = {
-      ...doc,
-      meta: { ...doc.meta, audio: { hash: song.hash, size: song.size, type: song.type } },
-    };
+    ops.push({
+      op: "set",
+      id: "meta",
+      k: "audio",
+      v: { hash: song.hash, size: song.size, type: song.type },
+    });
   const cover = opened.cover && (await storeCover(doc.id, opened.cover));
-  if (cover && cover !== "decode") doc = { ...doc, meta: { ...doc.meta, cover: cover.hash } };
+  if (cover && cover !== "decode") ops.push({ op: "set", id: "meta", k: "cover", v: cover.hash });
+  doc = apply(doc, ops).doc;
+  for (const { name, bytes } of opened.files)
+    doc = apply(doc, await storeFile(doc, name, bytes)).doc;
   await saveProject(doc);
   return doc;
+}
+
+/** a project file's kind among those the chart player takes, by its type */
+const kindOf = (mime: string): FileKind =>
+  mime.startsWith("image/")
+    ? "textures"
+    : mime.startsWith("audio/")
+      ? "sounds"
+      : mime.startsWith("video/")
+        ? "videos"
+        : "shaders";
+
+/** the project's files as urls by kind, made again when the list changes or `stamp` says one arrived */
+export function useProjectFiles(id: string, list: Entry[], stamp: number) {
+  const [files, setFiles] = useState<Files>({});
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `stamp` says a file arrived for an entry listed before.
+  useEffect(() => {
+    let live = true;
+    const urls: string[] = [];
+    void Promise.all(list.map(async (f) => [f, await loadFile(id, FILE(f.id))] as const)).then(
+      (found) => {
+        if (!live) return;
+        const made: Files = {};
+        for (const [f, stored] of found) {
+          if (!stored) continue;
+          const url = URL.createObjectURL(new Blob([stored.bytes as BlobPart], { type: f.mime }));
+          urls.push(url);
+          const kind = kindOf(f.mime);
+          made[kind] = { ...made[kind], [f.id]: url };
+        }
+        setFiles(made);
+      },
+    );
+    // the stage may still be reading them a little
+    return () => {
+      live = false;
+      window.setTimeout(() => {
+        for (const url of urls) URL.revokeObjectURL(url);
+      }, 1000);
+    };
+  }, [id, list, stamp]);
+  return files;
 }

@@ -24,7 +24,7 @@ const PANEL = "editor-pair";
 export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signedIn: boolean }) {
   const t = useEditorT().pair;
   const state = useLink(link);
-  const { desk, paired, sync, audio, pin } = state;
+  const { desk, paired, sync, file, pin } = state;
   const panel = useRef<HTMLDivElement>(null);
   const asked = !paired && !!desk?.asked && desk.asked.window === desk.you;
   // the window asked for a PIN shows its field by itself
@@ -33,21 +33,23 @@ export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signe
   }, [asked]);
   const label = !desk
     ? t.pair
-    : asked
-      ? t.typePin
-      : as === "game" && pin
-        ? `PIN ${pin}`
-        : !paired
-          ? as === "game"
-            ? t.pair
-            : t.windowTag(desk.you)
-          : audio && !audio.failed
-            ? t.audio(Math.floor((100 * audio.got) / audio.size))
-            : sync === "receiving"
-              ? t.receiving
-              : sync === "idle"
-                ? t.away
-                : t.paired;
+    : state.update && !paired
+      ? t.outdated
+      : asked
+        ? t.typePin
+        : as === "game" && pin
+          ? `PIN ${pin}`
+          : !paired
+            ? as === "game"
+              ? t.pair
+              : t.windowTag(desk.you)
+            : file
+              ? t.receivingFile(Math.floor((100 * file.got) / file.size))
+              : sync === "receiving"
+                ? t.receiving
+                : sync === "idle"
+                  ? t.away
+                  : t.paired;
   return (
     <>
       <button
@@ -72,12 +74,14 @@ export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signe
 
 function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Side }) {
   const t = useEditorT().pair;
-  const { desk, error, paired, sync, transport, audio } = state;
+  const { desk, error, paired, sync, transport, file, failed, big, update } = state;
   // "slow" and "budget" only refused one request, so the window stays
   const said = error && error in t.errors ? t.errors[error as keyof typeof t.errors] : undefined;
   const passing = error === "slow" || error === "budget";
   if (said && !passing) return <p className="warning">{said}</p>;
   if (!desk) return <p className="meta">{t.connecting}</p>;
+  if (update && !paired) return <p className="warning">{t.update[update]}</p>;
+  const named = (name?: string) => name || t.theSong;
   if (import.meta.env.DEV && as === "game" && !paired)
     return <GameSeat link={link} state={state} />;
   if (!paired) {
@@ -112,17 +116,26 @@ function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Si
       {!linked && <p className="meta">{t.waiting}</p>}
       {sync === "receiving" && <p className="meta">{t.arriving}</p>}
       {linked && transport.test && as === "window" && <p className="meta">{t.testing}</p>}
-      {audio &&
-        (audio.failed ? (
-          <p className="warning">{audio.failed === "none" ? t.songNone : t.songDamaged}</p>
-        ) : (
-          <label className="editor-field">
-            <span className="meta">
-              {t.song((audio.got / 2 ** 20).toFixed(1), (audio.size / 2 ** 20).toFixed(1))}
-            </span>
-            <progress value={audio.got} max={audio.size} />
-          </label>
-        ))}
+      {file && (
+        <label className="editor-field">
+          <span className="meta">
+            {t.arrivingFile(
+              named(file.name),
+              (file.got / 2 ** 20).toFixed(1),
+              (file.size / 2 ** 20).toFixed(1),
+            )}
+          </span>
+          <progress value={file.got} max={file.size} />
+        </label>
+      )}
+      {failed && (
+        <p className="warning">
+          {failed.why === "none"
+            ? t.fileNone(named(failed.name))
+            : t.fileDamaged(named(failed.name))}
+        </p>
+      )}
+      {big.length > 0 && <p className="meta">{t.tooBig(big.map(named).join(", "))}</p>}
       <div className="editor-pair-actions">
         {linked && transport.sound !== as && (
           <button type="button" className="btn" onClick={() => link.transport({ hear: true })}>
@@ -145,7 +158,7 @@ function Seat({ window, game }: { window: DeskWindow; game: boolean }) {
     window.country && new Intl.DisplayNames([locale], { type: "region" }).of(window.country);
   return (
     <p className="meta">
-      {[window.name, window.ip, country].filter(Boolean).join(" · ")}
+      {[window.name, window.ip, country].filter(Boolean).join(", ")}
       <br />
       {!game ? t.network.none : window.near ? t.network.near : t.network.far}
     </p>
@@ -181,10 +194,11 @@ function Pin({ link, tries, wrong }: { link: EditorLink; tries: number; wrong: b
 
 // the game's side, to try pairing with two windows in development
 function GameSeat({ link, state }: { link: EditorLink; state: LinkState }) {
+  const t = useEditorT().pair;
   const { desk, pin } = state;
   return (
     <>
-      <p className="editor-pair-tag">This window plays the game</p>
+      <p className="editor-pair-tag">{t.gameSeat}</p>
       {pin && <p className="editor-pair-tag num">{pin}</p>}
       <ul className="editor-pair-windows">
         {desk!.windows.map((w) => (
@@ -192,7 +206,7 @@ function GameSeat({ link, state }: { link: EditorLink; state: LinkState }) {
             <button type="button" className="editor-pick" onClick={() => link.pair(w.tag)}>
               <b>{w.tag}</b>
               <span className="meta">
-                {w.name} · {w.ip} · {w.near ? "near" : "far"}
+                {[w.name, w.ip, w.near ? t.network.near : t.network.far].join(", ")}
               </span>
             </button>
           </li>

@@ -1,51 +1,29 @@
 import { type RefObject, useEffect } from "react";
-import {
-  clone,
-  copy,
-  flipSide,
-  type Mark,
-  mirror,
-  move,
-  type Project,
-  paste,
-  readClip,
-  remove,
-  type Session,
-  selectAll,
-  snap,
-  TPB,
-  tickOf,
-} from "../../coo";
-import { type Editor, inDialog, typing, type View } from "./context";
-import { TOOLS, X_STEP } from "./lane";
+import { copy, paste, readClip, remove, snap, tickOf } from "../../coo";
+import { type Command, type Live, pressed } from "./commands";
+import { type Editor, inDialog, typing } from "./context";
 
 const ZOOM = { min: 40, max: 2000, step: 1.1 };
+/** the commands that end a gesture held from the keyboard (a hold placed with R) */
+const ENDS = new Set(["placeTap", "placeDrag", "placeFlick", "placeHold"]);
 
-type Live = {
-  s: Session;
-  doc: Project;
-  marks: Mark[];
-  start: number;
-  end: number;
-  view: View;
-  readOnly: boolean;
-  test?: number;
-};
+export const zoomed = (zoom: number, by: number) =>
+  Math.min(ZOOM.max, Math.max(ZOOM.min, zoom * by));
 
 // the keys, the wheel and the clipboard of the workspace, the handlers read `live`
 export function useKeys(
   root: RefObject<HTMLDivElement | null>,
   live: RefObject<Live>,
-  act: Pick<Editor, "clock" | "gesture" | "play" | "seek" | "tap" | "setView"> & {
+  list: Command[],
+  act: Pick<Editor, "clock" | "gesture" | "setView"> & {
     step: (by: number, size?: number) => void;
-    divide: (by: number) => void;
-    startTest: () => void;
     leave: (at: number) => void;
   },
 ) {
-  const { clock, gesture, play, seek, tap, setView, step, divide, startTest, leave } = act;
+  const { clock, gesture, setView, step, leave } = act;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the handlers read `live`, set once.
   useEffect(() => {
+    const byKey = new Map(list.flatMap((c) => c.keys.map((k) => [k, c] as const)));
     const keys = (event: KeyboardEvent) => {
       if (typing(event.target) || live.current.readOnly || inDialog(event.target)) return;
       const from = live.current.test;
@@ -56,82 +34,30 @@ export function useKeys(
         }
         return;
       }
-      // a drag previews from the document it started on: an edit under it would be undone by its next move
-      if (gesture.abort && event.key !== "Escape") return;
       // Tab moves the focus as usual once a control has it
-      if (event.key === "Tab" && event.target !== document.body) return;
-      const ctrl = event.ctrlKey || event.metaKey;
-      const { s, doc, start, end } = live.current;
-      const lines = doc.lines;
-      const at = lines.findIndex((line) => line.id === s.state.line);
-      const key =
-        (event.altKey ? "Alt+" : "") +
-        (event.key.length === 1 ? event.key.toLowerCase() : event.key);
-      const next = (by: number) =>
-        lines.length && s.select([], lines[(at + by + lines.length) % lines.length]!.id);
-      const ids = s.state.selection;
-      const beat = TPB / live.current.view.divisor;
-      const erase = () => {
-        s.commit(remove(doc, ids));
-        s.select([]);
-      };
-      const run = new Map<string, () => void>(
-        ctrl
-          ? [
-              ["z", () => (event.shiftKey ? s.redo() : s.undo())],
-              ["y", s.redo],
-              ["a", () => s.state.line && s.select(selectAll(doc, s.state.line))],
-              [
-                "d",
-                () => {
-                  const made = clone(doc, ids, beat);
-                  s.commit(made.ops);
-                  s.select(made.ids);
-                },
-              ],
-            ]
-          : [
-              [" ", () => play(!clock.playing)],
-              ["ArrowUp", () => step(clock.playing ? 4 : 1)],
-              ["ArrowDown", () => step(clock.playing ? -4 : -1)],
-              ["PageUp", () => step(1, TPB * doc.meta.bar)],
-              ["PageDown", () => step(-1, TPB * doc.meta.bar)],
-              ["Home", () => seek(start, true)],
-              ["End", () => seek(end, true)],
-              ["[", () => divide(-1)],
-              ["]", () => divide(1)],
-              ["Tab", () => next(event.shiftKey ? -1 : 1)],
-              ["p", startTest],
-              ["t", () => tap(event.timeStamp)],
-              ...TOOLS.map((tool, i): [string, () => void] => [
-                String(i + 1),
-                () => setView({ tool }),
-              ]),
-              ["q", () => setView({ above: !live.current.view.above })],
-              ["f", () => s.commit(flipSide(doc, ids))],
-              ["m", () => s.commit(mirror(doc, ids))],
-              ["Delete", erase],
-              ["Backspace", erase],
-              ["Escape", () => (gesture.abort ? gesture.abort() : s.select([]))],
-              ["Alt+ArrowUp", () => s.commit(move(doc, ids, beat))],
-              ["Alt+ArrowDown", () => s.commit(move(doc, ids, -beat))],
-              ["Alt+ArrowRight", () => s.commit(move(doc, ids, 0, X_STEP))],
-              ["Alt+ArrowLeft", () => s.commit(move(doc, ids, 0, -X_STEP))],
-            ],
-      );
-      const action = run.get(key);
-      if (!action) return;
+      if (event.code === "Tab" && event.target !== document.body) return;
+      const command = byKey.get(pressed(event));
+      // a drag previews from the document it started on: an edit under it would be undone by its next move
+      if (gesture.abort && command?.id !== "escape") {
+        if (command && gesture.finish && ENDS.has(command.id)) {
+          event.preventDefault();
+          gesture.finish();
+        }
+        return;
+      }
+      if (!command || (command.when && !command.when())) return;
       event.preventDefault();
-      action();
+      command.run(event.timeStamp);
     };
     // the panels scroll as pages do, the rest of the editor moves through the song
     const wheel = (event: WheelEvent) => {
       if ((event.target as Element).closest(".editor-panels")) return;
       event.preventDefault();
-      if (event.ctrlKey || event.metaKey) {
-        const zoom = live.current.view.zoom * ZOOM.step ** -Math.sign(event.deltaY);
-        setView({ zoom: Math.min(ZOOM.max, Math.max(ZOOM.min, zoom)) });
-      } else if (event.deltaY) step((clock.playing ? -4 : -1) * Math.sign(event.deltaY));
+      if (event.ctrlKey || event.metaKey)
+        setView({
+          zoom: zoomed(live.current.view.zoom, ZOOM.step ** -Math.sign(event.deltaY)),
+        });
+      else if (event.deltaY) step((clock.playing ? -4 : -1) * Math.sign(event.deltaY));
     };
     // the selection goes through the system clipboard as JSON text, so it crosses windows
     // the chart only changes outside a test play, a drag and the reading of the other end's project
@@ -150,7 +76,7 @@ export function useKeys(
       const { s, marks, view } = live.current;
       const { doc, line } = s.state;
       if (typing(event.target) || frozen() || !line) return;
-      const clip = readClip(event.clipboardData!.getData("text/plain"));
+      const clip = readClip(doc, event.clipboardData!.getData("text/plain"));
       if (!clip) return;
       event.preventDefault();
       const made = paste(doc, clip, snap(tickOf(marks, clock.now()), view.divisor), line);
@@ -169,6 +95,57 @@ export function useKeys(
       window.removeEventListener("cut", copying);
       window.removeEventListener("paste", pasting);
       el.removeEventListener("wheel", wheel);
+    };
+  }, []);
+}
+
+// two fingers on the lane: their spread zooms it, their middle moving up or down moves through the song. a finger's
+// gesture under way is taken back when the second one comes
+export function usePinch(
+  el: RefObject<HTMLElement | null>,
+  live: RefObject<Live>,
+  act: Pick<Editor, "clock" | "gesture" | "setView" | "seek">,
+) {
+  const { clock, gesture, setView, seek } = act;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the handlers read `live`, set once.
+  useEffect(() => {
+    const fingers = new Map<number, { x: number; y: number }>();
+    let from: { spread: number; y: number; zoom: number; at: number } | undefined;
+    const now = () => {
+      const [a, b] = [...fingers.values()] as [{ x: number; y: number }, { x: number; y: number }];
+      return { spread: Math.hypot(a.x - b.x, a.y - b.y), y: (a.y + b.y) / 2 };
+    };
+    const down = (event: PointerEvent) => {
+      if (event.pointerType !== "touch") return;
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (fingers.size !== 2) return;
+      event.stopPropagation();
+      gesture.abort?.();
+      from = { ...now(), zoom: live.current.view.zoom, at: clock.now() };
+    };
+    const moved = (event: PointerEvent) => {
+      if (!fingers.has(event.pointerId)) return;
+      fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (!from || fingers.size !== 2) return;
+      const at = now();
+      const zoom = zoomed(from.zoom, at.spread / Math.max(1, from.spread));
+      setView({ zoom });
+      seek(from.at + (at.y - from.y) / zoom);
+    };
+    const up = (event: PointerEvent) => {
+      fingers.delete(event.pointerId);
+      if (fingers.size < 2) from = undefined;
+    };
+    const area = el.current!;
+    area.addEventListener("pointerdown", down, { capture: true });
+    window.addEventListener("pointermove", moved);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+    return () => {
+      area.removeEventListener("pointerdown", down, { capture: true });
+      window.removeEventListener("pointermove", moved);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
     };
   }, []);
 }

@@ -1,15 +1,15 @@
 import { useRef, useState } from "react";
 import { exportPhc, verify } from "../../coo";
-import { covers, download, exportZip } from "../../editor/export";
+import { covers, download, exportPezZip, exportZip } from "../../editor/export";
 import type { EditorMessages } from "../../editor/messages/en";
-import { loadFile } from "../../editor/projects";
+import { FILE, loadFile } from "../../editor/projects";
 import { useEditor, useEditorT } from "./context";
 
 type Credit = keyof EditorMessages["export"]["missing"];
 
 export function Export() {
   const t = useEditorT();
-  const { state, song } = useEditor();
+  const { state, song, cover } = useEditor();
   const { doc } = state;
   const dialog = useRef<HTMLDialogElement>(null);
   const menu = useRef<HTMLDivElement>(null);
@@ -20,6 +20,15 @@ export function Export() {
     const image = await loadFile(doc.id, "cover");
     const files = image && (await covers(image));
     download(exportZip(doc, { audio: song, ...files }), `${name}.zip`, "application/zip");
+  };
+  const pez = async () => {
+    menu.current?.hidePopover();
+    const own = new Map<string, Uint8Array>();
+    for (const f of doc.files) {
+      const file = await loadFile(doc.id, FILE(f.id));
+      if (file) own.set(f.id, file.bytes);
+    }
+    download(exportPezZip(doc, { audio: song, cover, own }), `${name}.pez`, "application/zip");
   };
   const ask = () => {
     menu.current?.hidePopover();
@@ -49,6 +58,9 @@ export function Export() {
         </button>
         <button type="button" className="editor-pick" onClick={ask}>
           {t.export.zip}
+        </button>
+        <button type="button" className="editor-pick" onClick={() => void pez()}>
+          {t.export.pez}
         </button>
       </div>
       <dialog ref={dialog} closedby="any" aria-labelledby="export-heading">
