@@ -119,6 +119,13 @@ function ConstantsPage() {
             <Link to="/rks" className="btn btn-ghost">
               {t.rks.title} <Arrow />
             </Link>
+            <Link
+              to="/leaderboard"
+              search={{ fan: true, fsort: "worth" }}
+              className="btn btn-ghost"
+            >
+              {t.leaderboard.fanCharts} <Arrow />
+            </Link>
           </nav>
         </div>
         <p className="meta page-intro">{t.constants.intro}</p>

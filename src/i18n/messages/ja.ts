@@ -216,8 +216,12 @@ export const ja = {
     noPlayers: "この名前のプレイヤーはいません",
     noRanked: "まだランキングにプレイヤーがいません",
     noCharts: "まだプレイのある譜面がありません。Phigros++ でプレイして最初の一人になりましょう。",
+    points: "ポイント",
+    worth: "価値",
+    mostPlayed: "プレイ数順",
+    hardest: "難しい順",
     description:
-      "RKS 順の Phigros プレイヤーと、各譜面のベストプレイ。Phigros++ で同期しているプレイヤーのデータです。",
+      "RKS 順とポイント順の Phigros プレイヤーと、各譜面のベストプレイ。Phigros++ で同期しているプレイヤーのデータです。",
   },
   favourites: {
     star: "お気に入り",
@@ -401,6 +405,8 @@ export const ja = {
     loadError: (error: string) => `譜面を読み込めませんでした：${error}`,
     noSong: (site: string) =>
       `${site} からこの譜面の曲を取得できなかったため、リプレイをここで再生できません。`,
+    fileOnly:
+      "プレイヤーが持ち込んだ譜面の曲は phigros.tools にないため、そのリプレイはゲーム内でのみ再生できます。",
     loading: "読み込み中…",
     play: "再生",
     pause: "一時停止",

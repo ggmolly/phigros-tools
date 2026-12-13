@@ -11,10 +11,12 @@ import type {
   PlayStatus,
   ReplayInfo,
 } from "../src/plays";
+import { topics } from "../src/topics";
 import { cached, whenChanged } from "./cache";
-import { db, type Tx, taking } from "./db";
+import { db, lock, type Tx, taking } from "./db";
 import { chartOf, known } from "./game";
-import { fold, NAME, setRks } from "./players";
+import { fold, NAME, setPoints, setRks } from "./players";
+import { announce } from "./queue";
 import * as t from "./schema";
 
 export const REPLAY_DIR = "./data/replays";
@@ -126,16 +128,46 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
   return raised;
 }
 
-// counted like the game: best 27 plus the 3 best Phi charts
-async function rksOf(tx: Tx, key: Uint8Array) {
-  const rows = await tx
-    .select()
-    .from(bests)
-    .where(and(eq(bests.key, key), eq(bests.scope, 0)));
-  return calculateRanking({ songs: songsOf(rows) }, "b30").rankingScore;
+// counted like the game: best 27 plus the 3 best Phi charts. `charts` holds every best with its value
+const rankingOf = async (tx: Tx, key: Uint8Array) =>
+  calculateRanking(
+    {
+      songs: songsOf(
+        await tx
+          .select()
+          .from(bests)
+          .where(and(eq(bests.key, key), eq(bests.scope, 0))),
+      ),
+    },
+    "b30",
+  );
+
+export const updatePoints = async (tx: Tx, key: Uint8Array) =>
+  setPoints(
+    tx,
+    key,
+    (await rankingOf(tx, key)).charts.map((chart) => chart.rks),
+  );
+
+export async function updateRks(tx: Tx, key: Uint8Array) {
+  const ranked = await rankingOf(tx, key);
+  const pointed = await setPoints(
+    tx,
+    key,
+    ranked.charts.map((chart) => chart.rks),
+  );
+  return (await setRks(tx, key, ranked.rankingScore)) || pointed;
 }
 
-export const updateRks = async (tx: Tx, key: Uint8Array) => setRks(tx, key, await rksOf(tx, key));
+// everyone's points again: what charts are worth changed
+export async function repoint() {
+  for (const { key } of await db.select({ key: players.key }).from(players))
+    await db.transaction(async (tx) => {
+      await lock(tx, key);
+      await updatePoints(tx, key);
+    });
+  void announce(topics.ranking);
+}
 
 export async function addReplay(
   sha256: string,
@@ -354,21 +386,22 @@ export function passedBy(tx: Tx, song: string, level: string, from: number, to: 
     .limit(PASSED);
 }
 
-function ranked(everyone = false) {
-  const { rks, rks_at: at } = players;
+function ranked(by: "rks" | "points", everyone = false) {
+  const score = players[by];
   return db
     .select({
       key: players.key,
       fold: players.fold,
       ...NAME,
       unlisted: players.unlisted,
-      rks: sql<number>`${rks}`.as("rks"),
-      rank: sql<number>`(row_number() over (order by ${rks} desc, ${at}, ${players.key}))::int`.as(
+      rks: sql<number>`${players.rks}`.as("rks"),
+      points: sql<number>`${players.points}`.as("points"),
+      rank: sql<number>`(row_number() over (order by ${score} desc, ${players.rks_at}, ${players.key}))::int`.as(
         "rank",
       ),
     })
     .from(players)
-    .where(and(gt(rks, 0), everyone ? undefined : listed))
+    .where(and(gt(score, 0), everyone ? undefined : listed))
     .as("ranked");
 }
 
@@ -377,10 +410,11 @@ export const playerRanking = cached(async function playerRanking(
   offset: number,
   search: string,
   everyone: boolean,
+  by: "rks" | "points",
 ): Promise<PlayerRanking> {
   const [name = "", number = ""] = search.trim().split("#");
   const wanted = Number.parseInt(number, 10) || 0;
-  const all = ranked(everyone);
+  const all = ranked(by, everyone);
   const matching = (of: { fold: AnyPgColumn; number: AnyPgColumn }) =>
     and(
       like(of.fold, `%${fold(name).replace(/[\\%_]/g, "\\$&")}%`),
@@ -391,12 +425,13 @@ export const playerRanking = cached(async function playerRanking(
     db
       .select({ count: count() })
       .from(players)
-      .where(and(gt(players.rks, 0), everyone ? undefined : listed, matching(players))),
+      .where(and(gt(players[by], 0), everyone ? undefined : listed, matching(players))),
   ]);
-  const listing = rows.map(({ rank, rks, id, name, number, avatar, unlisted }) => ({
+  const listing = rows.map(({ rank, rks, points, id, name, number, avatar, unlisted }) => ({
     rank,
     player: { id, name, number, avatar },
     rks,
+    points,
     ...(unlisted && { unlisted }),
   }));
   return { count: total!.count, players: listing };

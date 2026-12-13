@@ -214,8 +214,12 @@ export const zh = {
     noPlayers: "没有玩家叫这个名字",
     noRanked: "还没有玩家上榜",
     noCharts: "还没有谱面有游玩记录。用 Phigros++ 玩一首，成为第一个。",
+    points: "积分",
+    worth: "价值",
+    mostPlayed: "最多游玩",
+    hardest: "最难",
     description:
-      "按 RKS 排名的 Phigros 玩家，以及每张谱面的最佳成绩，来自使用 Phigros++ 同步的玩家。",
+      "按 RKS 和积分排名的 Phigros 玩家，以及每张谱面的最佳成绩，来自使用 Phigros++ 同步的玩家。",
   },
   favourites: {
     star: "收藏",
@@ -387,6 +391,7 @@ export const zh = {
     chartedBy: (name: string) => `谱师：${name}`,
     loadError: (error: string) => `无法加载谱面：${error}`,
     noSong: (site: string) => `我们无法从 ${site} 获取这张谱面的歌曲，因此无法在此播放它的回放。`,
+    fileOnly: "phigros.tools 没有玩家自带谱面的歌曲，因此它的回放只能在游戏内播放。",
     loading: "加载中…",
     play: "播放",
     pause: "暂停",

@@ -70,7 +70,8 @@ function playedOn(info: ReplayInfo) {
       title: fan.title,
       artist: fan.composer,
       constant: fan.difficulty,
-      chart: `/fan/${fan.file}.phc`,
+      // the site never serves a file a player sent
+      chart: fan.site === "file" ? "" : `/fan/${fan.file}.phc`,
       background: fanFile(fan.file, "cover.jpg"),
       music: fanFile(fan.file, "song.webm"),
     };
@@ -264,7 +265,9 @@ function ReplayPage() {
         </p>
       )}
       {fan?.kept === false ? (
-        <p className="meta">{t.player.noSong(FAN_SITES[fan.site])}</p>
+        <p className="meta">
+          {fan.site === "file" ? t.player.fileOnly : t.player.noSong(FAN_SITES[fan.site])}
+        </p>
       ) : chart ? (
         <ChartPlayer
           key={id}

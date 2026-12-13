@@ -4,7 +4,7 @@ import { gameSongId, isLevel } from "../../../src/catalog";
 import { REPLAY_SIGNED, replayDomain, replayHeader, validMods } from "../../../src/coo";
 import { topics } from "../../../src/topics";
 import { signedPlayer, verifySignature } from "../../auth";
-import { addFanReplay, fanBusy, fanPlayedBy, isFan } from "../../fancharts";
+import { addFanReplay, fanBusy, fanPlayedBy, fanTitle, isFan } from "../../fancharts";
 import { note } from "../../log";
 import { announce, queueVerify } from "../../queue";
 import { addReplay, playedBy, REPLAY_DIR } from "../../replays";
@@ -35,6 +35,9 @@ export default defineHandler(async (event) => {
   // site doesn't have yet)
   if (fan ? !isFan(header) : !isLevel(header.difficulty) || /[/\\]|^\.{0,2}$/.test(song))
     throw HTTPError.status(400, "Not a ranked chart");
+  // the game sends the chart first (PUT /api/fancharts/<sha512>), then the replay again
+  if (header.site === "file" && (await fanTitle(header.hash)) === undefined)
+    throw HTTPError.status(424, "Chart not sent");
   const play = createHash("sha256").update(data).digest("hex");
   const first = await (fan ? fanPlayedBy(play) : playedBy(play));
   if (first && !Buffer.from(first.key).equals(key))

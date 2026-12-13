@@ -1,8 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
 import { Pager, Place, PlayerTag, Unlisted } from "../components/plays";
-import { Avatar, TableHead } from "../components/primitives";
-import { useT } from "../i18n";
+import { Avatar, Group, TableHead } from "../components/primitives";
+import { useFormat, useT } from "../i18n";
 import { getPlayerRanking, playerRankingPath } from "../leaderboard";
 import { useLiveData } from "../live";
 import { PLAYS_PAGE, tagNumber } from "../plays";
@@ -12,19 +12,23 @@ export const Route = createFileRoute("/leaderboard/")({
   loaderDeps: ({ search }) => ({
     page: search.page ?? 1,
     q: search.q ?? "",
+    points: search.by === "points",
   }),
   loader: ({ deps }) => getPlayerRanking({ data: deps }),
   component: Players,
 });
 
 function Players() {
-  const { page, q } = Route.useLoaderDeps();
+  const { page, q, points } = Route.useLoaderDeps();
   const ranking = useLiveData(
-    { path: playerRankingPath(page, q), topics: [topics.ranking] },
+    { path: playerRankingPath(page, q, points), topics: [topics.ranking] },
     Route.useLoaderData(),
   );
   const navigate = useNavigate({ from: Route.fullPath });
   const t = useT();
+  const format = useFormat();
+  const score = (player: { rks: number; points: number }) =>
+    points ? format.number(Math.round(player.points)) : player.rks.toFixed(2);
   // the first three stand on a podium, on the ranking's first page only: a search or a later page is a plain list
   const podium = page === 1 && !q ? ranking.players.filter((player) => player.rank <= 3) : [];
   const rest = ranking.players.slice(podium.length);
@@ -32,6 +36,24 @@ function Players() {
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">{t.leaderboard.players}</h2>
+        <Group label={t.leaderboard.players}>
+          {["RKS", t.leaderboard.points].map((label, option) => (
+            <Link
+              key={label}
+              to="."
+              search={(search) => ({
+                ...search,
+                by: option === 1 ? ("points" as const) : undefined,
+                page: undefined,
+              })}
+              className="seg-option"
+              activeOptions={{ exact: true }}
+              aria-current={points === (option === 1) || undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </Group>
         {/* uncontrolled, the search only changes once its page loaded and would undo what's being typed */}
         <input
           className="field search-field"
@@ -53,7 +75,7 @@ function Players() {
       </div>
       {podium.length > 0 && (
         <ol className="podium">
-          {podium.map(({ rank, player, rks, unlisted }) => (
+          {podium.map(({ rank, player, unlisted, ...scores }) => (
             <li key={player.id} className={`place-${rank}`}>
               <Link to="/players/$id" params={{ id: player.id }} className="podium-card arrow-link">
                 <span className="podium-place">
@@ -65,7 +87,7 @@ function Players() {
                   <span className="meta">#{tagNumber(player.number)}</span>
                 </span>
                 {unlisted && <Unlisted />}
-                <span className="podium-rks">{rks.toFixed(2)}</span>
+                <span className="podium-rks">{score(scores)}</span>
                 <Arrow />
               </Link>
             </li>
@@ -75,7 +97,7 @@ function Players() {
       {rest.length > 0 && (
         <div className="chart-stats-scroll">
           <table className="song-diff-table">
-            <TableHead names={["#", t.song.player, "RKS"]} />
+            <TableHead names={["#", t.song.player, points ? t.leaderboard.points : "RKS"]} />
             <tbody>
               {rest.map((player) => (
                 <tr key={player.player.id}>
@@ -83,7 +105,7 @@ function Players() {
                   <td>
                     <PlayerTag player={player.player}>{player.unlisted && <Unlisted />}</PlayerTag>
                   </td>
-                  <td className="num">{player.rks.toFixed(2)}</td>
+                  <td className="num">{score(player)}</td>
                 </tr>
               ))}
             </tbody>

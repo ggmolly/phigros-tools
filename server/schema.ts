@@ -44,10 +44,16 @@ export const players = pgTable(
     unlisted: boolean().notNull().default(false),
     rks: doublePrecision().notNull().default(0),
     rks_at: ms().notNull().default(0),
+    points: doublePrecision().notNull().default(0),
     created: ms().notNull(),
     seen: ms().notNull().default(0),
   },
-  (t) => [unique().on(t.fold, t.number), index().on(t.rks.desc(), t.rks_at), index().on(t.seen)],
+  (t) => [
+    unique().on(t.fold, t.number),
+    index().on(t.rks.desc(), t.rks_at),
+    index().on(t.points.desc()),
+    index().on(t.seen),
+  ],
 );
 
 // the time of each key's last signed request, which only goes forward against replays (server/auth.ts)
@@ -192,6 +198,7 @@ export const fan_charts = pgTable(
     charter: text().notNull(),
     level: text().notNull(),
     difficulty: doublePrecision().notNull(),
+    worth: doublePrecision(),
     cover: text().notNull(),
     fold: text().notNull(),
     hidden: boolean().notNull().default(false),

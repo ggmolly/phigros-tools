@@ -5,8 +5,13 @@ import { type Play, ranking, rankingPath } from "./plays";
 
 // a fan chart is one of PhiZone or Phira a player sent a replay of, or of a Phigros++ custom chapter (`phigrospp`,
 // data/chapters). the site keeps its text and links, and what its player shows a replay of it with (/fan/,
-// server/fancharts.ts)
-export const FAN_SITES = { phizone: "PhiZone", phira: "Phira", phigrospp: "Phigros++" } as const;
+// server/fancharts.ts), or a file a player's own chapter brought (`file`), which the site only judges on
+export const FAN_SITES = {
+  phizone: "PhiZone",
+  phira: "Phira",
+  phigrospp: "Phigros++",
+  file: "File",
+} as const;
 // a level the game doesn't have is played as SP
 export const FAN_LEVELS: string[] = LEVELS;
 export type FanSite = keyof typeof FAN_SITES;
@@ -22,6 +27,9 @@ export interface FanChart {
   charter: string;
   level: string;
   difficulty: number;
+  // what it's worth in points at 100%: its chapter's constant, else its computed difficulty. null until the site
+  // computed it
+  worth: number | null;
   // its picture on its site, "" without one
   cover: string;
 }
@@ -122,6 +130,7 @@ export const FANS_PAGE = 30;
 
 /** a chart's page on its site, a custom chapter's being its song's here */
 export function fanSource({ site, chart }: Pick<FanChart, "site" | "chart">) {
+  if (site === "file") return undefined;
   if (site === "phigrospp") {
     const song = customOfChart(chart);
     return song ? songPath(song) : "/charts";
@@ -134,18 +143,21 @@ export function fanSource({ site, chart }: Pick<FanChart, "site" | "chart">) {
 // a chart's difficulty, "?" for one that has none (the April Fools charts)
 export const fanDifficulty = (difficulty: number) => (difficulty ? difficulty.toFixed(1) : "?");
 
+export const fanWorth = (worth: number | null) => (worth ? worth.toFixed(1) : "-");
+
 // Phira's pictures are large, it serves a small one next to each
 export const fanThumb = ({ site, cover }: Pick<FanChart, "site" | "cover">) =>
   cover && site === "phira" ? `${cover}.thumbnail` : cover;
 
-export const fanChartsPath = (page: number, q: string) => rankingPath("/api/fancharts", page, 0, q);
+export const fanChartsPath = (page: number, q: string, hardest = false) =>
+  rankingPath("/api/fancharts", page, 0, q) + (hardest ? "&sort=worth" : "");
 
 export const fanPlaysPath = (id: string, page: number) =>
   rankingPath(`/api/fancharts/${encodeURIComponent(id)}`, page, 0);
 
 export const getFanCharts = createServerFn({ method: "GET" })
-  .validator((search: { q: string; page: number }) => search)
-  .handler(({ data }) => ranking<FanCharts>(fanChartsPath(data.page, data.q)));
+  .validator((search: { q: string; page: number; hardest: boolean }) => search)
+  .handler(({ data }) => ranking<FanCharts>(fanChartsPath(data.page, data.q, data.hardest)));
 
 export const getFanPlays = createServerFn({ method: "GET" })
   .validator((search: { id: string; page: number }) => search)

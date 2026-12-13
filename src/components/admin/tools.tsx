@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { FAN_SITES, fanSource } from "../../fancharts";
+import { FAN_SITES, fanSource, fanWorth } from "../../fancharts";
 import { SITE } from "../../site";
 import { REPLAYS, STATUSES, why } from "./game";
 import {
@@ -203,21 +203,27 @@ function FanCharts() {
           { name: "Chart", of: (chart) => chart.title },
           { name: "Charter", of: (chart) => chart.charter },
           { name: "Site", of: (chart) => FAN_SITES[chart.site] },
+          { name: "Worth", of: (chart) => fanWorth(chart.worth) },
           { name: "Hidden", of: (chart) => (chart.hidden ? "Hidden" : "") },
         ]}
-        more={(chart) => (
-          <p className="admin-acts">
-            <Link to="/leaderboard/fan/$id" params={{ id: chart.board }}>
-              Leaderboard
-            </Link>
-            <a href={fanSource(chart)} rel="noreferrer" target="_blank">
-              On its site
-            </a>
-            <Act what={chart.hidden ? "showFan" : "hideFan"} text={chart.board} then={again}>
-              {chart.hidden ? "Show it" : "Hide it"}
-            </Act>
-          </p>
-        )}
+        more={(chart) => {
+          const source = fanSource(chart);
+          return (
+            <p className="admin-acts">
+              <Link to="/leaderboard/fan/$id" params={{ id: chart.board }}>
+                Leaderboard
+              </Link>
+              {source && (
+                <a href={source} rel="noreferrer" target="_blank">
+                  On its site
+                </a>
+              )}
+              <Act what={chart.hidden ? "showFan" : "hideFan"} text={chart.board} then={again}>
+                {chart.hidden ? "Show it" : "Hide it"}
+              </Act>
+            </p>
+          );
+        }}
         empty="No fan chart has a replay yet."
       />
     </Panel>

@@ -1,6 +1,7 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { HTTPError } from "nitro/h3";
+import { chartRks, pointsOf } from "../src/metrics";
 import type { PlayerName } from "../src/plays";
 import { ROLES, type Role } from "../src/roles";
 import { cached, DAY, whenChanged } from "./cache";
@@ -169,5 +170,27 @@ export async function setRks(tx: Tx, key: Uint8Array, rks: number) {
     });
   // sent before the transaction ends: if it fails, the bot's count stays wrong until it reads the totals again
   if (row?.counted) void addTotals({ players: row.counted });
+  return !!row?.moved;
+}
+
+// the fan charts that pay points: shown, and worth something
+export const paying = and(eq(t.fan_charts.hidden, false), gt(t.fan_charts.worth, 0));
+
+// `official` are the values of the bests on the game's charts, those on fan charts are read here, each on the
+// file it was played on
+export async function setPoints(tx: Tx, key: Uint8Array, official: number[]) {
+  const { fan_bests, fan_charts, fan_replays, players } = t;
+  const fans = await tx
+    .select({ accuracy: fan_bests.accuracy, worth: fan_charts.worth })
+    .from(fan_bests)
+    .innerJoin(fan_replays, eq(fan_replays.sha256, fan_bests.sha256))
+    .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
+    .where(and(eq(fan_bests.key, key), paying));
+  const points = pointsOf([...official, ...fans.map((fan) => chartRks(fan.accuracy, fan.worth!))]);
+  const [row] = await tx
+    .update(players)
+    .set({ points })
+    .where(eq(players.key, key))
+    .returning({ moved: sql<boolean>`old.points <> new.points` });
   return !!row?.moved;
 }

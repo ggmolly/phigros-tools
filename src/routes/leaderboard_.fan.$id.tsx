@@ -10,6 +10,7 @@ import {
   fanPlaysPath,
   fanSource,
   fanThumb,
+  fanWorth,
   getFanPlays,
 } from "../fancharts";
 import { useT } from "../i18n";
@@ -57,6 +58,7 @@ function FanPage() {
   const site = FAN_SITES[chart.site];
   // a custom chapter's chart goes back to its song
   const song = chart.site === "phigrospp" ? customOfChart(chart.chart) : undefined;
+  const source = fanSource(chart);
   return (
     <Page>
       <div className="chart-player-bar">
@@ -78,11 +80,11 @@ function FanPage() {
           </h1>
           <p className="meta">
             {chart.composer} · {chart.level} {fanDifficulty(chart.difficulty)} ·{" "}
-            {t.player.chartedBy(chart.charter)}
-            {!song && (
+            {t.leaderboard.worth} {fanWorth(chart.worth)} · {t.player.chartedBy(chart.charter)}
+            {!song && source && (
               <>
                 {" · "}
-                <a href={fanSource(chart)} className="text-link" rel="noreferrer" target="_blank">
+                <a href={source} className="text-link" rel="noreferrer" target="_blank">
                   {t.leaderboard.fanOn(site)}
                 </a>
               </>

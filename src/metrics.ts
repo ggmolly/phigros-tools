@@ -45,6 +45,10 @@ export function chartRks(accuracy: number, constant: number): number {
   return constant * ((accuracy - 55) / 45) ** 2;
 }
 
+// every best's value from the best down, each worth 0.95 of the one before
+export const pointsOf = (values: number[]) =>
+  100 * values.sort((a, b) => b - a).reduce((sum, value, place) => sum + value * 0.95 ** place, 0);
+
 function accuracyForRks(rks: number, constant: number): number | undefined {
   if (constant <= 0 || rks < 0 || rks > constant) return undefined;
   if (rks === 0) return 70;

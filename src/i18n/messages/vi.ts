@@ -219,8 +219,12 @@ export const vi = {
     noRanked: "Chưa có người chơi nào được xếp hạng",
     noCharts:
       "Chưa có chart nào có lượt chơi. Hãy chơi một chart với Phigros++ để là người đầu tiên.",
+    points: "Điểm",
+    worth: "Giá trị",
+    mostPlayed: "Chơi nhiều nhất",
+    hardest: "Khó nhất",
     description:
-      "Người chơi Phigros xếp theo RKS và lượt chơi tốt nhất của từng chart, từ những người đồng bộ bằng Phigros++.",
+      "Người chơi Phigros xếp theo RKS và theo điểm, cùng lượt chơi tốt nhất của từng chart, từ những người đồng bộ bằng Phigros++.",
   },
   favourites: {
     star: "Yêu thích",
@@ -401,6 +405,8 @@ export const vi = {
     loadError: (error: string) => `Không tải được chart: ${error}`,
     noSong: (site: string) =>
       `Chúng tôi không lấy được bài hát của chart này từ ${site}, nên không thể phát replay của nó ở đây.`,
+    fileOnly:
+      "phigros.tools không có bài hát của chart do người chơi mang đến, nên replay của nó chỉ phát được trong game.",
     loading: "Đang tải…",
     play: "Phát",
     pause: "Tạm dừng",

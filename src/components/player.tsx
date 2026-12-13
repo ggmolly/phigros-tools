@@ -124,6 +124,15 @@ export function Card({
           }
         />
         <Stat
+          label={t.leaderboard.points}
+          value={Math.round(profile.points)}
+          total={
+            profile.unlisted || !profile.pointsRank
+              ? undefined
+              : ` #${format.number(profile.pointsRank)}`
+          }
+        />
+        <Stat
           label={t.profile.accuracy}
           value={stats.accuracy === null ? "-" : `${stats.accuracy.toFixed(2)}%`}
         />
@@ -277,6 +286,7 @@ function List<T>({
   first,
   load,
   className,
+  head,
   row,
 }: {
   title: string;
@@ -284,7 +294,8 @@ function List<T>({
   first: Page<T>;
   load: (offset: number) => Promise<Page<T>>;
   className: string;
-  row: (item: T) => React.ReactNode;
+  head?: React.ReactNode;
+  row: (item: T, place: number) => React.ReactNode;
 }) {
   // a live update brings a new profile: start again from its first page
   const pages = usePages(profile, first, load);
@@ -293,6 +304,7 @@ function List<T>({
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">{title}</h2>
+        {head}
       </div>
       <ol className={`profile-list ${className}`}>{pages.shown.items.map(row)}</ol>
       <ShowMore pages={pages} />
@@ -307,23 +319,51 @@ const slice = <T,>(items: T[], offset: number, limit: number): Page<T> => ({
 
 export function TopPlays({ profile }: { profile: PlayerProfile }) {
   const t = useT();
+  const [points, setPoints] = useState(false);
+  // what points count: the bests RKS reads, and those on the fan charts that pay
+  const plays = points
+    ? [
+        ...profile.top.filter((play) => play.status !== "declared" && play.rks > 0),
+        ...profile.fanTop,
+      ].sort((a, b) => b.rks - a.rks)
+    : profile.top;
   return (
     <List
+      key={points ? "points" : "rks"}
       title={t.profile.topPlays}
       profile={profile}
-      first={slice(profile.top, 0, LIST_FIRST)}
-      load={async (offset) => slice(profile.top, offset, LIST_MORE)}
+      first={slice(plays, 0, LIST_FIRST)}
+      load={async (offset) => slice(plays, offset, LIST_MORE)}
       className="profile-top"
-      row={(play) => (
+      head={
+        <Group label={t.profile.topPlays}>
+          {["RKS", t.leaderboard.points].map((label, option) => (
+            <button
+              key={label}
+              type="button"
+              className="seg-option"
+              aria-pressed={points === (option === 1)}
+              onClick={() => setPoints(option === 1)}
+            >
+              {label}
+            </button>
+          ))}
+        </Group>
+      }
+      row={(play, place) => (
         <li
           key={`${play.song}:${play.level}:${play.status}`}
-          className={play.counted ? undefined : "profile-uncounted"}
+          className={points || play.counted ? undefined : "profile-uncounted"}
         >
           <ChartName chart={play} />
           <Result play={play} />
           <span className="num">
             {play.rks.toFixed(2)}
-            {play.counted && <span className="meta"> +{(play.rks / 30).toFixed(3)}</span>}
+            {points ? (
+              <span className="meta"> +{Math.round(100 * play.rks * 0.95 ** place)}</span>
+            ) : (
+              play.counted && <span className="meta"> +{(play.rks / 30).toFixed(3)}</span>
+            )}
           </span>
           <span className="meta">
             <PlayStatusLabel status={play.status} />

@@ -219,8 +219,12 @@ export const id = {
     noRanked: "Belum ada pemain yang diperingkat",
     noCharts:
       "Belum ada chart yang dimainkan. Mainkan satu dengan Phigros++ untuk jadi yang pertama.",
+    points: "Poin",
+    worth: "Nilai",
+    mostPlayed: "Paling banyak dimainkan",
+    hardest: "Paling sulit",
     description:
-      "Pemain Phigros diurutkan menurut RKS dan permainan terbaik di setiap chart, dari pemain yang menyinkronkan dengan Phigros++.",
+      "Pemain Phigros diurutkan menurut RKS dan menurut poin, serta permainan terbaik di setiap chart, dari pemain yang menyinkronkan dengan Phigros++.",
   },
   favourites: {
     star: "Favoritkan",
@@ -403,6 +407,8 @@ export const id = {
     loadError: (error: string) => `Gagal memuat chart: ${error}`,
     noSong: (site: string) =>
       `Kami tidak bisa mengambil lagu chart ini dari ${site}, jadi replay-nya tidak bisa diputar di sini.`,
+    fileOnly:
+      "phigros.tools tidak punya lagu untuk chart yang dibawa pemain, jadi replay-nya hanya bisa diputar di dalam game.",
     loading: "Memuat…",
     play: "Putar",
     pause: "Jeda",

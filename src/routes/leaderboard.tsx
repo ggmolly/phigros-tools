@@ -12,7 +12,7 @@ import {
   ScopeSwitch,
 } from "../components/plays";
 import { Difficulty, Group, TableHead } from "../components/primitives";
-import { FANS_PAGE, type FanCharts, fanChartsPath, getFanCharts } from "../fancharts";
+import { FANS_PAGE, type FanCharts, fanChartsPath, fanWorth, getFanCharts } from "../fancharts";
 import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
 import { type ChartCount, chartCountsPath, getChartCounts } from "../plays";
@@ -29,16 +29,25 @@ export const Route = createFileRoute("/leaderboard")({
     fan: v.fallback(v.optional(v.boolean()), undefined),
     fq: v.fallback(v.optional(v.string()), undefined),
     fpage: RankingSearch.entries.page,
+    // the hardest fan charts first
+    fsort: v.fallback(v.optional(v.literal("worth")), undefined),
+    // the players by points (leaderboard.index.tsx)
+    by: v.fallback(v.optional(v.literal("points")), undefined),
   }),
   loaderDeps: ({ search }) => ({
     verified: search.verified ?? false,
     fan: search.fan ?? false,
     fq: search.fq ?? "",
     fpage: search.fpage ?? 1,
+    hardest: search.fsort === "worth",
   }),
   loader: async ({ deps }): Promise<{ charts: ChartCount[] } | { fans: FanCharts }> =>
     deps.fan
-      ? { fans: await getFanCharts({ data: { q: deps.fq, page: deps.fpage } }) }
+      ? {
+          fans: await getFanCharts({
+            data: { q: deps.fq, page: deps.fpage, hardest: deps.hardest },
+          }),
+        }
       : { charts: await getChartCounts({ data: deps.verified }) },
   staleTime: 60_000,
   head: ({ match }) => {
@@ -80,8 +89,33 @@ function Kind({ fan }: { fan: boolean }) {
   );
 }
 
+// the fan charts most played first, or the hardest
+function Order({ hardest }: { hardest: boolean }) {
+  const t = useT();
+  return (
+    <Group label={t.leaderboard.worth}>
+      {[t.leaderboard.mostPlayed, t.leaderboard.hardest].map((label, option) => (
+        <Link
+          key={label}
+          to="."
+          search={(search) => ({
+            ...search,
+            fsort: option === 1 ? ("worth" as const) : undefined,
+            fpage: undefined,
+          })}
+          className="seg-option"
+          activeOptions={{ exact: true }}
+          aria-current={hardest === (option === 1) || undefined}
+        >
+          {label}
+        </Link>
+      ))}
+    </Group>
+  );
+}
+
 function Fans({ fans }: { fans: FanCharts }) {
-  const { fq, fpage } = Route.useLoaderDeps();
+  const { fq, fpage, hardest } = Route.useLoaderDeps();
   const navigate = useNavigate({ from: Route.fullPath });
   const t = useT();
   const format = useFormat();
@@ -90,6 +124,7 @@ function Fans({ fans }: { fans: FanCharts }) {
       <div className="panel-head">
         <h2 className="panel-title">{t.tabs.charts}</h2>
         <Kind fan />
+        <Order hardest={hardest} />
         {/* uncontrolled, the search only changes once its page loaded and would undo what's being typed */}
         <input
           className="field search-field"
@@ -111,7 +146,9 @@ function Fans({ fans }: { fans: FanCharts }) {
       </div>
       <div className="chart-stats-scroll">
         <table className="song-diff-table">
-          <TableHead names={[t.song.difficulty, t.charts.song, t.leaderboard.players]} />
+          <TableHead
+            names={[t.song.difficulty, t.charts.song, t.leaderboard.worth, t.leaderboard.players]}
+          />
           <tbody>
             {fans.charts.map((chart) => (
               <tr key={chart.board}>
@@ -121,6 +158,7 @@ function Fans({ fans }: { fans: FanCharts }) {
                 <td>
                   <FanLink chart={chart} />
                 </td>
+                <td className="num">{fanWorth(chart.worth)}</td>
                 <td className="num">{format.number(chart.players)}</td>
               </tr>
             ))}
@@ -186,11 +224,11 @@ function Charts({ charts }: { charts: ChartCount[] }) {
 }
 
 function LeaderboardPage() {
-  const { verified, fan, fq, fpage } = Route.useLoaderDeps();
+  const { verified, fan, fq, fpage, hardest } = Route.useLoaderDeps();
   const loaded = Route.useLoaderData();
   const listed = useLiveData(
     fan
-      ? { path: fanChartsPath(fpage, fq), topics: ["fan:*", topics.ranking] }
+      ? { path: fanChartsPath(fpage, fq, hardest), topics: ["fan:*", topics.ranking] }
       : { path: chartCountsPath(verified), topics: ["chart:*", topics.ranking] },
     loaded,
     (raw: ChartCount[] | FanCharts, current) =>

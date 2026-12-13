@@ -1003,6 +1003,11 @@
    "anchor": "phigrospp-charts-source-id-level"
   },
   {
+   "name": "phigrospp.charts.publish(id, level, done)",
+   "page": "mod-api/cosmetics",
+   "anchor": "phigrospp-charts-publish-id-level-done"
+  },
+  {
    "name": "phigrospp.charts.has(id, level, hash?)",
    "page": "mod-api/cosmetics",
    "anchor": "phigrospp-charts-has-id-level-hash"
@@ -2418,6 +2423,37 @@
       },
       {
        "text": " reads it back."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "A chapter with "
+      },
+      {
+       "code": true,
+       "text": "boards = true"
+      },
+      {
+       "text": " ranks its plays on phigros.tools without a site: before a chart's first replay the game sends its "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " (never its song or cover), which the server judges replays on and never serves. Its leaderboard shows in the game at once, and on phigros.tools, where it pays points, once an admin showed it. A "
+      },
+      {
+       "code": true,
+       "text": "private"
+      },
+      {
+       "text": " chapter can't have boards."
       }
      ]
     },
@@ -9058,7 +9094,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays and activity of the player's page, never in their RKS or in their stats. A chart downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs."
+       "text": "A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays and activity of the player's page, never in their RKS or in their stats. They count in the player's points, the second ranking of phigros.tools: every best on the game's charts and on fan charts, each valued like an RKS chart ("
+      },
+      {
+       "code": true,
+       "text": "chartRks(accuracy, worth)"
+      },
+      {
+       "text": "), the best first, each next one 0.95 of the one before, times 100. A fan chart's worth is computed from its notes on the scale of the game's constants, whatever its site says, so charts with the same notes but other lines may be worth differently. Nostalgia's charts are worth nothing. A chart downloaded before Phigros++ 1.4.0 shows Update: downloading it again gives it the hash a leaderboard needs."
       }
      ]
     },
@@ -24207,7 +24250,21 @@
        "text": "private"
       },
       {
-       "text": " chapter's plays are never told to anyone (friends, phigros.tools). "
+       "text": " chapter's plays are never told to anyone (friends, phigros.tools). A chapter with "
+      },
+      {
+       "code": true,
+       "text": "boards = true"
+      },
+      {
+       "text": " ranks its plays on phigros.tools, which gets each chart's "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " (never its song or cover) to judge them: its board shows in the game at once, and on the site once an admin showed it. "
       },
       {
        "code": true,
@@ -24404,7 +24461,21 @@
        "text": "Fan charts"
       },
       {
-       "text": "): the site, the chart's id there and the sha-512 (hex) of its file as published. Its plays rank on its leaderboard of phigros.tools."
+       "text": "): the site, the chart's id there and the sha-512 (hex) of its file as published. Its plays rank on its leaderboard of phigros.tools. A chart of a chapter with "
+      },
+      {
+       "code": true,
+       "text": "boards = true"
+      },
+      {
+       "text": " is its own source: site "
+      },
+      {
+       "code": true,
+       "text": "file"
+      },
+      {
+       "text": ", its id and hash both the sha-512 of its file."
       }
      ]
     },
@@ -24471,6 +24542,99 @@
        "code": true,
        "text": "{ site: string, id: string, hash: string }?"
       }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.charts.publish(id, level, done)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Sends the chart of a chapter with "
+      },
+      {
+       "code": true,
+       "text": "boards = true"
+      },
+      {
+       "text": " to phigros.tools, which judges its replays on it. Phigros++ does it when phigros.tools asks for it before the chart's first replay."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.charts.publish(\"MyPack_Song_Composer\", \"IN\", function(status) print(status) end) --> 200",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "level"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Difficulty"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "done"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(status: integer, body: string)"
+        }
+       ],
+       []
+      ]
      ]
     },
     {

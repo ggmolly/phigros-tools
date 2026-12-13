@@ -15,7 +15,7 @@ import {
 } from "../src/plays";
 import { cached, DAY, today, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
-import { FAN, fanRecent, fanShown } from "./fancharts";
+import { FAN, fanRecent, fanShown, fanTop } from "./fancharts";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
 import { listed, placeOf, proven } from "./replays";
@@ -202,7 +202,7 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
   const found = await pageOf(id);
   if (!found) return undefined;
   const { row, profile } = found;
-  const rank = await rankOf(id);
+  const [rank, pointsRank] = await Promise.all([rankOf(id, "rks"), rankOf(id, "points")]);
   // the worker keeps a day hourly (snapshotHistory), today's point follows the RKS shown above it
   const days = [...profile.history];
   const day = today();
@@ -210,13 +210,13 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
     if (days.at(-1)?.day === day) days.pop();
     days.push({ day, rks: row.rks, rank });
   }
-  return { ...profile, rank, history: days };
+  return { ...profile, rank, pointsRank, history: days };
 }
 
-// the place among listed players by RKS, the earliest to reach it first, as ranked() numbers them
-const rankOf = cached(async (id: string) => {
+// the place among listed players by RKS or points, the earliest to reach it first, as ranked() numbers them
+const rankOf = cached(async (id: string, by: "rks" | "points") => {
   const row = (await pageOf(id))?.row;
-  if (!row || row.unlisted || row.rks <= 0) return null;
+  if (!row || row.unlisted || row[by] <= 0) return null;
   const [{ above }] = await db
     .select({ above: count() })
     .from(players)
@@ -224,9 +224,9 @@ const rankOf = cached(async (id: string) => {
       and(
         listed,
         or(
-          gt(players.rks, row.rks),
+          gt(players[by], row[by]),
           and(
-            eq(players.rks, row.rks),
+            eq(players[by], row[by]),
             or(
               lt(players.rks_at, row.rks_at),
               and(eq(players.rks_at, row.rks_at), lt(players.key, row.key)),
@@ -242,7 +242,7 @@ const rankOf = cached(async (id: string) => {
 const pageOf = cached(async (id: string) => {
   const [row] = await db.select().from(players).where(eq(players.id, id));
   if (!row) return undefined;
-  const [played, typed, days, [totals], recent, activity, summary] = await Promise.all([
+  const [played, typed, days, [totals], recent, activity, summary, fans] = await Promise.all([
     db
       .select({ best: bests, status: replays.status, timing: replays.timing })
       .from(bests)
@@ -272,6 +272,7 @@ const pageOf = cached(async (id: string) => {
     recentPlays(row.key, 0, LIST_FIRST),
     activities(row.key, 0, LIST_FIRST),
     savedSummary(id),
+    fanTop(row.key),
   ]);
   const top = [
     ...played.map(({ best, status, timing }) => ({ ...best, status, timing })),
@@ -311,12 +312,13 @@ const pageOf = cached(async (id: string) => {
   for (const best of ranked.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted = true;
   // the game's own summary of the uploaded save
   const saved = summary && decodeSummary(summary);
-  const profile: Omit<PlayerProfile, "rank"> = {
+  const profile: Omit<PlayerProfile, "rank" | "pointsRank"> = {
     player: { id: row.id, name: row.name, number: row.number, avatar: row.avatar },
     roles: rolesOf(row.key),
     intro: row.intro,
     background: row.background,
     rks: row.rks,
+    points: row.points,
     unlisted: row.unlisted,
     joined: row.created,
     seen: Math.max(row.seen, row.created),
@@ -328,6 +330,7 @@ const pageOf = cached(async (id: string) => {
     },
     progress: saved ? { challenge: saved.challengeModeRank, levels: saved.counts } : null,
     top,
+    fanTop: fans,
     recent,
     activity,
     history: days.reverse(),

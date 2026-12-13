@@ -19,7 +19,16 @@ import { challenging, expireChallenges, type Settled, settle, settleFan } from "
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
-import { countFan, fanChart, fanPath, fanTitle, keepFans, pendingFan } from "./fancharts";
+import {
+  countFan,
+  dropUnplayed,
+  fanChart,
+  fanPath,
+  fanTitle,
+  keepFans,
+  pendingFan,
+  reworth,
+} from "./fancharts";
 import { chartOf, followGame, GAME_DIR, loadGame } from "./game";
 import { refreshIos } from "./ios";
 import { flush, log } from "./log";
@@ -40,7 +49,7 @@ import {
   RIVALS,
   VERIFY_QUEUE,
 } from "./queue";
-import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
+import { chartPlace, countReplay, passedBy, REPLAY_DIR, repoint, updatePoints } from "./replays";
 import { fan_replays, match_plays, players, replays } from "./schema";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
@@ -194,14 +203,16 @@ async function verifyFan(sha256: string) {
     ? { recorded: judged.recorded, replayed: judged.replayed }
     : { reason: refused };
   const same = judged?.same === true && board !== undefined;
-  const beaten = await db.transaction(async (tx) => {
+  const { beaten, moved } = await db.transaction(async (tx) => {
     await lock(tx, row.key);
     const settled = await tx
       .update(fan_replays)
       .set({ status, result, timing: judged?.timing })
       .where(and(eq(fan_replays.sha256, sha256), eq(fan_replays.status, "pending")))
       .returning({ sha256: fan_replays.sha256 });
-    return settled.length && same ? countFan(tx, row, board, header) : [];
+    if (!settled.length || !same) return { beaten: [], moved: false };
+    const beaten = await countFan(tx, row, board, header);
+    return { beaten, moved: await updatePoints(tx, row.key) };
   });
   const { site, chart, id: song, difficulty: level, score, hash: file } = header;
   if (beaten.length)
@@ -212,6 +223,8 @@ async function verifyFan(sha256: string) {
     );
   await challenged(sha256, same, same ? await settleFan(sha256) : []);
   if (same) void announce(topics.fan(board));
+  if (moved) void announce(topics.ranking);
+  if (same) void announce(topics.player(playerId(row.key)));
   log.info("fan.judged", { sha256, player: playerId(row.key), site, chart, status, ...result });
 }
 
@@ -284,9 +297,13 @@ const attempt = (sha256: string) =>
 
 // written hourly so the day's last value stays
 const hourly = () =>
-  Promise.all([snapshotHistory(), snapshotSeen(), expireEvents(), expireChallenges()]).catch(
-    (error) => log.error("hourly.failed", { error }),
-  );
+  Promise.all([
+    snapshotHistory(),
+    snapshotSeen(),
+    expireEvents(),
+    expireChallenges(),
+    dropUnplayed(),
+  ]).catch((error) => log.error("hourly.failed", { error }));
 void hourly();
 setInterval(hourly, HOUR);
 
@@ -375,11 +392,17 @@ const redrain = (taken: Parameters<typeof deadLetters>[0]) =>
   deadLetters(taken)
     .then(drain)
     .catch((error) => log.error("drain.failed", { error }));
-followGame(() => redrain(() => true));
+// a game update changes constants, a published chapter its difficulties
+const rerate = follow("points", () => reworth().then(repoint));
+followGame(() => {
+  void redrain(() => true);
+  void rerate();
+});
 // the fan replays already dead start their retries
 for (const { letter } of await deadLetters())
   if (letter.sha256.startsWith("fan:")) retryFan(letter.sha256);
 void follow("fan charts", keepFans)();
+void rerate();
 // the next replay is only handed over once this one is acked
 await channel.consume(VERIFY_QUEUE, (message) => {
   if (message) void attempt(message.content.toString()).then(() => channel.ack(message));

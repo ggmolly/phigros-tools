@@ -217,8 +217,12 @@ export const ko = {
     noRanked: "아직 순위에 오른 플레이어가 없습니다",
     noCharts:
       "아직 플레이 기록이 있는 채보가 없습니다. Phigros++로 플레이해서 첫 번째가 되어 보세요.",
+    points: "포인트",
+    worth: "가치",
+    mostPlayed: "많이 플레이한 순",
+    hardest: "어려운 순",
     description:
-      "RKS 순 Phigros 플레이어 순위와 각 채보의 최고 기록입니다. Phigros++로 동기화하는 플레이어의 기록입니다.",
+      "RKS 순과 포인트 순 Phigros 플레이어 순위와 각 채보의 최고 기록입니다. Phigros++로 동기화하는 플레이어의 기록입니다.",
   },
   favourites: {
     star: "즐겨찾기",
@@ -400,6 +404,8 @@ export const ko = {
     loadError: (error: string) => `채보를 불러오지 못했습니다: ${error}`,
     noSong: (site: string) =>
       `${site}에서 이 채보의 곡을 가져오지 못해 리플레이를 여기서 재생할 수 없습니다.`,
+    fileOnly:
+      "플레이어가 가져온 채보의 곡은 phigros.tools에 없어서 리플레이는 게임 안에서만 재생할 수 있습니다.",
     loading: "불러오는 중…",
     play: "재생",
     pause: "일시정지",

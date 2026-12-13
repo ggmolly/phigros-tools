@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { defineHandler } from "nitro/h3";
 import { game } from "../../src/game";
-import { FAN_DIR } from "../fancharts";
+import { FAN_DIR, fanServed } from "../fancharts";
 import { serveFile, unescaped } from "../files";
 import { GAME_DIR } from "../game";
 
@@ -13,11 +13,14 @@ const FAN_FILES =
 // fonts that aren't the song titles'
 const GAME_FILES = /^\/(covers|music|chart-data|avatars|fonts\/card)\/|^\/chart-similarity\.bin$/;
 
-export default defineHandler((event) => {
+export default defineHandler(async (event) => {
   const { pathname, searchParams } = new URL(event.req.url);
   if (event.req.method !== "GET") return;
+  // a hidden board's files and those a player sent fall through to a 404
   if (FAN_FILES.test(pathname))
-    return serveFile(FAN_DIR, pathname.slice("/fan/".length), event.req, true);
+    return (await fanServed(pathname.slice(5, 133)))
+      ? serveFile(FAN_DIR, pathname.slice("/fan/".length), event.req, true)
+      : undefined;
   if (!GAME_FILES.test(pathname)) return;
   const path = unescaped(pathname.slice(1));
   // gameFile names the game's files by the folder they came from (src/game.ts)

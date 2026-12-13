@@ -218,8 +218,12 @@ export const de = {
     noPlayers: "Kein Spieler hat diesen Namen",
     noRanked: "Noch kein Spieler in der Rangliste",
     noCharts: "Noch kein Chart hat Spiele. Spiel eins mit Phigros++, um der Erste zu sein.",
+    points: "Punkte",
+    worth: "Wert",
+    mostPlayed: "Meistgespielt",
+    hardest: "Am schwersten",
     description:
-      "Phigros-Spieler nach RKS geordnet und die besten Runs jedes Charts, von Spielern, die mit Phigros++ synchronisieren.",
+      "Phigros-Spieler nach RKS und nach Punkten geordnet und die besten Runs jedes Charts, von Spielern, die mit Phigros++ synchronisieren.",
   },
   favourites: {
     star: "Favorit",
@@ -406,6 +410,8 @@ export const de = {
     loadError: (error: string) => `Chart konnte nicht geladen werden: ${error}`,
     noSong: (site: string) =>
       `Wir konnten das Lied dieses Charts nicht von ${site} abrufen, daher lassen sich seine Replays hier nicht abspielen.`,
+    fileOnly:
+      "phigros.tools hat kein Lied zu einem Chart, das ein Spieler mitgebracht hat, daher lassen sich seine Replays nur im Spiel abspielen.",
     loading: "Wird geladen…",
     play: "Abspielen",
     pause: "Pause",
