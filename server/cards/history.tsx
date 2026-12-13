@@ -17,7 +17,7 @@ import {
   Para,
   picture,
   Ribbon,
-  render,
+  renderPng,
   row,
   Slanted,
   tileOf,
@@ -219,7 +219,7 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
         ))}
       </div>
     );
-  return render(
+  return renderPng(
     <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
       {theme.stars && <Stars seed={player.id} width={width} height={height} />}
       {top}

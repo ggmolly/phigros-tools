@@ -15,7 +15,7 @@ import {
   Para,
   picture,
   Ribbon,
-  render,
+  renderPng,
   row,
   Slanted,
   tileOf,
@@ -85,7 +85,7 @@ export const renderSkillsCard = cached(
       Promise.all(picks.map((chart) => tileOf(chart.songId))),
     ]);
     const empty = scores.every((s) => s.score === undefined);
-    return render(
+    return renderPng(
       <Frame date={new Date()} backdrop={backdrop}>
         {theme.stars && <Stars seed={player.id} width={1200} height={630} />}
         <div style={{ display: "flex", paddingLeft: 40, marginTop: 8 }}>

@@ -4,7 +4,7 @@ import { WINDOWS } from "../../src/coo";
 import { cached } from "../cache";
 import { WORDS } from "../interactions/words";
 import { BINS, FROM, GX, GY, STEP } from "../touches";
-import { DIM, drawn, ellipsis, FAINT, Frame, render, row } from "./draw";
+import { DIM, drawn, ellipsis, FAINT, Frame, renderPng, row } from "./draw";
 import { backdropOf, Stars, type Theme } from "./theme";
 
 const CELL = 23; // a 736×414 screen
@@ -48,7 +48,7 @@ export const renderTouchCard = cached(
     const { n, mean, sd } = offsetStats(bins);
     const perfect = WINDOWS[0] * 1000;
     const x = (ms: number) => ((ms - FROM) / STEP) * BAR;
-    return render(
+    return renderPng(
       <Frame date={new Date()} backdrop={backdrop}>
         {theme.stars && <Stars seed={title} width={1200} height={630} />}
         <div style={{ display: "flex", gap: 40, paddingLeft: 40, marginTop: 20 }}>

@@ -17,7 +17,7 @@ import {
   RankGlyph,
   Ribbon,
   Rks,
-  render,
+  renderPng,
   row,
   Stat,
 } from "./draw";
@@ -160,7 +160,7 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
   const column = (...children: React.ReactNode[]) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>{children}</div>
   );
-  return render(
+  return renderPng(
     <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
       {theme.stars && <Stars seed={player.id} width={width} height={height} />}
       <div

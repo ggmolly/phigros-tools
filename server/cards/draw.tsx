@@ -27,8 +27,10 @@ export type Style = React.CSSProperties;
 
 export const row: Style = { display: "flex", alignItems: "center" };
 export const baseline: Style = { display: "flex", alignItems: "baseline", lineHeight: 1 };
+// hidden overflow cuts at the line box, so it's tall enough for the tails of g, p and y
 export const ellipsis: Style = {
   overflow: "hidden",
+  lineHeight: 1.3,
   whiteSpace: "nowrap",
   textOverflow: "ellipsis",
 };
@@ -562,6 +564,10 @@ export async function draw(card: React.ReactElement, size: { width: number; heig
 
 export const render = async (card: React.ReactElement, size = CARDS.replay) =>
   (await draw(card, size)).jpeg({ quality: 86, ...DRAWN }).toBuffer();
+
+// the bot's cards are dense with small text that JPEG smears, so Discord gets them lossless
+export const renderPng = async (card: React.ReactElement, size = CARDS.replay) =>
+  (await draw(card, size)).png().toBuffer();
 
 // a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day
 export const drawn = { always: true, ttl: DAY, max: 128 };

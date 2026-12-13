@@ -23,7 +23,7 @@ import {
   picture,
   RankGlyph,
   Ribbon,
-  render,
+  renderPng,
   row,
   Slanted,
   tileOf,
@@ -74,7 +74,7 @@ async function table({
   ]);
   const pictured = rows.some((r) => r.song || r.avatar !== undefined);
   const tile = Math.round((rowHeight * 16) / 9);
-  return render(
+  return renderPng(
     <Frame date={new Date()} backdrop={backdrop} height={height}>
       {theme.stars && <Stars seed={seed} width={W} height={height} />}
       <div style={{ ...row, height: 110, marginTop: 40, paddingLeft: 40, gap: 28 }}>
@@ -467,7 +467,7 @@ export const renderCompareCard = cached(
         ))}
       </div>
     );
-    return render(
+    return renderPng(
       <Frame date={new Date()} backdrop={backdrop}>
         {base.theme.stars && <Stars seed="compare" width={W} height={630} />}
         <div
