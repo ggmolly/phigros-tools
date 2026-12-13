@@ -2,19 +2,16 @@ import {
   BADGE_COLOURS,
   BADGES,
   CARD_KINDS,
-  DISCORD_LOCALES,
   LAYOUTS,
   RANK_SCOPES,
   RANK_SHOWS,
   STYLES,
   THEMES,
 } from "../../src/discord";
-import { LOCALE_NAME, LOCALES } from "../../src/i18n/locales";
-import { type Messages, messagesOf } from "../../src/i18n/messages";
-import { en } from "../../src/i18n/messages/en";
 import { LEVELS } from "../../src/modules";
+import { WORDS, type Words } from "./words";
 
-type OptionName = keyof Messages["discord"]["options"];
+type OptionName = keyof Words["options"];
 type Choices = readonly string[] | readonly { name: string; value: string }[];
 interface Option {
   name: OptionName;
@@ -61,17 +58,13 @@ const list = (card: keyof typeof LAYOUTS): Command => ({
   options: [player, count, style(card)],
 });
 
-// what the bot answers. names are English for everyone, their descriptions follow the client's language
+// what the bot answers
 export const TREE = {
   link: { kind: "text" },
   unlink: { kind: "text", options: [flag("forget")] },
   settings: {
     kind: "text",
     options: [
-      pick(
-        "language",
-        LOCALES.map((locale) => ({ name: LOCALE_NAME[locale], value: locale })),
-      ),
       pick("theme", THEMES),
       found("background"),
       pick("badge", BADGES),
@@ -143,16 +136,8 @@ export const TREE = {
     kind: "card",
     options: [pick("by", ["rks", "points"]), pick("scope", ["global", "server"]), page],
   },
-} as const satisfies Record<keyof Messages["discord"]["commands"], Command>;
+} as const satisfies Record<keyof Words["commands"], Command>;
 export type CommandName = keyof typeof TREE;
-
-// Discord's language codes but English, each with what it says
-const localized = (said: (messages: Messages) => string) =>
-  Object.fromEntries(
-    Object.entries(DISCORD_LOCALES)
-      .filter(([, locale]) => locale !== "en")
-      .map(([code, locale]) => [code, said(messagesOf(locale))]),
-  );
 
 const choicesOf = (choices: Choices) =>
   choices.map((choice) => (typeof choice === "string" ? { name: choice, value: choice } : choice));
@@ -161,14 +146,12 @@ const choicesOf = (choices: Choices) =>
 export const commands = () =>
   Object.entries(TREE).map(([name, command]: [string, Command]) => ({
     name,
-    description: en.discord.commands[name as CommandName],
-    description_localizations: localized((m) => m.discord.commands[name as CommandName]),
+    description: WORDS.commands[name as CommandName],
     integration_types: [0, 1],
     contexts: [0, 1, 2],
     options: command.options?.map(({ choices, ...option }) => ({
       ...option,
-      description: en.discord.options[option.name],
-      description_localizations: localized((m) => m.discord.options[option.name]),
+      description: WORDS.options[option.name],
       ...(choices && { choices: choicesOf(choices) }),
     })),
   }));

@@ -1,11 +1,10 @@
 "use no memo";
 
 import { avatarUrl, challengeRank } from "../../src/components/primitives";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import { LEVELS } from "../../src/modules";
 import type { PlayerName } from "../../src/plays";
 import { cached } from "../cache";
+import { WORDS } from "../interactions/words";
 import {
   DIM,
   drawn,
@@ -27,7 +26,6 @@ import { backdropOf, Stars, type Theme } from "./theme";
 export interface InfoInput {
   layout: "classic" | "table" | "portrait";
   theme: Theme;
-  locale: Locale;
   player: PlayerName;
   rks: number;
   rank: number | null;
@@ -62,10 +60,9 @@ const Box = ({ children, width }: { children: React.ReactNode; width: number }) 
 );
 
 export const renderInfoCard = cached(async (input: InfoInput) => {
-  const { layout, theme, locale, player } = input;
-  const c = messagesOf(locale).discord.card;
+  const { layout, theme, player } = input;
+  const c = WORDS.card;
   const { width, height } = SIZE[layout];
-  const tag = locale === "en" ? "en-US" : locale;
   const [backdrop, avatar] = await Promise.all([
     backdropOf(theme, width),
     picture(avatarUrl(player.avatar), "avatar"),
@@ -109,7 +106,7 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
           </span>
         )}
         <span>
-          {c.joined} {new Date(input.joined).toLocaleDateString(tag, { dateStyle: "medium" })}
+          {c.joined} {new Date(input.joined).toLocaleDateString("en-US", { dateStyle: "medium" })}
         </span>
       </div>
     </Box>
@@ -164,7 +161,7 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>{children}</div>
   );
   return render(
-    <Frame date={new Date()} backdrop={backdrop} width={width} height={height} locale={locale}>
+    <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
       {theme.stars && <Stars seed={player.id} width={width} height={height} />}
       <div
         style={{

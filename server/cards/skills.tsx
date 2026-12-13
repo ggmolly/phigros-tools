@@ -1,11 +1,10 @@
 "use no memo";
 
 import { avatarUrl } from "../../src/components/primitives";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import type { ChartMetric, SkillScore } from "../../src/metrics";
 import type { PlayerName } from "../../src/plays";
 import { cached } from "../cache";
+import { WORDS } from "../interactions/words";
 import {
   DIM,
   drawn,
@@ -76,18 +75,8 @@ function Pick({ chart, cover, label }: { chart: ChartMetric; cover?: string; lab
 }
 
 export const renderSkillsCard = cached(
-  async ({
-    scores,
-    player,
-    theme,
-    locale,
-  }: {
-    scores: SkillScore[];
-    player: PlayerName;
-    theme: Theme;
-    locale: Locale;
-  }) => {
-    const c = messagesOf(locale).discord.card;
+  async ({ scores, player, theme }: { scores: SkillScore[]; player: PlayerName; theme: Theme }) => {
+    const c = WORDS.card;
     const { best, worst } = strongAndWeak(scores);
     const picks = [...best.map((s) => s.best!), ...worst.map((s) => s.worst!)];
     const [backdrop, avatar, covers] = await Promise.all([
@@ -97,7 +86,7 @@ export const renderSkillsCard = cached(
     ]);
     const empty = scores.every((s) => s.score === undefined);
     return render(
-      <Frame date={new Date()} backdrop={backdrop} locale={locale}>
+      <Frame date={new Date()} backdrop={backdrop}>
         {theme.stars && <Stars seed={player.id} width={1200} height={630} />}
         <div style={{ display: "flex", paddingLeft: 40, marginTop: 8 }}>
           <div style={{ display: "flex", position: "relative", width: 580, height: 480 }}>

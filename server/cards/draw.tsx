@@ -7,14 +7,13 @@ import { fromJsx } from "@takumi-rs/helpers/jsx";
 import sharp, { type Sharp } from "sharp";
 import { canonicalSongId } from "../../src/catalog";
 import { rankOf } from "../../src/components/primitives";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import { LEVEL_COLORS } from "../../src/modules";
 import { DEFAULT_PALETTE, FOG_LAYOUT } from "../../src/palettes";
 import { CARDS, type PlayerName, tagNumber } from "../../src/plays";
 import { SITE } from "../../src/site";
 import { cached, DAY } from "../cache";
 import { siteFile } from "../files";
+import { WORDS } from "../interactions/words";
 import { DRAWN } from "../page";
 
 export const { width: RW, height: RH } = CARDS.replay;
@@ -154,8 +153,7 @@ export const fogOf = cached(
 
 export const defaultFog = () => fogOf(DEFAULT_PALETTE, RW, RH);
 
-function Header({ date, locale }: { date: Date; locale: Locale }) {
-  const tag = locale === "en" ? "en-US" : locale;
+function Header({ date }: { date: Date }) {
   return (
     <div style={{ ...row, height: 96 }}>
       <Para
@@ -197,12 +195,12 @@ function Header({ date, locale }: { date: Date; locale: Locale }) {
         }}
       >
         <span style={{ fontSize: 26, color: DIM }}>
-          {date.toLocaleDateString(tag, { year: "numeric", month: "short", day: "numeric" })}
+          {date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}
         </span>
         {/* chat apps keep a preview for long, this tells how old the one shown is */}
         <span style={{ fontSize: 16, color: FAINT }}>
-          {messagesOf(locale).discord.card.updated}{" "}
-          {new Date().toLocaleString(tag, {
+          {WORDS.card.updated}{" "}
+          {new Date().toLocaleString("en-US", {
             year: "numeric",
             month: "short",
             day: "numeric",
@@ -226,14 +224,12 @@ export function Frame({
   backdrop,
   width = RW,
   height = RH,
-  locale = "en",
   children,
 }: {
   date: Date;
   backdrop?: string;
   width?: number;
   height?: number;
-  locale?: Locale;
   children: React.ReactNode;
 }) {
   return (
@@ -268,10 +264,10 @@ export function Frame({
             }}
           />
         ))}
-      <Header date={date} locale={locale} />
+      <Header date={date} />
       {children}
       <span style={{ position: "absolute", left: 64, bottom: 30, fontSize: 18, color: FAINT }}>
-        {messagesOf(locale).discord.card.footer}
+        {WORDS.card.footer}
       </span>
       <span style={{ position: "absolute", right: 64, bottom: 30, fontSize: 18, color: DIM }}>
         {SITE}

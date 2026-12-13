@@ -148,6 +148,13 @@
       "when": 1797187899515,
       "tag": "0020_discord-bot",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797188641938,
+      "tag": "0021_discord-english",
+      "breakpoints": true
     }
   ]
 }

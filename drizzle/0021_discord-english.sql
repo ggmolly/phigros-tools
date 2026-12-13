@@ -1,0 +1,1 @@
+ALTER TABLE "discord_codes" DROP COLUMN "locale";

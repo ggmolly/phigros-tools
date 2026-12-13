@@ -41,7 +41,6 @@ import { type HistoryDay, renderHistoryCard } from "../cards/history";
 import { renderInfoCard } from "../cards/info";
 import { badgeColour, type Layout, type Row, renderListCard } from "../cards/list";
 import { renderSkillsCard, strongAndWeak } from "../cards/skills";
-
 import { themeOf } from "../cards/theme";
 import { keyOf } from "../players";
 import { playerRanking } from "../replays";
@@ -60,6 +59,7 @@ import {
 import { card, type Reply } from "./discord";
 import type { Answers, Asked } from "./index";
 import { songOf, subject } from "./site";
+import { WORDS as t } from "./words";
 
 const PAGE = 30; // charts a /charts page shows
 const RANKED = 10; // players a /leaderboard page shows
@@ -74,8 +74,8 @@ const styleOf = (asked: Asked, kind: CardKind) => {
   return style && styles.includes(style) ? style : styles[0]!;
 };
 
-const playerCard = (asked: Asked, profile: PlayerProfile, jpeg: Buffer): Reply =>
-  card(asked.t, jpeg, `/players/${profile.player.id}`, { title: tagOf(profile.player) });
+const playerCard = (profile: PlayerProfile, jpeg: Buffer): Reply =>
+  card(jpeg, `/players/${profile.player.id}`, { title: tagOf(profile.player) });
 
 async function skillsOf(ranking: RankingResult) {
   const weights = await skillWeights();
@@ -86,7 +86,7 @@ async function skillsOf(ranking: RankingResult) {
 const list = (kind: ListKind) => async (asked: Asked) => {
   const profile = await subject(asked);
   if (typeof profile === "string") return profile;
-  const { t, locale, link } = asked;
+  const { link } = asked;
   const settings = { ...SETTING_DEFAULTS, ...link.settings };
   const minAccuracy = kind === "b30" ? (asked.number("accuracy") ?? 0) : 0;
   const ranking = rankingOfProfile(profile, minAccuracy);
@@ -122,7 +122,6 @@ const list = (kind: ListKind) => async (asked: Asked) => {
     const jpeg = await renderListCard({
       kind,
       layout: styleOf(asked, kind) as Layout,
-      locale,
       theme: themeOf(link.settings, profile),
       day: today(),
       player: profile.player,
@@ -157,7 +156,7 @@ const list = (kind: ListKind) => async (asked: Asked) => {
           }
         : undefined,
     });
-    return playerCard(asked, profile, jpeg);
+    return playerCard(profile, jpeg);
   };
 };
 
@@ -219,7 +218,7 @@ export const SCORES: Answers<
         .slice(0, asked.number("count") ?? 27)
         .map((chart, i) => [`B${i + 1}`, chart] as const),
     ];
-    if (!charts.length) return asked.t.say.noPlays;
+    if (!charts.length) return t.say.noPlays;
     let text = "";
     for (const [label, c] of charts) {
       const line = `${label} ${c.title} [${c.level} ${c.constant.toFixed(1)}] ${String(c.score).padStart(7, "0")} ${c.accuracy.toFixed(2)}% ${c.rks.toFixed(2)}\n`;
@@ -231,7 +230,7 @@ export const SCORES: Answers<
     };
   },
   song: async (asked) => {
-    const { t, locale, link } = asked;
+    const { link } = asked;
     const song = songOf(asked);
     if (!song) return t.say.noSong;
     const levels: string[] = songLevels(song.id);
@@ -250,9 +249,8 @@ export const SCORES: Answers<
           .map(({ level, score, accuracy, fc }) => ({ level, score, accuracy, fc })),
         stats: await songStats(song.id),
         theme: themeOf(link.settings, shown),
-        locale,
       });
-      return card(t, jpeg, `/charts/${encodeURIComponent(song.id)}`, {
+      return card(jpeg, `/charts/${encodeURIComponent(song.id)}`, {
         title: `${song.title} [${level} ${constantOf(song, level)!.toFixed(1)}]`,
       });
     };
@@ -260,7 +258,7 @@ export const SCORES: Answers<
   progress: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { t, locale, link } = asked;
+    const { link } = asked;
     const chapter = asked.text("chapter");
     const level = asked.text("level");
     const difficulty = asked.number("difficulty");
@@ -310,21 +308,19 @@ export const SCORES: Answers<
     ];
     return async () =>
       playerCard(
-        asked,
         profile,
         await renderProgressCard({
           levels,
           rows,
           player: profile.player,
           theme: themeOf(link.settings, profile),
-          locale,
         }),
       );
   },
   charts: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { t, locale, link } = asked;
+    const { link } = asked;
     const min = asked.number("min")!;
     const max = asked.number("max") ?? min;
     const level = asked.text("level");
@@ -341,21 +337,19 @@ export const SCORES: Answers<
     const pages = Math.ceil(all.length / PAGE);
     return async () =>
       playerCard(
-        asked,
         profile,
         await renderChartsCard({
           charts,
           note: `${min.toFixed(1)} – ${max.toFixed(1)}${level ? ` ${level}` : ""} · ${page}/${pages}`,
           player: profile.player,
           theme: themeOf(link.settings, profile),
-          locale,
         }),
       );
   },
   suggest: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { t, locale, link } = asked;
+    const { link } = asked;
     return async () => {
       const ranking = rankingOfProfile(profile);
       const targets = targetSuggestions(ranking, nextGoal(ranking.rankingScore), {
@@ -363,13 +357,11 @@ export const SCORES: Answers<
       });
       if (!targets.length) return { content: t.say.noPlays };
       return playerCard(
-        asked,
         profile,
         await renderTargetsCard({
           targets,
           player: profile.player,
           theme: themeOf(link.settings, profile),
-          locale,
         }),
       );
     };
@@ -377,7 +369,7 @@ export const SCORES: Answers<
   profile: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { locale, link } = asked;
+    const { link } = asked;
     return async () => {
       const top = counting(profile);
       const levels = countLevels(songsOf(top));
@@ -392,7 +384,6 @@ export const SCORES: Answers<
       const jpeg = await renderInfoCard({
         layout: styleOf(asked, "profile") as "classic" | "table" | "portrait",
         theme: themeOf(link.settings, profile),
-        locale,
         player: profile.player,
         rks: profile.rks,
         rank: profile.rank,
@@ -410,13 +401,13 @@ export const SCORES: Answers<
           (_, i) => rankingOfProfile(profile, 70 + i / 2).rankingScore,
         ),
       });
-      return playerCard(asked, profile, jpeg);
+      return playerCard(profile, jpeg);
     };
   },
   history: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { t, locale, link } = asked;
+    const { link } = asked;
     const rows = await newBests((await keyOf(profile.player.id))!);
     if (!rows.length) return t.say.noPlays;
     return async () => {
@@ -450,47 +441,42 @@ export const SCORES: Answers<
       const jpeg = await renderHistoryCard({
         layout: styleOf(asked, "history") as "classic" | "timeline" | "summary",
         theme: themeOf(link.settings, profile),
-        locale,
         player: profile.player,
         days,
         trend: history.filter((h) => h.day >= from).map((h) => h.rks),
       });
-      return playerCard(asked, profile, jpeg);
+      return playerCard(profile, jpeg);
     };
   },
   skills: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { locale, link } = asked;
+    const { link } = asked;
     return async () =>
       playerCard(
-        asked,
         profile,
         await renderSkillsCard({
           scores: await skillsOf(rankingOfProfile(profile)),
           player: profile.player,
           theme: themeOf(link.settings, profile),
-          locale,
         }),
       );
   },
   recent: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { t, locale, link } = asked;
+    const { link } = asked;
     const plays = profile.recent.items;
     if (!plays.length) return t.say.noPlays;
     const titles = plays.map((play) => play.fan?.title ?? songTitle(play.song));
     return async () => {
       const reply = playerCard(
-        asked,
         profile,
         await renderRecentCard({
           plays,
           titles,
           player: profile.player,
           theme: themeOf(link.settings, profile),
-          locale,
         }),
       );
       const replays = plays
@@ -509,7 +495,7 @@ export const SCORES: Answers<
     if (typeof first === "string") return first;
     const second = await subject(asked, "with");
     if (typeof second === "string") return second;
-    const { t, locale, link } = asked;
+    const { link } = asked;
     return async () => {
       const mine = new Map(
         counting(first).map((play) => [`${play.song}:${play.level}`, play.score]),
@@ -533,15 +519,14 @@ export const SCORES: Answers<
         sides: [sideOf(first, 1), sideOf(second, -1)],
         shared: both.length,
         theme: themeOf(link.settings, first),
-        locale,
       });
-      return card(t, jpeg, `/players/${first.player.id}`, {
+      return card(jpeg, `/players/${first.player.id}`, {
         title: `${tagOf(first.player)} · ${tagOf(second.player)}`,
       });
     };
   },
   leaderboard: async (asked) => {
-    const { t, locale, link, guild } = asked;
+    const { link, guild } = asked;
     const by = (asked.text("by") ?? "rks") as "rks" | "points";
     const server = asked.text("scope") === "server";
     const page = asked.number("page") ?? 1;
@@ -553,13 +538,11 @@ export const SCORES: Answers<
     const title = server ? t.card.server : t.card.players;
     return async () =>
       card(
-        t,
         await renderRankingCard({
           ranked: players,
           by,
           title,
           theme: themeOf(link.settings),
-          locale,
         }),
         `/leaderboard?${by === "points" ? "by=points&" : ""}page=${page}`,
         { title },

@@ -1,9 +1,8 @@
 "use no memo";
 
 import { WINDOWS } from "../../src/coo";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import { cached } from "../cache";
+import { WORDS } from "../interactions/words";
 import { BINS, FROM, GX, GY, STEP } from "../touches";
 import { DIM, drawn, ellipsis, FAINT, Frame, render, row } from "./draw";
 import { backdropOf, Stars, type Theme } from "./theme";
@@ -34,7 +33,6 @@ export const renderTouchCard = cached(
     timing,
     title,
     theme,
-    locale,
   }: {
     grid: number[];
     bins: number[];
@@ -42,9 +40,8 @@ export const renderTouchCard = cached(
     // what the touches are of: a replay's chart and score, or how many replays
     title: string;
     theme: Theme;
-    locale: Locale;
   }) => {
-    const c = messagesOf(locale).discord.card;
+    const c = WORDS.card;
     const backdrop = await backdropOf(theme, 1200);
     const most = Math.max(1, ...grid);
     const tallest = Math.max(1, ...bins);
@@ -52,7 +49,7 @@ export const renderTouchCard = cached(
     const perfect = WINDOWS[0] * 1000;
     const x = (ms: number) => ((ms - FROM) / STEP) * BAR;
     return render(
-      <Frame date={new Date()} backdrop={backdrop} locale={locale}>
+      <Frame date={new Date()} backdrop={backdrop}>
         {theme.stars && <Stars seed={title} width={1200} height={630} />}
         <div style={{ display: "flex", gap: 40, paddingLeft: 40, marginTop: 20 }}>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>

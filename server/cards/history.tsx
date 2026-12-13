@@ -1,12 +1,11 @@
 "use no memo";
 
 import { avatarUrl, score7, signed } from "../../src/components/primitives";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import { chartRks } from "../../src/metrics";
 import { LEVELS } from "../../src/modules";
 import type { PlayerName } from "../../src/plays";
 import { cached } from "../cache";
+import { WORDS } from "../interactions/words";
 import {
   DIM,
   drawn,
@@ -47,7 +46,6 @@ export interface HistoryDay {
 export interface HistoryInput {
   layout: "classic" | "timeline" | "summary";
   theme: Theme;
-  locale: Locale;
   player: PlayerName;
   days: HistoryDay[];
   // the RKS of each day shown, oldest first
@@ -60,18 +58,8 @@ export const gainOf = (r: HistoryRow) =>
     ? chartRks(r.accuracy, r.constant) - chartRks(r.wasAccuracy, r.constant)
     : undefined;
 
-function Best({
-  r,
-  cover,
-  width,
-  locale,
-}: {
-  r: HistoryRow;
-  cover?: string;
-  width: number;
-  locale: Locale;
-}) {
-  const c = messagesOf(locale).discord.card;
+function Best({ r, cover, width }: { r: HistoryRow; cover?: string; width: number }) {
+  const c = WORDS.card;
   const gain = gainOf(r);
   return (
     <Para fill="rgba(8,4,12,.62)" style={{ width, height: 96, paddingRight: 20 }}>
@@ -99,13 +87,12 @@ function Best({
   );
 }
 
-const dateOf = (day: string, locale: Locale) =>
-  new Date(day).toLocaleDateString(locale === "en" ? "en-US" : locale, { dateStyle: "medium" });
+const dateOf = (day: string) => new Date(day).toLocaleDateString("en-US", { dateStyle: "medium" });
 
-function DayHead({ day, locale }: { day: HistoryDay; locale: Locale }) {
+function DayHead({ day }: { day: HistoryDay }) {
   return (
     <div style={{ ...row, height: 40, gap: 16, fontSize: 22 }}>
-      <span>{dateOf(day.day, locale)}</span>
+      <span>{dateOf(day.day)}</span>
       {day.rks !== null && <span style={{ color: DIM }}>RKS {day.rks.toFixed(2)}</span>}
       {day.change !== null && day.change !== 0 && (
         <span style={{ color: day.change > 0 ? "#5bd68f" : "#f0606b" }}>
@@ -130,8 +117,8 @@ export const historyHeight = (layout: HistoryInput["layout"], days: HistoryDay[]
       );
 
 export const renderHistoryCard = cached(async (input: HistoryInput) => {
-  const { layout, theme, locale, player, days } = input;
-  const c = messagesOf(locale).discord.card;
+  const { layout, theme, player, days } = input;
+  const c = WORDS.card;
   const width = layout === "timeline" ? 900 : 1200;
   const height = historyHeight(layout, days);
   const rows = days.flatMap((day) => day.rows);
@@ -163,9 +150,7 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
         <div style={{ display: "flex", flexDirection: "column", gap: 10, width: 500 }}>
           {oldest && newest && (
             <span style={{ fontSize: 22, color: DIM }}>
-              {oldest === newest
-                ? dateOf(newest, locale)
-                : `${dateOf(oldest, locale)} – ${dateOf(newest, locale)}`}
+              {oldest === newest ? dateOf(newest) : `${dateOf(oldest)} – ${dateOf(newest)}`}
             </span>
           )}
           <span style={{ fontSize: 34 }}>{`${c.history}: ${rows.length}`}</span>
@@ -219,7 +204,7 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
               }),
             }}
           >
-            <DayHead day={day} locale={locale} />
+            <DayHead day={day} />
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {day.rows.map((r) => (
                 <Best
@@ -227,7 +212,6 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
                   r={r}
                   cover={coverOf(r)}
                   width={layout === "classic" ? 552 : 790}
-                  locale={locale}
                 />
               ))}
             </div>
@@ -236,7 +220,7 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
       </div>
     );
   return render(
-    <Frame date={new Date()} backdrop={backdrop} width={width} height={height} locale={locale}>
+    <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
       {theme.stars && <Stars seed={player.id} width={width} height={height} />}
       {top}
       {body}

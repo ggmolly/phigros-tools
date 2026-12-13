@@ -1,21 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "../components/chrome";
-import { Link } from "../components/link";
+import { LINK, Link } from "../components/link";
 import { SignInDialog } from "../components/phigrospp";
-import { headT, pageMeta } from "../seo";
+import { englishOnlyMeta, headT, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/link")({
   // reached from the Discord bot's /link only
   head: ({ match }) => {
-    const { locale, t } = headT(match);
+    const { locale } = headT(match);
     return {
-      meta: pageMeta({
-        title: t.link.title,
-        description: t.link.description,
-        path: "/link",
-        locale,
-        noindex: true,
-      }),
+      meta: [
+        ...pageMeta({
+          title: LINK.title,
+          description: LINK.description,
+          path: "/link",
+          locale,
+          noindex: true,
+        }),
+        ...englishOnlyMeta(locale),
+      ],
     };
   },
   component: () => (

@@ -1,7 +1,5 @@
 import { and, eq, gte, lt } from "drizzle-orm";
 import type { DiscordSettings } from "../../src/discord";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import { tagOf } from "../../src/plays";
 import { DAY } from "../cache";
 import { config } from "../config";
@@ -15,6 +13,7 @@ import {
   discord_users as users,
 } from "../schema";
 import { edit, type User } from "./discord";
+import { WORDS } from "./words";
 
 // a code works once, for 10 minutes, one per Discord user at a time (as devices' invites)
 const LIFETIME = 10 * 60_000;
@@ -32,14 +31,13 @@ export async function linkOf(id: string): Promise<Link> {
   return row ?? { player: null, settings: {} as DiscordSettings };
 }
 
-export async function createCode(user: User, token: string, locale: Locale) {
+export async function createCode(user: User, token: string) {
   const code = newCode();
   const row = {
     code,
     name: user.username,
     avatar: user.avatar,
     token,
-    locale,
     expires: Date.now() + LIFETIME,
   };
   await db.delete(codes).where(lt(codes.expires, Date.now()));
@@ -84,7 +82,7 @@ export async function approve(key: Uint8Array, typed: string) {
   // the command's answer can be edited for 15 minutes, the code lives 10
   edit(
     { application_id: config.discord_app!, token: code.token },
-    { content: messagesOf(code.locale).discord.say.linked(tagOf(profile)) },
+    { content: WORDS.say.linked(tagOf(profile)) },
   ).catch((error) => log.warn("discord.edit.failed", { command: "link", error }));
   return { name: code.name };
 }

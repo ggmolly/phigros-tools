@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import { useSave } from "../save-context";
 
@@ -9,12 +8,26 @@ interface Linked {
   asking: { id: string; name: string; avatar: string | null } | null;
 }
 
+// the page is English only, as the bot
+export const LINK = {
+  title: "Link Discord",
+  description: "Link your Discord account to your phigros.tools profile.",
+  code: "Code",
+  signIn: "Sign in to your profile to link it to Discord.",
+  ask: (discord: string, profile: string) => `Link the Discord account ${discord} to ${profile}?`,
+  approve: "Approve",
+  done: (discord: string) => `Linked to ${discord}. Back on Discord, try /b30.`,
+  linked: (discord: string) => `This profile is linked to the Discord account ${discord}.`,
+  unlink: "Unlink",
+  noCode:
+    "This code doesn't work: it was already used or is older than 10 minutes. Ask for a new one.",
+};
+
 const clean = (code: string) => code.replace(/\W/g, "").toUpperCase();
 
 // /link of the public Discord bot: its code comes after the #, which never reaches the server, or is typed here
 export function Link() {
   const { credential, storageReady, openSignIn } = useSave();
-  const t = useT();
   const [code, setCode] = useState("");
   const [state, setState] = useState<Linked>();
   const [done, setDone] = useState("");
@@ -44,7 +57,7 @@ export function Link() {
         "/api/link",
         code,
       );
-      if (method === "PUT") setDone(t.link.done(linked!));
+      if (method === "PUT") setDone(LINK.done(linked!));
       setCode("");
       setState(await ppp.request<Linked>(signer!, "POST", "/api/link", ""));
     } catch (e) {
@@ -54,21 +67,21 @@ export function Link() {
   return (
     <section className="panel">
       <div className="panel-head">
-        <h1 className="panel-title">{t.link.title}</h1>
+        <h1 className="panel-title">{LINK.title}</h1>
       </div>
-      <p className="meta">{t.link.description}</p>
+      <p className="meta">{LINK.description}</p>
       {!signer ? (
         <>
-          <p>{t.link.signIn}</p>
+          <p>{LINK.signIn}</p>
           <button type="button" className="btn" onClick={() => openSignIn.current?.()}>
-            {t.ppp.signIn}
+            Sign in
           </button>
         </>
       ) : (
         <>
           <div className="link-code">
             <label htmlFor="link-code" className="field-label">
-              {t.link.code}
+              {LINK.code}
             </label>
             <input
               id="link-code"
@@ -94,20 +107,20 @@ export function Link() {
                   height={32}
                 />
               )}
-              <p>{t.link.ask(state.asking.name, state.profile)}</p>
+              <p>{LINK.ask(state.asking.name, state.profile)}</p>
               <button type="button" className="btn" onClick={() => void act("PUT")}>
-                {t.link.approve}
+                {LINK.approve}
               </button>
             </div>
           ) : (
-            code.length === 8 && !done && state && <p className="negative">{t.errors.pppNoCode}</p>
+            code.length === 8 && !done && state && <p className="negative">{LINK.noCode}</p>
           )}
           {done && <p role="status">{done}</p>}
           {state?.linked && !state.asking && (
             <div className="panel-head">
-              <p>{t.link.linked(state.linked)}</p>
+              <p>{LINK.linked(state.linked)}</p>
               <button type="button" className="btn" onClick={() => void act("DELETE")}>
-                {t.link.unlink}
+                {LINK.unlink}
               </button>
             </div>
           )}

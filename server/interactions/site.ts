@@ -32,6 +32,7 @@ import { chartPlays, playerRanking } from "../replays";
 import { openRooms, roomPage } from "../rooms";
 import { buttons, card } from "./discord";
 import type { Answers, Asked } from "./index";
+import { WORDS as t } from "./words";
 
 const FOUND = 25; // the choices Discord shows under what is typed
 const ID = /^[0-9a-f]{12}$/;
@@ -65,8 +66,8 @@ export async function subject(
       ? typed
       : (await playersNamed(typed))[0]?.value
     : asked.link.player && playerId(asked.link.player);
-  if (!typed && !id) return asked.t.say.needLink;
-  return (id && (await profilePage(id))) || asked.t.say.noPlayer;
+  if (!typed && !id) return t.say.needLink;
+  return (id && (await profilePage(id))) || t.say.noPlayer;
 }
 
 export const songOf = (asked: Asked): CatalogSong | undefined => {
@@ -137,26 +138,25 @@ const colour = (level: string) => Number.parseInt(LEVEL_COLORS[level]!.slice(1),
 export const SITE_ANSWERS: Answers<
   "help" | "about" | "tips" | "rooms" | "chart" | "fan" | "room" | "mods" | "docs" | "firsts"
 > = {
-  help: async ({ t }) => ({
+  help: async () => ({
     content: t.say.help,
     components: buttons([t.say.get, `${SITE}/phigrospp`], ["Discord", DISCORD]),
   }),
-  about: async ({ t, locale }) => ({
-    content: t.say.about(build, (await players()).toLocaleString(locale)),
+  about: async () => ({
+    content: t.say.about(build, (await players()).toLocaleString("en-US")),
     components: buttons(
       ["phigros.tools", SITE],
       ["Add the bot", `https://discord.com/oauth2/authorize?client_id=${config.discord_app}`],
       ["Discord", DISCORD],
     ),
   }),
-  tips: async ({ t, locale }) => {
-    const all = await tips();
-    const shown = all[locale] ?? all.en;
+  tips: async () => {
+    const shown = (await tips()).en;
     return shown?.length
       ? { content: shown[Math.floor(Math.random() * shown.length)] }
       : t.say.noTips;
   },
-  rooms: async ({ t }) => {
+  rooms: async () => {
     const rooms = openRooms();
     if (!rooms.length) return t.say.noRooms;
     const lines = rooms.map(({ id, name, locked, playing, players, chart }) => {
@@ -169,7 +169,6 @@ export const SITE_ANSWERS: Answers<
     };
   },
   chart: async (asked) => {
-    const { t } = asked;
     const song = songOf(asked);
     if (!song) return t.say.noSong;
     const levels: string[] = songLevels(song.id);
@@ -179,7 +178,6 @@ export const SITE_ANSWERS: Answers<
     return async () => {
       const plays = await chartPlays(board, song.id, level, CARD_PLACES, 0);
       return card(
-        t,
         await renderPlaysCard(song.id, level, plays),
         `/charts/${encodeURIComponent(song.id)}/plays/${level}${BOARD_QUERY[board]}`,
         {
@@ -189,34 +187,32 @@ export const SITE_ANSWERS: Answers<
       );
     };
   },
-  fan: async ({ t, text }) => {
+  fan: async ({ text }) => {
     const plays = await fanPlays(text("chart")!, PLAYS_PAGE, 0, false);
     const chart = plays.chart;
     if (!chart) return t.say.noChart;
     return async () =>
       card(
-        t,
         await renderPlaysCard("", chart.level, plays, chart),
         `/leaderboard/fan/${chart.board}`,
         { title: `${chart.title} [${chart.level}]` },
       );
   },
-  room: async ({ t, text }) => {
+  room: async ({ text }) => {
     const page = await roomPage(text("room")!.toUpperCase());
     if (!page) return t.say.noRooms;
-    return async () =>
-      card(t, await renderRoomCard(page), `/rooms/${page.id}`, { title: page.name });
+    return async () => card(await renderRoomCard(page), `/rooms/${page.id}`, { title: page.name });
   },
-  mods: async ({ t, text, locale }) => {
+  mods: async ({ text }) => {
     const mods = listedMods();
     const mod = mods.find(({ repo }) => repo === text("mod"));
-    if (!mods.length) return messagesOf(locale).modsPage.empty;
+    if (!mods.length) return messagesOf("en").modsPage.empty;
     return async () =>
       mod
-        ? card(t, await renderModCard(mod), `/mods/${mod.repo}`, { title: mod.name })
-        : card(t, await renderModsCard(mods), "/mods", { title: messagesOf(locale).tabs.mods });
+        ? card(await renderModCard(mod), `/mods/${mod.repo}`, { title: mod.name })
+        : card(await renderModsCard(mods), "/mods", { title: "Mods" });
   },
-  docs: async ({ t, text }) => {
+  docs: async ({ text }) => {
     const [page, anchor] = text("query")!.split("#");
     const found = docs.groups.flatMap((group) => group.pages).find(({ slug }) => slug === page);
     const symbol = anchor && docs.symbols.find((s) => s.page === page && s.anchor === anchor);
@@ -232,7 +228,6 @@ export const SITE_ANSWERS: Answers<
     };
   },
   firsts: async (asked) => {
-    const { t } = asked;
     let firsts = await latestFirsts();
     if (asked.text("player")) {
       const profile = await subject(asked);

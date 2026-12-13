@@ -13,6 +13,7 @@ import { songTitle, touchesBy, touchesOf } from "./data";
 import { card } from "./discord";
 import type { Answers, Asked } from "./index";
 import { subject } from "./site";
+import { WORDS as t } from "./words";
 
 const SHA256 = /[0-9a-f]{64}/;
 
@@ -28,7 +29,7 @@ async function replayOf(asked: Asked) {
     .where(and(eq(replays.key, (await keyOf(profile.player.id))!), eq(replays.status, "verified")))
     .orderBy(desc(replays.created))
     .limit(1);
-  return newest?.sha256 ?? asked.t.say.noReplay;
+  return newest?.sha256 ?? t.say.noReplay;
 }
 
 const infoOf = async (sha256: string) =>
@@ -39,14 +40,14 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
     const sha256 = await replayOf(asked);
     if (!SHA256.test(sha256)) return sha256;
     const info = await infoOf(sha256);
-    if (!info) return asked.t.say.noReplay;
+    if (!info) return t.say.noReplay;
     return async () =>
-      card(asked.t, await renderReplayCard(info), `/replays/${sha256}`, {
+      card(await renderReplayCard(info), `/replays/${sha256}`, {
         title: `${info.fan?.title ?? songTitle(info.song)} [${info.level}] ${score7(info.total)}`,
       });
   },
   heatmap: async (asked) => {
-    const { t, locale, link } = asked;
+    const { link } = asked;
     const typed = asked.text("id")?.match(SHA256)?.[0];
     if (typed) {
       const info = await infoOf(typed);
@@ -61,9 +62,8 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
           timing: touches.timing,
           title: `${tagOf(info.player)} · ${title}`,
           theme: themeOf(link.settings),
-          locale,
         });
-        return card(t, jpeg, `/replays/${typed}`, { title });
+        return card(jpeg, `/replays/${typed}`, { title });
       };
     }
     const profile = await subject(asked);
@@ -77,9 +77,8 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
         timing: touches.timing,
         title: `${tagOf(profile.player)} · ${t.card.replays(touches.count)}`,
         theme: themeOf(link.settings, profile),
-        locale,
       });
-      return card(t, jpeg, `/players/${profile.player.id}`, {
+      return card(jpeg, `/players/${profile.player.id}`, {
         title: tagOf(profile.player),
       });
     };

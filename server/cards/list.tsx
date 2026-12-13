@@ -2,12 +2,11 @@
 
 import { avatarUrl, challengeRank, score7 } from "../../src/components/primitives";
 import type { DiscordSettings } from "../../src/discord";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import type { ChartMetric, ListKind } from "../../src/metrics";
 import type { PlayerName } from "../../src/plays";
 import { cached } from "../cache";
 import type { Peer } from "../interactions/data";
+import { WORDS } from "../interactions/words";
 import {
   DIM,
   drawn,
@@ -42,7 +41,6 @@ export interface Row {
 export interface ListInput {
   kind: ListKind;
   layout: Layout;
-  locale: Locale;
   theme: Theme;
   day: string;
   player: PlayerName;
@@ -77,10 +75,10 @@ const SUMMARY: Record<Layout, number> = { classic: 200, table: 190, portrait: 32
 
 // how the chart's best compares with others, nothing with too few players
 function badgeOf(input: ListInput, row: Row): string | undefined {
-  const { badge, locale } = input;
+  const { badge } = input;
   const peer = row.peer;
   if (!badge || !peer || peer.total < 2) return undefined;
-  const c = messagesOf(locale).discord.card;
+  const c = WORDS.card;
   if (badge.kind === "average")
     return peer.bandAccuracy === null
       ? undefined
@@ -105,7 +103,7 @@ const labelOf = (input: ListInput, index: number) =>
   index < input.phi.length ? `φ${index + 1}` : `B${index - input.phi.length + 1}`;
 
 function Summary({ input, avatar, width }: { input: ListInput; avatar?: string; width: number }) {
-  const c = messagesOf(input.locale).discord.card;
+  const c = WORDS.card;
   const challenge = input.challenge === null ? undefined : challengeRank(input.challenge);
   const stacked = input.layout === "portrait";
   return (
@@ -245,7 +243,7 @@ function Tile({
 const tableRow = { ...row, height: 38, paddingLeft: 40, paddingRight: 40 };
 
 function TableHeader({ input }: { input: ListInput }) {
-  const c = messagesOf(input.locale).discord.card;
+  const c = WORDS.card;
   const cell = { fontSize: 16, color: FAINT, flexShrink: 0 };
   return (
     <div style={{ ...tableRow, height: 30 }}>
@@ -310,15 +308,9 @@ export const renderListCard = cached(async (input: ListInput) => {
     picture(avatarUrl(input.player.avatar), "avatar"),
     input.layout === "table" ? [] : Promise.all(shown.map(({ chart }) => tileOf(chart.songId))),
   ]);
-  const c = messagesOf(input.locale).discord.card;
+  const c = WORDS.card;
   return render(
-    <Frame
-      date={new Date()}
-      backdrop={backdrop}
-      width={width}
-      height={height}
-      locale={input.locale}
-    >
+    <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
       {input.theme.stars && <Stars seed={input.player.id} width={width} height={height} />}
       <div style={{ height: input.layout === "classic" ? 54 : 40 }} />
       <Summary input={input} avatar={avatar} width={width} />

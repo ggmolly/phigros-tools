@@ -5,13 +5,12 @@ import { MOD_COLORS, MOD_PATHS } from "../../src/components/modifiers";
 import { avatarUrl, score7 } from "../../src/components/primitives";
 import { activeMods } from "../../src/coo";
 import { game } from "../../src/game";
-import type { Locale } from "../../src/i18n/locales";
-import { messagesOf } from "../../src/i18n/messages";
 import { type ChartMetric, chartRks, type TargetSuggestion } from "../../src/metrics";
 import { LEVEL_COLORS, LEVELS } from "../../src/modules";
 import type { PlayedChart, PlayerName, PlayerProfile } from "../../src/plays";
 import { cached } from "../cache";
 import type { LevelStats, Ranked } from "../interactions/data";
+import { WORDS } from "../interactions/words";
 import {
   DIM,
   drawn,
@@ -46,7 +45,6 @@ interface Table {
   // `edge` outlines a row in that colour
   rows: { song?: string; avatar?: string; edge?: string; cells: Cell[] }[];
   theme: Theme;
-  locale: Locale;
   seed: string;
   player?: PlayerName;
   // a song whose cover stands before the title when there's no player
@@ -61,7 +59,6 @@ async function table({
   columns,
   rows,
   theme,
-  locale,
   seed,
   player,
   song,
@@ -78,7 +75,7 @@ async function table({
   const pictured = rows.some((r) => r.song || r.avatar !== undefined);
   const tile = Math.round((rowHeight * 16) / 9);
   return render(
-    <Frame date={new Date()} backdrop={backdrop} height={height} locale={locale}>
+    <Frame date={new Date()} backdrop={backdrop} height={height}>
       {theme.stars && <Stars seed={seed} width={W} height={height} />}
       <div style={{ ...row, height: 110, marginTop: 40, paddingLeft: 40, gap: 28 }}>
         {player && <Ribbon player={player} avatar={avatar || undefined} width={560} size={40} />}
@@ -164,13 +161,12 @@ const constantOf = (chart: ChartMetric) => (
 
 interface Base {
   theme: Theme;
-  locale: Locale;
   player: PlayerName;
 }
 
 export const renderTargetsCard = cached(
   async ({ targets, ...base }: Base & { targets: TargetSuggestion[] }) => {
-    const c = messagesOf(base.locale).discord.card;
+    const c = WORDS.card;
     return table({
       ...base,
       seed: base.player.id,
@@ -214,7 +210,7 @@ export interface ProgressRow {
 
 export const renderProgressCard = cached(
   async ({ levels, rows, ...base }: Base & { levels: string[]; rows: ProgressRow[] }) => {
-    const c = messagesOf(base.locale).discord.card;
+    const c = WORDS.card;
     return table({
       ...base,
       seed: base.player.id,
@@ -278,7 +274,7 @@ export const renderProgressCard = cached(
 
 export const renderChartsCard = cached(
   async ({ charts, note, ...base }: Base & { charts: ChartMetric[]; note: string }) => {
-    const c = messagesOf(base.locale).discord.card;
+    const c = WORDS.card;
     return table({
       ...base,
       seed: base.player.id,
@@ -321,8 +317,7 @@ export const renderChartsCard = cached(
 
 export const renderRecentCard = cached(
   async ({ plays, titles, ...base }: Base & { plays: PlayedChart[]; titles: string[] }) => {
-    const c = messagesOf(base.locale).discord.card;
-    const tag = base.locale === "en" ? "en-US" : base.locale;
+    const c = WORDS.card;
     return table({
       ...base,
       seed: base.player.id,
@@ -362,7 +357,7 @@ export const renderRecentCard = cached(
           </div>,
           <span key="d" style={{ fontSize: 18, color: DIM }}>
             {play.date
-              ? new Date(play.date).toLocaleDateString(tag, { month: "short", day: "numeric" })
+              ? new Date(play.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })
               : ""}
           </span>,
         ],
@@ -379,7 +374,7 @@ export const renderRankingCard = cached(
     title,
     ...base
   }: Omit<Base, "player"> & { ranked: Ranked[]; by: "rks" | "points"; title: string }) => {
-    const c = messagesOf(base.locale).discord.card;
+    const c = WORDS.card;
     const strong = (on: boolean) => ({ fontSize: on ? 26 : 20, color: on ? "#fff" : DIM });
     return table({
       ...base,
@@ -428,7 +423,7 @@ export const renderCompareCard = cached(
     shared,
     ...base
   }: Omit<Base, "player"> & { sides: [Side, Side]; shared: number }) => {
-    const c = messagesOf(base.locale).discord.card;
+    const c = WORDS.card;
     const [backdrop, ...avatars] = await Promise.all([
       backdropOf(base.theme, W),
       ...sides.map((side) => picture(avatarUrl(side.profile.player.avatar), "avatar")),
@@ -473,7 +468,7 @@ export const renderCompareCard = cached(
       </div>
     );
     return render(
-      <Frame date={new Date()} backdrop={backdrop} locale={base.locale}>
+      <Frame date={new Date()} backdrop={backdrop}>
         {base.theme.stars && <Stars seed="compare" width={W} height={630} />}
         <div
           style={{
@@ -541,7 +536,6 @@ export const renderSongCard = cached(
     records,
     stats,
     theme,
-    locale,
   }: {
     song: CatalogSong;
     level: string;
@@ -549,12 +543,10 @@ export const renderSongCard = cached(
     records: SongRecord[];
     stats: LevelStats[];
     theme: Theme;
-    locale: Locale;
   }) => {
-    const c = messagesOf(locale).discord.card;
+    const c = WORDS.card;
     return table({
       theme,
-      locale,
       seed: song.id,
       player,
       song: player ? undefined : song.id,

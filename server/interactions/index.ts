@@ -1,7 +1,4 @@
 import { type H3Event, HTTPError } from "nitro/h3";
-import { DISCORD_LOCALES } from "../../src/discord";
-import type { Locale } from "../../src/i18n/locales";
-import { type Messages, messagesOf } from "../../src/i18n/messages";
 import { verifySignature } from "../auth";
 import { config } from "../config";
 import { log } from "../log";
@@ -13,8 +10,9 @@ import { REPLAYS } from "./replays";
 import { SCORES } from "./scores";
 import { COMPLETE, SITE_ANSWERS } from "./site";
 import { type Link, linkOf, seenIn } from "./users";
+import { WORDS as t, type Words } from "./words";
 
-type OptionName = keyof Messages["discord"]["options"];
+type OptionName = keyof Words["options"];
 
 export interface Asked {
   command: CommandName;
@@ -22,8 +20,6 @@ export interface Asked {
   guild?: string;
   token: string;
   application_id: string;
-  locale: Locale;
-  t: Messages["discord"];
   link: Link;
   text(name: OptionName): string | undefined;
   number(name: OptionName): number | undefined;
@@ -40,8 +36,6 @@ const limited = limiter({ card: 12, text: 40, complete: 120 });
 async function askedOf(interaction: Interaction): Promise<Asked> {
   const user = (interaction.member?.user ?? interaction.user)!;
   const link = await linkOf(user.id);
-  const locale =
-    link.settings.language ?? DISCORD_LOCALES[interaction.locale ?? ""] ?? ("en" as const);
   const options = interaction.data?.options ?? [];
   const value = (name: string) => options.find((option) => option.name === name)?.value;
   return {
@@ -50,8 +44,6 @@ async function askedOf(interaction: Interaction): Promise<Asked> {
     guild: interaction.guild_id,
     token: interaction.token,
     application_id: interaction.application_id,
-    locale,
-    t: messagesOf(locale).discord,
     link,
     text: (name) => (value(name) === undefined ? undefined : String(value(name))),
     number: (name) => value(name) as number | undefined,
@@ -78,7 +70,7 @@ export async function interacted(event: H3Event) {
   const interaction: Interaction = JSON.parse(body);
   if (interaction.type === 1) return { type: 1 };
   const asked = await askedOf(interaction);
-  const { command, t, user } = asked;
+  const { command, user } = asked;
   if (!Object.hasOwn(TREE, command)) throw HTTPError.status(400);
   if (interaction.type === 4) {
     const focused = interaction.data!.options!.find((option) => option.focused)!;
@@ -100,7 +92,6 @@ export async function interacted(event: H3Event) {
   if (asked.guild && asked.link.player) await seenIn(asked.guild, user.id);
   log.info("discord.command", {
     command,
-    locale: asked.locale,
     linked: !!asked.link.player,
     guild: !!asked.guild,
   });

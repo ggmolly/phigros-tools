@@ -1,6 +1,6 @@
-import type { Messages } from "../../src/i18n/messages";
 import { SITE } from "../../src/site";
 import { config } from "../config";
+import { WORDS as t } from "./words";
 
 // what Discord sends and takes, the few fields the bot reads (discord.js stays with Geopelia)
 export interface Option {
@@ -22,7 +22,6 @@ export interface Interaction {
   application_id: string;
   data?: { name: string; options?: Option[] };
   guild_id?: string;
-  locale?: string;
   member?: { user: User };
   user?: User;
 }
@@ -68,7 +67,6 @@ export const buttons = (...links: [label: string, url: string][]) => [
 
 // every card comes with a way to its page and to the game
 export const card = (
-  t: Messages["discord"],
   jpeg: Uint8Array,
   path: string,
   embed: { title: string; color?: number },

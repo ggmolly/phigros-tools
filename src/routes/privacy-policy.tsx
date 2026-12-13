@@ -273,7 +273,7 @@ const PARTS: Part[] = [
         "903344102938477620, kairos_7",
         "Knowing whose profile your commands are about",
       ],
-      ["What you chose with /settings", "language fr, theme star", "Drawing your cards your way"],
+      ["What you chose with /settings", "theme star, badge top", "Drawing your cards your way"],
       [
         "The servers you used the bot in, once linked",
         "862922438182567976",

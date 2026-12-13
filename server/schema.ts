@@ -15,7 +15,6 @@ import {
 import type { ReplayHeader } from "../src/coo";
 import type { DiscordSettings } from "../src/discord";
 import type { FanSite } from "../src/fancharts";
-import type { Locale } from "../src/i18n/locales";
 import type { Kind, Stage } from "../src/roadmap";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
@@ -536,7 +535,6 @@ export const discord_codes = pgTable("discord_codes", {
   name: text().notNull(),
   avatar: text(),
   token: text().notNull(),
-  locale: text().$type<Locale>().notNull(),
   expires: ms().notNull(),
 });
 // the servers a linked user used the bot in, for their leaderboard

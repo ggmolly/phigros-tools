@@ -1,15 +1,14 @@
 import { type CardKind, type DiscordSettings, LAYOUTS, SETTING_DEFAULTS } from "../../src/discord";
-import { messagesOf } from "../../src/i18n/messages";
 import { tagOf } from "../../src/plays";
 import { SITE } from "../../src/site";
 import { player } from "../players";
 import { buttons } from "./discord";
 import type { Answers, Asked } from "./index";
 import { createCode, saveSettings, unlink } from "./users";
+import { WORDS as t } from "./words";
 
 // /settings options and the setting each one sets
 const SETTINGS = {
-  language: "language",
   theme: "theme",
   background: "background",
   badge: "badge",
@@ -32,10 +31,10 @@ const listed = ({ settings }: Asked["link"]) =>
     .join("\n");
 
 export const ACCOUNT: Answers<"link" | "unlink" | "settings" | "layout"> = {
-  async link({ link, user, token, locale, t }) {
+  async link({ link, user, token }) {
     const linked = link.player && (await player(link.player));
     if (linked) return t.say.already(tagOf(linked));
-    const code = await createCode(user, token, locale);
+    const code = await createCode(user, token);
     return {
       content: t.say.link(`${code.slice(0, 4)}-${code.slice(4)}`),
       components: buttons(
@@ -45,14 +44,14 @@ export const ACCOUNT: Answers<"link" | "unlink" | "settings" | "layout"> = {
       ephemeral: true,
     };
   },
-  async unlink({ link, user, flag, t }) {
+  async unlink({ link, user, flag }) {
     const forget = flag("forget") ?? false;
     if (!link.player && !forget) return t.say.notLinked;
     await unlink(user.id, forget);
     return forget ? t.say.forgot : t.say.unlinked;
   },
   async settings(asked) {
-    const { link, user, t } = asked;
+    const { link, user } = asked;
     const changed = Object.entries(SETTINGS).filter(([option]) =>
       asked.text(option as keyof typeof SETTINGS),
     );
@@ -64,10 +63,9 @@ export const ACCOUNT: Answers<"link" | "unlink" | "settings" | "layout"> = {
     }
     if (settings.background === "profile") delete settings.background;
     await saveSettings(user.id, user.username, settings);
-    const said = settings.language ? messagesOf(settings.language).discord : t;
-    return `${said.say.saved}\n${listed({ ...link, settings })}`;
+    return `${t.say.saved}\n${listed({ ...link, settings })}`;
   },
-  async layout({ link, user, text, t }) {
+  async layout({ link, user, text }) {
     const card = text("card") as CardKind;
     const style = text("style")!;
     const styles: readonly string[] = LAYOUTS[card];
