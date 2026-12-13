@@ -32,6 +32,7 @@ export const WORDS = {
     recent: "A player's recent plays",
     compare: "Compare two players",
     leaderboard: "The best players, of everyone or of this server",
+    top: "A player's top plays, fan charts included, valued in points",
   },
   options: {
     player: "A name or name#number, you when left out",
@@ -169,6 +170,9 @@ export const WORDS = {
     shared: "Charts both played",
     wins: "Wins",
     recent: "Recent plays",
+    topPlays: "Top plays",
+    official: "Official",
+    fan: "Fan",
     footer: "Unofficial fan-made tool · Not affiliated with Pigeon Games",
   },
 };

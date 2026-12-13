@@ -1,5 +1,5 @@
 // what the public bot's users choose with /settings and /layout (server/interactions)
-export const CARD_KINDS = ["b30", "fc30", "x30", "ct30", "history", "profile"] as const;
+export const CARD_KINDS = ["b30", "fc30", "x30", "ct30", "history", "profile", "top"] as const;
 export type CardKind = (typeof CARD_KINDS)[number];
 const LIST = ["classic", "table", "portrait"] as const;
 export const LAYOUTS = {
@@ -9,8 +9,9 @@ export const LAYOUTS = {
   ct30: LIST,
   profile: LIST,
   history: ["classic", "timeline", "summary"],
+  top: ["podium", "table", "classic"],
 } as const satisfies Record<CardKind, readonly string[]>;
-export const STYLES = [...LIST, ...LAYOUTS.history] as const;
+export const STYLES = [...LIST, "timeline", "summary", "podium"] as const;
 export const THEMES = ["default", "star"] as const;
 export const BADGES = ["average", "top", "rank", "none"] as const;
 export const BADGE_COLOURS = ["red", "gold", "blue", "green"] as const;

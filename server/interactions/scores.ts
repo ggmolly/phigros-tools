@@ -5,10 +5,14 @@ import {
   catalogSongs,
   catalogTotal,
   constantOf,
+  customBadge,
+  customOfChart,
+  songCover,
   songLevels,
 } from "../../src/catalog";
 import { dataAmount, rankOf } from "../../src/components/primitives";
 import { type CardKind, LAYOUTS, SETTING_DEFAULTS } from "../../src/discord";
+import { FAN_SITES, fanFile } from "../../src/fancharts";
 import {
   blankChart,
   type ChartMetric,
@@ -42,11 +46,13 @@ import { renderInfoCard } from "../cards/info";
 import { badgeColour, type Layout, type Row, renderListCard } from "../cards/list";
 import { renderSkillsCard, strongAndWeak } from "../cards/skills";
 import { themeOf } from "../cards/theme";
+import { renderTopCard, TOP_SHOWN, type TopInput, type TopPlay } from "../cards/top";
 import { keyOf } from "../players";
 import { playerRanking } from "../replays";
 import { home } from "../session";
 import {
   declaredOf,
+  fanFiles,
   newBests,
   notesOf,
   peers,
@@ -71,6 +77,18 @@ const styleOf = (asked: Asked, kind: CardKind) => {
   const style = asked.text("style") ?? asked.link.settings.layouts?.[kind];
   return style && styles.includes(style) ? style : styles[0]!;
 };
+
+type Paid = PlayerProfile["paid"][number];
+// what a play adds to the points at its place among the player's best ones (pointsOf)
+const pointsAt = (play: Paid, place: number) => 100 * play.rks * 0.95 ** place;
+const customOf = ({ fan }: Paid) =>
+  fan?.site === "phigrospp" ? customOfChart(fan.chart) : undefined;
+// where a paying play comes from: the game, a fan site, or a custom chapter by its badge
+function tagOfPlay(play: Paid) {
+  const custom = customOf(play);
+  if (custom) return customBadge(custom);
+  return play.fan ? t.card.fan : t.card.official;
+}
 
 const playerCard = (profile: PlayerProfile, png: Buffer): Reply =>
   card(png, `/players/${profile.player.id}`, { title: tagOf(profile.player) });
@@ -210,6 +228,7 @@ export const SCORES: Answers<
   | "recent"
   | "compare"
   | "leaderboard"
+  | "top"
 > = {
   b30: list("b30"),
   fc30: list("fc30"),
@@ -455,6 +474,66 @@ export const SCORES: Answers<
         trend: history.filter((h) => h.day >= from).map((h) => h.rks),
       });
       return playerCard(profile, png);
+    };
+  },
+  top: async (asked) => {
+    const profile = await subject(asked);
+    if (typeof profile === "string") return profile;
+    const { link } = asked;
+    const { paid } = profile;
+    if (!paid.length) return t.say.noPlays;
+    const layout = styleOf(asked, "top") as TopInput["layout"];
+    return async () => {
+      const shown = paid.slice(0, TOP_SHOWN[layout]);
+      const files = await fanFiles(
+        shown.flatMap((play) => (play.fan && play.replay ? [play.replay] : [])),
+      );
+      const plays = shown.map((play, place): TopPlay => {
+        const { fan } = play;
+        const custom = customOf(play);
+        const file = play.replay && files.get(play.replay);
+        return {
+          title: fan?.title ?? songTitle(play.song),
+          sub: fan && `${fan.charter} · ${FAN_SITES[fan.site]}`,
+          tag: fan && tagOfPlay(play),
+          level: play.level,
+          constant: fan ? fan.worth! : (constantOf(catalogSong(play.song)!, play.level) ?? 0),
+          score: play.total,
+          accuracy: play.accuracy,
+          fc: play.fc,
+          rks: play.rks,
+          mods: play.mods,
+          points: pointsAt(play, place),
+          cover: custom
+            ? songCover(custom, "full")
+            : fan
+              ? file
+                ? fanFile(file, "cover.jpg")
+                : undefined
+              : songCover(catalogSong(play.song)!, "full"),
+        };
+      });
+      // every play counts towards the sources, not only those shown
+      const sources = new Map<string, number>([[t.card.official, 0]]);
+      paid.forEach((play, place) => {
+        const source = tagOfPlay(play);
+        sources.set(source, (sources.get(source) ?? 0) + pointsAt(play, place));
+      });
+      return playerCard(
+        profile,
+        await renderTopCard({
+          layout,
+          theme: themeOf(link.settings, profile),
+          player: profile.player,
+          points: profile.points,
+          pointsRank: profile.pointsRank,
+          rks: profile.rks,
+          plays,
+          sources: [...sources]
+            .filter(([, points]) => points >= 0.5)
+            .map(([name, points]) => ({ name, points })),
+        }),
+      );
     };
   },
   skills: async (asked) => {

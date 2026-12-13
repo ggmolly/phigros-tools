@@ -16,6 +16,8 @@ export const LEVEL_COLORS: Record<string, string> = {
   HD: "#3a78c0",
   IN: "#c43a33",
   AT: "#4a4a52",
+  // fan charts' extra level, drawn as AT (ranks.css)
+  SP: "#4a4a52",
 };
 export type ModuleName = keyof typeof PARSEABLE_VERSIONS;
 export const MODULE_NAMES = Object.keys(PARSEABLE_VERSIONS) as ModuleName[];

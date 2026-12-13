@@ -1,6 +1,6 @@
 import { existsSync, statSync } from "node:fs";
 import { defineHandler, getRouterParam, HTTPError } from "nitro/h3";
-import { GAME_DIR } from "./game";
+import { CHAPTERS, GAME_DIR } from "./game";
 
 // here rather than with their code, which opens the database: the game's scripts draw cards without one
 export const FAN_DIR = "./data/fancharts";
@@ -29,6 +29,10 @@ export function unescaped(text: string) {
 export function siteFile(url: string) {
   const path = unescaped(url.split("?")[0]!);
   if (path.startsWith("/catalog/")) return `${MODS_DIR}/${path.slice("/catalog/".length)}`;
+  if (path.startsWith("/chapters/")) {
+    const file = `${CHAPTERS}/${path.slice("/chapters/".length)}`;
+    return existsSync(file) ? file : undefined;
+  }
   const fan = path.startsWith("/fan/") ? [`${FAN_DIR}/${path.slice("/fan/".length)}`] : [];
   return [...fan, `${GAME_DIR}${path}`, `./public${path}`].find((file) => existsSync(file));
 }

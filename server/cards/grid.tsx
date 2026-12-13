@@ -315,6 +315,20 @@ export const renderChartsCard = cached(
   drawn,
 );
 
+// a play's modifiers as the site's small tiles
+export const Mods = ({ mods }: { mods: number }) => (
+  <div style={{ ...row, gap: 3, flexShrink: 0 }}>
+    {activeMods(mods).map(([, id, , , kind]) => (
+      <div
+        key={id}
+        style={{ display: "flex", padding: 2, borderRadius: 4, background: MOD_COLORS[kind] }}
+      >
+        <Icon d={MOD_PATHS[id]} size={16} colour="#06202b" />
+      </div>
+    ))}
+  </div>
+);
+
 export const renderRecentCard = cached(
   async ({ plays, titles, ...base }: Base & { plays: PlayedChart[]; titles: string[] }) => {
     const c = WORDS.card;
@@ -340,21 +354,7 @@ export const renderRecentCard = cached(
           score7(play.total),
           `${play.accuracy.toFixed(2)}%`,
           <RankGlyph key="g" score={play.score} fc={play.fc} />,
-          <div key="m" style={{ ...row, gap: 3 }}>
-            {activeMods(play.mods).map(([, id, , , kind]) => (
-              <div
-                key={id}
-                style={{
-                  display: "flex",
-                  padding: 2,
-                  borderRadius: 4,
-                  background: MOD_COLORS[kind],
-                }}
-              >
-                <Icon d={MOD_PATHS[id]} size={16} colour="#06202b" />
-              </div>
-            ))}
-          </div>,
+          <Mods key="m" mods={play.mods} />,
           <span key="d" style={{ fontSize: 18, color: DIM }}>
             {play.date
               ? new Date(play.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })

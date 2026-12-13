@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { and, desc, eq, type SQL, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, type SQL, sql } from "drizzle-orm";
 import { catalogSong, catalogSongs } from "../../src/catalog";
 import { parseSimilarity } from "../../src/chartSimilarity";
 import type { ReplayHeader } from "../../src/coo";
@@ -19,7 +19,7 @@ import { db } from "../db";
 import { fanPath } from "../fancharts";
 import { chartOf, GAME_DIR, known } from "../game";
 import { REPLAY_DIR } from "../replays";
-import { activity } from "../schema";
+import { activity, fan_replays } from "../schema";
 import { BINS, GX, GY, replayTouches, uint16s } from "../touches";
 
 // what the bot's cards read that the site's pages don't
@@ -288,3 +288,13 @@ export async function serverRanking(
 }
 
 export const songTitle = (song: string) => catalogSong(song)?.title ?? song;
+
+// the file each fan replay was played on, whose picture the site keeps (/fan/<file>/cover.jpg)
+export async function fanFiles(replays: string[]) {
+  if (!replays.length) return new Map<string, string>();
+  const rows = await db
+    .select({ sha256: fan_replays.sha256, file: fan_replays.hash })
+    .from(fan_replays)
+    .where(inArray(fan_replays.sha256, replays));
+  return new Map(rows.map((row) => [row.sha256, row.file]));
+}
