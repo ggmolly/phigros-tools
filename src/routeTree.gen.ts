@@ -20,6 +20,7 @@ import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RebuildRouteImport } from './routes/rebuild'
 import { Route as RksRouteImport } from './routes/rks'
 import { Route as StartRouteImport } from './routes/start'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolIndexRouteImport } from './routes/_tool.index'
 import { Route as ToolDevicesRouteImport } from './routes/_tool.devices'
 import { Route as ToolFriendsRouteImport } from './routes/_tool.friends'
@@ -103,6 +104,11 @@ const RksRoute = RksRouteImport.update({
 const StartRoute = StartRouteImport.update({
   id: '/start',
   path: '/start',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToolIndexRoute = ToolIndexRouteImport.update({
@@ -269,6 +275,7 @@ export interface FileRoutesByFullPath {
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
+  '/terms': typeof TermsRoute
   '/devices': typeof ToolDevicesRoute
   '/friends': typeof ToolFriendsRoute
   '/in': typeof ToolInRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
+  '/terms': typeof TermsRoute
   '/devices': typeof ToolDevicesRoute
   '/friends': typeof ToolFriendsRoute
   '/in': typeof ToolInRoute
@@ -352,6 +360,7 @@ export interface FileRoutesById {
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
+  '/terms': typeof TermsRoute
   '/_tool/devices': typeof ToolDevicesRoute
   '/_tool/friends': typeof ToolFriendsRoute
   '/_tool/in': typeof ToolInRoute
@@ -397,6 +406,7 @@ export interface FileRouteTypes {
     | '/rebuild'
     | '/rks'
     | '/start'
+    | '/terms'
     | '/devices'
     | '/friends'
     | '/in'
@@ -436,6 +446,7 @@ export interface FileRouteTypes {
     | '/rebuild'
     | '/rks'
     | '/start'
+    | '/terms'
     | '/devices'
     | '/friends'
     | '/in'
@@ -479,6 +490,7 @@ export interface FileRouteTypes {
     | '/rebuild'
     | '/rks'
     | '/start'
+    | '/terms'
     | '/_tool/devices'
     | '/_tool/friends'
     | '/_tool/in'
@@ -523,6 +535,7 @@ export interface RootRouteChildren {
   RebuildRoute: typeof RebuildRoute
   RksRoute: typeof RksRoute
   StartRoute: typeof StartRoute
+  TermsRoute: typeof TermsRoute
   ChartsIdRoute: typeof ChartsIdRoute
   ChartsConstantsRoute: typeof ChartsConstantsRoute
   EditorIdRoute: typeof EditorIdRoute
@@ -624,6 +637,13 @@ declare module '@tanstack/react-router' {
       path: '/start'
       fullPath: '/start'
       preLoaderRoute: typeof StartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_tool/': {
@@ -893,6 +913,7 @@ const rootRouteChildren: RootRouteChildren = {
   RebuildRoute: RebuildRoute,
   RksRoute: RksRoute,
   StartRoute: StartRoute,
+  TermsRoute: TermsRoute,
   ChartsIdRoute: ChartsIdRoute,
   ChartsConstantsRoute: ChartsConstantsRoute,
   EditorIdRoute: EditorIdRoute,

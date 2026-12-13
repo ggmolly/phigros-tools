@@ -117,6 +117,7 @@ export const ms = {
   footer: {
     docs: "Dokumentasi mod",
     privacy: "Privasi",
+    terms: "Terma",
     credit: (author: string) => `Dibuat dengan ♥ oleh ${author}`,
     disclaimer: "Alat pihak ketiga tidak rasmi · Tidak bergabung dengan Pigeon Games.",
   },

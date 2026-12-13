@@ -276,6 +276,7 @@ export function SiteFooter() {
         <Link to="/roadmap">{t.roadmap.title}</Link>
         <a href={DOCS}>{t.footer.docs}</a>
         <Link to="/privacy-policy">{t.footer.privacy}</Link>
+        <Link to="/terms">{t.footer.terms}</Link>
       </span>
       <span className="footer-group">
         <span>{t.footer.disclaimer}</span>
