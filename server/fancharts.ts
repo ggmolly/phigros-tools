@@ -478,12 +478,15 @@ async function fetched(site: FanSite, id: string, hash: string) {
   }
 }
 
-// what a chart is worth: the constant its chapter gives it, else its computed difficulty. Nostalgia's charts
-// are worth nothing, the game still has their songs
+// the hardest official chart's constant: past it the difficulty was never fitted
+const HARDEST = 18;
+
+// what a chart is worth: the constant its chapter gives it, else its computed difficulty up to HARDEST. Nostalgia's
+// charts are worth nothing, the game still has their songs
 const worthOf = (site: FanSite, id: string, difficulty: number, phc: Uint8Array) =>
   site === "phigrospp" && id.startsWith("Nostalgia/")
     ? 0
-    : (site === "phigrospp" && difficulty) || difficultyOf(phc);
+    : (site === "phigrospp" && difficulty) || Math.min(HARDEST, difficultyOf(phc));
 
 async function have(site: FanSite, id: string, hash: string) {
   const [known] = await db
@@ -575,7 +578,7 @@ export async function addFile(
       charter,
       level: FAN_LEVELS.includes(text.level) ? text.level : "SP",
       difficulty: Math.min(Math.max(text.difficulty, 0), 99),
-      worth: difficultyOf(file),
+      worth: worthOf("file", hash, 0, file),
       cover: "",
       fold: fold(`${title} ${composer} ${charter}`),
       // a board shown stays shown whatever file of it comes next
