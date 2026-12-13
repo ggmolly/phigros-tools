@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { getAdmin } from "../admin";
+import { DiscordTab } from "../components/admin/discord";
 import { ErrorsTab } from "../components/admin/errors";
 import { GameTab } from "../components/admin/game";
 import { LiveTab } from "../components/admin/live";
@@ -49,6 +50,7 @@ function Admin() {
       {tab === "traffic" && <TrafficTab />}
       {tab === "players" && <PlayersTab />}
       {tab === "game" && <GameTab />}
+      {tab === "discord" && <DiscordTab />}
       {tab === "requests" && <RequestsTab />}
       {tab === "errors" && <ErrorsTab />}
       {tab === "logs" && <LogsTab />}

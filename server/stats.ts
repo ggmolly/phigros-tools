@@ -1,6 +1,16 @@
 import { readdir, stat, statfs } from "node:fs/promises";
 import { basename } from "node:path";
-import { count, countDistinct, desc, eq, gte, inArray, type SQL, sql } from "drizzle-orm";
+import {
+  count,
+  countDistinct,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { cached, DAY } from "./cache";
 import { db, slow } from "./db";
@@ -13,7 +23,15 @@ import { github, MODS_DIR } from "./mods";
 import { CATALOG_QUEUE, DEAD_QUEUE, openQueue, VERIFY_QUEUE } from "./queue";
 import { REPLAY_DIR } from "./replays";
 import * as rooms from "./rooms";
-import { event_days, events, matches, players, replays } from "./schema";
+import {
+  discord_guilds,
+  discord_users,
+  event_days,
+  events,
+  matches,
+  players,
+  replays,
+} from "./schema";
 
 const day = (ago: number) => new Date(Date.now() - ago * DAY).toISOString().slice(0, 10);
 const human = eq(events.is_bot, false);
@@ -455,3 +473,53 @@ export async function state() {
     replays: Object.fromEntries(judged.map(({ status, n }) => [status, n])),
   };
 }
+
+// daily rows cover twice the days asked, to compare with the period before
+export const botStats = cached(async (days: number) => {
+  const from = day(days - 1);
+  const named = (column: string) =>
+    rows<{ name: string; n: number }>(
+      sql`select ${sql.raw(column)}::text name, count(*)::int n from discord_uses
+        where day >= ${from}::date group by 1 order by n desc`,
+    );
+  const found = await together({
+    days: rows<{ day: string; uses: number; users: number; servers: number; failed: number }>(
+      sql`select to_char(day, 'YYYY-MM-DD') as day, count(*)::int uses, count(distinct "user")::int users,
+          count(distinct server)::int servers, (count(*) filter (where outcome = 'failed'))::int failed
+        from discord_uses where day >= ${day(2 * days - 1)}::date group by 1`,
+    ),
+    // the time a card takes is the time to draw it, a text answers at once
+    commands: rows<{
+      name: string;
+      uses: number;
+      users: number;
+      failed: number;
+      refused: number;
+      took: number | null;
+    }>(
+      sql`select command name, count(*)::int uses, count(distinct "user")::int users,
+          (count(*) filter (where outcome = 'failed'))::int failed,
+          (count(*) filter (where outcome not in ('card', 'text', 'failed')))::int refused,
+          (percentile_cont(0.5) within group (order by took) filter (where outcome = 'card'))::int took
+        from discord_uses where day >= ${from}::date group by 1 order by uses desc`,
+    ),
+    outcomes: named("outcome"),
+    places: named("place"),
+    installs: named("install"),
+    linked: named("linked"),
+    profiles: slow
+      .select({ n: count() })
+      .from(discord_users)
+      .where(isNotNull(discord_users.player)),
+    servers: slow
+      .select({ n: countDistinct(discord_guilds.guild) })
+      .from(discord_guilds)
+      .where(sql`${discord_guilds.seen} >= ${Date.now() - KEPT * DAY}`),
+  });
+  return {
+    ...found,
+    days: daily(2 * days, found.days, { uses: 0, users: 0, servers: 0, failed: 0 }),
+    profiles: found.profiles[0]!.n,
+    servers: found.servers[0]!.n,
+  };
+}, minutely);

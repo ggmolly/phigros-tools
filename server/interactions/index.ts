@@ -10,6 +10,7 @@ import { REPLAYS } from "./replays";
 import { SCORES } from "./scores";
 import { COMPLETE, SITE_ANSWERS } from "./site";
 import { type Link, linkOf, seenIn } from "./users";
+import { addUse } from "./uses";
 import { WORDS as t, type Words } from "./words";
 
 type OptionName = keyof Words["options"];
@@ -29,6 +30,24 @@ export interface Asked {
 export type Answers<Name extends CommandName> = Record<Name, (asked: Asked) => Promise<Answer>>;
 
 const ANSWERS: Answers<CommandName> = { ...ACCOUNT, ...SITE_ANSWERS, ...SCORES, ...REPLAYS };
+
+// what the bot says instead of answering, by its text, so the admin page tells why people got no card
+const REFUSALS = new Map(
+  (
+    [
+      "needLink",
+      "noPlayer",
+      "noSong",
+      "noChart",
+      "noReplay",
+      "noPlays",
+      "noRooms",
+      "noTips",
+      "notLinked",
+      "serverOnly",
+    ] as const
+  ).map((key) => [t.say[key], key]),
+);
 
 // a card takes a moment to draw: a dozen a minute is plenty for one person
 const limited = limiter({ card: 12, text: 40, complete: 120 });
@@ -86,8 +105,12 @@ export async function interacted(event: H3Event) {
       },
     };
   }
-  if (limited(user.id, TREE[command].kind))
+  const started = Date.now();
+  const used = (outcome: string) => addUse(interaction, asked, outcome, Date.now() - started);
+  if (limited(user.id, TREE[command].kind)) {
+    used("slow");
     return { type: 4, data: { content: t.say.slow, flags: EPHEMERAL } };
+  }
   // awaited so the asker counts in their own server's ranking
   if (asked.guild && asked.link.player) await seenIn(asked.guild, user.id);
   log.info("discord.command", {
@@ -96,17 +119,28 @@ export async function interacted(event: H3Event) {
     guild: !!asked.guild,
   });
   const answer = await ANSWERS[command](asked);
-  if (typeof answer === "string") return { type: 4, data: { content: answer, flags: EPHEMERAL } };
+  if (typeof answer === "string") {
+    used(REFUSALS.get(answer) ?? "text");
+    return { type: 4, data: { content: answer, flags: EPHEMERAL } };
+  }
   if (typeof answer === "object") {
+    used("text");
     const { ephemeral, ...reply } = answer;
     return { type: 4, data: { ...reply, flags: ephemeral ? EPHEMERAL : 0 } };
   }
   // Discord waits 3 seconds for an answer, a card is sent once drawn
   answer()
-    .catch((error) => {
-      log.error("discord.command.failed", { command, error });
-      return { content: t.say.failed };
-    })
+    .then(
+      (reply) => {
+        used("card");
+        return reply;
+      },
+      (error) => {
+        used("failed");
+        log.error("discord.command.failed", { command, error });
+        return { content: t.say.failed };
+      },
+    )
     .then((reply) => edit(asked, reply))
     .catch((error) => log.warn("discord.edit.failed", { command, error }));
   return { type: 5 };

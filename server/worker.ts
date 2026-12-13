@@ -32,6 +32,7 @@ import {
   reworth,
 } from "./fancharts";
 import { chartOf, followGame, GAME_DIR, loadGame } from "./game";
+import { expireUses } from "./interactions/uses";
 import { refreshIos } from "./ios";
 import { flush, log } from "./log";
 import { refreshMods } from "./mods";
@@ -332,6 +333,7 @@ const hourly = () =>
     snapshotHistory(),
     snapshotSeen(),
     expireEvents(),
+    expireUses(),
     expireChallenges(),
     dropUnplayed(),
   ]).catch((error) => log.error("hourly.failed", { error }));

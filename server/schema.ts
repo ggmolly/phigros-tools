@@ -549,6 +549,25 @@ export const discord_guilds = pgTable(
   },
   (t) => [primaryKey({ columns: [t.guild, t.discord] })],
 );
+// a command the public bot answered, kept 90 days as events are. `user` and `server` are hashes that change daily
+// `outcome` is card, text, slow, failed, or the key of what the bot said instead (needLink, noPlayer...)
+export const discord_uses = pgTable(
+  "discord_uses",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    ts: ms().notNull(),
+    day: date().notNull(),
+    command: text().notNull(),
+    user: text().notNull(),
+    server: text(),
+    place: text().$type<"server" | "dm" | "group">().notNull(),
+    install: text().$type<"server" | "user">().notNull(),
+    linked: boolean().notNull(),
+    outcome: text().notNull(),
+    took: integer().notNull(),
+  },
+  (t) => [index().on(t.day)],
+);
 // players only keep their last seen time, so these counts can't be rebuilt later
 export const seen_days = pgTable("seen_days", {
   day: date().primaryKey(),

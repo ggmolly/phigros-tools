@@ -17,6 +17,7 @@ export const TABS = [
   "traffic",
   "players",
   "game",
+  "discord",
   "requests",
   "errors",
   "logs",

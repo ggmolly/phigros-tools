@@ -279,6 +279,11 @@ const PARTS: Part[] = [
         "862922438182567976",
         "That server's leaderboard",
       ],
+      [
+        "Each command you use, for 90 days: its name, where you used it, whether it worked and how long it took, with a hash of your Discord id and server that changes every day",
+        "b30, a server, drew a card in 1.2 s, 9c1e04a7d2b35f80",
+        "Knowing which commands are used and fixing the ones that fail, without following anyone from one day to the next",
+      ],
     ],
   },
 ];
@@ -351,7 +356,7 @@ function PrivacyPage() {
         <p>
           This is everything phigros.tools and Phigros++ keep about you, with an example of each
           value and why it's kept. Most of it serves diagnostics, finding out what breaks and fixing
-          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 7
+          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 13
           December 2026.
         </p>
 

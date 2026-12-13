@@ -22,6 +22,10 @@ export interface Interaction {
   application_id: string;
   data?: { name: string; options?: Option[] };
   guild_id?: string;
+  // 0 a server, 1 the bot's DM, 2 a group DM
+  context?: 0 | 1 | 2;
+  // "0" when the server installed the bot, "1" when the user did
+  authorizing_integration_owners?: Record<string, string>;
   member?: { user: User };
   user?: User;
 }

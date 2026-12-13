@@ -12,7 +12,17 @@ import { infoOf, REPLAY_DIR } from "./replays";
 import { behind, erase, move } from "./roadmap";
 import { devices, error_marks, labels, players, replays, saves } from "./schema";
 import { SESSION, sessionClaim, sessionPlayer } from "./session";
-import { minutely, peopleNow, played, rows, state, storage, together, traffic } from "./stats";
+import {
+  botStats,
+  minutely,
+  peopleNow,
+  played,
+  rows,
+  state,
+  storage,
+  together,
+  traffic,
+} from "./stats";
 import { mint, revoke, tokens } from "./tokens";
 
 // only the admins named in data/config.toml get /admin, anyone else a 404 as if nothing were there
@@ -166,6 +176,7 @@ export const ASKED = {
   storage,
   offered,
   traffic: (query: Asked) => traffic(span(query)),
+  discord: (query: Asked) => botStats(span(query)),
   players: (query: Asked) => peopleNow(span(query)),
   game: (query: Asked) => played(span(query)),
   player: (query: Asked) => found(String(query.q ?? "")),
