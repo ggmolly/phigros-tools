@@ -15,7 +15,6 @@ import {
   Frame,
   Level,
   Line,
-  Para,
   picture,
   RankGlyph,
   Ribbon,
@@ -55,13 +54,34 @@ const SIZE = {
   portrait: { width: 900, height: 1600 },
 };
 
+// skewing a panel leans it by its own height, so tall ones get the lean of a short one instead
+const LEAN = 16;
 const Box = ({ children, width }: { children: React.ReactNode; width: number }) => (
-  <Para
-    fill="rgba(8,4,12,.58)"
-    style={{ width, flexDirection: "column", alignItems: "stretch", padding: "14px 34px", gap: 6 }}
+  <div
+    style={{
+      position: "relative",
+      zIndex: 0,
+      display: "flex",
+      flexDirection: "column",
+      width,
+      padding: "14px 34px",
+      gap: 6,
+    }}
   >
+    <div
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        width: "100%",
+        height: "100%",
+        zIndex: -1,
+        background: "rgba(8,4,12,.58)",
+        clipPath: `polygon(${LEAN}px 0, 100% 0, calc(100% - ${LEAN}px) 100%, 0 100%)`,
+      }}
+    />
     {children}
-  </Para>
+  </div>
 );
 
 export const renderInfoCard = cached(async (input: InfoInput) => {
