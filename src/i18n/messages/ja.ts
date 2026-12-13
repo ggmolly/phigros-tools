@@ -929,7 +929,6 @@ export const ja = {
       playing: (chart: string) => `${chart} をプレイ中`,
       waiting: (chart: string) => `${chart} の待機中`,
       aChart: "譜面",
-      ranked: (players: string) => `${players} 人がランクイン`,
       firsts: "1位",
     },
     card: {

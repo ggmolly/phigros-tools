@@ -922,7 +922,6 @@ export const vi = {
       playing: (chart: string) => `đang chơi ${chart}`,
       waiting: (chart: string) => `đang chờ ${chart}`,
       aChart: "một chart",
-      ranked: (players: string) => `${players} người chơi được xếp hạng`,
       firsts: "Hạng nhất",
     },
     card: {

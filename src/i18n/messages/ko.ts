@@ -917,7 +917,6 @@ export const ko = {
       playing: (chart: string) => `${chart} 플레이 중`,
       waiting: (chart: string) => `${chart} 대기 중`,
       aChart: "채보",
-      ranked: (players: string) => `플레이어 ${players}명 순위 등록`,
       firsts: "1위",
     },
     card: {

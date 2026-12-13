@@ -935,7 +935,6 @@ export const fr = {
       playing: (chart: string) => `joue ${chart}`,
       waiting: (chart: string) => `en attente sur ${chart}`,
       aChart: "une chart",
-      ranked: (players: string) => `${players} joueurs classés`,
       firsts: "Premières places",
     },
     card: {

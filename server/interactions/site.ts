@@ -169,7 +169,7 @@ export const SITE_ANSWERS: Answers<
     };
   },
   chart: async (asked) => {
-    const { t, locale } = asked;
+    const { t } = asked;
     const song = songOf(asked);
     if (!song) return t.say.noSong;
     const levels: string[] = songLevels(song.id);
@@ -184,7 +184,6 @@ export const SITE_ANSWERS: Answers<
         `/charts/${encodeURIComponent(song.id)}/plays/${level}${BOARD_QUERY[board]}`,
         {
           title: `${song.title} [${level} ${constantOf(song, level)!.toFixed(1)}]`,
-          description: t.say.ranked(plays.count.toLocaleString(locale)),
           color: colour(level),
         },
       );
@@ -199,10 +198,7 @@ export const SITE_ANSWERS: Answers<
         t,
         await renderPlaysCard("", chart.level, plays, chart),
         `/leaderboard/fan/${chart.board}`,
-        {
-          title: `${chart.title} [${chart.level}]`,
-          description: chart.charter,
-        },
+        { title: `${chart.title} [${chart.level}]` },
       );
   },
   room: async ({ t, text }) => {
@@ -217,11 +213,8 @@ export const SITE_ANSWERS: Answers<
     if (!mods.length) return messagesOf(locale).modsPage.empty;
     return async () =>
       mod
-        ? card(t, await renderModCard(mod), `/mods/${mod.repo}`, {
-            title: mod.name,
-            description: mod.description,
-          })
-        : card(t, await renderModsCard(mods), "/mods", { title: t.commands.mods });
+        ? card(t, await renderModCard(mod), `/mods/${mod.repo}`, { title: mod.name })
+        : card(t, await renderModsCard(mods), "/mods", { title: messagesOf(locale).tabs.mods });
   },
   docs: async ({ t, text }) => {
     const [page, anchor] = text("query")!.split("#");

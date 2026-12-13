@@ -889,7 +889,6 @@ export const zhHant = {
       playing: (chart: string) => `正在遊玩 ${chart}`,
       waiting: (chart: string) => `等待遊玩 ${chart}`,
       aChart: "一張譜面",
-      ranked: (players: string) => `${players} 名玩家上榜`,
       firsts: "第一名",
     },
     card: {

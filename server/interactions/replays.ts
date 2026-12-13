@@ -43,7 +43,6 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
     return async () =>
       card(asked.t, await renderReplayCard(info), `/replays/${sha256}`, {
         title: `${info.fan?.title ?? songTitle(info.song)} [${info.level}] ${score7(info.total)}`,
-        description: tagOf(info.player),
       });
   },
   heatmap: async (asked) => {
@@ -64,7 +63,7 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
           theme: themeOf(link.settings),
           locale,
         });
-        return card(t, jpeg, `/replays/${typed}`, { title, description: tagOf(info.player) });
+        return card(t, jpeg, `/replays/${typed}`, { title });
       };
     }
     const profile = await subject(asked);
@@ -81,8 +80,7 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
         locale,
       });
       return card(t, jpeg, `/players/${profile.player.id}`, {
-        title: `${tagOf(profile.player)}: ${t.commands.heatmap}`,
-        description: t.card.replays(touches.count),
+        title: tagOf(profile.player),
       });
     };
   },

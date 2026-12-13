@@ -74,18 +74,13 @@ const styleOf = (asked: Asked, kind: CardKind) => {
   return style && styles.includes(style) ? style : styles[0]!;
 };
 
-const playerCard = (asked: Asked, profile: PlayerProfile, jpeg: Buffer, title: string): Reply =>
-  card(asked.t, jpeg, `/players/${profile.player.id}`, {
-    title: `${tagOf(profile.player)}: ${title}`,
-    description: `RKS ${profile.rks.toFixed(2)}${profile.rank ? `, #${profile.rank}` : ""}`,
-  });
+const playerCard = (asked: Asked, profile: PlayerProfile, jpeg: Buffer): Reply =>
+  card(asked.t, jpeg, `/players/${profile.player.id}`, { title: tagOf(profile.player) });
 
 async function skillsOf(ranking: RankingResult) {
   const weights = await skillWeights();
   return skillProfile(ranking.charts, (chart, skill) => weights.get(chart.key)?.[skill]);
 }
-
-const TITLES = { b30: "best", fc30: "fc", x30: "good", ct30: "climb" } as const;
 
 // /b30, /fc30, /x30 and /ct30: one card, the charts each keeps
 const list = (kind: ListKind) => async (asked: Asked) => {
@@ -162,7 +157,7 @@ const list = (kind: ListKind) => async (asked: Asked) => {
           }
         : undefined,
     });
-    return playerCard(asked, profile, jpeg, t.card[TITLES[kind]]);
+    return playerCard(asked, profile, jpeg);
   };
 };
 
@@ -259,7 +254,6 @@ export const SCORES: Answers<
       });
       return card(t, jpeg, `/charts/${encodeURIComponent(song.id)}`, {
         title: `${song.title} [${level} ${constantOf(song, level)!.toFixed(1)}]`,
-        description: song.artist,
       });
     };
   },
@@ -325,7 +319,6 @@ export const SCORES: Answers<
           theme: themeOf(link.settings, profile),
           locale,
         }),
-        t.card.progress,
       );
   },
   charts: async (asked) => {
@@ -357,7 +350,6 @@ export const SCORES: Answers<
           theme: themeOf(link.settings, profile),
           locale,
         }),
-        t.card.charts,
       );
   },
   suggest: async (asked) => {
@@ -379,14 +371,13 @@ export const SCORES: Answers<
           theme: themeOf(link.settings, profile),
           locale,
         }),
-        t.card.targets,
       );
     };
   },
   profile: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { t, locale, link } = asked;
+    const { locale, link } = asked;
     return async () => {
       const top = counting(profile);
       const levels = countLevels(songsOf(top));
@@ -419,7 +410,7 @@ export const SCORES: Answers<
           (_, i) => rankingOfProfile(profile, 70 + i / 2).rankingScore,
         ),
       });
-      return playerCard(asked, profile, jpeg, t.commands.profile);
+      return playerCard(asked, profile, jpeg);
     };
   },
   history: async (asked) => {
@@ -464,13 +455,13 @@ export const SCORES: Answers<
         days,
         trend: history.filter((h) => h.day >= from).map((h) => h.rks),
       });
-      return playerCard(asked, profile, jpeg, t.card.history);
+      return playerCard(asked, profile, jpeg);
     };
   },
   skills: async (asked) => {
     const profile = await subject(asked);
     if (typeof profile === "string") return profile;
-    const { t, locale, link } = asked;
+    const { locale, link } = asked;
     return async () =>
       playerCard(
         asked,
@@ -481,7 +472,6 @@ export const SCORES: Answers<
           theme: themeOf(link.settings, profile),
           locale,
         }),
-        t.commands.skills,
       );
   },
   recent: async (asked) => {
@@ -502,7 +492,6 @@ export const SCORES: Answers<
           theme: themeOf(link.settings, profile),
           locale,
         }),
-        t.card.recent,
       );
       const replays = plays
         .map(
@@ -557,7 +546,7 @@ export const SCORES: Answers<
     const server = asked.text("scope") === "server";
     const page = asked.number("page") ?? 1;
     if (server && !guild) return t.say.serverOnly;
-    const { players, count } = server
+    const { players } = server
       ? await serverRanking(guild!, by, RANKED, (page - 1) * RANKED)
       : await playerRanking(RANKED, (page - 1) * RANKED, "", false, by);
     if (!players.length) return t.say.noPlays;
@@ -573,7 +562,7 @@ export const SCORES: Answers<
           locale,
         }),
         `/leaderboard?${by === "points" ? "by=points&" : ""}page=${page}`,
-        { title, description: `${page}/${Math.max(1, Math.ceil(count / RANKED))}` },
+        { title },
       );
   },
 };

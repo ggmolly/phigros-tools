@@ -71,7 +71,7 @@ export const card = (
   t: Messages["discord"],
   jpeg: Uint8Array,
   path: string,
-  embed: { title: string; description?: string; color?: number },
+  embed: { title: string; color?: number },
 ): Reply => ({
   files: [{ name: "card.jpg", data: jpeg }],
   embeds: [

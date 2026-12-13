@@ -927,7 +927,6 @@ export const id = {
       playing: (chart: string) => `memainkan ${chart}`,
       waiting: (chart: string) => `menunggu di ${chart}`,
       aChart: "sebuah chart",
-      ranked: (players: string) => `${players} pemain berperingkat`,
       firsts: "Peringkat pertama",
     },
     card: {

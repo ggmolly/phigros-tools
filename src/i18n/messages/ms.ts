@@ -931,7 +931,6 @@ export const ms = {
       playing: (chart: string) => `bermain ${chart}`,
       waiting: (chart: string) => `menunggu di ${chart}`,
       aChart: "sebuah chart",
-      ranked: (players: string) => `${players} pemain disenaraikan`,
       firsts: "Tempat pertama",
     },
     card: {
