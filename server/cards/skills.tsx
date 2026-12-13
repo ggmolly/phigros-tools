@@ -40,9 +40,12 @@ const polygon = (radii: number[]) =>
     )
     .join(" ")} Z`;
 
-// a skill score of 0 is the player's usual accuracy, ±2 points of accuracy reach the edges
-export const radiusOf = (score: number | undefined) =>
-  Math.max(0.08, Math.min(1, 0.5 + (score ?? 0) / 4));
+// a skill score of 0 is the player's usual accuracy, the player's widest gap nearly reaches an edge
+// gaps under half a point of accuracy stay small so noise doesn't look like a skill
+const radiiOf = (scores: SkillScore[]) => {
+  const scale = Math.max(0.5, ...scores.map((s) => Math.abs(s.score ?? 0)));
+  return scores.map((s) => 0.5 + (0.45 * (s.score ?? 0)) / scale);
+};
 
 // the skills a player is best and worst at, against their usual accuracy at each constant (skillProfile)
 export const strongAndWeak = (scores: SkillScore[]) => {
@@ -99,7 +102,7 @@ export const renderSkillsCard = cached(
               />
               {!empty && (
                 <path
-                  d={polygon(scores.map((s) => R * radiusOf(s.score)))}
+                  d={polygon(radiiOf(scores).map((radius) => R * radius))}
                   fill={`${theme.accent}55`}
                   stroke={theme.accent}
                   strokeWidth="3"
