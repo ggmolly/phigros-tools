@@ -26,14 +26,18 @@ import { BINS, GX, GY, replayTouches, uint16s } from "../touches";
 
 const rowsOf = async <T>(query: SQL) => (await db.execute(query)) as unknown as T[];
 
+// a player's own cards count what they declared too, marked as such. rankings stay verified
 export const rankingOfProfile = (profile: PlayerProfile, minAccuracy = 0) =>
   calculateRanking(
-    {
-      songs: songsOf(
-        profile.top.filter((play) => play.status !== "declared" && play.accuracy >= minAccuracy),
-      ),
-    },
+    { songs: songsOf(profile.top.filter((play) => play.accuracy >= minAccuracy)) },
     "b30",
+  );
+
+export const declaredOf = (profile: PlayerProfile) =>
+  new Set(
+    profile.top
+      .filter((play) => play.status === "declared")
+      .map((play) => `${play.song}:${play.level}`),
   );
 
 export const notesOf = (chart: Pick<ChartMetric, "songId" | "levelIndex">) =>

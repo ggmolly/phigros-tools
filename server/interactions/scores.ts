@@ -46,6 +46,7 @@ import { keyOf } from "../players";
 import { playerRanking } from "../replays";
 import { home } from "../session";
 import {
+  declaredOf,
   newBests,
   notesOf,
   peers,
@@ -64,9 +65,6 @@ import { WORDS as t } from "./words";
 const PAGE = 30; // charts a /charts page shows
 const RANKED = 10; // players a /leaderboard page shows
 const DAYS = 10; // days /history shows, with as many new bests each
-
-const counting = (profile: PlayerProfile) =>
-  profile.top.filter((play) => play.status !== "declared");
 
 const styleOf = (asked: Asked, kind: CardKind) => {
   const styles: readonly string[] = LAYOUTS[kind];
@@ -94,6 +92,7 @@ const list = (kind: ListKind) => async (asked: Asked) => {
   const shown = rows.slice(0, (asked.number("count") ?? 33) - phi.length);
   if (!phi.length && !shown.length) return t.say.noPlays;
   const badged = kind === "b30" && settings.badge !== "none";
+  const declared = declaredOf(profile);
   return async () => {
     const charts = [...phi, ...shown];
     const pushes = new Map(
@@ -116,6 +115,7 @@ const list = (kind: ListKind) => async (asked: Asked) => {
       push: pushes.get(chart.key),
       gap: kind === "ct30" ? chart.constant - ranking.rankingScore : undefined,
       peer: peered?.get(`${chart.songId}:${chart.level}`),
+      declared: declared.has(chart.key),
     });
     const skills =
       kind === "b30" && settings.skills ? strongAndWeak(await skillsOf(ranking)) : undefined;
@@ -125,19 +125,26 @@ const list = (kind: ListKind) => async (asked: Asked) => {
       theme: themeOf(link.settings, profile),
       day: today(),
       player: profile.player,
-      rks: profile.rks,
+      rks: ranking.rankingScore,
+      verified:
+        !minAccuracy && declared.size && Math.abs(ranking.rankingScore - profile.rks) >= 0.005
+          ? profile.rks
+          : undefined,
       rank: profile.rank,
       challenge: profile.progress?.challenge ?? null,
       phi: phi.map(rowOf),
       rows: shown.map(rowOf),
       minAccuracy: minAccuracy || undefined,
       stats: settings.stats
-        ? {
-            cleared: profile.stats.cleared,
-            fc: profile.stats.fc,
-            phi: profile.stats.phi,
-            total: catalogTotal,
-          }
+        ? countLevels(songsOf(profile.top)).reduce(
+            (sum, level) => ({
+              cleared: sum.cleared + level.cleared,
+              fc: sum.fc + level.fc,
+              phi: sum.phi + level.phi,
+              total: catalogTotal,
+            }),
+            { cleared: 0, fc: 0, phi: 0, total: catalogTotal },
+          )
         : undefined,
       analysis:
         kind === "b30" && settings.analysis && charts.length >= 33
@@ -219,14 +226,19 @@ export const SCORES: Answers<
         .map((chart, i) => [`B${i + 1}`, chart] as const),
     ];
     if (!charts.length) return t.say.noPlays;
+    const declared = declaredOf(profile);
     let text = "";
     for (const [label, c] of charts) {
-      const line = `${label} ${c.title} [${c.level} ${c.constant.toFixed(1)}] ${String(c.score).padStart(7, "0")} ${c.accuracy.toFixed(2)}% ${c.rks.toFixed(2)}\n`;
+      const mark = declared.has(c.key) ? ` ${t.card.declared.toLowerCase()}` : "";
+      const line = `${label} ${c.title} [${c.level} ${c.constant.toFixed(1)}] ${String(c.score).padStart(7, "0")} ${c.accuracy.toFixed(2)}% ${c.rks.toFixed(2)}${mark}\n`;
       if (text.length + line.length > 1900) break;
       text += line;
     }
+    const rks = ranking.rankingScore;
+    const verified =
+      Math.abs(rks - profile.rks) >= 0.005 ? ` (${t.card.verified} ${profile.rks.toFixed(2)})` : "";
     return {
-      content: `**${tagOf(profile.player)}** RKS ${profile.rks.toFixed(2)}\n\`\`\`\n${text}\`\`\``,
+      content: `**${tagOf(profile.player)}** RKS ${rks.toFixed(2)}${verified}\n\`\`\`\n${text}\`\`\``,
     };
   },
   song: async (asked) => {
@@ -244,7 +256,7 @@ export const SCORES: Answers<
         song,
         level,
         player: shown?.player,
-        records: (shown ? counting(shown) : [])
+        records: (shown?.top ?? [])
           .filter((play) => play.song === song.id)
           .map(({ level, score, accuracy, fc }) => ({ level, score, accuracy, fc })),
         stats: await songStats(song.id),
@@ -371,7 +383,7 @@ export const SCORES: Answers<
     if (typeof profile === "string") return profile;
     const { link } = asked;
     return async () => {
-      const top = counting(profile);
+      const { top } = profile;
       const levels = countLevels(songsOf(top));
       const money = (await home(profile.player.id))?.document?.gameProgress.money;
       const amount = money && dataAmount(money);
@@ -497,10 +509,8 @@ export const SCORES: Answers<
     if (typeof second === "string") return second;
     const { link } = asked;
     return async () => {
-      const mine = new Map(
-        counting(first).map((play) => [`${play.song}:${play.level}`, play.score]),
-      );
-      const both = counting(second).flatMap((play) => {
+      const mine = new Map(first.top.map((play) => [`${play.song}:${play.level}`, play.score]));
+      const both = second.top.flatMap((play) => {
         const score = mine.get(`${play.song}:${play.level}`);
         return score === undefined
           ? []

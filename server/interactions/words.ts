@@ -110,6 +110,8 @@ export const WORDS = {
     good: "One Good 30",
     climb: "Climb 30",
     rks: "RKS",
+    verified: "Verified",
+    declared: "Declared",
     rank: "Rank",
     points: "Points",
     accuracy: "Accuracy",

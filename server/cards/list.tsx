@@ -36,6 +36,7 @@ export interface Row {
   // how far above the RKS its constant is
   gap?: number;
   peer?: Peer;
+  declared?: boolean;
 }
 
 export interface ListInput {
@@ -45,6 +46,8 @@ export interface ListInput {
   day: string;
   player: PlayerName;
   rks: number;
+  // the RKS of verified records alone, when declared ones change it
+  verified?: number;
   rank: number | null;
   challenge: number | null;
   phi: Row[];
@@ -122,6 +125,11 @@ function Summary({ input, avatar, width }: { input: ListInput; avatar?: string; 
         <Ribbon player={input.player} avatar={avatar} width={stacked ? 820 : 620} size={44} />
         <div style={{ ...row, gap: 18 }}>
           <Rks value={input.rks} label={c.rks} height={56} />
+          {input.verified !== undefined && (
+            <span style={{ fontSize: 22, color: FAINT }}>
+              {c.verified} {input.verified.toFixed(2)}
+            </span>
+          )}
           {input.rank !== null && <span style={{ fontSize: 32, color: DIM }}>#{input.rank}</span>}
           <span style={{ fontSize: 30, marginLeft: 12 }}>{c[TITLES[input.kind]]}</span>
           {challenge && (
@@ -228,6 +236,7 @@ function Tile({
         </div>
         <div style={{ ...row, gap: 10, fontSize: 15, color: DIM }}>
           <span>{chart.accuracy.toFixed(2)}%</span>
+          {shown.declared && <span style={{ color: FAINT }}>{WORDS.card.declared}</span>}
           {extra && <span style={{ color: input.theme.accent }}>{extra}</span>}
           {badge && (
             <span style={{ ...ellipsis, color: input.badge?.colour, marginLeft: "auto" }}>
@@ -268,7 +277,12 @@ function TableRow({ input, row: shown, index }: { input: ListInput; row: Row; in
       }}
     >
       <span style={{ ...cell, width: 52, color: FAINT }}>{labelOf(input, index)}</span>
-      <span style={{ ...ellipsis, fontSize: 20, width: 330 }}>{chart.title}</span>
+      <div style={{ ...row, gap: 10, width: 330, flexShrink: 0 }}>
+        <span style={{ ...ellipsis, fontSize: 20 }}>{chart.title}</span>
+        {shown.declared && (
+          <span style={{ fontSize: 15, color: FAINT, flexShrink: 0 }}>{WORDS.card.declared}</span>
+        )}
+      </div>
       <div style={{ display: "flex", width: 110 }}>
         <Level
           level={chart.level}
