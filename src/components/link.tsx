@@ -31,8 +31,10 @@ const discordAvatar = ({ id, avatar }: { id: string; avatar: string | null }) =>
 // /link of the public Discord bot: its code comes after the #, which never reaches the server, or is typed here
 export function Link() {
   const { credential, storageReady, openSignIn } = useSave();
-  const [code, setCode] = useState("");
+  // undefined until the hash is read, so the page asks once with the code it came with
+  const [code, setCode] = useState<string>();
   const [state, setState] = useState<Linked>();
+  const [asked, ask] = useState(0);
   const [done, setDone] = useState("");
   const [error, setError] = useState("");
   const read = useRef(false);
@@ -44,12 +46,20 @@ export function Link() {
     history.replaceState(null, "", location.pathname);
   }, [storageReady]);
   // ../phigrospp holds the recovery words, so it's loaded once needed as DevicesPanel does
+  // an answer to a code typed since is dropped, it would hide who asks with the newer one
   useEffect(() => {
-    if (!signer || (code && code.length !== 8)) return;
+    if (!signer || code === undefined || (code && code.length !== 8)) return;
+    let current = true;
     import("../phigrospp")
       .then((ppp) => ppp.request<Linked>(signer, "POST", "/api/link", code))
-      .then(setState, (e) => setError(errorText(e)));
-  }, [signer, code]);
+      .then(
+        (found) => current && setState(found),
+        (e) => current && setError(errorText(e)),
+      );
+    return () => {
+      current = false;
+    };
+  }, [signer, code, asked]);
   async function act(method: "PUT" | "DELETE") {
     setError("");
     try {
@@ -58,11 +68,11 @@ export function Link() {
         signer!,
         method,
         "/api/link",
-        code,
+        code ?? "",
       );
       setDone(linked ?? "");
       setCode("");
-      setState(await ppp.request<Linked>(signer!, "POST", "/api/link", ""));
+      ask((n) => n + 1);
     } catch (e) {
       setError(errorText(e));
     }
@@ -136,7 +146,7 @@ export function Link() {
                   <span className="field-label">Code</span>
                   <input
                     className="field"
-                    value={code}
+                    value={code ?? ""}
                     maxLength={9}
                     autoComplete="off"
                     autoCapitalize="characters"
@@ -146,7 +156,7 @@ export function Link() {
                 </label>
               </>
             )}
-            {code.length === 8 && state && (
+            {code?.length === 8 && state && (
               <p className="negative">
                 This code doesn't work: it was already used or is older than 10 minutes. Ask for a
                 new one.
