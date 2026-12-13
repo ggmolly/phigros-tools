@@ -78,7 +78,7 @@ export const WORDS = {
     noSong: "No song was found: pick one from the list as you type.",
     noChart: "That song has no such chart.",
     link: (code: string) =>
-      `Approve the link in a browser signed in to your phigros.tools profile, or type the code **${code}** at phigros.tools/link. It works once, for 10 minutes.`,
+      `Approve the link in a browser signed in to your phigros.tools profile, or type the code **${code}** at [phigros.tools/link](<https://phigros.tools/link>). It works once, for 10 minutes.`,
     approve: "Approve on phigros.tools",
     linked: (profile: string) => `Linked to ${profile}.`,
     already: (profile: string) => `You're linked to ${profile}. Use /unlink first to change it.`,
@@ -92,7 +92,7 @@ export const WORDS = {
     noPlays: "Nothing to show yet.",
     serverOnly: "Use this in a server.",
     noTips: "No tip yet.",
-    help: "phigros.tools on Discord: your Phigros scores, replays and rankings, kept by Phigros++ now that TapTap's cloud is gone.\n/link ties your profile to Discord, then /b30, /profile, /suggest and /heatmap are about you. Every command also takes a player's name.",
+    help: "[phigros.tools](<https://phigros.tools>) on Discord: your Phigros scores, replays and rankings, kept by Phigros++ now that TapTap's cloud is gone.\n/link ties your profile to Discord, then /b30, /profile, /suggest and /heatmap are about you. Every command also takes a player's name.",
     about: (build: string, players: string) => `Build ${build}, ${players} players.`,
     rooms: "Open rooms",
     room: (players: number, state: string) =>
