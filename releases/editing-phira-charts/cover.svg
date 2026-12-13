@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.58"/><stop offset="1" stop-color="#05070d" stop-opacity="0.88"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/Lyrith迷宮リリス.ユメミド.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(6 800 700)"><rect x="-200" y="694" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="698" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/tap.png" x="1220" y="92.9" width="220" height="22.2" transform="rotate(6 1330.0 104)"/>
+<polygon points="315.5,150.0 465.5,150.0 450.0,212.0 300.0,212.0" fill="#000" opacity=".8"/>
+<text x="383.0" y="191.0" font-size="28" font-weight="500" fill="#fff" text-anchor="middle" >Notes</text>
+<polygon points="479.5,150.0 639.5,150.0 624.0,212.0 464.0,212.0" fill="#8fdcff" opacity="1"/>
+<text x="552.0" y="191.0" font-size="28" font-weight="500" fill="#0b0613" text-anchor="middle" >Events</text>
+<polygon points="653.5,150.0 823.5,150.0 808.0,212.0 638.0,212.0" fill="#000" opacity=".8"/>
+<text x="731.0" y="191.0" font-size="28" font-weight="500" fill="#fff" text-anchor="middle" >Layer 1</text>
+<polygon points="358.0,238.0 998.0,238.0 902.0,622.0 262.0,622.0" fill="#000" opacity=".86"/>
+<text x="416.0" y="272.0" font-size="22" font-weight="500" fill="#fff" text-anchor="middle" fill-opacity=".75">X</text>
+<text x="544.0" y="272.0" font-size="22" font-weight="500" fill="#fff" text-anchor="middle" fill-opacity=".75">Y</text>
+<text x="672.0" y="272.0" font-size="22" font-weight="500" fill="#fff" text-anchor="middle" fill-opacity=".75">Rotate</text>
+<text x="800.0" y="272.0" font-size="22" font-weight="500" fill="#fff" text-anchor="middle" fill-opacity=".75">Alpha</text>
+<text x="928.0" y="272.0" font-size="22" font-weight="500" fill="#fff" text-anchor="middle" fill-opacity=".75">Speed</text>
+<polygon points="338.5,372.0 438.5,372.0 406.0,502.0 306.0,502.0" fill="#8fdcff" opacity=".22"/>
+<polyline points="306.0,502.0 319.3,496.6 331.7,491.2 343.1,485.8 353.5,480.3 363.2,474.9 371.9,469.5 379.9,464.1 387.2,458.7 393.8,453.2 399.7,447.8 405.0,442.4 409.8,437.0 414.0,431.6 417.7,426.2 421.0,420.8 424.0,415.3 426.5,409.9 428.8,404.5 430.8,399.1 432.6,393.7 434.2,388.2 435.7,382.8 437.1,377.4 438.5,372.0" fill="none" stroke="#8fdcff" stroke-width="4"/>
+<polygon points="444.0,462.0 544.0,462.0 519.0,562.0 419.0,562.0" fill="#8fdcff" opacity=".22"/>
+<polyline points="419.0,562.0 420.0,557.8 421.1,553.7 422.3,549.5 423.6,545.3 425.1,541.2 426.8,537.0 428.8,532.8 431.0,528.7 433.6,524.5 436.7,520.3 440.1,516.2 444.0,512.0 448.4,507.8 453.4,503.7 459.0,499.5 465.3,495.3 472.2,491.2 479.9,487.0 488.4,482.8 497.7,478.7 507.9,474.5 518.9,470.3 531.0,466.2 544.0,462.0" fill="none" stroke="#8fdcff" stroke-width="4"/>
+<polygon points="486.5,292.0 586.5,292.0 554.0,422.0 454.0,422.0" fill="#8fdcff" opacity=".22"/>
+<polyline points="454.0,422.0 467.3,416.6 479.7,411.2 491.1,405.8 501.5,400.3 511.2,394.9 519.9,389.5 527.9,384.1 535.2,378.7 541.8,373.2 547.7,367.8 553.0,362.4 557.8,357.0 562.0,351.6 565.7,346.2 569.0,340.8 572.0,335.3 574.5,329.9 576.8,324.5 578.8,319.1 580.6,313.7 582.2,308.2 583.7,302.8 585.1,297.4 586.5,292.0" fill="none" stroke="#8fdcff" stroke-width="4"/>
+<polygon points="607.0,322.0 707.0,322.0 654.5,532.0 554.5,532.0" fill="#8fdcff" opacity=".22"/>
+<polyline points="554.5,532.0 568.7,523.2 581.8,514.5 594.1,505.8 605.4,497.0 615.8,488.2 625.4,479.5 634.3,470.8 642.4,462.0 649.8,453.2 656.5,444.5 662.7,435.8 668.2,427.0 673.3,418.2 677.9,409.5 682.0,400.8 685.8,392.0 689.2,383.2 692.3,374.5 695.2,365.8 697.8,357.0 700.2,348.2 702.6,339.5 704.8,330.8 707.0,322.0" fill="none" stroke="#8fdcff" stroke-width="4"/>
+<polygon points="690.0,502.0 790.0,502.0 770.0,582.0 670.0,582.0" fill="#8fdcff" opacity=".22"/>
+<polyline points="670.0,582.0 670.8,578.7 671.7,575.3 672.7,572.0 673.8,568.7 675.1,565.3 676.6,562.0 678.3,558.7 680.4,555.3 682.8,552.0 685.6,548.7 688.8,545.3 692.5,542.0 696.7,538.7 701.5,535.3 706.9,532.0 713.0,528.7 719.7,525.3 727.2,522.0 735.4,518.7 744.5,515.3 754.5,512.0 765.4,508.7 777.2,505.3 790.0,502.0" fill="none" stroke="#8fdcff" stroke-width="4"/>
+<polygon points="870.5,292.0 970.5,292.0 945.5,392.0 845.5,392.0" fill="#8fdcff" opacity=".22"/>
+<polyline points="845.5,392.0 858.5,387.8 870.6,383.7 881.6,379.5 891.8,375.3 901.1,371.2 909.6,367.0 917.3,362.8 924.2,358.7 930.5,354.5 936.1,350.3 941.1,346.2 945.5,342.0 949.4,337.8 952.8,333.7 955.9,329.5 958.5,325.3 960.7,321.2 962.7,317.0 964.4,312.8 965.9,308.7 967.2,304.5 968.4,300.3 969.5,296.2 970.5,292.0" fill="none" stroke="#8fdcff" stroke-width="4"/>
+<rect x="308.5" y="434" width="640" height="4" fill="#fff" opacity=".9"/>
+<polygon points="1034.0,250.0 1414.0,250.0 1390.0,346.0 1010.0,346.0" fill="#000" opacity=".8"/>
+<text x="1062.0" y="296.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >Glitch</text>
+<text x="1062.0" y="328.0" font-size="20" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".7">Effect · 32 to 48</text>
+<polygon points="1004.0,370.0 1384.0,370.0 1360.0,466.0 980.0,466.0" fill="#000" opacity=".8"/>
+<text x="1032.0" y="416.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >Line 7</text>
+<text x="1032.0" y="448.0" font-size="20" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".7">Parent Line 2 · Image</text>
+<polygon points="974.0,490.0 1354.0,490.0 1330.0,586.0 950.0,586.0" fill="#fff" opacity="1"/>
+<text x="1002.0" y="536.0" font-size="34" font-weight="500" fill="#0b0613" text-anchor="start" >Export a .pez</text>
+<text x="1002.0" y="568.0" font-size="20" font-weight="400" fill="#0b0613" text-anchor="start" fill-opacity=".7">Opens in Phira</text>
+</svg>

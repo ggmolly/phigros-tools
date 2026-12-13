@@ -1,5 +1,504 @@
 [
  {
+  "slug": "editing-phira-charts",
+  "title": "Edit Phira charts in the game and on phigros.tools",
+  "date": "2026-12-13",
+  "phigrospp": "1.6.0",
+  "installer": true,
+  "summary": "Phigros++ 1.6.0 gives the chart editor everything a Phira chart holds: event layers, line parents and images, fake notes, shader effects and videos, opened from and exported to .pez. Players are also ranked by points, which count the game's charts and fan charts together.",
+  "shown": {
+   "poster": "94d95fc92c70.jpg",
+   "small": "94d95fc92c70-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.6.0 gives the chart editor everything a Phira chart holds: event layers, line parents and images, fake notes, shader effects and videos, opened from and exported to "
+     },
+     {
+      "code": true,
+      "text": ".pez"
+     },
+     {
+      "text": ". Players are also ranked by points, which count the game's charts and fan charts together."
+     }
+    ]
+   },
+   {
+    "poster": "94d95fc92c70.jpg",
+    "small": "94d95fc92c70-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "The editor in the game"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Events"
+     },
+     {
+      "text": ", on the editor's top bar, swaps the lane for the five tracks of a line ("
+     },
+     {
+      "bold": true,
+      "text": "X"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Y"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Rotate"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Alpha"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Speed"
+     },
+     {
+      "text": ") in the layer picked, 0 to 4. A tap makes an event one beat long, its edges drag, and tapping it opens its sheet: its start and end values and its easing."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tapping a note opens its sheet too: its type, position and tint, and whether it's fake, with its opacity, size, hit sound and the rest Phira gives a note."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The line menu names, adds and switches lines, and gives one a parent to move with and an image to show."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The top menu holds the tempo (BPM and offset), the stage (background dim and aspect), the effects and videos, the undo history, and "
+     },
+     {
+      "bold": true,
+      "text": "Export a .pez"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Open a .pez"
+     },
+     {
+      "text": " on "
+     },
+     {
+      "bold": true,
+      "text": "My charts"
+     },
+     {
+      "text": " makes a project of a Phira chart, and "
+     },
+     {
+      "bold": true,
+      "text": "Edit a copy"
+     },
+     {
+      "text": " does it for a Phira chart you downloaded in "
+     },
+     {
+      "bold": true,
+      "text": "Fan charts"
+     },
+     {
+      "text": ": its images, texts and effects show while you edit."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Effects and videos"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "An effect is one of Phira's ten shaders, or a GLSL file of your own made from a template, over the screen for the time you give it. Each of its values stays the same or goes from one value to another with an easing."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A video plays from the beat you pick, with its scale, opacity and dim."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The editor shows them on its stage as the chart will play, and an effect no longer covers the editor around it."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "On phigros.tools"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/editor",
+      "text": "chart editor"
+     },
+     {
+      "text": " edits all of the above with a mouse, a keyboard or a touch screen, and opens "
+     },
+     {
+      "code": true,
+      "text": ".pez"
+     },
+     {
+      "text": " files."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Every command has a shortcut, shown in its tooltip, and "
+     },
+     {
+      "bold": true,
+      "text": "Ctrl+K"
+     },
+     {
+      "text": " searches them all. "
+     },
+     {
+      "bold": true,
+      "text": "Q"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "W"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "E"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "R"
+     },
+     {
+      "text": " place a tap, a drag, a flick and a hold under the pointer. Shortcuts follow the keys' places, so they're the same on AZERTY."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On a touch screen, a toolbar under the lane deletes, duplicates, mirrors and flips the selection, and two fingers zoom and move through the song."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Pairing now sends the project's images, shaders and videos as well as its song. A game and a browser that don't speak the same version of the editor say which one to update instead of pairing."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Points"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/leaderboard",
+      "text": "Leaderboard"
+     },
+     {
+      "text": " ranks players two ways: "
+     },
+     {
+      "bold": true,
+      "text": "Vanilla"
+     },
+     {
+      "text": ", by RKS as the game counts it, and "
+     },
+     {
+      "bold": true,
+      "text": "Phigros++"
+     },
+     {
+      "text": ", by points. In the game, the trophy's leaderboard opens ranked by points, and its "
+     },
+     {
+      "bold": true,
+      "text": "Points"
+     },
+     {
+      "text": " checkbox switches back to RKS."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Your points and rank show under your RKS in the settings' profile, as \"Points 23,817 · #25\", and on the song list in a bar like the data's, with a trophy."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A play that raises your points counts them up on the result screen, under your RKS: \"+58 points · #27 → #25\", ticking higher at each step and chiming when it lands. A rise heard later, after the result screen or a save upload, comes as a toast, like \"+308 points, you climbed from #5 to #3!\"."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Points count your best on every chart, the game's and fan charts, with modifiers or without, each chart once: the best first, each next one worth a little less. A fan chart is worth what its notes make it on the scale of the game's constants, 18 at most."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Fan chart plays with modifiers are now sent, and the replay picker's "
+     },
+     {
+      "bold": true,
+      "text": "With modifiers"
+     },
+     {
+      "text": " lists them."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A custom chapter can rank its plays on phigros.tools: the game sends the chart, never its song or cover, so its replays can be judged."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "1.6.0 changes the app, so it doesn't come as an in-game update:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Android, open the installer and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": ". Your Phigros++ data stays."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, patch the game again on "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "phigros.tools"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The editor's score and accuracy start over after "
+     },
+     {
+      "bold": true,
+      "text": "Test"
+     },
+     {
+      "text": " instead of keeping the test play's."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The editor's clock no longer runs into the top bar, and long titles are cut."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "phira",
   "title": "Phira's charts come to Phigros with every shader, video and effect",
   "date": "2026-12-12",
