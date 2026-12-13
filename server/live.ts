@@ -2,9 +2,9 @@ import type { Peer } from "crossws";
 import { serverFetch } from "nitro/app";
 import type { LiveEvent } from "../src/topics";
 import { changed, heard } from "./cache";
-import { challenged, rivals } from "./friends";
+import { challenged, pointed, rivals } from "./friends";
 import { log } from "./log";
-import { CHALLENGES, EVENTS, openQueue, RIVALS } from "./queue";
+import { CHALLENGES, EVENTS, openQueue, POINTS, RIVALS } from "./queue";
 
 // a page follows plain topics, or the API paths its loaders read with the topics that change them (src/live.ts)
 export type Follow = string | { path: string; topics: string[] };
@@ -58,7 +58,7 @@ interface Live {
 }
 
 // changes come through the broker's EVENTS exchange, so the worker's events reach the pages too (see announce)
-// RIVALS and CHALLENGES go to the games instead (server/friends.ts)
+// RIVALS, CHALLENGES and POINTS go to the games instead (server/friends.ts)
 const followers = new Map<string, Set<Peer>>();
 const lives = new Map<Peer, Map<string, Live>>();
 const feeds = new Map<string, Feed>();
@@ -120,6 +120,7 @@ export function consume() {
           };
           if (topic === RIVALS) return rivals(JSON.parse(data));
           if (topic === CHALLENGES) return challenged(JSON.parse(data));
+          if (topic === POINTS) return pointed(JSON.parse(data));
           changed(topic);
           for (const peer of followers.get(topic) ?? []) peer.send(text);
           // a room's view comes every second while it plays, its followers get it whole

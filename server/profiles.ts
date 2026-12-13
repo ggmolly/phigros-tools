@@ -215,9 +215,8 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
 }
 
 // the place among listed players by RKS or points, the earliest to reach it first, as ranked() numbers them
-const rankOf = cached(async (id: string, by: "rks" | "points") => {
-  const row = (await pageOf(id))?.row;
-  if (!row || row.unlisted || row[by] <= 0) return null;
+async function placeAmong(row: typeof players.$inferSelect, by: "rks" | "points") {
+  if (row.unlisted || row[by] <= 0) return null;
   const [{ above }] = await db
     .select({ above: count() })
     .from(players)
@@ -237,7 +236,18 @@ const rankOf = cached(async (id: string, by: "rks" | "points") => {
       ),
     );
   return above + 1;
+}
+
+const rankOf = cached(async (id: string, by: "rks" | "points") => {
+  const row = (await pageOf(id))?.row;
+  return row ? placeAmong(row, by) : null;
 });
+
+// a player's points and their rank by them, as their game shows them (server/friends.ts)
+export async function standing(key: Uint8Array) {
+  const [row] = await db.select().from(players).where(eq(players.key, key));
+  return { points: Math.round(row!.points), rank: await placeAmong(row!, "points") };
+}
 
 // everything a player's page shows but their rank, which moves with everyone else's
 const pageOf = cached(async (id: string) => {

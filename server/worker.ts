@@ -40,6 +40,7 @@ import { repoint, updatePoints } from "./points";
 import { addAchievement, snapshotHistory, snapshotSeen } from "./profiles";
 import {
   announce,
+  announceMoved,
   CATALOG_QUEUE,
   CHALLENGES,
   deadLetter,
@@ -169,7 +170,7 @@ async function verify(sha256: string): Promise<string | undefined> {
   await passed(key, { song, level, score: header.score, sha256 }, counted?.passed ?? []);
   await challenged(sha256, same, same ? await settle(sha256) : []);
   if (counted) void announce(topics.chart(song, level));
-  if (counted?.moved) void announce(topics.ranking);
+  if (counted?.moved) void announceMoved(player);
   void announce(topics.player(player));
   const ms = Math.round(performance.now() - began);
   log.info("replay.judged", { sha256, player, song, difficulty: level, status, mods, ms });
@@ -237,7 +238,7 @@ async function verifyFan(sha256: string) {
     );
   await challenged(sha256, same, same ? await settleFan(sha256) : []);
   if (same) void announce(topics.fan(board));
-  if (moved) void announce(topics.ranking);
+  if (moved) void announceMoved(playerId(row.key));
   if (same) void announce(topics.player(playerId(row.key)));
   log.info("fan.judged", { sha256, player: playerId(row.key), site, chart, status, ...result });
 }

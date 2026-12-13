@@ -13,6 +13,7 @@ export const EVENTS = "events";
 // friends.ts tells these to games, no page hears them
 export const RIVALS = "rivals";
 export const CHALLENGES = "challenges";
+export const POINTS = "points";
 // kept while the bot is away
 export const POSTS_QUEUE = "discord.posts";
 // not kept while the bot is away, it starts from the totals
@@ -163,6 +164,10 @@ export async function queueCatalog() {
 export async function queueReleases() {
   (await openQueue()).sendToQueue(RELEASES_QUEUE, Buffer.from(""), { persistent: true });
 }
+
+// a player's RKS or points moved: the rankings change, and their game hears its points
+export const announceMoved = (player: string) =>
+  Promise.all([announce(topics.ranking), announce(POINTS, "change", JSON.stringify({ player }))]);
 
 // a lost event only waits for the pages' next reconnect
 export async function announce(topic: string, event: LiveEvent = "change", data = "") {

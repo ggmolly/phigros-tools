@@ -18,6 +18,7 @@ import { db } from "./db";
 import { takeOver } from "./handover";
 import { log } from "./log";
 import { clean, fold, keyOf, NAME, playerId } from "./players";
+import { standing } from "./profiles";
 import { announce, type Passed } from "./queue";
 import { roomOf, STREAM } from "./rooms";
 import * as t from "./schema";
@@ -217,7 +218,12 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   online.set(p.player.id, p);
   void announce(topics.adminState);
   session.presence = p;
-  send(peer, { t: "welcome", player: p.player, playing: p.playing !== null });
+  send(peer, {
+    t: "welcome",
+    player: p.player,
+    playing: p.playing !== null,
+    ...(await standing(p.key)),
+  });
   log.info("friends.online", { player: p.player.id });
   await tell(p);
 }
@@ -448,6 +454,14 @@ export function rivals(m: Passed) {
         title,
       });
     }
+  }).catch(failed());
+}
+
+// a player's points moved: their game counts the rise up
+export function pointed(m: { player: string }) {
+  turn(async () => {
+    const p = online.get(m.player);
+    if (p?.peer) send(p.peer, { t: "points", ...(await standing(p.key)) });
   }).catch(failed());
 }
 

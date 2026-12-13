@@ -1,7 +1,7 @@
 import { defineHandler } from "nitro/h3";
 import { topics } from "../../../src/topics";
 import { signedPlayer } from "../../auth";
-import { announce } from "../../queue";
+import { announce, announceMoved } from "../../queue";
 import { importRecords } from "../../records";
 
 // a registered player's records as their game has them, marked imported, answered with the bests the game lacks
@@ -14,7 +14,7 @@ export default defineHandler(async (event) => {
   await Promise.all([
     announce(topics.player(found.id)),
     ...raised.map(({ song, level }) => announce(topics.chart(song, level))),
-    moved && announce(topics.ranking),
+    moved && announceMoved(found.id),
   ]);
   return { count, better, typed };
 });
