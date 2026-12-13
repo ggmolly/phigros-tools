@@ -8,7 +8,7 @@ import { blankChart, type ChartMetric, calculateRanking } from "../../metrics";
 import { countLevels, LEVELS, type LevelName } from "../../modules";
 import type { PlayerProfile } from "../../plays";
 import { useSave } from "../../save-context";
-import { Card, RecentActivity, RecentPlays } from "../player";
+import { Card, RecentActivity, RecentPlays, TopPlays } from "../player";
 import { Share } from "../primitives";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
@@ -93,6 +93,7 @@ export function Overview({
               <RecentActivity profile={profile} />
             </div>
           </div>
+          <TopPlays profile={profile} />
         </>
       )}
 

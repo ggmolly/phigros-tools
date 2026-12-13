@@ -1,5 +1,6 @@
 /* ---------- Overview: song-select composition ---------- */
-.select-screen {
+.select-screen,
+.profile-latest {
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   gap: 1.75rem 2.5rem;

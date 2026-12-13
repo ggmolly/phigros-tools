@@ -75,12 +75,9 @@
 .profile-card ~ .profile-latest {
   margin-top: 1.125rem;
 }
-/* what changed lately beside each other, over the Best list */
+/* what changed lately beside each other, in the columns of the Best list below (.select-screen) */
 .profile-latest {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
-  gap: 1.125rem;
-  align-items: start;
+  row-gap: 1.125rem;
 }
 .profile-latest > div {
   display: grid;

@@ -74,7 +74,8 @@
   }
 }
 @media (max-width: 68.75em) {
-  .select-screen {
+  .select-screen,
+  .profile-latest {
     grid-template-columns: 1fr;
   }
   .song-list {
