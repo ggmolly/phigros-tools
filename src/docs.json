@@ -6473,6 +6473,30 @@
      "level": 2,
      "spans": [
       {
+       "text": "Your points"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The friends' socket also brings the player's points on phigros.tools and their rank by them ("
+      },
+      {
+       "link": "https://docs.phigros.tools/phigros-tools",
+       "text": "phigros.tools"
+      },
+      {
+       "text": "), which the Profile tab of the settings shows under the RKS. When a verified replay or the records of an uploaded save raise them, the result screen counts the rise up under the score (\"+1,052 points · #5 → #1\"). A rise heard once the result screen is left, or in a menu, is a toast instead, louder for a climb in rank or the first place."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
        "text": "Challenges"
       }
      ]
@@ -6925,7 +6949,52 @@
        ],
        [
         {
-         "text": "The nonce to sign, then the player the key is and whether their play is still known"
+         "text": "The nonce to sign, then the player the key is, whether their play is still known, their "
+        },
+        {
+         "code": true,
+         "text": "points"
+        },
+        {
+         "text": " and their "
+        },
+        {
+         "code": true,
+         "text": "rank"
+        },
+        {
+         "text": " by them (null when unlisted or without points)"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "points"
+        }
+       ],
+       [
+        {
+         "text": "The player's "
+        },
+        {
+         "code": true,
+         "text": "points"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "rank"
+        },
+        {
+         "text": " moved, as in "
+        },
+        {
+         "code": true,
+         "text": "welcome"
         }
        ]
       ],
@@ -7451,7 +7520,7 @@
        "text": "server/live.ts"
       },
       {
-       "text": "), which no page of the site hears, and settles the challenges a play beats or falls short of ("
+       "text": "), which no page of the site hears, as it does whose points moved, and settles the challenges a play beats or falls short of ("
       },
       {
        "code": true,
