@@ -6,7 +6,7 @@ import { Renderer } from "@takumi-rs/core";
 import { fromJsx } from "@takumi-rs/helpers/jsx";
 import sharp, { type Sharp } from "sharp";
 import { canonicalSongId } from "../../src/catalog";
-import { rankOf } from "../../src/components/primitives";
+import { challengeRank, rankOf } from "../../src/components/primitives";
 import { LEVEL_COLORS } from "../../src/modules";
 import { DEFAULT_PALETTE, FOG_LAYOUT } from "../../src/palettes";
 import { CARDS, type PlayerName, tagNumber } from "../../src/plays";
@@ -429,6 +429,36 @@ export function Level({
       style={{ width, height: 28, justifyContent: "center", flexShrink: 0 }}
     >
       <span style={{ fontSize: 16, fontWeight: 600 }}>{text}</span>
+    </Para>
+  );
+}
+
+// the game's Challenge Mode badge: the level on its tier's colour, as the site's .challenge-badge
+const TIERS: Record<string, [fill: string, ink: string]> = {
+  White: ["#fff", "#000"],
+  Green: [LEVEL_COLORS.EZ!, "#fff"],
+  Blue: [LEVEL_COLORS.HD!, "#fff"],
+  Red: [LEVEL_COLORS.IN!, "#fff"],
+  Gold: ["#f2c65a", "#000"],
+  Rainbow: ["linear-gradient(100deg, #ff9a9a, #ffd36e, #8cf29a, #8fdcff, #c79bff)", "#000"],
+};
+
+export function Challenge({ value, height }: { value: number | null; height: number }) {
+  const challenge = value === null ? undefined : challengeRank(value);
+  if (!challenge) return null;
+  const [fill, ink] = TIERS[challenge.colour]!;
+  return (
+    <Para
+      fill={fill}
+      style={{
+        height,
+        minWidth: height * 1.3,
+        paddingLeft: 18,
+        paddingRight: 18,
+        justifyContent: "center",
+      }}
+    >
+      <span style={{ fontSize: height * 0.66, lineHeight: 1, color: ink }}>{challenge.level}</span>
     </Para>
   );
 }

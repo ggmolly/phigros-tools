@@ -1,6 +1,6 @@
 "use no memo";
 
-import { avatarUrl, challengeRank, score7 } from "../../src/components/primitives";
+import { avatarUrl, score7 } from "../../src/components/primitives";
 import type { DiscordSettings } from "../../src/discord";
 import type { ChartMetric, ListKind } from "../../src/metrics";
 import type { PlayerName } from "../../src/plays";
@@ -8,6 +8,7 @@ import { cached } from "../cache";
 import type { Peer } from "../interactions/data";
 import { WORDS } from "../interactions/words";
 import {
+  Challenge,
   DIM,
   drawn,
   ellipsis,
@@ -107,7 +108,6 @@ const labelOf = (input: ListInput, index: number) =>
 
 function Summary({ input, avatar, width }: { input: ListInput; avatar?: string; width: number }) {
   const c = WORDS.card;
-  const challenge = input.challenge === null ? undefined : challengeRank(input.challenge);
   const stacked = input.layout === "portrait";
   return (
     <div
@@ -132,11 +132,7 @@ function Summary({ input, avatar, width }: { input: ListInput; avatar?: string; 
           )}
           {input.rank !== null && <span style={{ fontSize: 32, color: DIM }}>#{input.rank}</span>}
           <span style={{ fontSize: 30, marginLeft: 12 }}>{c[TITLES[input.kind]]}</span>
-          {challenge && (
-            <Para fill={challenge.colour} style={{ height: 36, paddingLeft: 18, paddingRight: 18 }}>
-              <span style={{ fontSize: 22, fontWeight: 600 }}>{challenge.level}</span>
-            </Para>
-          )}
+          <Challenge value={input.challenge} height={40} />
           {input.minAccuracy ? (
             <span style={{ fontSize: 20, color: input.theme.accent }}>
               {c.limited(input.minAccuracy.toFixed(2))}

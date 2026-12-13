@@ -1,13 +1,16 @@
 "use no memo";
 
-import { avatarUrl, challengeRank } from "../../src/components/primitives";
+import { avatarUrl, score7 } from "../../src/components/primitives";
+import type { ChartMetric } from "../../src/metrics";
 import { LEVELS } from "../../src/modules";
 import type { PlayerName } from "../../src/plays";
 import { cached } from "../cache";
 import { WORDS } from "../interactions/words";
 import {
+  Challenge,
   DIM,
   drawn,
+  ellipsis,
   FAINT,
   Frame,
   Level,
@@ -19,7 +22,9 @@ import {
   Rks,
   render,
   row,
+  Slanted,
   Stat,
+  tileOf,
 } from "./draw";
 import { backdropOf, Stars, type Theme } from "./theme";
 
@@ -39,14 +44,14 @@ export interface InfoInput {
   grades: { score: number; fc: boolean; count: number }[];
   stats: { plays: number; notes: number; accuracy: number | null; maxcombo: number };
   joined: number;
-  trend: number[];
-  // the RKS counting only charts at or above 70%, 70.5%... 100%
-  curve: number[];
+  history: { day: string; rks: number }[];
+  // the charts worth the most RKS, best first
+  bests: ChartMetric[];
 }
 
 const SIZE = {
   classic: { width: 1600, height: 900 },
-  table: { width: 1200, height: 900 },
+  table: { width: 1200, height: 960 },
   portrait: { width: 900, height: 1600 },
 };
 
@@ -63,29 +68,30 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
   const { layout, theme, player } = input;
   const c = WORDS.card;
   const { width, height } = SIZE[layout];
-  const [backdrop, avatar] = await Promise.all([
+  const shownBests = input.bests.slice(0, layout === "table" ? 3 : 5);
+  const [backdrop, avatar, covers] = await Promise.all([
     backdropOf(theme, width),
     picture(avatarUrl(player.avatar), "avatar"),
+    Promise.all(shownBests.map((chart) => tileOf(chart.songId))),
   ]);
-  const challenge = input.challenge === null ? undefined : challengeRank(input.challenge);
   const half = layout === "classic" ? 740 : layout === "table" ? 540 : 820;
+  const figure = (label: string, value: string, rank: number | null) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+      <div style={{ ...row, gap: 8 }}>
+        <span style={{ fontSize: 34, lineHeight: 1 }}>{value}</span>
+        {rank !== null && <span style={{ fontSize: 22, color: DIM }}>#{rank}</span>}
+      </div>
+      <span style={{ fontSize: 17, color: FAINT }}>{label}</span>
+    </div>
+  );
   const identity = (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <Ribbon player={player} avatar={avatar} width={half} size={48} />
-      <div style={{ ...row, gap: 20 }}>
+      <Ribbon player={player} avatar={avatar} width={layout === "table" ? 760 : half} size={48} />
+      <div style={{ ...row, gap: 28 }}>
         <Rks value={input.rks} label={c.rks} height={84} />
-        <div style={{ display: "flex", flexDirection: "column", fontSize: 22, gap: 4 }}>
-          {input.rank !== null && <span>#{input.rank}</span>}
-          <span style={{ color: DIM }}>
-            {c.points} {Math.round(input.points)}
-            {input.pointsRank !== null ? ` · #${input.pointsRank}` : ""}
-          </span>
-        </div>
-        {challenge && (
-          <Para fill={challenge.colour} style={{ height: 44, paddingLeft: 20, paddingRight: 20 }}>
-            <span style={{ fontSize: 24, fontWeight: 600 }}>{challenge.level}</span>
-          </Para>
-        )}
+        {input.rank !== null && figure(c.rank, `#${input.rank}`, null)}
+        {figure(c.points, String(Math.round(input.points)), input.pointsRank)}
+        <Challenge value={input.challenge} height={52} />
       </div>
     </div>
   );
@@ -143,18 +149,70 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
       </div>
     </Box>
   );
+  // a line says nothing before the RKS has moved
+  const { history } = input;
+  const first = history[0];
+  const last = history.at(-1);
+  const moved = first && last && history.some((day) => day.rks !== first.rks);
+  const dayOf = (day: string) =>
+    new Date(day).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const trend = moved && (
+    <Box width={half}>
+      <div style={{ ...row, justifyContent: "space-between", fontSize: 18, color: FAINT }}>
+        <span>{c.rks}</span>
+        <span>
+          {dayOf(first.day)} → {dayOf(last.day)}
+        </span>
+      </div>
+      <Line
+        values={history.map((day) => day.rks)}
+        width={half - 68}
+        height={layout === "table" ? 110 : 150}
+        colour={theme.accent}
+      />
+      <div style={{ ...row, justifyContent: "space-between", fontSize: 20 }}>
+        <span style={{ color: DIM }}>{first.rks.toFixed(2)}</span>
+        <span style={{ color: theme.accent }}>
+          {last.rks >= first.rks ? "+" : ""}
+          {(last.rks - first.rks).toFixed(2)}
+        </span>
+        <span>{last.rks.toFixed(2)}</span>
+      </div>
+    </Box>
+  );
+  const bests = shownBests.length > 0 && (
+    <Box width={half}>
+      <span style={{ fontSize: 18, color: FAINT }}>{c.bests}</span>
+      {shownBests.map((chart, i) => (
+        <div key={chart.key} style={{ ...row, gap: 14, height: 54 }}>
+          {covers[i] ? (
+            <Slanted src={covers[i]} width={96} height={54} />
+          ) : (
+            <div style={{ width: 96, flexShrink: 0 }} />
+          )}
+          <span style={{ ...ellipsis, fontSize: 20, flex: 1 }}>{chart.title}</span>
+          <Level
+            level={chart.level}
+            text={`${chart.level} ${chart.constant.toFixed(1)}`}
+            width={88}
+          />
+          {layout !== "table" && (
+            <span style={{ fontSize: 20, width: 92, flexShrink: 0 }}>{score7(chart.score)}</span>
+          )}
+          <span style={{ fontSize: 22, width: 30, flexShrink: 0 }}>
+            <RankGlyph score={chart.score} fc={chart.fc} />
+          </span>
+          <span style={{ fontSize: 22, width: 64, flexShrink: 0, textAlign: "right" }}>
+            {chart.rks.toFixed(2)}
+          </span>
+        </div>
+      ))}
+    </Box>
+  );
   const lines = (
     <div style={{ display: "flex", flexDirection: layout === "table" ? "row" : "column", gap: 16 }}>
-      <Box width={half}>
-        <span style={{ fontSize: 18, color: FAINT }}>{c.rks}</span>
-        <Line values={input.trend} width={half - 68} height={150} colour={theme.accent} />
-      </Box>
-      <Box width={half}>
-        <span style={{ fontSize: 18, color: FAINT }}>
-          {c.rks} / {c.accuracy} 70% → 100%
-        </span>
-        <Line values={input.curve} width={half - 68} height={150} colour={theme.accent} />
-      </Box>
+      {trend}
+      {bests}
     </div>
   );
   const column = (...children: React.ReactNode[]) => (

@@ -407,11 +407,8 @@ export const SCORES: Answers<
         grades,
         stats: profile.stats,
         joined: profile.joined,
-        trend: profile.history.map((day) => day.rks),
-        curve: Array.from(
-          { length: 61 },
-          (_, i) => rankingOfProfile(profile, 70 + i / 2).rankingScore,
-        ),
+        history: profile.history,
+        bests: rankingOfProfile(profile).charts,
       });
       return playerCard(profile, png);
     };

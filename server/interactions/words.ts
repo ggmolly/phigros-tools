@@ -136,6 +136,7 @@ export const WORDS = {
     noteCount: "Notes",
     maxCombo: "Max combo",
     joined: "Joined",
+    bests: "Best charts",
     history: "New bests",
     gained: "RKS gained",
     new: "New",
