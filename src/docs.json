@@ -4802,7 +4802,7 @@
        ],
        [
         {
-         "text": "windows of 57, 129 and 157 ms"
+         "text": "Challenge Mode's windows: 40, 90 and 140 ms, plus half the average of the last 10 frame times"
         }
        ]
       ],
