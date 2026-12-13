@@ -28,7 +28,9 @@ export const Route = createFileRoute("/charts/custom/$chapter/$song")({
     const levels = customLevels(song);
     const [details, ...boards] = await Promise.all([
       getSongDetails({ data: song.folder }),
-      ...levels.map((level) => getFanPlays({ data: { id: song.boards[level]!, page: 1 } })),
+      ...levels.map((level) =>
+        getFanPlays({ data: { id: song.boards[level]!, page: 1, modded: false } }),
+      ),
     ]);
     return { ...details, boards };
   },
@@ -49,7 +51,7 @@ function CustomSongPage() {
   const levels = customLevels(song);
   const live = useLiveEach(
     levels.map((level) => ({
-      path: fanPlaysPath(song.boards[level]!, 1),
+      path: fanPlaysPath(song.boards[level]!, 1, false),
       topics: [topics.fan(song.boards[level]!)],
     })),
     boards,

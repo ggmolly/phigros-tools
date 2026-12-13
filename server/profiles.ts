@@ -15,9 +15,10 @@ import {
 } from "../src/plays";
 import { cached, DAY, today, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
-import { FAN, fanRecent, fanShown, fanTop } from "./fancharts";
+import { FAN, fanRecent, fanShown } from "./fancharts";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
+import { paid } from "./points";
 import { listed, placeOf, proven } from "./replays";
 import { savedSummary } from "./saves";
 import * as t from "./schema";
@@ -242,7 +243,7 @@ const rankOf = cached(async (id: string, by: "rks" | "points") => {
 const pageOf = cached(async (id: string) => {
   const [row] = await db.select().from(players).where(eq(players.id, id));
   if (!row) return undefined;
-  const [played, typed, days, [totals], recent, activity, summary, fans] = await Promise.all([
+  const [played, typed, days, [totals], recent, activity, summary, pays] = await Promise.all([
     db
       .select({ best: bests, status: replays.status, timing: replays.timing })
       .from(bests)
@@ -272,7 +273,7 @@ const pageOf = cached(async (id: string) => {
     recentPlays(row.key, 0, LIST_FIRST),
     activities(row.key, 0, LIST_FIRST),
     savedSummary(id),
-    fanTop(row.key),
+    paid(db, row.key),
   ]);
   const top = [
     ...played.map(({ best, status, timing }) => ({ ...best, status, timing })),
@@ -330,7 +331,7 @@ const pageOf = cached(async (id: string) => {
     },
     progress: saved ? { challenge: saved.challengeModeRank, levels: saved.counts } : null,
     top,
-    fanTop: fans,
+    paid: pays,
     recent,
     activity,
     history: days.reverse(),

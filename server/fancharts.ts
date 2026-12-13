@@ -17,7 +17,14 @@ import {
 } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
 import { chapterFolder } from "../src/catalog";
-import { convertFan, decodePhc, difficultyOf, type RawChart, type ReplayHeader } from "../src/coo";
+import {
+  convertFan,
+  decodePhc,
+  difficultyOf,
+  type RawChart,
+  type ReplayHeader,
+  totalOf,
+} from "../src/coo";
 import {
   FAN_LEVELS,
   type FanChart,
@@ -29,8 +36,7 @@ import {
   type KeptGif,
   keptName,
 } from "../src/fancharts";
-import { chartRks } from "../src/metrics";
-import type { PlayedChart, PlayerProfile, ReplayInfo } from "../src/plays";
+import type { PlayedChart, ReplayInfo } from "../src/plays";
 import { topics } from "../src/topics";
 import { cached, DAY, whenChanged } from "./cache";
 import { db, lock, type Tx, taking } from "./db";
@@ -38,10 +44,19 @@ import { boardOf, CHAPTERS, chapterIndex } from "./game";
 import { log } from "./log";
 import { ffmpeg } from "./media";
 import { files, manifest, paths } from "./pez";
-import { clean, fold, NAME, paying } from "./players";
+import { clean, fold, NAME } from "./players";
+import { updatePoints } from "./points";
 import { announce } from "./queue";
-import { byTiming, PASSED, sharper, told, updatePoints } from "./replays";
-import { activity, fan_bests, fan_charts, fan_replays, players } from "./schema";
+import { byTiming, PASSED, sharper, told } from "./replays";
+import {
+  activity,
+  fan_bests,
+  fan_charts,
+  fan_modded,
+  fan_replays,
+  fanText,
+  players,
+} from "./schema";
 
 // fan charts (PhiZone, Phira) rank on leaderboards of their own. the site knows one from the first replay naming
 // it: the worker gets its file from its site, converts it like the game does (coo) and keeps the .phc here to
@@ -664,7 +679,7 @@ const unplayedFile = and(
 // what a fan chart's replay's page shows, nothing for one of a hidden board
 export async function fanReplayInfo(sha256: string): Promise<ReplayInfo | undefined> {
   const [row] = await db
-    .select({ replay: fan_replays, chart: TEXT, player: NAME })
+    .select({ replay: fan_replays, chart: fanText, player: NAME })
     .from(fan_replays)
     .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
     .innerJoin(players, eq(players.key, fan_replays.key))
@@ -672,7 +687,7 @@ export async function fanReplayInfo(sha256: string): Promise<ReplayInfo | undefi
   if (!row) return undefined;
   const { header, hash, status, timing } = row.replay;
   return {
-    ...told(header, 0),
+    ...told(header, header.mods),
     player: row.player,
     song: `${row.chart.site}-${row.chart.chart}`,
     level: row.chart.level,
@@ -782,49 +797,40 @@ export async function countFan(
     .limit(PASSED);
 }
 
-const TEXT = {
-  board: fan_charts.board,
-  site: fan_charts.site,
-  chart: fan_charts.chart,
-  title: fan_charts.title,
-  composer: fan_charts.composer,
-  charter: fan_charts.charter,
-  level: fan_charts.level,
-  difficulty: fan_charts.difficulty,
-  worth: fan_charts.worth,
-  cover: fan_charts.cover,
-};
-
-// a player's bests on the fan charts that pay points, each valued on the file it was played on
-export async function fanTop(key: Uint8Array): Promise<PlayerProfile["top"]> {
-  const rows = await db
-    .select({ best: fan_bests, timing: fan_replays.timing, chart: TEXT })
-    .from(fan_bests)
-    .innerJoin(fan_replays, eq(fan_replays.sha256, fan_bests.sha256))
-    .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
-    .where(and(eq(fan_bests.key, key), paying));
-  return rows.map(({ best: { sha256, score, accuracy, fc, played }, timing, chart }) => ({
-    song: `${chart.site}-${chart.chart}`,
-    level: chart.level,
-    score,
-    mods: 0,
-    total: score,
-    accuracy,
-    timing,
-    fc,
-    date: played,
-    replay: sha256,
-    status: "verified" as const,
-    rks: chartRks(accuracy, chart.worth!),
-    counted: false,
-    fan: chart,
-  }));
+// a verified replay with modifiers is the player's best on the board with them when its total beats the one they
+// had. `factor` is what the modifiers make of the chart's worth
+export async function countFanModded(
+  tx: Tx,
+  { sha256, key }: { sha256: string; key: Uint8Array },
+  board: string,
+  header: ReplayHeader,
+  factor: number,
+) {
+  await tx
+    .insert(fan_modded)
+    .values({
+      key,
+      board,
+      sha256,
+      mods: header.mods,
+      factor,
+      score: totalOf(header.score, header.mods),
+      accuracy: header.accuracy,
+      fc: header.bad + header.miss === 0,
+      played: header.date * 1000,
+      created: Date.now(),
+    })
+    .onConflictDoUpdate({
+      target: [fan_modded.key, fan_modded.board, fan_modded.mods],
+      set: taking(fan_modded, "score", "accuracy", "fc", "played", "created", "sha256", "factor"),
+      setWhere: sql`excluded.score > ${fan_modded.score} or ${sharper(fan_modded, fan_replays)}`,
+    });
 }
 
 // a player's verified plays of fan charts, the last sent first
 export async function fanRecent(key: Uint8Array, limit: number): Promise<PlayedChart[]> {
   const rows = await db
-    .select({ replay: fan_replays, chart: TEXT })
+    .select({ replay: fan_replays, chart: fanText })
     .from(fan_replays)
     .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
     .where(
@@ -837,7 +843,7 @@ export async function fanRecent(key: Uint8Array, limit: number): Promise<PlayedC
     .orderBy(desc(fan_replays.created))
     .limit(limit);
   return rows.map(({ replay: { sha256, header, timing }, chart }) => {
-    const { score, mods, total, accuracy, fc, date } = told(header, 0);
+    const { score, mods, total, accuracy, fc, date } = told(header, header.mods);
     return {
       song: `${chart.site}-${chart.chart}`,
       level: chart.level,
@@ -858,7 +864,7 @@ export async function fanRecent(key: Uint8Array, limit: number): Promise<PlayedC
 export async function fanShown(boards: string[]) {
   const rows = boards.length
     ? await db
-        .selectDistinctOn([fan_charts.board], TEXT)
+        .selectDistinctOn([fan_charts.board], fanText)
         .from(fan_charts)
         .where(and(inArray(fan_charts.board, boards), eq(fan_charts.hidden, false)))
         .orderBy(fan_charts.board, fan_charts.created)
@@ -866,12 +872,13 @@ export async function fanShown(boards: string[]) {
   return new Map(rows.map((chart) => [chart.board, chart]));
 }
 
-// the plays of a board, asked by its id or by the sha512 of a file on it (the game knows only that)
+// the plays of a board, asked by its id or by the sha512 of a file on it (the game knows only that), with
+// modifiers or without. `fan_modded` is typed as `fan_bests` here, the queries only use columns both tables have
 export const fanPlays = cached(
-  async (id: string, limit: number, offset: number): Promise<FanPlays> => {
+  async (id: string, limit: number, offset: number, modded: boolean): Promise<FanPlays> => {
     const byFile = HASH.test(id);
     const [chart] = await db
-      .select({ ...TEXT, file: fan_charts.hash })
+      .select({ ...fanText, file: fan_charts.hash })
       .from(fan_charts)
       .where(
         and(
@@ -885,44 +892,36 @@ export const fanPlays = cached(
       .orderBy(fan_charts.created)
       .limit(1);
     if (!chart) return { count: 0, plays: [] };
-    const on = and(eq(fan_bests.board, chart.board), listed);
+    const b = (modded ? fan_modded : fan_bests) as typeof fan_bests;
+    const on = and(eq(b.board, chart.board), listed);
     const [rows, [total]] = await Promise.all([
       db
         .select({
-          sha256: fan_bests.sha256,
-          score: fan_bests.score,
-          accuracy: fan_bests.accuracy,
-          fc: fan_bests.fc,
-          played: fan_bests.played,
+          sha256: b.sha256,
+          score: fan_replays.score,
+          total: b.score,
+          mods: modded ? fan_modded.mods : sql<number>`0`,
+          accuracy: b.accuracy,
+          fc: b.fc,
+          played: b.played,
           timing: fan_replays.timing,
           file: fan_replays.hash,
           player: NAME,
         })
-        .from(fan_bests)
-        .innerJoin(fan_replays, eq(fan_replays.sha256, fan_bests.sha256))
-        .innerJoin(players, eq(players.key, fan_bests.key))
+        .from(b)
+        .innerJoin(fan_replays, eq(fan_replays.sha256, b.sha256))
+        .innerJoin(players, eq(players.key, b.key))
         .where(on)
-        .orderBy(
-          desc(fan_bests.score),
-          byTiming(fan_replays.timing),
-          fan_bests.played,
-          fan_bests.created,
-        )
+        .orderBy(desc(b.score), byTiming(fan_replays.timing), b.played, b.created)
         .limit(limit)
         .offset(offset),
-      db
-        .select({ count: count() })
-        .from(fan_bests)
-        .innerJoin(players, eq(players.key, fan_bests.key))
-        .where(on),
+      db.select({ count: count() }).from(b).innerJoin(players, eq(players.key, b.key)).where(on),
     ]);
     const plays = rows.map(({ sha256, played, ...row }, index) => ({
       ...row,
       id: sha256,
       replay: sha256,
       rank: offset + index + 1,
-      mods: 0,
-      total: row.score,
       status: "verified" as const,
       date: played,
     }));
@@ -943,7 +942,7 @@ export const fanCharts = cached(
       .groupBy(fan_bests.board)
       .as("counts");
     const first = db
-      .selectDistinctOn([fan_charts.board], { ...TEXT, fold: fan_charts.fold })
+      .selectDistinctOn([fan_charts.board], { ...fanText, fold: fan_charts.fold })
       .from(fan_charts)
       .where(and(eq(fan_charts.hidden, false), ne(fan_charts.site, "phigrospp")))
       .orderBy(fan_charts.board, fan_charts.created)
@@ -981,7 +980,7 @@ whenChanged("ranking", changed);
 // every board for the admins, the hidden ones too
 export const fanBoards = () =>
   db
-    .selectDistinctOn([fan_charts.board], { ...TEXT, hidden: fan_charts.hidden })
+    .selectDistinctOn([fan_charts.board], { ...fanText, hidden: fan_charts.hidden })
     .from(fan_charts)
     .orderBy(fan_charts.board, fan_charts.created);
 
@@ -991,7 +990,8 @@ export async function hideFan(board: string, hidden: boolean) {
   for (const { key } of await db
     .select({ key: fan_bests.key })
     .from(fan_bests)
-    .where(eq(fan_bests.board, board)))
+    .where(eq(fan_bests.board, board))
+    .union(db.select({ key: fan_modded.key }).from(fan_modded).where(eq(fan_modded.board, board))))
     await db.transaction(async (tx) => {
       await lock(tx, key);
       await updatePoints(tx, key);

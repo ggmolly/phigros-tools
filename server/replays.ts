@@ -11,12 +11,11 @@ import type {
   PlayStatus,
   ReplayInfo,
 } from "../src/plays";
-import { topics } from "../src/topics";
 import { cached, whenChanged } from "./cache";
-import { db, lock, type Tx, taking } from "./db";
+import { db, type Tx, taking } from "./db";
 import { chartOf, known } from "./game";
-import { fold, NAME, setPoints, setRks } from "./players";
-import { announce } from "./queue";
+import { fold, NAME, setRks } from "./players";
+import { updatePoints } from "./points";
 import * as t from "./schema";
 
 export const REPLAY_DIR = "./data/replays";
@@ -128,45 +127,19 @@ export async function raiseBests(tx: Tx, key: Uint8Array, given: Best[]) {
   return raised;
 }
 
-// counted like the game: best 27 plus the 3 best Phi charts. `charts` holds every best with its value
-const rankingOf = async (tx: Tx, key: Uint8Array) =>
-  calculateRanking(
-    {
-      songs: songsOf(
-        await tx
-          .select()
-          .from(bests)
-          .where(and(eq(bests.key, key), eq(bests.scope, 0))),
-      ),
-    },
-    "b30",
-  );
-
-export const updatePoints = async (tx: Tx, key: Uint8Array) =>
-  setPoints(
-    tx,
-    key,
-    (await rankingOf(tx, key)).charts.map((chart) => chart.rks),
-  );
-
-export async function updateRks(tx: Tx, key: Uint8Array) {
-  const ranked = await rankingOf(tx, key);
-  const pointed = await setPoints(
-    tx,
-    key,
-    ranked.charts.map((chart) => chart.rks),
-  );
-  return (await setRks(tx, key, ranked.rankingScore)) || pointed;
+// counted like the game: best 27 plus the 3 best Phi charts
+async function rksOf(tx: Tx, key: Uint8Array) {
+  const rows = await tx
+    .select()
+    .from(bests)
+    .where(and(eq(bests.key, key), eq(bests.scope, 0)));
+  return calculateRanking({ songs: songsOf(rows) }, "b30").rankingScore;
 }
 
-// everyone's points again: what charts are worth changed
-export async function repoint() {
-  for (const { key } of await db.select({ key: players.key }).from(players))
-    await db.transaction(async (tx) => {
-      await lock(tx, key);
-      await updatePoints(tx, key);
-    });
-  void announce(topics.ranking);
+// points move with the RKS, the bests they read being the same
+export async function updateRks(tx: Tx, key: Uint8Array) {
+  const pointed = await updatePoints(tx, key);
+  return (await setRks(tx, key, await rksOf(tx, key))) || pointed;
 }
 
 export async function addReplay(
@@ -193,11 +166,13 @@ export async function addReplay(
     .onConflictDoNothing();
 }
 
-// a replay with modifiers is no game record, so it only counts on the modded board
+// a replay with modifiers is no game record, so it only counts on the modded board and for points, `factor` being
+// what its modifiers make of the chart's worth
 export async function countReplay(
   tx: Tx,
   { sha256, key, song, level }: { sha256: string; key: Uint8Array; song: string; level: string },
   header: ReplayHeader,
+  factor: number,
 ) {
   const { score, accuracy, mods } = header;
   const best = { key, song, level, accuracy, sha256, fc: header.bad + header.miss === 0 };
@@ -205,13 +180,13 @@ export async function countReplay(
   if (mods) {
     await tx
       .insert(modded)
-      .values({ ...best, mods, score: totalOf(score, mods), played, created: Date.now() })
+      .values({ ...best, mods, factor, score: totalOf(score, mods), played, created: Date.now() })
       .onConflictDoUpdate({
         target: [modded.key, modded.song, modded.level, modded.mods],
-        set: taking(modded, "score", "accuracy", "fc", "played", "sha256", "created"),
+        set: taking(modded, "score", "accuracy", "fc", "played", "sha256", "created", "factor"),
         setWhere: sql`excluded.score > ${modded.score} or ${sharper(modded, replays)}`,
       });
-    return { raised: false, moved: false };
+    return { raised: false, moved: await updatePoints(tx, key) };
   }
   const raised = await raiseBests(tx, key, [{ ...best, score, played }]);
   return { raised: raised.length > 0, moved: await updateRks(tx, key) };

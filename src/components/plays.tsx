@@ -315,14 +315,14 @@ export const RankingSearch = v.object({
   mods: v.fallback(v.optional(v.boolean()), undefined),
 });
 
-export function ScopeSwitch({ board, modifiers }: { board: Board; modifiers?: boolean }) {
+export function ScopeSwitch({ board, boards = [0, 1] }: { board: Board; boards?: Board[] }) {
   const t = useT();
   const labels = [t.common.all, t.song.replayStatus.verified, t.song.modifiers];
   return (
     <Group label={t.song.status}>
-      {labels.slice(0, modifiers ? 3 : 2).map((label, option) => (
+      {boards.map((option) => (
         <Link
-          key={label}
+          key={option}
           to="."
           search={(search) => ({
             ...search,
@@ -335,7 +335,7 @@ export function ScopeSwitch({ board, modifiers }: { board: Board; modifiers?: bo
           activeOptions={{ exact: true }}
           aria-current={board === option || undefined}
         >
-          {label}
+          {labels[option]}
         </Link>
       ))}
     </Group>

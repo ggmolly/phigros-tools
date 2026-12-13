@@ -152,13 +152,14 @@ export const fanThumb = ({ site, cover }: Pick<FanChart, "site" | "cover">) =>
 export const fanChartsPath = (page: number, q: string, hardest = false) =>
   rankingPath("/api/fancharts", page, 0, q) + (hardest ? "&sort=worth" : "");
 
-export const fanPlaysPath = (id: string, page: number) =>
-  rankingPath(`/api/fancharts/${encodeURIComponent(id)}`, page, 0);
+// a fan chart's boards are all its plays without modifiers, or those with
+export const fanPlaysPath = (id: string, page: number, modded: boolean) =>
+  rankingPath(`/api/fancharts/${encodeURIComponent(id)}`, page, modded ? 2 : 0);
 
 export const getFanCharts = createServerFn({ method: "GET" })
   .validator((search: { q: string; page: number; hardest: boolean }) => search)
   .handler(({ data }) => ranking<FanCharts>(fanChartsPath(data.page, data.q, data.hardest)));
 
 export const getFanPlays = createServerFn({ method: "GET" })
-  .validator((search: { id: string; page: number }) => search)
-  .handler(({ data }) => ranking<FanPlays>(fanPlaysPath(data.id, data.page)));
+  .validator((search: { id: string; page: number; modded: boolean }) => search)
+  .handler(({ data }) => ranking<FanPlays>(fanPlaysPath(data.id, data.page, data.modded)));

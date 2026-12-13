@@ -157,8 +157,8 @@ export interface PlayerProfile {
   progress: { challenge: number; levels: { cleared: number; fc: number; phi: number }[] } | null;
   // `counted`: among the best 27, then the 3 best Phi, that make their RKS
   top: (PlayedChart & { status: PlayStatus; rks: number; counted: boolean })[];
-  // their bests on the fan charts that pay points, shaped as `top`
-  fanTop: PlayerProfile["top"];
+  // what pays them points, the best first: on each chart their best value, with modifiers or without
+  paid: PlayerProfile["top"];
   recent: Page<PlayedChart>;
   activity: Page<Activity>;
   history: { day: string; rks: number; rank: number }[];

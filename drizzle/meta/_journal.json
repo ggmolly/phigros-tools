@@ -134,6 +134,13 @@
       "when": 1797163281288,
       "tag": "0018_points",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797165595036,
+      "tag": "0019_modded_points",
+      "breakpoints": true
     }
   ]
 }

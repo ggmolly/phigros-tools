@@ -320,13 +320,7 @@ const slice = <T,>(items: T[], offset: number, limit: number): Page<T> => ({
 export function TopPlays({ profile }: { profile: PlayerProfile }) {
   const t = useT();
   const [points, setPoints] = useState(false);
-  // what points count: the bests RKS reads, and those on the fan charts that pay
-  const plays = points
-    ? [
-        ...profile.top.filter((play) => play.status !== "declared" && play.rks > 0),
-        ...profile.fanTop,
-      ].sort((a, b) => b.rks - a.rks)
-    : profile.top;
+  const plays = points ? profile.paid : profile.top;
   return (
     <List
       key={points ? "points" : "rks"}
@@ -352,7 +346,7 @@ export function TopPlays({ profile }: { profile: PlayerProfile }) {
       }
       row={(play, place) => (
         <li
-          key={`${play.song}:${play.level}:${play.status}`}
+          key={`${play.fan?.board ?? play.song}:${play.level}:${play.status}`}
           className={points || play.counted ? undefined : "profile-uncounted"}
         >
           <ChartName chart={play} />

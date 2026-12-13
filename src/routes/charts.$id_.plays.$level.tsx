@@ -91,7 +91,7 @@ function PlaysPage() {
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">{t.song.plays}</h2>
-          <ScopeSwitch board={board} modifiers />
+          <ScopeSwitch board={board} boards={[0, 1, 2]} />
         </div>
         <PlaysFrom />
         <PlaysTable plays={chart.plays} />

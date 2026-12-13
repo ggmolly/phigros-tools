@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { customOfChart, customParams } from "../catalog";
 import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
-import { Pager, PlaysFrom, PlaysTable, RankingSearch } from "../components/plays";
+import { Pager, PlaysFrom, PlaysTable, RankingSearch, ScopeSwitch } from "../components/plays";
 import {
   FAN_SITES,
   type FanPlays,
@@ -19,11 +19,11 @@ import { CARDS, PLAYS_PAGE } from "../plays";
 import { headT, pageHead, SITE } from "../seo";
 import { topics } from "../topics";
 
-// a fan chart's leaderboard: the verified plays of every file of it, without modifiers, each watched in the site's
-// player. the page links to the chart on its site
+// a fan chart's leaderboard: the verified plays of every file of it, without modifiers or with, each watched in the
+// site's player. the page links to the chart on its site
 export const Route = createFileRoute("/leaderboard_/fan/$id")({
   validateSearch: RankingSearch,
-  loaderDeps: ({ search }) => ({ page: search.page ?? 1 }),
+  loaderDeps: ({ search }) => ({ page: search.page ?? 1, modded: !!search.mods }),
   loader: async ({ params, deps }) => {
     const { chart, ...plays } = await getFanPlays({ data: { id: params.id, ...deps } });
     if (!chart) throw notFound();
@@ -47,10 +47,10 @@ export const Route = createFileRoute("/leaderboard_/fan/$id")({
 
 function FanPage() {
   const { id } = Route.useParams();
-  const { page } = Route.useLoaderDeps();
+  const { page, modded } = Route.useLoaderDeps();
   const loaded = Route.useLoaderData();
   const { chart, count, plays } = useLiveData(
-    { path: fanPlaysPath(id, page), topics: [topics.fan(loaded.chart.board)] },
+    { path: fanPlaysPath(id, page, modded), topics: [topics.fan(loaded.chart.board)] },
     loaded,
     ({ chart, ...rest }: FanPlays, current) => ({ chart: chart ?? current.chart, ...rest }),
   );
@@ -95,6 +95,7 @@ function FanPage() {
       <section className="panel">
         <div className="panel-head">
           <h2 className="panel-title">{t.song.plays}</h2>
+          <ScopeSwitch board={modded ? 2 : 0} boards={[0, 2]} />
         </div>
         <PlaysFrom />
         <PlaysTable plays={plays} />

@@ -165,12 +165,14 @@ export const bests = pgTable(
 );
 
 // apart from `bests` since modded plays are no game records, verified replays only
-// `score` is the total after modifiers, which the board ranks by
+// `score` is the total after modifiers, which the board ranks by. `factor` is what the mods make of the chart's
+// worth in points (coo's difficulty.factor), null until the worker read it
 export const modded = pgTable(
   "modded",
   {
     ...record,
     mods: integer().notNull(),
+    factor: doublePrecision(),
     played: ms().notNull(),
     created: ms().notNull(),
     sha256: text()
@@ -206,6 +208,20 @@ export const fan_charts = pgTable(
   },
   (t) => [index().on(t.board, t.created)],
 );
+
+// the columns a fan chart is shown with
+export const fanText = {
+  board: fan_charts.board,
+  site: fan_charts.site,
+  chart: fan_charts.chart,
+  title: fan_charts.title,
+  composer: fan_charts.composer,
+  charter: fan_charts.charter,
+  level: fan_charts.level,
+  difficulty: fan_charts.difficulty,
+  worth: fan_charts.worth,
+  cover: fan_charts.cover,
+};
 
 // replays of fan charts, apart from `replays` so they count for no RKS and rank on their own leaderboards
 // `result` holds both results of an unverified one, or why its chart couldn't be had
@@ -246,6 +262,30 @@ export const fan_bests = pgTable(
   },
   (t) => [
     primaryKey({ columns: [t.key, t.board] }),
+    index().on(t.board, t.score.desc(), t.played, t.created),
+  ],
+);
+
+// each player's best verified replay on a fan chart's board with each set of modifiers, as `modded` is to `bests`:
+// `score` is the total after modifiers, `factor` what they make of the chart's worth
+export const fan_modded = pgTable(
+  "fan_modded",
+  {
+    key: owner(),
+    board: text().notNull(),
+    mods: integer().notNull(),
+    factor: doublePrecision().notNull(),
+    score: integer().notNull(),
+    accuracy: doublePrecision().notNull(),
+    fc: boolean().notNull(),
+    played: ms().notNull(),
+    created: ms().notNull(),
+    sha256: text()
+      .notNull()
+      .references(() => fan_replays.sha256),
+  },
+  (t) => [
+    primaryKey({ columns: [t.key, t.board, t.mods] }),
     index().on(t.board, t.score.desc(), t.played, t.created),
   ],
 );

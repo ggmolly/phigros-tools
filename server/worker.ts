@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { catalogManifest, gameSongId } from "../src/catalog";
 import {
   createJudge,
+  factorOf,
   judge,
   Mod,
   REPLAY_SIGNED,
@@ -21,6 +22,7 @@ import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
 import {
   countFan,
+  countFanModded,
   dropUnplayed,
   fanChart,
   fanPath,
@@ -34,6 +36,7 @@ import { refreshIos } from "./ios";
 import { flush, log } from "./log";
 import { refreshMods } from "./mods";
 import { playerId } from "./players";
+import { repoint, updatePoints } from "./points";
 import { addAchievement, snapshotHistory, snapshotSeen } from "./profiles";
 import {
   announce,
@@ -49,8 +52,8 @@ import {
   RIVALS,
   VERIFY_QUEUE,
 } from "./queue";
-import { chartPlace, countReplay, passedBy, REPLAY_DIR, repoint, updatePoints } from "./replays";
-import { fan_replays, match_plays, players, replays } from "./schema";
+import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
+import { fan_replays, match_plays, modded, players, replays } from "./schema";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
 // a replay it can't judge yet waits among the dead letters (queue.ts) until a game update or an admin
@@ -101,6 +104,13 @@ function replayOn(chart: string, data: Uint8Array) {
   return compare(header, frames, result);
 }
 
+const chartFile = (song: string, level: string, header: ReplayHeader) =>
+  `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`;
+
+// what a verified replay's modifiers make of its chart's worth in points
+const factorOn = (chart: string, header: ReplayHeader) =>
+  header.mods ? factorOf(readFileSync(chart), header) : 1;
+
 // a replay of a chart of the game, played again by `play` on its file. returns a string when it can't be judged yet
 function replay(
   song: string,
@@ -108,7 +118,7 @@ function replay(
   header: ReplayHeader,
   play: (chart: string) => Compared,
 ) {
-  const chart = `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`;
+  const chart = chartFile(song, level, header);
   if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
   const judged = play(chart);
   // the chart of another game version may have changed since
@@ -134,6 +144,7 @@ async function verify(sha256: string): Promise<string | undefined> {
   const { same, recorded, replayed, timing } = judged;
   const { mods } = header;
   const status = same ? "verified" : "unverified";
+  const factor = same ? factorOn(chartFile(song, level, header), header) : 1;
   // judged and counted in one transaction: a verified replay is always on the leaderboard
   const counted = await db.transaction(async (tx) => {
     await lock(tx, key);
@@ -144,7 +155,7 @@ async function verify(sha256: string): Promise<string | undefined> {
       .returning({ sha256: replays.sha256 });
     if (!settled.length || !same) return;
     const was = await chartPlace(tx, key, song, level);
-    const { raised, moved } = await countReplay(tx, row, header);
+    const { raised, moved } = await countReplay(tx, row, header, factor);
     if (!raised) return { was, raised, moved, passed: [] };
     await addAchievement(tx, key, song, level, header.score, timing);
     const passed = await passedBy(tx, song, level, was?.score ?? -1, header.score);
@@ -203,6 +214,7 @@ async function verifyFan(sha256: string) {
     ? { recorded: judged.recorded, replayed: judged.replayed }
     : { reason: refused };
   const same = judged?.same === true && board !== undefined;
+  const factor = same ? factorOn(fanPath(header.hash), header) : 1;
   const { beaten, moved } = await db.transaction(async (tx) => {
     await lock(tx, row.key);
     const settled = await tx
@@ -211,7 +223,9 @@ async function verifyFan(sha256: string) {
       .where(and(eq(fan_replays.sha256, sha256), eq(fan_replays.status, "pending")))
       .returning({ sha256: fan_replays.sha256 });
     if (!settled.length || !same) return { beaten: [], moved: false };
-    const beaten = await countFan(tx, row, board, header);
+    // a play with modifiers ranks among those with modifiers, where nobody hears they were passed
+    if (header.mods) await countFanModded(tx, row, board, header, factor);
+    const beaten = header.mods ? [] : await countFan(tx, row, board, header);
     return { beaten, moved: await updatePoints(tx, row.key) };
   });
   const { site, chart, id: song, difficulty: level, score, hash: file } = header;
@@ -392,8 +406,25 @@ const redrain = (taken: Parameters<typeof deadLetters>[0]) =>
   deadLetters(taken)
     .then(drain)
     .catch((error) => log.error("drain.failed", { error }));
+// the modded bests kept before they had a factor get it from their replay
+async function refactor() {
+  const rows = await db
+    .select({ sha256: modded.sha256, song: modded.song, level: modded.level })
+    .from(modded)
+    .where(isNull(modded.factor));
+  for (const { sha256, song, level } of rows) {
+    const { header } = read(sha256);
+    const chart = chartFile(song, level, header);
+    if (existsSync(chart))
+      await db
+        .update(modded)
+        .set({ factor: factorOn(chart, header) })
+        .where(eq(modded.sha256, sha256));
+  }
+}
+
 // a game update changes constants, a published chapter its difficulties
-const rerate = follow("points", () => reworth().then(repoint));
+const rerate = follow("points", () => reworth().then(refactor).then(repoint));
 followGame(() => {
   void redrain(() => true);
   void rerate();
