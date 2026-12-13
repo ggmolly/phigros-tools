@@ -339,7 +339,7 @@ const pageOf = cached(async (id: string) => {
     player: { id: row.id, name: row.name, number: row.number, avatar: row.avatar },
     roles: rolesOf(row.key),
     intro: row.intro,
-    background: row.background,
+    background: gameSongId(row.background),
     rks: row.rks,
     points: row.points,
     unlisted: row.unlisted,
