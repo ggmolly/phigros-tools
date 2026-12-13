@@ -58,16 +58,16 @@ export const strongAndWeak = (scores: SkillScore[]) => {
 
 function Pick({ chart, cover, label }: { chart: ChartMetric; cover?: string; label: string }) {
   return (
-    <Para fill="rgba(8,4,12,.62)" style={{ width: 560, height: 84, paddingRight: 20 }}>
-      {cover ? <Slanted src={cover} width={150} height={84} /> : <div style={{ width: 150 }} />}
-      <div style={{ display: "flex", flexDirection: "column", marginLeft: 14, gap: 4, flex: 1 }}>
-        <span style={{ fontSize: 22 }}>{label}</span>
+    <Para fill="rgba(8,4,12,.62)" style={{ width: 560, height: 60, paddingRight: 20 }}>
+      {cover ? <Slanted src={cover} width={107} height={60} /> : <div style={{ width: 107 }} />}
+      <div style={{ display: "flex", flexDirection: "column", marginLeft: 14, gap: 2, flex: 1 }}>
+        <span style={{ fontSize: 20, lineHeight: 1.1 }}>{label}</span>
         <div style={{ ...row, gap: 10 }}>
           <Level level={chart.level} />
-          <span style={{ ...ellipsis, fontSize: 18, color: DIM, maxWidth: 230 }}>
+          <span style={{ ...ellipsis, fontSize: 16, color: DIM, maxWidth: 260 }}>
             {chart.title}
           </span>
-          <span style={{ fontSize: 18 }}>{chart.accuracy.toFixed(2)}%</span>
+          <span style={{ fontSize: 16 }}>{chart.accuracy.toFixed(2)}%</span>
         </div>
       </div>
     </Para>
@@ -127,20 +127,20 @@ export const renderSkillsCard = cached(
               );
             })}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 10 }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             <Ribbon player={player} avatar={avatar} width={560} size={36} />
             {empty ? (
               <span style={{ fontSize: 28, color: DIM, marginTop: 20 }}>{c.fewPlays}</span>
             ) : (
               <>
                 {best.length > 0 && (
-                  <span style={{ fontSize: 22, color: FAINT }}>{c.strengths}</span>
+                  <span style={{ fontSize: 20, color: FAINT }}>{c.strengths}</span>
                 )}
                 {best.map((s, i) => (
                   <Pick key={s.skill} chart={s.best!} cover={covers[i]} label={c.skill[s.skill]} />
                 ))}
                 {worst.length > 0 && (
-                  <span style={{ fontSize: 22, color: FAINT }}>{c.weaknesses}</span>
+                  <span style={{ fontSize: 20, color: FAINT }}>{c.weaknesses}</span>
                 )}
                 {worst.map((s, i) => (
                   <Pick
