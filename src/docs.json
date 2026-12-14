@@ -5382,7 +5382,14 @@
        "text": "Friends"
       },
       {
-       "text": "): a tap sends one a toast that joins the room. The friends of a player who shows online also see the room without a password they sit in, with a Join that does the same, and never one with a password."
+       "text": "): a tap sends one a toast that joins the room. The friends of a player who shows online also see the room without a password they sit in, with a Join that does the same, and never one with a password. So does the Join of the player's Discord status (on Android): it opens "
+      },
+      {
+       "code": true,
+       "text": "phigros.tools/_discord/join?secret=<id>"
+      },
+      {
+       "text": ", which goes on to the room's page."
       }
      ]
     },
@@ -19133,13 +19140,27 @@
        "text": "party"
       },
       {
-       "text": " shows \"(size of max)\"."
+       "text": " shows \"(size of max)\", and with "
+      },
+      {
+       "code": true,
+       "text": "join"
+      },
+      {
+       "text": " a Join that opens "
+      },
+      {
+       "code": true,
+       "text": "https://phigros.tools/_discord/join?secret=<join>"
+      },
+      {
+       "text": " on Android (the room's page when it's a room's id)."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "phigrospp.presence({ details = \"Glaciaxion\", state = \"IN Lv.12\", start = os.time() })\nphigrospp.presence({ details = \"Editing a chart\", image = \"https://example.com/cover.png\", imageText = \"My chart\" })\nphigrospp.presence({ details = \"In a room\", party = { id = \"abc\", size = 3, max = 8 },\n  buttons = { { label = \"Watch the room\", url = \"https://phigros.tools/rooms/abc\" } } })\nphigrospp.presence(nil)",
+     "text": "phigrospp.presence({ details = \"Glaciaxion\", state = \"IN Lv.12\", start = os.time() })\nphigrospp.presence({ details = \"Editing a chart\", image = \"https://example.com/cover.png\", imageText = \"My chart\" })\nphigrospp.presence({ details = \"In a room\", party = { id = \"abc\", size = 3, max = 8, join = \"abc\" },\n  buttons = { { label = \"Watch the room\", url = \"https://phigros.tools/rooms/abc\" } } })\nphigrospp.presence(nil)",
      "lang": "lua"
     },
     {
@@ -19168,7 +19189,7 @@
        [
         {
          "code": true,
-         "text": "{ name?: string, details?: string, state?: string, start?: integer, ends?: integer, image?: string, imageText?: string, icon?: string, iconText?: string, buttons?: { label: string, url: string }[], party?: { id: string, size: integer, max: integer } }?"
+         "text": "{ name?: string, details?: string, state?: string, start?: integer, ends?: integer, image?: string, imageText?: string, icon?: string, iconText?: string, buttons?: { label: string, url: string }[], party?: { id: string, size: integer, max: integer, join?: string } }?"
         }
        ],
        []
