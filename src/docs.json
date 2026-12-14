@@ -653,6 +653,11 @@
    "anchor": "phigrospp-presenceavailable"
   },
   {
+   "name": "phigrospp.discordAccount",
+   "page": "mod-api/the-device",
+   "anchor": "phigrospp-discordaccount"
+  },
+  {
    "name": "phigrospp.frameRate(hz?)",
    "page": "mod-api/the-device",
    "anchor": "phigrospp-framerate-hz"
@@ -3816,6 +3821,63 @@
       },
       {
        "text": "), and phigros.tools patches with the latest release's once the page checked that signature."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Discord's SDK, which shows the player's Discord status once they linked their account, isn't ours to put in it: the pack names its sha256 and a release carries it next to the pack ("
+      },
+      {
+       "code": true,
+       "text": "libdiscord_partner_sdk.dylib"
+      },
+      {
+       "text": ", the library of its xcframework's "
+      },
+      {
+       "code": true,
+       "text": "ios-arm64"
+      },
+      {
+       "text": " slice), which phigros.tools keeps and checks against it. "
+      },
+      {
+       "code": true,
+       "text": "make ipa"
+      },
+      {
+       "text": " takes it from "
+      },
+      {
+       "code": true,
+       "text": "DISCORD_IOS"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "../sdks/ios/libdiscord_partner_sdk.dylib"
+      },
+      {
+       "text": "). The patched app gets it in "
+      },
+      {
+       "code": true,
+       "text": "Frameworks/"
+      },
+      {
+       "text": " and opens "
+      },
+      {
+       "code": true,
+       "text": "discord-1581744158765220013:"
+      },
+      {
+       "text": " links, how the Discord app hands the account back."
       }
      ]
     },
@@ -19098,7 +19160,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Shows a status on the player's Discord profile, through the Discord app of the device (nothing on iOS), nil clears it. Discord takes 5 every 20 seconds: the built-in Discord status ("
+       "text": "Shows a status on the player's Discord profile, through the Discord app of the device (on iOS through their account, once linked with "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.discordAccount"
+      },
+      {
+       "text": "), nil clears it. Discord takes 5 every 20 seconds: the built-in Discord status ("
       },
       {
        "code": true,
@@ -19226,9 +19295,41 @@
        "text": "phigrospp.presence"
       },
       {
-       "text": " shows anything: false on iOS, without the Discord app, and in an app patched by an installer without Discord's SDK."
+       "text": " shows anything: false on Android without the Discord app, and in an app patched without Discord's SDK (by an older installer, or an older Phigros++ on iOS)."
       }
      ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.discordAccount"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "(fun(link?: boolean): boolean?)?"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "On iOS, where Discord shows the status only through the player's account: whether it's linked, or with true asks the player in the Discord app to link it, with false unlinks it. The built-in Discord status has its button. nil on Android, which needs no account, and without Discord's SDK."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "if phigrospp.discordAccount and not phigrospp.discordAccount() then phigrospp.discordAccount(true) end",
+     "lang": "lua"
     },
     {
      "kind": "heading",

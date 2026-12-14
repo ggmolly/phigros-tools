@@ -61,6 +61,11 @@ const PLIST = `${APP}Info.plist`;
 const UNITY = `${APP}Frameworks/UnityFramework.framework/UnityFramework`;
 const METADATA = `${APP}Data/Managed/Metadata/global-metadata.dat`;
 const LIB = "Frameworks/libphigrospp.dylib";
+// discord's sdk, which phigros++ loads to show the player's discord status (phigrospp/discord.zig)
+const DISCORD = "Frameworks/libdiscord_partner_sdk.dylib";
+// the application of phigros.tools' bot: the discord app comes back to the game with discord-<id>: once the player
+// linked their account to it, and the sdk asks ios whether that app is installed with discord:
+const DISCORD_APP = "1581744158765220013";
 // the store's data and the account that bought the game. each bundle's _CodeSignature/ and SC_Info/ (its encryption
 // info) go too
 const DROPPED = [
@@ -123,7 +128,7 @@ export function unpack(packed: Bytes) {
   const [magic, platform, format, version] = line().split(" ");
   if (`${magic} ${platform}` !== "phigros++ ios")
     throw new Error("not what Phigros++ packs for iOS");
-  if (format !== "1") throw new Error("this Phigros++ needs a newer patcher");
+  if (Number(format) > 2) throw new Error("this Phigros++ needs a newer patcher");
   const files = new Map<string, Bytes>();
   while (at < packed.length) {
     const name = line();
@@ -131,7 +136,14 @@ export function unpack(packed: Bytes) {
     files.set(name, packed.subarray(at, at + size));
     at += size;
   }
-  return { version, games: [...files.keys()].filter((name) => name !== "hooks"), files };
+  const discord = files.get("discord");
+  return {
+    version,
+    games: [...files.keys()].filter((name) => name !== "hooks" && name !== "discord"),
+    files,
+    // the sha256 of the Discord SDK this pack goes with, which comes next to it
+    discord: discord && text.decode(discord),
+  };
 }
 
 interface Entry {
@@ -624,8 +636,19 @@ export async function hookable(ipa: Blob, packed: Bytes) {
 }
 
 // what's new plus slices of the original IPA, to make a Blob of
-export async function patch(ipa: Blob, packed: Bytes, icon: Icon, tell: Tell): Promise<BlobPart[]> {
-  const { version, games, files } = unpack(packed);
+export async function patch(
+  ipa: Blob,
+  packed: Bytes,
+  icon: Icon,
+  tell: Tell,
+  sdk?: Bytes,
+): Promise<BlobPart[]> {
+  const { version, games, files, discord } = unpack(packed);
+  if (discord) {
+    const sha = new Uint8Array(await crypto.subtle.digest("SHA-256", sdk ?? new Uint8Array()));
+    if ([...sha].map((byte) => byte.toString(16).padStart(2, "0")).join("") !== discord)
+      throw new Error("the Discord SDK isn't the one this Phigros++ goes with");
+  }
   await tell(`Phigros++ ${version} for Phigros ${games.join(", ")}`, { version, games });
 
   const entries = await directory(ipa);
@@ -671,6 +694,16 @@ export async function patch(ipa: Blob, packed: Bytes, icon: Icon, tell: Tell): P
   );
   Object.assign(info, INFO);
   delete info.UISupportedDevices;
+  if (discord) {
+    info.CFBundleURLTypes = [
+      ...((info.CFBundleURLTypes as Plist[] | undefined) ?? []),
+      { CFBundleURLName: "Discord", CFBundleURLSchemes: [`discord-${DISCORD_APP}`] },
+    ];
+    info.LSApplicationQueriesSchemes = [
+      ...((info.LSApplicationQueriesSchemes as Plist[] | undefined) ?? []),
+      "discord",
+    ];
+  }
   for (const [key, icons] of Object.entries(artwork ? ICON_FILES : {}))
     info[key] = { CFBundlePrimaryIcon: { CFBundleIconFiles: icons } };
 
@@ -683,6 +716,7 @@ export async function patch(ipa: Blob, packed: Bytes, icon: Icon, tell: Tell): P
     else kept.push([entry, await stored(ipa, entry)]);
   }
   kept.push(await added(APP + LIB, files.get(game)!, 0o100755));
+  if (discord) kept.push(await added(APP + DISCORD, sdk!, 0o100755));
   for (const [name, size] of Object.entries(artwork ? ICONS : {}))
     kept.push(await added(APP + name, await icon(artwork!, size), 0o100644));
 

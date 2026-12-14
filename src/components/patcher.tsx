@@ -9,6 +9,8 @@ interface Pack {
   data: Bytes;
   version: string;
   games: string[];
+  // the Discord SDK it goes with, checked by ipa.ts
+  sdk?: Bytes;
 }
 interface Run {
   file: File;
@@ -305,8 +307,11 @@ export function Patcher({ beta: asked }: { beta: boolean }) {
       const response = await fetch(beta ? "/ios/beta/phigrospp.ios" : "/ios/phigrospp.ios");
       if (!response.ok) throw new Error(`phigros.tools answered ${response.status}`);
       const data = await opened(new Uint8Array(await response.arrayBuffer()));
-      const { version, games } = (await import("../ipa")).unpack(data);
-      return { data, version, games };
+      const { version, games, discord } = (await import("../ipa")).unpack(data);
+      if (!discord) return { data, version, games };
+      const sdk = await fetch(`/ios/discord/${discord}.dylib`);
+      if (!sdk.ok) throw new Error(`phigros.tools answered ${sdk.status}`);
+      return { data, version, games, sdk: new Uint8Array(await sdk.arrayBuffer()) };
     })()
       .catch((error: Error) => error)
       .then((found) => current && setPack(found));
@@ -344,7 +349,7 @@ export function Patcher({ beta: asked }: { beta: boolean }) {
     };
     try {
       const { patch } = await import("../ipa");
-      const parts = await patch(file, pack.data, icon, tell);
+      const parts = await patch(file, pack.data, icon, tell, pack.sdk);
       merge({ url: URL.createObjectURL(new Blob(parts, { type: "application/octet-stream" })) });
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
