@@ -54,6 +54,7 @@ import {
   RIVALS,
   VERIFY_QUEUE,
 } from "./queue";
+import { latest } from "./releases";
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
 import { fan_replays, match_plays, modded, players, replays } from "./schema";
 import { bytesOf, offsetBins, replayTouches, touchGrid } from "./touches";
@@ -344,9 +345,11 @@ const follow = (what: string, refresh: () => Promise<unknown>) => () =>
   refresh().catch((error) => log.warn("refresh.failed", { what, error }));
 let reading: Promise<unknown> | undefined;
 const mods = () => (reading ??= follow("mods", refreshMods)().finally(() => (reading = undefined)));
-// a release note waits for its pack, so the pack is kept before the note is posted
+// a release note waits for its pack, so the pack is kept and its version read again before the note is posted
 const releases = () =>
-  follow("phigrospp.ios", refreshIos)().then(follow("releases", announceReleases));
+  follow("phigrospp.ios", refreshIos)()
+    .then(() => latest.clear())
+    .then(follow("releases", announceReleases));
 // GitHub's webhook (server/routes/api/github.post.ts) says when, a burst of events is one run and one more
 let releasing = false;
 let again = false;
