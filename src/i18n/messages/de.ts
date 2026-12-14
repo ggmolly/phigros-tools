@@ -428,6 +428,7 @@ export const de = {
     speed: "Geschwindigkeit",
     musicVolume: "Musiklautstärke",
     hitsound: "Hitsound",
+    judgements: "Bewertungsfarben",
     offset: "Offset",
     earlier: "Noten früher",
     later: "Noten später",

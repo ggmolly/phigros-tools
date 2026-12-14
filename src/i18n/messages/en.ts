@@ -421,6 +421,7 @@ export const en = {
     speed: "Speed",
     musicVolume: "Music Volume",
     hitsound: "Hitsound",
+    judgements: "Judgement colours",
     offset: "Offset",
     earlier: "Notes earlier",
     later: "Notes later",

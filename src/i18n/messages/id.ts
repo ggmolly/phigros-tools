@@ -425,6 +425,7 @@ export const id = {
     speed: "Kecepatan",
     musicVolume: "Volume Musik",
     hitsound: "Hitsound",
+    judgements: "Warna penilaian",
     offset: "Offset",
     earlier: "Not lebih awal",
     later: "Not lebih lambat",

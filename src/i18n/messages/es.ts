@@ -425,6 +425,7 @@ export const es = {
     speed: "Velocidad",
     musicVolume: "Volumen de la música",
     hitsound: "Sonido de golpe",
+    judgements: "Colores de juicio",
     offset: "Desfase",
     earlier: "Notas antes",
     later: "Notas después",

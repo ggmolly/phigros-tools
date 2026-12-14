@@ -407,6 +407,7 @@ export const zh = {
     speed: "速度",
     musicVolume: "音乐音量",
     hitsound: "打击音效",
+    judgements: "判定颜色",
     offset: "延迟",
     earlier: "音符提前",
     later: "音符延后",

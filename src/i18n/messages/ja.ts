@@ -423,6 +423,7 @@ export const ja = {
     speed: "速度",
     musicVolume: "音楽の音量",
     hitsound: "打鍵音",
+    judgements: "判定の色",
     offset: "オフセット",
     earlier: "ノーツを早く",
     later: "ノーツを遅く",

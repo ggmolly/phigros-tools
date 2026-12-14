@@ -125,6 +125,9 @@ const HIT_TINT = "255 236 160";
 const JUDGE_COLORS = { perfect: "#ffeca0", good: "#a2eeff", bad: "#e2696d" };
 const BAR = { length: 510, thickness: 3.6, tick: 19.4, ticks: 50, y: 985 };
 const GOOD_TINT = "160 225 255";
+// a good, bad or missed note glows in these, as in the game's replay player (mod/phigrospp/lua/player.lua)
+const MARKS = { good: "#4080ff", bad: "#ff4040" };
+const GLOW = 100; // how far a glow reaches, in texture pixels
 const MISSED_LIFE = 0.25; // a missed note fades out past its line
 const HIT_ALPHA = 0.88;
 const HIT_SCALE = 6;
@@ -473,6 +476,17 @@ function sprite(art: Art, name: keyof Art, tint?: number[]): Texture {
   return made;
 }
 
+// a note drawn after glow() casts its shape blurred in the mark's colour, drawn twice to be as strong as the game's
+function glow(ctx: CanvasRenderingContext2D, mark: string, k: number) {
+  ctx.shadowColor = mark;
+  ctx.shadowBlur = GLOW * k;
+}
+
+function unglow(ctx: CanvasRenderingContext2D) {
+  ctx.shadowBlur = 0;
+  ctx.shadowColor = "transparent";
+}
+
 export function drawScene(
   ctx: CanvasRenderingContext2D,
   art: Art,
@@ -482,6 +496,8 @@ export function drawScene(
   H: number,
   play?: Play,
   stage?: Stage,
+  // notes a replay doesn't hit perfect are drawn in their judgement's colour from the start
+  marked = false,
 ) {
   const x0 = stage?.x ?? 0;
   const y0 = stage?.y ?? 0;
@@ -558,6 +574,10 @@ export function drawScene(
       // a hold bursts while held, a note never hit fades out
       const judged = play?.judged.get(n);
       const good = judged?.judgement === "good";
+      const mark =
+        marked && judged && judged.judgement !== "perfect"
+          ? MARKS[good ? "good" : "bad"]
+          : undefined;
       const hit = play || n.fake ? (judged?.judgement === "bad" ? undefined : judged?.hit) : n.sec;
       const release = Math.min(
         n.sec + n.holdSec,
@@ -619,13 +639,16 @@ export function drawScene(
           bottom - top,
         );
         ctx.drawImage(sprite(art, "hold-end", n.tint), x - noteW / 2, top - cap, noteW, cap);
-        if (since < 0)
-          put(
-            sprite(art, n.multi ? "hold-head-hl" : "hold-head", n.tint),
-            x,
-            bottom + cap / 2,
-            wide,
-          );
+        if (since < 0) {
+          // a hold glows around its head only, its body is stretched
+          const head = sprite(art, n.multi ? "hold-head-hl" : "hold-head", n.tint);
+          if (mark) glow(ctx, mark, k);
+          put(head, x, bottom + cap / 2, wide);
+          if (mark) {
+            put(head, x, bottom + cap / 2, wide);
+            unglow(ctx);
+          }
+        }
         continue;
       }
       const y = (n.fp - floor) * n.speed * pace;
@@ -635,12 +658,13 @@ export function drawScene(
       const along =
         (control?.x ? tracks.curveAt(control.x, d) : 1) *
         (tilt ? 1 - 1.5 * tilt * (y + offset) : 1);
-      put(
-        sprite(art, NOTE_ART[n.type]![n.multi ? 1 : 0], n.tint),
-        x * along,
-        -(y + offset) * unitY,
-        wide,
-      );
+      const img = sprite(art, NOTE_ART[n.type]![n.multi ? 1 : 0], n.tint);
+      if (mark) glow(ctx, mark, k);
+      put(img, x * along, -(y + offset) * unitY, wide);
+      if (mark) {
+        put(img, x * along, -(y + offset) * unitY, wide);
+        unglow(ctx);
+      }
     }
   });
   ctx.globalAlpha = 1;

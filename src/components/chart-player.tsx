@@ -29,6 +29,7 @@ const along = (t: number, start: number, end: number) => (t - start) / (end - st
 const VOLUME_KEY = "chart-player-volume";
 const OFFSET_KEY = "chart-player-offset";
 const CHART_OFFSETS_KEY = "chart-player-offsets";
+const MARKED_KEY = "chart-player-judgements";
 /** the offset stepper's nudge, in ms */
 const OFFSET_STEP = 5;
 /** how long before the first note "First Note" lands, so it can be seen coming */
@@ -162,6 +163,7 @@ export function ChartPlayer({
   const [audioDuration, setAudioDuration] = useState(0);
   const [rate, setRate] = useState(1);
   const [hitSoundsOn, setHitSoundsOn] = useState(true);
+  const [marked, setMarked] = useState(() => readJson(MARKED_KEY, false));
   /** the user's offset in ms: positive makes the notes come later against the song */
   const { offset, shared, pinned, change: changeOffset, pin } = useOffset(chartKey);
   /** seconds into the song where chart time 0 falls */
@@ -325,7 +327,7 @@ export function ChartPlayer({
           const element = scene.videos.get(video.file);
           if (element) follow(element, t - video.s, clock.playing, clock.rate);
         }
-      drawScene(ctx, art, chart, t, w, h, play, scene);
+      drawScene(ctx, art, chart, t, w, h, play, scene, marked);
       drawHud(ctx, chart, t, duration, w, h, title, level, play, scene);
       effects?.run(ctx, t, true, scene.x, scene.y, w, h);
       overlay?.(ctx, t, W, H);
@@ -338,7 +340,21 @@ export function ChartPlayer({
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [chart, duration, start, title, level, art, hitSounds, overlay, play, mods, live, effects]);
+  }, [
+    chart,
+    duration,
+    start,
+    title,
+    level,
+    art,
+    hitSounds,
+    overlay,
+    play,
+    mods,
+    live,
+    effects,
+    marked,
+  ]);
 
   // a live play starts near where its player is
   const toggle = () => {
@@ -664,6 +680,19 @@ export function ChartPlayer({
                 }}
               />
             </div>
+            {play && (
+              <div className="player-setting player-setting-switch">
+                <span>{t.player.judgements}</span>
+                <Switch
+                  checked={marked}
+                  label={t.player.judgements}
+                  onChange={(on) => {
+                    setMarked(on);
+                    localStorage.setItem(MARKED_KEY, String(on));
+                  }}
+                />
+              </div>
+            )}
           </section>
         )}
       </div>

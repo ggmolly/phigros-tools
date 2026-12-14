@@ -618,9 +618,9 @@
    "anchor": "phigrospp-asset-object"
   },
   {
-   "name": "phigrospp.sprite(n, shape)",
+   "name": "phigrospp.sprite(n, shape, border?)",
    "page": "mod-api/the-device",
-   "anchor": "phigrospp-sprite-n-shape"
+   "anchor": "phigrospp-sprite-n-shape-border"
   },
   {
    "name": "phigrospp.click(button, fn)",
@@ -4688,7 +4688,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The seek bar marks every good (blue), bad and miss (red) where it happened. Mods read them with "
+       "text": "The seek bar marks every good (blue), bad and miss (red) where it happened. The eye button of the player (or Judgement colours in replays in the Phigros++ tab) draws those notes in the same colours from the moment they show, to see which note of a busy part was missed, as the Judgement colours switch of the player's settings on phigros.tools does. A live play can't know its notes ahead, so it has no colours. Mods read the marks with "
       },
       {
        "code": true,
@@ -18639,7 +18639,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.sprite(n, shape)"
+       "text": "phigrospp.sprite(n, shape, border?)"
       }
      ]
     },
@@ -18668,7 +18668,14 @@
        "text": "shape(x, y)"
       },
       {
-       "text": ", the distance in pixels from a pixel to the shape's edge (negative inside), its centre at 0, 0. The Image showing it tints it."
+       "text": ", the distance in pixels from a pixel to the shape's edge (negative inside), its centre at 0, 0. The Image showing it tints it. Given a "
+      },
+      {
+       "code": true,
+       "text": "border"
+      },
+      {
+       "text": ", that many pixels of each side keep their size when it's drawn sliced (an Image's type Sliced, a SpriteRenderer's drawMode 1)."
       }
      ]
     },
@@ -18719,6 +18726,21 @@
         {
          "code": true,
          "text": "fun(x: number, y: number): number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "border?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
         }
        ],
        []
@@ -21299,6 +21321,29 @@
         }
        ],
        []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "the note, the same in every play of the chart: its "
+        },
+        {
+         "code": true,
+         "text": "ChartNote.noteCode"
+        }
+       ]
       ]
      ]
     },

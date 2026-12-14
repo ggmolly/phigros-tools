@@ -428,6 +428,7 @@ export const ms = {
     speed: "Kelajuan",
     musicVolume: "Kelantangan Muzik",
     hitsound: "Hitsound",
+    judgements: "Warna penilaian",
     offset: "Ofset",
     earlier: "Not lebih awal",
     later: "Not lebih lewat",

@@ -407,6 +407,7 @@ export const zhHant = {
     speed: "速度",
     musicVolume: "音樂音量",
     hitsound: "打擊音效",
+    judgements: "判定顏色",
     offset: "延遲",
     earlier: "音符提前",
     later: "音符延後",

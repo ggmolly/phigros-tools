@@ -422,6 +422,7 @@ export const ko = {
     speed: "속도",
     musicVolume: "음악 볼륨",
     hitsound: "타격음",
+    judgements: "판정 색상",
     offset: "오프셋",
     earlier: "노트 빠르게",
     later: "노트 느리게",

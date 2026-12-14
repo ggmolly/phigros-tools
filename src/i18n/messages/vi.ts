@@ -423,6 +423,7 @@ export const vi = {
     speed: "Tốc độ",
     musicVolume: "Âm lượng nhạc",
     hitsound: "Âm đánh",
+    judgements: "Màu phán định",
     offset: "Độ lệch",
     earlier: "Nốt sớm hơn",
     later: "Nốt muộn hơn",
