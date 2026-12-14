@@ -643,6 +643,16 @@
    "anchor": "phigrospp-feature-name"
   },
   {
+   "name": "phigrospp.presence(status)",
+   "page": "mod-api/the-device",
+   "anchor": "phigrospp-presence-status"
+  },
+  {
+   "name": "phigrospp.presenceAvailable",
+   "page": "mod-api/the-device",
+   "anchor": "phigrospp-presenceavailable"
+  },
+  {
    "name": "phigrospp.frameRate(hz?)",
    "page": "mod-api/the-device",
    "anchor": "phigrospp-framerate-hz"
@@ -976,6 +986,11 @@
    "name": "phigrospp.tag()",
    "page": "mod-api/songs-and-the-player",
    "anchor": "phigrospp-tag"
+  },
+  {
+   "name": "phigrospp.profileLink()",
+   "page": "mod-api/songs-and-the-player",
+   "anchor": "phigrospp-profilelink"
   },
   {
    "name": "records()",
@@ -19068,6 +19083,138 @@
      "spans": [
       {
        "code": true,
+       "text": "phigrospp.presence(status)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Shows a status on the player's Discord profile, through the Discord app of the device (nothing on iOS), nil clears it. Discord takes 5 every 20 seconds: the built-in Discord status ("
+      },
+      {
+       "code": true,
+       "text": "mods/presence.lua"
+      },
+      {
+       "text": ") already sends one, so a mod only calls this to show something else. Times are Unix seconds: from "
+      },
+      {
+       "code": true,
+       "text": "start"
+      },
+      {
+       "text": " it counts up, to "
+      },
+      {
+       "code": true,
+       "text": "ends"
+      },
+      {
+       "text": " down. "
+      },
+      {
+       "code": true,
+       "text": "name"
+      },
+      {
+       "text": " is what the player plays, \"Phigros++\" when not given. Up to 2 "
+      },
+      {
+       "code": true,
+       "text": "buttons"
+      },
+      {
+       "text": " link to pages (others see them, the player doesn't), a "
+      },
+      {
+       "code": true,
+       "text": "party"
+      },
+      {
+       "text": " shows \"(size of max)\"."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.presence({ details = \"Glaciaxion\", state = \"IN Lv.12\", start = os.time() })\nphigrospp.presence({ details = \"Editing a chart\", image = \"https://example.com/cover.png\", imageText = \"My chart\" })\nphigrospp.presence({ details = \"In a room\", party = { id = \"abc\", size = 3, max = 8 },\n  buttons = { { label = \"Watch the room\", url = \"https://phigros.tools/rooms/abc\" } } })\nphigrospp.presence(nil)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "status"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "{ name?: string, details?: string, state?: string, start?: integer, ends?: integer, image?: string, imageText?: string, icon?: string, iconText?: string, buttons?: { label: string, url: string }[], party?: { id: string, size: integer, max: integer } }?"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.presenceAvailable"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "boolean"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Whether "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.presence"
+      },
+      {
+       "text": " shows anything: false on iOS, without the Discord app, and in an app patched by an installer without Discord's SDK."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "phigrospp.frameRate(hz?)"
       }
      ]
@@ -24445,6 +24592,41 @@
     {
      "kind": "code",
      "text": "print(phigrospp.tag()) --> ggmolly#4141",
+     "lang": "lua"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string?"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.profileLink()"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The page of the player's profile on phigros.tools, nil without a profile or while it's unlisted."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.profileLink()) --> https://phigros.tools/players/8f3a...",
      "lang": "lua"
     },
     {

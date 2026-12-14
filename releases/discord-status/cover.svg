@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.5"/><stop offset="1" stop-color="#05070d" stop-opacity="0.86"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/Igallta.SeURa.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(-5 800 720)"><rect x="-200" y="714" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="718" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/tap.png" x="1200" y="98.9" width="220" height="22.2" transform="rotate(-5 1310.0 110)"/>
+<polygon points="340.0,170.0 1040.0,170.0 950.0,530.0 250.0,530.0" fill="#000" opacity=".86"/>
+<text x="370.0" y="226.0" font-size="26" font-weight="500" fill="#fff" text-anchor="start" fill-opacity=".7">Playing</text>
+<clipPath id="cut1"><polygon points="370.0,254.0 570.0,254.0 520.0,454.0 320.0,454.0" /></clipPath><image href="data/game/covers/Igallta.SeURa.thumb.avif" x="320.0" y="254.0" width="250.0" height="200.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />
+<text x="580.0" y="298.0" font-size="44" font-weight="600" fill="#fff" text-anchor="start" >Phigros++</text>
+<text x="580.0" y="346.0" font-size="32" font-weight="400" fill="#fff" text-anchor="start" >Igallta</text>
+<text x="580.0" y="388.0" font-size="30" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".85">IN Lv.15 · Attempt 3</text>
+<text x="580.0" y="432.0" font-size="28" font-weight="500" fill="#7fe08a" text-anchor="start" >1:42 left</text>
+<polygon points="212.0,554.0 832.0,554.0 814.0,626.0 194.0,626.0" fill="#fff" opacity=".16"/>
+<text x="513.0" y="602.0" font-size="30" font-weight="500" fill="#fff" text-anchor="middle" >See the chart</text>
+<polygon points="189.0,646.0 809.0,646.0 791.0,718.0 171.0,718.0" fill="#fff" opacity=".16"/>
+<text x="490.0" y="694.0" font-size="30" font-weight="500" fill="#fff" text-anchor="middle" >Profile on phigros.tools</text>
+<polygon points="1071.0,330.0 1471.0,330.0 1450.0,414.0 1050.0,414.0" fill="#000" opacity=".7"/>
+<text x="1096.0" y="384.0" font-size="32" font-weight="400" fill="#fff" text-anchor="start" >Discord status</text>
+<polygon points="1311.0,350.0 1423.0,350.0 1412.0,394.0 1300.0,394.0" fill="#000" opacity=".55"/><polygon points="1367.0,350.0 1423.0,350.0 1412.0,394.0 1356.0,394.0" fill="#fff"/><polyline points="1322.0,373 1331.0,381 1346.0,364" fill="none" stroke="#fff" stroke-width="3"/>
+</svg>
