@@ -165,6 +165,23 @@
       "text": "A custom chapter's song list opens again on the song you last picked."
      }
     ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, patch the game again on "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "phigros.tools"
+     },
+     {
+      "text": "."
+     }
+    ]
    }
   ]
  },

@@ -37,3 +37,4 @@ Points now count your best 100 plays, each chart valued at the best accuracy amo
 
 - Hard Rock judges with Challenge Mode's windows.
 - A custom chapter's song list opens again on the song you last picked.
+- On iPhone and iPad, patch the game again on [phigros.tools](/phigrospp?device=ios).
