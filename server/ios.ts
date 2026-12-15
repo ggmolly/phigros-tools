@@ -14,19 +14,20 @@ const CAP = 32 * 1024 * 1024;
 async function keep(file: string, release: string) {
   const { data } = await download(`${release}phigrospp.ios`, CAP);
   const { discord } = unpack(await opened(data));
-  // an unchanged file keeps its date, which is how browsers know theirs is still good
-  if (!existsSync(file) || !readFileSync(file).equals(data)) {
-    mkdirSync(dirname(file), { recursive: true });
-    replaceFile(file, data);
-  }
-  // the Discord SDK the pack names by its sha256, which its release carries
+  // the Discord SDK the pack names by its sha256, which its release carries, is kept first: the patcher fetches it
+  // as soon as it reads the pack
   const sdk = `${IOS_DIR}/discord/${discord}.dylib`;
-  if (!discord || existsSync(sdk)) return;
-  const { data: library } = await download(`${release}libdiscord_partner_sdk.dylib`, CAP);
-  if (createHash("sha256").update(library).digest("hex") !== discord)
-    throw new Error(`the Discord SDK of ${release} isn't the one its pack names`);
-  mkdirSync(dirname(sdk), { recursive: true });
-  replaceFile(sdk, library);
+  if (discord && !existsSync(sdk)) {
+    const { data: library } = await download(`${release}libdiscord_partner_sdk.dylib`, CAP);
+    if (createHash("sha256").update(library).digest("hex") !== discord)
+      throw new Error(`the Discord SDK of ${release} isn't the one its pack names`);
+    mkdirSync(dirname(sdk), { recursive: true });
+    replaceFile(sdk, library);
+  }
+  // an unchanged file keeps its date, which is how browsers know theirs is still good
+  if (existsSync(file) && readFileSync(file).equals(data)) return;
+  mkdirSync(dirname(file), { recursive: true });
+  replaceFile(file, data);
 }
 
 // the Stable channel's is GitHub's latest release, the Beta one's the highest version among the newest, as the game
