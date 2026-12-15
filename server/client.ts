@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import type { Peer } from "crossws";
-import { isbot } from "isbot";
+import { isbotMatch } from "isbot";
 import { config } from "./config";
 
 // what a request tells of who sent it, without keeping who: the pages seen, the log and the errors pages report all
@@ -12,8 +12,11 @@ export function clientOf(request: Request) {
   const agent = headers.get("user-agent") ?? "";
   const socket = headers.get("upgrade") === "websocket" && !headers.has("origin");
   if (headers.has("x-unity-version") || agent.startsWith("UnityPlayer/") || socket) return "game";
-  return !agent || isbot(agent) ? "bot" : "browser";
+  return botMatch(agent) === null ? "browser" : "bot";
 }
+
+// the bot pattern a user agent matched, "" when it has none, null for a browser
+export const botMatch = (agent: string) => (agent ? isbotMatch(agent) : "");
 
 export function countryOf(request: Request) {
   const country = request.headers.get("cf-ipcountry") ?? "";

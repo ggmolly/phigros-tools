@@ -7,7 +7,6 @@ import { cached, DAY, whenChanged } from "./cache";
 import { config } from "./config";
 import { db, lock, type Tx } from "./db";
 import * as t from "./schema";
-import { addTotals } from "./tell";
 
 const seenAt = new Map<string, number>();
 
@@ -167,7 +166,6 @@ export async function setRks(tx: Tx, key: Uint8Array, rks: number) {
       moved: sql<boolean>`old.rks <> new.rks`,
       counted: sql<number>`(new.rks > 0)::int - (old.rks > 0)::int`,
     });
-  // sent before the transaction ends: if it fails, the bot's count stays wrong until it reads the totals again
-  if (row?.counted) void addTotals({ players: row.counted });
-  return !!row?.moved;
+  // counted goes to addTotals only once the caller's transaction commits
+  return { moved: !!row?.moved, counted: row?.counted ?? 0 };
 }

@@ -612,7 +612,7 @@ export const SCORES: Answers<
   },
   leaderboard: async (asked) => {
     const { link, guild } = asked;
-    const by = (asked.text("by") ?? "rks") as "rks" | "points";
+    const by = asked.text("by") === "points" ? "points" : "rks";
     const server = asked.text("scope") === "server";
     const page = asked.number("page") ?? 1;
     if (server && !guild) return t.say.serverOnly;

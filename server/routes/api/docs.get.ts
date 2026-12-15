@@ -9,5 +9,6 @@ const { pages, ...docs } = built as Docs & { pages: Record<string, Doc> };
 export default defineHandler((event) => {
   const { page } = getQuery(event);
   if (page === undefined) return docs;
-  return or404(pages[String(page)]);
+  const path = String(page);
+  return or404(Object.hasOwn(pages, path) && pages[path]);
 });

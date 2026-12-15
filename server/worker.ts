@@ -57,6 +57,7 @@ import {
 import { latest } from "./releases";
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
 import { fan_replays, match_plays, modded, players, replays } from "./schema";
+import { addTotals } from "./tell";
 import { bytesOf, offsetBins, replayTouches, touchGrid } from "./touches";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
@@ -168,12 +169,13 @@ async function verify(sha256: string): Promise<string | undefined> {
       .returning({ sha256: replays.sha256 });
     if (!settled.length || !same) return;
     const was = await chartPlace(tx, key, song, level);
-    const { raised, moved } = await countReplay(tx, row, header, factor);
-    if (!raised) return { was, raised, moved, passed: [] };
+    const { raised, moved, counted } = await countReplay(tx, row, header, factor);
+    if (!raised) return { was, raised, moved, counted, passed: [] };
     await addAchievement(tx, key, song, level, header.score, timing, header.accuracy, was);
     const passed = await passedBy(tx, song, level, was?.score ?? -1, header.score);
-    return { was, raised, moved, passed };
+    return { was, raised, moved, counted, passed };
   });
+  if (counted?.counted) void addTotals({ players: counted.counted });
   const player = playerId(key);
   if (counted?.raised)
     announceRank(sha256, song, level, counted.was?.place).catch((error) =>

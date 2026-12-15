@@ -6,6 +6,7 @@ import { cached } from "./cache";
 import { db } from "./db";
 import { fanBoards, hideFan } from "./fancharts";
 import { log } from "./log";
+import { likeEscape } from "./page";
 import { fold, mayHold, rolesOf } from "./players";
 import { deadLetters, queueCatalog, queueVerify } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
@@ -46,7 +47,7 @@ function named(typed: string) {
     eq(players.id, name),
     number
       ? and(eq(players.fold, fold(name)), eq(players.number, Number(number)))
-      : like(players.fold, `${fold(name)}%`),
+      : like(players.fold, `${likeEscape(fold(name))}%`),
   );
 }
 

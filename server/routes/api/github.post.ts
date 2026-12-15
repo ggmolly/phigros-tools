@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { defineHandler, HTTPError } from "nitro/h3";
+import { assertBodySize, defineHandler, HTTPError } from "nitro/h3";
 import { config } from "../../config";
 import { queueReleases } from "../../queue";
 
@@ -9,6 +9,7 @@ const ACTIONS = ["published", "released", "edited", "deleted"];
 export default defineHandler(async (event) => {
   const secret = config.github_webhook_secret;
   if (!secret) throw HTTPError.status(404);
+  assertBodySize(event, 1024 * 1024);
   const body = await event.req.text();
   const expected = Buffer.from(`sha256=${createHmac("sha256", secret).update(body).digest("hex")}`);
   const sent = Buffer.from(event.req.headers.get("x-hub-signature-256") ?? "");

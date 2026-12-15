@@ -50,7 +50,11 @@ function loadSimilarity() {
   loading ??= fetch(gameFile("/chart-similarity.bin"))
     .then((response) => (response.ok ? response.arrayBuffer() : Promise.reject(response.status)))
     .then((buffer) => parseSimilarity(new Uint8Array(buffer)))
-    .catch(() => undefined); // predictions just fall back to the chart constant alone
+    // predictions fall back to the chart constant alone, and a later mount tries again
+    .catch(() => {
+      loading = undefined;
+      return undefined;
+    });
   return loading;
 }
 

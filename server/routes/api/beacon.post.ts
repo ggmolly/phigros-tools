@@ -1,9 +1,8 @@
-import { isbot, isbotMatch } from "isbot";
 import { defineHandler } from "nitro/h3";
 import { UAParser } from "ua-parser-js";
 import * as v from "valibot";
 import { today } from "../../cache";
-import { countryOf, visitorOf } from "../../client";
+import { botMatch, countryOf, visitorOf } from "../../client";
 import { addEvent } from "../../events";
 
 const noContent = () => new Response(null, { status: 204 });
@@ -33,7 +32,8 @@ export default defineHandler(async (event) => {
   if (headers.get("dnt") === "1" || headers.get("sec-gpc") === "1") return noContent();
 
   const ua = headers.get("user-agent") ?? "";
-  const bot = !ua || isbot(ua);
+  const match = botMatch(ua);
+  const bot = match !== null;
 
   const beacon = v.safeParse(Beacon, await event.req.json().catch(() => null));
   if (!beacon.success) return new Response(null, { status: 400 });
@@ -52,7 +52,7 @@ export default defineHandler(async (event) => {
     visitor_hash: visitorOf(event.req, day),
     // only keep the UA of bots
     bot_ua: bot ? ua.slice(0, 512) : null,
-    bot_match: bot && ua ? isbotMatch(ua) : null,
+    bot_match: match || null,
     country: countryOf(event.req),
   });
   return noContent();

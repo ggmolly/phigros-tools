@@ -1,8 +1,13 @@
 import { getQuery, type H3Event, HTTPError } from "nitro/h3";
 
 export function pageOffset(event: H3Event, size: number): number {
-  return (Math.max(1, Math.floor(Number(getQuery(event).page)) || 1) - 1) * size;
+  const page = Math.max(1, Math.floor(Number(getQuery(event).page)) || 1);
+  if (page > 100_000) throw HTTPError.status(400, "Page too far");
+  return (page - 1) * size;
 }
+
+// for like(): the user's own % and _ match only themselves
+export const likeEscape = (text: string) => text.replace(/[\\%_]/g, "\\$&");
 
 export const listOffset = (event: H3Event) =>
   Math.max(0, Math.floor(Number(getQuery(event).offset)) || 0);

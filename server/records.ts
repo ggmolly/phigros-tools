@@ -4,6 +4,7 @@ import { gameSongId, isLevel } from "../src/catalog";
 import { db, lock, type Tx, taking } from "./db";
 import { chartKey, raiseBests, updateRks } from "./replays";
 import * as t from "./schema";
+import { addTotals } from "./tell";
 
 // imported records come from the game, declared ones were typed on the site (server/schema.ts)
 // MAX also keeps each insert under the 65535 values a statement takes
@@ -88,9 +89,9 @@ export async function importRecords(key: Uint8Array, text: string) {
   const sent = [...records.values()];
   const updated = Date.now();
   // they count on the leaderboard like replays, where nothing better from the player is there
-  const { raised, moved } = await db.transaction(async (tx) => {
+  const { raised, moved, counted } = await db.transaction(async (tx) => {
     await lock(tx, key);
-    if (!sent.length) return { raised: [], moved: false };
+    if (!sent.length) return { raised: [], moved: false, counted: 0 };
     await tx
       .insert(imported)
       .values(sent.map(({ typed, ...record }) => ({ ...record, key, updated })))
@@ -108,8 +109,9 @@ export async function importRecords(key: Uint8Array, text: string) {
       key,
       sent.map(({ typed, ...record }) => ({ ...record, played: null, sha256: null })),
     );
-    return { raised, moved: await updateRks(tx, key) };
+    return { raised, ...(await updateRks(tx, key)) };
   });
+  if (counted) void addTotals({ players: counted });
   const mine = await db
     .select()
     .from(bests)
