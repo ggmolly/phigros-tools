@@ -106,7 +106,7 @@ export async function openArchive(zip: Uint8Array): Promise<SaveArchive> {
       const entry = zipped[name];
       if (entry.byteLength < 17) throw new AppError("entryTooShort", name);
       const version = entry[0]!;
-      const plainBytes = await decrypt(name, new Uint8Array(entry.subarray(1)));
+      const plainBytes = await decrypt(name, entry.subarray(1));
       return [name, { version, plainBytes }] as const;
     }),
   );
@@ -145,7 +145,11 @@ export async function buildSave(document: SaveDocumentV1): Promise<Record<string
     ),
   );
   MODULE_NAMES.forEach((name, i) => {
-    files[name] = new Uint8Array([PARSEABLE_VERSIONS[name], ...new Uint8Array(encrypted[i]!)]);
+    const cipher = new Uint8Array(encrypted[i]!);
+    const file = new Uint8Array(cipher.length + 1);
+    file[0] = PARSEABLE_VERSIONS[name];
+    file.set(cipher, 1);
+    files[name] = file;
   });
   return files;
 }

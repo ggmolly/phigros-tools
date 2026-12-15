@@ -274,7 +274,7 @@ export async function serverRanking(
     from discord_guilds g
     join discord_users u on u.id = g.discord
     join players p on p.key = u.player and not p.unlisted
-    where g.guild = ${guild} and g.seen > ${Date.now() - 90 * 86_400_000} and p.${sql.raw(by)} > 0
+    where g.guild = ${guild} and g.seen > ${Date.now() - 90 * 86_400_000} and ${by === "rks" ? sql`p.rks` : sql`p.points`} > 0
     order by rank limit ${limit} offset ${offset}`);
   return {
     count: rows[0]?.total ?? 0,

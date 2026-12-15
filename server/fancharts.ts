@@ -44,6 +44,7 @@ import { FAN_DIR } from "./files";
 import { boardOf, CHAPTERS, chapterIndex } from "./game";
 import { log } from "./log";
 import { ffmpeg } from "./media";
+import { likeEscape } from "./page";
 import { files, manifest, paths } from "./pez";
 import { clean, fold, NAME } from "./players";
 import { updatePoints } from "./points";
@@ -948,7 +949,7 @@ export const fanCharts = cached(
       .where(and(eq(fan_charts.hidden, false), ne(fan_charts.site, "phigrospp")))
       .orderBy(fan_charts.board, fan_charts.created)
       .as("first");
-    const matching = like(first.fold, `%${fold(search.trim()).replace(/[\\%_]/g, "\\$&")}%`);
+    const matching = like(first.fold, `%${likeEscape(fold(search.trim()))}%`);
     const boards = () => db.select().from(first).innerJoin(counts, eq(counts.board, first.board));
     const [rows, total] = await Promise.all([
       boards()

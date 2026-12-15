@@ -1,4 +1,4 @@
-import { type H3Event, HTTPError } from "nitro/h3";
+import { assertBodySize, type H3Event, HTTPError } from "nitro/h3";
 import { verifySignature } from "../auth";
 import { config } from "../config";
 import { log } from "../log";
@@ -73,6 +73,7 @@ async function askedOf(interaction: Interaction): Promise<Asked> {
 // Discord signs each request with the application's key, a bad signature gets 401 as it expects
 export async function interacted(event: H3Event) {
   if (!config.discord_key) throw HTTPError.status(404);
+  assertBodySize(event, 65_536);
   const body = await event.req.text();
   const signature = event.req.headers.get("x-signature-ed25519");
   const timestamp = event.req.headers.get("x-signature-timestamp");

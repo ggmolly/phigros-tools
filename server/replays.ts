@@ -14,6 +14,7 @@ import {
 import { cached, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
 import { chartOf, known } from "./game";
+import { likeEscape } from "./page";
 import { fold, NAME, setRks } from "./players";
 import { updatePoints } from "./points";
 import * as t from "./schema";
@@ -139,7 +140,8 @@ async function rksOf(tx: Tx, key: Uint8Array) {
 // points move with the RKS, the bests they read being the same
 export async function updateRks(tx: Tx, key: Uint8Array) {
   const pointed = await updatePoints(tx, key);
-  return (await setRks(tx, key, await rksOf(tx, key))) || pointed;
+  const { moved, counted } = await setRks(tx, key, await rksOf(tx, key));
+  return { moved: moved || pointed, counted };
 }
 
 export async function addReplay(
@@ -186,10 +188,10 @@ export async function countReplay(
         set: taking(modded, "score", "accuracy", "fc", "played", "sha256", "created", "factor"),
         setWhere: sql`excluded.score > ${modded.score} or ${sharper(modded, replays)}`,
       });
-    return { raised: false, moved: await updatePoints(tx, key) };
+    return { raised: false, moved: await updatePoints(tx, key), counted: 0 };
   }
   const raised = await raiseBests(tx, key, [{ ...best, score, played }]);
-  return { raised: raised.length > 0, moved: await updateRks(tx, key) };
+  return { raised: raised.length > 0, ...(await updateRks(tx, key)) };
 }
 
 export async function playedBy(play: string) {
@@ -396,10 +398,7 @@ export const playerRanking = cached(async function playerRanking(
   const wanted = Number.parseInt(number, 10) || 0;
   const all = ranked(by, everyone);
   const matching = (of: { fold: AnyPgColumn; number: AnyPgColumn }) =>
-    and(
-      like(of.fold, `%${fold(name).replace(/[\\%_]/g, "\\$&")}%`),
-      wanted ? eq(of.number, wanted) : undefined,
-    );
+    and(like(of.fold, `%${likeEscape(fold(name))}%`), wanted ? eq(of.number, wanted) : undefined);
   const [rows, [total]] = await Promise.all([
     db.select().from(all).where(matching(all)).orderBy(all.rank).limit(limit).offset(offset),
     db

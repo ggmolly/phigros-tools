@@ -23,11 +23,13 @@ export function unpack(body: Uint8Array): Record<string, Uint8Array> {
   const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
   const files: Record<string, Uint8Array> = {};
   for (let at = 0; at < body.length; ) {
-    const name = new TextDecoder().decode(body.subarray(at + 1, at + 1 + body[at]!));
-    at += 1 + body[at]!;
-    const size = view.getUint32(at, true);
-    files[name] = body.subarray(at + 4, at + 4 + size);
-    at += 4 + size;
+    const head = at + 1 + body[at]!;
+    if (head + 4 > body.length) throw new Error("Not a save");
+    const name = new TextDecoder().decode(body.subarray(at + 1, head));
+    const size = view.getUint32(head, true);
+    if (head + 4 + size > body.length) throw new Error("Not a save");
+    files[name] = body.subarray(head + 4, head + 4 + size);
+    at = head + 4 + size;
   }
   return files;
 }

@@ -6,7 +6,7 @@ import { MODULE_NAMES } from "../src/modules";
 import { pack, unpack } from "../src/signing";
 import { signed } from "./auth";
 import { cached, whenChanged } from "./cache";
-import { db } from "./db";
+import { db, lock } from "./db";
 import { or404 } from "./page";
 import { player } from "./players";
 import { declaredLines } from "./records";
@@ -31,20 +31,30 @@ async function stored(slot: Slot, id: string) {
 // as Phigros++ sends them (see pack)
 export async function storeSave(id: string, body: Uint8Array, slot: Slot = "saves") {
   if (body.length > MAX) throw HTTPError.status(413, "Save too large");
-  const { summary, ...files } = unpack(body);
+  let unpacked: Record<string, Uint8Array>;
+  try {
+    unpacked = unpack(body);
+  } catch {
+    throw HTTPError.status(400, "Not a save");
+  }
+  const { summary, ...files } = unpacked;
   if (Object.keys(files).sort().join() !== [...MODULE_NAMES].sort().join())
     throw HTTPError.status(400, "Not a save");
   const zip = zipSync(files);
-  await Bun.write(path(slot, id), zip);
   const row = {
     updated: Date.now(),
     size: zip.length,
     summary: summary ? new TextDecoder().decode(summary) : null,
   };
-  await db
-    .insert(TABLES[slot])
-    .values({ id, ...row })
-    .onConflictDoUpdate({ target: TABLES[slot].id, set: row });
+  // the lock keeps the file and its row from two uploads at once
+  await db.transaction(async (tx) => {
+    await lock(tx, id);
+    await Bun.write(path(slot, id), zip);
+    await tx
+      .insert(TABLES[slot])
+      .values({ id, ...row })
+      .onConflictDoUpdate({ target: TABLES[slot].id, set: row });
+  });
   savedAt.drop((of) => of === id);
   return row.updated;
 }
