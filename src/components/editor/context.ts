@@ -13,6 +13,7 @@ import type { Files } from "../../fancharts";
 import { useLocale } from "../../i18n";
 import type { Chart } from "../../player/chart";
 import type { Clock } from "../../player/clock";
+import { Loading } from "../primitives";
 import type { Command } from "./commands";
 
 const FILES = import.meta.glob<EditorMessages>("../../editor/messages/*.ts", { import: "default" });
@@ -24,7 +25,9 @@ export function EditorText({ children }: { children: ReactNode }) {
   useEffect(() => {
     void FILES[`../../editor/messages/${locale.toLowerCase()}.ts`]().then(setMessages);
   }, [locale]);
-  return messages ? createElement(Text.Provider, { value: messages }, children) : null;
+  return messages
+    ? createElement(Text.Provider, { value: messages }, children)
+    : createElement(Loading, { className: "panel editor-missing meta" });
 }
 
 export const useEditorT = () => useContext(Text)!;

@@ -136,6 +136,10 @@ export const vi = {
     scrollable: "Danh sách chart có thể cuộn",
     song: "Bài hát",
     songsBy: (artist: string) => `Xem các bài của ${artist}`,
+    sortLabel: "Sắp xếp bài hát",
+    order: "Thứ tự chương",
+    sortArtist: "Nghệ sĩ",
+    sortHardest: "Chart khó nhất",
   },
   constants: {
     title: "Hằng số chart Phigros",
@@ -452,6 +456,7 @@ export const vi = {
       rainbow: "Cầu vồng",
     },
     share: "Chia sẻ",
+    retry: "Thử lại",
   },
   records: {
     title: "Kỷ lục chart",
@@ -598,6 +603,13 @@ export const vi = {
     open: "Mở trong Phigros++",
     empty: "Chưa có mod nào được liệt kê.",
     publish: "Đăng mod của bạn",
+    searchPlaceholder: "Tìm tên, tác giả hoặc mô tả",
+    searchLabel: "Tìm mod",
+    sortLabel: "Sắp xếp mod",
+    sortStars: "Sao",
+    sortUpdated: "Mới cập nhật",
+    sortName: "Tên",
+    noMatch: "Không có mod nào khớp với tìm kiếm này.",
   },
   releasesPage: {
     title: "Ghi chú phát hành",

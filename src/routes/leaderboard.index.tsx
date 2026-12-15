@@ -1,3 +1,4 @@
+import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
 import { Pager, Place, PlayerTag, Unlisted } from "../components/plays";
@@ -25,6 +26,15 @@ function Players() {
     Route.useLoaderData(),
   );
   const navigate = useNavigate({ from: Route.fullPath });
+  // each search loads a page of the ranking: only the last one typed is asked for
+  const searchFor = useDebouncedCallback(
+    (value: string) =>
+      void navigate({
+        search: (search) => ({ ...search, q: value || undefined, page: undefined }),
+        replace: true,
+      }),
+    { wait: 250 },
+  );
   const t = useT();
   const format = useFormat();
   const score = (player: { rks: number; points: number }) =>
@@ -61,16 +71,7 @@ function Players() {
           placeholder={t.leaderboard.searchPlayers}
           aria-label={t.leaderboard.searchPlayers}
           defaultValue={q}
-          onChange={(event) =>
-            void navigate({
-              search: (search) => ({
-                ...search,
-                q: event.target.value || undefined,
-                page: undefined,
-              }),
-              replace: true,
-            })
-          }
+          onChange={(event) => searchFor(event.target.value)}
         />
       </div>
       {podium.length > 0 && (

@@ -136,6 +136,10 @@ export const fr = {
     scrollable: "Liste des charts défilante",
     song: "Morceau",
     songsBy: (artist: string) => `Voir les morceaux de ${artist}`,
+    sortLabel: "Trier les morceaux",
+    order: "Ordre des chapitres",
+    sortArtist: "Artiste",
+    sortHardest: "Chart le plus dur",
   },
   constants: {
     title: "Constantes des charts Phigros",
@@ -458,6 +462,7 @@ export const fr = {
       rainbow: "Arc-en-ciel",
     },
     share: "Partager",
+    retry: "Réessayer",
   },
   records: {
     title: "Scores des charts",
@@ -605,6 +610,13 @@ export const fr = {
     open: "Ouvrir dans Phigros++",
     empty: "Aucun mod n’est encore listé.",
     publish: "Publier votre mod",
+    searchPlaceholder: "Chercher un nom, un auteur ou une description",
+    searchLabel: "Chercher des mods",
+    sortLabel: "Trier les mods",
+    sortStars: "Étoiles",
+    sortUpdated: "Mis à jour récemment",
+    sortName: "Nom",
+    noMatch: "Aucun mod ne correspond à cette recherche.",
   },
   releasesPage: {
     title: "Notes de version",

@@ -136,6 +136,10 @@ export const id = {
     scrollable: "Daftar chart yang dapat digulir",
     song: "Lagu",
     songsBy: (artist: string) => `Tampilkan lagu dari ${artist}`,
+    sortLabel: "Urutkan lagu",
+    order: "Urutan chapter",
+    sortArtist: "Artis",
+    sortHardest: "Chart tersulit",
   },
   constants: {
     title: "Konstanta Chart Phigros",
@@ -454,6 +458,7 @@ export const id = {
       rainbow: "Pelangi",
     },
     share: "Bagikan",
+    retry: "Coba lagi",
   },
   records: {
     title: "Rekor Chart",
@@ -600,6 +605,13 @@ export const id = {
     open: "Buka di Phigros++",
     empty: "Belum ada mod yang terdaftar.",
     publish: "Terbitkan mod Anda",
+    searchPlaceholder: "Cari nama, pembuat, atau deskripsi",
+    searchLabel: "Cari mod",
+    sortLabel: "Urutkan mod",
+    sortStars: "Bintang",
+    sortUpdated: "Baru diperbarui",
+    sortName: "Nama",
+    noMatch: "Tidak ada mod yang cocok dengan pencarian ini.",
   },
   releasesPage: {
     title: "Catatan rilis",

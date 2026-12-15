@@ -135,6 +135,10 @@ export const it = {
     scrollable: "Elenco chart scorrevole",
     song: "Brano",
     songsBy: (artist: string) => `Mostra i brani di ${artist}`,
+    sortLabel: "Ordina i brani",
+    order: "Ordine dei capitoli",
+    sortArtist: "Artista",
+    sortHardest: "Chart più difficile",
   },
   constants: {
     title: "Costanti dei chart di Phigros",
@@ -457,6 +461,7 @@ export const it = {
       rainbow: "Arcobaleno",
     },
     share: "Condividi",
+    retry: "Riprova",
   },
   records: {
     title: "Record dei chart",
@@ -603,6 +608,13 @@ export const it = {
     open: "Apri in Phigros++",
     empty: "Nessun mod è ancora in elenco.",
     publish: "Pubblica il tuo mod",
+    searchPlaceholder: "Cerca nome, autore o descrizione",
+    searchLabel: "Cerca mod",
+    sortLabel: "Ordina i mod",
+    sortStars: "Stelle",
+    sortUpdated: "Aggiornati di recente",
+    sortName: "Nome",
+    noMatch: "Nessun mod corrisponde a questa ricerca.",
   },
   releasesPage: {
     title: "Note di rilascio",

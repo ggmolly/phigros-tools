@@ -10,6 +10,7 @@ import {
   catalogSongs,
   catalogTotal,
   chapterSearchText,
+  compareText,
   customBadge,
   customChapters,
   customSongs,
@@ -63,6 +64,7 @@ export const Route = createFileRoute("/charts/")({
       undefined,
     ),
     view: v.fallback(v.optional(v.literal("gallery")), undefined),
+    sort: v.fallback(v.optional(v.picklist(["title", "artist", "hardest"])), undefined),
   }),
   head: ({ match }) => {
     const { locale, t } = headT(match);
@@ -108,10 +110,21 @@ export const Route = createFileRoute("/charts/")({
   component: ChartsPage,
 });
 
+type Song = CatalogSong | CustomSong;
+
+const hardest = (song: Song) => Math.max(...song.constants.map((constant) => constant ?? 0));
+
+// no order keeps the catalog's, chapter by chapter
+const ORDERS: Record<string, (a: Song, b: Song) => number> = {
+  title: (a, b) => compareText(a.title, b.title),
+  artist: (a, b) => compareText(a.artist, b.artist) || compareText(a.title, b.title),
+  hardest: (a, b) => hardest(b) - hardest(a) || compareText(a.title, b.title),
+};
+
 function ChartsPage() {
-  const { q: search = "", chapter = "", view } = Route.useSearch();
+  const { q: search = "", chapter = "", view, sort = "" } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const setFilter = (key: "q" | "chapter" | "view", value: string) =>
+  const setFilter = (key: "q" | "chapter" | "view" | "sort", value: string) =>
     void navigate({ search: (prev) => ({ ...prev, [key]: value || undefined }), replace: true });
   const [difficulty, setDifficulty] = useState("");
   const [onlyFavourites, setOnlyFavourites] = useState(false);
@@ -134,6 +147,7 @@ function ChartsPage() {
       (difficulty === "" || song.constants[Number(difficulty)] != null) &&
       (!onlyFavourites || (!isCustom(song) && !!favourites?.includes(song.id))),
   );
+  if (sort) rows.sort(ORDERS[sort]);
   const count = t.charts.count(
     format.number(rows.length),
     format.number(catalogSongs.length + customSongs.length),
@@ -176,15 +190,27 @@ function ChartsPage() {
             ))}
           </Select>
           <DifficultyFilter value={difficulty} onChange={setDifficulty} />
+          <Select
+            label={t.records.sortBy}
+            aria-label={t.charts.sortLabel}
+            value={sort}
+            onChange={(e) => setFilter("sort", e.target.value)}
+          >
+            <option value="">{t.charts.order}</option>
+            <option value="title">{t.records.sortTitle}</option>
+            <option value="artist">{t.charts.sortArtist}</option>
+            <option value="hardest">{t.charts.sortHardest}</option>
+          </Select>
           {favourites && (
-            <span className="switch-field">
+            // biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is a button, a label passes its clicks to it
+            <label className="switch-field">
               <Switch
                 checked={onlyFavourites}
                 label={t.favourites.filter}
                 onChange={setOnlyFavourites}
               />
               {t.favourites.filter}
-            </span>
+            </label>
           )}
           <Group label={t.charts.view}>
             {(["", "gallery"] as const).map((option) => (
@@ -231,7 +257,7 @@ function ChartsPage() {
   );
 }
 
-function GalleryInfo({ song }: { song: CatalogSong | CustomSong }) {
+function GalleryInfo({ song }: { song: Song }) {
   const t = useT();
   const custom = isCustom(song);
   return (

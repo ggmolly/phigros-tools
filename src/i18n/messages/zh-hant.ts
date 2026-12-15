@@ -135,6 +135,10 @@ export const zhHant = {
     scrollable: "可捲動的譜面列表",
     song: "曲目",
     songsBy: (artist: string) => `查看 ${artist} 的曲目`,
+    sortLabel: "排序曲目",
+    order: "章節順序",
+    sortArtist: "曲師",
+    sortHardest: "最難譜面",
   },
   constants: {
     title: "Phigros 譜面定數表",
@@ -436,6 +440,7 @@ export const zhHant = {
       rainbow: "彩",
     },
     share: "分享",
+    retry: "重試",
   },
   records: {
     title: "譜面成績",
@@ -575,6 +580,13 @@ export const zhHant = {
     open: "在 Phigros++ 中開啟",
     empty: "目前還沒有模組。",
     publish: "發布你的模組",
+    searchPlaceholder: "搜尋名稱、作者或說明",
+    searchLabel: "搜尋模組",
+    sortLabel: "排序模組",
+    sortStars: "星數",
+    sortUpdated: "最近更新",
+    sortName: "名稱",
+    noMatch: "沒有符合此搜尋的模組。",
   },
   releasesPage: {
     title: "更新日誌",

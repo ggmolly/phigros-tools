@@ -9,7 +9,7 @@ import { countLevels, LEVELS, type LevelName } from "../../modules";
 import type { PlayerProfile } from "../../plays";
 import { useSave } from "../../save-context";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../player";
-import { Share } from "../primitives";
+import { Loading, Share } from "../primitives";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
 import { NextTarget } from "./next-target";
@@ -37,9 +37,12 @@ function withSave(profile: PlayerProfile, document: SaveDocumentV1, rks: number)
 export function Overview({
   document,
   profile,
+  pending,
 }: {
   document: SaveDocumentV1;
   profile?: PlayerProfile;
+  // the profile is on its way, its place is kept
+  pending?: boolean;
 }) {
   const t = useT();
   const ranking = calculateRanking(document);
@@ -96,6 +99,7 @@ export function Overview({
           <TopPlays profile={profile} />
         </>
       )}
+      {!profile && pending && <Loading className="panel meta" />}
 
       {chart ? (
         <div className="select-screen">

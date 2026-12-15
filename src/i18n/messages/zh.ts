@@ -135,6 +135,10 @@ export const zh = {
     scrollable: "可滚动的谱面列表",
     song: "曲目",
     songsBy: (artist: string) => `查看 ${artist} 的曲目`,
+    sortLabel: "排序曲目",
+    order: "章节顺序",
+    sortArtist: "曲师",
+    sortHardest: "最难谱面",
   },
   constants: {
     title: "Phigros 谱面定数表",
@@ -436,6 +440,7 @@ export const zh = {
       rainbow: "彩",
     },
     share: "分享",
+    retry: "重试",
   },
   records: {
     title: "谱面成绩",
@@ -575,6 +580,13 @@ export const zh = {
     open: "在 Phigros++ 中打开",
     empty: "暂时还没有模组。",
     publish: "发布你的模组",
+    searchPlaceholder: "搜索名称、作者或说明",
+    searchLabel: "搜索模组",
+    sortLabel: "排序模组",
+    sortStars: "星数",
+    sortUpdated: "最近更新",
+    sortName: "名称",
+    noMatch: "没有符合此搜索的模组。",
   },
   releasesPage: {
     title: "更新日志",
