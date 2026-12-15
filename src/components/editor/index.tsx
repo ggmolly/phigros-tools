@@ -14,6 +14,7 @@ import {
 import { type Link as EditorLink, type Host, link } from "../../editor-link";
 import { Clock } from "../../player/clock";
 import { useSave } from "../../save-context";
+import { Loading } from "../primitives";
 import { EditorText, useEditorT } from "./context";
 import { duplicate, storeAudio } from "./files";
 import { Questions } from "./pair";
@@ -208,7 +209,7 @@ function Shell({ id }: { id: string }) {
         </Link>
       </section>
     );
-  if (!open || !current) return null;
+  if (!open || !current) return <Loading className="panel editor-missing meta" />;
   return (
     <>
       {as === "window" && <Questions link={current} />}

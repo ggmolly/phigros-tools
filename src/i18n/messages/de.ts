@@ -136,6 +136,10 @@ export const de = {
     scrollable: "Scrollbare Chart-Liste",
     song: "Song",
     songsBy: (artist: string) => `Songs von ${artist} anzeigen`,
+    sortLabel: "Songs sortieren",
+    order: "Kapitelreihenfolge",
+    sortArtist: "Künstler",
+    sortHardest: "Schwerster Chart",
   },
   constants: {
     title: "Phigros-Chart-Konstanten",
@@ -457,6 +461,7 @@ export const de = {
       rainbow: "Regenbogen",
     },
     share: "Teilen",
+    retry: "Erneut versuchen",
   },
   records: {
     title: "Chart-Rekorde",
@@ -606,6 +611,13 @@ export const de = {
     open: "In Phigros++ öffnen",
     empty: "Noch ist keine Mod gelistet.",
     publish: "Eigene Mod veröffentlichen",
+    searchPlaceholder: "Name, Autor oder Beschreibung suchen",
+    searchLabel: "Mods suchen",
+    sortLabel: "Mods sortieren",
+    sortStars: "Sterne",
+    sortUpdated: "Zuletzt aktualisiert",
+    sortName: "Name",
+    noMatch: "Keine Mod passt zu dieser Suche.",
   },
   releasesPage: {
     title: "Versionshinweise",

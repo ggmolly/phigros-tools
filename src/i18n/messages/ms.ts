@@ -137,6 +137,10 @@ export const ms = {
     scrollable: "Senarai chart boleh tatal",
     song: "Lagu",
     songsBy: (artist: string) => `Tunjukkan lagu oleh ${artist}`,
+    sortLabel: "Isih lagu",
+    order: "Susunan bab",
+    sortArtist: "Artis",
+    sortHardest: "Chart paling sukar",
   },
   constants: {
     title: "Pemalar Chart Phigros",
@@ -457,6 +461,7 @@ export const ms = {
       rainbow: "Pelangi",
     },
     share: "Kongsi",
+    retry: "Cuba lagi",
   },
   records: {
     title: "Rekod Chart",
@@ -604,6 +609,13 @@ export const ms = {
     open: "Buka dalam Phigros++",
     empty: "Belum ada mod yang disenaraikan.",
     publish: "Terbitkan mod anda",
+    searchPlaceholder: "Cari nama, pengarang atau penerangan",
+    searchLabel: "Cari mod",
+    sortLabel: "Isih mod",
+    sortStars: "Bintang",
+    sortUpdated: "Dikemas kini baru-baru ini",
+    sortName: "Nama",
+    noMatch: "Tiada mod yang sepadan dengan carian ini.",
   },
   releasesPage: {
     title: "Nota keluaran",

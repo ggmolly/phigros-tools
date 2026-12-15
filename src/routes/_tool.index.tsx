@@ -82,6 +82,7 @@ function OverviewRoute() {
           key={loaded.document.source.importedAt}
           document={loaded.document}
           profile={profile}
+          pending={!!profileId}
         />
       ) : (
         <>

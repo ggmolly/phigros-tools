@@ -116,7 +116,10 @@ export function SongPlay({
   const t = useT();
   const [loaded, setLoaded] = useState<{ chart: PlayerChart; files?: Files }>();
   const [error, setError] = useState<string>();
+  // raised by the retry button, to load the chart again
+  const [attempt, setAttempt] = useState(0);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt only asks for another load
   useEffect(() => {
     let live = true;
     setLoaded(undefined);
@@ -127,7 +130,7 @@ export function SongPlay({
     return () => {
       live = false;
     };
-  }, [song, level, t]);
+  }, [song, level, t, attempt]);
 
   // the chart another level replaced is freed once that one is drawn
   const drawn = useRef(loaded?.chart);
@@ -193,6 +196,11 @@ export function SongPlay({
         <div className="chart-player">
           <div className="chart-player-stage" role="status">
             <p className="meta">{error ?? t.player.loading}</p>
+            {error && (
+              <button type="button" className="btn" onClick={() => setAttempt(attempt + 1)}>
+                {t.common.retry}
+              </button>
+            )}
           </div>
         </div>
       )}

@@ -64,10 +64,11 @@ export function ChartTable({ document }: { document: SaveDocumentV1 }) {
         (status === "fc" && row.fc && row.accuracy < 100) ||
         (status === "phi" && row.accuracy >= 100)),
   );
-  // RKS gain if this chart were All Perfect, only computed while sorting by it
+  // RKS gain if this chart were All Perfect, only computed while sorting by it. made from every row, not the filtered
+  // ones, so React Compiler keeps it while the search is typed
   const gain = new Map(
     sort === "gain"
-      ? rows.map((row) => {
+      ? all.map((row) => {
           const key = `${row.songId}:${LEVELS[row.levelIndex]}`;
           const known = row.constant != null && row.accuracy < 100;
           return [

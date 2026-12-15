@@ -135,6 +135,10 @@ export const ja = {
     scrollable: "スクロールできる譜面一覧",
     song: "楽曲",
     songsBy: (artist: string) => `${artist} の楽曲を表示`,
+    sortLabel: "楽曲を並べ替え",
+    order: "チャプター順",
+    sortArtist: "アーティスト",
+    sortHardest: "最難関譜面",
   },
   constants: {
     title: "Phigros 譜面定数表",
@@ -452,6 +456,7 @@ export const ja = {
       rainbow: "虹",
     },
     share: "共有",
+    retry: "再試行",
   },
   records: {
     title: "譜面の記録",
@@ -601,6 +606,13 @@ export const ja = {
     open: "Phigros++ で開く",
     empty: "まだ Mod は掲載されていません。",
     publish: "自分の Mod を公開する",
+    searchPlaceholder: "名前、作者、説明で検索",
+    searchLabel: "Mod を検索",
+    sortLabel: "Mod を並べ替え",
+    sortStars: "スター",
+    sortUpdated: "最近の更新",
+    sortName: "名前",
+    noMatch: "この検索に一致する Mod はありません。",
   },
   releasesPage: {
     title: "リリースノート",

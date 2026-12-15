@@ -12,6 +12,7 @@ import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
 import { PlayerTag } from "./plays";
+import { Loading } from "./primitives";
 
 // the requests to answer first, then the friends who are online, the others, and the requests sent
 const ORDER = { incoming: 0, friend: 1, outgoing: 3 };
@@ -137,6 +138,7 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
           </form>
         </div>
         {me && <p className="meta">{t.friends.yours(tagOf(me))}</p>}
+        {!friends && <Loading />}
         {friends?.length === 0 && <p className="meta">{t.friends.empty}</p>}
         <ul className="device-list">
           {friends

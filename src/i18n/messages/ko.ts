@@ -135,6 +135,10 @@ export const ko = {
     scrollable: "스크롤 가능한 채보 목록",
     song: "곡",
     songsBy: (artist: string) => `${artist}의 곡 보기`,
+    sortLabel: "곡 정렬",
+    order: "챕터 순서",
+    sortArtist: "아티스트",
+    sortHardest: "가장 어려운 채보",
   },
   constants: {
     title: "Phigros 채보 상수표",
@@ -451,6 +455,7 @@ export const ko = {
       rainbow: "레인보우",
     },
     share: "공유",
+    retry: "다시 시도",
   },
   records: {
     title: "채보 기록",
@@ -594,6 +599,13 @@ export const ko = {
     open: "Phigros++에서 열기",
     empty: "아직 등록된 모드가 없습니다.",
     publish: "내 모드 공개하기",
+    searchPlaceholder: "이름, 제작자, 설명 검색",
+    searchLabel: "모드 검색",
+    sortLabel: "모드 정렬",
+    sortStars: "별",
+    sortUpdated: "최근 업데이트",
+    sortName: "이름",
+    noMatch: "검색과 일치하는 모드가 없습니다.",
   },
   releasesPage: {
     title: "릴리스 노트",

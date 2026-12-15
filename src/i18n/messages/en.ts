@@ -135,6 +135,10 @@ export const en = {
     scrollable: "Scrollable chart list",
     song: "Song",
     songsBy: (artist: string) => `Show songs by ${artist}`,
+    sortLabel: "Sort songs",
+    order: "Chapter order",
+    sortArtist: "Artist",
+    sortHardest: "Hardest chart",
   },
   constants: {
     title: "Phigros Chart Constants",
@@ -450,6 +454,7 @@ export const en = {
       rainbow: "Rainbow",
     },
     share: "Share",
+    retry: "Try again",
   },
   records: {
     title: "Chart Records",
@@ -593,6 +598,13 @@ export const en = {
     open: "Open in Phigros++",
     empty: "No mod is listed yet.",
     publish: "Publish your own mod",
+    searchPlaceholder: "Search name, author or description",
+    searchLabel: "Search mods",
+    sortLabel: "Sort mods",
+    sortStars: "Stars",
+    sortUpdated: "Recently updated",
+    sortName: "Name",
+    noMatch: "No mod matches this search.",
   },
   releasesPage: {
     title: "Release notes",

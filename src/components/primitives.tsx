@@ -258,6 +258,15 @@ export function Slider({
   );
 }
 
+export function Loading({ className = "meta" }: { className?: string }) {
+  const t = useT();
+  return (
+    <p className={className} role="status">
+      {t.player.loading}
+    </p>
+  );
+}
+
 export function Switch({
   checked,
   label,

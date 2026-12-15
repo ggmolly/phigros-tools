@@ -123,7 +123,9 @@
 }
 .chart-player-stage[role="status"] {
   display: grid;
+  place-content: center;
   place-items: center;
+  gap: 1rem;
   padding: 1rem;
   text-align: center;
 }
