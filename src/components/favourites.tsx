@@ -78,12 +78,12 @@ export function FavouritesPanel({
       <div className="panel-head">
         <h2 className="panel-title">{t.favourites.filter}</h2>
         <span className="panel-count">{format.number(known.length)}</span>
-        {children}
         {!all && known.length > 0 && (
           <Link to="/players/$id/favourites" params={{ id: player }} className="btn btn-ghost">
             {t.favourites.all} <Arrow />
           </Link>
         )}
+        {children}
       </div>
       {known.length ? (
         <ul className="gallery">
@@ -129,8 +129,8 @@ export function OwnFavourites({
     <FavouritesPanel player={profile.player.id} songs={songs}>
       {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is a button, a label passes its clicks to it */}
       <label className="switch-field">
-        <Switch checked={shown} label={t.favourites.show} onChange={show} />
         {t.favourites.show}
+        <Switch checked={shown} label={t.favourites.show} onChange={show} />
       </label>
     </FavouritesPanel>
   );

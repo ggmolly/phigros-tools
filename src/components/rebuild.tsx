@@ -323,8 +323,8 @@ export function Rebuild() {
           />
           <DifficultyFilter value={level} onChange={setLevel} />
           <span className="switch-field">
-            <Switch checked={typedOnly} label={r.typed} onChange={setTypedOnly} />
             {r.typed}
+            <Switch checked={typedOnly} label={r.typed} onChange={setTypedOnly} />
           </span>
         </search>
         {charts.length ? (
