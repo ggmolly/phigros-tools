@@ -25,6 +25,9 @@
   color: var(--dim);
   font-size: 0.9375rem;
 }
+.panel-head > .switch-field {
+  margin-left: auto;
+}
 .meta {
   color: var(--dim);
 }

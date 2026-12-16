@@ -201,12 +201,12 @@ function ChartsPage() {
           {favourites && (
             // biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is a button, a label passes its clicks to it
             <label className="switch-field">
+              {t.favourites.filter}
               <Switch
                 checked={onlyFavourites}
                 label={t.favourites.filter}
                 onChange={setOnlyFavourites}
               />
-              {t.favourites.filter}
             </label>
           )}
           <Group label={t.charts.view}>
