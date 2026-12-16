@@ -237,6 +237,9 @@ export const id = {
     starred: "Difavoritkan",
     filter: "Favorit",
     empty: "Belum ada favorit. Tandai lagu di halamannya di sini, atau di daftar lagu Phigros++.",
+    show: "Tampilkan di profil saya",
+    all: "Semua favorit",
+    title: (tag: string) => `Favorit ${tag}`,
   },
   friends: {
     add: "Tambah teman",

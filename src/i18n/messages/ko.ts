@@ -236,6 +236,9 @@ export const ko = {
     filter: "즐겨찾기",
     empty:
       "아직 즐겨찾기가 없습니다. 여기의 곡 페이지나 Phigros++의 곡 목록에서 곡을 즐겨찾기하세요.",
+    show: "내 프로필에 표시",
+    all: "즐겨찾기 전체",
+    title: (tag: string) => `${tag}의 즐겨찾기`,
   },
   friends: {
     add: "친구 추가",

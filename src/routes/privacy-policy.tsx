@@ -230,7 +230,11 @@ const PARTS: Part[] = [
         'Room "chill", Rrharil.TeamGrimoire [IN], 1st, 991,004',
         "The room's past matches on the site",
       ],
-      ["The songs you star", "Rrharil.TeamGrimoire", "Your favourites on every device"],
+      [
+        "The songs you star",
+        "Rrharil.TeamGrimoire",
+        "Your favourites on every device, your profile page and the Discord bot's /favorites",
+      ],
     ],
   },
   {
@@ -302,6 +306,7 @@ const NEVER = [
 
 const PUBLIC = [
   "Your name, self-introduction, avatar, background, RKS, records, recent plays and activity show on your profile page, and your best plays on each chart's leaderboard. An unlisted profile is left out of the rankings.",
+  "Your favourites show on your profile page and with the Discord bot's /favorites, unless you hide them.",
   "Uploaded replays can be downloaded by anyone, device model and system included (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
   "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, are copied to the roadmap: a thread's title and text are public, your Discord username and your replies are only shown to the site's admins. What you post on the roadmap from the site shows on Discord with your name, and on the site without it. Your upvotes only show as a count.",
@@ -323,6 +328,7 @@ const CONTROL = [
   "Turn off Sync, or any of its uploads, in Phigros++'s settings at any time.",
   "Remove a device from Devices, or sign out of the site, which forgets its key and cookie.",
   "Make your profile unlisted to leave the rankings.",
+  'Hide your favourites with "Show on my profile" under Favourites, on your Overview.',
   "Unlink Discord with /unlink, or from the Link page of the site.",
 ];
 

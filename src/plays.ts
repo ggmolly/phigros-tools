@@ -166,6 +166,8 @@ export interface PlayerProfile {
   recent: Page<PlayedChart>;
   activity: Page<Activity>;
   history: { day: string; rks: number; rank: number }[];
+  // the starred songs the site knows, the last starred first. null when the player hides them
+  favourites: string[] | null;
 }
 
 export const PLAYS_PAGE = 50;

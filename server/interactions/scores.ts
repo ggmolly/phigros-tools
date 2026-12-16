@@ -31,6 +31,7 @@ import { countLevels, LEVELS } from "../../src/modules";
 import { type PlayerProfile, tagOf } from "../../src/plays";
 import { SITE } from "../../src/site";
 import { today } from "../cache";
+import { favouritesCard } from "../cards/favourites";
 import {
   type ProgressRow,
   renderChartsCard,
@@ -228,6 +229,7 @@ export const SCORES: Answers<
   | "compare"
   | "leaderboard"
   | "top"
+  | "favorites"
 > = {
   b30: list("b30"),
   fc30: list("fc30"),
@@ -534,6 +536,18 @@ export const SCORES: Answers<
         }),
       );
     };
+  },
+  favorites: async (asked) => {
+    const profile = await subject(asked);
+    if (typeof profile === "string") return profile;
+    if (!profile.favourites) return t.say.hiddenFavourites;
+    if (!profile.favourites.length) return t.say.noFavourites;
+    return async () =>
+      card(
+        await favouritesCard(profile, asked.link.settings),
+        `/players/${profile.player.id}/favourites`,
+        { title: `${tagOf(profile.player)} · ${t.card.favourites}` },
+      );
   },
   skills: async (asked) => {
     const profile = await subject(asked);

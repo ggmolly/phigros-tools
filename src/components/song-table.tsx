@@ -177,6 +177,58 @@ export function SongLink({
   );
 }
 
+// a song's cover, its title and charters over it on hover
+export function GalleryCard({ song }: { song: Song }) {
+  return (
+    <SongLink song={song} className="gallery-card">
+      <img
+        src={songCover(song, "thumb")}
+        srcSet={`${songCover(song, "thumb")} 256w, ${songCover(song, "full")} 1024w`}
+        sizes="(max-width: 40em) 50vw, 15rem"
+        width={256}
+        height={135}
+        loading="lazy"
+        decoding="async"
+        alt=""
+      />
+      <GalleryInfo song={song} />
+    </SongLink>
+  );
+}
+
+function GalleryInfo({ song }: { song: Song }) {
+  const t = useT();
+  const custom = isCustom(song);
+  return (
+    <span className="gallery-info">
+      <span className="gallery-title">{song.title}</span>
+      <span className="gallery-line">{song.artist}</span>
+      {song.illustrator && (
+        <span className="gallery-line">{t.charts.illustration(song.illustrator)}</span>
+      )}
+      {custom && (
+        <span className="gallery-line">
+          <Difficulty level={customBadge(song)} />
+          {customBadge(song) === "Custom" && ` ${song.chapter}`}
+        </span>
+      )}
+      {LEVELS.map(
+        (level, index) =>
+          song.charters[index] && (
+            <span key={level} className="gallery-line">
+              <Difficulty level={level} /> {song.charters[index]}
+            </span>
+          ),
+      )}
+      {custom && song.sp && (
+        <span className="gallery-line">
+          <Difficulty level="SP" /> {song.sp}
+        </span>
+      )}
+    </span>
+  );
+}
+
 // up to `limit` songs of `songs` matching, starting after `song` so neighbouring pages link to different songs
 export function related(song: Song, songs: Song[], match: (other: Song) => boolean, limit = 8) {
   const start = songs.indexOf(song);

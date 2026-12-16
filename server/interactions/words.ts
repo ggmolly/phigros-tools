@@ -33,6 +33,7 @@ export const WORDS = {
     compare: "Compare two players",
     leaderboard: "The best players, of everyone or of this server",
     top: "A player's top plays, fan charts included, valued in points",
+    favorites: "The songs a player starred, the last starred first",
   },
   options: {
     player: "A name or name#number, you when left out",
@@ -91,6 +92,8 @@ export const WORDS = {
     noRooms: "No room is open right now.",
     noReplay: "No verified replay yet. Phigros++ records every play.",
     noPlays: "Nothing to show yet.",
+    noFavourites: "No favourite yet: the star on a song's cover in Phigros++ adds one.",
+    hiddenFavourites: "This player keeps their favourites to themselves.",
     serverOnly: "Use this in a server.",
     noTips: "No tip yet.",
     help: "[phigros.tools](<https://phigros.tools>) on Discord: your Phigros scores, replays and rankings, kept by Phigros++ now that TapTap's cloud is gone.\n/link ties your profile to Discord, then /b30, /profile, /suggest and /heatmap are about you. Every command also takes a player's name.",
@@ -171,6 +174,12 @@ export const WORDS = {
     wins: "Wins",
     recent: "Recent plays",
     topPlays: "Top plays",
+    favourites: "Favourites",
+    favouriteCount: (shown: number, total: number) =>
+      shown < total
+        ? `The last ${shown} starred of ${total}`
+        : `${total} songs, the last starred first`,
+    lastStarred: "Last starred",
     official: "Official",
     fan: "Fan",
     footer: "Unofficial fan-made tool · Not affiliated with Pigeon Games",

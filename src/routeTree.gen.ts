@@ -47,6 +47,7 @@ import { Route as RoomsIdRouteImport } from './routes/rooms.$id'
 import { Route as ChartsChaptersChapterRouteImport } from './routes/charts.chapters.$chapter'
 import { Route as LeaderboardFanIdRouteImport } from './routes/leaderboard_.fan.$id'
 import { Route as ModsOwnerNameRouteImport } from './routes/mods.$owner.$name'
+import { Route as PlayersIdFavouritesRouteImport } from './routes/players.$id_.favourites'
 import { Route as ChartsIdPlayLevelRouteImport } from './routes/charts.$id_.play.$level'
 import { Route as ChartsIdPlaysLevelRouteImport } from './routes/charts.$id_.plays.$level'
 import { Route as ChartsCustomChapterSongRouteImport } from './routes/charts.custom.$chapter.$song'
@@ -241,6 +242,11 @@ const ModsOwnerNameRoute = ModsOwnerNameRouteImport.update({
   path: '/mods/$owner/$name',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayersIdFavouritesRoute = PlayersIdFavouritesRouteImport.update({
+  id: '/players/$id_/favourites',
+  path: '/players/$id/favourites',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChartsIdPlayLevelRoute = ChartsIdPlayLevelRouteImport.update({
   id: '/charts/$id_/play/$level',
   path: '/charts/$id/play/$level',
@@ -301,6 +307,7 @@ export interface FileRoutesByFullPath {
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/leaderboard/fan/$id': typeof LeaderboardFanIdRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
+  '/players/$id/favourites': typeof PlayersIdFavouritesRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
   '/charts/custom/$chapter/$song': typeof ChartsCustomChapterSongRoute
@@ -342,6 +349,7 @@ export interface FileRoutesByTo {
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/leaderboard/fan/$id': typeof LeaderboardFanIdRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
+  '/players/$id/favourites': typeof PlayersIdFavouritesRoute
   '/charts/$id/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id/plays/$level': typeof ChartsIdPlaysLevelRoute
   '/charts/custom/$chapter/$song': typeof ChartsCustomChapterSongRoute
@@ -387,6 +395,7 @@ export interface FileRoutesById {
   '/charts/chapters/$chapter': typeof ChartsChaptersChapterRoute
   '/leaderboard_/fan/$id': typeof LeaderboardFanIdRoute
   '/mods/$owner/$name': typeof ModsOwnerNameRoute
+  '/players/$id_/favourites': typeof PlayersIdFavouritesRoute
   '/charts/$id_/play/$level': typeof ChartsIdPlayLevelRoute
   '/charts/$id_/plays/$level': typeof ChartsIdPlaysLevelRoute
   '/charts/custom/$chapter/$song': typeof ChartsCustomChapterSongRoute
@@ -432,6 +441,7 @@ export interface FileRouteTypes {
     | '/charts/chapters/$chapter'
     | '/leaderboard/fan/$id'
     | '/mods/$owner/$name'
+    | '/players/$id/favourites'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
     | '/charts/custom/$chapter/$song'
@@ -473,6 +483,7 @@ export interface FileRouteTypes {
     | '/charts/chapters/$chapter'
     | '/leaderboard/fan/$id'
     | '/mods/$owner/$name'
+    | '/players/$id/favourites'
     | '/charts/$id/play/$level'
     | '/charts/$id/plays/$level'
     | '/charts/custom/$chapter/$song'
@@ -517,6 +528,7 @@ export interface FileRouteTypes {
     | '/charts/chapters/$chapter'
     | '/leaderboard_/fan/$id'
     | '/mods/$owner/$name'
+    | '/players/$id_/favourites'
     | '/charts/$id_/play/$level'
     | '/charts/$id_/plays/$level'
     | '/charts/custom/$chapter/$song'
@@ -554,6 +566,7 @@ export interface RootRouteChildren {
   ChartsChaptersChapterRoute: typeof ChartsChaptersChapterRoute
   LeaderboardFanIdRoute: typeof LeaderboardFanIdRoute
   ModsOwnerNameRoute: typeof ModsOwnerNameRoute
+  PlayersIdFavouritesRoute: typeof PlayersIdFavouritesRoute
   ChartsIdPlayLevelRoute: typeof ChartsIdPlayLevelRoute
   ChartsIdPlaysLevelRoute: typeof ChartsIdPlaysLevelRoute
   ChartsCustomChapterSongRoute: typeof ChartsCustomChapterSongRoute
@@ -828,6 +841,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModsOwnerNameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/players/$id_/favourites': {
+      id: '/players/$id_/favourites'
+      path: '/players/$id/favourites'
+      fullPath: '/players/$id/favourites'
+      preLoaderRoute: typeof PlayersIdFavouritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/charts/$id_/play/$level': {
       id: '/charts/$id_/play/$level'
       path: '/charts/$id/play/$level'
@@ -932,6 +952,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChartsChaptersChapterRoute: ChartsChaptersChapterRoute,
   LeaderboardFanIdRoute: LeaderboardFanIdRoute,
   ModsOwnerNameRoute: ModsOwnerNameRoute,
+  PlayersIdFavouritesRoute: PlayersIdFavouritesRoute,
   ChartsIdPlayLevelRoute: ChartsIdPlayLevelRoute,
   ChartsIdPlaysLevelRoute: ChartsIdPlaysLevelRoute,
   ChartsCustomChapterSongRoute: ChartsCustomChapterSongRoute,

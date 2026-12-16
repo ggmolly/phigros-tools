@@ -235,6 +235,9 @@ export const ja = {
     filter: "お気に入り",
     empty:
       "お気に入りはまだありません。ここの曲ページか、Phigros++ の曲リストで曲をお気に入りにできます。",
+    show: "プロフィールに表示",
+    all: "すべてのお気に入り",
+    title: (tag: string) => `${tag} のお気に入り`,
   },
   friends: {
     add: "フレンドを追加",

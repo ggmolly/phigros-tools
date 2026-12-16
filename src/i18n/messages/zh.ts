@@ -232,6 +232,9 @@ export const zh = {
     starred: "已收藏",
     filter: "收藏",
     empty: "还没有收藏。可以在这里的歌曲页面收藏，或在 Phigros++ 的歌曲列表中收藏。",
+    show: "在我的个人页面显示",
+    all: "全部收藏",
+    title: (tag: string) => `${tag} 的收藏`,
   },
   friends: {
     add: "添加好友",

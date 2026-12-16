@@ -17,6 +17,7 @@ import {
 import { cached, DAY, today, whenChanged } from "./cache";
 import { db, type Tx, taking } from "./db";
 import { FAN, fanRecent, fanShown } from "./fancharts";
+import { favourites } from "./favourites";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
 import { paid } from "./points";
@@ -266,43 +267,45 @@ export async function standing(key: Uint8Array) {
 const pageOf = cached(async (id: string) => {
   const [row] = await db.select().from(players).where(eq(players.id, id));
   if (!row) return undefined;
-  const [played, typed, days, [totals], recent, activity, summary, pays] = await Promise.all([
-    db
-      .select({
-        best: bests,
-        status: replays.status,
-        outdated: replays.outdated,
-        timing: replays.timing,
-      })
-      .from(bests)
-      .leftJoin(replays, eq(replays.sha256, bests.sha256))
-      .where(and(eq(bests.key, row.key), eq(bests.scope, 0), known(bests.song)))
-      .orderBy(bests.song, bests.level),
-    db
-      .select()
-      .from(declared)
-      .where(and(eq(declared.key, row.key), known(declared.song)))
-      .orderBy(declared.song, declared.level),
-    db
-      .select({ day: history.day, rks: history.rks, rank: history.rank })
-      .from(history)
-      .where(eq(history.key, row.key))
-      .orderBy(desc(history.day))
-      .limit(365),
-    db
-      .select({
-        plays: count(),
-        notes: sql<number>`coalesce(sum(${plays.perfect} + ${plays.good} + ${plays.bad}), 0)::float8`,
-        accuracy: sql<number | null>`avg(${plays.accuracy})`,
-        maxcombo: sql<number>`coalesce(max(${plays.maxcombo}), 0)`,
-      })
-      .from(plays)
-      .where(eq(plays.key, row.key)),
-    recentPlays(row.key, 0, LIST_FIRST),
-    activities(row.key, 0, LIST_FIRST),
-    savedSummary(id),
-    paid(db, row.key),
-  ]);
+  const [played, typed, days, [totals], recent, activity, summary, pays, starred] =
+    await Promise.all([
+      db
+        .select({
+          best: bests,
+          status: replays.status,
+          outdated: replays.outdated,
+          timing: replays.timing,
+        })
+        .from(bests)
+        .leftJoin(replays, eq(replays.sha256, bests.sha256))
+        .where(and(eq(bests.key, row.key), eq(bests.scope, 0), known(bests.song)))
+        .orderBy(bests.song, bests.level),
+      db
+        .select()
+        .from(declared)
+        .where(and(eq(declared.key, row.key), known(declared.song)))
+        .orderBy(declared.song, declared.level),
+      db
+        .select({ day: history.day, rks: history.rks, rank: history.rank })
+        .from(history)
+        .where(eq(history.key, row.key))
+        .orderBy(desc(history.day))
+        .limit(365),
+      db
+        .select({
+          plays: count(),
+          notes: sql<number>`coalesce(sum(${plays.perfect} + ${plays.good} + ${plays.bad}), 0)::float8`,
+          accuracy: sql<number | null>`avg(${plays.accuracy})`,
+          maxcombo: sql<number>`coalesce(max(${plays.maxcombo}), 0)`,
+        })
+        .from(plays)
+        .where(eq(plays.key, row.key)),
+      recentPlays(row.key, 0, LIST_FIRST),
+      activities(row.key, 0, LIST_FIRST),
+      savedSummary(id),
+      paid(db, row.key),
+      row.hide_favourites ? null : favourites(row.key),
+    ]);
   const top = [
     ...played.map(({ best, status, outdated, timing }) => ({
       ...best,
@@ -367,6 +370,8 @@ const pageOf = cached(async (id: string) => {
     recent,
     activity,
     history: days.reverse(),
+    // those of a newer game than the site knows and fan charts aren't shown, as on the chart list
+    favourites: starred?.filter((song) => catalogSong(song)) ?? null,
   };
   return { row, profile };
 });

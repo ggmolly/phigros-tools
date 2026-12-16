@@ -1,6 +1,7 @@
 import { createFileRoute, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { Page } from "../components/chrome";
+import { FavouritesPanel } from "../components/favourites";
 import { FriendBar } from "../components/friends";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
 import { useT } from "../i18n";
@@ -91,6 +92,9 @@ function PlayerPage() {
         </>
       ) : (
         <p className="panel meta">{t.profile.neverPlayed}</p>
+      )}
+      {!!profile.favourites?.length && (
+        <FavouritesPanel player={profile.player.id} songs={profile.favourites} />
       )}
     </Page>
   );

@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "hide_favourites" boolean DEFAULT false NOT NULL;

@@ -237,6 +237,9 @@ export const de = {
     filter: "Favoriten",
     empty:
       "Noch keine Favoriten. Markiere einen Song hier auf seiner Seite oder in der Songliste von Phigros++.",
+    show: "Auf meinem Profil zeigen",
+    all: "Alle Favoriten",
+    title: (tag: string) => `Favoriten von ${tag}`,
   },
   friends: {
     add: "Freund hinzufügen",

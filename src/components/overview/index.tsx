@@ -8,6 +8,7 @@ import { blankChart, type ChartMetric, calculateRanking } from "../../metrics";
 import { countLevels, LEVELS, type LevelName } from "../../modules";
 import type { PlayerProfile } from "../../plays";
 import { useSave } from "../../save-context";
+import { FavouritesPanel, OwnFavourites } from "../favourites";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../player";
 import { Loading, Share } from "../primitives";
 import { BestList } from "./best-list";
@@ -47,7 +48,7 @@ export function Overview({
   const t = useT();
   const ranking = calculateRanking(document);
   const unknown = unknownSongIds(document.songs.map((song) => song.songId));
-  const { chartKey, setChartKey } = useSave();
+  const { chartKey, setChartKey, credential } = useSave();
   const [accuracy, setAccuracy] = useState("100.00");
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
@@ -97,6 +98,13 @@ export function Overview({
             </div>
           </div>
           <TopPlays profile={profile} />
+          {credential?.signer ? (
+            <OwnFavourites credential={credential} profile={profile} />
+          ) : (
+            !!profile.favourites?.length && (
+              <FavouritesPanel player={profile.player.id} songs={profile.favourites} />
+            )
+          )}
         </>
       )}
       {!profile && pending && <Loading className="panel meta" />}
