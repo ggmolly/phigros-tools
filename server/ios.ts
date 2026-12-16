@@ -30,15 +30,22 @@ async function keep(file: string, release: string) {
   replaceFile(file, data);
 }
 
-// the Stable channel's is GitHub's latest release, the Beta one's the highest version among the newest, as the game
-// and the installer pick them
+const highest = (tags: string[]) =>
+  tags.reduce((a, b) => (versionNumber(b.slice(1)) > versionNumber(a.slice(1)) ? b : a));
+
+// the Stable channel's is the highest release, the Beta one's the highest among prereleases too, as the game and the
+// installer pick them. GitHub's latest/download redirect lags behind a release just published, so it isn't used
 export async function refreshIos() {
-  const releases: { tag_name: string }[] = JSON.parse(
+  const releases: { tag_name: string; prerelease: boolean; draft: boolean }[] = JSON.parse(
     await github("ggmolly/PhigrosPlusPlus/releases?per_page=10"),
   );
-  const newest = releases
-    .map(({ tag_name }) => tag_name)
-    .reduce((a, b) => (versionNumber(b.slice(1)) > versionNumber(a.slice(1)) ? b : a));
-  await keep(`${IOS_DIR}/phigrospp.ios`, `${RELEASES}latest/download/`);
-  await keep(`${IOS_DIR}/beta/phigrospp.ios`, `${RELEASES}download/${newest}/`);
+  const published = releases.filter(({ draft }) => !draft);
+  const stable = highest(
+    published.filter(({ prerelease }) => !prerelease).map(({ tag_name }) => tag_name),
+  );
+  await keep(`${IOS_DIR}/phigrospp.ios`, `${RELEASES}download/${stable}/`);
+  await keep(
+    `${IOS_DIR}/beta/phigrospp.ios`,
+    `${RELEASES}download/${highest(published.map(({ tag_name }) => tag_name))}/`,
+  );
 }
