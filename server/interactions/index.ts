@@ -41,6 +41,8 @@ const REFUSALS = new Map(
       "noChart",
       "noReplay",
       "noPlays",
+      "noFavourites",
+      "hiddenFavourites",
       "noRooms",
       "noTips",
       "notLinked",

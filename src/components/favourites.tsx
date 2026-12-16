@@ -1,9 +1,15 @@
-import { useState } from "react";
-import { useT } from "../i18n";
+import { Link } from "@tanstack/react-router";
+import { type ReactNode, useState } from "react";
+import { catalogSong } from "../catalog";
+import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
+import type { PlayerProfile } from "../plays";
 import { useSave } from "../save-context";
 import type { Credential } from "../store";
 import { topics } from "../topics";
+import { Arrow } from "./arrow";
+import { Switch } from "./primitives";
+import { GalleryCard } from "./song-table";
 
 export function useFavourites(credential: Credential | undefined) {
   const { fail } = useSave();
@@ -49,6 +55,86 @@ const Star = () => (
     <path d={STAR} />
   </svg>
 );
+
+const SHOWN = 12; // a profile shows the last starred, its favourites page all of them
+
+export function FavouritesPanel({
+  player,
+  songs,
+  all,
+  children,
+}: {
+  player: string;
+  songs: string[];
+  all?: boolean;
+  children?: ReactNode;
+}) {
+  const t = useT();
+  const format = useFormat();
+  // a game newer than the site, or a fan chart, has songs the site doesn't know
+  const known = songs.flatMap((id) => catalogSong(id) ?? []);
+  return (
+    <section className="panel">
+      <div className="panel-head">
+        <h2 className="panel-title">{t.favourites.filter}</h2>
+        <span className="panel-count">{format.number(known.length)}</span>
+        {children}
+        {!all && known.length > 0 && (
+          <Link to="/players/$id/favourites" params={{ id: player }} className="btn btn-ghost">
+            {t.favourites.all} <Arrow />
+          </Link>
+        )}
+      </div>
+      {known.length ? (
+        <ul className="gallery">
+          {(all ? known : known.slice(0, SHOWN)).map((song) => (
+            <li key={song.id}>
+              <GalleryCard song={song} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="meta">{t.favourites.empty}</p>
+      )}
+    </section>
+  );
+}
+
+// the player's own, with the switch showing them to others or not
+export function OwnFavourites({
+  credential,
+  profile,
+}: {
+  credential: Credential;
+  profile: PlayerProfile;
+}) {
+  const t = useT();
+  const { fail } = useSave();
+  const { songs } = useFavourites(credential);
+  // a change shows until the profile comes back with it
+  const [local, setLocal] = useState<{ base: PlayerProfile; shown: boolean }>();
+  const shown = local?.base === profile ? local.shown : profile.favourites !== null;
+  const { signer } = credential;
+  if (!songs || !signer) return null;
+  const show = (on: boolean) => {
+    setLocal({ base: profile, shown: on });
+    void import("../favourites")
+      .then((api) => api.hideFavourites(signer, !on))
+      .catch((error) => {
+        setLocal(undefined);
+        fail(error);
+      });
+  };
+  return (
+    <FavouritesPanel player={profile.player.id} songs={songs}>
+      {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is a button, a label passes its clicks to it */}
+      <label className="switch-field">
+        <Switch checked={shown} label={t.favourites.show} onChange={show} />
+        {t.favourites.show}
+      </label>
+    </FavouritesPanel>
+  );
+}
 
 export function FavouriteStar({ credential, song }: { credential: Credential; song: string }) {
   const t = useT();

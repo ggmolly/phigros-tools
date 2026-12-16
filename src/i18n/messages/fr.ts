@@ -238,6 +238,9 @@ export const fr = {
     filter: "Favoris",
     empty:
       "Aucun favori pour l'instant. Ajoutez une chanson depuis sa page ici, ou depuis la liste des chansons dans Phigros++.",
+    show: "Afficher sur mon profil",
+    all: "Tous les favoris",
+    title: (tag: string) => `Favoris de ${tag}`,
   },
   friends: {
     add: "Ajouter un ami",

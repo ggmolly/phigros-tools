@@ -1,8 +1,9 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
+import * as v from "valibot";
 import { gameSongId } from "../src/catalog";
 import { topics } from "../src/topics";
-import { signedPlayer } from "./auth";
+import { signedJson, signedPlayer } from "./auth";
 import { db } from "./db";
 import { announce } from "./queue";
 import * as t from "./schema";
@@ -60,8 +61,18 @@ export async function change(event: H3Event) {
       .where(eq(t.favourites.player, key));
     if (count > MAX) throw HTTPError.status(400, "Too many favourites");
   });
-  await announce(topics.favourites(found.id));
+  // the player's page shows them too
+  await Promise.all([announce(topics.favourites(found.id)), announce(topics.player(found.id))]);
   return favourites(key);
+}
+
+// { hidden } in: hidden favourites show neither on the player's page nor with the bot
+export async function hide(event: H3Event) {
+  const { key, body, found } = await signedPlayer(event);
+  const { hidden } = signedJson(v.object({ hidden: v.boolean() }), body);
+  await db.update(t.players).set({ hide_favourites: hidden }).where(eq(t.players.key, key));
+  await announce(topics.player(found.id));
+  return { hidden };
 }
 
 export async function list(event: H3Event) {

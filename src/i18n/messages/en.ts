@@ -234,6 +234,9 @@ export const en = {
     starred: "Favourited",
     filter: "Favourites",
     empty: "No favourite yet. Star a song on its page here, or on the song list in Phigros++.",
+    show: "Show on my profile",
+    all: "All favourites",
+    title: (tag: string) => `${tag}'s favourites`,
   },
   friends: {
     add: "Add a friend",

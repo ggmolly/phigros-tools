@@ -238,6 +238,9 @@ export const vi = {
     filter: "Yêu thích",
     empty:
       "Chưa có bài yêu thích nào. Đánh dấu một bài trên trang của nó ở đây, hoặc trong danh sách bài hát của Phigros++.",
+    show: "Hiện trên hồ sơ của tôi",
+    all: "Tất cả bài yêu thích",
+    title: (tag: string) => `Bài yêu thích của ${tag}`,
   },
   friends: {
     add: "Thêm bạn",

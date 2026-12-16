@@ -11,21 +11,18 @@ import {
   catalogTotal,
   chapterSearchText,
   compareText,
-  customBadge,
   customChapters,
   customSongs,
   isCustom,
   searchFold,
-  songCover,
   songKey,
 } from "../catalog";
 import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { useFavourites } from "../components/favourites";
-import { Difficulty, DifficultyFilter, Group, Select, Switch } from "../components/primitives";
-import { SongLink, SongTable } from "../components/song-table";
+import { DifficultyFilter, Group, Select, Switch } from "../components/primitives";
+import { GalleryCard, SongTable } from "../components/song-table";
 import { useFormat, useT } from "../i18n";
-import { LEVELS } from "../modules";
 import { useSave } from "../save-context";
 import {
   breadcrumbs,
@@ -232,19 +229,7 @@ function ChartsPage() {
           <ul className="gallery" aria-label={t.charts.covers}>
             {rows.map((song) => (
               <li key={songKey(song)}>
-                <SongLink song={song} className="gallery-card">
-                  <img
-                    src={songCover(song, "thumb")}
-                    srcSet={`${songCover(song, "thumb")} 256w, ${songCover(song, "full")} 1024w`}
-                    sizes="(max-width: 40em) 50vw, 15rem"
-                    width={256}
-                    height={135}
-                    loading="lazy"
-                    decoding="async"
-                    alt=""
-                  />
-                  <GalleryInfo song={song} />
-                </SongLink>
+                <GalleryCard song={song} />
               </li>
             ))}
             {rows.length === 0 && <li className="meta empty-row">{t.charts.empty}</li>}
@@ -254,38 +239,5 @@ function ChartsPage() {
         )}
       </section>
     </Page>
-  );
-}
-
-function GalleryInfo({ song }: { song: Song }) {
-  const t = useT();
-  const custom = isCustom(song);
-  return (
-    <span className="gallery-info">
-      <span className="gallery-title">{song.title}</span>
-      <span className="gallery-line">{song.artist}</span>
-      {song.illustrator && (
-        <span className="gallery-line">{t.charts.illustration(song.illustrator)}</span>
-      )}
-      {custom && (
-        <span className="gallery-line">
-          <Difficulty level={customBadge(song)} />
-          {customBadge(song) === "Custom" && ` ${song.chapter}`}
-        </span>
-      )}
-      {LEVELS.map(
-        (level, index) =>
-          song.charters[index] && (
-            <span key={level} className="gallery-line">
-              <Difficulty level={level} /> {song.charters[index]}
-            </span>
-          ),
-      )}
-      {custom && song.sp && (
-        <span className="gallery-line">
-          <Difficulty level="SP" /> {song.sp}
-        </span>
-      )}
-    </span>
   );
 }

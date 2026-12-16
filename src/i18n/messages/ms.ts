@@ -239,6 +239,9 @@ export const ms = {
     filter: "Kegemaran",
     empty:
       "Belum ada kegemaran. Tandakan lagu di halamannya di sini, atau dalam senarai lagu Phigros++.",
+    show: "Tunjukkan di profil saya",
+    all: "Semua kegemaran",
+    title: (tag: string) => `Kegemaran ${tag}`,
   },
   friends: {
     add: "Tambah rakan",

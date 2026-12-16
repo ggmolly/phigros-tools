@@ -169,6 +169,13 @@
       "when": 1797199620594,
       "tag": "0023_lush_shiva",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797462873441,
+      "tag": "0024_favourites-hidden",
+      "breakpoints": true
     }
   ]
 }

@@ -7796,6 +7796,51 @@
        "text": "), 1000 at most, and takes 200 changes per request."
       }
      ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Shown to others"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A profile's page shows its last starred songs under Favourites, and all of them at "
+      },
+      {
+       "code": true,
+       "text": "/players/<id>/favourites"
+      },
+      {
+       "text": ", whose link preview is the card the Discord bot's "
+      },
+      {
+       "code": true,
+       "text": "/favorites"
+      },
+      {
+       "text": " draws: the 30 last starred, the last first. The player's own Overview has a \"Show on my profile\" switch there, on until they turn it off ("
+      },
+      {
+       "code": true,
+       "text": "PATCH /api/favourites"
+      },
+      {
+       "text": " with "
+      },
+      {
+       "code": true,
+       "text": "{\"hidden\": true}"
+      },
+      {
+       "text": ", signed): hidden favourites leave their page, its preview and the bot, and stay theirs in the game and the browser."
+      }
+     ]
     }
    ]
   },

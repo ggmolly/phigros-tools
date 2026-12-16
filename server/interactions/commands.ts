@@ -137,6 +137,7 @@ export const TREE = {
     options: [pick("by", ["rks", "points"]), pick("scope", ["global", "server"]), page],
   },
   top: { kind: "card", options: [player, style("top")] },
+  favorites: { kind: "card", options: [player] },
 } as const satisfies Record<keyof Words["commands"], Command>;
 export type CommandName = keyof typeof TREE;
 

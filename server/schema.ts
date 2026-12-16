@@ -31,6 +31,7 @@ const owner = () =>
 
 // `number` is unique per `fold`, the name with case and unicode variants folded
 // `rks_at` is when RKS last changed, so the first player to reach it ranks first
+// `hide_favourites` keeps their favourites off their page and the bot
 export const players = pgTable(
   "players",
   {
@@ -43,6 +44,7 @@ export const players = pgTable(
     avatar: text().notNull().default(""),
     background: text().notNull().default(""),
     unlisted: boolean().notNull().default(false),
+    hide_favourites: boolean().notNull().default(false),
     rks: doublePrecision().notNull().default(0),
     rks_at: ms().notNull().default(0),
     points: doublePrecision().notNull().default(0),
