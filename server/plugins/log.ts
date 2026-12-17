@@ -54,7 +54,9 @@ export default definePlugin((nitro) => {
       (page && !html && !pathname.startsWith("/_serverFn/")) ||
       (page && status >= 300 && status < 400);
     if (quiet && status < (QUIET.test(pathname) ? 400 : 500)) return;
-    const failed = status >= 500 && !(socket && status === 426);
+    // a page the browser left while it rendered fails with the request's abort, which is no error of ours
+    const aborted = req.signal.aborted;
+    const failed = status >= 500 && !aborted && !(socket && status === 426);
     log[failed ? "error" : "info"]("http", {
       rid: context.rid,
       method: req.method,
@@ -67,6 +69,7 @@ export default definePlugin((nitro) => {
       client: clientOf(req),
       ws: socket || undefined,
       inner: inner || undefined,
+      aborted: aborted || undefined,
       ...context.log,
     });
   });

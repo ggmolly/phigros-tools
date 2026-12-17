@@ -124,12 +124,15 @@ export const logged = () => ({ waiting: waiting.length, dropped });
 // TanStack Start only prints the errors it catches while rendering, so console output becomes log lines
 if (build !== "dev")
   for (const level of ["warn", "error"] as const)
-    console[level] = (...said: unknown[]) =>
-      write(level, "console", {
+    console[level] = (...said: unknown[]) => {
+      const error = said.find((part) => part instanceof Error);
+      // what was rendering when the browser left ends with the request's AbortError
+      write(error?.name === "AbortError" ? "info" : level, "console", {
         message: said
           .filter((part) => !(part instanceof Error))
           .map((part) => (typeof part === "string" ? part : Bun.inspect(part)))
           .join(" ")
           .slice(0, 2000),
-        error: said.find((part) => part instanceof Error),
+        error,
       });
+    };
