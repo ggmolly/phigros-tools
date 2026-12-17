@@ -1,8 +1,10 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
+import * as v from "valibot";
 import { catalogSong } from "../catalog";
 import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { FavouritesPanel } from "../components/favourites";
+import { ViewToggle } from "../components/song-table";
 import { useLiveData } from "../live";
 import { CARDS, getProfile, type PlayerProfile, profilePath, tagOf } from "../plays";
 import { headT, pageHead, SITE } from "../seo";
@@ -10,6 +12,9 @@ import { topics } from "../topics";
 
 // their link previews show the bot's /favorites card (server/cards/favourites.tsx)
 export const Route = createFileRoute("/players/$id_/favourites")({
+  validateSearch: v.object({
+    view: v.fallback(v.optional(v.literal("gallery")), undefined),
+  }),
   loader: async ({ params }) => {
     const profile = await getProfile({ data: params.id });
     if (!profile?.favourites) throw notFound();
@@ -44,6 +49,8 @@ export const Route = createFileRoute("/players/$id_/favourites")({
 
 function FavouritesPage() {
   const { id } = Route.useParams();
+  const { view } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
   const profile = useLiveData(
     { path: profilePath(id), topics: [topics.player(id)] },
     Route.useLoaderData(),
@@ -56,7 +63,14 @@ function FavouritesPage() {
           {tagOf(profile.player)}
         </BackLink>
       </div>
-      <FavouritesPanel player={id} songs={profile.favourites ?? []} all />
+      <FavouritesPanel player={id} songs={profile.favourites ?? []} all table={!view}>
+        <ViewToggle
+          gallery={!!view}
+          onChange={(gallery) =>
+            void navigate({ search: { view: gallery ? "gallery" : undefined }, replace: true })
+          }
+        />
+      </FavouritesPanel>
     </Page>
   );
 }

@@ -9,7 +9,7 @@ import type { Credential } from "../store";
 import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { Switch } from "./primitives";
-import { GalleryCard } from "./song-table";
+import { GalleryCard, SongTable } from "./song-table";
 
 export function useFavourites(credential: Credential | undefined) {
   const { fail } = useSave();
@@ -62,22 +62,25 @@ export function FavouritesPanel({
   player,
   songs,
   all,
+  table,
   children,
 }: {
   player: string;
   songs: string[];
   all?: boolean;
+  table?: boolean;
   children?: ReactNode;
 }) {
   const t = useT();
   const format = useFormat();
   // a game newer than the site, or a fan chart, has songs the site doesn't know
   const known = songs.flatMap((id) => catalogSong(id) ?? []);
+  const count = format.number(known.length);
   return (
     <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">{t.favourites.filter}</h2>
-        <span className="panel-count">{format.number(known.length)}</span>
+        <span className="panel-count">{count}</span>
         {!all && known.length > 0 && (
           <Link to="/players/$id/favourites" params={{ id: player }} className="btn btn-ghost">
             {t.favourites.all} <Arrow />
@@ -85,7 +88,11 @@ export function FavouritesPanel({
         )}
         {children}
       </div>
-      {known.length ? (
+      {!known.length ? (
+        <p className="meta">{t.favourites.empty}</p>
+      ) : table ? (
+        <SongTable songs={known} caption={count} />
+      ) : (
         <ul className="gallery">
           {(all ? known : known.slice(0, SHOWN)).map((song) => (
             <li key={song.id}>
@@ -93,8 +100,6 @@ export function FavouritesPanel({
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="meta">{t.favourites.empty}</p>
       )}
     </section>
   );
