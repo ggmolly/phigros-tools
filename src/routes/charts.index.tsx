@@ -20,8 +20,8 @@ import {
 import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { useFavourites } from "../components/favourites";
-import { DifficultyFilter, Group, Select, Switch } from "../components/primitives";
-import { GalleryCard, SongTable } from "../components/song-table";
+import { DifficultyFilter, Select, Switch } from "../components/primitives";
+import { GalleryCard, SongTable, ViewToggle } from "../components/song-table";
 import { useFormat, useT } from "../i18n";
 import { useSave } from "../save-context";
 import {
@@ -209,19 +209,10 @@ function ChartsPage() {
               />
             </label>
           )}
-          <Group label={t.charts.view}>
-            {(["", "gallery"] as const).map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="seg-option"
-                aria-pressed={(view ?? "") === option}
-                onClick={() => setFilter("view", option)}
-              >
-                {option ? t.charts.gallery : t.charts.list}
-              </button>
-            ))}
-          </Group>
+          <ViewToggle
+            gallery={view === "gallery"}
+            onChange={(gallery) => setFilter("view", gallery ? "gallery" : "")}
+          />
         </div>
         {onlyFavourites && favourites?.length === 0 ? (
           <p className="meta">{t.favourites.empty}</p>

@@ -13,7 +13,7 @@ import {
 import { useT } from "../i18n";
 import { LEVELS } from "../modules";
 import { Arrow } from "./arrow";
-import { Difficulty, EMPTY, Scroll, TableHead } from "./primitives";
+import { Difficulty, EMPTY, Group, Scroll, TableHead } from "./primitives";
 
 type Song = CatalogSong | CustomSong;
 
@@ -174,6 +174,31 @@ export function SongLink({
     <Link to="/charts/$id" params={{ id: song.id }} className={className}>
       {children}
     </Link>
+  );
+}
+
+export function ViewToggle({
+  gallery,
+  onChange,
+}: {
+  gallery: boolean;
+  onChange: (gallery: boolean) => void;
+}) {
+  const t = useT();
+  return (
+    <Group label={t.charts.view} className="seg view-toggle">
+      {[false, true].map((option) => (
+        <button
+          key={String(option)}
+          type="button"
+          className="seg-option"
+          aria-pressed={gallery === option}
+          onClick={() => onChange(option)}
+        >
+          {option ? t.charts.gallery : t.charts.list}
+        </button>
+      ))}
+    </Group>
   );
 }
 
