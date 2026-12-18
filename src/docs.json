@@ -433,6 +433,11 @@
    "anchor": "ui-colours"
   },
   {
+   "name": "ui.colour(hex)",
+   "page": "mod-api/screens",
+   "anchor": "ui-colour-hex"
+  },
+  {
    "name": "ui.slide(start, seconds?)",
    "page": "mod-api/screens",
    "anchor": "ui-slide-start-seconds"
@@ -713,6 +718,11 @@
    "anchor": "phigrospp-request-method-path-body-done"
   },
   {
+   "name": "phigrospp.signed(method, path, body?, done?)",
+   "page": "mod-api/network",
+   "anchor": "phigrospp-signed-method-path-body-done"
+  },
+  {
    "name": "phigrospp.wait(start)",
    "page": "mod-api/network",
    "anchor": "phigrospp-wait-start"
@@ -911,6 +921,11 @@
    "name": "phigrospp.modifiers.total(score, mods)",
    "page": "mod-api/playing",
    "anchor": "phigrospp-modifiers-total-score-mods"
+  },
+  {
+   "name": "phigrospp.modifiers.ranked(mods)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-modifiers-ranked-mods"
   },
   {
    "name": "phigrospp.modifiers.fits(id, difficulty)",
@@ -5060,7 +5075,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Nothing in the game: its result screen saves nothing, like a replay's, so the save and the records stay what the game itself can give. Its replay is kept like any other, and the player's best with each set of modifiers on a chart goes to phigros.tools, whatever their record without, with the play's stats. There the replay is judged again with the same rules, and counts on the chart's "
+       "text": "Nothing in the game (Sudden Death and Perfect aside, see below): its result screen saves nothing, like a replay's, so the save and the records stay what the game itself can give. Its replay is kept like any other, and the player's best with each set of modifiers on a chart goes to phigros.tools, whatever their record without, with the play's stats. There the replay is judged again with the same rules, and counts on the chart's "
       },
       {
        "bold": true,
@@ -5075,6 +5090,14 @@
       },
       {
        "text": " checkbox shows that leaderboard in the game."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Sudden Death and Perfect change neither the chart nor the score, so they're left out of what a play ranks with: one with only them saves and ranks like a play without modifiers, and Hard Rock with Sudden Death ranks with Hard Rock."
       }
      ]
     },
@@ -10495,7 +10518,7 @@
        ],
        [
         {
-         "text": "a recorded play beat or tied the chart's record (with modifiers, or on a fan chart: the best of the player's replays with the same ones, of the same file)"
+         "text": "a recorded play beat or tied the chart's record (with modifiers it ranks with, or on a fan chart: the best of the player's replays with the same ones, of the same file)"
         }
        ],
        [
@@ -14988,6 +15011,88 @@
      "spans": [
       {
        "text": "What they're drawn in, and a level's plate."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.colour(hex)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A "
+      },
+      {
+       "code": true,
+       "text": "\"#rrggbb\""
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "\"#rrggbbaa\""
+      },
+      {
+       "text": " hex string as a colour."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "image.color = ui.colour(\"#f5f25b\")",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "hex"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Colour"
       }
      ]
     },
@@ -19516,14 +19621,21 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The frame rate Unity aims for ("
+       "text": "The frame rate Unity aims for. On iOS, where "
       },
       {
        "code": true,
        "text": "Application.targetFrameRate"
       },
       {
-       "text": " can't be read on iOS)."
+       "text": " can't be read, it's the screen's top refresh rate ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.refreshRate"
+      },
+      {
+       "text": "), what the game's asked rate is capped at there."
       }
      ]
     },
@@ -20074,6 +20186,130 @@
       {
        "code": true,
        "text": "UnityWebRequest\\|integer, string?"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.signed(method, path, body?, done?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.request"
+      },
+      {
+       "text": " signed as the player, so phigros.tools knows who asks. Signed requests go one at a time, in order, and wait the same without "
+      },
+      {
+       "code": true,
+       "text": "done"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.signed(\"PUT\", \"/api/fancharts/\" .. hash, text, function(status) print(status) end)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "method"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "path"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "body?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "done?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(status: integer, body: string)"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "integer?, string?"
       }
      ]
     },
@@ -20696,13 +20932,20 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Of a chart's replays, the best for each set of modifiers, by its bits."
+       "text": "Of a chart's replays, the best for each set of modifiers they rank with ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.modifiers.ranked"
+      },
+      {
+       "text": "), by its bits. Those ranking without any aren't in it."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local best = phigrospp.replay.bests(phigrospp.replay.list(id, \"IN\"))\nprint(best[0] and best[0].header.score) -- the best without modifiers",
+     "text": "local best = phigrospp.replay.bests(phigrospp.replay.list(id, \"IN\"))\nprint(best[16] and best[16].header.score) -- the best with Hard Rock",
      "lang": "lua"
     },
     {
@@ -22262,7 +22505,7 @@
        "text": "phigrospp.pausing()"
       },
       {
-       "text": " is false nor in the chapter 9 secret challenge, which the game never retries."
+       "text": " is false, once the song reached its end (its result screen is coming) nor in the chapter 9 secret challenge, which the game never retries."
       }
      ]
     },
@@ -23131,7 +23374,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Whether the song being played counts, false for a replay. A play with modifiers counts: it's recorded, and saves nothing either. Given false, it doesn't: not recorded, its result shows without saving."
+       "text": "Whether the song being played counts, false for a replay. A play with modifiers counts: it's recorded, and saves nothing unless it ranks without any ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.modifiers.ranked"
+      },
+      {
+       "text": "). Given false, it doesn't: not recorded, its result shows without saving."
       }
      ]
     },
@@ -23539,6 +23789,74 @@
         {
          "code": true,
          "text": "integer"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "mods"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "integer"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.modifiers.ranked(mods)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The modifiers a play ranks with: Sudden Death and Perfect change neither the chart nor the score, so a play with only them saves and ranks as one without."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.modifiers.ranked(16 | 32)) --> 16\nprint(phigrospp.modifiers.ranked(16384)) --> 0",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
         }
        ],
        []

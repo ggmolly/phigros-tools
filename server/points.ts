@@ -1,7 +1,7 @@
 import { and, desc, eq, gt, isNotNull, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { catalogSong, constantOf } from "../src/catalog";
-import { type ReplayHeader, totalOf } from "../src/coo";
+import { Mod, type ReplayHeader, totalOf } from "../src/coo";
 import { chartRks, pointsOf } from "../src/metrics";
 import { type PlayerProfile, statusOf } from "../src/plays";
 import { topics } from "../src/topics";
@@ -14,6 +14,10 @@ const { bests, fan_bests, fan_charts, fan_modded, fan_replays, fanText, modded, 
   t;
 
 type Paid = PlayerProfile["paid"][number];
+
+// the modifiers a play ranks with: Sudden Death and Perfect change neither the chart nor the score, so a play with
+// only them counts as one without, as `phigrospp.modifiers.ranked` in the game
+export const rankedMods = (mods: number) => mods & ~(Mod.SD | Mod.PF);
 
 // the fan charts that pay points: shown, and worth something
 export const paying = and(eq(fan_charts.hidden, false), gt(fan_charts.worth, 0));
@@ -182,7 +186,8 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
       fan: chart,
     })),
     ...sharpest.flatMap((play) => {
-      const factor = play.mods ? factors.get(`${play.song}\t${play.level}\t${play.mods}`) : 1;
+      const mods = rankedMods(play.mods);
+      const factor = mods ? factors.get(`${play.song}\t${play.level}\t${mods}`) : 1;
       return factor
         ? [
             {
@@ -195,7 +200,8 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
     }),
     ...sharpestFans.flatMap((play) => {
       const { chart } = play;
-      const factor = play.header.mods ? factors.get(`${chart.board}\t${play.header.mods}`) : 1;
+      const mods = rankedMods(play.header.mods);
+      const factor = mods ? factors.get(`${chart.board}\t${mods}`) : 1;
       return factor
         ? [
             {

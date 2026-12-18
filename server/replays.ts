@@ -16,7 +16,7 @@ import { db, type Tx, taking } from "./db";
 import { chartOf, known } from "./game";
 import { likeEscape } from "./page";
 import { fold, NAME, setRks } from "./players";
-import { updatePoints } from "./points";
+import { rankedMods, updatePoints } from "./points";
 import * as t from "./schema";
 
 export const REPLAY_DIR = "./data/replays";
@@ -168,15 +168,16 @@ export async function addReplay(
     .onConflictDoNothing();
 }
 
-// a replay with modifiers is no game record, so it only counts on the modded board and for points, `factor` being
-// what its modifiers make of the chart's worth
+// a replay with modifiers it ranks with is no game record, so it only counts on the modded board and for points,
+// `factor` being what its modifiers make of the chart's worth
 export async function countReplay(
   tx: Tx,
   { sha256, key, song, level }: { sha256: string; key: Uint8Array; song: string; level: string },
   header: ReplayHeader,
   factor: number,
 ) {
-  const { score, accuracy, mods } = header;
+  const { score, accuracy } = header;
+  const mods = rankedMods(header.mods);
   const best = { key, song, level, accuracy, sha256, fc: header.bad + header.miss === 0 };
   const played = header.date * 1000;
   if (mods) {
