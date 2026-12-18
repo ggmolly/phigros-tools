@@ -48,7 +48,7 @@ export function Overview({
   const t = useT();
   const ranking = calculateRanking(document);
   const unknown = unknownSongIds(document.songs.map((song) => song.songId));
-  const { chartKey, setChartKey, credential } = useSave();
+  const { chartKey, setChartKey, account } = useSave();
   const [accuracy, setAccuracy] = useState("100.00");
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
@@ -98,8 +98,8 @@ export function Overview({
             </div>
           </div>
           <TopPlays profile={profile} />
-          {credential?.signer ? (
-            <OwnFavourites credential={credential} profile={profile} />
+          {account ? (
+            <OwnFavourites profile={profile} />
           ) : (
             !!profile.favourites?.length && (
               <FavouritesPanel player={profile.player.id} songs={profile.favourites} />

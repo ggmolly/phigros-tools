@@ -156,7 +156,7 @@ function SongPage() {
   const song = catalogSong(id)!; // the loader 404s unknown IDs
   const { stats, tops } = Route.useLoaderData();
   const charts = chartsOf(song, stats);
-  const { loaded, credential } = useSave();
+  const { loaded, account } = useSave();
   const t = useT();
   return (
     <Page>
@@ -164,9 +164,7 @@ function SongPage() {
       <div className="song-layout">
         <div className="song-main">
           <SongHero song={song}>
-            {credential && (
-              <FavouriteStar key={credential.playerId} credential={credential} song={song.id} />
-            )}
+            {account && <FavouriteStar key={account} song={song.id} />}
           </SongHero>
           <SongLinks
             heading={t.song.moreFrom(song.chapter)}

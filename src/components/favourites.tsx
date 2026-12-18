@@ -5,21 +5,17 @@ import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
 import type { PlayerProfile } from "../plays";
 import { useSave } from "../save-context";
-import type { Credential } from "../store";
 import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { Switch } from "./primitives";
 import { GalleryCard, SongTable } from "./song-table";
 
-export function useFavourites(credential: Credential | undefined) {
-  const { fail } = useSave();
+export function useFavourites() {
+  const { account, credential, home, fail } = useSave();
   const signer = credential?.signer;
   const live = useLiveData<string[] | undefined>(
-    credential && {
-      path: "/api/favourites",
-      topics: [topics.favourites(credential.playerId)],
-    },
-    undefined,
+    !!account && { path: "/api/favourites", topics: [topics.favourites(account)] },
+    home?.id === account ? home?.favourites : undefined,
   );
   // a change shows until the server pushes the list again (a push makes `base` stale) or refuses it
   const [local, setLocal] = useState<{ base: typeof live; songs: string[] }>();
@@ -106,22 +102,18 @@ export function FavouritesPanel({
 }
 
 // the player's own, with the switch showing them to others or not
-export function OwnFavourites({
-  credential,
-  profile,
-}: {
-  credential: Credential;
-  profile: PlayerProfile;
-}) {
+export function OwnFavourites({ profile }: { profile: PlayerProfile }) {
   const t = useT();
-  const { fail } = useSave();
-  const { songs } = useFavourites(credential);
+  const { credential, fail } = useSave();
+  const { songs } = useFavourites();
   // a change shows until the profile comes back with it
   const [local, setLocal] = useState<{ base: PlayerProfile; shown: boolean }>();
   const shown = local?.base === profile ? local.shown : profile.favourites !== null;
-  const { signer } = credential;
-  if (!songs || !signer) return null;
+  if (!songs) return null;
   const show = (on: boolean) => {
+    // the key is read from storage a moment after the page renders
+    const signer = credential?.signer;
+    if (!signer) return;
     setLocal({ base: profile, shown: on });
     void import("../favourites")
       .then((api) => api.hideFavourites(signer, !on))
@@ -141,9 +133,9 @@ export function OwnFavourites({
   );
 }
 
-export function FavouriteStar({ credential, song }: { credential: Credential; song: string }) {
+export function FavouriteStar({ song }: { song: string }) {
   const t = useT();
-  const { songs, star } = useFavourites(credential);
+  const { songs, star } = useFavourites();
   if (!songs) return null;
   const on = songs.includes(song);
   return (

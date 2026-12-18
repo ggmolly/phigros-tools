@@ -7,6 +7,8 @@ export interface Home {
   id: string;
   profile: PlayerProfile;
   document?: SaveDocumentV1;
+  // their own, hidden or not, so the page renders with them
+  favourites: string[];
 }
 
 export const HOME_PATH = "/api/home";
