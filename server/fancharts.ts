@@ -47,7 +47,7 @@ import { ffmpeg } from "./media";
 import { likeEscape } from "./page";
 import { files, manifest, paths } from "./pez";
 import { clean, fold, NAME } from "./players";
-import { updatePoints } from "./points";
+import { rankedMods, updatePoints } from "./points";
 import { announce } from "./queue";
 import { byTiming, PASSED, sharper, told } from "./replays";
 import {
@@ -798,8 +798,8 @@ export async function countFan(
     .limit(PASSED);
 }
 
-// a verified replay with modifiers is the player's best on the board with them when its total beats the one they
-// had. `factor` is what the modifiers make of the chart's worth
+// a verified replay with modifiers it ranks with is the player's best on the board with them when its total beats the
+// one they had. `factor` is what the modifiers make of the chart's worth
 export async function countFanModded(
   tx: Tx,
   { sha256, key }: { sha256: string; key: Uint8Array },
@@ -807,15 +807,16 @@ export async function countFanModded(
   header: ReplayHeader,
   factor: number,
 ) {
+  const mods = rankedMods(header.mods);
   await tx
     .insert(fan_modded)
     .values({
       key,
       board,
       sha256,
-      mods: header.mods,
+      mods,
       factor,
-      score: totalOf(header.score, header.mods),
+      score: totalOf(header.score, mods),
       accuracy: header.accuracy,
       fc: header.bad + header.miss === 0,
       played: header.date * 1000,

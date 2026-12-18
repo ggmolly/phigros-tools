@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { catalogManifest, gameSongId } from "../src/catalog";
 import {
   createJudge,
@@ -37,7 +38,7 @@ import { refreshIos } from "./ios";
 import { flush, log } from "./log";
 import { refreshMods } from "./mods";
 import { playerId } from "./players";
-import { repoint, updatePoints } from "./points";
+import { rankedMods, repoint, updatePoints } from "./points";
 import { addAchievement, snapshotHistory, snapshotSeen } from "./profiles";
 import {
   announce,
@@ -56,7 +57,7 @@ import {
 } from "./queue";
 import { latest } from "./releases";
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
-import { fan_replays, match_plays, modded, players, replays } from "./schema";
+import { fan_modded, fan_replays, match_plays, modded, players, replays } from "./schema";
 import { addTotals } from "./tell";
 import { bytesOf, offsetBins, replayTouches, touchGrid } from "./touches";
 
@@ -123,7 +124,7 @@ const chartFile = (song: string, level: string, header: ReplayHeader) =>
 
 // what a verified replay's modifiers make of its chart's worth in points
 const factorOn = (chart: string, header: ReplayHeader) =>
-  header.mods ? factorOf(readFileSync(chart), header) : 1;
+  rankedMods(header.mods) ? factorOf(readFileSync(chart), header) : 1;
 
 // a replay of a chart of the game, played again by `play` on its file. returns a string when it can't be judged yet
 function replay(
@@ -245,8 +246,9 @@ async function verifyFan(sha256: string) {
       .returning({ sha256: fan_replays.sha256 });
     if (!settled.length || !same) return { beaten: [], moved: false };
     // a play with modifiers ranks among those with modifiers, where nobody hears they were passed
-    if (header.mods) await countFanModded(tx, row, board, header, factor);
-    const beaten = header.mods ? [] : await countFan(tx, row, board, header);
+    const ranked = rankedMods(header.mods);
+    if (ranked) await countFanModded(tx, row, board, header, factor);
+    const beaten = ranked ? [] : await countFan(tx, row, board, header);
     return { beaten, moved: await updatePoints(tx, row.key) };
   });
   const { site, chart, id: song, difficulty: level, score, hash: file } = header;
@@ -492,8 +494,48 @@ async function refactor() {
   }
 }
 
+// the modded bests kept before Sudden Death and Perfect stopped counting as modifiers count again without them
+async function rerank() {
+  const unranked = (mods: AnyPgColumn) => sql`${mods} & ${Mod.SD | Mod.PF} <> 0`;
+  const rows = await db
+    .select({
+      sha256: modded.sha256,
+      key: modded.key,
+      song: modded.song,
+      level: modded.level,
+      factor: modded.factor,
+    })
+    .from(modded)
+    .where(and(unranked(modded.mods), isNotNull(modded.factor)));
+  for (const row of rows)
+    await db.transaction(async (tx) => {
+      await lock(tx, row.key);
+      await tx.delete(modded).where(eq(modded.sha256, row.sha256));
+      await countReplay(tx, row, read(row.sha256).header, row.factor!);
+    });
+  const fans = await db
+    .select({
+      sha256: fan_modded.sha256,
+      key: fan_modded.key,
+      board: fan_modded.board,
+      factor: fan_modded.factor,
+    })
+    .from(fan_modded)
+    .where(unranked(fan_modded.mods));
+  for (const row of fans)
+    await db.transaction(async (tx) => {
+      await lock(tx, row.key);
+      await tx.delete(fan_modded).where(eq(fan_modded.sha256, row.sha256));
+      const { header } = read(row.sha256);
+      if (rankedMods(header.mods)) await countFanModded(tx, row, row.board, header, row.factor);
+      else await countFan(tx, row, row.board, header);
+      await updatePoints(tx, row.key);
+    });
+  if (rows.length + fans.length) log.info("modded.reranked", { count: rows.length + fans.length });
+}
+
 // a game update changes constants, a published chapter its difficulties
-const rerate = follow("points", () => reworth().then(refactor).then(repoint));
+const rerate = follow("points", () => reworth().then(refactor).then(rerank).then(repoint));
 followGame(() => {
   void redrain(() => true);
   void rerate();
