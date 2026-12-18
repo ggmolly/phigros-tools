@@ -23,7 +23,6 @@ import { useFavourites } from "../components/favourites";
 import { DifficultyFilter, Select, Switch } from "../components/primitives";
 import { GalleryCard, SongTable, ViewToggle } from "../components/song-table";
 import { useFormat, useT } from "../i18n";
-import { useSave } from "../save-context";
 import {
   breadcrumbs,
   chartsImage,
@@ -125,8 +124,7 @@ function ChartsPage() {
     void navigate({ search: (prev) => ({ ...prev, [key]: value || undefined }), replace: true });
   const [difficulty, setDifficulty] = useState("");
   const [onlyFavourites, setOnlyFavourites] = useState(false);
-  const { credential } = useSave();
-  const { songs: favourites } = useFavourites(credential);
+  const { songs: favourites } = useFavourites();
   const t = useT();
   const format = useFormat();
   const query = searchFold(search);
