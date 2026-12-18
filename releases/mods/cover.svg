@@ -10,7 +10,7 @@
 <g transform="rotate(-6 800 520)"><rect x="-200" y="514" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="518" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
 <image href="public/player/drag.png" x="980" y="75.0" width="230" height="14.0" transform="rotate(-6 1095.0 82)"/>
 <image href="public/player/tap.png" x="110" y="748.4" width="230" height="23.3" transform="rotate(-6 225.0 760)"/>
-<text x="300.0" y="168.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >Mods</text>
+<text x="300.0" y="168.0" font-size="60" font-weight="500" fill="#fff" text-anchor="start" >Mods</text>
 <polygon points="289.0,212.0 1009.0,212.0 982.0,320.0 262.0,320.0" fill="#000" opacity=".8"/>
 <clipPath id="cut1"><polygon points="289.0,212.0 481.0,212.0 454.0,320.0 262.0,320.0" /></clipPath><image href="releases/mods/hit-bursts.jpg" x="262.0" y="212.0" width="219.0" height="108.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />
 <text x="508.0" y="260.0" font-size="37" font-weight="500" fill="#fff" text-anchor="start" >Hit bursts</text>

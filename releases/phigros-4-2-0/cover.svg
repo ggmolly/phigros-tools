@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.62"/><stop offset="1" stop-color="#05070d" stop-opacity="0.86"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/ATHAZA.LeaF.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(4.153112072839578 800 752.6749593214922)"><rect x="-200" y="746.6749593214922" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="750.6749593214922" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/tap.png" x="1160" y="97.9" width="240" height="24.3" transform="rotate(4.153112072839578 1280.0 110)"/>
+<image href="public/player/drag.png" x="120" y="793.3" width="220" height="13.3" transform="rotate(4.153112072839578 230.0 800)"/>
+<text x="64" y="270" font-size="72" font-weight="500" fill="#fff">Runs on the latest game</text>
+<polygon points="121.5,380 481.5,380 456.5,480 96.5,480" fill="#000" opacity=".8"/>
+<text x="136.5" y="443" font-size="38" font-weight="400" fill="#fff">Google Play</text>
+<polygon points="481.5,380 781.5,380 756.5,480 456.5,480" fill="#fff"/>
+<text x="618.5" y="448" font-size="52" font-weight="600" fill="#0b0613" text-anchor="middle">4.2.0</text>
+<polygon points="89,510 449,510 424,610 64,610" fill="#000" opacity=".8"/>
+<text x="104" y="573" font-size="38" font-weight="400" fill="#fff">App Store</text>
+<polygon points="449,510 749,510 724,610 424,610" fill="#fff"/>
+<text x="586" y="578" font-size="52" font-weight="600" fill="#0b0613" text-anchor="middle">4.2.0</text>
+</svg>

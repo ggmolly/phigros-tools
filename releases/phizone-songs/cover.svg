@@ -25,7 +25,7 @@
 <line x1="766" y1="180" x2="752" y2="236" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
 <circle cx="681" cy="189" r="13" fill="none" stroke="#8fdcff" stroke-width="3.5"/><line x1="691" y1="199" x2="701" y2="209" stroke="#8fdcff" stroke-width="3.5"/>
 <polygon points="229.0,372.0 789.0,372.0 750.0,528.0 190.0,528.0" fill="#000" opacity=".78"/>
-<text x="276.0" y="448.0" font-size="42" font-weight="500" fill="#fff" text-anchor="start" >Khronostasis Katharsis</text>
+<text x="276.0" y="448.0" font-size="40" font-weight="500" fill="#fff" text-anchor="start" >Khronostasis Katharsis</text>
 <text x="268.0" y="492.0" font-size="26" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".7">Halv</text>
 <polygon points="769.0,360.0 937.0,360.0 892.0,540.0 724.0,540.0" fill="#fff"/>
 <text x="830.0" y="464.0" font-size="78" font-weight="600" fill="#0b0613" text-anchor="middle" >14</text>

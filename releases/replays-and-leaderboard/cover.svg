@@ -10,7 +10,7 @@
 <g transform="rotate(-5 800 640)"><rect x="-200" y="634" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="638" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
 <image href="public/player/flick.png" x="520" y="61.7" width="240" height="48.5" transform="rotate(-5 640.0 86)"/>
 <image href="public/player/tap.png" x="1150" y="808.4" width="230" height="23.3" transform="rotate(-5 1265.0 820)"/>
-<text x="300.0" y="170.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >Leaderboard</text>
+<text x="300.0" y="170.0" font-size="60" font-weight="500" fill="#fff" text-anchor="start" >Leaderboard</text>
 <polygon points="289.5,214.0 849.5,214.0 828.0,300.0 268.0,300.0" fill="#000" opacity=".8"/>
 <text x="328.0" y="271.0" font-size="36" font-weight="500" fill="#f5f25b" text-anchor="middle" >1</text>
 <clipPath id="cut1"><polygon points="379.0,227.0 439.0,227.0 424.0,287.0 364.0,287.0" /></clipPath><image href="data/game/avatars/Credits.avif" x="364.0" y="227.0" width="75.0" height="60.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />

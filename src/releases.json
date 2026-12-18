@@ -1,5 +1,125 @@
 [
  {
+  "slug": "phigros-4-2-0",
+  "title": "Phigros++ runs on Phigros 4.2.0",
+  "date": "2026-12-18",
+  "phigrospp": "1.9.3",
+  "installer": true,
+  "summary": "Phigros++ runs on Phigros 4.2.0, the newest game on both Google Play and the App Store, with the three new songs of the Rizline chapter.",
+  "shown": {
+   "poster": "ebb3890e83cb.jpg",
+   "small": "ebb3890e83cb-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ runs on Phigros 4.2.0, the newest game on both Google Play and the App Store, with the three new songs of the "
+     },
+     {
+      "link": "https://phigros.tools/charts/chapters/chapter-ex-rizline",
+      "text": "Rizline chapter"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "poster": "ebb3890e83cb.jpg",
+    "small": "ebb3890e83cb-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "On Android"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Update Phigros to 4.2.0 from the Play Store, then open the Phigros++ installer and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros 4.0.1.2, 4.1.0 and 4.1.0.1 keep running Phigros++ if you haven't updated the game yet."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "On iPhone and iPad"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Patch your decrypted copy of Phigros 4.2.0 on the "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "Phigros++ page"
+     },
+     {
+      "text": ", then install the new "
+     },
+     {
+      "code": true,
+      "text": "Phigros++.ipa"
+     },
+     {
+      "text": " with SideStore or AltStore as before."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros 4.0.3, 4.0.4 and 4.0.5 keep running Phigros++ if you haven't updated the game yet."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "discord-status",
   "title": "Show what you play on Discord",
   "date": "2026-12-14",
@@ -7,8 +127,8 @@
   "installer": true,
   "summary": "Phigros++ 1.7.0 shows on your Discord profile what you're playing, with the song's cover and the time left, and lets your friends open the chart, watch your room or visit your profile on phigros.tools from there.",
   "shown": {
-   "poster": "aca4ef1b8eb7.jpg",
-   "small": "aca4ef1b8eb7-704.jpg",
+   "poster": "96753e30eb0a.jpg",
+   "small": "96753e30eb0a-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -24,8 +144,8 @@
     ]
    },
    {
-    "poster": "aca4ef1b8eb7.jpg",
-    "small": "aca4ef1b8eb7-704.jpg",
+    "poster": "96753e30eb0a.jpg",
+    "small": "96753e30eb0a-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -193,8 +313,8 @@
   "installer": true,
   "summary": "Phigros++ 1.6.0 gives the chart editor everything a Phira chart holds: event layers, line parents and images, fake notes, shader effects and videos, opened from and exported to .pez. Players are also ranked by points, which count the game's charts and fan charts together.",
   "shown": {
-   "poster": "94d95fc92c70.jpg",
-   "small": "94d95fc92c70-704.jpg",
+   "poster": "26bb999d1e94.jpg",
+   "small": "26bb999d1e94-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -217,8 +337,8 @@
     ]
    },
    {
-    "poster": "94d95fc92c70.jpg",
-    "small": "94d95fc92c70-704.jpg",
+    "poster": "26bb999d1e94.jpg",
+    "small": "26bb999d1e94-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -692,8 +812,8 @@
   "installer": true,
   "summary": "Phigros++ 1.5.0 lists Phira's charts next to PhiZone's and plays them the way Phira does, with their shaders, videos, GIFs and drawn lines. Every fan chart gets a leaderboard on phigros.tools, can be played in rooms, watched, sent as a challenge and starred, and three new chapters bring back the game's removed, April Fools and pre-rework charts. Under it all, the native side of Phigros++ was rewritten and shares its code with phigros.tools.",
   "shown": {
-   "poster": "f0e5f51fa013.jpg",
-   "small": "f0e5f51fa013-704.jpg",
+   "poster": "87d4887f6cb4.jpg",
+   "small": "87d4887f6cb4-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -716,8 +836,8 @@
     ]
    },
    {
-    "poster": "f0e5f51fa013.jpg",
-    "small": "f0e5f51fa013-704.jpg",
+    "poster": "87d4887f6cb4.jpg",
+    "small": "87d4887f6cb4-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -2394,8 +2514,8 @@
   "installer": true,
   "summary": "After a new best, you can send your replay to a friend as a challenge: they play the same chart with the same modifiers, and you both hear who came out ahead. You also hear when someone beats one of your bests, and can watch how they did it.",
   "shown": {
-   "poster": "4b9869959856.jpg",
-   "small": "4b9869959856-704.jpg",
+   "poster": "7e47acb64264.jpg",
+   "small": "7e47acb64264-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -2411,8 +2531,8 @@
     ]
    },
    {
-    "poster": "4b9869959856.jpg",
-    "small": "4b9869959856-704.jpg",
+    "poster": "7e47acb64264.jpg",
+    "small": "7e47acb64264-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -3328,8 +3448,8 @@
   "installer": true,
   "summary": "Phigros++ 1.2.0 reads the songs of PhiZone's charts itself instead of leaving them to the system. They now play on iPhone and iPad, where they never loaded, and load about twenty times faster on Android.",
   "shown": {
-   "poster": "5ec0da076c16.jpg",
-   "small": "5ec0da076c16-704.jpg",
+   "poster": "452588be2cb0.jpg",
+   "small": "452588be2cb0-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -3345,8 +3465,8 @@
     ]
    },
    {
-    "poster": "5ec0da076c16.jpg",
-    "small": "5ec0da076c16-704.jpg",
+    "poster": "452588be2cb0.jpg",
+    "small": "452588be2cb0-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -3531,8 +3651,8 @@
   "phigrospp": "1.1.0",
   "summary": "Phigros++ 1.1.0 brings the charts players share on PhiZone into the game: find one, download it and play it from a chapter of its own.",
   "shown": {
-   "poster": "85fe889e4921.jpg",
-   "small": "85fe889e4921-704.jpg",
+   "poster": "ae89e8cbf5af.jpg",
+   "small": "ae89e8cbf5af-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -3555,8 +3675,8 @@
     ]
    },
    {
-    "poster": "85fe889e4921.jpg",
-    "small": "85fe889e4921-704.jpg",
+    "poster": "ae89e8cbf5af.jpg",
+    "small": "ae89e8cbf5af-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -3829,8 +3949,8 @@
   "phigrospp": "1.0.1",
   "summary": "Phigros++ 1.0.1 lets you pick where your updates come from: stay on Stable, or switch to Beta to get the next version while it's still being tested.",
   "shown": {
-   "poster": "91b433efb31b.jpg",
-   "small": "91b433efb31b-704.jpg",
+   "poster": "97f3b917f501.jpg",
+   "small": "97f3b917f501-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -3846,8 +3966,8 @@
     ]
    },
    {
-    "poster": "91b433efb31b.jpg",
-    "small": "91b433efb31b-704.jpg",
+    "poster": "97f3b917f501.jpg",
+    "small": "97f3b917f501-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -4029,8 +4149,8 @@
   "installer": true,
   "summary": "Phigros++ 1.0.0 comes with a chart editor: make a chart for any song file in the game or on phigros.tools, and pair the two to work on the same chart on both screens at once. It is also the first release that isn't a beta.",
   "shown": {
-   "poster": "12178f2daa39.jpg",
-   "small": "12178f2daa39-704.jpg",
+   "poster": "9e28eceb42c4.jpg",
+   "small": "9e28eceb42c4-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -4046,8 +4166,8 @@
     ]
    },
    {
-    "poster": "12178f2daa39.jpg",
-    "small": "12178f2daa39-704.jpg",
+    "poster": "9e28eceb42c4.jpg",
+    "small": "9e28eceb42c4-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -4495,10 +4615,11 @@
   "title": "Phigros++ runs on Phigros 4.1.0.1",
   "date": "2026-11-27",
   "phigrospp": "0.5.0-beta.2",
+  "installer": true,
   "summary": "Phigros++ runs on the newest Phigros from both stores: 4.1.0.1 on Google Play and 4.0.5 on the App Store, which is the same game.",
   "shown": {
-   "poster": "e88744c8bf2c.jpg",
-   "small": "e88744c8bf2c-704.jpg",
+   "poster": "a415ba11a9c6.jpg",
+   "small": "a415ba11a9c6-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -4514,8 +4635,8 @@
     ]
    },
    {
-    "poster": "e88744c8bf2c.jpg",
-    "small": "e88744c8bf2c-704.jpg",
+    "poster": "a415ba11a9c6.jpg",
+    "small": "a415ba11a9c6-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -4609,8 +4730,8 @@
   "phigrospp": "0.4.0-beta.1",
   "summary": "On iPhone and iPad, this update needs the game patched again: if you updated in the game, Phigros++ is gone until you patch it on the Phigros++ page. On Android, it updates in the game as usual.",
   "shown": {
-   "poster": "b25069e0fad1.jpg",
-   "small": "b25069e0fad1-704.jpg",
+   "poster": "6e2aa1b4b25e.jpg",
+   "small": "6e2aa1b4b25e-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -4633,8 +4754,8 @@
     ]
    },
    {
-    "poster": "b25069e0fad1.jpg",
-    "small": "b25069e0fad1-704.jpg",
+    "poster": "6e2aa1b4b25e.jpg",
+    "small": "6e2aa1b4b25e-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -4728,8 +4849,8 @@
   "phigrospp": "0.3.0-beta.14",
   "summary": "Your friends now show in the game with the chart they are on, and a tap watches their play live. Rooms also keep a queue of charts that anyone can add to.",
   "shown": {
-   "poster": "c789cedba9bb.jpg",
-   "small": "c789cedba9bb-704.jpg",
+   "poster": "6f3df448e2b1.jpg",
+   "small": "6f3df448e2b1-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -4745,8 +4866,8 @@
     ]
    },
    {
-    "poster": "c789cedba9bb.jpg",
-    "small": "c789cedba9bb-704.jpg",
+    "poster": "6f3df448e2b1.jpg",
+    "small": "6f3df448e2b1-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -4956,8 +5077,8 @@
   "installer": true,
   "summary": "Phigros++ now runs on iOS, with everything it has on Android. phigros.tools patches your copy of the game in your browser, and nothing is uploaded.",
   "shown": {
-   "poster": "9ad890d7b276.jpg",
-   "small": "9ad890d7b276-704.jpg",
+   "poster": "1b5ce5cde219.jpg",
+   "small": "1b5ce5cde219-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -4973,8 +5094,8 @@
     ]
    },
    {
-    "poster": "9ad890d7b276.jpg",
-    "small": "9ad890d7b276-704.jpg",
+    "poster": "1b5ce5cde219.jpg",
+    "small": "1b5ce5cde219-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -5050,8 +5171,8 @@
   "phigrospp": "0.3.0-beta.7",
   "summary": "Everyone in a room plays the same chart at the same time, with each other's scores on screen as the song goes.",
   "shown": {
-   "poster": "c2939a3b4d51.jpg",
-   "small": "c2939a3b4d51-704.jpg",
+   "poster": "ca1ae60c3a3a.jpg",
+   "small": "ca1ae60c3a3a-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -5067,8 +5188,8 @@
     ]
    },
    {
-    "poster": "c2939a3b4d51.jpg",
-    "small": "c2939a3b4d51-704.jpg",
+    "poster": "ca1ae60c3a3a.jpg",
+    "small": "ca1ae60c3a3a-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -5198,8 +5319,8 @@
   "phigrospp": "0.3.0-beta.6",
   "summary": "Play any chart easier, harder, faster or in the dark. A Modifiers switch on the song list opens nine of them, each with what it gives the score.",
   "shown": {
-   "poster": "e3eb338f8e74.jpg",
-   "small": "e3eb338f8e74-704.jpg",
+   "poster": "09b54c58bddf.jpg",
+   "small": "09b54c58bddf-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -5215,8 +5336,8 @@
     ]
    },
    {
-    "poster": "e3eb338f8e74.jpg",
-    "small": "e3eb338f8e74-704.jpg",
+    "poster": "09b54c58bddf.jpg",
+    "small": "09b54c58bddf-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -5393,8 +5514,8 @@
   "phigrospp": "0.3.0-beta.5",
   "summary": "Restarting a song no longer goes through a loading screen: it starts again where you are. The HUD also counts your judgements under the combo.",
   "shown": {
-   "poster": "5866454b69e3.jpg",
-   "small": "5866454b69e3-704.jpg",
+   "poster": "9ca6099ff156.jpg",
+   "small": "9ca6099ff156-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -5410,8 +5531,8 @@
     ]
    },
    {
-    "poster": "5866454b69e3.jpg",
-    "small": "5866454b69e3-704.jpg",
+    "poster": "9ca6099ff156.jpg",
+    "small": "9ca6099ff156-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -5542,8 +5663,8 @@
   "installer": true,
   "summary": "The settings have a Mods tab: the mods players published, each with what it shows and what it does, installed and updated with one tap.",
   "shown": {
-   "poster": "db313e2a0ace.jpg",
-   "small": "db313e2a0ace-704.jpg",
+   "poster": "a81349f421f1.jpg",
+   "small": "a81349f421f1-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -5559,8 +5680,8 @@
     ]
    },
    {
-    "poster": "db313e2a0ace.jpg",
-    "small": "db313e2a0ace-704.jpg",
+    "poster": "a81349f421f1.jpg",
+    "small": "a81349f421f1-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -5702,8 +5823,8 @@
   "phigrospp": "0.1.0-beta.7",
   "summary": "Every play is recorded and can be watched again, yours and the 50 best of each chart on phigros.tools. A trophy on the chapter screen opens the players ranked by RKS.",
   "shown": {
-   "poster": "b2970aed2971.jpg",
-   "small": "b2970aed2971-704.jpg",
+   "poster": "ba6608d82499.jpg",
+   "small": "ba6608d82499-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -5719,8 +5840,8 @@
     ]
    },
    {
-    "poster": "b2970aed2971.jpg",
-    "small": "b2970aed2971-704.jpg",
+    "poster": "ba6608d82499.jpg",
+    "small": "ba6608d82499-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -5833,8 +5954,8 @@
   "phigrospp": "0.1.0-beta.4",
   "summary": "Turn on Sync to phigros.tools in the game's Profile settings and your save, records and replays follow you to phigros.tools, under your Phigros name and a number of your own.",
   "shown": {
-   "poster": "b6c8a50b148e.jpg",
-   "small": "b6c8a50b148e-704.jpg",
+   "poster": "71f8f04f674f.jpg",
+   "small": "71f8f04f674f-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -5864,8 +5985,8 @@
     ]
    },
    {
-    "poster": "b6c8a50b148e.jpg",
-    "small": "b6c8a50b148e-704.jpg",
+    "poster": "71f8f04f674f.jpg",
+    "small": "71f8f04f674f-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
