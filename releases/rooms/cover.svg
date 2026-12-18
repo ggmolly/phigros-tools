@@ -10,7 +10,7 @@
 <g transform="rotate(-6 800 690)"><rect x="-200" y="684" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="688" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
 <image href="public/player/tap.png" x="640" y="57.9" width="240" height="24.3" transform="rotate(-6 760.0 70)"/>
 <image href="public/player/drag.png" x="1180" y="829.3" width="220" height="13.3" transform="rotate(-6 1290.0 836)"/>
-<text x="300.0" y="170.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >Late night charts</text>
+<text x="300.0" y="170.0" font-size="60" font-weight="500" fill="#fff" text-anchor="start" >Late night charts</text>
 <polygon points="290.0,214.0 930.0,214.0 908.0,302.0 268.0,302.0" fill="#000" opacity=".8"/>
 <polygon points="290.0,214.0 905.8,214.0 883.8,302.0 268.0,302.0" fill="#8fdcff" opacity=".16"/>
 <polygon points="298.0,272 294.0,248 306.0,258 315.0,242 324.0,258 336.0,248 332.0,272" fill="#f5c94a"/>

@@ -9,7 +9,7 @@
 <rect width="1600" height="900" fill="url(#shade)"/>
 <g transform="rotate(-6 800 730)"><rect x="-200" y="724" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="728" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
 <image href="public/player/flick.png" x="1150" y="67.7" width="240" height="48.5" transform="rotate(-6 1270.0 92)"/>
-<text x="300.0" y="170.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >My charts</text>
+<text x="300.0" y="170.0" font-size="60" font-weight="500" fill="#fff" text-anchor="start" >My charts</text>
 <polygon points="358.0,214.0 998.0,214.0 902.0,598.0 262.0,598.0" fill="#000" opacity=".86"/>
 <rect x="270.0" y="565.25" width="640" height="1.5" fill="#5b86e0" opacity="0.7"/>
 <rect x="278.0" y="533.25" width="640" height="1.5" fill="#d0584f" opacity="0.7"/>
@@ -51,7 +51,7 @@
 <text x="1112.0" y="414.0" font-size="150" font-weight="600" fill="#8fdcff" text-anchor="middle" >A</text>
 <text x="1216.0" y="334.0" font-size="24" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".85">This is window A</text>
 <text x="1216.0" y="396.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >Type the PIN</text>
-<text x="938.5" y="574.0" font-size="30" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".9">Pair with a browser</text>
+<text x="1198.5" y="648.0" font-size="26" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".9">Pair with a browser</text>
 <polygon points="1224.5,508.0 1464.5,508.0 1438.5,612.0 1198.5,612.0" fill="#fff"/>
 <text x="1331.5" y="581.0" font-size="60" font-weight="600" fill="#0b0613" text-anchor="middle" letter-spacing="6">4821</text>
 </svg>

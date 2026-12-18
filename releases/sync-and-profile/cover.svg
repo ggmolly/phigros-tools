@@ -10,7 +10,7 @@
 <g transform="rotate(-7 800 600)"><rect x="-200" y="594" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="598" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
 <image href="public/player/tap.png" x="1180" y="83.9" width="240" height="24.3" transform="rotate(-7 1300.0 96)"/>
 <image href="public/player/drag.png" x="120" y="763.3" width="220" height="13.3" transform="rotate(-7 230.0 770)"/>
-<text x="318.0" y="168.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >My Profile</text>
+<text x="318.0" y="168.0" font-size="60" font-weight="500" fill="#fff" text-anchor="start" >My Profile</text>
 <polygon points="319.5,206.0 939.5,206.0 902.0,356.0 282.0,356.0" fill="#000" opacity=".86"/>
 <clipPath id="cut1"><polygon points="319.5,206.0 469.5,206.0 432.0,356.0 282.0,356.0" /></clipPath><image href="data/game/avatars/云女孩.avif" x="282.0" y="206.0" width="187.5" height="150.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />
 <text x="494.0" y="278.0" font-size="54" font-weight="500" fill="#fff" text-anchor="start" >Lumi<tspan dx="8" font-size="28" fill-opacity=".5">#0042</tspan></text>

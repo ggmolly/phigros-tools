@@ -15,7 +15,7 @@
 </g>
 <image href="public/player/flick.png" x="1210" y="66" width="240" height="48.5" transform="rotate(-6 1330 90)"/>
 <image href="public/player/tap.png" x="90" y="790" width="220" height="22.2" transform="rotate(-6 200 801)"/>
-<text x="300" y="168" font-size="60" font-weight="300" fill="#fff" text-anchor="start">Fan charts</text>
+<text x="300" y="168" font-size="60" font-weight="500" fill="#fff" text-anchor="start">Fan charts</text>
 <polygon points="640,124 760,124 746,180 626,180" fill="#fff"/>
 <text x="693" y="161" font-size="26" font-weight="500" fill="#0b0613" text-anchor="middle">Both</text>
 <polygon points="768,124 908,124 894,180 754,180" fill="#fff" opacity=".16"/>

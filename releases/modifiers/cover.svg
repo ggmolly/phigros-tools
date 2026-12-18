@@ -10,7 +10,7 @@
 <g transform="rotate(-6 800 650)"><rect x="-200" y="644" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="648" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
 <image href="public/player/flick.png" x="1150" y="71.7" width="240" height="48.5" transform="rotate(-6 1270.0 96)"/>
 <image href="public/player/tap.png" x="110" y="778.4" width="230" height="23.3" transform="rotate(-6 225.0 790)"/>
-<text x="300.0" y="170.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >Modifiers</text>
+<text x="300.0" y="170.0" font-size="60" font-weight="500" fill="#fff" text-anchor="start" >Modifiers</text>
 <polygon points="304.0,220.0 494.0,220.0 452.0,388.0 262.0,388.0" fill="#000" opacity=".82"/>
 <text x="378.0" y="296.0" font-size="62" font-weight="600" fill="#9dff7a" text-anchor="middle" >EZ</text>
 <text x="369.0" y="336.0" font-size="23" font-weight="500" fill="#fff" text-anchor="middle" >Easy</text>

@@ -10,7 +10,7 @@
 <g transform="rotate(-6 800 700)"><rect x="-200" y="694" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="698" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
 <image href="public/player/flick.png" x="1170" y="71.7" width="240" height="48.5" transform="rotate(-6 1290.0 96)"/>
 <image href="public/player/tap.png" x="100" y="778.9" width="220" height="22.2" transform="rotate(-6 210.0 790)"/>
-<text x="300.0" y="170.0" font-size="60" font-weight="300" fill="#fff" text-anchor="start" >PhiZone</text>
+<text x="300.0" y="170.0" font-size="60" font-weight="500" fill="#fff" text-anchor="start" >PhiZone</text>
 <text x="548.0" y="166.0" font-size="30" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">Newest</text>
 <polygon points="845.5,122.0 1041.5,122.0 1026.0,184.0 830.0,184.0" fill="#fff"/>
 <text x="936.0" y="165.0" font-size="32" font-weight="500" fill="#0b0613" text-anchor="middle" >Filters</text>
@@ -25,10 +25,10 @@
 <clipPath id="cut2"><polygon points="257.0,344.0 443.0,344.0 417.0,448.0 231.0,448.0" /></clipPath><image href="data/game/covers/NickofTime.P4koo.thumb.avif" x="231.0" y="344.0" width="212.0" height="104.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut2)" />
 <text x="467.0" y="392.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >Nick of Time</text>
 <text x="457.0" y="426.0" font-size="22" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">P4koo · Lumi</text>
-<polygon points="844.0,374.0 976.0,374.0 965.0,418.0 833.0,418.0" fill="#c43a33"/>
-<text x="904.5" y="405.0" font-size="24" font-weight="600" fill="#fff" text-anchor="middle" >IN 14.4</text>
-<polygon points="676.0,374.0 826.0,374.0 815.0,418.0 665.0,418.0" fill="#f2c14e"/>
-<text x="745.5" y="405.0" font-size="24" font-weight="600" fill="#0b0613" text-anchor="middle" >Update</text>
+<polygon points="862.0,374.0 994.0,374.0 983.0,418.0 851.0,418.0" fill="#c43a33"/>
+<text x="922.5" y="405.0" font-size="24" font-weight="600" fill="#fff" text-anchor="middle" >IN 14.4</text>
+<polygon points="694.0,374.0 844.0,374.0 833.0,418.0 683.0,418.0" fill="#f2c14e"/>
+<text x="763.5" y="405.0" font-size="24" font-weight="600" fill="#0b0613" text-anchor="middle" >Update</text>
 <polygon points="226.0,468.0 1006.0,468.0 980.0,572.0 200.0,572.0" fill="#000" opacity=".72"/>
 <clipPath id="cut3"><polygon points="226.0,468.0 412.0,468.0 386.0,572.0 200.0,572.0" /></clipPath><image href="data/game/covers/GOODWORLD.EBIMAYO.thumb.avif" x="200.0" y="468.0" width="212.0" height="104.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut3)" />
 <text x="436.0" y="516.0" font-size="34" font-weight="500" fill="#fff" text-anchor="start" >GOODWORLD</text>
