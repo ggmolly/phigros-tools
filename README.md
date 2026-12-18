@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/banner.webp" alt="phigros.tools" width="100%">
+<img src="https://phigros.tools/readme/banner.webp" alt="phigros.tools" width="100%">
 
 **The website of [Phigros++](https://github.com/ggmolly/PhigrosPlusPlus): profiles, leaderboards, replays, charts and rooms.**
 
@@ -15,12 +15,12 @@
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/overview.webp" alt="A profile's overview: RKS, Best 27 + 3 and the accuracy simulator"></td>
-    <td><img src="docs/screenshots/player.webp" alt="A player's page on the leaderboard"></td>
+    <td><img src="https://phigros.tools/readme/overview.webp" alt="A profile's overview: RKS, Best 27 + 3 and the accuracy simulator"></td>
+    <td><img src="https://phigros.tools/readme/player.webp" alt="A player's page on the leaderboard"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/play.webp" alt="A chart playing in the browser"></td>
-    <td><img src="docs/screenshots/editor.webp" alt="The chart editor"></td>
+    <td><img src="https://phigros.tools/readme/play.webp" alt="A chart playing in the browser"></td>
+    <td><img src="https://phigros.tools/readme/editor.webp" alt="The chart editor"></td>
   </tr>
 </table>
 
@@ -50,7 +50,8 @@ bun run worker   # judges uploaded replays
 bun run seed     # made-up players with records and replays
 ```
 
-The game's data comes from its APK and isn't in this repository: put it in `data/game/`. Check your changes with
+The game's files and pictures of it aren't in this repository: its data goes in `data/game/`, its note skins and hit
+sounds in `public/player/`, the release notes' screenshots in `releases/<slug>/`. Check your changes with
 `bun run lint` and `bun run build`.
 
 ## Credits

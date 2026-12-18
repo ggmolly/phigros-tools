@@ -10,6 +10,14 @@ dist/
 public/covers/*.og.avif
 # the songs' music, encoded from the game (see scripts/build-music.ts)
 public/music/
+# the game's assets and pictures of it: kept on this machine, deploy.sh ships them with the build
+public/player/
+public/og.png
+public/og-charts.png
+public/readme/
+public/releases/
+releases/*/*
+!releases/*/cover.svg
 scripts/
 
 # local data + secret config
