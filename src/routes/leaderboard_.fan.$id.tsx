@@ -11,9 +11,9 @@ import {
   fanSource,
   fanThumb,
   fanWorth,
-  getFanPlays,
 } from "../fancharts";
 import { useT } from "../i18n";
+import { getFanPlays } from "../leaderboard";
 import { useLiveData } from "../live";
 import { CARDS, PLAYS_PAGE } from "../plays";
 import { headT, pageHead, SITE } from "../seo";

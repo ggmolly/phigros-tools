@@ -419,6 +419,10 @@ export const Chip = ({ kind, children }: { kind?: string; children: ReactNode })
   <span className={kind ? `chip ${kind}` : "chip"}>{children}</span>
 );
 
+// a shadow banned player shows as that, whatever listing they chose
+export const Listing = ({ of }: { of: { unlisted: boolean; shadowbanned: boolean } }) =>
+  of.shadowbanned ? <Chip kind="banned">Shadow Banned</Chip> : of.unlisted && <Chip>Unlisted</Chip>;
+
 type Value = string | number;
 // `of` sorts the column and is shown unless `show` is given
 export type Column<Row> = {

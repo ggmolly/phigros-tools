@@ -183,6 +183,13 @@
       "when": 1797787882711,
       "tag": "0025_silly-pigeons",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797792263434,
+      "tag": "0026_shadowban",
+      "breakpoints": true
     }
   ]
 }

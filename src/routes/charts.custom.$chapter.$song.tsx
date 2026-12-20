@@ -13,8 +13,9 @@ import {
 import { Page } from "../components/chrome";
 import { TopPlays } from "../components/plays";
 import { related, SongLinks, SongPager } from "../components/song-table";
-import { fanPlaysPath, getFanPlays } from "../fancharts";
+import { fanPlaysPath } from "../fancharts";
 import { useT } from "../i18n";
+import { getFanPlays } from "../leaderboard";
 import { useLiveEach } from "../live";
 import { headT } from "../seo";
 import { topics } from "../topics";

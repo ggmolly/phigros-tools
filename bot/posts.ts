@@ -92,6 +92,22 @@ async function newcomer(joined: Extract<Post, { t: "player" }>): Promise<Message
   };
 }
 
+const BANNED = 0xff9a3c; // the shadow banned chip of /admin
+
+function shadowban(banned: Extract<Post, { t: "shadowban" }>): MessageCreateOptions {
+  return {
+    embeds: [
+      {
+        title: `${banned.player} was shadow banned`,
+        url: `${SITE}/admin?tab=tools&player=${banned.id}`,
+        color: BANNED,
+        footer: { text: `By ${banned.by}` },
+        timestamp: new Date(banned.date).toISOString(),
+      },
+    ],
+  };
+}
+
 const NEW = 0xff5c5c;
 const BACK = 0xffa24a;
 const KINDS: Record<string, string> = {
@@ -206,6 +222,7 @@ const CHANNELS = {
   rank: config.RANKS_CHANNEL,
   release: config.RELEASES_CHANNEL,
   error: config.ERRORS_CHANNEL,
+  shadowban: config.BANS_CHANNEL,
   player: config.NEWCOMERS_CHANNEL,
 };
 
@@ -218,7 +235,9 @@ export async function send(client: Client, post: Exclude<Post, { t: "idea" | "st
         ? await release(post)
         : post.t === "player"
           ? await newcomer(post)
-          : error(post);
+          : post.t === "shadowban"
+            ? shadowban(post)
+            : error(post);
   await ((await client.channels.fetch(CHANNELS[post.t])) as SendableChannels).send(message);
 }
 

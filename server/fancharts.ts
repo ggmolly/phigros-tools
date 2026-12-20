@@ -49,7 +49,7 @@ import { files, manifest, paths } from "./pez";
 import { clean, fold, NAME } from "./players";
 import { rankedMods, updatePoints } from "./points";
 import { announce } from "./queue";
-import { byTiming, PASSED, sharper, told } from "./replays";
+import { byTiming, listed, listedFor, PASSED, sharper, told } from "./replays";
 import {
   activity,
   fan_bests,
@@ -671,7 +671,6 @@ export async function fanPlayedBy(play: string) {
 export const FAN = "fan:";
 
 const WAITING = { mine: 5, all: 200 };
-const listed = eq(players.unlisted, false);
 const unplayedFile = and(
   eq(fan_charts.site, "file"),
   notExists(db.select().from(fan_replays).where(eq(fan_replays.hash, fan_charts.hash))),
@@ -877,7 +876,13 @@ export async function fanShown(boards: string[]) {
 // the plays of a board, asked by its id or by the sha512 of a file on it (the game knows only that), with
 // modifiers or without. `fan_modded` is typed as `fan_bests` here, the queries only use columns both tables have
 export const fanPlays = cached(
-  async (id: string, limit: number, offset: number, modded: boolean): Promise<FanPlays> => {
+  async (
+    id: string,
+    limit: number,
+    offset: number,
+    modded: boolean,
+    seer: string,
+  ): Promise<FanPlays> => {
     const byFile = HASH.test(id);
     const [chart] = await db
       .select({ ...fanText, file: fan_charts.hash })
@@ -895,7 +900,7 @@ export const fanPlays = cached(
       .limit(1);
     if (!chart) return { count: 0, plays: [] };
     const b = (modded ? fan_modded : fan_bests) as typeof fan_bests;
-    const on = and(eq(b.board, chart.board), listed);
+    const on = and(eq(b.board, chart.board), listedFor(seer));
     const [rows, [total]] = await Promise.all([
       db
         .select({

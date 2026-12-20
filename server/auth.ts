@@ -65,7 +65,7 @@ export async function socketPlayer(
   return { player: found, key: owner, device: key };
 }
 
-// Unity can't set headers, so the body is key (32 B), signature (64 B) of `DOMAIN<METHOD> <path>\n<time><body>`,
+// Unity can't set headers, so the body is key (32 B), signature (64 B) of `DOMAIN<METHOD> <path and query>\n<time><body>`,
 // time (i64 LE ms) and body. a stale time gets 409 with the last one, so a clock that ran ahead catches up
 export async function signed(
   event: H3Event,
@@ -78,7 +78,7 @@ export async function signed(
   const message = bytes.subarray(96);
   const time = Number(Buffer.from(message.buffer, message.byteOffset, 8).readBigInt64LE());
   const signedBytes = Buffer.concat([
-    Buffer.from(`${DOMAIN}${event.req.method} ${event.url.pathname}\n`),
+    Buffer.from(`${DOMAIN}${event.req.method} ${event.url.pathname}${event.url.search}\n`),
     message,
   ]);
   if (!verifySignature(key, signedBytes, signature)) throw HTTPError.status(401, "Bad signature");

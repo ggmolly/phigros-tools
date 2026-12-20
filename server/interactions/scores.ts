@@ -632,7 +632,7 @@ export const SCORES: Answers<
     if (server && !guild) return t.say.serverOnly;
     const { players } = server
       ? await serverRanking(guild!, by, RANKED, (page - 1) * RANKED)
-      : await playerRanking(RANKED, (page - 1) * RANKED, "", false, by);
+      : await playerRanking(RANKED, (page - 1) * RANKED, "", false, by, "");
     if (!players.length) return t.say.noPlays;
     const title = server ? t.card.server : t.card.players;
     return async () =>

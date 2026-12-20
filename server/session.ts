@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import type { SaveDocumentV1 } from "../src/document";
 import { openArchive, parseArchive } from "../src/save";
-import { ownerOf } from "./auth";
+import { ownerOf, signed } from "./auth";
 import { cached, whenChanged } from "./cache";
 import { config } from "./config";
-import { keyOf } from "./players";
+import { keyOf, playerId, shadowbans } from "./players";
 import { profilePage } from "./profiles";
 import { savedAt, savedSummary, saveFile } from "./saves";
 
@@ -44,6 +44,16 @@ export async function signedIn(event: H3Event) {
   const who = await sessionPlayer(cookie);
   if (!who) throw HTTPError.status(401, "Not signed in");
   return { ...who, device: sessionClaim(cookie)!.device };
+}
+
+// the shadow banned player asking, "" for anyone else: they alone see themself listed
+// a browser has its cookie, the game can't send one and signs a POST
+export async function seerOf(event: H3Event) {
+  const id =
+    event.req.method === "POST"
+      ? playerId((await signed(event)).key)
+      : (await sessionPlayer(getCookie(event, SESSION)))?.id;
+  return id && (await shadowbans()).has(id) ? id : "";
 }
 
 const sessionOf = cached(

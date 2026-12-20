@@ -2,13 +2,15 @@ import { rm } from "node:fs/promises";
 import { and, desc, eq, inArray, like, or, type SQL, sql } from "drizzle-orm";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
+import { tagOf } from "../src/plays";
+import { topics } from "../src/topics";
 import { cached } from "./cache";
 import { db } from "./db";
 import { fanBoards, hideFan } from "./fancharts";
 import { log } from "./log";
 import { likeEscape } from "./page";
-import { fold, mayHold, rolesOf } from "./players";
-import { deadLetters, queueCatalog, queueVerify } from "./queue";
+import { fold, mayHold, NAME, player, rolesOf } from "./players";
+import { announce, deadLetters, queueCatalog, queueVerify } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
 import { behind, erase, move } from "./roadmap";
 import { devices, error_marks, labels, players, replays, saves } from "./schema";
@@ -24,6 +26,7 @@ import {
   together,
   traffic,
 } from "./stats";
+import { post } from "./tell";
 import { mint, revoke, tokens } from "./tokens";
 
 // only the admins named in data/config.toml get /admin, anyone else a 404 as if nothing were there
@@ -216,6 +219,26 @@ async function judge(which: SQL | undefined) {
   await Promise.all(again.map(({ sha256 }) => queueVerify(sha256)));
 }
 
+// nothing tells the player. the rankings and boards are read again at once, and a ban is posted for the admins
+async function shadowban(id: string, shadowbanned: boolean, who: { key: Uint8Array }) {
+  const [found] = await db
+    .update(players)
+    .set({ shadowbanned })
+    .where(eq(players.id, id))
+    .returning(NAME);
+  if (!found) throw HTTPError.status(404);
+  await announce(topics.ranking);
+  // a broker down only loses the post, not the ban
+  if (shadowbanned)
+    void post({
+      t: "shadowban",
+      id,
+      player: tagOf(found),
+      by: tagOf((await player(who.key))!),
+      date: Date.now(),
+    }).catch((error) => log.warn("discord.failed", { id, error }));
+}
+
 export const DONE = {
   // an idea of the roadmap to another stage, and one or a reply under it deleted
   stage: move,
@@ -225,6 +248,8 @@ export const DONE = {
   catalog: () => queueCatalog(),
   hideFan: (board: string) => hideFan(board, true),
   showFan: (board: string) => hideFan(board, false),
+  shadowban: (id: string, who: { key: Uint8Array }) => shadowban(id, true, who),
+  unshadowban: (id: string, who: { key: Uint8Array }) => shadowban(id, false, who),
   async retryDead(sha256: string) {
     await Promise.all((await takeDead(sha256)).map(queueVerify));
   },

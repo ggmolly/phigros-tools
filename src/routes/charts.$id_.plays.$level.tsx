@@ -12,9 +12,10 @@ import {
 } from "../components/plays";
 import { Difficulty } from "../components/primitives";
 import { useT } from "../i18n";
+import { getChartPlays } from "../leaderboard";
 import { useLiveData } from "../live";
 import { LEVELS, type LevelName } from "../modules";
-import { boardOf, CARDS, chartPlaysPath, getChartPlays, PLAYS_PAGE } from "../plays";
+import { boardOf, CARDS, chartPlaysPath, PLAYS_PAGE } from "../plays";
 import { headT, pageHead, SITE } from "../seo";
 import { topics } from "../topics";
 

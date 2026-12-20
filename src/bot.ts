@@ -80,6 +80,8 @@ export type Post =
       player: string;
       date: number;
     }
+  // an admin shadow banned a player, posted in the bans channel. both are name#number
+  | { t: "shadowban"; id: string; player: string; by: string; date: number }
   // posted on the site by the profile `player`, named `name` then: the bot opens its thread
   | { t: "idea"; kind: Kind; title: string; body: string; player: string; name: string }
   // an admin moved an idea on the site: its thread gets the stage's tag

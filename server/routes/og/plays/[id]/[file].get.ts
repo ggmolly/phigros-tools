@@ -12,6 +12,6 @@ export default defineHandler(async (event) => {
   const level = /^(\w+)\.png$/.exec(getRouterParam(event, "file")!)?.[1];
   if (!song || !level || !isLevel(level) || !songLevels(song.id).includes(level))
     throw HTTPError.status(404);
-  const plays = await chartPlays(0, song.id, level, CARD_PLACES, 0);
+  const plays = await chartPlays(0, song.id, level, CARD_PLACES, 0, "");
   return pngResponse(await renderPlaysCard(song.id, level, plays));
 });

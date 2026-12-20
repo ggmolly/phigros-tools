@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "shadowbanned" boolean DEFAULT false NOT NULL;

@@ -115,12 +115,14 @@ export async function snapshotHistory() {
           key: players.key,
           day: sql<string>`${today()}::date`.as("day"),
           rks: players.rks,
-          rank: sql<number>`(row_number() over (order by ${players.rks} desc, ${players.rks_at}))::int`.as(
+          // the listed players before them: a shadow banned one gets the place they'd have and takes none
+          rank: sql<number>`(1 + coalesce(sum((not ${players.shadowbanned})::int) over (
+            order by ${players.rks} desc, ${players.rks_at} rows between unbounded preceding and 1 preceding), 0))::int`.as(
             "rank",
           ),
         })
         .from(players)
-        .where(and(gt(players.rks, 0), listed)),
+        .where(and(gt(players.rks, 0), eq(players.unlisted, false))),
     )
     .onConflictDoUpdate({
       target: [history.key, history.day],

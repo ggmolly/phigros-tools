@@ -69,7 +69,7 @@ export const peers = cached(
         (avg(b.accuracy) filter (where p.rks between ${lo} and ${hi} and b.key <> m.key))::float8 "bandAccuracy"
       from bests m
       join bests b on b.scope = 0 and b.song = m.song and b.level = m.level
-      join players p on p.key = b.key and not p.unlisted
+      join players p on p.key = b.key and not p.unlisted and (not p.shadowbanned or p.key = m.key)
       where m.key = ${Buffer.from(key, "hex")} and m.scope = 0 and (m.song, m.level) in (${wanted})
       group by b.song, b.level`);
     return new Map(rows.map((row) => [`${row.song}:${row.level}`, row]));
@@ -88,7 +88,7 @@ export const songStats = cached(async (song: string) =>
   rowsOf<LevelStats>(sql`
     select b.level, count(*)::int players, avg(b.accuracy)::float8 accuracy,
       (count(*) filter (where b.fc))::int fc, (count(*) filter (where b.accuracy >= 100))::int phi
-    from bests b join players p on p.key = b.key and not p.unlisted
+    from bests b join players p on p.key = b.key and not p.unlisted and not p.shadowbanned
     where b.scope = 0 and b.song = ${song}
     group by b.level`),
 );
@@ -273,7 +273,7 @@ export async function serverRanking(
       (row_number() over (order by ${order}))::int rank, (count(*) over ())::int total
     from discord_guilds g
     join discord_users u on u.id = g.discord
-    join players p on p.key = u.player and not p.unlisted
+    join players p on p.key = u.player and not p.unlisted and not p.shadowbanned
     where g.guild = ${guild} and g.seen > ${Date.now() - 90 * 86_400_000} and ${by === "rks" ? sql`p.rks` : sql`p.points`} > 0
     order by rank limit ${limit} offset ${offset}`);
   return {

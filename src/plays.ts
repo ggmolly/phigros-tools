@@ -236,12 +236,6 @@ export const getChartCounts = createServerFn({ method: "GET" })
 export const chartPlaysPath = (song: string, level: string, page: number, board: Board) =>
   rankingPath(`/api/charts/${encodeURIComponent(song)}/${encodeURIComponent(level)}`, page, board);
 
-export const getChartPlays = createServerFn({ method: "GET" })
-  .validator((search: { song: string; level: string; page: number; board: Board }) => search)
-  .handler(({ data }) =>
-    ranking<ChartPlays>(chartPlaysPath(data.song, data.level, data.page, data.board)),
-  );
-
 export const FIRSTS_PATH = "/api/firsts";
 
 export const getFirsts = createServerFn({ method: "GET" }).handler(

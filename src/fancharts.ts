@@ -159,7 +159,3 @@ export const fanPlaysPath = (id: string, page: number, modded: boolean) =>
 export const getFanCharts = createServerFn({ method: "GET" })
   .validator((search: { q: string; page: number; hardest: boolean }) => search)
   .handler(({ data }) => ranking<FanCharts>(fanChartsPath(data.page, data.q, data.hardest)));
-
-export const getFanPlays = createServerFn({ method: "GET" })
-  .validator((search: { id: string; page: number; modded: boolean }) => search)
-  .handler(({ data }) => ranking<FanPlays>(fanPlaysPath(data.id, data.page, data.modded)));

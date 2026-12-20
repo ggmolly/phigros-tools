@@ -11,6 +11,7 @@ import {
   dated,
   Failed,
   halves,
+  Listing,
   Panel,
   Player,
   route,
@@ -152,6 +153,7 @@ export function PlayersTab() {
             <span className="panel-count">
               {data.list.filter((player) => player.online).length} online
               {totals.unlisted > 0 && `, ${totals.unlisted} unlisted`}
+              {totals.shadowbanned > 0 && `, ${totals.shadowbanned} shadow banned`}
               {totals.asked > 0 && `, ${totals.asked} friend requests waiting`}
             </span>
             <input
@@ -173,8 +175,7 @@ export function PlayersTab() {
               of: (player) => tag(player).toLowerCase(),
               show: (player) => (
                 <>
-                  <Player id={player.id}>{tag(player)}</Player>{" "}
-                  {player.unlisted && <Chip>Unlisted</Chip>}
+                  <Player id={player.id}>{tag(player)}</Player> <Listing of={player} />
                 </>
               ),
             },

@@ -170,6 +170,13 @@ td .spark {
 .chip.new::before {
   background: var(--white);
 }
+.chip.banned {
+  color: var(--ink);
+  font-weight: 500;
+}
+.chip.banned::before {
+  background: #ff9a3c;
+}
 
 /* ---------- plots ---------- */
 .plot-box {

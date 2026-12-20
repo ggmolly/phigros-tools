@@ -205,7 +205,7 @@ async function passed(
 ) {
   if (!bests.length) return;
   const [{ unlisted }] = await db
-    .select({ unlisted: players.unlisted })
+    .select({ unlisted: sql<boolean>`${players.unlisted} or ${players.shadowbanned}` })
     .from(players)
     .where(eq(players.key, key));
   const news: Passed = {

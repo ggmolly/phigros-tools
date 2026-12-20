@@ -82,6 +82,18 @@ whenChanged("player:", (id) => keyOf.drop((of) => of === id));
 // an id is a prefix of the key, so no database read is needed
 export const mayHold = (id: string, role: Role) => HOLDERS[role].some((hex) => hex.startsWith(id));
 
+// the ids of the shadow banned players, asked with every leaderboard
+export const shadowbans = cached(
+  async () => {
+    const rows = await db
+      .select({ id: t.players.id })
+      .from(t.players)
+      .where(eq(t.players.shadowbanned, true));
+    return new Set(rows.map(({ id }) => id));
+  },
+  { ttl: 60_000 },
+);
+
 export async function player(key: Uint8Array): Promise<PlayerName | undefined> {
   const [found] = await db.select(NAME).from(t.players).where(eq(t.players.key, key));
   return found;

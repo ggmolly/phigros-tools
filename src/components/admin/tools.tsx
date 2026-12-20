@@ -9,6 +9,7 @@ import {
   Chip,
   chartName,
   Failed,
+  Listing,
   Panel,
   Pick,
   Player,
@@ -24,7 +25,7 @@ import {
 } from "./shared";
 
 function FoundPlayers({ typed }: { typed: string }) {
-  const { data, error } = useAdmin("player", `q=${encodeURIComponent(typed)}`);
+  const { data, error, again } = useAdmin("player", `q=${encodeURIComponent(typed)}`);
   return (
     <>
       <Failed error={error} />
@@ -38,7 +39,7 @@ function FoundPlayers({ typed }: { typed: string }) {
                 {role}
               </Chip>
             ))}{" "}
-            {player.unlisted && <Chip>Unlisted</Chip>}
+            <Listing of={player} />
           </h3>
           <p className="admin-acts">
             <Link to="/players/$id" params={{ id: player.id }}>
@@ -52,6 +53,13 @@ function FoundPlayers({ typed }: { typed: string }) {
             </Link>
             <span>id {player.id}</span>
             <span>key {player.key}</span>
+            <Act
+              what={player.shadowbanned ? "unshadowban" : "shadowban"}
+              text={player.id}
+              then={again}
+            >
+              {player.shadowbanned ? "Lift the shadow ban" : "Shadow ban"}
+            </Act>
           </p>
           <Tiles>
             <Tile label="RKS" value={player.rks.toFixed(2)} />

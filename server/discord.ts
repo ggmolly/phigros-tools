@@ -19,7 +19,7 @@ const RIVALS = 4; // the players a chart needs before its places are worth a pos
 export async function announceRank(sha256: string, song: string, level: string, was?: number) {
   if (!site) return;
   // an unlisted player isn't in the ranking, so isn't announced either
-  const { count, plays } = await chartPlays(0, song, level, CARD_PLACES, 0);
+  const { count, plays } = await chartPlays(0, song, level, CARD_PLACES, 0, "");
   const play = plays.find((play) => play.replay === sha256);
   if (count < RIVALS || !play || (was && was <= play.rank)) return;
   const found = catalogSong(song)!;

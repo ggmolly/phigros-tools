@@ -50,7 +50,7 @@ export const songs = (q: string): Choice[] => {
 };
 
 const playersNamed = async (q: string): Promise<Choice[]> =>
-  (await playerRanking(FOUND, 0, q.slice(0, 64), false, "rks")).players.map(({ player }) => ({
+  (await playerRanking(FOUND, 0, q.slice(0, 64), false, "rks", "")).players.map(({ player }) => ({
     name: tagOf(player),
     value: player.id,
   }));
@@ -176,7 +176,7 @@ export const SITE_ANSWERS: Answers<
     if (!levels.includes(level)) return t.say.noChart;
     const board = BOARDS[(asked.text("board") ?? "all") as keyof typeof BOARDS];
     return async () => {
-      const plays = await chartPlays(board, song.id, level, CARD_PLACES, 0);
+      const plays = await chartPlays(board, song.id, level, CARD_PLACES, 0, "");
       return card(
         await renderPlaysCard(song.id, level, plays),
         `/charts/${encodeURIComponent(song.id)}/plays/${level}${BOARD_QUERY[board]}`,
@@ -188,7 +188,7 @@ export const SITE_ANSWERS: Answers<
     };
   },
   fan: async ({ text }) => {
-    const plays = await fanPlays(text("chart")!, PLAYS_PAGE, 0, false);
+    const plays = await fanPlays(text("chart")!, PLAYS_PAGE, 0, false, "");
     const chart = plays.chart;
     if (!chart) return t.say.noChart;
     return async () =>

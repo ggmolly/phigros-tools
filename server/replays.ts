@@ -253,7 +253,11 @@ const BOARDS = [
   { b: bests, scoped: eq(bests.scope, 1) },
   { b: modded as unknown as typeof bests, scoped: undefined },
 ];
-export const listed = eq(players.unlisted, false);
+// a shadow banned player is left out for everyone, admins too, but themself (`seer`, their id): nothing tells them
+const unbanned = (seer: string) =>
+  or(eq(players.shadowbanned, false), seer ? eq(players.id, seer) : undefined);
+export const listedFor = (seer = "") => and(eq(players.unlisted, false), unbanned(seer));
+export const listed = listedFor();
 
 export const chartPlays = cached(async function chartPlays(
   board: Board,
@@ -261,9 +265,10 @@ export const chartPlays = cached(async function chartPlays(
   level: string,
   limit: number,
   offset: number,
+  seer: string,
 ): Promise<ChartPlays> {
   const { b, scoped } = BOARDS[board]!;
-  const on = and(scoped, eq(b.song, song), eq(b.level, level), listed);
+  const on = and(scoped, eq(b.song, song), eq(b.level, level), listedFor(seer));
   const [rows, [total]] = await Promise.all([
     db
       .select({
@@ -369,7 +374,7 @@ export function passedBy(tx: Tx, song: string, level: string, from: number, to: 
     .limit(PASSED);
 }
 
-function ranked(by: "rks" | "points", everyone = false) {
+function ranked(by: "rks" | "points", shown: SQL | undefined) {
   const score = players[by];
   return db
     .select({
@@ -384,7 +389,7 @@ function ranked(by: "rks" | "points", everyone = false) {
       ),
     })
     .from(players)
-    .where(and(gt(score, 0), everyone ? undefined : listed))
+    .where(and(gt(score, 0), shown))
     .as("ranked");
 }
 
@@ -394,10 +399,12 @@ export const playerRanking = cached(async function playerRanking(
   search: string,
   everyone: boolean,
   by: "rks" | "points",
+  seer: string,
 ): Promise<PlayerRanking> {
   const [name = "", number = ""] = search.trim().split("#");
   const wanted = Number.parseInt(number, 10) || 0;
-  const all = ranked(by, everyone);
+  const shown = everyone ? unbanned(seer) : listedFor(seer);
+  const all = ranked(by, shown);
   const matching = (of: { fold: AnyPgColumn; number: AnyPgColumn }) =>
     and(like(of.fold, `%${likeEscape(fold(name))}%`), wanted ? eq(of.number, wanted) : undefined);
   const [rows, [total]] = await Promise.all([
@@ -405,7 +412,7 @@ export const playerRanking = cached(async function playerRanking(
     db
       .select({ count: count() })
       .from(players)
-      .where(and(gt(players[by], 0), everyone ? undefined : listed, matching(players))),
+      .where(and(gt(players[by], 0), shown, matching(players))),
   ]);
   const listing = rows.map(({ rank, rks, points, id, name, number, avatar, unlisted }) => ({
     rank,

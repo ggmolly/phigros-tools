@@ -235,7 +235,8 @@ const people = cached(async (days: number) => {
           (count(*) filter (where seen >= ${now - DAY}))::int as day,
           (count(*) filter (where seen >= ${now - 7 * DAY}))::int as week,
           (count(*) filter (where seen >= ${now - 30 * DAY}))::int as month,
-          (count(*) filter (where unlisted))::int unlisted,
+          (count(*) filter (where unlisted and not shadowbanned))::int unlisted,
+          (count(*) filter (where shadowbanned))::int shadowbanned,
           (select count(*) from devices where removed is null)::int devices,
           (select count(*) from friends a join friends b on a.player = b.friend and a.friend = b.player
             where a.player < a.friend)::int friendships,
@@ -286,11 +287,12 @@ const people = cached(async (days: number) => {
       created: number;
       seen: number;
       unlisted: boolean;
+      shadowbanned: boolean;
       devices: number;
       plays: number;
       replays: number;
     }>(
-      sql`select id, name, number, rks, created::float, seen::float, unlisted,
+      sql`select id, name, number, rks, created::float, seen::float, unlisted, shadowbanned,
           (select count(*) from devices where owner = players.key and removed is null)::int devices,
           (select count(*) from plays where plays.key = players.key)::int plays,
           (select count(*) from replays where replays.key = players.key)::int replays
