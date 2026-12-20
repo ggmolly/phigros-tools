@@ -31,13 +31,13 @@ export function rolesOf(key: Uint8Array): Role[] {
 
 export const playerId = (key: Uint8Array) => Buffer.from(key.subarray(0, 6)).toString("hex");
 
-// drops unicode "other" characters (controls, bidi overrides, zero widths) and straightens curly quotes,
-// which the game's font draws as wide as a CJK character
+// drops unicode "other" characters (controls, bidi overrides, zero widths), blank letters (hangul fillers, braille
+// blank) and straightens curly quotes, which the game's font draws as wide as a CJK character
 export function clean(name: string, length = NAME_LENGTH): string {
   const cleaned = name
     .normalize("NFC")
     .replace(/\s+/gu, " ")
-    .replace(/\p{C}/gu, "")
+    .replace(/[\p{C}\p{Default_Ignorable_Code_Point}\u2800]/gu, "")
     .replace(/[‘’]/gu, "'")
     .replace(/[“”]/gu, '"')
     .trim();
@@ -88,9 +88,9 @@ export async function player(key: Uint8Array): Promise<PlayerName | undefined> {
 }
 
 // the number stays when it's free for the new name, else a random free one: the client never picks it
-// "GUEST" is the name of a guest who never set one
+// "GUEST" is the name of a guest who never set one, a name drawn blank is "A Silly Pigeon"
 export async function setName(key: Uint8Array, raw: string): Promise<PlayerName> {
-  const name = clean(raw);
+  const name = clean(raw) || (raw ? "A Silly Pigeon" : "");
   if (!name || name === "GUEST") throw new HTTPError({ status: 400, body: { code: "no-name" } });
   const folded = fold(name);
   return db.transaction(async (tx) => {
