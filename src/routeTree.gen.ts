@@ -17,6 +17,7 @@ import { Route as LeaderboardRouteImport } from './routes/leaderboard'
 import { Route as LinkRouteImport } from './routes/link'
 import { Route as PhigrosppRouteImport } from './routes/phigrospp'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as PunishmentsRouteImport } from './routes/punishments'
 import { Route as RebuildRouteImport } from './routes/rebuild'
 import { Route as RksRouteImport } from './routes/rks'
 import { Route as StartRouteImport } from './routes/start'
@@ -90,6 +91,11 @@ const PhigrosppRoute = PhigrosppRouteImport.update({
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PunishmentsRoute = PunishmentsRouteImport.update({
+  id: '/punishments',
+  path: '/punishments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RebuildRoute = RebuildRouteImport.update({
@@ -278,6 +284,7 @@ export interface FileRoutesByFullPath {
   '/link': typeof LinkRoute
   '/phigrospp': typeof PhigrosppRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/punishments': typeof PunishmentsRoute
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
@@ -319,6 +326,7 @@ export interface FileRoutesByTo {
   '/link': typeof LinkRoute
   '/phigrospp': typeof PhigrosppRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/punishments': typeof PunishmentsRoute
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
@@ -365,6 +373,7 @@ export interface FileRoutesById {
   '/link': typeof LinkRoute
   '/phigrospp': typeof PhigrosppRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/punishments': typeof PunishmentsRoute
   '/rebuild': typeof RebuildRoute
   '/rks': typeof RksRoute
   '/start': typeof StartRoute
@@ -412,6 +421,7 @@ export interface FileRouteTypes {
     | '/link'
     | '/phigrospp'
     | '/privacy-policy'
+    | '/punishments'
     | '/rebuild'
     | '/rks'
     | '/start'
@@ -453,6 +463,7 @@ export interface FileRouteTypes {
     | '/link'
     | '/phigrospp'
     | '/privacy-policy'
+    | '/punishments'
     | '/rebuild'
     | '/rks'
     | '/start'
@@ -498,6 +509,7 @@ export interface FileRouteTypes {
     | '/link'
     | '/phigrospp'
     | '/privacy-policy'
+    | '/punishments'
     | '/rebuild'
     | '/rks'
     | '/start'
@@ -544,6 +556,7 @@ export interface RootRouteChildren {
   LinkRoute: typeof LinkRoute
   PhigrosppRoute: typeof PhigrosppRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  PunishmentsRoute: typeof PunishmentsRoute
   RebuildRoute: typeof RebuildRoute
   RksRoute: typeof RksRoute
   StartRoute: typeof StartRoute
@@ -629,6 +642,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/punishments': {
+      id: '/punishments'
+      path: '/punishments'
+      fullPath: '/punishments'
+      preLoaderRoute: typeof PunishmentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/rebuild': {
@@ -930,6 +950,7 @@ const rootRouteChildren: RootRouteChildren = {
   LinkRoute: LinkRoute,
   PhigrosppRoute: PhigrosppRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  PunishmentsRoute: PunishmentsRoute,
   RebuildRoute: RebuildRoute,
   RksRoute: RksRoute,
   StartRoute: StartRoute,
