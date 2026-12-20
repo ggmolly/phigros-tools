@@ -842,9 +842,43 @@ td .spark {
 .admin-found + .admin-found {
   margin-top: 0.875rem;
 }
+.admin-found-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
 .admin-found h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
   font-size: 1.25rem;
   font-weight: 400;
+}
+.admin-found .admin-acts {
+  margin-bottom: 0;
+}
+/* the key is cut to fit, copying it still copies all of it */
+.admin-ids {
+  display: flex;
+  gap: 1.125rem;
+  min-width: 0;
+  margin-left: auto;
+  font-size: 0.875rem;
+}
+.admin-key {
+  max-width: 18ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* what happened when: the dates hug the right edge */
+.admin-found .admin-table :is(th, td):last-child {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
 }
 .admin-found .tiles {
   margin: 0;

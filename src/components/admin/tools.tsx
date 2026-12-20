@@ -32,15 +32,32 @@ function FoundPlayers({ typed }: { typed: string }) {
       {data?.length === 0 && <p className="meta">No player has this name or id.</p>}
       {data?.map((player) => (
         <div key={player.id} className="admin-found">
-          <h3>
-            {tag(player)}{" "}
-            {player.roles.map((role) => (
-              <Chip key={role} kind="new">
-                {role}
-              </Chip>
-            ))}{" "}
-            <Listing of={player} />
-          </h3>
+          <div className="admin-found-head">
+            <h3>
+              {tag(player)}
+              {player.roles.map((role) => (
+                <Chip key={role} kind="new">
+                  {role}
+                </Chip>
+              ))}
+              <Listing of={player} />
+            </h3>
+            {/* keyed by the state, so "Done" goes once the button says the opposite */}
+            <Act
+              key={String(player.shadowbanned)}
+              what={player.shadowbanned ? "unshadowban" : "shadowban"}
+              text={player.id}
+              sure={
+                player.shadowbanned
+                  ? undefined
+                  : `Shadow ban ${tag(player)}? They leave every leaderboard but their own view, and aren't told.`
+              }
+              then={again}
+              ghost
+            >
+              {player.shadowbanned ? "Lift the shadow ban" : "Shadow ban"}
+            </Act>
+          </div>
           <p className="admin-acts">
             <Link to="/players/$id" params={{ id: player.id }}>
               Page
@@ -51,15 +68,12 @@ function FoundPlayers({ typed }: { typed: string }) {
             <Link to="/admin" search={{ tab: "tools", player: player.id }}>
               Replays
             </Link>
-            <span>id {player.id}</span>
-            <span>key {player.key}</span>
-            <Act
-              what={player.shadowbanned ? "unshadowban" : "shadowban"}
-              text={player.id}
-              then={again}
-            >
-              {player.shadowbanned ? "Lift the shadow ban" : "Shadow ban"}
-            </Act>
+            <span className="admin-ids">
+              <span>id {player.id}</span>
+              <span className="admin-key" title={player.key}>
+                key {player.key}
+              </span>
+            </span>
           </p>
           <Tiles>
             <Tile label="RKS" value={player.rks.toFixed(2)} />
