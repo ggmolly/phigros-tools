@@ -1,12 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import type { Asked } from "../../admin";
 import { FAN_SITES, fanSource, fanWorth } from "../../fancharts";
+import { DAY, type PunishmentKind, permanent } from "../../punishments";
 import { SITE } from "../../site";
+import { DialogHead, Group, Switch } from "../primitives";
 import { REPLAYS, STATUSES, why } from "./game";
 import {
   Act,
   Ask,
+  ago,
   Chip,
+  type Column,
   chartName,
   Failed,
   Listing,
@@ -40,23 +45,14 @@ function FoundPlayers({ typed }: { typed: string }) {
                   {role}
                 </Chip>
               ))}
-              <Listing of={player} />
+              <Listing
+                of={{
+                  unlisted: player.unlisted,
+                  punished:
+                    player.punishments.find(({ state }) => state === "active")?.kind ?? null,
+                }}
+              />
             </h3>
-            {/* keyed by the state, so "Done" goes once the button says the opposite */}
-            <Act
-              key={String(player.shadowbanned)}
-              what={player.shadowbanned ? "unshadowban" : "shadowban"}
-              text={player.id}
-              sure={
-                player.shadowbanned
-                  ? undefined
-                  : `Shadow ban ${tag(player)}? They leave every leaderboard but their own view, and aren't told.`
-              }
-              then={again}
-              ghost
-            >
-              {player.shadowbanned ? "Lift the shadow ban" : "Shadow ban"}
-            </Act>
           </div>
           <p className="admin-acts">
             <Link to="/players/$id" params={{ id: player.id }}>
@@ -100,6 +96,7 @@ function FoundPlayers({ typed }: { typed: string }) {
               ]),
             ]}
           />
+          <Punish player={player} then={again} />
         </div>
       ))}
     </>
@@ -329,6 +326,248 @@ function Tokens() {
   );
 }
 
+type Punishment = Asked["punishments"][number];
+type Found = Asked["player"][number];
+
+const KINDS = { ban: "Banned", shadow: "Shadow banned" };
+// days, then no end and a date typed by the admin
+const ENDS = [
+  ["1 day", 1],
+  ["3 days", 3],
+  ["7 days", 7],
+  ["30 days", 30],
+  ["90 days", 90],
+  ["1 year", 365],
+  ["Permanent", "permanent"],
+  ["Until…", "date"],
+] as const;
+type End = (typeof ENDS)[number][1];
+
+const PUNISHMENT: Column<Punishment>[] = [
+  {
+    name: "Kind",
+    of: (p) => `${KINDS[p.kind]}${p.no_sync ? ", no sync" : ""}${p.devices ? ", devices" : ""}`,
+  },
+  { name: "From", of: (p) => p.created, show: (p) => when(p.created) },
+  {
+    name: "Until",
+    of: (p) => p.expires,
+    show: (p) => (permanent(p) ? "Permanent" : when(p.expires)),
+  },
+  { name: "By", of: (p) => (p.by ? tag(p.by) : "") },
+  { name: "Told", of: (p) => p.told ?? 0, show: (p) => when(p.told ?? 0) },
+  { name: "State", of: (p) => p.state },
+  { name: "Reason", of: (p) => p.message },
+];
+
+function Punish({ player, then }: { player: Found; then: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const running = player.punishments.find(({ state }) => state === "active");
+  return (
+    <section className="admin-punish">
+      <div className="admin-punish-head">
+        <h4>Punishment</h4>
+        <button type="button" className="btn btn-ghost" onClick={() => dialog.current?.showModal()}>
+          {running ? "Punish again" : "Punish"}
+        </button>
+      </div>
+      <PunishDialog dialog={dialog} player={player} running={!!running} then={then} />
+      {running && (
+        <div className="admin-running">
+          <p>
+            <strong>
+              {KINDS[running.kind]}{" "}
+              {permanent(running) ? "permanently" : `until ${when(running.expires)}`}
+            </strong>
+            {running.by && <span className="meta"> by {tag(running.by)}</span>}
+            <br />
+            {running.message || <span className="meta">No reason given</span>}
+          </p>
+          <Act
+            what="lift"
+            text={String(running.id)}
+            sure={`Lift this punishment of ${tag(player)}?`}
+            then={then}
+            ghost
+          >
+            Lift it
+          </Act>
+        </div>
+      )}
+      {player.punishments.length > 0 && (
+        <Table first={5} rows={player.punishments} columns={PUNISHMENT} />
+      )}
+      {player.hardware.map((device) => (
+        <p key={device.id} className="admin-acts">
+          <span>
+            Device {device.id.slice(0, 8)}, seen {ago(device.seen)}
+          </span>
+          {device.others.length > 0 && <span>also used by</span>}
+          {device.others.map((other) => (
+            <Player key={other.id} id={other.id}>
+              {tag(other)}
+            </Player>
+          ))}
+        </p>
+      ))}
+    </section>
+  );
+}
+
+function PunishDialog({
+  dialog,
+  player,
+  running,
+  then,
+}: {
+  dialog: React.RefObject<HTMLDialogElement | null>;
+  player: Found;
+  running: boolean;
+  then: () => void;
+}) {
+  const [kind, setKind] = useState<PunishmentKind>("ban");
+  const [end, setEnd] = useState<End>(7);
+  const [date, setDate] = useState("");
+  const [message, setMessage] = useState("");
+  const [noSync, setNoSync] = useState(false);
+  const [devices, setDevices] = useState(false);
+  const [said, setSaid] = useState("");
+  const verb = kind === "ban" ? "Ban" : "Shadow ban";
+  const punish = async () => {
+    // null is permanent, a typed date is read in the admin's own time zone
+    const until =
+      end === "permanent"
+        ? null
+        : end === "date"
+          ? new Date(date).getTime()
+          : Date.now() + end * DAY;
+    const response = await fetch("/api/admin/punish", {
+      method: "POST",
+      body: JSON.stringify({ id: player.id, kind, until, message, noSync, devices }),
+    });
+    if (!response.ok) return setSaid(`Refused with ${response.status}`);
+    setSaid("");
+    dialog.current?.close();
+    then();
+  };
+  const heading = `punish-${player.id}`;
+  return (
+    <dialog ref={dialog} closedby="any" aria-labelledby={heading} className="admin-punish-dialog">
+      <DialogHead id={heading} title={`Punish ${tag(player)}`} close="Close" />
+      <form
+        className="admin-punish-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void punish().catch((error: Error) => setSaid(error.message));
+        }}
+      >
+        <Group label="Kind">
+          {(["ban", "shadow"] as const).map((each) => (
+            <button
+              key={each}
+              type="button"
+              className="seg-option"
+              aria-pressed={kind === each}
+              onClick={() => setKind(each)}
+            >
+              {each === "ban" ? "Ban" : "Shadow ban"}
+            </button>
+          ))}
+        </Group>
+        <Group label="Ends">
+          {ENDS.map(([label, value]) => (
+            <button
+              key={value}
+              type="button"
+              className="seg-option"
+              aria-pressed={end === value}
+              onClick={() => setEnd(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </Group>
+        {end === "date" && (
+          <input
+            className="field"
+            type="datetime-local"
+            required
+            min={new Date(Date.now() - new Date().getTimezoneOffset() * 60_000)
+              .toISOString()
+              .slice(0, 16)}
+            value={date}
+            onChange={(event) => setDate(event.target.value)}
+            aria-label="Ends on"
+          />
+        )}
+        <input
+          className="field"
+          maxLength={500}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          aria-label="Reason"
+          placeholder="Reason, shown to the player and on a ban's public page"
+        />
+        {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is a button, a label passes its clicks to it */}
+        <label className="switch-field">
+          Stop their sync
+          <Switch checked={noSync} label="Stop their sync" onChange={setNoSync} />
+        </label>
+        {/* biome-ignore lint/a11y/noLabelWithoutControl: as above */}
+        <label className="switch-field">
+          Block their devices
+          <Switch checked={devices} label="Block their devices" onChange={setDevices} />
+        </label>
+        {running && <p className="meta">It replaces the punishment running now.</p>}
+        <Failed error={said} />
+        <div className="dialog-actions">
+          <button type="submit" className="btn">
+            {verb}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+function Punishments() {
+  const { data = [], error, again } = useAdmin("punishments");
+  return (
+    <Panel title="Punishments">
+      <Failed error={error} />
+      <Table
+        rows={data}
+        first={15}
+        id={(p) => String(p.id)}
+        columns={[
+          {
+            name: "Player",
+            of: (p) => tag(p.player),
+            show: (p) => <Player id={p.player.id}>{tag(p.player)}</Player>,
+          },
+          ...PUNISHMENT,
+        ]}
+        more={(p) =>
+          p.state === "active" && (
+            <p className="admin-acts">
+              <Act
+                what="lift"
+                text={String(p.id)}
+                sure={`Lift this punishment of ${tag(p.player)}?`}
+                then={again}
+                ghost
+              >
+                Lift it
+              </Act>
+            </p>
+          )
+        }
+        empty="Nobody was punished."
+      />
+    </Panel>
+  );
+}
+
 // converts between database times (ms) and log times
 function Times() {
   const [typed, setTyped] = useState("");
@@ -394,6 +633,7 @@ export function ToolsTab() {
       <DeadLetters />
       <FanCharts />
       <Tokens />
+      <Punishments />
       <Panel title="Find a Replay">
         <Ask name="replay" label="Replay" placeholder="sha256 or its page’s address" />
         {replay && <FoundReplay typed={replay} />}

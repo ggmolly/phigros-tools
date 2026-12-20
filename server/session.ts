@@ -6,8 +6,9 @@ import { openArchive, parseArchive } from "../src/save";
 import { ownerOf, signed } from "./auth";
 import { cached, whenChanged } from "./cache";
 import { config } from "./config";
-import { keyOf, playerId, shadowbans } from "./players";
+import { keyOf, playerId } from "./players";
 import { profilePage } from "./profiles";
+import { activeOf } from "./punishments";
 import { savedAt, savedSummary, saveFile } from "./saves";
 
 // the cookie of a browser signed in to a Phigros++ profile, so pages render with the player's save on the server: their
@@ -53,7 +54,7 @@ export async function seerOf(event: H3Event) {
     event.req.method === "POST"
       ? playerId((await signed(event)).key)
       : (await sessionPlayer(getCookie(event, SESSION)))?.id;
-  return id && (await shadowbans()).has(id) ? id : "";
+  return id && (await activeOf(id))?.kind === "shadow" ? id : "";
 }
 
 const sessionOf = cached(

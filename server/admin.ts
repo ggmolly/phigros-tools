@@ -3,13 +3,15 @@ import { and, desc, eq, inArray, like, or, type SQL, sql } from "drizzle-orm";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import { tagOf } from "../src/plays";
+import { permanent } from "../src/punishments";
 import { topics } from "../src/topics";
 import { cached } from "./cache";
 import { db } from "./db";
 import { fanBoards, hideFan } from "./fancharts";
 import { log } from "./log";
 import { likeEscape } from "./page";
-import { fold, mayHold, NAME, player, rolesOf } from "./players";
+import { fold, mayHold, player, rolesOf } from "./players";
+import { devicesOf, lift, listPunishments, punish } from "./punishments";
 import { announce, deadLetters, queueCatalog, queueVerify } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
 import { behind, erase, move } from "./roadmap";
@@ -87,6 +89,8 @@ async function found(typed: string) {
           .leftJoin(labels, eq(labels.key, devices.key))
           .where(eq(devices.owner, key))
           .orderBy(devices.added),
+        punishments: listPunishments(key),
+        hardware: devicesOf(key),
       });
       return {
         ...player,
@@ -190,6 +194,7 @@ export const ASKED = {
   dead,
   fans: fanBoards,
   tokens,
+  punishments: () => listPunishments(),
 };
 
 // an empty text means every dead letter
@@ -219,25 +224,15 @@ async function judge(which: SQL | undefined) {
   await Promise.all(again.map(({ sha256 }) => queueVerify(sha256)));
 }
 
-// nothing tells the player. the rankings and boards are read again at once, and a ban is posted for the admins
-async function shadowban(id: string, shadowbanned: boolean, who: { key: Uint8Array }) {
-  const [found] = await db
-    .update(players)
-    .set({ shadowbanned })
-    .where(eq(players.id, id))
-    .returning(NAME);
-  if (!found) throw HTTPError.status(404);
-  await announce(topics.ranking);
-  // a broker down only loses the post, not the ban
-  if (shadowbanned)
-    void post({
-      t: "shadowban",
-      id,
-      player: tagOf(found),
-      by: tagOf((await player(who.key))!),
-      date: Date.now(),
-    }).catch((error) => log.warn("discord.failed", { id, error }));
-}
+const Punished = v.object({
+  id: v.string(),
+  kind: v.picklist(["shadow", "ban"]),
+  // null never ends
+  until: v.nullable(v.pipe(v.number(), v.integer())),
+  message: v.pipe(v.string(), v.maxLength(500)),
+  noSync: v.boolean(),
+  devices: v.boolean(),
+});
 
 export const DONE = {
   // an idea of the roadmap to another stage, and one or a reply under it deleted
@@ -248,8 +243,31 @@ export const DONE = {
   catalog: () => queueCatalog(),
   hideFan: (board: string) => hideFan(board, true),
   showFan: (board: string) => hideFan(board, false),
-  shadowban: (id: string, who: { key: Uint8Array }) => shadowban(id, true, who),
-  unshadowban: (id: string, who: { key: Uint8Array }) => shadowban(id, false, who),
+  // a punishment starts, replacing the one running, and one is lifted. the rankings and the page are read again at
+  // once, and it's posted for the admins
+  async punish(text: string, who: { key: Uint8Array }) {
+    const asked = v.parse(Punished, JSON.parse(text));
+    const { player: found, created, expires } = await punish(asked, who.key);
+    await Promise.all([announce(topics.ranking), announce(topics.player(asked.id))]);
+    // a broker down only loses the post, not the punishment
+    void post({
+      t: "punishment",
+      id: asked.id,
+      player: tagOf(found),
+      by: tagOf((await player(who.key))!),
+      kind: asked.kind,
+      message: asked.message,
+      expires,
+      permanent: permanent({ created, expires }),
+      noSync: asked.noSync,
+      devices: asked.devices,
+      date: Date.now(),
+    }).catch((error) => log.warn("discord.failed", { id: asked.id, error }));
+  },
+  async lift(text: string) {
+    const id = await lift(Number.parseInt(text, 10) || 0);
+    await Promise.all([announce(topics.ranking), announce(topics.player(id))]);
+  },
   async retryDead(sha256: string) {
     await Promise.all((await takeDead(sha256)).map(queueVerify));
   },

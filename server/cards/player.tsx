@@ -1,16 +1,19 @@
 "use no memo";
 
+import sharp from "sharp";
 import { catalogChartTotals } from "../../src/catalog";
 import { avatarUrl } from "../../src/components/primitives";
 import { type ChartMetric, calculateRanking, type RankingResult, songsOf } from "../../src/metrics";
 import { countLevels, LEVEL_COLORS, LEVELS, type SongRecord } from "../../src/modules";
 import { DEFAULT_PALETTE } from "../../src/palettes";
 import { CARDS, type PlayerName, type PlayerProfile } from "../../src/plays";
+import { type Ban, permanent } from "../../src/punishments";
 import { songPalette } from "../../src/song-palettes";
 import { cached, today } from "../cache";
 import {
   baseline,
   DIM,
+  draw,
   drawn,
   ellipsis,
   FAINT,
@@ -20,9 +23,9 @@ import {
   picture,
   RankGlyph,
   Ribbon,
-  render,
   row,
   Stat,
+  TEXT,
 } from "./draw";
 
 const { width: W, height: H } = CARDS.player;
@@ -121,12 +124,14 @@ function InfoCard({
   songs,
   backdrop,
   avatar,
+  banned,
 }: {
   player: PlayerName;
   ranking: RankingResult;
   songs: Pick<SongRecord, "fc" | "levels">[];
   backdrop: string;
   avatar?: string;
+  banned: boolean;
 }) {
   const counts = countLevels(songs);
   const played = songs.reduce((sum, song) => sum + song.levels.filter(Boolean).length, 0);
@@ -136,7 +141,7 @@ function InfoCard({
       <div style={{ display: "flex", marginTop: 54, paddingLeft: 40, gap: 54 }}>
         {/* Each block steps right as it goes down, following the skew. */}
         <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <Ribbon player={player} avatar={avatar} />
+          <Ribbon player={player} avatar={avatar} struck={banned} />
           <Score value={ranking.rankingScore} />
           <Para
             fill="rgba(20,18,26,.78)"
@@ -180,6 +185,36 @@ function InfoCard({
 
 type Top = Pick<PlayerProfile["top"][number], "song" | "level" | "score" | "accuracy" | "fc">;
 
+const BAND = 132;
+const BANNED_RED = "#e5484d"; // BANNED of src/punishments.ts
+
+// drawn in colour over a banned player's grey card, where its footer was
+function BannedBand({ ban }: { ban: Ban }) {
+  const until = permanent(ban)
+    ? "Permanently"
+    : `Until ${new Date(ban.expires).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })}`;
+  return (
+    <div
+      style={{
+        ...row,
+        ...TEXT,
+        width: W,
+        height: BAND,
+        paddingLeft: 64,
+        paddingRight: 64,
+        gap: 40,
+        background: BANNED_RED,
+      }}
+    >
+      <span style={{ fontSize: 76, fontWeight: 600, letterSpacing: 6 }}>BANNED</span>
+      <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
+        <span style={{ fontSize: 34, fontWeight: 500 }}>{until}</span>
+        <span style={{ ...ellipsis, fontSize: 28 }}>{ban.message || "No reason was given"}</span>
+      </div>
+    </div>
+  );
+}
+
 export const renderPlayerCard = (profile: PlayerProfile) =>
   playerCard(
     profile.player,
@@ -187,11 +222,13 @@ export const renderPlayerCard = (profile: PlayerProfile) =>
     profile.top
       .filter((play) => play.status !== "declared")
       .map(({ song, level, score, accuracy, fc }) => ({ song, level, score, accuracy, fc })),
+    profile.punishment,
     today(),
   );
 
+// a banned player's is grey with their name struck, as their page, under a band saying so
 const playerCard = cached(
-  async (player: PlayerName, background: string, top: Top[], _day: string) => {
+  async (player: PlayerName, background: string, top: Top[], ban: Ban | null, _day: string) => {
     const songs = songsOf(top);
     const ranking = calculateRanking({ songs }, "b30");
     const palette =
@@ -202,16 +239,26 @@ const playerCard = cached(
       fogOf(palette, W, H),
       picture(avatarUrl(player.avatar), "avatar"),
     ]);
-    return render(
+    const card = await draw(
       <InfoCard
         player={player}
         ranking={ranking}
         songs={songs}
         backdrop={backdrop}
         avatar={avatar}
+        banned={!!ban}
       />,
       CARDS.player,
     );
+    if (!ban) return card.png().toBuffer();
+    const [grey, band] = await Promise.all([
+      card.grayscale().toColourspace("srgb").png().toBuffer(),
+      draw(<BannedBand ban={ban} />, { width: W, height: BAND }).then((b) => b.png().toBuffer()),
+    ]);
+    return sharp(grey)
+      .composite([{ input: band, top: H - BAND, left: 0 }])
+      .png()
+      .toBuffer();
   },
   drawn,
 );

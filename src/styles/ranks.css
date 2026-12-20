@@ -130,6 +130,9 @@
 .status-verified::before {
   background: var(--glow);
 }
+.punishment-active::before {
+  background: var(--banned);
+}
 .status-unverified {
   color: var(--negative);
 }

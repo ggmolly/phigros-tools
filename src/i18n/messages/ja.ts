@@ -116,6 +116,7 @@ export const ja = {
     docs: "Mod ドキュメント",
     privacy: "プライバシー",
     terms: "利用規約",
+    punishments: "処分",
     credit: (author: string) => `${author} が ♥ を込めて制作`,
     disclaimer: "非公式のサードパーティツール · Pigeon Games とは無関係です。",
   },
@@ -826,6 +827,26 @@ export const ja = {
     open: "セーブを開く",
     reset: "最初からやり直す",
     resetConfirm: "ここに入力した内容をすべて消去して、空のセーブからやり直しますか？",
+  },
+  punishments: {
+    title: "処分",
+    description: "phigros.tools から BAN されたプレイヤーと、その理由、BAN が終わる日です。",
+    intro:
+      "BAN されたプレイヤーは BAN が終わるまですべてのランキングから外れ、ルームやフレンドに参加できません。",
+    bannedTitle: (tag: string) => `${tag}（BAN 中）`,
+    banned: (until: string | null) =>
+      until
+        ? `このプレイヤーは ${until} まで BAN されています。`
+        : "このプレイヤーは永久に BAN されています。",
+    reason: (message: string) => `理由：${message}`,
+    noReason: "理由は示されていません。",
+    why: "理由",
+    from: "BAN した日",
+    ends: "終了",
+    status: "状態",
+    permanent: "永久",
+    state: { active: "有効", expired: "終了", lifted: "解除" },
+    empty: "BAN されたプレイヤーはまだいません。",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

@@ -105,6 +105,7 @@
     --fc: #4f8df5;
     --negative: #ff9d94;
     --glow: #8fdcff;
+    --banned: #e5484d;
     --mono: ui-monospace, "Cascadia Mono", Menlo, monospace;
   }
   html {

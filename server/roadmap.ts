@@ -17,7 +17,7 @@ import {
   TITLE,
 } from "../src/roadmap";
 import { topics } from "../src/topics";
-import { signedJson, signedPlayer } from "./auth";
+import { signedJson, signedPlayer, signedRival } from "./auth";
 import { cached, DAY, whenChanged } from "./cache";
 import { db, lock, taking } from "./db";
 import { or404 } from "./page";
@@ -205,7 +205,7 @@ export async function voted(event: H3Event) {
 
 // `+<id>` upvotes a suggestion, `-<id>` takes the upvote back
 export async function vote(event: H3Event) {
-  const { key, body } = await signedPlayer(event);
+  const { key, body } = await signedRival(event);
   const text = new TextDecoder().decode(body);
   const idea = or404(await ideaOf(text.slice(1)));
   if (idea.kind !== "suggestions" || (text[0] !== "+" && text[0] !== "-"))
@@ -231,7 +231,7 @@ const posting = limiter({ idea: 3 }, DAY);
 
 // the bot opens the thread, then tells it like any other: the answer names it when that came in time
 export async function posted(event: H3Event) {
-  const { body, found } = await signedPlayer(event);
+  const { body, found } = await signedRival(event);
   const idea = signedJson(Posted, body);
   if (!site) throw HTTPError.status(503, "No Discord bot");
   if (posting(found.id, "idea")) throw HTTPError.status(429, "Too many posts today");

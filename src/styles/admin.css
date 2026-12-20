@@ -698,6 +698,70 @@ td .spark {
 .admin-search .field {
   flex: 1;
 }
+/* a found player's punishment: the one running, then what starts the next */
+.admin-punish {
+  display: grid;
+  gap: 0.75rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--hairline);
+}
+.admin-punish-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.admin-punish h4 {
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+.admin-punish-dialog {
+  width: min(44rem, calc(100% - 2rem));
+}
+.admin-punish-form {
+  display: grid;
+  justify-items: start;
+  gap: 0.875rem;
+  margin-top: 1.125rem;
+}
+.admin-punish-form .seg {
+  flex-wrap: wrap;
+}
+.admin-punish-form > .field {
+  width: 100%;
+}
+.admin-punish-form .dialog-actions {
+  justify-self: stretch;
+  margin-top: 0.25rem;
+}
+.admin-running {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--banned);
+  background: rgb(229 72 77 / 0.12);
+}
+.admin-running p {
+  flex: 1 1 20rem;
+}
+.admin-running strong {
+  font-weight: 500;
+}
+/* the track is drawn behind the switch, the dialog would cover it */
+.admin-punish-form .switch-field {
+  isolation: isolate;
+}
+.admin-punish-form .switch {
+  --w: 5.5rem;
+  --thumb: 2.375rem;
+  height: 2.25rem;
+}
+.admin-punish-form .switch-check {
+  width: 1.25rem;
+}
 /* links, buttons and facts of one thing, side by side */
 .admin-acts {
   display: flex;

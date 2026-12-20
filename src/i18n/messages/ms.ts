@@ -118,6 +118,7 @@ export const ms = {
     docs: "Dokumentasi mod",
     privacy: "Privasi",
     terms: "Terma",
+    punishments: "Hukuman",
     credit: (author: string) => `Dibuat dengan ♥ oleh ${author}`,
     disclaimer: "Alat pihak ketiga tidak rasmi · Tidak bergabung dengan Pigeon Games.",
   },
@@ -831,6 +832,25 @@ export const ms = {
     open: "Buka save saya",
     reset: "Mula semula",
     resetConfirm: "Padam semua yang ditaip di sini dan mula daripada save kosong?",
+  },
+  punishments: {
+    title: "Hukuman",
+    description:
+      "Pemain yang disekat daripada phigros.tools, dengan sebab dan hari setiap sekatan tamat.",
+    intro:
+      "Pemain yang disekat keluar daripada semua kedudukan dan tidak boleh menyertai bilik atau rakan sehingga sekatan tamat.",
+    bannedTitle: (tag: string) => `${tag} (disekat)`,
+    banned: (until: string | null) =>
+      until ? `Pemain ini disekat sehingga ${until}.` : "Pemain ini disekat selama-lamanya.",
+    reason: (message: string) => `Sebab: ${message}`,
+    noReason: "Tiada sebab diberikan.",
+    why: "Sebab",
+    from: "Disekat pada",
+    ends: "Tamat",
+    status: "Status",
+    permanent: "Kekal",
+    state: { active: "Aktif", expired: "Tamat", lifted: "Ditarik balik" },
+    empty: "Belum ada pemain yang disekat.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

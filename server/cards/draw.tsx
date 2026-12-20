@@ -303,11 +303,13 @@ export function Ribbon({
   avatar,
   width = 740,
   size = 56,
+  struck = false,
 }: {
   player: PlayerName;
   avatar?: string;
   width?: number;
   size?: number;
+  struck?: boolean;
 }) {
   const slant = (RIBBON * TAN) / 2; // how far the top and bottom edges sit off the centre line
   return (
@@ -327,8 +329,16 @@ export function Ribbon({
           marginLeft: avatar ? 19 : 64,
         }}
       >
-        <span style={{ ...ellipsis, fontSize: size }}>{player.name}</span>
-        <span style={{ fontSize: 30, color: FAINT }}>{tag(player)}</span>
+        <span
+          style={{ ...ellipsis, fontSize: size, ...(struck && { textDecoration: "line-through" }) }}
+        >
+          {player.name}
+        </span>
+        <span
+          style={{ fontSize: 30, color: FAINT, ...(struck && { textDecoration: "line-through" }) }}
+        >
+          {tag(player)}
+        </span>
       </div>
     </Para>
   );

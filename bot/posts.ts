@@ -92,17 +92,26 @@ async function newcomer(joined: Extract<Post, { t: "player" }>): Promise<Message
   };
 }
 
-const BANNED = 0xff9a3c; // the shadow banned chip of /admin
+const SHADOW_BANNED = 0xff9a3c; // the shadow banned chip of /admin
+const BANNED = 0xe5484d; // BANNED of src/punishments.ts
 
-function shadowban(banned: Extract<Post, { t: "shadowban" }>): MessageCreateOptions {
+function punishment(p: Extract<Post, { t: "punishment" }>): MessageCreateOptions {
   return {
     embeds: [
       {
-        title: `${banned.player} was shadow banned`,
-        url: `${SITE}/admin?tab=tools&player=${banned.id}`,
-        color: BANNED,
-        footer: { text: `By ${banned.by}` },
-        timestamp: new Date(banned.date).toISOString(),
+        title: `${p.player} was ${p.kind === "ban" ? "banned" : "shadow banned"}`,
+        description: [
+          p.message,
+          p.permanent ? "Permanent" : `Until <t:${Math.floor(p.expires / 1000)}:f>`,
+          p.noSync && "Sync stopped",
+          p.devices && "Devices blocked",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+        url: `${SITE}/admin?tab=tools&player=${p.id}`,
+        color: p.kind === "ban" ? BANNED : SHADOW_BANNED,
+        footer: { text: `By ${p.by}` },
+        timestamp: new Date(p.date).toISOString(),
       },
     ],
   };
@@ -222,7 +231,7 @@ const CHANNELS = {
   rank: config.RANKS_CHANNEL,
   release: config.RELEASES_CHANNEL,
   error: config.ERRORS_CHANNEL,
-  shadowban: config.BANS_CHANNEL,
+  punishment: config.BANS_CHANNEL,
   player: config.NEWCOMERS_CHANNEL,
 };
 
@@ -235,8 +244,8 @@ export async function send(client: Client, post: Exclude<Post, { t: "idea" | "st
         ? await release(post)
         : post.t === "player"
           ? await newcomer(post)
-          : post.t === "shadowban"
-            ? shadowban(post)
+          : post.t === "punishment"
+            ? punishment(post)
             : error(post);
   await ((await client.channels.fetch(CHANNELS[post.t])) as SendableChannels).send(message);
 }

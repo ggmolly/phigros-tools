@@ -13,6 +13,22 @@
   filter: brightness(0.4);
   mask-image: linear-gradient(to bottom, #000 30%, transparent);
 }
+/* a banned player's page: the ban's reason above, their card greyed out and their name struck */
+.punished-banner {
+  margin: 0 0 0.75rem;
+  padding: 0.625rem 1rem;
+  background: var(--banned);
+  color: var(--white);
+}
+.punished .profile-banner {
+  filter: grayscale(1) brightness(0.4);
+}
+.punished :is(.hero-avatar, .leaderboard-avatar) {
+  filter: grayscale(1);
+}
+.punished :is(.hero-name-text, .leaderboard-player > span:first-of-type) {
+  text-decoration: line-through;
+}
 .profile-card .hero-id {
   margin-right: 0;
 }

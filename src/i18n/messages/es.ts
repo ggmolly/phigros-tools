@@ -117,6 +117,7 @@ export const es = {
     docs: "Docs de mods",
     privacy: "Privacidad",
     terms: "Términos",
+    punishments: "Sanciones",
     credit: (author: string) => `Hecho con ♥ por ${author}`,
     disclaimer: "Herramienta no oficial de terceros · Sin afiliación con Pigeon Games.",
   },
@@ -825,6 +826,27 @@ export const es = {
     open: "Abrir mi partida",
     reset: "Empezar de nuevo",
     resetConfirm: "¿Borrar todo lo escrito aquí y empezar con una partida vacía?",
+  },
+  punishments: {
+    title: "Sanciones",
+    description:
+      "Los jugadores baneados de phigros.tools, con el motivo y el día en que termina cada baneo.",
+    intro:
+      "Un jugador baneado sale de todas las clasificaciones y no puede unirse a salas ni a amigos hasta que termine el baneo.",
+    bannedTitle: (tag: string) => `${tag} (baneado)`,
+    banned: (until: string | null) =>
+      until
+        ? `Este jugador está baneado hasta el ${until}.`
+        : "Este jugador está baneado para siempre.",
+    reason: (message: string) => `Motivo: ${message}`,
+    noReason: "No se dio ningún motivo.",
+    why: "Motivo",
+    from: "Baneado el",
+    ends: "Termina",
+    status: "Estado",
+    permanent: "Permanente",
+    state: { active: "Activo", expired: "Terminado", lifted: "Levantado" },
+    empty: "Todavía no se ha baneado a ningún jugador.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

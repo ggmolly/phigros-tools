@@ -117,6 +117,7 @@ export const fr = {
     docs: "Docs des mods",
     privacy: "Confidentialité",
     terms: "Conditions",
+    punishments: "Sanctions",
     credit: (author: string) => `Fait avec ♥ par ${author}`,
     disclaimer: "Outil tiers non officiel · Non affilié à Pigeon Games.",
   },
@@ -834,6 +835,25 @@ export const fr = {
     open: "Ouvrir ma save",
     reset: "Recommencer",
     resetConfirm: "Effacer tout ce qui a été saisi ici et repartir d’une save vide ?",
+  },
+  punishments: {
+    title: "Sanctions",
+    description:
+      "Les joueurs bannis de phigros.tools, avec la raison et le jour où chaque bannissement prend fin.",
+    intro:
+      "Un joueur banni quitte tous les classements et ne peut plus rejoindre de salons ni d’amis jusqu’à la fin du bannissement.",
+    bannedTitle: (tag: string) => `${tag} (banni)`,
+    banned: (until: string | null) =>
+      until ? `Ce joueur est banni jusqu’au ${until}.` : "Ce joueur est banni définitivement.",
+    reason: (message: string) => `Raison : ${message}`,
+    noReason: "Aucune raison n’a été donnée.",
+    why: "Raison",
+    from: "Banni le",
+    ends: "Fin",
+    status: "État",
+    permanent: "Définitif",
+    state: { active: "En cours", expired: "Terminé", lifted: "Levé" },
+    empty: "Aucun joueur n’a encore été banni.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

@@ -3,6 +3,7 @@ import { serverFetch } from "nitro/app";
 import type { Tally } from "./coo";
 import type { FanChart, FanPlayed } from "./fancharts";
 import { game } from "./game";
+import { BANNED, type Ban } from "./punishments";
 import type { Role } from "./roles";
 
 export interface PlayerName {
@@ -168,6 +169,8 @@ export interface PlayerProfile {
   history: { day: string; rks: number; rank: number }[];
   // the starred songs the site knows, the last starred first. null when the player hides them
   favourites: string[] | null;
+  // the ban running now, shown to everyone
+  punishment: Ban | null;
 }
 
 export const PLAYS_PAGE = 50;
@@ -187,7 +190,7 @@ const accentOf = (song: string | undefined): string | undefined => song && game(
 
 export const profilePath = (id: string) => `/api/players/${encodeURIComponent(id)}`;
 
-// coloured by their illustration, else by their top chart
+// red while banned, else coloured by their illustration, else by their top chart
 export const getProfile = createServerFn({ method: "GET" })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {
@@ -195,7 +198,9 @@ export const getProfile = createServerFn({ method: "GET" })
     return (
       profile && {
         ...profile,
-        themeColor: accentOf(profile.background) ?? accentOf(profile.top[0]?.song),
+        themeColor: profile.punishment
+          ? BANNED
+          : (accentOf(profile.background) ?? accentOf(profile.top[0]?.song)),
       }
     );
   });

@@ -18,7 +18,7 @@ import {
   type RoomView,
 } from "../src/rooms";
 import { topics } from "../src/topics";
-import { socketPlayer } from "./auth";
+import { type socketPlayer, socketRival } from "./auth";
 import { peerAddress } from "./client";
 import { db } from "./db";
 import { moved } from "./friends";
@@ -394,7 +394,7 @@ const Message = v.variant("t", [
 type Message = v.InferOutput<typeof Message>;
 
 async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth" }>) {
-  const who = await socketPlayer(peer, "room", DOMAIN, session.nonce, m);
+  const who = await socketRival(peer, "room", DOMAIN, session.nonce, m);
   if (!who) return;
   const found = who.player;
   session.who = who;

@@ -190,6 +190,13 @@
       "when": 1797792263434,
       "tag": "0026_shadowban",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797805327641,
+      "tag": "0027_punishments",
+      "breakpoints": true
     }
   ]
 }

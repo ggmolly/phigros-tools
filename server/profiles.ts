@@ -21,6 +21,7 @@ import { favourites } from "./favourites";
 import { known } from "./game";
 import { keyOf, NAME, rolesOf } from "./players";
 import { paid } from "./points";
+import { banOf, punished } from "./punishments";
 import { listed, placeOf, proven } from "./replays";
 import { savedSummary } from "./saves";
 import * as t from "./schema";
@@ -115,8 +116,8 @@ export async function snapshotHistory() {
           key: players.key,
           day: sql<string>`${today()}::date`.as("day"),
           rks: players.rks,
-          // the listed players before them: a shadow banned one gets the place they'd have and takes none
-          rank: sql<number>`(1 + coalesce(sum((not ${players.shadowbanned})::int) over (
+          // the listed players before them: a punished one gets the place they'd have and takes none
+          rank: sql<number>`(1 + coalesce(sum((not ${punished(players.key)})::int) over (
             order by ${players.rks} desc, ${players.rks_at} rows between unbounded preceding and 1 preceding), 0))::int`.as(
             "rank",
           ),
@@ -219,7 +220,10 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
   const found = await pageOf(id);
   if (!found) return undefined;
   const { row, profile } = found;
-  const [rank, pointsRank] = await Promise.all([rankOf(id, "rks"), rankOf(id, "points")]);
+  const ban = await banOf(id);
+  const [rank, pointsRank] = ban
+    ? [null, null]
+    : await Promise.all([rankOf(id, "rks"), rankOf(id, "points")]);
   // the worker keeps a day hourly (snapshotHistory), today's point follows the RKS shown above it
   const days = [...profile.history];
   const day = today();
@@ -227,7 +231,7 @@ export async function profilePage(id: string): Promise<PlayerProfile | undefined
     if (days.at(-1)?.day === day) days.pop();
     days.push({ day, rks: row.rks, rank });
   }
-  return { ...profile, rank, pointsRank, history: days };
+  return { ...profile, rank, pointsRank, history: days, punishment: ban ?? null };
 }
 
 // the place among listed players by RKS or points, the earliest to reach it first, as ranked() numbers them
@@ -350,7 +354,7 @@ const pageOf = cached(async (id: string) => {
   for (const best of ranked.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted = true;
   // the game's own summary of the uploaded save
   const saved = summary && decodeSummary(summary);
-  const profile: Omit<PlayerProfile, "rank" | "pointsRank"> = {
+  const profile: Omit<PlayerProfile, "rank" | "pointsRank" | "punishment"> = {
     player: { id: row.id, name: row.name, number: row.number, avatar: row.avatar },
     roles: rolesOf(row.key),
     intro: row.intro,

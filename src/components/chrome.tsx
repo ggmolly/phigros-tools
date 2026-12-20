@@ -165,8 +165,10 @@ export function SiteHeader() {
               : ["/start", "/rebuild", "/cloud-save"].includes(pathname)
                 ? "/phigrospp"
                 : (tabIds.find((id) => id === pathname) ??
-                  // no tab leads to the admin's page, to the release notes, to the roadmap or to the docs
-                  (/^\/(admin|releases|roadmap|docs)\b/.test(pathname) ? undefined : "/"));
+                  // no tab leads to the admin's page, to the release notes, to the roadmap, to the docs or to the bans
+                  (/^\/(admin|releases|roadmap|docs|punishments)\b/.test(pathname)
+                    ? undefined
+                    : "/"));
   // on phones the strip scrolls: bring the current tab to its middle
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new current tab moves the strip, not every render.
   useLayoutEffect(() => {
@@ -274,6 +276,7 @@ export function SiteFooter() {
         </span>
         <Link to="/releases">{phigrospp ? `Phigros++ ${phigrospp}` : t.releasesPage.title}</Link>
         <Link to="/roadmap">{t.roadmap.title}</Link>
+        <Link to="/punishments">{t.footer.punishments}</Link>
         <a href={DOCS}>{t.footer.docs}</a>
         <Link to="/privacy-policy">{t.footer.privacy}</Link>
         <Link to="/terms">{t.footer.terms}</Link>

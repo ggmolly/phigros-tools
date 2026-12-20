@@ -116,6 +116,7 @@ export const en = {
     docs: "Mod docs",
     privacy: "Privacy",
     terms: "Terms",
+    punishments: "Punishments",
     credit: (author: string) => `Made with ♥ by ${author}`,
     disclaimer: "Unofficial third-party tool · Not affiliated with Pigeon Games.",
   },
@@ -815,6 +816,25 @@ export const en = {
     open: "Open my save",
     reset: "Start over",
     resetConfirm: "Erase everything typed here and start from an empty save?",
+  },
+  punishments: {
+    title: "Punishments",
+    description:
+      "The players banned from phigros.tools, with the reason and the day each ban ends.",
+    intro:
+      "A banned player leaves every ranking and can't join rooms or friends until the ban ends.",
+    bannedTitle: (tag: string) => `${tag} (banned)`,
+    banned: (until: string | null) =>
+      until ? `This player is banned until ${until}.` : "This player is banned permanently.",
+    reason: (message: string) => `Reason: ${message}`,
+    noReason: "No reason was given.",
+    why: "Reason",
+    from: "Banned on",
+    ends: "Ends",
+    status: "Status",
+    permanent: "Permanent",
+    state: { active: "Active", expired: "Expired", lifted: "Lifted" },
+    empty: "No player was banned yet.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

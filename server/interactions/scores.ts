@@ -65,7 +65,7 @@ import {
   songStats,
   songTitle,
 } from "./data";
-import { card, type Reply } from "./discord";
+import { card, type Reply, stripe } from "./discord";
 import type { Answers, Asked } from "./index";
 import { songOf, subject } from "./site";
 import { WORDS as t } from "./words";
@@ -91,7 +91,7 @@ function tagOfPlay(play: Paid) {
 }
 
 const playerCard = (profile: PlayerProfile, png: Buffer): Reply =>
-  card(png, `/players/${profile.player.id}`, { title: tagOf(profile.player) });
+  card(png, `/players/${profile.player.id}`, { title: tagOf(profile.player), ...stripe(profile) });
 
 async function skillsOf(ranking: RankingResult) {
   const weights = await skillWeights();
@@ -546,7 +546,7 @@ export const SCORES: Answers<
       card(
         await favouritesCard(profile, asked.link.settings),
         `/players/${profile.player.id}/favourites`,
-        { title: `${tagOf(profile.player)} · ${t.card.favourites}` },
+        { title: `${tagOf(profile.player)} · ${t.card.favourites}`, ...stripe(profile) },
       );
   },
   skills: async (asked) => {
@@ -621,6 +621,7 @@ export const SCORES: Answers<
       });
       return card(png, `/players/${first.player.id}`, {
         title: `${tagOf(first.player)} · ${tagOf(second.player)}`,
+        ...stripe(first),
       });
     };
   },

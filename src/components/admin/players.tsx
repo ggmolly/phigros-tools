@@ -153,7 +153,8 @@ export function PlayersTab() {
             <span className="panel-count">
               {data.list.filter((player) => player.online).length} online
               {totals.unlisted > 0 && `, ${totals.unlisted} unlisted`}
-              {totals.shadowbanned > 0 && `, ${totals.shadowbanned} shadow banned`}
+              {totals.shadowed > 0 && `, ${totals.shadowed} shadow banned`}
+              {totals.banned > 0 && `, ${totals.banned} banned`}
               {totals.asked > 0 && `, ${totals.asked} friend requests waiting`}
             </span>
             <input

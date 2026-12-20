@@ -10,7 +10,7 @@ import { keyOf } from "../players";
 import { replayInfo } from "../replays";
 import { replays } from "../schema";
 import { songTitle, touchesBy, touchesOf } from "./data";
-import { card } from "./discord";
+import { card, stripe } from "./discord";
 import type { Answers, Asked } from "./index";
 import { subject } from "./site";
 import { WORDS as t } from "./words";
@@ -80,6 +80,7 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
       });
       return card(png, `/players/${profile.player.id}`, {
         title: tagOf(profile.player),
+        ...stripe(profile),
       });
     };
   },

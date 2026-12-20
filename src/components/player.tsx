@@ -21,6 +21,7 @@ import {
   type PlayerProfile,
   tagNumber,
 } from "../plays";
+import { permanent } from "../punishments";
 import { Modifiers } from "./modifiers";
 import { ChartLink, FanLink, PlayStatusLabel, Timing, Unlisted } from "./plays";
 import {
@@ -91,105 +92,123 @@ export function Card({
       : [t.profile.seen, format.date(profile.seen)],
   ];
   const banner = catalogSong(profile.background);
+  const ban = profile.punishment;
   return (
-    <section className="hero profile-card">
-      {banner && (
-        <img
-          className="profile-banner"
-          src={gameFile(`/covers/${banner.id}.avif`)}
-          alt=""
-          fetchPriority="high"
-        />
-      )}
-      <div className="hero-id">
-        <Avatar className="hero-avatar" name={profile.player.avatar} />
-        <h1 className="hero-name">
-          <span className="hero-name-text">
-            {profile.player.name}
-            <span className="profile-number">#{tagNumber(profile.player.number)}</span>
-          </span>
-        </h1>
-        <p className="hero-rks">
-          <RoleTags roles={profile.roles} />
-          <span className="hero-rks-label">RKS</span>
-          <span className="ranking-number">{profile.rks.toFixed(3)}</span>
+    <>
+      {ban && (
+        <p className="punished-banner" role="status">
+          <strong>{t.punishments.banned(permanent(ban) ? null : format.date(ban.expires))}</strong>{" "}
+          {ban.message ? t.punishments.reason(ban.message) : t.punishments.noReason}{" "}
+          <Link to="/punishments" className="text-link">
+            {t.punishments.title}
+          </Link>
         </p>
-        {progress && <ChallengeBadge value={progress.challenge} />}
-        <RksTrend history={profile.history} />
-      </div>
-      <div className="hero-stats">
-        <Stat
-          label={t.profile.globalRank}
-          value={
-            profile.unlisted ? <Unlisted /> : profile.rank ? `#${format.number(profile.rank)}` : "-"
-          }
-        />
-        <Stat
-          label={t.leaderboard.points}
-          value={profile.points ? Math.round(profile.points) : "-"}
-          total={
-            profile.unlisted || !profile.pointsRank
-              ? undefined
-              : ` #${format.number(profile.pointsRank)}`
-          }
-        />
-        <Stat
-          label={t.profile.accuracy}
-          value={stats.accuracy === null ? "-" : `${stats.accuracy.toFixed(2)}%`}
-        />
-        <Stat label={t.profile.playCount} value={stats.plays} />
-        {data && <Stat label={t.overview.data} value={data.value} total={data.unit} />}
-      </div>
-      <div className="stat-bar">
-        {progress && (
-          <Group label={t.overview.completionDifficulty} className="level-switch">
-            {[undefined, 0, 1, 2, 3].map((index) => (
-              <button
-                key={index ?? "all"}
-                type="button"
-                className="level-switch-option"
-                aria-pressed={level === index}
-                onClick={() => setLevel(index)}
-              >
-                {index === undefined ? t.common.all : LEVELS[index]}
-              </button>
-            ))}
-          </Group>
+      )}
+      <section className={ban ? "hero profile-card punished" : "hero profile-card"}>
+        {banner && (
+          <img
+            className="profile-banner"
+            src={gameFile(`/covers/${banner.id}.avif`)}
+            alt=""
+            fetchPriority="high"
+          />
         )}
-        <div className="stat-row">
-          <Stat
-            label={t.common.cleared}
-            value={count.cleared}
-            total={progress ? total : undefined}
-            className="profile-cleared"
-          />
-          <Stat
-            label={t.menu.fullCombo}
-            value={count.fc}
-            total={progress ? total : undefined}
-            className="profile-fc"
-          />
-          <Stat
-            label="Phi"
-            value={count.phi}
-            total={progress ? total : undefined}
-            className="profile-phi"
-          />
+        <div className="hero-id">
+          <Avatar className="hero-avatar" name={profile.player.avatar} />
+          <h1 className="hero-name">
+            <span className="hero-name-text">
+              {profile.player.name}
+              <span className="profile-number">#{tagNumber(profile.player.number)}</span>
+            </span>
+          </h1>
+          <p className="hero-rks">
+            <RoleTags roles={profile.roles} />
+            <span className="hero-rks-label">RKS</span>
+            <span className="ranking-number">{profile.rks.toFixed(3)}</span>
+          </p>
+          {progress && <ChallengeBadge value={progress.challenge} />}
+          <RksTrend history={profile.history} />
         </div>
-      </div>
-      {profile.intro && <p className="hero-intro">{profile.intro}</p>}
-      <div className="profile-details">
-        <dl>
-          {details.map(([label, value]) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-        {children && <div className="profile-actions">{children}</div>}
-      </div>
-    </section>
+        <div className="hero-stats">
+          <Stat
+            label={t.profile.globalRank}
+            value={
+              profile.unlisted ? (
+                <Unlisted />
+              ) : profile.rank ? (
+                `#${format.number(profile.rank)}`
+              ) : (
+                "-"
+              )
+            }
+          />
+          <Stat
+            label={t.leaderboard.points}
+            value={profile.points ? Math.round(profile.points) : "-"}
+            total={
+              profile.unlisted || !profile.pointsRank
+                ? undefined
+                : ` #${format.number(profile.pointsRank)}`
+            }
+          />
+          <Stat
+            label={t.profile.accuracy}
+            value={stats.accuracy === null ? "-" : `${stats.accuracy.toFixed(2)}%`}
+          />
+          <Stat label={t.profile.playCount} value={stats.plays} />
+          {data && <Stat label={t.overview.data} value={data.value} total={data.unit} />}
+        </div>
+        <div className="stat-bar">
+          {progress && (
+            <Group label={t.overview.completionDifficulty} className="level-switch">
+              {[undefined, 0, 1, 2, 3].map((index) => (
+                <button
+                  key={index ?? "all"}
+                  type="button"
+                  className="level-switch-option"
+                  aria-pressed={level === index}
+                  onClick={() => setLevel(index)}
+                >
+                  {index === undefined ? t.common.all : LEVELS[index]}
+                </button>
+              ))}
+            </Group>
+          )}
+          <div className="stat-row">
+            <Stat
+              label={t.common.cleared}
+              value={count.cleared}
+              total={progress ? total : undefined}
+              className="profile-cleared"
+            />
+            <Stat
+              label={t.menu.fullCombo}
+              value={count.fc}
+              total={progress ? total : undefined}
+              className="profile-fc"
+            />
+            <Stat
+              label="Phi"
+              value={count.phi}
+              total={progress ? total : undefined}
+              className="profile-phi"
+            />
+          </div>
+        </div>
+        {profile.intro && <p className="hero-intro">{profile.intro}</p>}
+        <div className="profile-details">
+          <dl>
+            {details.map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+          {children && <div className="profile-actions">{children}</div>}
+        </div>
+      </section>
+    </>
   );
 }
 

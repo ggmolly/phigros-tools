@@ -117,6 +117,7 @@ export const de = {
     docs: "Mod-Doku",
     privacy: "Datenschutz",
     terms: "Nutzungsbedingungen",
+    punishments: "Strafen",
     credit: (author: string) => `Mit ♥ gemacht von ${author}`,
     disclaimer: "Inoffizielles Drittanbieter-Tool · Nicht mit Pigeon Games verbunden.",
   },
@@ -834,6 +835,27 @@ export const de = {
     open: "Meinen Spielstand öffnen",
     reset: "Neu anfangen",
     resetConfirm: "Alles hier Eingetippte löschen und mit einem leeren Spielstand neu anfangen?",
+  },
+  punishments: {
+    title: "Strafen",
+    description:
+      "Die von phigros.tools gesperrten Spieler, mit dem Grund und dem Tag, an dem jede Sperre endet.",
+    intro:
+      "Ein gesperrter Spieler verschwindet aus allen Ranglisten und kann bis zum Ende der Sperre keinen Räumen oder Freunden beitreten.",
+    bannedTitle: (tag: string) => `${tag} (gesperrt)`,
+    banned: (until: string | null) =>
+      until
+        ? `Dieser Spieler ist bis ${until} gesperrt.`
+        : "Dieser Spieler ist dauerhaft gesperrt.",
+    reason: (message: string) => `Grund: ${message}`,
+    noReason: "Es wurde kein Grund angegeben.",
+    why: "Grund",
+    from: "Gesperrt am",
+    ends: "Endet",
+    status: "Status",
+    permanent: "Dauerhaft",
+    state: { active: "Aktiv", expired: "Abgelaufen", lifted: "Aufgehoben" },
+    empty: "Bisher wurde kein Spieler gesperrt.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

@@ -4,7 +4,7 @@ import { type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
 import { topics } from "../src/topics";
-import { signedPlayer, socketPlayer } from "./auth";
+import { signedRival, socketRival } from "./auth";
 import {
   dropBetween,
   dropUnverified,
@@ -193,7 +193,7 @@ const Message = v.variant("t", [
 type Message = v.InferOutput<typeof Message>;
 
 async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth" }>) {
-  const who = await socketPlayer(peer, "friends", DOMAIN, session.nonce, m);
+  const who = await socketRival(peer, "friends", DOMAIN, session.nonce, m);
   if (!who) return;
   const p: Presence = online.get(who.player.id) ?? {
     ...who,
@@ -298,7 +298,7 @@ export async function unfriend(who: Who, id: string) {
 const REFUSED = { unknown: 404, self: 400, full: 400, slow: 429 };
 
 export async function changed(event: H3Event, change: typeof befriend) {
-  const { key, body, found } = await signedPlayer(event);
+  const { key, body, found } = await signedRival(event);
   const typed = new TextDecoder().decode(body).slice(0, 64);
   const why = await turn(() => change({ player: found, key }, typed));
   if (why) throw new HTTPError({ status: REFUSED[why], body: { code: why } });

@@ -117,6 +117,7 @@ export const id = {
     docs: "Dokumentasi mod",
     privacy: "Privasi",
     terms: "Ketentuan",
+    punishments: "Hukuman",
     credit: (author: string) => `Dibuat dengan ♥ oleh ${author}`,
     disclaimer: "Alat pihak ketiga tidak resmi · Tidak berafiliasi dengan Pigeon Games.",
   },
@@ -827,6 +828,25 @@ export const id = {
     open: "Buka save saya",
     reset: "Mulai dari awal",
     resetConfirm: "Hapus semua yang diketik di sini dan mulai dari save kosong?",
+  },
+  punishments: {
+    title: "Hukuman",
+    description:
+      "Pemain yang diblokir dari phigros.tools, dengan alasan dan hari berakhirnya setiap blokir.",
+    intro:
+      "Pemain yang diblokir keluar dari semua peringkat dan tidak bisa bergabung ke room atau teman sampai blokirnya berakhir.",
+    bannedTitle: (tag: string) => `${tag} (diblokir)`,
+    banned: (until: string | null) =>
+      until ? `Pemain ini diblokir sampai ${until}.` : "Pemain ini diblokir selamanya.",
+    reason: (message: string) => `Alasan: ${message}`,
+    noReason: "Tidak ada alasan yang diberikan.",
+    why: "Alasan",
+    from: "Diblokir pada",
+    ends: "Berakhir",
+    status: "Status",
+    permanent: "Permanen",
+    state: { active: "Aktif", expired: "Berakhir", lifted: "Dicabut" },
+    empty: "Belum ada pemain yang diblokir.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

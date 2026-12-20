@@ -9,6 +9,7 @@ import { cached, whenChanged } from "./cache";
 import { db, lock } from "./db";
 import { or404 } from "./page";
 import { player } from "./players";
+import { syncing } from "./punishments";
 import { declaredLines } from "./records";
 import { offers, saves } from "./schema";
 
@@ -63,6 +64,7 @@ export async function storeSave(id: string, body: Uint8Array, slot: Slot = "save
 export async function sendSave(event: H3Event, slot: Slot) {
   const { key } = await signed(event);
   const { id } = or404(await player(key));
+  await syncing(id);
   const row = or404(await stored(slot, id));
   const encoder = new TextEncoder();
   const files = pack({

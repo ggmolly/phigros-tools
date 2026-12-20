@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { and, count, desc, eq, gt, like, lt, lte, or, type SQL, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, like, lt, lte, not, or, type SQL, sql } from "drizzle-orm";
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
 import { type ReplayHeader, totalOf } from "../src/coo";
 import { calculateRanking, songsOf } from "../src/metrics";
@@ -17,6 +17,7 @@ import { chartOf, known } from "./game";
 import { likeEscape } from "./page";
 import { fold, NAME, setRks } from "./players";
 import { rankedMods, updatePoints } from "./points";
+import { punished } from "./punishments";
 import * as t from "./schema";
 
 export const REPLAY_DIR = "./data/replays";
@@ -253,9 +254,9 @@ const BOARDS = [
   { b: bests, scoped: eq(bests.scope, 1) },
   { b: modded as unknown as typeof bests, scoped: undefined },
 ];
-// a shadow banned player is left out for everyone, admins too, but themself (`seer`, their id): nothing tells them
+// a punished player is left out for everyone, admins too. a shadow banned one still sees themself (`seer`, their id)
 const unbanned = (seer: string) =>
-  or(eq(players.shadowbanned, false), seer ? eq(players.id, seer) : undefined);
+  or(not(punished(players.key)), seer ? eq(players.id, seer) : undefined);
 export const listedFor = (seer = "") => and(eq(players.unlisted, false), unbanned(seer));
 export const listed = listedFor();
 

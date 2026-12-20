@@ -69,6 +69,10 @@ export const buttons = (...links: [label: string, url: string][]) => [
   { type: 1, components: links.map(([label, url]) => button(label, url)) },
 ];
 
+// the stripe of a card linking to a banned player's page, BANNED of src/punishments.ts
+export const stripe = (profile: { punishment: unknown }) =>
+  profile.punishment ? { color: 0xe5484d } : {};
+
 // every card comes with a way to its page and to the game
 export const card = (
   png: Uint8Array,

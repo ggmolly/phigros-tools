@@ -3,7 +3,7 @@ import { defineHandler, HTTPError } from "nitro/h3";
 import { gameSongId, isLevel } from "../../../src/catalog";
 import { REPLAY_SIGNED, replayDomain, replayHeader, validMods } from "../../../src/coo";
 import { topics } from "../../../src/topics";
-import { signedPlayer, verifySignature } from "../../auth";
+import { signedSync, verifySignature } from "../../auth";
 import { addFanReplay, fanBusy, fanPlayedBy, fanTitle, isFan } from "../../fancharts";
 import { note } from "../../log";
 import { announce, queueVerify } from "../../queue";
@@ -13,7 +13,7 @@ import { addReplay, playedBy, REPLAY_DIR } from "../../replays";
 // and a play another player sent first is theirs. a fan chart's replay only counts on its own leaderboard
 // (server/fancharts.ts), without modifiers
 export default defineHandler(async (event) => {
-  const { key, device, body, found } = await signedPlayer(event);
+  const { key, device, body, found } = await signedSync(event);
   const data = body.subarray(0, -REPLAY_SIGNED);
   const signer = body.subarray(-REPLAY_SIGNED, -64);
   let header: ReturnType<typeof replayHeader>;

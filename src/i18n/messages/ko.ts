@@ -116,6 +116,7 @@ export const ko = {
     docs: "모드 문서",
     privacy: "개인정보 처리방침",
     terms: "이용약관",
+    punishments: "제재",
     credit: (author: string) => `${author}이(가) ♥을 담아 만들었습니다`,
     disclaimer: "비공식 서드파티 도구 · Pigeon Games와 무관합니다.",
   },
@@ -816,6 +817,24 @@ export const ko = {
     open: "내 세이브 열기",
     reset: "처음부터 다시 시작",
     resetConfirm: "여기에 입력한 내용을 모두 지우고 빈 세이브에서 다시 시작할까요?",
+  },
+  punishments: {
+    title: "제재",
+    description: "phigros.tools에서 차단된 플레이어와 그 이유, 각 차단이 끝나는 날입니다.",
+    intro:
+      "차단된 플레이어는 차단이 끝날 때까지 모든 순위에서 빠지고 방이나 친구에 참여할 수 없습니다.",
+    bannedTitle: (tag: string) => `${tag} (차단됨)`,
+    banned: (until: string | null) =>
+      until ? `이 플레이어는 ${until}까지 차단되었습니다.` : "이 플레이어는 영구 차단되었습니다.",
+    reason: (message: string) => `이유: ${message}`,
+    noReason: "이유가 주어지지 않았습니다.",
+    why: "이유",
+    from: "차단일",
+    ends: "종료",
+    status: "상태",
+    permanent: "영구",
+    state: { active: "진행 중", expired: "만료", lifted: "해제" },
+    empty: "아직 차단된 플레이어가 없습니다.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

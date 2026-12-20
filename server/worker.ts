@@ -40,6 +40,7 @@ import { refreshMods } from "./mods";
 import { playerId } from "./players";
 import { rankedMods, repoint, updatePoints } from "./points";
 import { addAchievement, snapshotHistory, snapshotSeen } from "./profiles";
+import { punished } from "./punishments";
 import {
   announce,
   announceMoved,
@@ -205,7 +206,7 @@ async function passed(
 ) {
   if (!bests.length) return;
   const [{ unlisted }] = await db
-    .select({ unlisted: sql<boolean>`${players.unlisted} or ${players.shadowbanned}` })
+    .select({ unlisted: sql<boolean>`${players.unlisted} or ${punished(players.key)}` })
     .from(players)
     .where(eq(players.key, key));
   const news: Passed = {

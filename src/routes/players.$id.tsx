@@ -7,6 +7,7 @@ import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/playe
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
 import { CARDS, getProfile, type PlayerProfile, profilePath, tagOf } from "../plays";
+import { permanent } from "../punishments";
 import { useSave } from "../save-context";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
@@ -37,10 +38,13 @@ export const Route = createFileRoute("/players/$id")({
     const { stats } = profile;
     const tag = tagOf(profile.player);
     const rks = `RKS ${profile.rks.toFixed(3)}`;
+    const ban = profile.punishment;
     return {
       meta: pageMeta({
-        title: tag,
+        title: ban ? t.punishments.bannedTitle(tag) : tag,
         description: [
+          ban &&
+            `${t.punishments.banned(permanent(ban) ? null : new Date(ban.expires).toLocaleDateString(locale, { dateStyle: "medium", timeZone: "UTC" }))} ${ban.message ? t.punishments.reason(ban.message) : t.punishments.noReason}`,
           rks,
           profile.rank && `${t.profile.globalRank} #${profile.rank}`,
           `${t.common.cleared} ${stats.cleared} · FC ${stats.fc} · φ ${stats.phi}`,
@@ -53,7 +57,8 @@ export const Route = createFileRoute("/players/$id")({
         locale,
         themeColor: profile.themeColor,
         image: {
-          url: `${SITE}/og/player/${params.id}.png?rks=${profile.rks.toFixed(3)}`,
+          // a ban changes the address, so Discord fetches the card again
+          url: `${SITE}/og/player/${params.id}.png?rks=${profile.rks.toFixed(3)}${ban ? `&banned=${ban.created}` : ""}`,
           ...CARDS.player,
           alt: `${tag}, ${rks}`,
         },

@@ -1,3 +1,4 @@
+import type { PunishmentKind } from "./punishments";
 import type { Kind, Stage } from "./roadmap";
 
 // what the site and its Discord bot say to each other, see the README's Discord bot section
@@ -80,8 +81,20 @@ export type Post =
       player: string;
       date: number;
     }
-  // an admin shadow banned a player, posted in the bans channel. both are name#number
-  | { t: "shadowban"; id: string; player: string; by: string; date: number }
+  // an admin punished a player, posted in the bans channel. player and by are name#number
+  | {
+      t: "punishment";
+      id: string;
+      player: string;
+      by: string;
+      kind: PunishmentKind;
+      message: string;
+      expires: number;
+      permanent: boolean;
+      noSync: boolean;
+      devices: boolean;
+      date: number;
+    }
   // posted on the site by the profile `player`, named `name` then: the bot opens its thread
   | { t: "idea"; kind: Kind; title: string; body: string; player: string; name: string }
   // an admin moved an idea on the site: its thread gets the stage's tag

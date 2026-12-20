@@ -9,6 +9,7 @@ import { addressOf } from "./client";
 import { db } from "./db";
 import { log } from "./log";
 import { markSeen, player, playerId } from "./players";
+import { activeOf, syncing } from "./punishments";
 import * as t from "./schema";
 import { fail, limiter } from "./socket";
 
@@ -115,6 +116,37 @@ export async function signedPlayer(event: H3Event) {
   const found = await player(request.key);
   if (!found) throw HTTPError.status(403, "Not registered");
   return { ...request, found };
+}
+
+// socketPlayer for what's played with others (rooms, friends): a banned player is refused, as "no-profile" to a
+// game older than the code
+export async function socketRival(
+  peer: Peer,
+  kind: string,
+  domain: string,
+  nonce: string,
+  m: { key: string; sig: string; protocol: number },
+) {
+  const who = await socketPlayer(peer, kind, domain, nonce, m);
+  if (!who || (await activeOf(who.player.id))?.kind !== "ban") return who;
+  log.warn(`${kind}.auth.refused`, { code: "banned" });
+  fail(peer, m.protocol >= 3 ? "banned" : "no-profile");
+  return undefined;
+}
+
+// a registered player no ban keeps from the others
+export async function signedRival(event: H3Event) {
+  const request = await signedPlayer(event);
+  if ((await activeOf(request.found.id))?.kind === "ban")
+    throw new HTTPError({ status: 403, body: { code: "banned" } });
+  return request;
+}
+
+// a registered player whose punishment doesn't stop their sync
+export async function signedSync(event: H3Event) {
+  const request = await signedPlayer(event);
+  await syncing(request.found.id);
+  return request;
 }
 
 export function signedJson<Schema extends v.GenericSchema>(schema: Schema, body: Uint8Array) {

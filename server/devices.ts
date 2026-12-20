@@ -4,6 +4,7 @@ import { HTTPError } from "nitro/h3";
 import type { Device } from "../src/phigrospp";
 import { db, lock } from "./db";
 import { player } from "./players";
+import { refuseDevice } from "./punishments";
 import * as t from "./schema";
 
 // a signed-in device shows a code, another device types it and joins the profile with its own key: only public keys
@@ -33,7 +34,13 @@ export async function createInvite(owner: Uint8Array): Promise<{ code: string; e
 }
 
 // the key mustn't be a profile or a device already: a game leaves its own profile before joining another
-export async function redeemInvite(key: Uint8Array, typed: string, name: string) {
+// `reported` is what the game says its device is, refused when another profile banned with its devices used it
+export async function redeemInvite(
+  key: Uint8Array,
+  typed: string,
+  name: string,
+  reported?: string,
+) {
   const code = typed.toUpperCase().replace(/[^0-9A-Z]/g, "");
   const cleaned = tidy(name) || "?";
   const owner = await db.transaction(async (tx) => {
@@ -47,6 +54,7 @@ export async function redeemInvite(key: Uint8Array, typed: string, name: string)
       .where(and(eq(invites.code, code), gte(invites.expires, Date.now())))
       .returning({ owner: invites.owner });
     if (!invite) throw new HTTPError({ status: 404, body: { code: "no-code" } });
+    await refuseDevice(invite.owner, reported);
     await tx.insert(devices).values({ key, owner: invite.owner, name: cleaned, added: Date.now() });
     return invite.owner;
   });

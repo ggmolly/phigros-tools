@@ -15,6 +15,7 @@ import {
 import type { ReplayHeader } from "../src/coo";
 import type { DiscordSettings } from "../src/discord";
 import type { FanSite } from "../src/fancharts";
+import type { PunishmentKind } from "../src/punishments";
 import type { Kind, Stage } from "../src/roadmap";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
@@ -32,7 +33,6 @@ const owner = () =>
 // `number` is unique per `fold`, the name with case and unicode variants folded
 // `rks_at` is when RKS last changed, so the first player to reach it ranks first
 // `hide_favourites` keeps their favourites off their page and the bot
-// `shadowbanned` leaves them out of every ranking for everyone but themself, and nothing tells them
 export const players = pgTable(
   "players",
   {
@@ -45,7 +45,6 @@ export const players = pgTable(
     avatar: text().notNull().default(""),
     background: text().notNull().default(""),
     unlisted: boolean().notNull().default(false),
-    shadowbanned: boolean().notNull().default(false),
     hide_favourites: boolean().notNull().default(false),
     rks: doublePrecision().notNull().default(0),
     rks_at: ms().notNull().default(0),
@@ -76,6 +75,35 @@ export const devices = pgTable(
     removed: ms(),
   },
   (t) => [index().on(t.owner)],
+);
+
+// a punishment runs from `created` to `expires` unless `lifted` first. both kinds leave every ranking: a ban shows
+// (the player's page, /punishments, their game) and closes rooms and friends, a shadow ban tells no one
+// `no_sync` refuses what their game syncs, `devices` refuses other profiles from the devices they were seen on
+// `told` is when their game showed the notice, `by` the admin (none for shadow bans older than this table)
+export const punishments = pgTable(
+  "punishments",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    player: owner(),
+    kind: text().$type<PunishmentKind>().notNull(),
+    message: text().notNull().default(""),
+    no_sync: boolean().notNull().default(false),
+    devices: boolean().notNull().default(false),
+    by: bytes().references(() => players.key),
+    created: ms().notNull(),
+    expires: ms().notNull(),
+    told: ms(),
+    lifted: ms(),
+  },
+  (t) => [index().on(t.player), index().on(t.created.desc())],
+);
+
+// the devices a profile's game ran on. `id` is a keyed hash of what the game says its device is, never the id itself
+export const hardware = pgTable(
+  "hardware",
+  { id: text().notNull(), player: owner(), seen: ms().notNull() },
+  (t) => [primaryKey({ columns: [t.id, t.player] }), index().on(t.player)],
 );
 
 // a code shown on a signed-in device lets another join with its own key, only public keys reach the server

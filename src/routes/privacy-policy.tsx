@@ -158,6 +158,11 @@ const PARTS: Part[] = [
         "Listing them in Devices so you can remove one",
       ],
       [
+        "An id of your device, kept only as a keyed hash",
+        "3f9a0c41d2e87b65…",
+        "Keeping a device banned for cheating from syncing another profile",
+      ],
+      [
         "When you were last seen",
         "2026-12-06 14:02",
         "Counting players active each day, only the last time is kept",
@@ -309,6 +314,7 @@ const PUBLIC = [
   "Your favourites show on your profile page and with the Discord bot's /favorites, unless you hide them.",
   "Uploaded replays can be downloaded by anyone, device model and system included (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
+  "A ban shows on your profile page and on the Punishments page, with its reason and dates.",
   "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, are copied to the roadmap: a thread's title and text are public, your Discord username and your replies are only shown to the site's admins. What you post on the roadmap from the site shows on Discord with your name, and on the site without it. Your upvotes only show as a count.",
 ];
 

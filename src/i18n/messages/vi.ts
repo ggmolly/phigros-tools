@@ -117,6 +117,7 @@ export const vi = {
     docs: "Tài liệu mod",
     privacy: "Quyền riêng tư",
     terms: "Điều khoản",
+    punishments: "Hình phạt",
     credit: (author: string) => `Làm bằng ♥ bởi ${author}`,
     disclaimer: "Công cụ bên thứ ba không chính thức · Không liên kết với Pigeon Games.",
   },
@@ -822,6 +823,25 @@ export const vi = {
     open: "Mở save của tôi",
     reset: "Làm lại từ đầu",
     resetConfirm: "Xóa mọi thứ đã nhập ở đây và bắt đầu lại từ save trống?",
+  },
+  punishments: {
+    title: "Hình phạt",
+    description:
+      "Những người chơi bị cấm khỏi phigros.tools, kèm lý do và ngày mỗi lệnh cấm kết thúc.",
+    intro:
+      "Người chơi bị cấm rời khỏi mọi bảng xếp hạng và không thể tham gia phòng hay bạn bè cho đến khi lệnh cấm kết thúc.",
+    bannedTitle: (tag: string) => `${tag} (bị cấm)`,
+    banned: (until: string | null) =>
+      until ? `Người chơi này bị cấm đến ${until}.` : "Người chơi này bị cấm vĩnh viễn.",
+    reason: (message: string) => `Lý do: ${message}`,
+    noReason: "Không có lý do nào được đưa ra.",
+    why: "Lý do",
+    from: "Bị cấm ngày",
+    ends: "Kết thúc",
+    status: "Trạng thái",
+    permanent: "Vĩnh viễn",
+    state: { active: "Đang áp dụng", expired: "Đã hết hạn", lifted: "Đã gỡ" },
+    empty: "Chưa có người chơi nào bị cấm.",
   },
   history: {
     trend: (count: number, from: string, to: string) =>
