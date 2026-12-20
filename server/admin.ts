@@ -8,6 +8,7 @@ import { topics } from "../src/topics";
 import { cached } from "./cache";
 import { db } from "./db";
 import { fanBoards, hideFan } from "./fancharts";
+import { punished } from "./friends";
 import { log } from "./log";
 import { likeEscape } from "./page";
 import { fold, mayHold, player, rolesOf } from "./players";
@@ -249,6 +250,7 @@ export const DONE = {
     const asked = v.parse(Punished, JSON.parse(text));
     const { player: found, created, expires } = await punish(asked, who.key);
     await Promise.all([announce(topics.ranking), announce(topics.player(asked.id))]);
+    punished(asked.id);
     // a broker down only loses the post, not the punishment
     void post({
       t: "punishment",

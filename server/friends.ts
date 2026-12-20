@@ -19,6 +19,7 @@ import { takeOver } from "./handover";
 import { log } from "./log";
 import { clean, fold, keyOf, NAME, playerId } from "./players";
 import { standing } from "./profiles";
+import { noticeOf } from "./punishments";
 import { announce, type Passed } from "./queue";
 import { roomOf, STREAM } from "./rooms";
 import * as t from "./schema";
@@ -458,6 +459,17 @@ export function rivals(m: Passed) {
         title,
       });
     }
+  }).catch(failed());
+}
+
+// a punishment just started: the game shows its notice at once, and a ban closes friends to it
+export function punished(id: string) {
+  turn(async () => {
+    const p = online.get(id);
+    if (!p?.peer || p.protocol < 4) return;
+    const notice = await noticeOf(p.key);
+    if (notice) send(p.peer, { t: "punishment", ...notice });
+    if (notice?.banned) fail(p.peer, "banned");
   }).catch(failed());
 }
 
