@@ -97,8 +97,12 @@ export function Card({
     <>
       {ban && (
         <p className="punished-banner" role="status">
-          <strong>{t.punishments.banned(permanent(ban) ? null : format.date(ban.expires))}</strong>{" "}
-          {ban.message ? t.punishments.reason(ban.message) : t.punishments.noReason}{" "}
+          <span>
+            <strong>
+              {t.punishments.banned(permanent(ban) ? null : format.date(ban.expires))}
+            </strong>{" "}
+            {ban.message ? t.punishments.reason(ban.message) : t.punishments.noReason}
+          </span>
           <Link to="/punishments" className="text-link">
             {t.punishments.title}
           </Link>
