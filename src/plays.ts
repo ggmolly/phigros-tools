@@ -60,7 +60,7 @@ export interface ReplayInfo
   chart: string;
   // of a fan chart's replay, whose `song` is its id in the game ("<site>-<id>")
   fan?: FanPlayed;
-  status: "pending" | "verified" | "outdated" | "unverified";
+  status: "pending" | "verified" | "outdated" | "unverified" | "cheated";
   date: number;
   accuracy: number;
   // null until the worker judged it

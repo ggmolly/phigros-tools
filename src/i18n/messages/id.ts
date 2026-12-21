@@ -327,6 +327,7 @@ export const id = {
       declared: "Dideklarasikan",
       pending: "Menunggu",
       unverified: "Tidak terverifikasi",
+      cheated: "Curang",
       outdated: "Usang",
     },
     replayStatusHelp: {
@@ -337,6 +338,7 @@ export const id = {
       pending:
         "Belum diperiksa. Setelah pembaruan game, ini menunggu sampai phigros.tools mengenal versi baru.",
       unverified: "Memutar ulang sentuhannya tidak memberi hasil yang tercatat.",
+      cheated: "Dimainkan dengan cheat, jadi tidak dihitung di mana pun.",
       outdated:
         "Dimainkan sebelum aturan berubah dan dinilai ulang dengan aturan baru. Dihitung seperti permainan terverifikasi.",
     },

@@ -136,6 +136,12 @@
 .status-unverified {
   color: var(--negative);
 }
+.status-cheated {
+  color: #2b0607;
+}
+.status-cheated::before {
+  background: var(--banned);
+}
 .status-outdated {
   color: var(--text);
 }

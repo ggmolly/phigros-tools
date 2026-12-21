@@ -325,6 +325,7 @@ export const ja = {
       declared: "申告",
       pending: "確認待ち",
       unverified: "未検証",
+      cheated: "不正",
       outdated: "旧ルール",
     },
     replayStatusHelp: {
@@ -335,6 +336,7 @@ export const ja = {
       pending:
         "まだ確認されていません。ゲームのアップデート後は、phigros.tools が新しいバージョンに対応するまで待ちます。",
       unverified: "タッチを再生しても記録された結果になりません。",
+      cheated: "チートを使ったプレイのため、どこにも数えられません。",
       outdated:
         "ルール変更前のプレイを新しいルールで判定し直したものです。検証済みと同じように扱われます。",
     },

@@ -72,6 +72,7 @@ async function found(typed: string) {
           sql`select (select count(*) from plays where key = ${key})::int plays,
             (select count(*) from replays where key = ${key} and status = 'verified')::int verified,
             (select count(*) from replays where key = ${key} and status = 'unverified')::int unverified,
+            (select count(*) from replays where key = ${key} and status = 'cheated')::int cheated,
             (select count(*) from replays where key = ${key} and status = 'pending')::int pending,
             (select count(*) from friends where player = ${key})::int friends`,
         ).then(([counts]) => counts!),

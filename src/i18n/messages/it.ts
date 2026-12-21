@@ -327,6 +327,7 @@ export const it = {
       declared: "Dichiarato",
       pending: "In attesa",
       unverified: "Non verificata",
+      cheated: "Truccata",
       outdated: "Superata",
     },
     replayStatusHelp: {
@@ -337,6 +338,7 @@ export const it = {
       pending:
         "Non ancora controllata. Dopo un aggiornamento del gioco, attende che phigros.tools conosca la nuova versione.",
       unverified: "Rigiocando i tocchi non si ottiene il risultato registrato.",
+      cheated: "Giocata con un trucco, quindi non conta da nessuna parte.",
       outdated:
         "Giocata prima di un cambio delle regole e giudicata di nuovo con quelle nuove. Conta come una partita verificata.",
     },

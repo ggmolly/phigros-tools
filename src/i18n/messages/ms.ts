@@ -329,6 +329,7 @@ export const ms = {
       declared: "Diisytiharkan",
       pending: "Menunggu",
       unverified: "Tidak disahkan",
+      cheated: "Menipu",
       outdated: "Lapuk",
     },
     replayStatusHelp: {
@@ -339,6 +340,7 @@ export const ms = {
       pending:
         "Belum disemak. Selepas kemas kini permainan, ia menunggu sehingga phigros.tools mengenali versi baharu.",
       unverified: "Memainkan semula sentuhan tidak memberi keputusan yang direkodkan.",
+      cheated: "Dimainkan dengan tipu, jadi ia tidak dikira di mana-mana.",
       outdated:
         "Dimainkan sebelum peraturan berubah dan dinilai semula dengan peraturan baharu. Dikira seperti permainan yang disahkan.",
     },

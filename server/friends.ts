@@ -368,7 +368,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       const key = await keyOf(m.player);
       if (!key || !(await friendOf(p, { key }))) return;
       const replay = await replayOf(p.key, m);
-      if (!replay || replay.status === "unverified")
+      if (!replay || replay.status === "unverified" || replay.status === "cheated")
         return fail(peer, replay ? "unverified" : "unsent");
       await keep(p.key, key, replay.sha256, m.file !== undefined);
       await relist(p.player.id, m.player);

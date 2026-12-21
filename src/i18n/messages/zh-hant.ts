@@ -318,6 +318,7 @@ export const zhHant = {
       declared: "已申報",
       pending: "待驗證",
       unverified: "未通過驗證",
+      cheated: "作弊",
       outdated: "舊規則",
     },
     replayStatusHelp: {
@@ -326,6 +327,7 @@ export const zhHant = {
       declared: "由玩家為重建存檔而手動填寫，在遊戲中的一次遊玩達到或超過它之前不計入排名。",
       pending: "尚未檢查。遊戲更新後，會等到 phigros.tools 支援新版本。",
       unverified: "重播這些觸控得不到記錄的結果。",
+      cheated: "使用作弊遊玩，因此不計入任何地方。",
       outdated: "在規則變更前遊玩，並以新規則重新判定，計算方式與已驗證的遊玩相同。",
     },
     timing: "判定精度",

@@ -329,6 +329,7 @@ export const fr = {
       declared: "Déclaré",
       pending: "En attente",
       unverified: "Non vérifiée",
+      cheated: "Triche",
       outdated: "Ancienne règle",
     },
     replayStatusHelp: {
@@ -339,6 +340,7 @@ export const fr = {
       pending:
         "Pas encore vérifiée. Après une mise à jour du jeu, elle attend que phigros.tools connaisse la nouvelle version.",
       unverified: "Rejouer les touches ne donne pas le résultat enregistré.",
+      cheated: "Jouée avec une triche, elle ne compte nulle part.",
       outdated:
         "Jouée avant un changement des règles et jugée à nouveau avec les nouvelles. Elle compte comme une partie vérifiée.",
     },

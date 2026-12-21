@@ -35,6 +35,7 @@ const LEVELS: Record<string, string> = {
 export const STATUSES: Record<string, string> = {
   verified: "var(--good)",
   unverified: "var(--bad)",
+  cheated: "var(--banned)",
   pending: "rgb(255 255 255 / 0.4)",
 };
 // levels in game order, unknown ones (-1) sort last

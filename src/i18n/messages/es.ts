@@ -326,6 +326,7 @@ export const es = {
       declared: "Declarado",
       pending: "Pendiente",
       unverified: "No verificada",
+      cheated: "Con trampa",
       outdated: "Desactualizada",
     },
     replayStatusHelp: {
@@ -336,6 +337,7 @@ export const es = {
       pending:
         "Aún no se ha comprobado. Tras una actualización del juego, espera a que phigros.tools conozca la nueva versión.",
       unverified: "Volver a reproducir los toques no da el resultado registrado.",
+      cheated: "Jugada con trampa, así que no cuenta para nada.",
       outdated:
         "Jugada antes de un cambio de reglas y juzgada otra vez con las nuevas. Cuenta como una partida verificada.",
     },

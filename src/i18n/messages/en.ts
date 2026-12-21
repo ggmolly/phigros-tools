@@ -322,6 +322,7 @@ export const en = {
       declared: "Declared",
       pending: "Pending",
       unverified: "Unverified",
+      cheated: "Cheated",
       outdated: "Outdated",
     },
     replayStatusHelp: {
@@ -332,6 +333,7 @@ export const en = {
       pending:
         "Not checked yet. After a game update, it waits until phigros.tools knows the new version.",
       unverified: "Replaying the touches doesn't give the recorded result.",
+      cheated: "Played with a cheat, so it counts for nothing.",
       outdated:
         "Played before the rules changed and judged again with the new ones. It counts like a verified play.",
     },

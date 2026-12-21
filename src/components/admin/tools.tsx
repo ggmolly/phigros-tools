@@ -76,6 +76,7 @@ function FoundPlayers({ typed }: { typed: string }) {
             <Tile label="Songs played" value={player.counts.plays} />
             <Tile label="Replays verified" value={player.counts.verified} />
             <Tile label="Unverified" value={player.counts.unverified} />
+            <Tile label="Cheated" value={player.counts.cheated} />
             <Tile label="Pending" value={player.counts.pending} />
             <Tile label="Friends asked" value={player.counts.friends} />
             <Tile label="Save" value={player.save ? size(player.save.size) : "none"} />
@@ -133,7 +134,7 @@ function FoundReplay({ typed }: { typed: string }) {
         <Tile label="Modifiers" value={data.mods} />
         <Tile label="Timing" value={data.timing?.toFixed(2) ?? "none"} />
       </Tiles>
-      {data.status === "unverified" && <p className="warning">{why(data)}</p>}
+      {data.status !== "verified" && data.result && <p className="warning">{why(data)}</p>}
       {data.result && <pre>{JSON.stringify(data.result, null, 2)}</pre>}
       {data.status === "unverified" && (
         <Act what="judge" text={data.sha256} then={again}>

@@ -328,6 +328,7 @@ export const de = {
       declared: "Angegeben",
       pending: "Ausstehend",
       unverified: "Nicht verifiziert",
+      cheated: "Geschummelt",
       outdated: "Veraltet",
     },
     replayStatusHelp: {
@@ -338,6 +339,7 @@ export const de = {
       pending:
         "Noch nicht geprüft. Nach einem Spielupdate wartet es, bis phigros.tools die neue Version kennt.",
       unverified: "Die Berührungen erneut abgespielt ergeben nicht das gespeicherte Ergebnis.",
+      cheated: "Mit einem Cheat gespielt, daher zählt es nirgends.",
       outdated:
         "Vor einer Regeländerung gespielt und nach den neuen Regeln neu bewertet. Zählt wie ein verifiziertes Spiel.",
     },

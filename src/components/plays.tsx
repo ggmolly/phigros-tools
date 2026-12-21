@@ -90,13 +90,19 @@ export function Place({ rank }: { rank: number }) {
   return <td className={rank <= 3 ? `num place place-${rank}` : "num meta"}>{rank}</td>;
 }
 
+const STATUS_ICONS: Partial<Record<PlayStatus | ReplayInfo["status"], string>> = {
+  verified: "M4 12.5l5.5 5.5L20 6.5",
+  cheated: "M6 6l12 12M18 6L6 18",
+};
+
 export function PlayStatusLabel({ status }: { status: PlayStatus | ReplayInfo["status"] }) {
   const t = useT();
+  const icon = STATUS_ICONS[status];
   return (
     <span className={`status status-${status}`} title={t.song.replayStatusHelp[status]}>
-      {status === "verified" && (
+      {icon && (
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 12.5l5.5 5.5L20 6.5" />
+          <path d={icon} />
         </svg>
       )}
       {t.song.replayStatus[status]}
