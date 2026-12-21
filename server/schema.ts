@@ -100,9 +100,10 @@ export const punishments = pgTable(
 );
 
 // the devices a profile's game ran on. `id` is a keyed hash of what the game says its device is, never the id itself
+// `tool` is the last tool the game saw reading or changing it from inside (phigrospp.tool), and when
 export const hardware = pgTable(
   "hardware",
-  { id: text().notNull(), player: owner(), seen: ms().notNull() },
+  { id: text().notNull(), player: owner(), seen: ms().notNull(), tool: text(), tooled: ms() },
   (t) => [primaryKey({ columns: [t.id, t.player] }), index().on(t.player)],
 );
 
@@ -161,6 +162,16 @@ const touched = { touches: bytes(), offsets: bytes() };
 // a verified replay played before the rules changed, judged again with the new ones: its header holds that result
 const outdated = boolean().notNull().default(false);
 
+// what judging a replay found (server/worker.ts): both results, which rule it broke when they're the same, and the
+// song time of each pause with how long it stayed paused in all, in seconds
+export interface Judgement {
+  recorded: object;
+  replayed: object;
+  broken?: string;
+  pauses?: number[];
+  paused?: number;
+}
+
 // `play` is the sha256 without the signature: anyone can sign a play, so it counts for whoever sent it first
 // `result` holds both results when the re-simulation finds it unverified
 export const replays = pgTable(
@@ -175,7 +186,7 @@ export const replays = pgTable(
     game: integer().notNull(),
     header: json<ReplayHeader>().notNull(),
     status: text().notNull().default("pending"),
-    result: json<{ recorded: object; replayed: object }>(),
+    result: json<Judgement>(),
     created: ms().notNull(),
     timing: doublePrecision(),
     mods: integer().notNull().default(0),
@@ -276,7 +287,7 @@ export const fan_replays = pgTable(
     score: integer().notNull(),
     header: json<ReplayHeader>().notNull(),
     status: text().notNull().default("pending"),
-    result: json<{ recorded: object; replayed: object } | { reason: string }>(),
+    result: json<Judgement | { reason: string }>(),
     created: ms().notNull(),
     timing: doublePrecision(),
     outdated,

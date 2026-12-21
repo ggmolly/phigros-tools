@@ -1,13 +1,15 @@
 import { existsSync, readFileSync } from "node:fs";
-import { and, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { catalogManifest, gameSongId } from "../src/catalog";
 import {
   createJudge,
+  decodeReplay,
   factorOf,
   judge,
   Mod,
   REPLAY_SIGNED,
+  type ReplayClocks,
   type ReplayFrame,
   type ReplayHeader,
   type Result,
@@ -58,7 +60,15 @@ import {
 } from "./queue";
 import { latest } from "./releases";
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
-import { fan_modded, fan_replays, match_plays, modded, players, replays } from "./schema";
+import {
+  fan_modded,
+  fan_replays,
+  type Judgement,
+  match_plays,
+  modded,
+  players,
+  replays,
+} from "./schema";
 import { addTotals } from "./tell";
 import { bytesOf, offsetBins, replayTouches, touchGrid } from "./touches";
 
@@ -70,44 +80,113 @@ const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", 
 // a room's play is told without its early and late counts
 const MATCHED = RESULT.slice(0, 6);
 
-// the median of song time over real time per frame, within 0.2% of the played speed on every device seen
+// the median of song time over real time per frame where the song moved, within 1.2% of the played speed on every
+// device seen. a play the song never moved in has nothing to tell
 function pace(frames: ReplayFrame[]) {
-  const steps = frames.slice(1).map((frame, i) => (frame.t - frames[i]!.t) / frame.dt);
+  const steps = frames.slice(1).flatMap((frame, i) => {
+    const step = frame.t - frames[i]!.t;
+    return step > 0 ? [step / frame.dt] : [];
+  });
   return steps.sort((a, b) => a - b)[steps.length >> 1] ?? 1;
 }
 const PACE = 0.02;
 
+// the audio device's clock over the system's from frame to frame, within 0.6% on every device seen: a speedhack
+// slows the system's clocks, never the audio's. a pause or the app in the background may stop the audio's
+function drift(frames: ReplayFrame[], clocks: ReplayClocks[]) {
+  let mono = 0;
+  let dsp = 0;
+  for (let i = 1; i < clocks.length; i++) {
+    const gap = clocks[i]!.mono - clocks[i - 1]!.mono;
+    if (frames[i]!.still || frames[i - 1]!.still || gap <= 0 || gap > 500_000) continue;
+    mono += gap;
+    dsp += clocks[i]!.dsp - clocks[i - 1]!.dsp;
+  }
+  return mono ? dsp / mono : 1;
+}
+
+// the share of frames whose system clock moved exactly their delta time: at most 1.1% on every device seen, all of
+// them in a replay whose clocks were rebuilt from its frames, as a public replay's are
+function rebuilt(clocks: ReplayClocks[]) {
+  let exact = 0;
+  for (let i = 1; i < clocks.length; i++)
+    if (clocks[i]!.mono - clocks[i - 1]!.mono === Math.round(clocks[i]!.udt * 1e6)) exact++;
+  return exact / Math.max(1, clocks.length - 1);
+}
+
+// the share of frames whose delta time isn't the unscaled one times the time scale, as Unity makes it: at most 2% on
+// every device seen (hitches), most of them for a cheat hooking Time.deltaTime alone
+function hooked(frames: ReplayFrame[], clocks: ReplayClocks[]) {
+  let off = 0;
+  let seen = 0;
+  for (let i = 2; i < frames.length; i++) {
+    const { dt, still } = frames[i]!;
+    if (still || dt > 0.1) continue;
+    seen++;
+    if (Math.abs(dt - clocks[i]!.udt * clocks[i]!.scale) > dt * 1e-3) off++;
+  }
+  return off / Math.max(1, seen);
+}
+
+// a pause is the gap before the still frames of the countdown resuming it
+function pausesOf(frames: ReplayFrame[], clocks: ReplayClocks[]) {
+  const pauses: number[] = [];
+  let paused = 0;
+  for (let i = 1; i < frames.length; i++) {
+    if (!frames[i]!.still || frames[i - 1]!.still) continue;
+    pauses.push(frames[i]!.t);
+    paused += (clocks[i]!.mono - clocks[i - 1]!.mono) / 1e6;
+  }
+  return { pauses, paused };
+}
+
 type Fields = readonly (typeof RESULT)[number][];
 interface Compared {
   same: boolean;
-  recorded: Record<string, number>;
-  replayed: Record<string, number>;
+  result: Judgement;
   timing: number | null;
   touches: Uint8Array;
   offsets: Uint8Array;
 }
 
-// a replay played again, and whether it gives the result its header says
+// a replay played again, and whether it gives the result its header says. a room's play comes without clocks
 function compare(
   header: ReplayHeader,
   frames: ReplayFrame[],
   judged: Result,
   fields: Fields = RESULT,
+  clocks?: ReplayClocks[],
 ): Compared {
   const { mods } = header;
   const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
   const replayed = Object.fromEntries(fields.map((field) => [field, judged[field]]));
-  // Sudden Death and Perfect end at their first bad or good, so no real replay has one
-  // and a modded replay must run at its mods' speed, a Nightcore score isn't for a slower song
+  const speed = pace(frames) / rateOf(mods);
+  // Sudden Death and Perfect end at their first bad or good, so no real replay has one, and a play must run at its
+  // mods' speed: a Nightcore score isn't for a slower song, nor any score for a song slowed down
   const broken =
     (mods & Mod.SD && judged.bad + judged.miss) ||
-    (mods & Mod.PF && judged.good + judged.bad + judged.miss) ||
-    (mods && Math.abs(pace(frames) / rateOf(mods) - 1) > PACE);
+    (mods & Mod.PF && judged.good + judged.bad + judged.miss)
+      ? "against its modifiers’ rules"
+      : Math.abs(speed - 1) > PACE
+        ? `at ${speed.toFixed(3)}× its speed`
+        : clocks?.some((clock) => clock.scale !== 1)
+          ? "with Unity’s time scale changed"
+          : clocks && rebuilt(clocks) > 0.5
+            ? "with clocks rebuilt from its frames"
+            : clocks && hooked(frames, clocks) > 0.1
+              ? "with a delta time its clocks don’t give"
+              : clocks && Math.abs(drift(frames, clocks) - 1) > PACE
+                ? "with the system’s clock off the audio’s"
+                : "";
   const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
   return {
     same,
-    recorded,
-    replayed,
+    result: {
+      recorded,
+      replayed,
+      broken: broken || undefined,
+      ...(clocks && pausesOf(frames, clocks)),
+    },
     timing: timingAccuracy(judged.hits, mods),
     touches: bytesOf(touchGrid(header, frames)),
     offsets: bytesOf(offsetBins(judged.hits)),
@@ -116,8 +195,38 @@ function compare(
 
 // an upload played again on a chart file
 function replayOn(chart: string, data: Uint8Array) {
+  const { clocks } = decodeReplay(data, true);
   const { header, frames, result } = judge(readFileSync(chart), data, true);
-  return compare(header, frames, result);
+  return compare(header, frames, result, RESULT, clocks);
+}
+
+// a verified play with the same touches and hit timings as another player's verified one of the same chart and
+// score is that one signed again (anyone can download a replay): it stops verifying. a score of 0 can be untouched
+async function unlessCopied(
+  judged: Compared,
+  table: typeof replays | typeof fan_replays,
+  key: Uint8Array,
+  chart: SQL | undefined,
+  score: number,
+) {
+  if (!judged.same || score === 0) return;
+  const [original] = await db
+    .select({ sha256: table.sha256 })
+    .from(table)
+    .where(
+      and(
+        chart,
+        eq(table.score, score),
+        eq(table.status, "verified"),
+        ne(table.key, key),
+        eq(table.touches, judged.touches),
+        eq(table.offsets, judged.offsets),
+      ),
+    )
+    .limit(1);
+  if (!original) return;
+  judged.same = false;
+  judged.result.broken = `copied from replay ${original.sha256}`;
 }
 
 const chartFile = (song: string, level: string, header: ReplayHeader) =>
@@ -157,7 +266,9 @@ async function verify(sha256: string): Promise<string | undefined> {
   const { data, header } = read(sha256);
   const judged = replay(song, level, header, (chart) => replayOn(chart, data));
   if (typeof judged === "string") return judged;
-  const { same, recorded, replayed, timing, touches, offsets } = judged;
+  const chart = and(eq(replays.song, song), eq(replays.level, level));
+  await unlessCopied(judged, replays, key, chart, header.score);
+  const { same, result, timing, touches, offsets } = judged;
   const { mods } = header;
   const status = same ? "verified" : "unverified";
   const factor = same ? factorOn(chartFile(song, level, header), header) : 1;
@@ -166,7 +277,7 @@ async function verify(sha256: string): Promise<string | undefined> {
     await lock(tx, key);
     const settled = await tx
       .update(replays)
-      .set({ status, result: { recorded, replayed }, timing, touches, offsets })
+      .set({ status, result, timing, touches, offsets })
       .where(and(eq(replays.sha256, sha256), eq(replays.status, "pending")))
       .returning({ sha256: replays.sha256 });
     if (!settled.length || !same) return;
@@ -226,10 +337,16 @@ async function verifyFan(sha256: string) {
   const { data, header } = read(sha256);
   const { board, refused = "" } = await fanChart(header);
   const judged = board ? replayOn(fanPath(header.hash), data) : undefined;
+  if (judged)
+    await unlessCopied(
+      judged,
+      fan_replays,
+      row.key,
+      eq(fan_replays.hash, header.hash),
+      header.score,
+    );
   const status = judged?.same ? "verified" : "unverified";
-  const result = judged
-    ? { recorded: judged.recorded, replayed: judged.replayed }
-    : { reason: refused };
+  const result = judged?.result ?? { reason: refused };
   const same = judged?.same === true && board !== undefined;
   const factor = same ? factorOn(fanPath(header.hash), header) : 1;
   const { beaten, moved } = await db.transaction(async (tx) => {

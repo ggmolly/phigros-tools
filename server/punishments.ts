@@ -199,13 +199,14 @@ export async function refuseDevice(player: Uint8Array, reported?: string) {
   if (other) throw new HTTPError({ status: 403, body: { code: "device" } });
 }
 
-export async function keepDevice(player: Uint8Array, reported?: string) {
+export async function keepDevice(player: Uint8Array, reported?: string, tool?: string) {
   if (!reported) return;
   const seen = Date.now();
+  const used = tool ? { tool, tooled: seen } : {};
   await db
     .insert(hardware)
-    .values({ id: hardwareOf(reported), player, seen })
-    .onConflictDoUpdate({ target: [hardware.id, hardware.player], set: { seen } });
+    .values({ id: hardwareOf(reported), player, seen, ...used })
+    .onConflictDoUpdate({ target: [hardware.id, hardware.player], set: { seen, ...used } });
 }
 
 const other = alias(hardware, "other");
@@ -213,17 +214,24 @@ const other = alias(hardware, "other");
 // for admins, the devices of a profile and the other profiles seen on each
 export async function devicesOf(key: Uint8Array) {
   const rows = await db
-    .select({ id: hardware.id, seen: hardware.seen, other: NAME })
+    .select({
+      id: hardware.id,
+      seen: hardware.seen,
+      tool: hardware.tool,
+      tooled: hardware.tooled,
+      other: NAME,
+    })
     .from(hardware)
     .leftJoin(other, and(eq(other.id, hardware.id), ne(other.player, hardware.player)))
     .leftJoin(players, eq(players.key, other.player))
     .where(eq(hardware.player, key))
     .orderBy(desc(hardware.seen));
-  const found = new Map<string, { id: string; seen: number; others: PlayerName[] }>();
-  for (const { id, seen, other } of rows) {
-    const device = found.get(id) ?? { id, seen, others: [] };
+  type Device = { id: string; seen: number; tool: string | null; tooled: number | null };
+  const found = new Map<string, Device & { others: PlayerName[] }>();
+  for (const { other, ...seen } of rows) {
+    const device = found.get(seen.id) ?? { ...seen, others: [] };
     if (other) device.others.push(other);
-    found.set(id, device);
+    found.set(seen.id, device);
   }
   return [...found.values()];
 }

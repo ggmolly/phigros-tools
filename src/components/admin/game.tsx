@@ -44,13 +44,18 @@ const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", 
 type Replay = Asked["replays"][number];
 
 // lists what the game recorded that judging the touches again doesn't give, as recorded then judged
-// with equal results, the replay broke its modifiers' rules or ran at another speed
+// with equal results, the rule the replay broke (replays judged before it was kept only had modifiers' rules)
 export function why({ result, mods }: Pick<Replay, "result" | "mods">) {
   if (!result) return "";
-  const { recorded, replayed } = result as Record<string, Record<string, number>>;
-  const moved = RESULT.filter((field) => recorded![field] !== replayed![field]);
+  const { recorded, replayed, broken } = result as {
+    recorded: Record<string, number>;
+    replayed: Record<string, number>;
+    broken?: string;
+  };
+  const moved = RESULT.filter((field) => recorded[field] !== replayed[field]);
   if (moved.length)
-    return moved.map((field) => `${field} ${recorded![field]} → ${replayed![field]}`).join(", ");
+    return moved.map((field) => `${field} ${recorded[field]} → ${replayed[field]}`).join(", ");
+  if (broken) return `Same result, ${broken}`;
   return mods ? "Same result, against its modifiers’ rules or speed" : "Same result";
 }
 

@@ -28,8 +28,10 @@ export default defineHandler(async (event) => {
   const fan = header.site !== "";
   if (!validMods(header.mods, header.challenge) || (fan && header.challenge))
     throw HTTPError.status(400, "Bad modifiers");
-  // PostgreSQL keeps no NUL in a text, and no replay of the game has one
-  if (JSON.stringify(header).includes("\\u0000")) throw HTTPError.status(400, "Not a replay");
+  // PostgreSQL keeps no NUL in a text, and no replay of the game has one. the game always names its device and
+  // system: a replay without them is a public one (GET /api/replays/:id) signed again
+  if (JSON.stringify(header).includes("\\u0000") || !header.device || !header.os)
+    throw HTTPError.status(400, "Not a replay");
   const song = gameSongId(header.id);
   // the worker opens the chart by both: a ranked level, and a song that names a folder (maybe of a game update the
   // site doesn't have yet)

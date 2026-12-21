@@ -402,6 +402,11 @@ function Punish({ player, then }: { player: Found; then: () => void }) {
           <span>
             Device {device.id.slice(0, 8)}, seen {ago(device.seen)}
           </span>
+          {device.tool && (
+            <span className="warning">
+              ran {device.tool} {ago(device.tooled!)}
+            </span>
+          )}
           {device.others.length > 0 && <span>also used by</span>}
           {device.others.map((other) => (
             <Player key={other.id} id={other.id}>

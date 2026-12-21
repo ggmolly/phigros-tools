@@ -9,6 +9,7 @@ import {
   NO_TALLY,
   type RawChart,
   REPLAY_SIGNED,
+  type ReplayClocks,
   type ReplayFrame,
   type ReplayHeader,
 } from "../src/coo";
@@ -178,6 +179,25 @@ function bot(raw: RawChart, sigma: number, misses: number): ReplayFrame[] {
   return list;
 }
 
+// clocks as a device keeps them, which the worker checks: the system's a little off the delta times, the audio's
+// moving in buffers of 512 samples at 48 kHz along it
+const BUFFER = 10_667;
+function clocksOf(frames: ReplayFrame[]): ReplayClocks[] {
+  let mono = 0;
+  return frames.map((frame) => {
+    mono += Math.round(frame.dt * 1e6 + random(-300, 300));
+    return {
+      mono,
+      dsp: mono - (mono % BUFFER),
+      udt: frame.dt,
+      scale: 1,
+      real: Math.fround(mono / 1e6),
+      music: Math.max(0, frame.t),
+      focus: true,
+    };
+  });
+}
+
 async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boolean, fan?: Fan) {
   const file = fan ? fanPath(fan.hash) : `${GAME_DIR}/chart-data/${chart.song}/${chart.level}.phc`;
   const phc = readFileSync(file);
@@ -230,7 +250,7 @@ async function replay(key: Uint8Array, chart: Chart, skill: number, cheat: boole
     score: cheat ? score : judged.score,
     accuracy: Math.fround(accuracy),
   });
-  const data = encodeReplay(header, frames);
+  const data = encodeReplay(header, frames, clocksOf(frames));
   const body = new Uint8Array([...data, ...new Uint8Array(REPLAY_SIGNED)]);
   const sha256 = createHash("sha256").update(body).digest("hex");
   await Bun.write(`${REPLAY_DIR}/${sha256}.pigeon`, body);

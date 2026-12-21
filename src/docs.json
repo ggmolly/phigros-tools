@@ -6300,11 +6300,28 @@
          "text": "no-profile"
         },
         {
-         "text": " or "
+         "text": ", "
         },
         {
          "code": true,
          "text": "auth"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "banned"
+        },
+        {
+         "text": " (to a game of "
+        },
+        {
+         "code": true,
+         "text": "protocol"
+        },
+        {
+         "text": " 3 or more)"
         }
        ]
       ]
@@ -7119,6 +7136,44 @@
        [
         {
          "code": true,
+         "text": "punishment"
+        }
+       ],
+       [
+        {
+         "text": "A punishment of the player just started, as "
+        },
+        {
+         "code": true,
+         "text": "/api/me"
+        },
+        {
+         "text": "'s "
+        },
+        {
+         "code": true,
+         "text": "punishment"
+        },
+        {
+         "text": ", to a game of "
+        },
+        {
+         "code": true,
+         "text": "protocol"
+        },
+        {
+         "text": " 4 or more: the game shows its notice, and a ban then closes the socket with "
+        },
+        {
+         "code": true,
+         "text": "banned"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
          "text": "friends"
         }
        ],
@@ -7581,11 +7636,28 @@
          "text": "no-profile"
         },
         {
-         "text": " or "
+         "text": ", "
         },
         {
          "code": true,
          "text": "auth"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "banned"
+        },
+        {
+         "text": " (to a game of "
+        },
+        {
+         "code": true,
+         "text": "protocol"
+        },
+        {
+         "text": " 3 or more)"
         }
        ]
       ]
