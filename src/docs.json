@@ -86,7 +86,7 @@
     {
      "slug": "mod-api/playing",
      "title": "Playing",
-     "summary": "A song's chart as it starts."
+     "summary": "A screen to pick a song on: the song list, or chapter 8's own."
     },
     {
      "slug": "mod-api/songs-and-the-player",
@@ -791,6 +791,11 @@
    "name": "phigrospp.replay.takeover()",
    "page": "mod-api/replays",
    "anchor": "phigrospp-replay-takeover"
+  },
+  {
+   "name": "SongScreen",
+   "page": "mod-api/playing",
+   "anchor": "songscreen"
   },
   {
    "name": "Chart",
@@ -10377,6 +10382,49 @@
        [
         {
          "code": true,
+         "text": "songs"
+        }
+       ],
+       [
+        {
+         "text": "a song screen opened, after its "
+        },
+        {
+         "code": true,
+         "text": "scene"
+        },
+        {
+         "text": ": the song list, or chapter 8's own. "
+        },
+        {
+         "code": true,
+         "text": "ui.switch"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "ui.sideButton"
+        },
+        {
+         "text": " go there"
+        }
+       ],
+       [
+        {
+         "text": "a "
+        },
+        {
+         "code": true,
+         "text": "SongScreen"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
          "text": "setting"
         }
        ],
@@ -15459,20 +15507,20 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A copy of a play button "
+       "text": "A copy of a play button left of it, showing a sprite. The copies line up in the order of their "
       },
       {
        "code": true,
        "text": "slot"
       },
       {
-       "text": " slots left of it, showing a sprite."
+       "text": ", closing up the slots no button took (chapter 8's screen has no replays button). It fades in and out with the play button."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local selector = CS.UnityEngine.Object.FindObjectOfType(CS.SongSelectorControl)\nlocal bot = ui.sideButton(selector.startButton, 2, ui.icon(\"eye\"), function() toast(\"Autoplay\") end)\nbot:SetActive(false) -- a GameObject",
+     "text": "on(\"songs\", function(screen)\n  local bot = ui.sideButton(screen.play, 2, ui.icon(\"eye\"), function() toast(\"Autoplay\") end)\n  bot:SetActive(false) -- a GameObject\nend)",
      "lang": "lua"
     },
     {
@@ -15665,7 +15713,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A switch like the song list's Mirror one, after it and those already there: lit while "
+       "text": "A switch like a song screen's Mirror one, after it and those already there: lit while "
       },
       {
        "code": true,
@@ -15692,7 +15740,7 @@
     },
     {
      "kind": "code",
-     "text": "local practice = setting(\"Practice\", false)\non(\"scene\", function(name)\n  if name == \"SongSelector\" then ui.switch(\"Practice\", practice, function() practice(not practice()) end) end\nend)",
+     "text": "local practice = setting(\"Practice\", false)\non(\"songs\", function() ui.switch(\"Practice\", practice, function() practice(not practice()) end) end)",
      "lang": "lua"
     },
     {
@@ -21604,8 +21652,82 @@
   },
   "mod-api/playing": {
    "title": "Playing",
-   "summary": "A song's chart as it starts.",
+   "summary": "A screen to pick a song on: the song list, or chapter 8's own.",
    "blocks": [
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "SongScreen"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A screen to pick a song on: the song list, or chapter 8's own."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "play"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       [
+        {
+         "text": "its Play button"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "locked"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(): boolean"
+        }
+       ],
+       [
+        {
+         "text": "whether the song picked is locked, which Play can't start"
+        }
+       ]
+      ]
+     ]
+    },
     {
      "kind": "heading",
      "level": 3,
@@ -25037,7 +25159,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The chart picked on the song list, nothing elsewhere or while the list is empty."
+       "text": "The chart picked on a song screen, nothing elsewhere, while the song list is empty or while chapter 8's shows no song."
       }
      ]
     },
