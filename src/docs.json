@@ -4827,7 +4827,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The song list has a "
+       "text": "The song list and chapter 8's song screen have a "
       },
       {
        "bold": true,
@@ -5009,7 +5009,7 @@
        ],
        [
         {
-         "text": "the song ends when the combo breaks, back to the song list with nothing kept of it"
+         "text": "the song ends when the combo breaks, back to the song list (or chapter 8's screen) with nothing kept of it"
         }
        ]
       ],
