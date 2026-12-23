@@ -7781,7 +7781,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs, the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the song from any chapter, with the modifiers the player picked, once its level is unlocked. The bar has room for one button, so Favourites isn't shown in the Fan charts chapter, where Search takes it."
+       "text": "Favourites, in the song list's bar left of Random, slides in a page made like the song list with the starred songs, the last starred first. Picking one shows its cover and, under it, its levels and the player's record on the level picked. Tapping a level picks what Play starts, which is the song list's level when the song has it. Play starts the song from any chapter, with the modifiers the player picked. A level the player hasn't unlocked shows a lock on its row and its cover, as on the song list, and Play is off. The bar has room for one button, so Favourites isn't shown in the Fan charts chapter, where Search takes it."
       }
      ]
     },
@@ -13377,7 +13377,7 @@
        ],
        [
         {
-         "text": "sets a SongListItem"
+         "text": "sets a SongListItem, its lock is off"
         }
        ]
       ],
@@ -13396,7 +13396,7 @@
        ],
        [
         {
-         "text": "sets the middle one's songName, artist, level and levelText"
+         "text": "sets the middle one's songName, artist, level, levelText and locked"
         }
        ]
       ],
