@@ -173,7 +173,7 @@ const PARTS: Part[] = [
   {
     title: "Replays",
     text: [
-      "A replay is every touch of a play with what it was played on, so the server can play it again and check its score. An uploaded replay is public as the game sent it: anyone can download it and check who played it. The replays streamed live to a room or a friend leave out the device, system, frame rate and files.",
+      "A replay is every touch of a play with what it was played on, so the server can play it again and check its score. Anyone can download an uploaded replay with what plays and judges it. Your device model, system, refresh and frame rates, the clocks of each frame, the list of your mods and files and your device's signature are left out of it and only shown to the site's admins. The replays streamed live to a room or a friend leave out the device, system, frame rate and files.",
     ],
     rows: [
       [
@@ -209,7 +209,7 @@ const PARTS: Part[] = [
       [
         "The mods changing how your game looks or sounds (note skins, hit effects, line colours, hitsounds) and their versions",
         "someone/neon-notes@v1.2.0: note, effect",
-        "Showing which skin a play was made with",
+        "Showing the site's admins which skin a play was made with",
       ],
     ],
   },
@@ -312,7 +312,7 @@ const NEVER = [
 const PUBLIC = [
   "Your name, self-introduction, avatar, background, RKS, records, recent plays and activity show on your profile page, and your best plays on each chart's leaderboard. An unlisted profile is left out of the rankings.",
   "Your favourites show on your profile page and with the Discord bot's /favorites, unless you hide them.",
-  "Uploaded replays can be downloaded by anyone, device model and system included (see Replays).",
+  "Uploaded replays can be downloaded by anyone, without your device model, system or mods (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
   "A ban shows on your profile page and on the Punishments page, with its reason and dates.",
   "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, are copied to the roadmap: a thread's title and text are public, your Discord username and your replies are only shown to the site's admins. What you post on the roadmap from the site shows on Discord with your name, and on the site without it. Your upvotes only show as a count.",
