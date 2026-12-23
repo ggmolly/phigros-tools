@@ -125,6 +125,7 @@ function ReplayPage() {
   const { fan } = info;
   const file = on.chart;
   const hash = fan?.file;
+  const placedByFans = fan !== undefined && fan.site !== "phigrospp";
   const [error, setError] = useState<string>();
 
   useEffect(() => {
@@ -141,7 +142,7 @@ function ReplayPage() {
         setReplay(replay);
         setChart({
           raw,
-          parsed: parseChart(raw),
+          parsed: parseChart(raw, placedByFans),
           files:
             hash === undefined
               ? undefined
@@ -149,7 +150,7 @@ function ReplayPage() {
         });
       })
       .catch((reason: Error) => setError(t.player.loadError(reason.message)));
-  }, [id, file, hash, t]);
+  }, [id, file, hash, placedByFans, t]);
 
   const level = info.level;
   const overlay = useMemo(() => replay && drawFingers(replay.header, replay.frames), [replay]);

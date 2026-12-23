@@ -130,10 +130,14 @@ const steady = <T extends number | number[]>(v: T) => ({
 // a chart dropped without `freeChart` frees its handles once collected
 const collected = new FinalizationRegistry<number[]>((handles) => tracks.freeChart(handles));
 
-export function parseChart(raw: RawChart): Chart {
+/** `fan` for a fan chart or the editor's, not the game's own, which the custom chapters' are too */
+export function parseChart(raw: RawChart, fan = false): Chart {
   const { formatVersion } = raw;
   if (formatVersion !== 1 && formatVersion !== 3)
     throw new Error(`Unsupported chart format ${formatVersion}`);
+  // the game sums a line's scroll in floats and its own charts' notes were placed on those sums, a fan chart's on
+  // doubles: the other kind drifts and hides notes resting on a line
+  const round = fan ? Number : Math.fround;
   const handles: number[] = [];
   const own = <T extends number>(made: T) => {
     handles.push(made);
@@ -183,16 +187,16 @@ export function parseChart(raw: RawChart): Chart {
       ),
     );
     // a chart of the 2.x format brings each speed event's floor position, which its notes were placed with: those are
-    // kept. the others carry none: the speed is integrated from t = 0. floor positions are in ticks here
+    // kept. the others carry none: the speed is integrated from t = 0
     const kept = line.speedEvents.some((ev, k) => k > 0 && ev.floorPosition);
     const speed: number[] = [];
     let [fp, from, pace] = [0, 0, 0];
     for (const ev of line.speedEvents) {
       const s = Math.max(0, ev.startTime);
-      if (kept) fp = ((ev.floorPosition ?? 0) * bpm) / 1.875 + (s - ev.startTime) * ev.value;
-      else fp += (s - from) * pace;
+      if (kept) fp = (ev.floorPosition ?? 0) + sec(s - ev.startTime) * ev.value;
+      else fp = round(fp + round(round(round((s - from) * 1.875) / bpm) * pace));
       [from, pace] = [s, ev.value];
-      speed.push(s, ev.endTime, ev.value, fp);
+      speed.push(s, ev.endTime, ev.value, ticksOf(bpm, fp));
     }
     const notes = (list: (RawNote & RawLook)[] = [], above: boolean, fake?: true) =>
       list.map(

@@ -45,7 +45,7 @@ function clockTime(seconds: number) {
 /** a document baked and parsed for the stage, the lane's hits and the checks */
 function baked(doc: Live["doc"]) {
   const raw = bake(doc);
-  return { doc, raw, chart: parseChart(raw) };
+  return { doc, raw, chart: parseChart(raw, true) };
 }
 
 export function Workspace({

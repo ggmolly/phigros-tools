@@ -606,6 +606,8 @@ export function drawScene(
       )
         continue;
       const offset = n.yOffset ?? 0;
+      // the game's margin for a note resting on its line: a float's step grows with the floor position
+      const resting = Math.abs(n.fp - floor) <= Math.max(n.fp / 6e6, 0.001);
       // Phira's control lists take the note's distance to its line without its own speed
       const d = control ? n.fp - floor + (n.type === 3 ? 0 : offset / n.speed) : 0;
       const pace = control?.speed ? tracks.curveAt(control.speed, d) : 1;
@@ -625,7 +627,7 @@ export function drawScene(
         const from = since >= 0 ? 0 : n.fp - floor;
         const head = from * pace;
         const tail = ((since >= 0 ? -since * n.speed : from) + n.holdSec * n.speed) * pace;
-        if (head < -0.001 && since < 0 && !below) continue; // behind its line: hidden until it comes round
+        if (head < 0 && !resting && since < 0 && !below) continue; // behind its line: hidden until it comes round
         ctx.globalAlpha *= shown(head);
         const bottom = -(head + offset) * unitY;
         const top = -(tail + offset) * unitY;
@@ -652,7 +654,7 @@ export function drawScene(
         continue;
       }
       const y = (n.fp - floor) * n.speed * pace;
-      if (y < -0.001 && !fading && !below) continue;
+      if (y < 0 && !resting && !fading && !below) continue;
       ctx.globalAlpha *= shown(y);
       // Phira moves a tap, drag or flick along its line by its control and by the line's tilt
       const along =
