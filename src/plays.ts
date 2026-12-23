@@ -67,8 +67,6 @@ export interface ReplayInfo
   timing: number | null;
   fc: boolean;
   phigrospp: string;
-  // the mods dressing the game (ReplayHeader.skin in src/pigeon.ts)
-  skin: string;
 }
 
 export interface ChartPlays {

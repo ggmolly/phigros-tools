@@ -1,11 +1,14 @@
+import { readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
 import { and, desc, eq, inArray, like, or, type SQL, sql } from "drizzle-orm";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
+import { decodeReplay, REPLAY_SIGNED } from "../src/coo";
 import { tagOf } from "../src/plays";
 import { permanent } from "../src/punishments";
 import { topics } from "../src/topics";
 import { cached } from "./cache";
+import { measured } from "./clocks";
 import { db } from "./db";
 import { fanBoards, hideFan } from "./fancharts";
 import { punished } from "./friends";
@@ -16,7 +19,7 @@ import { devicesOf, lift, listPunishments, punish } from "./punishments";
 import { announce, deadLetters, queueCatalog, queueVerify } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
 import { behind, erase, move } from "./roadmap";
-import { devices, error_marks, labels, players, replays, saves } from "./schema";
+import { devices, error_marks, fan_replays, labels, players, replays, saves } from "./schema";
 import { SESSION, sessionClaim, sessionPlayer } from "./session";
 import {
   botStats,
@@ -83,7 +86,7 @@ async function found(typed: string) {
           .then(([save]) => save),
         devices: db
           .select({
-            name: sql<string>`coalesce(${labels.name}, ${devices.name})`,
+            name: deviceName,
             added: devices.added,
             removed: devices.removed,
           })
@@ -121,14 +124,50 @@ const REPLAY = {
   created: replays.created,
 };
 
+const deviceName = sql<string>`coalesce(${labels.name}, ${devices.name})`;
+
+// a replay of the game's charts or of a fan chart, with what its public file leaves out (GET /api/replays/:id)
 async function replayOf(typed: string) {
   const sha256 = typed.trim().split("/").pop() ?? "";
-  const [replay] = await db
+  const [official] = await db
     .select(REPLAY)
     .from(replays)
     .innerJoin(players, eq(players.key, replays.key))
     .where(eq(replays.sha256, sha256));
-  return replay ?? null;
+  const [fan] = official
+    ? []
+    : await db
+        .select({
+          sha256: fan_replays.sha256,
+          player: players.id,
+          name: players.name,
+          number: players.number,
+          score: fan_replays.score,
+          status: fan_replays.status,
+          result: fan_replays.result,
+          timing: fan_replays.timing,
+          created: fan_replays.created,
+        })
+        .from(fan_replays)
+        .innerJoin(players, eq(players.key, fan_replays.key))
+        .where(eq(fan_replays.sha256, sha256));
+  if (!official && !fan) return null;
+  const sent = readFileSync(`${REPLAY_DIR}/${sha256}.pigeon`);
+  const { header, frames, clocks } = decodeReplay(sent, true);
+  const key = sent.subarray(-REPLAY_SIGNED, -64);
+  const [device] = await db
+    .select({ name: deviceName })
+    .from(devices)
+    .leftJoin(labels, eq(labels.key, devices.key))
+    .where(eq(devices.key, key));
+  const { id: song, difficulty: level, game, mods } = header;
+  return {
+    ...(official ?? { ...fan!, song, level, game, mods }),
+    fan: !official,
+    header,
+    clocks: measured(frames, clocks, mods),
+    signer: { key: key.toString("hex"), name: device?.name },
+  };
 }
 
 type Asked = Record<string, unknown>;

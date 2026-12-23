@@ -5,14 +5,14 @@ import { FAN_SITES, fanSource, fanWorth } from "../../fancharts";
 import { DAY, type PunishmentKind, permanent } from "../../punishments";
 import { SITE } from "../../site";
 import { DialogHead, Group, Switch } from "../primitives";
-import { REPLAYS, STATUSES, why } from "./game";
+import { REPLAYS, STATUSES } from "./game";
+import { FoundReplay } from "./replay";
 import {
   Act,
   Ask,
   ago,
   Chip,
   type Column,
-  chartName,
   Failed,
   Listing,
   Panel,
@@ -101,47 +101,6 @@ function FoundPlayers({ typed }: { typed: string }) {
         </div>
       ))}
     </>
-  );
-}
-
-function FoundReplay({ typed }: { typed: string }) {
-  const { data, error, again } = useAdmin("replay", `q=${encodeURIComponent(typed)}`);
-  if (error) return <Failed error={error} />;
-  if (data === undefined) return null;
-  if (!data) return <p className="meta">No replay has this sha256.</p>;
-  return (
-    <div className="admin-found">
-      <h3>
-        {chartName(data.song, data.level)}{" "}
-        <span className="admin-judged">
-          <i style={{ background: STATUSES[data.status] }} />
-          {data.status}
-        </span>
-      </h3>
-      <p className="admin-acts">
-        <Link to="/replays/$id" params={{ id: data.sha256 }}>
-          Watch
-        </Link>
-        <Player id={data.player}>{tag(data)}</Player>
-        <Link to="/admin" search={searching(`sha256:=${data.sha256}`)}>
-          Logs
-        </Link>
-        <span>sent {when(data.created)}</span>
-      </p>
-      <Tiles>
-        <Tile label="Score" value={data.score} />
-        <Tile label="Game version" value={String(data.game)} />
-        <Tile label="Modifiers" value={data.mods} />
-        <Tile label="Timing" value={data.timing?.toFixed(2) ?? "none"} />
-      </Tiles>
-      {data.status !== "verified" && data.result && <p className="warning">{why(data)}</p>}
-      {data.result && <pre>{JSON.stringify(data.result, null, 2)}</pre>}
-      {data.status === "unverified" && (
-        <Act what="judge" text={data.sha256} then={again}>
-          Judge it again
-        </Act>
-      )}
-    </div>
   );
 }
 

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { catalogSong } from "../catalog";
 import { BackLink } from "../components/arrow";
 import { ChartPlayer } from "../components/chart-player";
@@ -25,42 +25,14 @@ import { type Chart, parseChart } from "../player/chart";
 import { CARDS, getReplayInfo, type ReplayInfo, replayInfoPath, tagOf } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
 import { playLink, replayLink } from "../rooms";
+import { useSave } from "../save-context";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
 
-// the mods dressing the game, from the replay's header: "owner/name@v1.0.0:effect+note,mods/mine:line". one installed
-// from GitHub links to its repository
-function Skins({ skin }: { skin: string }) {
-  const t = useT();
-  if (!skin) return null;
-  return (
-    <span>
-      {t.song.skin}:{" "}
-      {skin.split(",").map((entry, index) => {
-        const [mod = "", parts = ""] = entry.split(":");
-        const [repo, version] = mod.split("@");
-        return (
-          <span key={mod}>
-            {index > 0 && ", "}
-            {version ? (
-              <a
-                href={`https://github.com/${repo}`}
-                className="text-link"
-                rel="noreferrer"
-                target="_blank"
-              >
-                {repo}
-              </a>
-            ) : (
-              repo
-            )}
-            {version && ` ${version}`} ({parts.replaceAll("+", ", ")})
-          </span>
-        );
-      })}
-    </span>
-  );
-}
+// only admins download it
+const ReplayPanel = lazy(() =>
+  import("../components/admin/replay").then(({ ReplayPanel }) => ({ default: ReplayPanel })),
+);
 
 // what a replay was played on: a chart of the game, or a fan chart with the files the site kept of it
 function playedOn(info: ReplayInfo) {
@@ -143,6 +115,7 @@ function ReplayPage() {
   );
   const t = useT();
   const format = useFormat();
+  const { home } = useSave();
   const [replay, setReplay] = useState<Judged>();
   const [chart, setChart] = useState<{
     raw: RawChart;
@@ -228,7 +201,6 @@ function ReplayPage() {
             <PlayerTag player={info.player} />
             <PlayStatusLabel status={info.status} />
             {t.song.playedWith(info.phigrospp)}
-            <Skins skin={info.skin} />
             <a href={replayLink(id)} className="link-button">
               {t.song.watchInGame}
             </a>
@@ -283,6 +255,11 @@ function ReplayPage() {
         />
       ) : (
         !error && <p className="meta">{t.player.loading}</p>
+      )}
+      {home?.profile.roles.includes("admin") && (
+        <Suspense>
+          <ReplayPanel key={info.status} id={id} />
+        </Suspense>
       )}
     </Page>
   );

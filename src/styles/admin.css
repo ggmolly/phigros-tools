@@ -13,6 +13,9 @@
   flex-direction: column;
   gap: 1rem;
 }
+.admin-replay {
+  margin-top: 1rem;
+}
 .admin-tab {
   text-transform: capitalize;
 }
@@ -946,6 +949,25 @@ td .spark {
 }
 .admin-found .tiles {
   margin: 0;
+}
+.admin-replay .tiles {
+  grid-template-columns: repeat(auto-fit, minmax(max(9rem, 18%), 1fr));
+}
+/* a device's facts wrap on a phone, their names don't */
+.admin-replay .admin-table {
+  min-width: 0;
+}
+.admin-replay .admin-table td:first-child {
+  white-space: nowrap;
+}
+.admin-replay .admin-table :is(th, td):last-child {
+  width: auto;
+  white-space: normal;
+}
+/* the panel's head already draws the line */
+.admin-replay .admin-found {
+  padding-top: 0;
+  border-top: 0;
 }
 
 @media (max-width: 55em) {

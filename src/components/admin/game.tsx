@@ -46,8 +46,10 @@ type Replay = Asked["replays"][number];
 
 // lists what the game recorded that judging the touches again doesn't give, as recorded then judged
 // with equal results, the rule the replay broke (replays judged before it was kept only had modifiers' rules)
-export function why({ result, mods }: Pick<Replay, "result" | "mods">) {
+export function why({ result, mods }: { result: object | null; mods: number }) {
   if (!result) return "";
+  // a fan chart's site didn't have the chart played
+  if ("reason" in result) return String(result.reason);
   const { recorded, replayed, broken } = result as {
     recorded: Record<string, number>;
     replayed: Record<string, number>;
