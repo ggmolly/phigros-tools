@@ -15926,7 +15926,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The game's popup. From a button's function or a coroutine, it waits for the game's loading screen to go, then for the choice, and returns true for yes. From anywhere else ("
+       "text": "The game's popup. From a button's function or a coroutine, it waits for the game's loading screen and a popup with a "
+      },
+      {
+       "code": true,
+       "text": "progress"
+      },
+      {
+       "text": " to go, then for the choice, and returns true for yes. From anywhere else ("
       },
       {
        "code": true,
