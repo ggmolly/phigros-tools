@@ -29,8 +29,13 @@ export default defineHandler(async (event) => {
   if (!validMods(header.mods, header.challenge) || (fan && header.challenge))
     throw HTTPError.status(400, "Bad modifiers");
   // PostgreSQL keeps no NUL in a text, and no replay of the game has one. the game always names its device and
-  // system: a replay without them is a public one (GET /api/replays/:id) signed again
-  if (JSON.stringify(header).includes("\\u0000") || !header.device || !header.os)
+  // system: a replay without them is a public one (GET /api/replays/:id) signed again. PostgreSQL ranks NaN first
+  if (
+    JSON.stringify(header).includes("\\u0000") ||
+    !header.device ||
+    !header.os ||
+    !Number.isFinite(header.accuracy)
+  )
     throw HTTPError.status(400, "Not a replay");
   const song = gameSongId(header.id);
   // the worker opens the chart by both: a ranked level, and a song that names a folder (maybe of a game update the

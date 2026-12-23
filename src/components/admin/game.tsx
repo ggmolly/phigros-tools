@@ -40,7 +40,7 @@ export const STATUSES: Record<string, string> = {
 };
 // levels in game order, unknown ones (-1) sort last
 const order = (level: string) => (Object.keys(LEVELS).indexOf(level) + 5) % 5;
-const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", "late"];
+const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", "late", "accuracy"];
 
 type Replay = Asked["replays"][number];
 

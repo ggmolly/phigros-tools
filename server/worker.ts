@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { and, eq, isNotNull, isNull, ne, type SQL, sql } from "drizzle-orm";
+import { and, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { catalogManifest, gameSongId } from "../src/catalog";
 import {
@@ -70,15 +70,37 @@ import {
   replays,
 } from "./schema";
 import { addTotals } from "./tell";
-import { bytesOf, offsetBins, replayTouches, touchGrid } from "./touches";
+import {
+  bytesOf,
+  copies,
+  int16s,
+  noteOffsets,
+  offsetBins,
+  replayTouches,
+  touchGrid,
+} from "./touches";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
 // a replay it can't judge yet waits among the dead letters (queue.ts) until a game update or an admin
 loadGame();
 const CHARTS = `${GAME_DIR}/chart-data`;
-const RESULT = ["score", "maxcombo", "perfect", "good", "bad", "miss", "early", "late"] as const;
-// a room's play is told without its early and late counts
+const RESULT = [
+  "score",
+  "maxcombo",
+  "perfect",
+  "good",
+  "bad",
+  "miss",
+  "early",
+  "late",
+  "accuracy",
+] as const;
+// a room's play is told without its early and late counts, and its accuracy isn't a replay's f32
 const MATCHED = RESULT.slice(0, 6);
+
+// stats() of mod/phigrospp/lua/game.lua as a replay's header keeps it, the same to the last bit
+const accuracyOf = ({ perfect, good, bad, miss }: Result) =>
+  Math.fround(((perfect + 0.65 * good) / (perfect + good + bad + miss)) * 100);
 
 // the median of song time over real time per frame where the song moved, within 1.2% of the played speed on every
 // device seen. a play the song never moved in has nothing to tell
@@ -90,19 +112,58 @@ function pace(frames: ReplayFrame[]) {
   return steps.sort((a, b) => a - b)[steps.length >> 1] ?? 1;
 }
 const PACE = 0.02;
+// the song's time stays at 1e-5 until its music plays, as STARTED of mod/phigrospp/lua/replay.lua
+const STARTED = 1e-4;
+const started = (frames: ReplayFrame[]) =>
+  Math.max(
+    1,
+    frames.findIndex(({ t }) => t > STARTED),
+  );
 
-// the audio device's clock over the system's from frame to frame, within 0.6% on every device seen: a speedhack
-// slows the system's clocks, never the audio's. a pause or the app in the background may stop the audio's
+// the seconds the song fell behind its frames in the windows where it lost over 5% (4% at most in 241 real plays):
+// the median above misses a song slowed for less than half of its frames
+const WINDOW = 2;
+const SLOW = 0.05;
+const BEHIND = 1;
+function behind(frames: ReplayFrame[], rate: number) {
+  const last = frames.findLastIndex((frame, i) => i > 0 && frame.t > frames[i - 1]!.t);
+  let late = 0;
+  let song = 0;
+  let real = 0;
+  for (let i = started(frames); i <= last; i++) {
+    const moving = !frames[i]!.still && !frames[i - 1]!.still;
+    if (moving) {
+      song += (frames[i]!.t - frames[i - 1]!.t) / rate;
+      real += frames[i]!.dt;
+      if (real < WINDOW && i < last) continue;
+    }
+    // written so that a NaN counts
+    if (!(real - song <= real * SLOW)) late += real - song;
+    song = 0;
+    real = 0;
+  }
+  return late;
+}
+
+// the audio's clock (within 0.6% on every device seen, a speedhack never slows it) and the unscaled delta times over
+// the system's clock while the song played, NaN when that one stood still
+const LONG = 500_000; // a pause or the app in the background may stop the audio's
 function drift(frames: ReplayFrame[], clocks: ReplayClocks[]) {
   let mono = 0;
   let dsp = 0;
-  for (let i = 1; i < clocks.length; i++) {
+  let real = 0;
+  let udt = 0;
+  for (let i = started(frames); i < clocks.length; i++) {
+    if (frames[i]!.still || frames[i - 1]!.still) continue;
     const gap = clocks[i]!.mono - clocks[i - 1]!.mono;
-    if (frames[i]!.still || frames[i - 1]!.still || gap <= 0 || gap > 500_000) continue;
+    // a long frame's delta time comes on the next one: cut the same, they add up the same
+    real += Math.min(gap, LONG);
+    udt += Math.min(clocks[i]!.udt * 1e6, LONG);
+    if (gap <= 0 || gap > LONG) continue;
     mono += gap;
     dsp += clocks[i]!.dsp - clocks[i - 1]!.dsp;
   }
-  return mono ? dsp / mono : 1;
+  return [dsp / mono, udt / real];
 }
 
 // the share of frames whose system clock moved exactly their delta time: at most 1.1% on every device seen, all of
@@ -123,7 +184,7 @@ function hooked(frames: ReplayFrame[], clocks: ReplayClocks[]) {
     const { dt, still } = frames[i]!;
     if (still || dt > 0.1) continue;
     seen++;
-    if (Math.abs(dt - clocks[i]!.udt * clocks[i]!.scale) > dt * 1e-3) off++;
+    if (!(Math.abs(dt - clocks[i]!.udt * clocks[i]!.scale) <= dt * 1e-3)) off++;
   }
   return off / Math.max(1, seen);
 }
@@ -147,10 +208,12 @@ interface Compared {
   timing: number | null;
   touches: Uint8Array;
   offsets: Uint8Array;
+  hits: Uint8Array;
 }
 
 // a replay played again, and whether it gives the result its header says. a room's play comes without clocks
 function compare(
+  phc: Uint8Array,
   header: ReplayHeader,
   frames: ReplayFrame[],
   judged: Result,
@@ -158,26 +221,31 @@ function compare(
   clocks?: ReplayClocks[],
 ): Compared {
   const { mods } = header;
+  const given = { ...judged, accuracy: accuracyOf(judged) };
   const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
-  const replayed = Object.fromEntries(fields.map((field) => [field, judged[field]]));
+  const replayed = Object.fromEntries(fields.map((field) => [field, given[field]]));
   const speed = pace(frames) / rateOf(mods);
+  // a room's chunks lose the countdown of a pause they cut, which would count as a slowed song
+  const late = clocks ? behind(frames, rateOf(mods)) : 0;
   // Sudden Death and Perfect end at their first bad or good, so no real replay has one, and a play must run at its
   // mods' speed: a Nightcore score isn't for a slower song, nor any score for a song slowed down
   const broken =
     (mods & Mod.SD && judged.bad + judged.miss) ||
     (mods & Mod.PF && judged.good + judged.bad + judged.miss)
       ? "against its modifiers’ rules"
-      : Math.abs(speed - 1) > PACE
+      : !(Math.abs(speed - 1) <= PACE)
         ? `at ${speed.toFixed(3)}× its speed`
-        : clocks?.some((clock) => clock.scale !== 1)
-          ? "with Unity’s time scale changed"
-          : clocks && rebuilt(clocks) > 0.5
-            ? "with clocks rebuilt from its frames"
-            : clocks && hooked(frames, clocks) > 0.1
-              ? "with a delta time its clocks don’t give"
-              : clocks && Math.abs(drift(frames, clocks) - 1) > PACE
-                ? "with the system’s clock off the audio’s"
-                : "";
+        : !(late <= BEHIND)
+          ? `slowed by ${late.toFixed(1)} s in places`
+          : clocks?.some((clock) => clock.scale !== 1)
+            ? "with Unity’s time scale changed"
+            : clocks && rebuilt(clocks) > 0.5
+              ? "with clocks rebuilt from its frames"
+              : clocks && hooked(frames, clocks) > 0.1
+                ? "with a delta time its clocks don’t give"
+                : clocks && !drift(frames, clocks).every((rate) => Math.abs(rate - 1) <= PACE)
+                  ? "with the system’s clock off the audio’s or its frames’"
+                  : "";
   const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
   return {
     same,
@@ -190,40 +258,32 @@ function compare(
     timing: timingAccuracy(judged.hits, mods),
     touches: bytesOf(touchGrid(header, frames)),
     offsets: bytesOf(offsetBins(judged.hits)),
+    hits: bytesOf(noteOffsets(phc, judged.hits)),
   };
 }
 
 // an upload played again on a chart file
 function replayOn(chart: string, data: Uint8Array) {
   const { clocks } = decodeReplay(data, true);
-  const { header, frames, result } = judge(readFileSync(chart), data, true);
-  return compare(header, frames, result, RESULT, clocks);
+  const phc = readFileSync(chart);
+  const { header, frames, result } = judge(phc, data, true);
+  return compare(phc, header, frames, result, RESULT, clocks);
 }
 
-// a verified play with the same touches and hit timings as another player's verified one of the same chart and
-// score is that one signed again (anyone can download a replay): it stops verifying. a score of 0 can be untouched
+// a verified play hitting its notes as another verified one of the same chart did is that one signed again (anyone
+// can download a replay), or the player's own given other modifiers: it stops verifying
 async function unlessCopied(
   judged: Compared,
   table: typeof replays | typeof fan_replays,
-  key: Uint8Array,
   chart: SQL | undefined,
-  score: number,
 ) {
-  if (!judged.same || score === 0) return;
-  const [original] = await db
-    .select({ sha256: table.sha256 })
+  if (!judged.same) return;
+  const plays = await db
+    .select({ sha256: table.sha256, hits: table.hits })
     .from(table)
-    .where(
-      and(
-        chart,
-        eq(table.score, score),
-        eq(table.status, "verified"),
-        ne(table.key, key),
-        eq(table.touches, judged.touches),
-        eq(table.offsets, judged.offsets),
-      ),
-    )
-    .limit(1);
+    .where(and(chart, eq(table.status, "verified"), isNotNull(table.hits)));
+  const hits = int16s(judged.hits);
+  const original = plays.find((play) => copies(hits, int16s(play.hits!)));
   if (!original) return;
   judged.same = false;
   judged.result.broken = `copied from replay ${original.sha256}`;
@@ -267,8 +327,8 @@ async function verify(sha256: string): Promise<string | undefined> {
   const judged = replay(song, level, header, (chart) => replayOn(chart, data));
   if (typeof judged === "string") return judged;
   const chart = and(eq(replays.song, song), eq(replays.level, level));
-  await unlessCopied(judged, replays, key, chart, header.score);
-  const { same, result, timing, touches, offsets } = judged;
+  await unlessCopied(judged, replays, chart);
+  const { same, result, timing, touches, offsets, hits } = judged;
   const { mods } = header;
   const status = same ? "verified" : "unverified";
   const factor = same ? factorOn(chartFile(song, level, header), header) : 1;
@@ -277,7 +337,7 @@ async function verify(sha256: string): Promise<string | undefined> {
     await lock(tx, key);
     const settled = await tx
       .update(replays)
-      .set({ status, result, timing, touches, offsets })
+      .set({ status, result, timing, touches, offsets, hits })
       .where(and(eq(replays.sha256, sha256), eq(replays.status, "pending")))
       .returning({ sha256: replays.sha256 });
     if (!settled.length || !same) return;
@@ -337,14 +397,7 @@ async function verifyFan(sha256: string) {
   const { data, header } = read(sha256);
   const { board, refused = "" } = await fanChart(header);
   const judged = board ? replayOn(fanPath(header.hash), data) : undefined;
-  if (judged)
-    await unlessCopied(
-      judged,
-      fan_replays,
-      row.key,
-      eq(fan_replays.hash, header.hash),
-      header.score,
-    );
+  if (judged) await unlessCopied(judged, fan_replays, eq(fan_replays.hash, header.hash));
   const status = judged?.same ? "verified" : "unverified";
   const result = judged?.result ?? { reason: refused };
   const same = judged?.same === true && board !== undefined;
@@ -359,6 +412,7 @@ async function verifyFan(sha256: string) {
         timing: judged?.timing,
         touches: judged?.touches,
         offsets: judged?.offsets,
+        hits: judged?.hits,
       })
       .where(and(eq(fan_replays.sha256, sha256), eq(fan_replays.status, "pending")))
       .returning({ sha256: fan_replays.sha256 });
@@ -394,10 +448,11 @@ async function verifyMatch(play: MatchPlayed) {
   // the room's play came chunk by chunk as it was played, fed the same way
   const judged = ours
     ? replay(play.song, play.level, header, (chart) => {
-        const live = createJudge(readFileSync(chart), header);
+        const phc = readFileSync(chart);
+        const live = createJudge(phc, header);
         try {
           const frames = chunks.flatMap((chunk) => live.feed(chunk));
-          return compare(header, frames, live.result, MATCHED);
+          return compare(phc, header, frames, live.result, MATCHED);
         } finally {
           live.free();
         }
@@ -546,12 +601,13 @@ const drain = async () => {
 };
 const pending = await drain();
 
-// replays verified before touches were kept get them, 20 at a time between other work. one whose chart file is
-// gone keeps its grid with no offsets, so it's never taken again
+// replays verified before their touches or notes' offsets were kept get them, 20 at a time between other work. one
+// whose chart file is gone keeps its grid with no offsets, so it's never taken again
 const BACKFILL = 20;
 function touchesOf(sha256: string, chart: string) {
-  const { touches, offsets } = replayTouches(read(sha256).data, chart);
-  return { touches: bytesOf(touches), offsets: bytesOf(offsets) };
+  const { touches, offsets, hits } = replayTouches(read(sha256).data, chart);
+  const notes = existsSync(chart) ? noteOffsets(readFileSync(chart), hits) : new Int16Array();
+  return { touches: bytesOf(touches), offsets: bytesOf(offsets), hits: bytesOf(notes) };
 }
 async function backfill() {
   let count = 0;
@@ -564,14 +620,14 @@ async function backfill() {
         header: replays.header,
       })
       .from(replays)
-      .where(and(eq(replays.status, "verified"), isNull(replays.touches)))
+      .where(and(eq(replays.status, "verified"), isNull(replays.hits)))
       .limit(BACKFILL);
     const fans = rows.length
       ? []
       : await db
           .select({ sha256: fan_replays.sha256, header: fan_replays.header })
           .from(fan_replays)
-          .where(and(eq(fan_replays.status, "verified"), isNull(fan_replays.touches)))
+          .where(and(eq(fan_replays.status, "verified"), isNull(fan_replays.hits)))
           .limit(BACKFILL);
     if (!rows.length && !fans.length) break;
     for (const { sha256, song, level, header } of rows)

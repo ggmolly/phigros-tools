@@ -157,8 +157,8 @@ export const declared = pgTable("declared", record, (t) => [
 ]);
 
 // where a verified replay's fingers first touched (32×18 cells) and how early or late its notes were hit (4 ms bins),
-// as Uint16Arrays (server/touches.ts)
-const touched = { touches: bytes(), offsets: bytes() };
+// as Uint16Arrays, and each note's offset as an Int16Array, which tells a copy (server/touches.ts)
+const touched = { touches: bytes(), offsets: bytes(), hits: bytes() };
 // a verified replay played before the rules changed, judged again with the new ones: its header holds that result
 const outdated = boolean().notNull().default(false);
 
