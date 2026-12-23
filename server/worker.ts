@@ -115,7 +115,34 @@ interface Compared {
   hits: Uint8Array;
 }
 
-// a replay played again, and whether it gives the result its header says. a room's play comes without clocks
+// what gives a play away whatever its result, nothing for a fair one. a room's play comes without clocks, and its
+// chunks lose the countdown of a pause they cut, which would count as a slowed song
+function flawOf(
+  { mods, width, height }: ReplayHeader,
+  frames: ReplayFrame[],
+  { good, bad, miss, hits }: Result,
+  clocks?: ReplayClocks[],
+) {
+  // Sudden Death and Perfect end at their first bad or good, so no real replay has one
+  if ((mods & Mod.SD && bad + miss) || (mods & Mod.PF && good + bad + miss))
+    return "against its modifiers’ rules";
+  // the narrower the screen, the closer the notes, until a finger in the middle of a line reaches them all. unfolded
+  // phones are almost square, none is taller
+  if (width < height) return `on a screen taller than wide, ${width}×${height}`;
+  // a Nightcore score isn't for a slower song, nor any score for a song slowed down
+  const speed = pace(frames) / rateOf(mods);
+  if (!(Math.abs(speed - 1) <= PACE)) return `at ${speed.toFixed(3)}× its speed`;
+  if (!clocks) return;
+  const late = behind(frames, rateOf(mods), hits);
+  if (!(late <= BEHIND)) return `slowed by ${late.toFixed(1)} s in places`;
+  if (clocks.some(({ scale }) => scale !== 1)) return "with Unity’s time scale changed";
+  if (rebuilt(clocks) > 0.5) return "with clocks rebuilt from its frames";
+  if (hooked(frames, clocks) > 0.1) return "with a delta time its clocks don’t give";
+  if (!drift(frames, clocks).every((rate) => Math.abs(rate - 1) <= PACE))
+    return "with the system’s clock off the audio’s or its frames’";
+}
+
+// a replay played again, and whether it gives the result its header says
 function compare(
   phc: Uint8Array,
   header: ReplayHeader,
@@ -124,42 +151,20 @@ function compare(
   fields: Fields = RESULT,
   clocks?: ReplayClocks[],
 ): Compared {
-  const { mods } = header;
   const given = { ...judged, accuracy: accuracyOf(judged) };
   const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
   const replayed = Object.fromEntries(fields.map((field) => [field, given[field]]));
-  const speed = pace(frames) / rateOf(mods);
-  // a room's chunks lose the countdown of a pause they cut, which would count as a slowed song
-  const late = clocks ? behind(frames, rateOf(mods), given.hits) : 0;
-  // Sudden Death and Perfect end at their first bad or good, so no real replay has one, and a play must run at its
-  // mods' speed: a Nightcore score isn't for a slower song, nor any score for a song slowed down
-  const broken =
-    (mods & Mod.SD && judged.bad + judged.miss) ||
-    (mods & Mod.PF && judged.good + judged.bad + judged.miss)
-      ? "against its modifiers’ rules"
-      : !(Math.abs(speed - 1) <= PACE)
-        ? `at ${speed.toFixed(3)}× its speed`
-        : !(late <= BEHIND)
-          ? `slowed by ${late.toFixed(1)} s in places`
-          : clocks?.some((clock) => clock.scale !== 1)
-            ? "with Unity’s time scale changed"
-            : clocks && rebuilt(clocks) > 0.5
-              ? "with clocks rebuilt from its frames"
-              : clocks && hooked(frames, clocks) > 0.1
-                ? "with a delta time its clocks don’t give"
-                : clocks && !drift(frames, clocks).every((rate) => Math.abs(rate - 1) <= PACE)
-                  ? "with the system’s clock off the audio’s or its frames’"
-                  : "";
+  const broken = flawOf(header, frames, judged, clocks);
   const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
   return {
     same,
     result: {
       recorded,
       replayed,
-      broken: broken || undefined,
+      broken,
       ...(clocks && pausesOf(frames, clocks)),
     },
-    timing: timingAccuracy(judged.hits, mods),
+    timing: timingAccuracy(judged.hits, header.mods),
     touches: bytesOf(touchGrid(header, frames)),
     offsets: bytesOf(offsetBins(judged.hits)),
     hits: bytesOf(noteOffsets(phc, judged.hits)),

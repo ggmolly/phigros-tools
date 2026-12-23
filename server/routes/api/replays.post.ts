@@ -26,7 +26,8 @@ export default defineHandler(async (event) => {
   if (!Buffer.from(signer).equals(device) || !verifySignature(device, message, body.subarray(-64)))
     throw HTTPError.status(400, "Not signed by this key");
   const fan = header.site !== "";
-  if (!validMods(header.mods, header.challenge) || (fan && header.challenge))
+  // the game never sends a challenge mode play, whose score leaves the combo out
+  if (!validMods(header.mods, header.challenge) || header.challenge)
     throw HTTPError.status(400, "Bad modifiers");
   // PostgreSQL keeps no NUL in a text, and no replay of the game has one. the game always names its device and
   // system: a replay without them is a public one (GET /api/replays/:id) signed again. PostgreSQL ranks NaN first
