@@ -1,4 +1,4 @@
-import { type ReplayClocks, type ReplayFrame, rateOf } from "../src/coo";
+import { type ReplayClocks, type ReplayFrame, type Result, rateOf } from "../src/coo";
 
 // what a replay's frames and clocks tell of how it was played, which the worker refuses cheated ones by and admins read
 
@@ -25,18 +25,27 @@ const started = (frames: ReplayFrame[]) =>
 const WINDOW = 2;
 const SLOW = 0.05;
 export const BEHIND = 1;
-export function behind(frames: ReplayFrame[], rate: number) {
+// the 3, 2, 1 of a resume, which iOS games before 1.9.5 don't mark as still: a song that stood that long isn't behind
+// for it, unless notes were judged there (`hits`, when the replay was judged)
+const COUNTDOWN = 3;
+export function behind(frames: ReplayFrame[], rate: number, hits: Result["hits"] = []) {
   const last = frames.findLastIndex((frame, i) => i > 0 && frame.t > frames[i - 1]!.t);
+  const judged = new Set(hits.map(({ t }) => t));
   let late = 0;
   let song = 0;
   let real = 0;
+  let stood = 0;
   for (let i = started(frames); i <= last; i++) {
-    const moving = !frames[i]!.still && !frames[i - 1]!.still;
-    if (moving) {
-      song += (frames[i]!.t - frames[i - 1]!.t) / rate;
-      real += frames[i]!.dt;
-      if (real < WINDOW && i < last) continue;
+    const { t, dt, still } = frames[i]!;
+    const before = frames[i - 1]!.t;
+    if (t === before) {
+      if (!still) stood += dt;
+      continue;
     }
+    song += (t - before) / rate;
+    real += dt + (stood >= COUNTDOWN && !judged.has(before) ? 0 : stood);
+    stood = 0;
+    if (real < WINDOW && i < last) continue;
     // written so that a NaN counts
     if (!(real - song <= real * SLOW)) late += real - song;
     song = 0;

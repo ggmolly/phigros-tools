@@ -100,8 +100,10 @@ const RESULT = [
 const MATCHED = RESULT.slice(0, 6);
 
 // stats() of mod/phigrospp/lua/game.lua as a replay's header keeps it, the same to the last bit
-const accuracyOf = ({ perfect, good, bad, miss }: Result) =>
-  Math.fround(((perfect + 0.65 * good) / (perfect + good + bad + miss)) * 100);
+const accuracyOf = ({ perfect, good, bad, miss }: Result) => {
+  const notes = perfect + good + bad + miss;
+  return notes ? Math.fround(((perfect + 0.65 * good) / notes) * 100) : 100;
+};
 
 type Fields = readonly (typeof RESULT)[number][];
 interface Compared {
@@ -128,7 +130,7 @@ function compare(
   const replayed = Object.fromEntries(fields.map((field) => [field, given[field]]));
   const speed = pace(frames) / rateOf(mods);
   // a room's chunks lose the countdown of a pause they cut, which would count as a slowed song
-  const late = clocks ? behind(frames, rateOf(mods)) : 0;
+  const late = clocks ? behind(frames, rateOf(mods), given.hits) : 0;
   // Sudden Death and Perfect end at their first bad or good, so no real replay has one, and a play must run at its
   // mods' speed: a Nightcore score isn't for a slower song, nor any score for a song slowed down
   const broken =

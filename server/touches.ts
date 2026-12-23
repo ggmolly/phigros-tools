@@ -59,8 +59,8 @@ export function noteOffsets(phc: Uint8Array, hits: Hit[]) {
   return list;
 }
 
-// whether two plays' noteOffsets are of one play: they correlate up to 0.47 over 1351 pairs of real plays, 1 for a
-// copy, less with noise added. past 0.5 by 6 sigmas of Fisher's z, so fewer notes in common need more
+// whether two plays' noteOffsets are of one play: they correlate up to 0.78 for a player's own plays, 0.6 for others',
+// 1 for a copy (0.95 with 5 ms of noise). past 0.8 by 6 sigmas of Fisher's z, so fewer notes in common need more
 export function copies(a: Int16Array, b: Int16Array) {
   let [n, x, y, xx, yy, xy] = [0, 0, 0, 0, 0, 0];
   for (let i = 0; i < a.length && i < b.length; i++) {
@@ -74,7 +74,7 @@ export function copies(a: Int16Array, b: Int16Array) {
     xy += p * q;
   }
   const r = (n * xy - x * y) / Math.sqrt((n * xx - x * x) * (n * yy - y * y));
-  return (Math.atanh(Math.min(1, r)) - Math.atanh(0.5)) * Math.sqrt(n - 3) > 6;
+  return (Math.atanh(Math.min(1, r)) - Math.atanh(0.8)) * Math.sqrt(n - 3) > 6;
 }
 
 // a signed replay judged on its chart file, its touches alone when the file is gone
