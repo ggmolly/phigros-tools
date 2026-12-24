@@ -22699,7 +22699,28 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Puts the song being played back at its start in place, every note unjudged and nothing scored, the music waiting like a fresh start. In Challenge Mode the run starts again from its first song instead. Returns whether it could: not while "
+       "text": "Puts the song being played back at its start in place, every note unjudged and nothing scored, the music waiting like a fresh start. In Challenge Mode the run starts again from its first song instead, and once chapter 9's story froze the score or hid the combo the level loads again ("
+      },
+      {
+       "code": true,
+       "text": "leave"
+      },
+      {
+       "text": " then "
+      },
+      {
+       "code": true,
+       "text": "song"
+      },
+      {
+       "text": ", no "
+      },
+      {
+       "code": true,
+       "text": "restart"
+      },
+      {
+       "text": "). Returns whether it could: not while "
       },
       {
        "code": true,
