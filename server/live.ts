@@ -30,6 +30,7 @@ export const LIVE_PATH = new RegExp(
     "ideas/open",
     `ideas/${SEGMENT}`,
     "home",
+    "chartreux",
     "devices",
     "friendships",
     "challenges",

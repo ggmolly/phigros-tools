@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ToolRouteImport } from './routes/_tool'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ChartreuxRouteImport } from './routes/chartreux'
 import { Route as CloudSaveRouteImport } from './routes/cloud-save'
 import { Route as DocsRouteImport } from './routes/docs'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
@@ -61,6 +62,11 @@ const ToolRoute = ToolRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChartreuxRoute = ChartreuxRouteImport.update({
+  id: '/chartreux',
+  path: '/chartreux',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CloudSaveRoute = CloudSaveRouteImport.update({
@@ -278,6 +284,7 @@ const ChartsCustomChapterSongPlayLevelRoute =
 export interface FileRoutesByFullPath {
   '/': typeof ToolIndexRoute
   '/admin': typeof AdminRoute
+  '/chartreux': typeof ChartreuxRoute
   '/cloud-save': typeof CloudSaveRoute
   '/docs': typeof DocsRouteWithChildren
   '/leaderboard': typeof LeaderboardRouteWithChildren
@@ -322,6 +329,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
+  '/chartreux': typeof ChartreuxRoute
   '/cloud-save': typeof CloudSaveRoute
   '/link': typeof LinkRoute
   '/phigrospp': typeof PhigrosppRoute
@@ -367,6 +375,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_tool': typeof ToolRouteWithChildren
   '/admin': typeof AdminRoute
+  '/chartreux': typeof ChartreuxRoute
   '/cloud-save': typeof CloudSaveRoute
   '/docs': typeof DocsRouteWithChildren
   '/leaderboard': typeof LeaderboardRouteWithChildren
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/chartreux'
     | '/cloud-save'
     | '/docs'
     | '/leaderboard'
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/admin'
+    | '/chartreux'
     | '/cloud-save'
     | '/link'
     | '/phigrospp'
@@ -503,6 +514,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_tool'
     | '/admin'
+    | '/chartreux'
     | '/cloud-save'
     | '/docs'
     | '/leaderboard'
@@ -550,6 +562,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   ToolRoute: typeof ToolRouteWithChildren
   AdminRoute: typeof AdminRoute
+  ChartreuxRoute: typeof ChartreuxRoute
   CloudSaveRoute: typeof CloudSaveRoute
   DocsRoute: typeof DocsRouteWithChildren
   LeaderboardRoute: typeof LeaderboardRouteWithChildren
@@ -600,6 +613,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chartreux': {
+      id: '/chartreux'
+      path: '/chartreux'
+      fullPath: '/chartreux'
+      preLoaderRoute: typeof ChartreuxRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cloud-save': {
@@ -944,6 +964,7 @@ const LeaderboardRouteWithChildren = LeaderboardRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   ToolRoute: ToolRouteWithChildren,
   AdminRoute: AdminRoute,
+  ChartreuxRoute: ChartreuxRoute,
   CloudSaveRoute: CloudSaveRoute,
   DocsRoute: DocsRouteWithChildren,
   LeaderboardRoute: LeaderboardRouteWithChildren,

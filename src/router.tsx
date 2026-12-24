@@ -3,9 +3,10 @@ import { PageError } from "./components/chrome";
 import { type Locale, splitLocale, withLocale } from "./i18n/locales";
 import { routeTree } from "./routeTree.gen";
 
-// the language prefix is taken off every incoming URL and put back on every link, so routes never see it
-const docs = (url: URL) => url.hostname.startsWith("docs.");
+// docs.phigros.tools and chartreux.phigros.tools (docs.localhost...) show /docs and /chartreux from their root
+const HOST = /^(docs|chartreux)\./;
 
+// the language prefix is taken off every incoming URL and put back on every link, so routes never see it
 export function getRouter() {
   const i18n: { locale: Locale } = { locale: "en" };
   return createRouter({
@@ -16,10 +17,10 @@ export function getRouter() {
     defaultViewTransition: { types: ({ pathChanged }) => pathChanged && ["page"] },
     rewrite: {
       input: ({ url }) => {
-        // the docs host (docs.phigros.tools, docs.localhost) shows the /docs pages from its root, in English
-        if (docs(url)) {
+        const page = HOST.exec(url.hostname)?.[1];
+        if (page) {
           i18n.locale = "en";
-          url.pathname = `/docs${url.pathname.replace(/\/$/, "")}`;
+          url.pathname = `/${page}${url.pathname.replace(/\/$/, "")}`;
           return url;
         }
         const { locale, path } = splitLocale(url.pathname);
@@ -28,13 +29,14 @@ export function getRouter() {
         return url;
       },
       output: ({ url }) => {
-        if (docs(url) && /^\/docs(\/|$)/.test(url.pathname)) {
-          url.pathname = url.pathname.slice(5) || "/";
+        const page = HOST.exec(url.hostname)?.[1];
+        if (page && `${url.pathname}/`.startsWith(`/${page}/`)) {
+          url.pathname = url.pathname.slice(page.length + 1) || "/";
           return url;
         }
         // any other page of the site is on its own host
-        if (docs(url)) {
-          url.host = url.host.slice(5);
+        if (page) {
+          url.host = url.host.slice(page.length + 1);
           if (url.hostname !== "localhost") url.protocol = "https:";
         }
         url.pathname = withLocale(url.pathname, i18n.locale);

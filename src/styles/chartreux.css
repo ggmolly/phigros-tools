@@ -1,0 +1,640 @@
+/* ---------- chartreux.phigros.tools: the trainings on one slanted screen, as the game's song select ----------
+ * .slope is skewed, so every box in it is a parallelogram by itself, and its text is skewed back upright. */
+html {
+  font-size: max(100%, 0.64rem + 0.4vw);
+}
+.site-footer {
+  display: none;
+}
+/* a chartreux is a cat with a blue-grey coat and copper eyes */
+.backdrop {
+  --fog-0: #46597a;
+  --fog-1: #2c3a58;
+  --fog-2: #55506a;
+  --fog-3: #31435c;
+  --fog-4: #3b4a68;
+  --fog-5: #4a4d6e;
+  --fog-6: #1f2b42;
+  --fog-7: #3a4a6d;
+  --fog-8: #8a5a34;
+}
+.screen {
+  position: relative;
+  height: 100dvh;
+  overflow: clip;
+}
+.slope {
+  position: absolute;
+  inset: 0 calc(50dvh * var(--tan));
+  display: grid;
+  grid-template:
+    "list chapters" 4.25rem
+    "list metrics" 1fr
+    "list parts" 4rem / clamp(17rem, 27vw, 26rem) minmax(0, 1fr);
+  gap: 1.6rem 2.6rem;
+  padding-block: 1.1rem 2.5rem;
+  transform: skewX(var(--skew));
+}
+.slope h2,
+.slope b,
+.slope p,
+.slope small,
+.mark,
+.hit,
+.play svg {
+  --upright: skewX(calc(-1 * var(--skew)));
+  display: block;
+  font-weight: inherit;
+  transform: var(--upright);
+}
+.slope b small,
+.slope p small {
+  transform: none;
+}
+.slope i {
+  font-style: normal;
+}
+
+/* the training's progress is the song's, along the top of the screen */
+.progress {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto auto 0;
+  height: 0.5rem;
+  border-right: 2px solid #fff;
+  background: rgb(145 145 145 / 0.88);
+  transition: width 1s linear;
+}
+
+/* the runs: the scroller is wider than its rows, as the edge it cuts at has no antialiasing */
+.list {
+  grid-area: list;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin-block: -1.1rem -2.5rem;
+  background: rgb(10 8 18 / 0.36);
+}
+.sort {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  padding: 1.35rem 1.4rem 0.85rem 2rem;
+  background: rgb(4 3 8 / 0.5);
+  font-size: 1.25rem;
+  line-height: 1.3;
+  text-align: left;
+}
+.sort small {
+  font-size: 0.85rem;
+  color: var(--dim);
+}
+.list ul {
+  flex: 1;
+  min-height: 0;
+  margin-inline: -2rem;
+  padding: 1rem 2rem 6rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.run {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.1rem;
+  padding-inline: 2rem 0.75rem;
+  cursor: pointer;
+  transition:
+    height 0.35s var(--ease),
+    margin 0.35s var(--ease);
+}
+.run p {
+  font-size: 1.25rem;
+  line-height: 1.25;
+  transition: font-size 0.35s var(--ease);
+}
+.run p small {
+  display: none;
+  font-size: 0.8rem;
+  color: var(--dim);
+}
+.run b {
+  width: 5.5rem;
+  font-size: 1.5rem;
+  font-weight: 300;
+  text-align: center;
+}
+.run::before,
+.run::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transition: background-color 0.2s;
+}
+.run::after {
+  inset: -0.3rem 0.75rem -0.3rem auto;
+  width: 5.5rem;
+}
+.run:hover::before {
+  background: rgb(255 255 255 / 0.07);
+}
+.run:has(:focus-visible) {
+  outline: 2px solid var(--glow);
+}
+.run:has(:checked) {
+  height: 5rem;
+  margin-block: 0.3rem;
+  margin-right: -1rem;
+  padding-right: 1.75rem;
+}
+.run:has(:checked)::before {
+  background: rgb(0 0 0 / 0.84);
+}
+.run:has(:checked)::after {
+  right: 1.75rem;
+  background: var(--ink);
+}
+.run:has(:checked) p {
+  font-size: 1.6rem;
+}
+.run:has(:checked) p small {
+  display: block;
+}
+.run:has(:checked) b {
+  color: #000;
+  font-weight: 400;
+}
+
+.chapters {
+  grid-area: chapters;
+  display: flex;
+  background: rgb(4 3 8 / 0.5);
+}
+.chapters a {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  font-size: 1.15rem;
+}
+.chapters a:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+/* what's active stays in sight when there's more than fits, the rest goes under it */
+.chapters a[aria-current],
+.parts a[aria-current],
+.metric.open {
+  position: sticky;
+  z-index: 1;
+  inset-inline: 0;
+  box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 0.35);
+}
+.chapters a[aria-current],
+.parts a[aria-current] {
+  margin-block: -0.35rem;
+  background: #fff;
+  color: #000;
+}
+
+.metrics {
+  --open: max(60cqw, 24rem);
+  grid-area: metrics;
+  display: flex;
+  gap: 0.8rem;
+  min-width: 0;
+  /* more of them than fit go on under the edge of the screen */
+  margin-inline: -2rem -30rem;
+  padding-inline: 2rem 30rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  container-type: inline-size;
+}
+.metric {
+  position: relative;
+  display: flex;
+  flex: 1 0 3.75rem;
+  flex-direction: column;
+  overflow: clip;
+  background: rgb(8 6 16 / 0.5);
+  transition:
+    flex 0.6s var(--ease),
+    background-color 0.3s;
+}
+.metric:hover {
+  background: rgb(8 6 16 / 0.4);
+}
+.metric.open {
+  flex: 7 0 var(--open);
+  background: linear-gradient(to right, #161c2f, #1b1828);
+}
+.metric button {
+  position: absolute;
+  inset: 0;
+  outline-offset: -3px;
+}
+/* closed, its name leans along its side as a chapter's */
+.metric h2 {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 0.9rem;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 1.5rem;
+  font-weight: 300;
+  line-height: 1;
+  white-space: nowrap;
+}
+.open h2 {
+  inset: 1.4rem 1.8rem auto auto;
+  writing-mode: initial;
+  transform: var(--upright);
+  max-width: calc(100% - 11.5rem);
+  font-size: clamp(1.4rem, 4.5cqw, 2.2rem);
+  white-space: normal;
+  text-align: right;
+}
+.count {
+  position: absolute;
+  top: 1.3rem;
+  left: 1.6rem;
+  font:
+    400 2.4rem / 1 "Saira HUD",
+    Saira,
+    sans-serif;
+}
+.count small {
+  font:
+    400 0.95rem / 1.2 Saira,
+    sans-serif;
+  color: var(--dim);
+}
+.plot {
+  position: relative;
+  flex: 1;
+  margin-top: 6rem;
+}
+.closed .plot {
+  margin-bottom: 7.5rem;
+}
+.plot > svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+.curves polyline,
+.notes path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.curves polygon {
+  fill: var(--ink);
+  opacity: 0.16;
+}
+.closed .curves {
+  opacity: 0.4;
+}
+.plot .notes {
+  display: none;
+}
+.notes path {
+  stroke-width: 4;
+}
+[data-mode="replay"] .open .notes {
+  display: block;
+  clip-path: inset(0 0 0 var(--x));
+}
+[data-mode="replay"] .curves {
+  clip-path: inset(0 calc(100% - var(--x)) 0 0);
+}
+.rule,
+.at {
+  position: absolute;
+  inset-inline: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.1);
+}
+.at {
+  inset: -6rem auto -1.4rem;
+  border: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.07);
+}
+.rule small,
+.at small {
+  position: absolute;
+  bottom: 0.1rem;
+  left: 1.2rem;
+  font-size: 0.75rem;
+  color: rgb(255 255 255 / 0.5);
+  white-space: nowrap;
+}
+.at small {
+  right: 0.5rem;
+  bottom: -0.1rem;
+  left: auto;
+}
+.closed .rule,
+.closed .at,
+.closed .line {
+  display: none;
+}
+.real {
+  border-top: 1px dashed #fff;
+}
+.line {
+  position: absolute;
+  inset-block: -6rem -1.4rem;
+  left: calc(var(--x) - 1px);
+  width: 2px;
+  background: #fff;
+}
+[data-mode] .line {
+  background: #feffa9;
+  box-shadow: 0 0 0.9rem 0.1rem rgb(254 255 169 / 0.55);
+}
+.mark,
+.hit {
+  position: absolute;
+}
+.mark::before {
+  content: "";
+  position: absolute;
+  inset: -0.32rem;
+  background: var(--ink);
+  rotate: 45deg;
+}
+/* as wide as its panel ends up, so it doesn't wrap again while that opens */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.8rem;
+  width: var(--open);
+  padding: 2rem 1.6rem 1rem;
+}
+.stats li {
+  text-align: center;
+}
+.stats b {
+  font-size: 1.7rem;
+  line-height: 1.1;
+}
+.stats small {
+  color: var(--ink);
+}
+.closed .stats {
+  position: absolute;
+  inset: 1.2rem 0 auto;
+  display: block;
+  width: auto;
+  padding: 0;
+}
+.count,
+.open h2,
+.open .stats {
+  animation: fade 0.6s;
+}
+.closed .stats b {
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+.closed .stats small {
+  display: none;
+}
+
+.empty {
+  margin: auto;
+  font-size: 1.5rem;
+  font-weight: 300;
+}
+
+/* the hit effect of a perfect note */
+.hit svg {
+  position: absolute;
+  inset: -7rem;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  fill: none;
+  stroke: rgb(255 236 160);
+  stroke-width: 3;
+  animation: hit 0.6s linear;
+}
+.closed .hit svg {
+  inset: -3rem;
+}
+@keyframes hit {
+  from,
+  60% {
+    opacity: 0.9;
+  }
+}
+.hit rect {
+  animation: grow 0.6s cubic-bezier(0, 0.9, 0.2, 1);
+}
+.hit path {
+  animation: band 0.6s cubic-bezier(0, 0.8, 0.3, 1);
+}
+.hit svg > circle {
+  stroke-dasharray: 1.05 0.95;
+  animation: turn 0.6s linear;
+}
+.hit .core,
+.hit .spark {
+  stroke: none;
+  fill: rgb(255 236 160);
+  scale: 0;
+  animation: shrink 0.6s cubic-bezier(0, 0.7, 0.3, 1);
+}
+.hit .spark {
+  animation-name: fly;
+}
+@keyframes grow {
+  from {
+    scale: 0;
+  }
+}
+@keyframes band {
+  from {
+    scale: 0.6;
+    stroke-width: 60;
+  }
+}
+@keyframes turn {
+  from {
+    rotate: -120deg;
+  }
+}
+@keyframes shrink {
+  from {
+    scale: 1;
+  }
+}
+@keyframes fly {
+  from {
+    scale: 1.4;
+  }
+  to {
+    scale: 0;
+    translate: 215px;
+  }
+}
+
+.parts {
+  grid-area: parts;
+  display: flex;
+  justify-self: start;
+  max-width: calc(100% + 1rem);
+  margin: -1rem;
+  padding: 1rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.parts a {
+  flex: none;
+  display: grid;
+  place-content: center;
+  max-width: 11rem;
+  padding-inline: 1.1rem;
+  background: #fff;
+  color: #000;
+  font-size: 1.1rem;
+  line-height: 1.15;
+  text-align: center;
+}
+.parts a[aria-current] {
+  background: var(--hd);
+  color: #fff;
+}
+.play {
+  position: absolute;
+  bottom: 1.5rem;
+  left: calc(100% + 1.5rem);
+  width: 20rem;
+  height: 5.75rem;
+  background: #fff;
+  color: #000;
+}
+.play svg {
+  width: 3rem;
+  margin-left: 3rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* a phone has no room for the slant of a whole screen: the page scrolls, and only its strips and tiles lean */
+@media (width < 60em), (height < 34em) {
+  .screen {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .progress {
+    position: fixed;
+  }
+  .slope {
+    --skew: 0deg;
+    position: static;
+    transform: none;
+    grid-template: "chapters" auto "metrics" auto "parts" auto "list" auto / minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.75rem 1rem 6rem;
+  }
+  .chapters,
+  .closed,
+  .parts,
+  .run,
+  .play {
+    --skew: -14deg;
+    transform: skewX(var(--skew));
+  }
+  .chapters,
+  .parts {
+    margin-inline: -2rem;
+    padding: 0.35rem 3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .chapters {
+    background: none;
+  }
+  .chapters a {
+    flex: none;
+    height: 3.25rem;
+    padding-inline: 1.25rem;
+    background: rgb(4 3 8 / 0.5);
+  }
+  .parts {
+    justify-self: stretch;
+    max-width: none;
+  }
+  .parts a {
+    height: 3.5rem;
+  }
+  .metrics {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+  .metric.open {
+    flex: none;
+    height: clamp(18rem, 80dvh, 27rem);
+  }
+  .open .stats {
+    width: auto;
+  }
+  .closed {
+    flex: none;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 3.25rem;
+    padding: 0.5rem 1.4rem;
+  }
+  .closed h2 {
+    position: static;
+    writing-mode: initial;
+    transform: var(--upright);
+    font-size: 1.15rem;
+    white-space: normal;
+  }
+  .closed .stats {
+    position: static;
+    display: flex;
+    justify-content: end;
+    gap: 0 0.9rem;
+  }
+  .closed .plot {
+    display: none;
+  }
+  .list {
+    margin: 0 -1rem;
+    padding-inline: 1.5rem;
+  }
+  .sort {
+    margin-inline: -1.5rem;
+    padding-inline: 2rem;
+  }
+  .run {
+    padding-inline: 1.5rem 0.75rem;
+  }
+  .play {
+    position: fixed;
+    z-index: 1;
+    right: -2rem;
+    bottom: 1rem;
+    left: auto;
+    width: 9rem;
+    height: 4rem;
+  }
+  .play svg {
+    width: 2.25rem;
+    margin-left: 2.25rem;
+  }
+}

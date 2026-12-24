@@ -628,3 +628,25 @@ export const event_days = pgTable("event_days", {
   visitors: integer().notNull(),
   bot_views: integer().notNull(),
 });
+// the runs of chartreux's training script (server/chartreux.ts). `at` is when their log last grew, `steps` how many
+// they're trained for
+export const chartreux_runs = pgTable("chartreux_runs", {
+  name: text().primaryKey(),
+  at: ms().notNull(),
+  steps: integer().notNull(),
+  size: text(),
+});
+// what a run measured at a step, a row for each part of its log: "loss" holds the "val" and "train" of "loss/val"
+// and "loss/train"
+export const chartreux_rows = pgTable(
+  "chartreux_rows",
+  {
+    run: text()
+      .notNull()
+      .references(() => chartreux_runs.name, { onDelete: "cascade" }),
+    part: text().notNull(),
+    step: integer().notNull(),
+    numbers: json<Record<string, number>>().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.run, t.part, t.step] })],
+);

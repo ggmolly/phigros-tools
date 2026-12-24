@@ -3,6 +3,8 @@ export const topics = {
   chart: (song: string, level: string) => `chart:${song}:${level}`,
   ranking: "ranking",
   roadmap: "roadmap",
+  // the training script of chartreux told what a run measured
+  chartreux: "chartreux",
   rooms: "rooms",
   // the mod catalog changed: its listing or a README
   mods: "mods",
