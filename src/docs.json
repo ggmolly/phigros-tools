@@ -4741,6 +4741,21 @@
      "kind": "text",
      "spans": [
       {
+       "text": "The page also lists the player's replays that phigros.tools has and the device doesn't, as after installing the game again ("
+      },
+      {
+       "code": true,
+       "text": "POST /api/replays/mine"
+      },
+      {
+       "text": "), and downloads the chosen one. The bin leaves an empty file in a replay's place, so the copy phigros.tools has isn't listed again."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
        "text": "Pages of phigros.tools open the game: a replay's Watch in game is a "
       },
       {
