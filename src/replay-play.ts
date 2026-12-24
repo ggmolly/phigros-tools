@@ -78,7 +78,7 @@ export function toPlay(
   raw: RawChart,
   chart: Chart,
   result: Result,
-  { challenge, mods }: ReplayHeader,
+  { challenge, mods, score }: ReplayHeader,
 ): Play & { hits: Chart["hits"] } {
   const judged: Play["judged"] = new Map();
   const hits: Chart["hits"] = [];
@@ -99,6 +99,7 @@ export function toPlay(
     next[KINDS.indexOf(hit.judgement)]!++;
     counts.push(next);
   }
+  const most = score === result.frozen ? score : Infinity;
   const maxcombo: number[] = [];
   for (const [, combo] of result.timeline) maxcombo.push(Math.max(maxcombo.at(-1) ?? 0, combo));
   const state = (t: number) => {
@@ -106,7 +107,7 @@ export function toPlay(
     const entry = result.timeline[step];
     return {
       combo: entry?.[1] ?? 0,
-      score: entry?.[2] ?? 0,
+      score: Math.min(entry?.[2] ?? 0, most),
       maxcombo: maxcombo[step] ?? 0,
       counts: counts[countUpTo(byTime, t, (hit) => hit.t) - 1] ?? [0, 0, 0, 0],
     };

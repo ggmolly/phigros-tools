@@ -151,7 +151,9 @@ function compare(
   fields: Fields = RESULT,
   clocks?: ReplayClocks[],
 ): Compared {
-  const given = { ...judged, accuracy: accuracyOf(judged) };
+  // a play of chapter 9's story may end with its score frozen, never above the one it would have had
+  const score = header.score === judged.frozen ? judged.frozen : judged.score;
+  const given = { ...judged, score, accuracy: accuracyOf(judged) };
   const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
   const replayed = Object.fromEntries(fields.map((field) => [field, given[field]]));
   const broken = flawOf(header, frames, judged, clocks);
