@@ -158,8 +158,8 @@ export interface PlayerProfile {
   };
   // from their uploaded save, `challenge` as saves keep it (see challengeRank)
   progress: { challenge: number; levels: { cleared: number; fc: number; phi: number }[] } | null;
-  // `counted`: among the best 27, then the 3 best Phi, that make their RKS
-  top: (PlayedChart & { status: PlayStatus; rks: number; counted: boolean })[];
+  // `counted`: how many of the slots making their RKS it holds, among the best 27 and among the 3 best Phi
+  top: (PlayedChart & { status: PlayStatus; rks: number; counted: number })[];
   // what pays them points, the best first: on each chart their best value, with modifiers or without
   paid: PlayerProfile["top"];
   recent: Page<PlayedChart>;

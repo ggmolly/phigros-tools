@@ -131,7 +131,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
     replay: sha256,
     status: statusOf("verified", outdated),
     rks: chartRks(header.accuracy, worth),
-    counted: false,
+    counted: 0,
   });
   const played = (
     best: {
@@ -155,7 +155,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
     replay: best.sha256,
     status: statusOf("verified", outdated),
     rks: chartRks(best.accuracy, worth),
-    counted: false,
+    counted: 0,
   });
   const all: Paid[] = [
     ...plain.map(({ best, status, outdated, timing }) => ({

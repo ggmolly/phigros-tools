@@ -381,7 +381,9 @@ export function TopPlays({ profile }: { profile: PlayerProfile }) {
               ? place < POINTED && (
                   <span className="meta"> +{Math.round(pointsAt(play.rks, place))}</span>
                 )
-              : play.counted && <span className="meta"> +{(play.rks / 30).toFixed(3)}</span>}
+              : play.counted > 0 && (
+                  <span className="meta"> +{((play.rks * play.counted) / 30).toFixed(3)}</span>
+                )}
           </span>
           <span className="meta">
             <PlayStatusLabel status={play.status} />

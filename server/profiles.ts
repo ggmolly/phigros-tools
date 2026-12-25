@@ -342,7 +342,7 @@ const pageOf = cached(async (id: string) => {
         replay: best.sha256,
         status: best.status as PlayStatus,
         rks: constant == null ? 0 : chartRks(best.accuracy, constant),
-        counted: false,
+        counted: 0,
       };
     })
     .sort((a, b) => b.rks - a.rks);
@@ -350,8 +350,8 @@ const pageOf = cached(async (id: string) => {
   const counting = top.filter((best) => best.status !== "declared");
   // counted like the game's RKS: the 27 best charts, and the 3 best of those with 100% accuracy
   const ranked = counting.filter((best) => !catalogSong(best.song)!.unranked);
-  for (const best of ranked.slice(0, BEST)) best.counted = true;
-  for (const best of ranked.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted = true;
+  for (const best of ranked.slice(0, BEST)) best.counted++;
+  for (const best of ranked.filter((b) => b.accuracy >= 100).slice(0, PHI)) best.counted++;
   // the game's own summary of the uploaded save
   const saved = summary && decodeSummary(summary);
   const profile: Omit<PlayerProfile, "rank" | "pointsRank" | "punishment"> = {
