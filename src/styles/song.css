@@ -17,6 +17,7 @@
 }
 .song-thumb {
   width: 3rem;
+  max-width: none;
   height: 1.6875rem;
   object-fit: cover;
 }

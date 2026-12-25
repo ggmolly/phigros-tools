@@ -306,6 +306,37 @@
   td {
     padding-inline: 0.625rem;
   }
+  /* one song in two lines: its cover and title, then its levels */
+  .songs-table,
+  .songs-table tbody {
+    display: block;
+    min-width: 0;
+  }
+  .songs-table :is(thead, .songs-chapter, .num:not(:has(.difficulty))) {
+    display: none;
+  }
+  .songs-table tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+    padding: 0.625rem 0.5rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  }
+  .songs-table td {
+    padding: 0;
+    border: 0;
+  }
+  .songs-table .num {
+    font-size: 0.9375rem;
+  }
+  .songs-table .songs-song {
+    flex: 1 1 calc(100% - 4rem);
+    min-width: 0;
+  }
+  .songs-table .record-song {
+    max-width: none;
+  }
   .gallery {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.5rem;

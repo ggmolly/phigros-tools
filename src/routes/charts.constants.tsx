@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { type CatalogSong, catalogSongs, catalogTotal, compareText } from "../catalog";
 import { type ChartRow, getChartRows } from "../chartStats";
 import { Arrow } from "../components/arrow";
@@ -87,9 +87,11 @@ function ConstantsPage() {
   const t = useT();
   const format = useFormat();
   const [difficulty, setDifficulty] = useState("");
+  // the list follows a moment later, so the pressed button never waits for its rows
+  const shown = useDeferredValue(difficulty);
   const stats = new Map(rows.map((row) => [`${row.song}:${row.level}`, row]));
   const charts: Chart[] = hardestFirst()
-    .filter(({ level }) => difficulty === "" || level === Number(difficulty))
+    .filter(({ level }) => shown === "" || level === Number(shown))
     .map((chart) => ({ ...chart, stats: stats.get(`${chart.song.id}:${chart.level}`) }));
   // one group per whole number of the constant, 16.0 to 16.9 together
   const groups = new Map<number, Chart[]>();

@@ -32,19 +32,28 @@ main > .seg {
   flex-direction: column;
   gap: 1.125rem;
 }
-/* narrow enough to fit the width, so long titles wrap instead of pushing the counts off screen */
+/* the columns share the width instead of growing past it: long names, titles and headers end in "…" */
 .leaderboard-layout .chart-stats-scroll table {
+  table-layout: fixed;
   min-width: 0;
-  width: 100%;
 }
-.leaderboard-layout td {
-  white-space: normal;
+.leaderboard-layout th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.leaderboard-layout :is(th, td) {
+  padding-inline: 0.5rem;
 }
 /* a narrow first column, and the numbers that rank (rks, players) at the row's end */
 .leaderboard-layout :is(th, td):first-child {
   width: 4.5rem;
 }
+/* a fan chart's worth, before its players */
+.leaderboard-layout :is(th, td):nth-child(3) {
+  width: 4rem;
+}
 .leaderboard-layout :is(th, td):last-child {
+  width: 6rem;
   padding-right: 1.125rem;
   text-align: right;
 }
@@ -68,6 +77,16 @@ main > .seg {
   .leaderboard-layout > :last-child .chart-stats-scroll {
     max-height: calc(100svh - var(--topbar) - 2.375rem);
     overflow-y: auto;
+  }
+  .leaderboard-layout > :last-child :is(th, td):first-child {
+    width: 20%;
+  }
+}
+
+/* the narrowest two columns: the charts' titles need the room more than their arrows */
+@media (min-width: 68.8125em) and (max-width: 80em) {
+  .leaderboard-layout > :last-child .button-arrow {
+    display: none;
   }
 }
 
@@ -199,13 +218,6 @@ main > .seg {
   .podium-name .meta {
     display: block;
     font-size: 0.8125rem;
-  }
-  /* the columns share the width instead of growing past it: long names and titles end in "…" */
-  .leaderboard-layout .chart-stats-scroll table {
-    table-layout: fixed;
-  }
-  .leaderboard-layout :is(th, td) {
-    padding-inline: 0.5rem;
   }
   .leaderboard-layout :is(th, td):first-child {
     width: 3.5rem;
@@ -393,6 +405,8 @@ main > .seg {
 /* a fan chart's charter and site, under its title */
 .chart-link .record-title .meta {
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .chart-link img {
   flex: none;

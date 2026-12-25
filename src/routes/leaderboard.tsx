@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import * as v from "valibot";
 import { catalogSong, searchFold } from "../catalog";
 import { Page } from "../components/chrome";
@@ -176,7 +176,8 @@ function Charts({ charts }: { charts: ChartCount[] }) {
   const t = useT();
   const format = useFormat();
   const [query, setQuery] = useState("");
-  const folded = searchFold(query);
+  // the list follows a moment later, so typing never waits for its rows
+  const folded = searchFold(useDeferredValue(query));
   const shown = charts.flatMap((chart) => {
     const song = catalogSong(chart.song);
     return song &&

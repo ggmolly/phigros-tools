@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useDeferredValue, useState } from "react";
 import * as v from "valibot";
 import {
   type CatalogSong,
@@ -127,7 +127,11 @@ function ChartsPage() {
   const { songs: favourites } = useFavourites();
   const t = useT();
   const format = useFormat();
-  const query = searchFold(search);
+  // the list follows the filters a moment later, so typing never waits for its rows
+  const query = searchFold(useDeferredValue(search));
+  const shownChapter = useDeferredValue(chapter);
+  const shownDifficulty = useDeferredValue(difficulty);
+  const shownFavourites = useDeferredValue(onlyFavourites);
   const rows = [...catalogSongs, ...customSongs].filter(
     (song) =>
       (!query ||
@@ -138,9 +142,9 @@ function ChartsPage() {
           chapterSearchText(song.chapter),
           ...((!isCustom(song) && song.romanized) || []),
         ).includes(query)) &&
-      (!chapter || song.chapter === chapter) &&
-      (difficulty === "" || song.constants[Number(difficulty)] != null) &&
-      (!onlyFavourites || (!isCustom(song) && !!favourites?.includes(song.id))),
+      (!shownChapter || song.chapter === shownChapter) &&
+      (shownDifficulty === "" || song.constants[Number(shownDifficulty)] != null) &&
+      (!shownFavourites || (!isCustom(song) && !!favourites?.includes(song.id))),
   );
   if (sort) rows.sort(ORDERS[sort]);
   const count = t.charts.count(

@@ -37,7 +37,7 @@ export function SongTable({
   ];
   return (
     <Scroll label={t.charts.scrollable}>
-      <table>
+      <table className="songs-table">
         <caption className="sr-only">{caption}</caption>
         <TableHead names={columns} />
         <tbody>
@@ -56,7 +56,7 @@ export function SongTable({
                     alt=""
                   />
                 </td>
-                <td>
+                <td className="songs-song">
                   <div className="record-song">
                     <SongLink song={song} className="record-title record-pick arrow-link">
                       <span className="record-name">{song.title}</span>
@@ -73,7 +73,7 @@ export function SongTable({
                   </div>
                 </td>
                 {chapters && (
-                  <td className="meta">
+                  <td className="meta songs-chapter">
                     <SongChapter song={song} className="chapter-link" />
                   </td>
                 )}
