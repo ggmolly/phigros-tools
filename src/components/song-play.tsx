@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import * as v from "valibot";
 import {
   type CatalogSong,
   type CustomSong,
@@ -27,15 +26,6 @@ import { Page } from "./chrome";
 import { SongLink } from "./song-table";
 
 type Song = CatalogSong | CustomSong;
-
-export const PlaySearch = v.object({
-  t: v.fallback(
-    v.optional(
-      v.pipe(v.unknown(), v.transform(Number), v.finite(), v.minValue(1), v.transform(Math.floor)),
-    ),
-    undefined,
-  ),
-});
 
 // a chart of a song's, `level` one it has, or undefined
 export const chartOf = (

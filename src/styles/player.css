@@ -146,13 +146,21 @@
   opacity: 0;
   pointer-events: none;
 }
-.chart-player:fullscreen {
+/* full screen, over the whole page on an iPhone, which has none for a page's elements */
+.chart-player[data-full] {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
   display: grid;
   place-items: center;
+  width: auto;
   background: #000;
 }
-.chart-player:fullscreen .chart-player-stage {
-  width: min(100vw, 100vh * 16 / 9);
+.chart-player[data-full] .chart-player-stage {
+  width: min(100vw, 100svh * 16 / 9);
+}
+html:has(.chart-player[data-full]) {
+  overflow: hidden;
 }
 
 /* The seek bar: a replay's marks over the song's note density, the part played in white */
@@ -248,9 +256,11 @@
 }
 .player-text {
   padding: 0 0.625rem;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: center;
 }
 .player-icon {
+  flex: none;
   width: 2.75rem;
 }
 :is(.player-text, .player-icon)::before {
@@ -437,6 +447,10 @@
 .slider-caps::after {
   right: 2px;
 }
+/* all the room above the controls */
+.chart-player[data-full] .player-settings {
+  max-height: calc(100svh - 9rem);
+}
 
 /* On a phone the controls sit under the chart, never fade, and the volume moves to the settings */
 @media (max-width: 40em) {
@@ -457,6 +471,7 @@
   }
   .player-head .replay-result {
     flex: 1 1 100%;
+    flex-wrap: wrap;
     font-size: 1.875rem;
   }
   .player-head .replay-result .meta {
@@ -465,22 +480,22 @@
   .player-head .replay-result .rank {
     margin-left: auto;
   }
-  .chart-player:not(:fullscreen) .player-bar {
+  .chart-player:not([data-full]) .player-bar {
     position: static;
     padding: 0.5rem 0.75rem 0.625rem;
   }
   /* as specific as the fading rule above, which it follows */
-  .chart-player:not(:fullscreen)[data-idle] .player-bar {
+  .chart-player:not([data-full])[data-idle] .player-bar {
     opacity: 1;
     pointer-events: auto;
   }
-  .chart-player:not(:fullscreen) :is(.player-volume, .player-speed) {
+  .player-controls :is(.player-volume, .player-speed) {
     display: none;
   }
-  .chart-player:not(:fullscreen) .player-setting-volume {
+  .player-setting-volume {
     display: flex;
   }
-  .chart-player:not(:fullscreen) .player-settings {
+  .chart-player:not([data-full]) .player-settings {
     position: fixed;
     inset: auto 0 0;
     z-index: 10;
@@ -489,7 +504,7 @@
     padding: 1rem 1.125rem 1.75rem;
     box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55);
   }
-  .chart-player:not(:fullscreen) .player-settings :is(.seg-option, .step, .slider, .switch) {
+  .chart-player:not([data-full]) .player-settings :is(.seg-option, .step, .slider, .switch) {
     height: 2.75rem;
   }
   .player-controls {
@@ -500,6 +515,12 @@
   }
 }
 @media (max-width: 26em) {
+  .player-controls {
+    gap: 0.125rem;
+  }
+  .player-icon {
+    width: 2.5rem;
+  }
   .player-play {
     min-width: 3rem;
   }

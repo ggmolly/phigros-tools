@@ -428,6 +428,7 @@ export const es = {
     play: "Reproducir",
     pause: "Pausa",
     firstNote: "Primera nota",
+    nextMistake: "Siguiente fallo",
     share: "Compartir un enlace a este momento",
     linkCopied: "Enlace copiado",
     position: "Posición",

@@ -431,6 +431,7 @@ export const ms = {
     play: "Main",
     pause: "Jeda",
     firstNote: "Not Pertama",
+    nextMistake: "Kesilapan Seterusnya",
     share: "Kongsi pautan ke detik ini",
     linkCopied: "Pautan disalin",
     position: "Kedudukan",

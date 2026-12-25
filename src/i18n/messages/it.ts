@@ -431,6 +431,7 @@ export const it = {
     play: "Riproduci",
     pause: "Pausa",
     firstNote: "Prima nota",
+    nextMistake: "Errore seguente",
     share: "Condividi un link a questo momento",
     linkCopied: "Link copiato",
     position: "Posizione",

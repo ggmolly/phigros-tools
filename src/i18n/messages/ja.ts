@@ -426,6 +426,7 @@ export const ja = {
     play: "再生",
     pause: "一時停止",
     firstNote: "最初のノーツ",
+    nextMistake: "次のミス",
     share: "この瞬間へのリンクを共有",
     linkCopied: "リンクをコピーしました",
     position: "再生位置",

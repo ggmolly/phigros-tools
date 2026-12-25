@@ -1,4 +1,11 @@
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  type KeyboardEvent as KeyPress,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Mod, rateOf } from "../coo";
 import type { Files } from "../fancharts";
 import { useT } from "../i18n";
@@ -32,8 +39,10 @@ const CHART_OFFSETS_KEY = "chart-player-offsets";
 const MARKED_KEY = "chart-player-judgements";
 /** the offset stepper's nudge, in ms */
 const OFFSET_STEP = 5;
-/** how long before the first note "First Note" lands, so it can be seen coming */
-const FIRST_NOTE_LEAD = 1;
+/** how long before its note a jump lands, so it can be seen coming, in seconds */
+const JUMP_LEAD = 1;
+/** mistakes this close to the one before are one stop of "Next mistake", in seconds */
+const MISTAKE_GAP = 1;
 // seconds behind a live play's frames: drawn MARGIN behind so notes in their judgement windows don't fade as missed,
 // started DELAY behind, and waits RESUME once they're late
 const LIVE_MARGIN = 0.3;
@@ -137,7 +146,6 @@ export function ChartPlayer({
   const bar = useRef<HTMLDivElement>(null);
   const [settings, setSettings] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
-  const [canFullscreen, setCanFullscreen] = useState(false);
   // the controls fade out over a playing chart once the pointer rests, a touch on the chart brings them back
   const [idle, setIdle] = useState(false);
   const idleTimer = useRef(0);
@@ -157,6 +165,7 @@ export function ChartPlayer({
   const stalled = useRef(false); // a live play waits for its frames
   const behind = useRef(true); // a live play keeps near its player until the viewer seeks
   const jumped = useRef(Number.NEGATIVE_INFINITY);
+  const reached = useRef(Number.NEGATIVE_INFINITY); // the mistake last jumped to
   const [muted, setMuted] = useState(false);
   const [art, setArt] = useState<Art>();
   const [playing, setPlaying] = useState(false);
@@ -187,6 +196,16 @@ export function ChartPlayer({
     }
     return lines[0] || lines[1] ? lines : undefined;
   }, [play, start, duration]);
+  // where a replay's combo broke, or its goods when it never did
+  const mistakes = useMemo(() => {
+    if (!play || live) return [];
+    const notes = [...play.judged.values()].filter((note) => note.judgement !== "perfect");
+    const breaks = notes.filter((note) => note.judgement !== "good");
+    const times = (breaks.length ? breaks : notes)
+      .map((note) => note.hit ?? note.end)
+      .sort((a, b) => a - b);
+    return times.filter((time, i) => i === 0 || time - times[i - 1]! > MISTAKE_GAP);
+  }, [play, live]);
   // how many notes each stretch of the song holds, drawn as bars under the seek bar
   const density = useMemo(() => {
     const counts = new Array<number>(BARS).fill(0);
@@ -228,11 +247,20 @@ export function ChartPlayer({
   );
 
   useEffect(() => {
-    setCanFullscreen(document.fullscreenEnabled);
     const change = () => setFullscreen(document.fullscreenElement === root.current);
     document.addEventListener("fullscreenchange", change);
     return () => document.removeEventListener("fullscreenchange", change);
   }, []);
+
+  // an iPhone's full screen is only styles, so Escape leaves it here
+  useEffect(() => {
+    if (!fullscreen || settings) return;
+    const key = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFullscreen(false);
+    };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [fullscreen, settings]);
 
   // the settings close on a press anywhere but the controls, or on Escape
   useEffect(() => {
@@ -332,8 +360,7 @@ export function ChartPlayer({
       effects?.run(ctx, t, true, scene.x, scene.y, w, h);
       overlay?.(ctx, t, W, H);
       // the seek bar and clock follow playback without re-rendering React every frame
-      if (scrub.current && document.activeElement !== scrub.current)
-        scrub.current.value = String(t);
+      if (scrub.current) scrub.current.value = String(t);
       timeline.current?.style.setProperty("--p", String(along(t, start, duration)));
       if (elapsed.current) elapsed.current.textContent = clockTime(t);
       scrub.current?.setAttribute("aria-valuetext", clockTime(t));
@@ -374,7 +401,16 @@ export function ChartPlayer({
 
   const jumpToFirstNote = () => {
     const first = chart.hits[0]?.sec ?? 0;
-    seek(Math.max(start, first - FIRST_NOTE_LEAD), playing);
+    seek(Math.max(start, first - JUMP_LEAD), playing);
+  };
+
+  // a jump lands before its mistake, so the next one is looked for past it until it's played
+  const jumpToNextMistake = () => {
+    const now = clock.now();
+    const ahead = reached.current - now;
+    const from = ahead > 0 && ahead < JUMP_LEAD + 0.1 ? reached.current : now;
+    reached.current = mistakes.find((time) => time > from) ?? mistakes[0]!;
+    seek(Math.max(start, reached.current - JUMP_LEAD), playing);
   };
 
   const changeVolume = (next: number) => {
@@ -397,7 +433,8 @@ export function ChartPlayer({
   };
 
   const toggleFullscreen = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
+    if (!document.fullscreenEnabled) setFullscreen(!fullscreen);
+    else if (document.fullscreenElement) void document.exitFullscreen();
     // a phone turns the chart sideways, a desktop refuses the lock
     else
       void root.current
@@ -412,12 +449,20 @@ export function ChartPlayer({
     idleTimer.current = window.setTimeout(() => setIdle(true), IDLE_AFTER);
   };
 
+  const spaceToggles = (event: KeyPress<HTMLElement>) => {
+    if (event.key !== " ") return;
+    event.preventDefault();
+    toggle();
+  };
+
   const running = playing && !muted;
   const toggleSettings = () => setSettings(!settings);
+  const time = <span ref={elapsed}>0:00</span>;
   return (
     <div
       ref={root}
       className="chart-player"
+      data-full={fullscreen ? "" : undefined}
       data-idle={idle && running && !settings ? "" : undefined}
       onPointerMove={wake}
       onPointerDown={wake}
@@ -441,12 +486,7 @@ export function ChartPlayer({
           tabIndex={0}
           role="button"
           aria-label={running ? t.player.pause : t.player.play}
-          onKeyDown={(event) => {
-            if (event.key === " ") {
-              event.preventDefault();
-              toggle();
-            }
-          }}
+          onKeyDown={spaceToggles}
           onPointerDown={(event) => {
             // a touch while the controls are hidden only brings them back
             tapWakes.current =
@@ -487,6 +527,7 @@ export function ChartPlayer({
             step="any"
             defaultValue={start}
             aria-label={t.player.position}
+            onKeyDown={spaceToggles}
             onChange={(event) => {
               behind.current = false;
               seek(Number(event.currentTarget.value), playing);
@@ -504,21 +545,29 @@ export function ChartPlayer({
               <path d={running ? "M8 5v14M16 5v14" : "M7 4.5v15l12-7.5z"} />
             </svg>
           </button>
-          <button type="button" className="player-text" onClick={jumpToFirstNote}>
-            {t.player.firstNote}
+          <button
+            type="button"
+            className="player-text"
+            onClick={mistakes.length ? jumpToNextMistake : jumpToFirstNote}
+          >
+            {mistakes.length ? t.player.nextMistake : t.player.firstNote}
           </button>
           <span className="num player-clock">
-            <button
-              type="button"
-              className="chart-player-share"
-              title={t.player.share}
-              onClick={copyLink}
-            >
-              <span ref={elapsed}>0:00</span>
-              <span className="chart-player-copied" role="status">
-                {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
-              </span>
-            </button>
+            {live ? (
+              time
+            ) : (
+              <button
+                type="button"
+                className="chart-player-share"
+                title={t.player.share}
+                onClick={copyLink}
+              >
+                {time}
+                <span className="chart-player-copied" role="status">
+                  {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
+                </span>
+              </button>
+            )}{" "}
             / {clockTime(duration)}
           </span>
           {/* a live play keeps to its player's speed */}
@@ -560,24 +609,22 @@ export function ChartPlayer({
               <circle cx="10" cy="17" r="2" />
             </svg>
           </button>
-          {canFullscreen && (
-            <button
-              type="button"
-              className="player-icon"
-              aria-label={fullscreen ? t.player.exitFullscreen : t.player.fullscreen}
-              onClick={toggleFullscreen}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d={
-                    fullscreen
-                      ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
-                      : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
-                  }
-                />
-              </svg>
-            </button>
-          )}
+          <button
+            type="button"
+            className="player-icon"
+            aria-label={fullscreen ? t.player.exitFullscreen : t.player.fullscreen}
+            onClick={toggleFullscreen}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d={
+                  fullscreen
+                    ? "M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"
+                    : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
+                }
+              />
+            </svg>
+          </button>
         </div>
         {settings && (
           <section className="player-settings" aria-label={t.player.settings}>

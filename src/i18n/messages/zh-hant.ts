@@ -410,6 +410,7 @@ export const zhHant = {
     play: "播放",
     pause: "暫停",
     firstNote: "第一個音符",
+    nextMistake: "下個失誤",
     share: "分享指向此刻的連結",
     linkCopied: "已複製連結",
     position: "進度",

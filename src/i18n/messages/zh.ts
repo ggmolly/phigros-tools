@@ -410,6 +410,7 @@ export const zh = {
     play: "播放",
     pause: "暂停",
     firstNote: "首个音符",
+    nextMistake: "下个失误",
     share: "分享指向此刻的链接",
     linkCopied: "链接已复制",
     position: "进度",

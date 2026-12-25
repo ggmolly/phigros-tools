@@ -425,6 +425,7 @@ export const ko = {
     play: "재생",
     pause: "일시정지",
     firstNote: "첫 노트",
+    nextMistake: "다음 실수",
     share: "이 순간으로 가는 링크 공유",
     linkCopied: "링크 복사됨",
     position: "위치",

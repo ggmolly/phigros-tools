@@ -424,6 +424,7 @@ export const en = {
     play: "Play",
     pause: "Pause",
     firstNote: "First Note",
+    nextMistake: "Next Mistake",
     share: "Share a link to this moment",
     linkCopied: "Link copied",
     position: "Position",

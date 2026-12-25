@@ -27,6 +27,7 @@ import { drawFingers, toPlay } from "../replay-play";
 import { playLink, replayLink } from "../rooms";
 import { useSave } from "../save-context";
 import { headT, pageMeta, SITE } from "../seo";
+import { PlaySearch } from "../share";
 import { topics } from "../topics";
 
 // only admins download it
@@ -62,6 +63,7 @@ function playedOn(info: ReplayInfo) {
 
 // link previews show who played what (server/cards/)
 export const Route = createFileRoute("/replays/$id")({
+  validateSearch: PlaySearch,
   loader: async ({ params }) => {
     const info = await getReplayInfo({ data: params.id });
     const on = info && playedOn(info);
@@ -100,6 +102,7 @@ export const Route = createFileRoute("/replays/$id")({
 
 function ReplayPage() {
   const { id } = Route.useParams();
+  const { t: startAt } = Route.useSearch();
   const loaded = Route.useLoaderData();
   // its status shows up once the worker judged it
   const { info, on } = useLiveData(
@@ -249,6 +252,7 @@ function ReplayPage() {
           music={on.music}
           title={on.title}
           level={`${level}  Lv.${Math.floor(on.constant)}`}
+          startAt={startAt}
           files={chart.files}
           overlay={overlay}
           play={play}

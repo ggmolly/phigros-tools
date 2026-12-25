@@ -432,6 +432,7 @@ export const fr = {
     play: "Lecture",
     pause: "Pause",
     firstNote: "Première note",
+    nextMistake: "Erreur suivante",
     share: "Partager un lien vers ce moment",
     linkCopied: "Lien copié",
     position: "Position",

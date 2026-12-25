@@ -428,6 +428,7 @@ export const id = {
     play: "Putar",
     pause: "Jeda",
     firstNote: "Not Pertama",
+    nextMistake: "Kesalahan Berikutnya",
     share: "Bagikan tautan ke momen ini",
     linkCopied: "Tautan disalin",
     position: "Posisi",

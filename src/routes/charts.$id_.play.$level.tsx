@@ -1,8 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { catalogSong } from "../catalog";
 import { getSongDetails } from "../chartStats";
-import { chartOf, PlaySearch, playHead, SongPlay } from "../components/song-play";
+import { chartOf, playHead, SongPlay } from "../components/song-play";
 import { headT } from "../seo";
+import { PlaySearch } from "../share";
 
 export const Route = createFileRoute("/charts/$id_/play/$level")({
   validateSearch: PlaySearch,

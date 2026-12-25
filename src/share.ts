@@ -1,3 +1,15 @@
+import * as v from "valibot";
+
+// the second a shared link starts the player at
+export const PlaySearch = v.object({
+  t: v.fallback(
+    v.optional(
+      v.pipe(v.unknown(), v.transform(Number), v.finite(), v.minValue(1), v.transform(Math.floor)),
+    ),
+    undefined,
+  ),
+});
+
 // the length of `copied-note` in player.css
 export const COPIED_NOTE = 1800;
 

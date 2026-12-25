@@ -426,6 +426,7 @@ export const vi = {
     play: "Phát",
     pause: "Tạm dừng",
     firstNote: "Nốt đầu tiên",
+    nextMistake: "Lỗi tiếp theo",
     share: "Chia sẻ liên kết đến thời điểm này",
     linkCopied: "Đã sao chép liên kết",
     position: "Vị trí",
