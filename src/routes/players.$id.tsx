@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { Page } from "../components/chrome";
 import { FavouritesPanel } from "../components/favourites";
 import { FriendBar } from "../components/friends";
+import { B30Image } from "../components/overview/b30-image";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
@@ -87,7 +88,9 @@ function PlayerPage() {
   }, [mine, asVisitor, navigate]);
   return (
     <Page>
-      <Card profile={profile} />
+      <Card profile={profile}>
+        <B30Image profile={profile} />
+      </Card>
       {credential && !mine && <FriendBar credential={credential} player={profile.player} />}
       {profile.top.length || profile.recent.items.length ? (
         <>

@@ -209,6 +209,7 @@ export const ms = {
     synced: "Simpanan disegerakkan",
     unlisted: "Tidak tersenarai",
     asVisitors: "Lihat sebagai pelawat",
+    b30Image: "Imej B30",
     nothingPlayed:
       "Carta terbaik dan permainan terkini anda akan dipaparkan di sini sebaik sahaja anda bermain dengan Phigros++.",
     neverPlayed: "Pemain ini belum memainkan sebarang carta.",

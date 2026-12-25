@@ -206,6 +206,7 @@ export const zh = {
     synced: "存档同步于",
     unlisted: "未公开",
     asVisitors: "以访客身份查看",
+    b30Image: "B30 图片",
     nothingPlayed: "用 Phigros++ 游玩后，你的最佳谱面和最近游玩会显示在这里。",
     neverPlayed: "该玩家还没有游玩过谱面。",
   },

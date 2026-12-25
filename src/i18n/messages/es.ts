@@ -208,6 +208,7 @@ export const es = {
     synced: "Partida sincronizada",
     unlisted: "Oculto",
     asVisitors: "Ver como visitante",
+    b30Image: "Imagen del B30",
     nothingPlayed:
       "Tus mejores charts y partidas recientes aparecerán aquí en cuanto juegues con Phigros++.",
     neverPlayed: "Este jugador aún no ha jugado ningún chart.",

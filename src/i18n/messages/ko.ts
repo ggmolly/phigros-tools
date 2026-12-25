@@ -207,6 +207,7 @@ export const ko = {
     synced: "세이브 동기화",
     unlisted: "비공개",
     asVisitors: "방문자로 보기",
+    b30Image: "B30 이미지",
     nothingPlayed: "Phigros++로 플레이하면 최고 채보와 최근 플레이가 여기에 표시됩니다.",
     neverPlayed: "이 플레이어는 아직 채보를 플레이하지 않았습니다.",
   },

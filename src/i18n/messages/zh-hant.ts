@@ -206,6 +206,7 @@ export const zhHant = {
     synced: "存檔同步於",
     unlisted: "未公開",
     asVisitors: "以訪客身分查看",
+    b30Image: "B30 圖片",
     nothingPlayed: "用 Phigros++ 遊玩後，你的最佳譜面和最近遊玩會顯示在這裡。",
     neverPlayed: "該玩家還沒有遊玩過譜面。",
   },

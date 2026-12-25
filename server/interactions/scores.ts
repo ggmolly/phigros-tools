@@ -3,7 +3,6 @@ import {
   catalogChartTotals,
   catalogSong,
   catalogSongs,
-  catalogTotal,
   constantOf,
   customBadge,
   customOfChart,
@@ -16,21 +15,17 @@ import { FAN_SITES, fanFile } from "../../src/fancharts";
 import {
   blankChart,
   type ChartMetric,
-  goalCandidates,
   type ListKind,
-  listOf,
   nextGoal,
   pointsAt,
   type RankingResult,
   skillProfile,
   songsOf,
-  spread,
   targetSuggestions,
 } from "../../src/metrics";
 import { countLevels, LEVELS } from "../../src/modules";
 import { type PlayerProfile, tagOf } from "../../src/plays";
 import { SITE } from "../../src/site";
-import { today } from "../cache";
 import { favouritesCard } from "../cards/favourites";
 import {
   type ProgressRow,
@@ -45,7 +40,7 @@ import {
 } from "../cards/grid";
 import { type HistoryDay, renderHistoryCard } from "../cards/history";
 import { renderInfoCard } from "../cards/info";
-import { badgeColour, type Layout, type Row, renderListCard } from "../cards/list";
+import { badgeColour, type Layout, listInput, type Row, renderListCard } from "../cards/list";
 import { renderSkillsCard, strongAndWeak } from "../cards/skills";
 import { themeOf } from "../cards/theme";
 import { renderTopCard, TOP_SHOWN, type TopInput, type TopPlay } from "../cards/top";
@@ -56,7 +51,6 @@ import {
   declaredOf,
   fanFiles,
   newBests,
-  notesOf,
   peers,
   rankingOfProfile,
   serverRanking,
@@ -102,72 +96,33 @@ async function skillsOf(ranking: RankingResult) {
 const list = (kind: ListKind) => async (asked: Asked) => {
   const profile = await subject(asked);
   if (typeof profile === "string") return profile;
-  const { link } = asked;
-  const settings = { ...SETTING_DEFAULTS, ...link.settings };
+  const settings = { ...SETTING_DEFAULTS, ...asked.link.settings };
   const minAccuracy = kind === "b30" ? (asked.number("accuracy") ?? 0) : 0;
-  const ranking = rankingOfProfile(profile, minAccuracy);
-  const { phi, rows } = listOf(kind, ranking, notesOf);
-  const shown = rows.slice(0, (asked.number("count") ?? 33) - phi.length);
-  if (!phi.length && !shown.length) return t.say.noPlays;
+  const { ranking, input } = listInput(profile, kind, styleOf(asked, kind) as Layout, settings, {
+    count: asked.number("count"),
+    minAccuracy,
+  });
+  const { phi, rows } = input;
+  if (!phi.length && !rows.length) return t.say.noPlays;
   const badged = kind === "b30" && settings.badge !== "none";
-  const declared = declaredOf(profile);
   return async () => {
-    const charts = [...phi, ...shown];
-    const pushes = new Map(
-      kind === "b30"
-        ? goalCandidates(ranking, nextGoal(ranking.rankingScore)).map((goal) => [
-            goal.key,
-            goal.targetAccuracy,
-          ])
-        : [],
-    );
     const peered = badged
       ? await peers(
           Buffer.from((await keyOf(profile.player.id))!).toString("hex"),
           profile.rks,
-          charts.map((chart) => ({ song: chart.songId, level: chart.level })),
+          [...phi, ...rows].map(({ chart }) => ({ song: chart.songId, level: chart.level })),
         )
       : undefined;
-    const rowOf = (chart: ChartMetric): Row => ({
-      chart,
-      push: pushes.get(chart.key),
-      gap: kind === "ct30" ? chart.constant - ranking.rankingScore : undefined,
-      peer: peered?.get(`${chart.songId}:${chart.level}`),
-      declared: declared.has(chart.key),
+    const withPeer = (row: Row): Row => ({
+      ...row,
+      peer: peered?.get(`${row.chart.songId}:${row.chart.level}`),
     });
     const skills =
       kind === "b30" && settings.skills ? strongAndWeak(await skillsOf(ranking)) : undefined;
     const png = await renderListCard({
-      kind,
-      layout: styleOf(asked, kind) as Layout,
-      theme: themeOf(link.settings, profile),
-      day: today(),
-      player: profile.player,
-      rks: ranking.rankingScore,
-      verified:
-        !minAccuracy && declared.size && Math.abs(ranking.rankingScore - profile.rks) >= 0.005
-          ? profile.rks
-          : undefined,
-      rank: profile.rank,
-      challenge: profile.progress?.challenge ?? null,
-      phi: phi.map(rowOf),
-      rows: shown.map(rowOf),
-      minAccuracy: minAccuracy || undefined,
-      stats: settings.stats
-        ? countLevels(songsOf(profile.top)).reduce(
-            (sum, level) => ({
-              cleared: sum.cleared + level.cleared,
-              fc: sum.fc + level.fc,
-              phi: sum.phi + level.phi,
-              total: catalogTotal,
-            }),
-            { cleared: 0, fc: 0, phi: 0, total: catalogTotal },
-          )
-        : undefined,
-      analysis:
-        kind === "b30" && settings.analysis && charts.length >= 33
-          ? spread((settings.sdNoPhi ? shown : charts).map((chart) => chart.rks))
-          : undefined,
+      ...input,
+      phi: phi.map(withPeer),
+      rows: rows.map(withPeer),
       skills: skills && {
         best: skills.best.map((s) => t.card.skill[s.skill]),
         worst: skills.worst.map((s) => t.card.skill[s.skill]),

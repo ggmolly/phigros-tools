@@ -208,6 +208,7 @@ export const id = {
     synced: "Save disinkronkan",
     unlisted: "Tidak terdaftar",
     asVisitors: "Lihat sebagai pengunjung",
+    b30Image: "Gambar B30",
     nothingPlayed:
       "Chart terbaik dan permainan terbarumu akan muncul di sini setelah kamu bermain dengan Phigros++.",
     neverPlayed: "Pemain ini belum memainkan chart apa pun.",

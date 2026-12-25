@@ -1,6 +1,6 @@
 "use no memo";
 
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { catalogChartTotals } from "../../src/catalog";
 import { avatarUrl } from "../../src/components/primitives";
 import { type ChartMetric, calculateRanking, type RankingResult, songsOf } from "../../src/metrics";
@@ -189,7 +189,7 @@ const BAND = 132;
 const BANNED_RED = "#e5484d"; // BANNED of src/punishments.ts
 
 // drawn in colour over a banned player's grey card, where its footer was
-function BannedBand({ ban }: { ban: Ban }) {
+function BannedBand({ ban, width }: { ban: Ban; width: number }) {
   const until = permanent(ban)
     ? "Permanently"
     : `Until ${new Date(ban.expires).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" })}`;
@@ -198,7 +198,7 @@ function BannedBand({ ban }: { ban: Ban }) {
       style={{
         ...row,
         ...TEXT,
-        width: W,
+        width,
         height: BAND,
         paddingLeft: 64,
         paddingRight: 64,
@@ -213,6 +213,22 @@ function BannedBand({ ban }: { ban: Ban }) {
       </div>
     </div>
   );
+}
+
+// a card with a footer lower than the band grows by what's missing
+export async function bannedCard(card: Sharp, ban: Ban, footer = BAND) {
+  const { width, height } = await card.metadata();
+  const [grey, band] = await Promise.all([
+    card.grayscale().toColourspace("srgb").png().toBuffer(),
+    draw(<BannedBand ban={ban} width={width} />, { width, height: BAND }).then((b) =>
+      b.png().toBuffer(),
+    ),
+  ]);
+  return sharp(grey)
+    .extend({ bottom: BAND - footer })
+    .composite([{ input: band, top: height - footer, left: 0 }])
+    .png()
+    .toBuffer();
 }
 
 export const renderPlayerCard = (profile: PlayerProfile) =>
@@ -250,15 +266,7 @@ const playerCard = cached(
       />,
       CARDS.player,
     );
-    if (!ban) return card.png().toBuffer();
-    const [grey, band] = await Promise.all([
-      card.grayscale().toColourspace("srgb").png().toBuffer(),
-      draw(<BannedBand ban={ban} />, { width: W, height: BAND }).then((b) => b.png().toBuffer()),
-    ]);
-    return sharp(grey)
-      .composite([{ input: band, top: H - BAND, left: 0 }])
-      .png()
-      .toBuffer();
+    return ban ? bannedCard(card, ban) : card.png().toBuffer();
   },
   drawn,
 );

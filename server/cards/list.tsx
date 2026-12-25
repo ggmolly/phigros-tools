@@ -1,11 +1,21 @@
 "use no memo";
 
+import { catalogTotal } from "../../src/catalog";
 import { avatarUrl, score7 } from "../../src/components/primitives";
-import type { DiscordSettings } from "../../src/discord";
-import type { ChartMetric, ListKind } from "../../src/metrics";
-import type { PlayerName } from "../../src/plays";
-import { cached } from "../cache";
-import type { Peer } from "../interactions/data";
+import { type DiscordSettings, SETTING_DEFAULTS } from "../../src/discord";
+import {
+  type ChartMetric,
+  goalCandidates,
+  type ListKind,
+  listOf,
+  nextGoal,
+  songsOf,
+  spread,
+} from "../../src/metrics";
+import { countLevels } from "../../src/modules";
+import type { PlayerName, PlayerProfile } from "../../src/plays";
+import { cached, today } from "../cache";
+import { declaredOf, notesOf, type Peer, rankingOfProfile } from "../interactions/data";
 import { WORDS } from "../interactions/words";
 import {
   Challenge,
@@ -26,7 +36,7 @@ import {
   Stat,
   tileOf,
 } from "./draw";
-import { backdropOf, Stars, type Theme } from "./theme";
+import { backdropOf, Stars, type Theme, themeOf } from "./theme";
 
 export type Layout = "classic" | "table" | "portrait";
 
@@ -63,6 +73,68 @@ export interface ListInput {
     scope: NonNullable<DiscordSettings["rankScope"]>;
     show: NonNullable<DiscordSettings["rankShow"]>;
   };
+}
+
+// what a card shows of a profile alone, on the site and in the bot, which adds the peers and skills
+export function listInput(
+  profile: PlayerProfile,
+  kind: ListKind,
+  layout: Layout,
+  settings: DiscordSettings = SETTING_DEFAULTS,
+  { count = 33, minAccuracy = 0 } = {},
+) {
+  const ranking = rankingOfProfile(profile, minAccuracy);
+  const { phi, rows } = listOf(kind, ranking, notesOf);
+  const shown = rows.slice(0, count - phi.length);
+  const charts = [...phi, ...shown];
+  const declared = declaredOf(profile);
+  const pushes = new Map(
+    kind === "b30"
+      ? goalCandidates(ranking, nextGoal(ranking.rankingScore)).map((goal) => [
+          goal.key,
+          goal.targetAccuracy,
+        ])
+      : [],
+  );
+  const rowOf = (chart: ChartMetric): Row => ({
+    chart,
+    push: pushes.get(chart.key),
+    gap: kind === "ct30" ? chart.constant - ranking.rankingScore : undefined,
+    declared: declared.has(chart.key),
+  });
+  const input: ListInput = {
+    kind,
+    layout,
+    theme: themeOf(settings, profile),
+    day: today(),
+    player: profile.player,
+    rks: ranking.rankingScore,
+    verified:
+      !minAccuracy && declared.size && Math.abs(ranking.rankingScore - profile.rks) >= 0.005
+        ? profile.rks
+        : undefined,
+    rank: profile.rank,
+    challenge: profile.progress?.challenge ?? null,
+    phi: phi.map(rowOf),
+    rows: shown.map(rowOf),
+    minAccuracy: minAccuracy || undefined,
+    stats: settings.stats
+      ? countLevels(songsOf(profile.top)).reduce(
+          (sum, level) => ({
+            cleared: sum.cleared + level.cleared,
+            fc: sum.fc + level.fc,
+            phi: sum.phi + level.phi,
+            total: catalogTotal,
+          }),
+          { cleared: 0, fc: 0, phi: 0, total: catalogTotal },
+        )
+      : undefined,
+    analysis:
+      kind === "b30" && settings.analysis && charts.length >= 33
+        ? spread((settings.sdNoPhi ? shown : charts).map((chart) => chart.rks))
+        : undefined,
+  };
+  return { ranking, input };
 }
 
 const COLOURS: Record<NonNullable<DiscordSettings["badgeColour"]>, string> = {
@@ -310,12 +382,13 @@ function TableRow({ input, row: shown, index }: { input: ListInput; row: Row; in
   );
 }
 
+export const LIST_FOOTER = 80;
 export const listHeight = (layout: Layout, n: number) =>
   layout === "classic"
-    ? 96 + 54 + 200 + Math.ceil(n / 3) * 136 + 80
+    ? 96 + 54 + 200 + Math.ceil(n / 3) * 136 + LIST_FOOTER
     : layout === "table"
-      ? 96 + 40 + 190 + 30 + n * 38 + 80
-      : 96 + 40 + 320 + n * 124 + 80;
+      ? 96 + 40 + 190 + 30 + n * 38 + LIST_FOOTER
+      : 96 + 40 + 320 + n * 124 + LIST_FOOTER;
 
 export const renderListCard = cached(async (input: ListInput) => {
   const shown = [...input.phi, ...input.rows];

@@ -207,6 +207,7 @@ export const ja = {
     synced: "セーブ同期",
     unlisted: "非公開",
     asVisitors: "訪問者として見る",
+    b30Image: "B30画像",
     nothingPlayed: "Phigros++ でプレイすると、ベスト譜面と最近のプレイがここに表示されます。",
     neverPlayed: "このプレイヤーはまだ譜面をプレイしていません。",
   },

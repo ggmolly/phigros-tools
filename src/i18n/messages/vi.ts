@@ -208,6 +208,7 @@ export const vi = {
     synced: "Đồng bộ save",
     unlisted: "Không công khai",
     asVisitors: "Xem như khách",
+    b30Image: "Ảnh B30",
     nothingPlayed:
       "Chart tốt nhất và lượt chơi gần đây của bạn sẽ hiện ở đây khi bạn chơi với Phigros++.",
     neverPlayed: "Người chơi này chưa chơi chart nào.",

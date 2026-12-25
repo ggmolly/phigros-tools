@@ -11,6 +11,7 @@ import { useSave } from "../../save-context";
 import { FavouritesPanel, OwnFavourites } from "../favourites";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../player";
 import { Loading, Share } from "../primitives";
+import { B30Image } from "./b30-image";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
 import { NextTarget } from "./next-target";
@@ -89,6 +90,7 @@ export function Overview({
             >
               {t.profile.asVisitors}
             </Link>
+            <B30Image profile={profile} />
             <Share path={`/players/${profile.player.id}`} />
           </Card>
           <div className="profile-latest">

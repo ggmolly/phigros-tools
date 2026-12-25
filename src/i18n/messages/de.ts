@@ -208,6 +208,7 @@ export const de = {
     synced: "Spielstand synchronisiert",
     unlisted: "Nicht gelistet",
     asVisitors: "Als Besucher ansehen",
+    b30Image: "B30-Bild",
     nothingPlayed:
       "Deine besten Charts und letzten Runden erscheinen hier, sobald du mit Phigros++ spielst.",
     neverPlayed: "Dieser Spieler hat noch keinen Chart gespielt.",

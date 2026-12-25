@@ -207,6 +207,7 @@ export const en = {
     synced: "Save synced",
     unlisted: "Unlisted",
     asVisitors: "See as visitors",
+    b30Image: "B30 image",
     nothingPlayed: "Your best charts and recent plays show here once you play with Phigros++.",
     neverPlayed: "This player hasn’t played a chart yet.",
   },
