@@ -26,6 +26,7 @@ const REPLAY = {
   level: sql<string>`coalesce(${replays.level}, ${fans.header}->>'difficulty')`,
   mods: sql<number>`coalesce(${replays.mods}, 0)`.mapWith(Number),
   score: sql<number>`coalesce(${replays.score}, ${fans.score})`.mapWith(Number),
+  seed: sql<number>`(coalesce(${replays.header}, ${fans.header})->>'seed')::bigint`.mapWith(Number),
   replay: sql<string>`coalesce(${challenges.replay}, ${challenges.fan})`,
   file: fans.hash,
   title: fan_charts.title,
@@ -79,9 +80,6 @@ export async function untold(to: Uint8Array) {
       id: challenges.id,
       player: nameIn(from),
       ...REPLAY,
-      seed: sql<number>`(coalesce(${replays.header}, ${fans.header})->>'seed')::bigint`.mapWith(
-        Number,
-      ),
     })
     .from(challenges)
     .leftJoin(replays, eq(replays.sha256, challenges.replay))

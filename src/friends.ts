@@ -28,6 +28,7 @@ export interface Challenge {
   song: string;
   level: string;
   mods: number;
+  seed: number;
   score: number;
   replay: string;
   // a fan chart's: the sha512 of its file and its title, once phigros.tools knows it
