@@ -19,6 +19,7 @@
     "format": "biome check --write ."
   },
   "dependencies": {
+    "@noble/ed25519": "^3.3.0",
     "@takumi-rs/core": "2.22.1",
     "@takumi-rs/helpers": "2.22.1",
     "@tanstack/react-pacer": "^0.24.1",
