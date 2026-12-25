@@ -42,6 +42,29 @@ export const emptyProject = (id: string): Project => ({
   files: [],
 });
 
+const lockName = (id: string) => `editor/${id}`;
+
+/** resolves once no other tab has the project open, and keeps it from them until `signal` aborts */
+export async function holdProject(id: string, signal: AbortSignal): Promise<void> {
+  // only secure origins have locks
+  if (!navigator.locks) return;
+  const { promise, resolve, reject } = Promise.withResolvers<void>();
+  const held = () => {
+    resolve();
+    // a page's first lock may still be granted after its abort, in Chrome
+    if (signal.aborted) return;
+    return new Promise((release) => signal.addEventListener("abort", release));
+  };
+  navigator.locks.request(lockName(id), { signal }, held).catch(reject);
+  return promise;
+}
+
+/** whether a tab has the project open */
+export async function isHeld(id: string) {
+  const locks = await navigator.locks?.query();
+  return !!locks?.held?.some((lock) => lock.name === lockName(id));
+}
+
 const fileKey = (id: string, name: string) => `${id}/${name}`;
 /** where a file of the project's `files` is stored, next to its `audio` and `cover` */
 export const FILE = (name: string) => `file/${name}`;

@@ -25,6 +25,10 @@ const it = {
     body: "Questo progetto non è su questo dispositivo: un progetto è conservato nel browser che lo ha creato.",
     back: "Tutti i progetti",
   },
+  taken: {
+    title: "Questo progetto è aperto in un’altra scheda",
+    body: "Si aprirà qui appena verrà chiuso lì, così una scheda non sovrascrive mai le modifiche dell’altra.",
+  },
   stage: "Anteprima del chart, clicca su una linea per modificarla",
   lane: {
     label: "Corsia della linea attiva",

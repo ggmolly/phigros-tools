@@ -24,6 +24,10 @@ const en = {
     body: "This project isn't on this device: a project is kept in the browser that made it.",
     back: "All projects",
   },
+  taken: {
+    title: "This project is open in another tab",
+    body: "It opens here once it's closed there, so that a tab never overwrites the other's changes.",
+  },
   stage: "Chart preview, click a line to edit it",
   lane: {
     label: "Lane of the active line",

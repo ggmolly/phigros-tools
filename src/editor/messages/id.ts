@@ -25,6 +25,10 @@ const id = {
     body: "Proyek ini tidak ada di perangkat ini: proyek disimpan di browser yang membuatnya.",
     back: "Semua Proyek",
   },
+  taken: {
+    title: "Proyek Ini Terbuka di Tab Lain",
+    body: "Proyek ini akan terbuka di sini setelah ditutup di sana, agar satu tab tidak menimpa perubahan tab lainnya.",
+  },
   stage: "Pratinjau chart, klik garis untuk mengeditnya",
   lane: {
     label: "Lajur garis yang aktif",

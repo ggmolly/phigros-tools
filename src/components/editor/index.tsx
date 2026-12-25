@@ -4,6 +4,7 @@ import { apply, type Project, type Session, type Side, session } from "../../coo
 import {
   emptyProject,
   FILE,
+  holdProject,
   loadFile,
   loadProject,
   loadRow,
@@ -21,6 +22,8 @@ import { Questions } from "./pair";
 import { Workspace } from "./workspace";
 
 const SAVE_DELAY = 1000;
+/** a project held longer than this, in ms, is open in another tab, not just closing in the page left */
+const TAKEN_AFTER = 300;
 
 export function Editor({ id }: { id: string }) {
   return (
@@ -30,22 +33,31 @@ export function Editor({ id }: { id: string }) {
   );
 }
 
-// the last committed document and the link's marks, saved together
-type Held = { s: Session; doc: Project; n: number; dirty: boolean; edited: number };
+// the last committed document and the link's marks, saved together. `lock` keeps the project from other tabs
+type Held = {
+  s: Session;
+  doc: Project;
+  n: number;
+  dirty: boolean;
+  edited: number;
+  lock: AbortController;
+};
 /** the song and the cover of the open project, as stored */
 export type Media = { song?: ProjectFile; cover?: ProjectFile };
 // `stamp` counts the project's files that arrived from the paired end, whose entries were there before them
 export type Open = Media & { s: Session; id: string; ready: boolean; stamp: number };
 
-/** saves the open project a second after the first change not saved, or right away on flush */
+/** saves the open project a second after the first change not saved, or right away on flush, which tells when it's done */
 function saver(held: () => Held | undefined) {
   let timer = 0;
+  let saved = Promise.resolve();
   const flush = () => {
-    if (!timer) return;
+    if (!timer) return saved;
     window.clearTimeout(timer);
     timer = 0;
     const h = held();
-    if (h) void saveProject(h.doc, h);
+    if (h) saved = saveProject(h.doc, h);
+    return saved;
   };
   return {
     later() {
@@ -69,15 +81,45 @@ function Shell({ id }: { id: string }) {
       : "window",
   );
   const [clock] = useState(() => new Clock());
-  const [open, setOpen] = useState<Open | "missing">();
+  const [open, setOpen] = useState<Open | "missing" | "taken">();
   const held = useRef<Held>(undefined);
+  // the lock of the project being opened, not yet `held`
+  const taking = useRef<AbortController>(undefined);
   const linked = useRef<EditorLink>(undefined);
   const [current, setLink] = useState<EditorLink>();
   const [save] = useState(() => saver(() => held.current));
 
+  // other tabs may open the project once its last changes are saved
+  const close = () => {
+    const lock = held.current?.lock;
+    const saved = save.flush();
+    held.current = undefined;
+    void saved.finally(() => lock?.abort());
+  };
+
+  // reads a project once no other tab has it open, throws an AbortError when another is taken meanwhile
+  const take = async (id: string) => {
+    taking.current?.abort();
+    const lock = new AbortController();
+    taking.current = lock;
+    const late = window.setTimeout(() => {
+      close();
+      setOpen("taken");
+    }, TAKEN_AFTER);
+    // the window playing the game's end opens the same projects as the one it pairs with
+    await holdProject(as === "game" ? `game/${id}` : id, lock.signal).finally(() =>
+      window.clearTimeout(late),
+    );
+    const found = await read(id);
+    lock.signal.throwIfAborted();
+    taking.current = undefined;
+    return { lock, found };
+  };
+
   // a session whose steps are saved and sent, no `files` keeps the open ones when the song is the same
   const start = (doc: Project, marks: Omit<Held, "s" | "doc">, files?: Media) => {
-    save.flush();
+    if (held.current?.lock === marks.lock) void save.flush();
+    else close();
     // a step of a project no longer open (a song decoding while another opened) is dropped
     const s = session(doc, (ops) => {
       if (held.current !== h) return;
@@ -110,8 +152,10 @@ function Shell({ id }: { id: string }) {
       Object.assign(held.current!, { n, dirty });
       save.later();
     },
+    // a project closed while another tab has the next one syncs when it opens again
     remote(ops) {
-      const h = held.current!;
+      const h = held.current;
+      if (!h) return;
       // no gesture under way: the committed document is the session's, else it is copied
       const idle = h.doc === h.s.state.doc;
       if (!idle) h.doc = apply(h.doc, ops).doc;
@@ -121,15 +165,17 @@ function Shell({ id }: { id: string }) {
       save.later();
     },
     load(doc) {
-      start(doc, { ...held.current!, edited: Date.now() });
+      if (!held.current) return;
+      start(doc, { ...held.current, edited: Date.now() });
       save.later();
     },
     async open(id) {
-      const [doc, row, song, cover] = await read(id);
-      start(doc ?? emptyProject(id), doc ? marksOf(row) : { n: 0, dirty: false, edited: 0 }, {
-        song,
-        cover,
-      });
+      // what the game said while this waited for a lock is still heard once the page is left
+      if (!linked.current) throw new Error("the editor is closed");
+      const { lock, found } = await take(id);
+      const [doc, row, song, cover] = found;
+      const marks = doc ? marksOf(row) : { n: 0, dirty: false, edited: 0 };
+      start(doc ?? emptyProject(id), { ...marks, lock }, { song, cover });
       if (!doc) await saveProject(emptyProject(id), { n: 0, dirty: false });
       void router.navigate({ to: "/editor/$id", params: { id }, search: true });
     },
@@ -145,7 +191,8 @@ function Shell({ id }: { id: string }) {
       return file && file.hash === hash ? (file.bytes as Uint8Array<ArrayBuffer>) : undefined;
     },
     async saveFile(bytes, { name, hash, size, type }) {
-      const { id } = held.current!.doc;
+      if (!held.current) return;
+      const { id } = held.current.doc;
       const mine = (change: (was: Open) => Open) =>
         setOpen((was) => (typeof was === "object" && was.id === id ? change(was) : was));
       if (name) {
@@ -160,21 +207,22 @@ function Shell({ id }: { id: string }) {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: a project opens when the address names another one.
   useEffect(() => {
-    if (held.current?.doc.id === id) return;
-    let shown = true;
-    void read(id).then(([doc, row, song, cover]) => {
-      if (!shown) return;
-      if (!doc) {
-        save.flush();
-        held.current = undefined;
-        return setOpen("missing");
-      }
-      start(doc, marksOf(row), { song, cover });
-      linked.current?.opened();
-    });
-    return () => {
-      shown = false;
-    };
+    if (held.current?.doc.id !== id)
+      take(id).then(
+        ({ lock, found: [doc, row, song, cover] }) => {
+          if (!doc) {
+            close();
+            lock.abort();
+            return setOpen("missing");
+          }
+          start(doc, { ...marksOf(row), lock }, { song, cover });
+          linked.current?.opened();
+        },
+        (cause: Error) => {
+          if (cause.name !== "AbortError") throw cause;
+        },
+      );
+    return () => taking.current?.abort();
   }, [id]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: one link per profile, the host and the side never change.
@@ -189,21 +237,26 @@ function Shell({ id }: { id: string }) {
     };
   }, [storageReady, profile?.playerId]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `close` only reads what never changes.
   useEffect(() => {
     const hidden = () => document.visibilityState === "hidden" && save.flush();
+    // Safari drops the lock of a page it keeps for Back, which takes it again by loading anew
+    const restored = (event: PageTransitionEvent) => event.persisted && location.reload();
     document.addEventListener("visibilitychange", hidden);
+    window.addEventListener("pageshow", restored);
     return () => {
       document.removeEventListener("visibilitychange", hidden);
-      save.flush();
+      window.removeEventListener("pageshow", restored);
+      close();
       clock.load();
     };
   }, [save, clock]);
 
-  if (open === "missing")
+  if (open === "missing" || open === "taken")
     return (
       <section className="panel editor-missing">
-        <h1 className="panel-title">{t.missing.title}</h1>
-        <p className="meta">{t.missing.body}</p>
+        <h1 className="panel-title">{t[open].title}</h1>
+        <p className="meta">{t[open].body}</p>
         <Link to="/editor" className="btn">
           {t.missing.back}
         </Link>

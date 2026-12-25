@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Project } from "../../coo";
 import {
   deleteProject,
+  isHeld,
   listProjects,
   loadProject,
   type ProjectRow,
@@ -63,7 +64,11 @@ function List() {
   };
 
   const remove = async () => {
-    if (doomed) await deleteProject(doomed.id);
+    if (!doomed) return;
+    setError(undefined);
+    // the tab that has it open would save it again, without its files
+    if (await isHeld(doomed.id)) return setError(t.taken.title);
+    await deleteProject(doomed.id);
     await refresh();
   };
 

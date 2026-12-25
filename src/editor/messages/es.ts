@@ -25,6 +25,10 @@ const es = {
     body: "Este proyecto no está en este dispositivo: un proyecto se guarda en el navegador que lo creó.",
     back: "Todos los proyectos",
   },
+  taken: {
+    title: "Este proyecto está abierto en otra pestaña",
+    body: "Se abrirá aquí en cuanto se cierre allí, para que una pestaña nunca sobrescriba los cambios de la otra.",
+  },
   stage: "Vista previa del chart: haz clic en una línea para editarla",
   lane: {
     label: "Carril de la línea activa",

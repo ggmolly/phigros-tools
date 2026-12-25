@@ -25,6 +25,10 @@ const vi = {
     body: "Dự án này không có trên thiết bị này: dự án được giữ trong trình duyệt đã tạo ra nó.",
     back: "Tất cả dự án",
   },
+  taken: {
+    title: "Dự án này đang mở ở một tab khác",
+    body: "Dự án sẽ mở ở đây khi được đóng ở tab kia, để tab này không ghi đè thay đổi của tab kia.",
+  },
   stage: "Xem trước chart, nhấn vào một đường để sửa",
   lane: {
     label: "Làn của đường đang chọn",

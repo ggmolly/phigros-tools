@@ -25,6 +25,10 @@ const fr = {
     body: "Ce projet n’est pas sur cet appareil : un projet est conservé dans le navigateur qui l’a créé.",
     back: "Tous les projets",
   },
+  taken: {
+    title: "Ce projet est ouvert dans un autre onglet",
+    body: "Il s’ouvrira ici dès qu’il sera fermé là-bas, pour qu’un onglet n’écrase jamais les modifications de l’autre.",
+  },
   stage: "Aperçu du chart, cliquez sur une ligne pour la modifier",
   lane: {
     label: "Voie de la ligne active",

@@ -25,6 +25,10 @@ const malay = {
     body: "Projek ini tiada pada peranti ini: projek disimpan dalam pelayar yang menciptanya.",
     back: "Semua Projek",
   },
+  taken: {
+    title: "Projek Ini Terbuka dalam Tab Lain",
+    body: "Projek ini akan dibuka di sini setelah ditutup di sana, supaya satu tab tidak menimpa perubahan tab yang lain.",
+  },
   stage: "Pratonton chart, klik garisan untuk menyuntingnya",
   lane: {
     label: "Lorong garisan yang aktif",

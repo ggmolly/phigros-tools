@@ -25,6 +25,10 @@ const de = {
     body: "Dieses Projekt ist nicht auf diesem Gerät: Ein Projekt wird in dem Browser gespeichert, der es erstellt hat.",
     back: "Alle Projekte",
   },
+  taken: {
+    title: "Dieses Projekt ist in einem anderen Tab geöffnet",
+    body: "Es öffnet sich hier, sobald es dort geschlossen wird, damit kein Tab die Änderungen des anderen überschreibt.",
+  },
   stage: "Chart-Vorschau, klicke auf eine Linie, um sie zu bearbeiten",
   lane: {
     label: "Spur der aktiven Linie",
