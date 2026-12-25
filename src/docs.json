@@ -15881,7 +15881,7 @@
        "text": "label"
       },
       {
-       "text": " is its text, or a function giving it each frame. One that would reach the buttons left of Play starts a line under Mirror."
+       "text": " is its text, or a function giving it each frame. One that would reach the buttons left of Play starts a line under Mirror. Only a song screen has them: asked for on another one, it's an error."
       }
      ]
     },
