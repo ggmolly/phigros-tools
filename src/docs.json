@@ -463,6 +463,11 @@
    "anchor": "ui-barbutton-icon-label-fn"
   },
   {
+   "name": "ui.resultButton(label, fn)",
+   "page": "mod-api/screens",
+   "anchor": "ui-resultbutton-label-fn"
+  },
+  {
    "name": "ui.switch(label, lit, fn)",
    "page": "mod-api/screens",
    "anchor": "ui-switch-label-lit-fn"
@@ -861,6 +866,11 @@
    "name": "phigrospp.rechart(json, index?, extras?, folder?)",
    "page": "mod-api/playing",
    "anchor": "phigrospp-rechart-json-index-extras-folder"
+  },
+  {
+   "name": "phigrospp.offset(seconds)",
+   "page": "mod-api/playing",
+   "anchor": "phigrospp-offset-seconds"
   },
   {
    "name": "phigrospp.preview(t?, rate?, silent?)",
@@ -3897,7 +3907,14 @@
        "text": "discord-1581744158765220013:"
       },
       {
-       "text": " links, how the Discord app hands the account back."
+       "text": " links, how the Discord app hands the account back. It opens the "
+      },
+      {
+       "code": true,
+       "text": "phigrospp://"
+      },
+      {
+       "text": " links of phigros.tools as well, unless its patch predates this: it's then patched again."
       }
      ]
     },
@@ -4756,6 +4773,14 @@
      "kind": "text",
      "spans": [
       {
+       "text": "The result screen of a recorded play has a \"Watch replay\" button right of its retry one. It isn't there in a room, in a challenge mode run nor on a chart the song list doesn't have unlocked yet, and when the story goes on from the result screen it says to leave with the arrow first."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
        "text": "Pages of phigros.tools open the game: a replay's Watch in game is a "
       },
       {
@@ -4777,7 +4802,21 @@
        "text": ".0"
       },
       {
-       "text": "), which starts the chart with the replay's modifiers and seed for the player to play. A chart's page has the same Play in game for each level, without modifiers. On a chart the player hasn't unlocked, either link only says so in a toast: neither unlocks anything, and a watched replay never counts."
+       "text": "), which starts the chart with the replay's modifiers and seed for the player to play. A chart's page has the same Play in game for each level, without modifiers. On a chart the player hasn't unlocked, either link only says so in a toast: neither unlocks anything, and a watched replay never counts. A replay of a "
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-chart",
+       "text": "Fan charts"
+      },
+      {
+       "text": " is watched on the very file it was played on: when the device lacks it or has another version, the game offers to download it first. A play link asks for a file the same way with "
+      },
+      {
+       "code": true,
+       "text": "&file=<SHA-512>"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -4800,7 +4839,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The seek bar marks every good (blue), bad and miss (red) where it happened. The eye button of the player (or Judgement colours in replays in the Phigros++ tab) draws those notes in the same colours from the moment they show, to see which note of a busy part was missed, as the Judgement colours switch of the player's settings on phigros.tools does. A live play can't know its notes ahead, so it has no colours. Mods read the marks with "
+       "text": "The seek bar marks every good (blue), bad and miss (red) where it happened. The eye button of the player (or Judgement colours in replays in the Phigros++ tab) draws those notes in the same colours from the moment they show, to see which note of a busy part was missed, as the Judgement colours switch of the player's settings on phigros.tools does. A live play can't know its notes ahead, so it has no colours. The last button goes to one second before the next bad or miss, and back to the first one after the last. Mistakes less than a second apart are one stop, goods only count in a replay without any bad or miss, and a replay without mistakes doesn't have the button. Mods read the marks with "
       },
       {
        "code": true,
@@ -5466,7 +5505,7 @@
        "text": "Friends"
       },
       {
-       "text": "). A room has a name (24 characters at most, links are taken out, the player's name when empty) and may have a password: only the players who type it join, and nothing of what such a room plays shows on phigros.tools. A room without one is open to anyone, shows live on "
+       "text": "). A room has a name (24 characters at most, links are taken out, the player's name when empty) and may have a password: only the players who type it or were invited join, and nothing of what such a room plays shows on phigros.tools. A room without one is open to anyone, shows live on "
       },
       {
        "code": true,
@@ -5487,7 +5526,7 @@
        "text": "Friends"
       },
       {
-       "text": "): a tap sends one a toast that joins the room. The friends of a player who shows online also see the room without a password they sit in, with a Join that does the same, and never one with a password. So does the Join of the player's Discord status (on Android): it opens "
+       "text": "): a tap sends one a toast that joins the room, without typing its password (a player the host removed still can't join again). The friends of a player who shows online also see the room without a password they sit in, with a Join that does the same, and never one with a password. So does the Join of the player's Discord status (on Android): it opens "
       },
       {
        "code": true,
@@ -6479,7 +6518,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Under it are the requests to answer, then the friends: those playing first with their chart or the room without a password they sit in (\"In \"), those online, those offline, and the requests sent. Tapping a row accepts or declines a request, takes one back, removes a friend, watches their play, or joins their room as its "
+       "text": "Under it are the challenges received and still open (below), the requests to answer, then the friends: those playing first with their chart or the room without a password they sit in (\"In \"), those online, those offline, and the requests sent. Tapping a row plays a challenge or watches its replay, accepts or declines a request, takes one back, removes a friend, watches their play, or joins their room as its "
       },
       {
        "code": true,
@@ -6649,7 +6688,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A player challenges a friend to beat one of their replays. The result screen of a play whose replay goes to phigros.tools (a best, with Sync uploading replays) has a \"Challenge a friend\" button right of its retry button, and the replays' page (the clock next to Play) has a trophy left of the bin for the player's own replays. Both open the friends' screen showing the friends alone, and tapping one sends the challenge. The server takes it once it has the replay of that result from that player ("
+       "text": "A player challenges a friend to beat one of their replays. The result screen of a play whose replay goes to phigros.tools (a best, with Sync uploading replays) has a \"Challenge a friend\" button right of its retry button, and the replays' page (the clock next to Play) has a trophy left of the bin for the player's own replays. Both open the friends' screen showing the friends alone, and tapping one uploads the replay when it's on the device only, whatever Sync uploads, then sends the challenge. A replay phigros.tools can't take is told in a toast, and nobody is challenged. The server takes the challenge once it has the replay of that result from that player ("
       },
       {
        "code": true,
@@ -6671,14 +6710,21 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The friend hears of it once the worker verified the replay: right away while their game is open, at its next connection otherwise. Their toast reads \"Name#0042 challenges you: 0987654 on Song IN\" (the total the modifiers give) and waits for a menu, where it can be tapped. Tapping it plays the same chart, level, modifiers and seed ("
+       "text": "The friend hears of it once the worker verified the replay: right away while their game is open, at its next connection otherwise. Their toast reads \"Name#0042 challenges you: 0987654 on the IN of Song\" (the total the modifiers give) and waits for a menu, where it can be tapped. Tapping it plays the same chart, level, modifiers and seed ("
       },
       {
        "code": true,
        "text": "phigrospp.play"
       },
       {
-       "text": "), or says the chart isn't unlocked and starts nothing, as rooms do. A fan chart the friend doesn't have is offered from its site first, as rooms do too. That play's replay goes to phigros.tools even when it's no best."
+       "text": "), or says the chart isn't unlocked and starts nothing, as rooms do. A fan chart the friend doesn't have is offered from its site first, as rooms do too. That play's replay goes to phigros.tools even when it's no best. A missed toast loses nothing: the challenges still open are the first rows of the friends' screen (\"Beat 0987654 on the IN of Song\"), read when it opens ("
+      },
+      {
+       "code": true,
+       "text": "POST /api/challenges"
+      },
+      {
+       "text": "), and tapping one plays it as the toast does or watches its replay. A challenge can't be played from a room, it waits there until the room is left."
       }
      ]
     },
@@ -8098,7 +8144,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The lane has two views: Notes, and Events, which shows the tracks of the layer picked (0 to 4) where a tap makes an event one beat long and its edges drag. Two fingers zoom and move through the song. Tapping a note, an event or a line opens its sheet, and the top menu holds the tempo (BPM list and offset), the stage settings, the effects and videos, the undo history and Export a .pez. Open a .pez on My charts makes a project of a Phira chart, as Edit a copy does on a Phira chart downloaded in "
+       "text": "The lane has two views: Notes, and Events, which shows the tracks of the layer picked (0 to 4) where a tap makes an event one beat long and its edges drag. Two fingers zoom and move through the song. Tapping a note, an event or a line opens its sheet, and the top menu holds the tempo (BPM list and offset), the stage settings, the effects and videos, the undo history, Check and Export a .pez. Open a .pez on My charts makes a project of a Phira chart, as Edit a copy does on a Phira chart downloaded in "
       },
       {
        "link": "https://docs.phigros.tools/fan-charts",
@@ -8106,6 +8152,14 @@
       },
       {
        "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Tempo finds a BPM from taps along the song (4 at least, starting over after 2 seconds without one) for the tempo point at the playhead, and moves the offset by 1 or 5 ms while the song plays. Check lists what is wrong with the chart by kind, such as duplicate notes or events past the end of the song: picking one selects what's at fault and moves the song there. Details, on My charts, shows the difficulty the notes are rated at next to the one typed, and can use it."
       }
      ]
     },
@@ -9118,7 +9172,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "With Both, the two sites are asked at the same time and their rows merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of the division picked whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level or a difficulty, so those two filters are applied on the device, a few pages at a time, and the list ends when several pages in a row had nothing to show. Most played and Most liked sort PhiZone alone, Phira counts neither."
+       "text": "With Both, the two sites are asked at the same time and their rows merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast and the other one still lists. Phira's rows are the ones its own app lists first: reviewed charts of the division picked whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level or a difficulty, so those two filters are applied on the device, a few pages at a time. Easiest and Hardest go straight to the first page in the range of difficulty and end after its last. When 600 of Phira's charts in a row had nothing to show, the list ends with a row saying how many charts were read, and tapping it keeps searching. Phira's search looks for one text: the title, or the charter when there is no title, the device then checking the charter of what it found. Most played and Most liked sort PhiZone alone, Phira counts neither."
       }
      ]
     },
@@ -12030,7 +12084,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A message at the bottom left of the screen, for 4 seconds unless told: three show at once, the next ones wait their turn. Never over a song: one made meanwhile shows once it's left. One saying what another on screen or waiting says isn't made, whatever its icon. A tap dismisses a toast, and so does the function it returns."
+       "text": "A message at the bottom left of the screen, for 4 seconds unless told: three show at once, the next ones wait their turn. Never over a song, unless "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.preview"
+      },
+      {
+       "text": " holds it: one made meanwhile shows once it's left. One saying what another on screen or waiting says isn't made, whatever its icon. A tap dismisses a toast, and so does the function it returns."
       }
      ]
     },
@@ -15678,6 +15739,77 @@
         {
          "code": true,
          "text": "Icon"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "label"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun()"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.resultButton(label, fn)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A slanted button of the result screen, right of its retry one and of those already there: asked for once the \"LevelOver\" scene is told. It hides with the retry button."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "on(\"scene\", function(name)\n  if name == \"LevelOver\" then ui.resultButton(\"Again\", function() toast(\"Again\") end) end\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
         }
        ],
        []
@@ -21149,7 +21281,21 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A button of the replays' page (the clock next to the song list's Play), left of its bin, shown for the player's own replays: the function gets the chosen one's header."
+       "text": "A button of the replays' page (the clock next to the song list's Play), left of its bin, shown for the player's own replays: the function gets the chosen one's header, then its "
+      },
+      {
+       "code": true,
+       "text": "path"
+      },
+      {
+       "text": " on the device and its "
+      },
+      {
+       "code": true,
+       "text": "sha"
+      },
+      {
+       "text": ", the sha256 phigros.tools has it under when it was downloaded from there."
       }
      ]
     },
@@ -21199,7 +21345,7 @@
        [
         {
          "code": true,
-         "text": "fun(header: table)"
+         "text": "fun(header: table, entry: { path: string, sha?: string })"
         }
        ],
        []
@@ -23036,6 +23182,62 @@
         {
          "code": true,
          "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.offset(seconds)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Changes the offset of the chart being played, the seconds of music before its time 0, heard at once: the music goes on and the notes move against it."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.offset(0.415)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seconds"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
         }
        ],
        []
