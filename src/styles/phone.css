@@ -184,6 +184,8 @@
   .level-switch-option[aria-pressed="true"] {
     flex: 1;
     width: auto;
+    min-width: auto;
+    white-space: nowrap;
     height: 2.625rem;
     font-size: 1.25rem;
   }
