@@ -84,8 +84,8 @@ export async function loadRow(id: string): Promise<ProjectRow | undefined> {
   return transaction<ProjectRow | undefined>("projects", "readonly", (rows) => rows.get(id));
 }
 
-// given sync marks and edit time are written with the row, else the row's own marks
-// (0 and dirty for a new one) and now
+// given sync marks and edit time are written with the row, at once: nothing answers a page being closed. else the
+// row's own marks (0 and dirty for a new one) and now
 export async function saveProject(
   doc: Project,
   marks?: Pick<ProjectRow, "n" | "dirty"> & { edited?: number },
@@ -93,9 +93,7 @@ export async function saveProject(
   const notes = doc.lines.reduce((total, line) => total + line.notes.length, 0);
   await transaction(["projects", "docs"], "readwrite", (rows, docs) => {
     docs.put(doc);
-    const get = rows.get(doc.id);
-    get.onsuccess = () => {
-      const existing: ProjectRow | undefined = get.result;
+    const put = ({ n, dirty }: Pick<ProjectRow, "n" | "dirty"> = { n: 0, dirty: true }) => {
       rows.put({
         id: doc.id,
         title: doc.meta.title,
@@ -103,10 +101,17 @@ export async function saveProject(
         difficulty: doc.meta.difficulty,
         edited: marks?.edited || Date.now(),
         notes,
-        n: marks?.n ?? existing?.n ?? 0,
-        dirty: marks?.dirty ?? existing?.dirty ?? true,
+        n,
+        dirty,
       });
+      rows.transaction.commit();
     };
+    if (marks) put(marks);
+    else {
+      const get = rows.get(doc.id);
+      get.onsuccess = () => put(get.result);
+    }
+    return undefined;
   });
 }
 
