@@ -91,6 +91,8 @@ interface Room {
   // in join order: the first one left becomes host
   seats: Seat[];
   banned: Set<string>;
+  // friends of its players, who join without the password
+  invited: Set<string>;
   chart: RoomChart | null;
   played: boolean;
   queue: RoomChart[];
@@ -432,6 +434,7 @@ async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>
     host: player.id,
     seats: [],
     banned: new Set(),
+    invited: new Set(),
     chart: null,
     played: false,
     queue: [],
@@ -457,6 +460,8 @@ setInterval(() => {
 
 function admits(room: Room, peer: Peer, password: string) {
   if (!room.password) return true;
+  // a game first joins without one, to hear whether it's asked: that's no guess
+  if (!password) return false;
   const address = peerAddress(peer);
   const now = Date.now();
   if (now - (guessed.get(address) ?? 0) < GUESS_PAUSE) return false;
@@ -472,7 +477,8 @@ function join(peer: Peer, who: Who, m: Extract<Message, { t: "join" }>) {
   const current = seated.get(id);
   if (current?.room === room) return send(peer, { t: "room", room: view(room) });
   if (room.banned.has(id)) return refuse(peer, "join", "kicked", room, id);
-  if (!admits(room, peer, m.password)) return refuse(peer, "join", "password", room, id);
+  if (!room.invited.has(id) && !admits(room, peer, m.password))
+    return refuse(peer, "join", "password", room, id);
   // a room full of players still takes spectators
   const spectating = players(room) >= ROOM_PLAYERS;
   if (spectating && room.seats.length >= ROOM_PLAYERS + ROOM_SPECTATORS)
@@ -694,6 +700,7 @@ function act(seat: Seat, m: Message) {
         return push(room);
       }
       room.banned.add(m.player);
+      room.invited.clear(); // some may be theirs
       log.info("room.kick", { room: room.id, player: seat.player.id, target: m.player });
       if (target.peer) fail(target.peer, "kicked");
       return leave(target);
@@ -772,23 +779,33 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
 type KeptSeat = Omit<Seat, "room" | "peer" | "away" | "key"> & { key: string };
 type KeptRoom = Omit<
   Room,
-  "seats" | "banned" | "results" | "streams" | "watchers" | "limit" | "pushing" | "listed"
+  | "seats"
+  | "banned"
+  | "invited"
+  | "results"
+  | "streams"
+  | "watchers"
+  | "limit"
+  | "pushing"
+  | "listed"
 > & {
   seats: KeptSeat[];
   banned: string[];
+  invited: string[];
   results: (Omit<Room["results"][number], "key"> & { key: string })[];
   streams: [string, Stream][];
 };
 
 export const keptRooms = (): KeptRoom[] =>
   [...rooms.values()].map(
-    ({ seats, banned, results, streams, watchers, limit, pushing, listed, ...kept }) => ({
+    ({ seats, banned, invited, results, streams, watchers, limit, pushing, listed, ...kept }) => ({
       ...kept,
       seats: seats.map(({ room, peer, away, key, ...seat }) => ({
         ...seat,
         key: Buffer.from(key).toString("hex"),
       })),
       banned: [...banned],
+      invited: [...invited],
       results: results.map(({ key, ...result }) => ({
         ...result,
         key: Buffer.from(key).toString("hex"),
@@ -798,11 +815,12 @@ export const keptRooms = (): KeptRoom[] =>
   );
 
 const handed = (await takeOver<KeptRoom[]>("rooms")) ?? [];
-for (const { seats, banned, results, streams, ...kept } of handed) {
+for (const { seats, banned, invited, results, streams, ...kept } of handed) {
   const room: Room = {
     ...kept,
     seats: [],
     banned: new Set(banned),
+    invited: new Set(invited),
     results: results.map(({ key, ...result }) => ({ ...result, key: Buffer.from(key, "hex") })),
     streams: new Map(streams),
     watchers: new Set(),

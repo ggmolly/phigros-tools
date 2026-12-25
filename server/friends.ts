@@ -361,6 +361,7 @@ async function act(p: Presence, peer: Peer, m: Exclude<Message, { t: "auth" }>) 
       const room = roomOf(p.player.id);
       const friend = online.get(m.player);
       if (!room || !friend || !(await friendOf(p, friend))) return;
+      room.invited.add(m.player);
       log.info("friends.invite", { player: p.player.id, friend: m.player, room: room.id });
       return send(friend.peer, { t: "invite", player: p.player, room: room.id, name: room.name });
     }
