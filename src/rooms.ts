@@ -116,8 +116,11 @@ export interface PlayedRoom {
 
 export const roomLink = (id: string) => `phigrospp://room/${id}`;
 
-export const playLink = (song: string, level: string, mods = 0, seed = 0) =>
-  `phigrospp://play/${encodeURIComponent(song)}/${level}${mods ? `?mods=${mods}&seed=${seed}` : ""}`;
+/** `file` is the sha512 of a fan chart's file, which a game without it offers to download */
+export function playLink(song: string, level: string, mods = 0, seed = 0, file?: string) {
+  const query = [mods && `mods=${mods}&seed=${seed}`, file && `file=${file}`].filter(Boolean);
+  return `phigrospp://play/${encodeURIComponent(song)}/${level}${query.length ? `?${query.join("&")}` : ""}`;
+}
 
 export const replayLink = (sha256: string) => `phigrospp://replay/${sha256}`;
 

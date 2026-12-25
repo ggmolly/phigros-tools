@@ -208,9 +208,9 @@ function ReplayPage() {
             <a href={replayLink(id)} className="link-button">
               {t.song.watchInGame}
             </a>
-            {replay && !fan && (
+            {replay && (
               <a
-                href={playLink(info.song, level, info.mods, replay.header.seed)}
+                href={playLink(info.song, level, info.mods, replay.header.seed, fan?.file)}
                 className="link-button"
               >
                 {t.song.playInGame}
