@@ -55,6 +55,7 @@
 }
 .player-heading {
   display: flex;
+  flex: 1 1 24rem;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.125rem 0.875rem;
@@ -96,9 +97,13 @@
 /* ---------- The player: its controls lie over the chart and fade once the pointer rests on a playing chart ---------- */
 .chart-player {
   position: relative;
-  width: min(100%, (100svh - var(--topbar) - 6.5rem) * 16 / 9);
+  width: min(100%, (100svh - var(--topbar) - var(--head, 6.5rem)) * 16 / 9);
   margin-inline: auto;
   box-shadow: 0 1.125rem 3.125rem rgb(0 0 0 / 0.45);
+}
+/* a replay's head has up to three lines, its controls still end above the fold */
+.player-head:has(.replay-result) ~ .chart-player {
+  --head: 8.25rem;
 }
 .chart-player-stage {
   position: relative;
