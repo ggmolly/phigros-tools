@@ -705,11 +705,14 @@ export async function patch(
   );
   Object.assign(info, INFO);
   delete info.UISupportedDevices;
+  info.CFBundleURLTypes = [
+    ...((info.CFBundleURLTypes as Plist[] | undefined) ?? []),
+    {
+      CFBundleURLName: "Phigros++",
+      CFBundleURLSchemes: ["phigrospp", ...(discord ? [`discord-${DISCORD_APP}`] : [])],
+    },
+  ];
   if (discord) {
-    info.CFBundleURLTypes = [
-      ...((info.CFBundleURLTypes as Plist[] | undefined) ?? []),
-      { CFBundleURLName: "Discord", CFBundleURLSchemes: [`discord-${DISCORD_APP}`] },
-    ];
     info.LSApplicationQueriesSchemes = [
       ...((info.LSApplicationQueriesSchemes as Plist[] | undefined) ?? []),
       "discord",
