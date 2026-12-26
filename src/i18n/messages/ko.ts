@@ -77,7 +77,7 @@ export const ko = {
   seo: {
     siteTitle: "Phigros++ 모드, 멀티플레이, 리더보드와 채보 상수",
     siteDescription:
-      "Phigros++는 Phigros에 리플레이, 멀티플레이 방, HUD, Lua 모드를 더하고, TapTap 클라우드가 사라진 지금 세이브를 phigros.tools에 보관합니다. RKS 리더보드, 모든 채보의 난이도 상수, 세이브 분석도 제공합니다.",
+      "Phigros++는 Phigros에 리플레이, 멀티플레이 방, HUD, Lua 모드를 더하고, 세이브를 phigros.tools에 보관합니다. RKS 리더보드, 모든 채보의 난이도 상수, 세이브 분석도 제공합니다.",
     siteImageAlt: "Phigros Tools: Phigros++ 모드, 멀티플레이 방, RKS 리더보드, 모든 채보 상수",
     chartsImageAlt: "Phigros Tools: 모든 채보의 난이도 상수",
     chartsTitle: "채보 및 난이도 목록",
@@ -715,14 +715,14 @@ export const ko = {
   cloudSave: {
     title: "TapTap 없는 Phigros 클라우드 세이브",
     description:
-      "TapTap 클라우드가 더 이상 Phigros 세이브를 동기화하지 않습니다. 지금 세이브가 어디에 있는지, Phigros++가 phigros.tools에 어떻게 보관하는지, Android, iPhone 또는 더 이상 없는 기기에서 어떻게 가져오는지 알아보세요.",
-    lost: "2026년 11월부터 TapTap 클라우드가 Phigros에 응답하지 않습니다. **동기화**는 세이브를 업로드하지 않고, 다른 기기에서 되찾을 수도 없습니다.",
-    kept: "이제 세이브는 플레이하는 기기의 게임 안에만 있고, Android와 iOS는 이를 비공개로 보관합니다. 게임을 삭제하거나 기기를 잃어버리면 사라집니다. Phigros++는 phigros.tools에 사본을 보관하고, 프로필에 로그인한 모든 기기가 이를 공유합니다.",
+      "TapTap 클라우드는 Android에서 더 이상 Phigros 세이브를 동기화하지 않지만, iPhone과 iPad에서는 여전히 작동합니다. 지금 세이브가 어디에 있는지, Phigros++가 phigros.tools에 어떻게 보관하는지, 더 이상 없는 기기를 포함해 어떤 기기에서든 어떻게 가져오는지 알아보세요.",
+    lost: "2026년 11월부터 Android에서는 TapTap 클라우드가 Phigros에 응답하지 않습니다. **동기화**는 세이브를 업로드하지 않고, 다른 기기에서 되찾을 수도 없습니다. iPhone과 iPad에서는 여전히 작동합니다.",
+    kept: "Android에서 세이브는 이제 플레이하는 기기의 게임 안에만 있고, 시스템이 이를 비공개로 보관합니다. 게임을 삭제하거나 기기를 잃어버리면 사라집니다. Phigros++는 iOS에서도 phigros.tools에 사본을 보관하고, 프로필에 로그인한 모든 기기가 이를 공유합니다.",
     rooted: "루팅된 Android 기기에서",
   },
   start: {
     description:
-      "TapTap 클라우드가 더 이상 응답하지 않아 Phigros 세이브는 게임 안에만 남아 있습니다. 세이브가 어디에 있는지 알려 주면 phigros.tools가 Phigros++로 옮기는 방법을 볼 수 있습니다.",
+      "Phigros 세이브가 어디에 있는지 알려 주면 Phigros++로 옮기는 방법을 볼 수 있습니다.",
     cta: "내 세이브 옮기기",
     device: "플레이하던 Phigros는 어디에 있나요?",
     android: "Android 휴대폰이나 태블릿",
@@ -737,12 +737,19 @@ export const ko = {
       "루트 권한이 있으면 Phigros++가 같은 기기에 있는 Phigros의 세이브를 읽고, 그다음 프로필이 다른 모든 기기로 옮겨 줍니다.",
     root1: "그 기기에 Phigros++를 설치하세요.",
     root2:
-      "첫 챕터 화면에서 **Bring your Phigros save over?**라고 묻습니다. **Copy my save**를 선택하고 루트 권한을 허용하세요. 세이브가 복사되면 Phigros++가 종료되므로 다시 여세요.",
+      "첫 챕터 화면에서 **Copy my save**를 선택하고 루트 권한을 허용하세요. 세이브가 복사되면 Phigros++가 종료되므로 다시 여세요.",
     root3:
       "**Settings → Profile**을 열고 **Sync to phigros.tools**를 켠 다음, 표시되는 16개 단어를 보관하세요.",
     root4:
       "루팅 여부와 관계없이 다른 어떤 기기에서든 Phigros++를 설치하고 **Sign in to my profile**을 선택한 다음 그 단어들을 입력하세요. 그러면 첫 기기에서 업로드한 세이브를 제안합니다.",
-    rootFallback: "기기에서 복사가 되지 않으면 대신 세이브를 다시 만들 수 있습니다.",
+    taptapTitle: "TapTap으로 세이브 옮기기",
+    taptapText:
+      "iPhone과 iPad에서는 TapTap 클라우드가 여전히 Phigros에 응답하므로, Phigros에서 Phigros++로 세이브를 옮길 수 있습니다.",
+    taptap1:
+      "Phigros에서 **Settings → Profile**을 열고 TapTap으로 로그인한 다음 **지금 동기화**를 누르세요. 어떤 세이브를 유지할지 물으면 **로컬 저장**을 선택하세요.",
+    taptap2:
+      "Phigros++를 설치하고 **Settings → Profile**을 연 다음, 같은 TapTap 계정으로 로그인하고 **지금 동기화**를 눌러 **클라우드 저장**을 선택하세요.",
+    fallback: "기기에서 이 방법이 되지 않으면 대신 세이브를 다시 만들 수 있습니다.",
     rebuildTitle: "여기서 세이브 다시 만들기",
     androidText:
       "Android는 Phigros의 세이브를 루트만 읽을 수 있는 곳에 보관하고, Phigros++는 별도의 앱이라 이를 복사할 수 없습니다. 게임에 표시되는 내용을 바탕으로 phigros.tools에서 세이브를 다시 만들면 Phigros++가 불러옵니다.",

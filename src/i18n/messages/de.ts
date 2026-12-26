@@ -77,7 +77,7 @@ export const de = {
   seo: {
     siteTitle: "Phigros++ Mods, Multiplayer, Rangliste und Chart-Konstanten",
     siteDescription:
-      "Phigros++ bringt Replays, Multiplayer-Räume, ein HUD und Lua-Mods zu Phigros und bewahrt deinen Spielstand auf phigros.tools auf, jetzt wo TapTaps Cloud weg ist. Dazu die RKS-Rangliste, die Schwierigkeitskonstante jedes Charts und eine Spielstand-Analyse.",
+      "Phigros++ bringt Replays, Multiplayer-Räume, ein HUD und Lua-Mods zu Phigros und bewahrt deinen Spielstand auf phigros.tools auf. Dazu die RKS-Rangliste, die Schwierigkeitskonstante jedes Charts und eine Spielstand-Analyse.",
     siteImageAlt:
       "Phigros Tools: Phigros++ Mods, Multiplayer-Räume, RKS-Rangliste und die Konstante jedes Charts",
     chartsImageAlt: "Phigros Tools: die Schwierigkeitskonstante jedes Charts",
@@ -730,14 +730,14 @@ export const de = {
   cloudSave: {
     title: "Phigros-Cloud-Spielstand ohne TapTap",
     description:
-      "TapTaps Cloud synchronisiert keine Phigros-Spielstände mehr. Wo dein Spielstand jetzt ist, wie Phigros++ ihn auf phigros.tools aufbewahrt und wie du ihn von Android, einem iPhone oder einem Gerät, das du nicht mehr hast, mitnimmst.",
-    lost: "Seit November 2026 antwortet TapTaps Cloud Phigros nicht mehr: **Sync** lädt deinen Spielstand nicht mehr hoch und kann ihn auf einem anderen Gerät nicht mehr zurückholen.",
-    kept: "Dein Spielstand liegt jetzt nur noch im Spiel, auf dem Gerät, auf dem du spielst, wo Android und iOS ihn privat halten. Deinstallierst du das Spiel oder verlierst das Gerät, ist er weg. Phigros++ bewahrt eine Kopie auf phigros.tools auf, die alle mit deinem Profil angemeldeten Geräte teilen.",
+      "TapTaps Cloud synchronisiert Phigros-Spielstände auf Android nicht mehr, auf iPhone und iPad aber weiterhin. Wo dein Spielstand jetzt ist, wie Phigros++ ihn auf phigros.tools aufbewahrt und wie du ihn von jedem Gerät mitnimmst, auch von einem, das du nicht mehr hast.",
+    lost: "Seit November 2026 antwortet TapTaps Cloud Phigros auf Android nicht mehr: **Sync** lädt deinen Spielstand nicht mehr hoch und kann ihn auf einem anderen Gerät nicht mehr zurückholen. Auf iPhone und iPad funktioniert sie weiterhin.",
+    kept: "Auf Android liegt dein Spielstand jetzt nur noch im Spiel, auf dem Gerät, auf dem du spielst, wo das System ihn privat hält. Deinstallierst du das Spiel oder verlierst das Gerät, ist er weg. Phigros++ bewahrt eine Kopie auf phigros.tools auf, auch unter iOS, die alle mit deinem Profil angemeldeten Geräte teilen.",
     rooted: "Auf einem gerooteten Android-Gerät",
   },
   start: {
     description:
-      "Dein Phigros-Spielstand bleibt im Spiel, seit die TapTap-Cloud nicht mehr antwortet. Gib an, wo deiner liegt, um zu sehen, wie phigros.tools ihn in Phigros++ bringt.",
+      "Gib an, wo dein Phigros-Spielstand liegt, um zu sehen, wie du ihn in Phigros++ bringst.",
     cta: "Meinen Spielstand mitnehmen",
     device: "Wo ist das Phigros, auf dem du gespielt hast?",
     android: "Auf einem Android-Handy oder -Tablet",
@@ -752,13 +752,20 @@ export const de = {
       "Mit Root-Zugriff liest Phigros++ den Spielstand von Phigros auf demselben Gerät, und dein Profil bringt ihn dann auf jedes andere Gerät.",
     root1: "Installiere Phigros++ auf diesem Gerät.",
     root2:
-      "Auf seinem ersten Kapitelbildschirm fragt es **Bring your Phigros save over?** Wähle **Copy my save** und erlaube den Root-Zugriff. Phigros++ schließt sich, sobald der Spielstand kopiert ist, öffne es also erneut.",
+      "Wähle auf seinem ersten Kapitelbildschirm **Copy my save** und erlaube den Root-Zugriff. Phigros++ schließt sich, sobald der Spielstand kopiert ist, öffne es also erneut.",
     root3:
       "Öffne **Settings → Profile**, aktiviere **Sync to phigros.tools** und bewahre die 16 angezeigten Wörter auf.",
     root4:
       "Installiere Phigros++ auf einem beliebigen anderen Gerät, ob gerootet oder nicht, wähle **Sign in to my profile** und gib die Wörter ein. Es bietet dir den Spielstand an, den dein erstes Gerät hochgeladen hat.",
-    rootFallback:
-      "Falls das Kopieren auf deinem Gerät nicht klappt, kannst du deinen Spielstand stattdessen nachbauen.",
+    taptapTitle: "TapTap überträgt deinen Spielstand",
+    taptapText:
+      "TapTaps Cloud antwortet Phigros auf iPhone und iPad weiterhin und kann deinen Spielstand daher von Phigros zu Phigros++ bringen.",
+    taptap1:
+      "Öffne in Phigros **Settings → Profile**, melde dich mit TapTap an und tippe auf **Sync Now**. Wenn es fragt, welcher Spielstand bleiben soll, wähle **Local Save**.",
+    taptap2:
+      "Installiere Phigros++, öffne dort **Settings → Profile**, melde dich mit demselben TapTap-Konto an, tippe auf **Sync Now** und wähle **Cloud Save**.",
+    fallback:
+      "Falls das auf deinem Gerät nicht klappt, kannst du deinen Spielstand stattdessen nachbauen.",
     rebuildTitle: "Bau deinen Spielstand hier nach",
     androidText:
       "Android bewahrt den Spielstand von Phigros dort auf, wo nur Root ihn lesen kann, und Phigros++ ist eine eigene App, kann ihn also nicht kopieren. Du kannst ihn auf phigros.tools aus dem nachbauen, was dein Spiel anzeigt, und Phigros++ lädt ihn dann.",

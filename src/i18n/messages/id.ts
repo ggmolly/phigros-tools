@@ -77,7 +77,7 @@ export const id = {
   seo: {
     siteTitle: "Mod Phigros++, multiplayer, papan peringkat, dan konstanta chart",
     siteDescription:
-      "Phigros++ menambahkan replay, room multiplayer, HUD, dan mod Lua ke Phigros, dan menyimpan save kamu di phigros.tools sekarang setelah cloud TapTap tidak ada lagi. Plus papan peringkat RKS, konstanta kesulitan setiap chart, dan penganalisis save.",
+      "Phigros++ menambahkan replay, room multiplayer, HUD, dan mod Lua ke Phigros, dan menyimpan save kamu di phigros.tools. Plus papan peringkat RKS, konstanta kesulitan setiap chart, dan penganalisis save.",
     siteImageAlt:
       "Phigros Tools: mod Phigros++, room multiplayer, papan peringkat RKS, dan konstanta setiap chart",
     chartsImageAlt: "Phigros Tools: konstanta kesulitan setiap chart",
@@ -723,14 +723,14 @@ export const id = {
   cloudSave: {
     title: "Save cloud Phigros tanpa TapTap",
     description:
-      "Cloud TapTap tidak lagi menyinkronkan save Phigros. Lihat di mana save kamu sekarang, bagaimana Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari Android, iPhone, atau perangkat yang sudah tidak kamu punya.",
-    lost: "Sejak November 2026, cloud TapTap tidak lagi menjawab Phigros: **Sync** tidak lagi mengunggah save kamu, dan tidak bisa mengambilnya kembali di perangkat lain.",
-    kept: "Save kamu sekarang hanya ada di dalam game, di perangkat tempat kamu bermain, tempat Android dan iOS menyimpannya secara privat. Hapus game atau kehilangan perangkat, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, dipakai bersama oleh semua perangkat yang masuk ke profilmu.",
+      "Cloud TapTap tidak lagi menyinkronkan save Phigros di Android, tetapi masih berfungsi di iPhone dan iPad. Lihat di mana save kamu sekarang, bagaimana Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari perangkat mana pun, bahkan yang sudah tidak kamu punya.",
+    lost: "Sejak November 2026, cloud TapTap tidak lagi menjawab Phigros di Android: **Sync** tidak lagi mengunggah save kamu, dan tidak bisa mengambilnya kembali di perangkat lain. Di iPhone dan iPad, cloud itu masih berfungsi.",
+    kept: "Di Android, save kamu sekarang hanya ada di dalam game, di perangkat tempat kamu bermain, tempat sistem menyimpannya secara privat. Hapus game atau kehilangan perangkat, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, di iOS juga, dipakai bersama oleh semua perangkat yang masuk ke profilmu.",
     rooted: "Di perangkat Android yang di-root",
   },
   start: {
     description:
-      "Save Phigros kamu tetap berada di dalam game karena cloud TapTap sudah tidak merespons. Beri tahu di mana save kamu berada untuk melihat cara phigros.tools memindahkannya ke Phigros++.",
+      "Beri tahu di mana save Phigros kamu berada untuk melihat cara memindahkannya ke Phigros++.",
     cta: "Pindahkan save saya",
     device: "Di mana Phigros yang kamu mainkan?",
     android: "Di ponsel atau tablet Android",
@@ -745,13 +745,20 @@ export const id = {
       "Dengan akses root, Phigros++ membaca save Phigros di perangkat yang sama, lalu profilmu membawanya ke semua perangkat lain.",
     root1: "Pasang Phigros++ di perangkat itu.",
     root2:
-      "Di layar chapter pertamanya, Phigros++ bertanya **Bring your Phigros save over?** Pilih **Copy my save** dan izinkan akses root. Phigros++ akan tertutup setelah save selesai disalin, jadi buka lagi.",
+      "Di layar chapter pertamanya, pilih **Copy my save** dan izinkan akses root. Phigros++ akan tertutup setelah save selesai disalin, jadi buka lagi.",
     root3:
       "Buka **Pengaturan → Profil**, aktifkan **Sync to phigros.tools**, lalu simpan 16 kata yang ditampilkan.",
     root4:
       "Di perangkat lain mana pun, di-root atau tidak, pasang Phigros++, pilih **Sign in to my profile**, lalu ketik kata-kata itu. Phigros++ akan menawarkan save yang diunggah perangkat pertamamu.",
-    rootFallback:
-      "Kalau penyalinan tidak berhasil di perangkatmu, kamu bisa membangun ulang save kamu sebagai gantinya.",
+    taptapTitle: "TapTap memindahkan save kamu",
+    taptapText:
+      "Cloud TapTap masih menjawab Phigros di iPhone dan iPad, jadi bisa membawa save kamu dari Phigros ke Phigros++.",
+    taptap1:
+      "Di Phigros, buka **Pengaturan → Profil**, masuk dengan TapTap, lalu ketuk **Sync Now**. Kalau ditanya save mana yang disimpan, pilih **Local Save**.",
+    taptap2:
+      "Pasang Phigros++, buka **Pengaturan → Profil** di sana, masuk dengan akun TapTap yang sama, ketuk **Sync Now**, lalu pilih **Cloud Save**.",
+    fallback:
+      "Kalau ini tidak berhasil di perangkatmu, kamu bisa membangun ulang save kamu sebagai gantinya.",
     rebuildTitle: "Bangun ulang save kamu di sini",
     androidText:
       "Android menyimpan save Phigros di tempat yang hanya bisa dibaca root, dan Phigros++ adalah aplikasi terpisah, jadi tidak bisa menyalinnya. Kamu bisa membangunnya ulang di phigros.tools dari apa yang ditampilkan game-mu, lalu Phigros++ memuatnya.",

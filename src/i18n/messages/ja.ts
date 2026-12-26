@@ -77,7 +77,7 @@ export const ja = {
   seo: {
     siteTitle: "Phigros++ の Mod・マルチプレイ・ランキング・譜面定数",
     siteDescription:
-      "Phigros++ は Phigros にリプレイ、マルチプレイのルーム、HUD、Lua Mod を追加し、TapTap のクラウドが終了した今、セーブを phigros.tools に保存します。RKS ランキング、全譜面の難易度定数、セーブ分析もあります。",
+      "Phigros++ は Phigros にリプレイ、マルチプレイのルーム、HUD、Lua Mod を追加し、セーブを phigros.tools に保存します。RKS ランキング、全譜面の難易度定数、セーブ分析もあります。",
     siteImageAlt:
       "Phigros Tools：Phigros++ の Mod、マルチプレイのルーム、RKS ランキング、全譜面の定数",
     chartsImageAlt: "Phigros Tools：全譜面の難易度定数",
@@ -725,14 +725,14 @@ export const ja = {
   cloudSave: {
     title: "TapTap なしの Phigros クラウドセーブ",
     description:
-      "TapTap のクラウドは Phigros のセーブを同期しなくなりました。セーブが今どこにあるか、Phigros++ がそれを phigros.tools にどう保存するか、Android、iPhone、手元にない端末からどう引き継ぐかを説明します。",
-    lost: "2026 年 11 月から TapTap のクラウドは Phigros に応答しません。**同期**はセーブをアップロードせず、別の端末で取り戻すこともできません。",
-    kept: "セーブは今、プレイしている端末のゲームの中にしかなく、Android も iOS もそれを非公開にしています。ゲームをアンインストールしたり端末をなくしたりすると消えてしまいます。Phigros++ は phigros.tools にコピーを保存し、プロフィールにサインインしたすべての端末で共有します。",
+      "TapTap のクラウドは Android では Phigros のセーブを同期しなくなりましたが、iPhone と iPad では今も使えます。セーブが今どこにあるか、Phigros++ がそれを phigros.tools にどう保存するか、手元にない端末も含めてどう引き継ぐかを説明します。",
+    lost: "2026 年 11 月から、Android では TapTap のクラウドが Phigros に応答しません。**同期**はセーブをアップロードせず、別の端末で取り戻すこともできません。iPhone と iPad では今も使えます。",
+    kept: "Android では、セーブは今、プレイしている端末のゲームの中にしかなく、システムがそれを非公開にしています。ゲームをアンインストールしたり端末をなくしたりすると消えてしまいます。Phigros++ は iOS でも phigros.tools にコピーを保存し、プロフィールにサインインしたすべての端末で共有します。",
     rooted: "root 化した Android 端末の場合",
   },
   start: {
     description:
-      "TapTap のクラウドが応答しなくなったため、Phigros のセーブはゲームの中に残ったままです。セーブがどこにあるかを選ぶと、phigros.tools がそれを Phigros++ に移す方法を確認できます。",
+      "Phigros のセーブがどこにあるかを選ぶと、それを Phigros++ に移す方法を確認できます。",
     cta: "セーブを引き継ぐ",
     device: "プレイしていた Phigros はどこにありますか？",
     android: "Android のスマートフォンかタブレット",
@@ -747,12 +747,19 @@ export const ja = {
       "root 権限があれば、Phigros++ は同じデバイスにある Phigros のセーブを読み取り、その後プロフィールがほかのすべてのデバイスへ届けます。",
     root1: "そのデバイスに Phigros++ をインストールします。",
     root2:
-      "最初のチャプター画面で **Bring your Phigros save over?** と尋ねられます。**Copy my save** を選び、root 権限を許可してください。セーブのコピーが終わると Phigros++ は終了するので、もう一度開いてください。",
+      "最初のチャプター画面で **Copy my save** を選び、root 権限を許可してください。セーブのコピーが終わると Phigros++ は終了するので、もう一度開いてください。",
     root3:
       "**Settings → Profile** を開き、**Sync to phigros.tools** をオンにして、表示される 16 語を控えておきます。",
     root4:
       "ほかのデバイスでは、root 化の有無にかかわらず、Phigros++ をインストールして **Sign in to my profile** を選び、その単語を入力します。すると最初のデバイスがアップロードしたセーブを提案します。",
-    rootFallback: "お使いのデバイスでコピーがうまくいかない場合は、代わりにセーブを作り直せます。",
+    taptapTitle: "TapTap でセーブを引き継ぐ",
+    taptapText:
+      "iPhone と iPad では TapTap のクラウドが今も Phigros に応答するため、Phigros から Phigros++ へセーブを移せます。",
+    taptap1:
+      "Phigros で **Settings → Profile** を開き、TapTap でログインして**今すぐ同期**をタップします。どのセーブを残すか聞かれたら、**本端末のデータ**を選びます。",
+    taptap2:
+      "Phigros++ をインストールして **Settings → Profile** を開き、同じ TapTap アカウントでログインし、**今すぐ同期**をタップして**クラウド上のデータ**を選びます。",
+    fallback: "お使いのデバイスでうまくいかない場合は、代わりにセーブを作り直せます。",
     rebuildTitle: "ここでセーブを作り直す",
     androidText:
       "Android は Phigros のセーブを root でしか読めない場所に保存していて、Phigros++ は別のアプリなので、コピーできません。ゲームに表示される内容をもとに phigros.tools でセーブを作り直すと、Phigros++ がそれを読み込みます。",

@@ -61,37 +61,50 @@ export function Question({
 }
 
 export function Outcome({
-  rooted,
+  by,
   title,
   note,
   focusable,
   children,
 }: {
-  rooted: boolean;
+  by: "root" | "taptap" | "rebuild";
   title: string;
   note: ReactNode;
   focusable?: boolean;
   children: ReactNode;
 }) {
   const s = useT().start;
+  const steps = {
+    root: [s.root1, s.root2, s.root3, s.root4],
+    taptap: [s.taptap1, s.taptap2, s.root3, s.root4],
+    rebuild: [s.rebuild1, s.rebuild2, s.rebuild3],
+  }[by];
   return (
     <div className="start-question">
       <h2 tabIndex={focusable ? -1 : undefined}>{title}</h2>
       {children}
       <ol className="guide-steps start-steps">
-        {(rooted ? [s.root1, s.root2, s.root3, s.root4] : [s.rebuild1, s.rebuild2, s.rebuild3]).map(
-          (step) => (
-            <li key={step}>
-              <Rich text={step} />
-            </li>
-          ),
-        )}
+        {steps.map((step) => (
+          <li key={step}>
+            <Rich text={step} />
+          </li>
+        ))}
       </ol>
       <div className="start-next">
         <p className="meta">{note}</p>
-        <Link to={rooted ? "/phigrospp" : "/rebuild"} className="btn start-go">
-          {rooted ? s.install : s.rebuild} <Arrow />
-        </Link>
+        {by === "rebuild" ? (
+          <Link to="/rebuild" className="btn start-go">
+            {s.rebuild} <Arrow />
+          </Link>
+        ) : (
+          <Link
+            to="/phigrospp"
+            search={{ device: by === "taptap" ? "ios" : undefined }}
+            className="btn start-go"
+          >
+            {s.install} <Arrow />
+          </Link>
+        )}
       </div>
     </div>
   );

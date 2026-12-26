@@ -77,7 +77,7 @@ export const it = {
   seo: {
     siteTitle: "Mod di Phigros++, multigiocatore, classifica e costanti dei chart",
     siteDescription:
-      "Phigros++ aggiunge a Phigros replay, stanze multigiocatore, un HUD e mod in Lua, e conserva il tuo salvataggio su phigros.tools ora che il cloud di TapTap non c’è più. In più, la classifica per RKS, la costante di difficoltà di ogni chart e un analizzatore di salvataggi.",
+      "Phigros++ aggiunge a Phigros replay, stanze multigiocatore, un HUD e mod in Lua, e conserva il tuo salvataggio su phigros.tools. In più, la classifica per RKS, la costante di difficoltà di ogni chart e un analizzatore di salvataggi.",
     siteImageAlt:
       "Phigros Tools: mod di Phigros++, stanze multigiocatore, classifica per RKS e la costante di ogni chart",
     chartsImageAlt: "Phigros Tools: la costante di difficoltà di ogni chart",
@@ -727,14 +727,14 @@ export const it = {
   cloudSave: {
     title: "Salvataggio cloud di Phigros senza TapTap",
     description:
-      "Il cloud di TapTap non sincronizza più i salvataggi di Phigros. Scopri dov’è ora il tuo salvataggio, come Phigros++ lo conserva su phigros.tools e come recuperarlo da Android, da un iPhone o da un dispositivo che non hai più.",
-    lost: "Da novembre 2026 il cloud di TapTap non risponde più a Phigros: **Sync** non carica più il tuo salvataggio e non può recuperarlo su un altro dispositivo.",
-    kept: "Il tuo salvataggio ora esiste solo nel gioco, sul dispositivo su cui giochi, dove Android e iOS lo tengono privato. Se disinstalli il gioco o perdi il dispositivo, va perso. Phigros++ ne conserva una copia su phigros.tools, condivisa da tutti i dispositivi collegati al tuo profilo.",
+      "Il cloud di TapTap non sincronizza più i salvataggi di Phigros su Android, ma lo fa ancora su iPhone e iPad. Scopri dov’è ora il tuo salvataggio, come Phigros++ lo conserva su phigros.tools e come recuperarlo da qualsiasi dispositivo, anche uno che non hai più.",
+    lost: "Da novembre 2026 il cloud di TapTap non risponde più a Phigros su Android: **Sync** non carica più il tuo salvataggio e non può recuperarlo su un altro dispositivo. Su iPhone e iPad funziona ancora.",
+    kept: "Su Android il tuo salvataggio ora esiste solo nel gioco, sul dispositivo su cui giochi, dove il sistema lo tiene privato. Se disinstalli il gioco o perdi il dispositivo, va perso. Phigros++ ne conserva una copia su phigros.tools, anche su iOS, condivisa da tutti i dispositivi collegati al tuo profilo.",
     rooted: "Su un dispositivo Android con root",
   },
   start: {
     description:
-      "Il tuo salvataggio di Phigros resta dentro il gioco ora che il cloud di TapTap non risponde più. Indica dove si trova il tuo per vedere come phigros.tools lo porta in Phigros++.",
+      "Indica dove si trova il tuo salvataggio di Phigros per vedere come portarlo in Phigros++.",
     cta: "Trasferisci il mio salvataggio",
     device: "Dove si trova il Phigros su cui hai giocato?",
     android: "Su un telefono o un tablet Android",
@@ -749,13 +749,19 @@ export const it = {
       "Con l’accesso root, Phigros++ legge il salvataggio del Phigros sullo stesso dispositivo, e il tuo profilo lo porta poi su tutti gli altri dispositivi.",
     root1: "Installa Phigros++ su quel dispositivo.",
     root2:
-      "Nella sua prima schermata dei capitoli chiede **Bring your Phigros save over?** Scegli **Copy my save** e consenti l’accesso root. Phigros++ si chiude quando il salvataggio è stato copiato, quindi aprilo di nuovo.",
+      "Nella sua prima schermata dei capitoli, scegli **Copy my save** e consenti l’accesso root. Phigros++ si chiude quando il salvataggio è stato copiato, quindi aprilo di nuovo.",
     root3:
       "Apri **Settings → Profile**, attiva **Sync to phigros.tools** e conserva le 16 parole che compaiono.",
     root4:
       "Su qualsiasi altro dispositivo, con o senza root, installa Phigros++, scegli **Sign in to my profile** e inserisci le parole. Ti propone il salvataggio caricato dal tuo primo dispositivo.",
-    rootFallback:
-      "Se la copia non funziona sul tuo dispositivo, puoi invece ricostruire il tuo salvataggio.",
+    taptapTitle: "TapTap trasferisce il tuo salvataggio",
+    taptapText:
+      "Il cloud di TapTap risponde ancora a Phigros su iPhone e iPad, quindi può portare il tuo salvataggio da Phigros a Phigros++.",
+    taptap1:
+      "In Phigros apri **Settings → Profile**, accedi con TapTap e tocca **Sync Now**. Se chiede quale salvataggio tenere, scegli **Local Save**.",
+    taptap2:
+      "Installa Phigros++, apri lì **Settings → Profile**, accedi con lo stesso account TapTap, tocca **Sync Now** e scegli **Cloud Save**.",
+    fallback: "Se non funziona sul tuo dispositivo, puoi invece ricostruire il tuo salvataggio.",
     rebuildTitle: "Ricostruisci qui il tuo salvataggio",
     androidText:
       "Android tiene il salvataggio di Phigros dove solo root può leggerlo, e Phigros++ è un’app separata, quindi non può copiarlo. Puoi ricostruirlo su phigros.tools a partire da ciò che mostra il tuo gioco, e Phigros++ poi lo carica.",

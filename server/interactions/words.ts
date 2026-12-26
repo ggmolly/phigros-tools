@@ -96,7 +96,7 @@ export const WORDS = {
     hiddenFavourites: "This player keeps their favourites to themselves.",
     serverOnly: "Use this in a server.",
     noTips: "No tip yet.",
-    help: "[phigros.tools](<https://phigros.tools>) on Discord: your Phigros scores, replays and rankings, kept by Phigros++ now that TapTap's cloud is gone.\n/link ties your profile to Discord, then /b30, /profile, /suggest and /heatmap are about you. Every command also takes a player's name.",
+    help: "[phigros.tools](<https://phigros.tools>) on Discord: your Phigros scores, replays and rankings, kept by Phigros++.\n/link ties your profile to Discord, then /b30, /profile, /suggest and /heatmap are about you. Every command also takes a player's name.",
     about: (build: string, players: string) => `Build ${build}, ${players} players.`,
     rooms: "Open rooms",
     room: (players: number, state: string) =>

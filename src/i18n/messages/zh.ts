@@ -77,7 +77,7 @@ export const zh = {
   seo: {
     siteTitle: "Phigros++ 模组、多人游戏、排行榜与谱面定数",
     siteDescription:
-      "Phigros++ 为 Phigros 加入回放、多人房间、HUD 和 Lua 模组，并在 TapTap 云存档停止服务后把你的存档保存在 phigros.tools 上。另有 RKS 排行榜、每张谱面的定数和存档分析。",
+      "Phigros++ 为 Phigros 加入回放、多人房间、HUD 和 Lua 模组，并把你的存档保存在 phigros.tools 上。另有 RKS 排行榜、每张谱面的定数和存档分析。",
     siteImageAlt: "Phigros Tools：Phigros++ 模组、多人房间、RKS 排行榜与全部谱面定数",
     chartsImageAlt: "Phigros Tools：全部谱面定数",
     chartsTitle: "谱面与定数列表",
@@ -691,14 +691,13 @@ export const zh = {
   cloudSave: {
     title: "没有 TapTap 的 Phigros 云存档",
     description:
-      "TapTap 云已不再同步 Phigros 存档。了解你的存档现在在哪里、Phigros++ 如何把它保存在 phigros.tools 上，以及如何从 Android、iPhone 或已不在手边的设备把它带过来。",
-    lost: "自 2026 年 11 月起，TapTap 云不再响应 Phigros：**同步**既不会上传你的存档，也无法在其他设备上取回它。",
-    kept: "你的存档现在只存在于游戏中，也就是你玩的那台设备上，Android 和 iOS 都把它设为私有。卸载游戏或丢失设备，存档就没了。Phigros++ 会在 phigros.tools 上保留一份副本，登录你资料的所有设备共享这份存档。",
+      "TapTap 云在 Android 上已不再同步 Phigros 存档，但在 iPhone 和 iPad 上仍然可用。了解你的存档现在在哪里、Phigros++ 如何把它保存在 phigros.tools 上，以及如何从任何设备（包括已不在手边的设备）把它带过来。",
+    lost: "自 2026 年 11 月起，TapTap 云在 Android 上不再响应 Phigros：**同步**既不会上传你的存档，也无法在其他设备上取回它。在 iPhone 和 iPad 上，它仍然可用。",
+    kept: "在 Android 上，你的存档现在只存在于游戏中，也就是你玩的那台设备上，系统把它设为私有。卸载游戏或丢失设备，存档就没了。Phigros++ 会在 phigros.tools 上保留一份副本，iOS 上也是如此，登录你资料的所有设备共享这份存档。",
     rooted: "在已 root 的 Android 设备上",
   },
   start: {
-    description:
-      "TapTap 云已不再响应，你的 Phigros 存档现在只留在游戏里。选择你的存档所在的位置，即可了解 phigros.tools 如何把它转入 Phigros++。",
+    description: "选择你的 Phigros 存档所在的位置，即可了解如何把它转入 Phigros++。",
     cta: "迁移我的存档",
     device: "你游玩的 Phigros 在哪里？",
     android: "在 Android 手机或平板上",
@@ -713,11 +712,18 @@ export const zh = {
       "有了 root 权限，Phigros++ 就能读取同一台设备上 Phigros 的存档，之后你的资料会把它带到其他每一台设备。",
     root1: "在那台设备上安装 Phigros++。",
     root2:
-      "它会在第一次显示章节界面时询问 **Bring your Phigros save over?**，此时选择 **Copy my save** 并允许 root 权限。存档复制完成后 Phigros++ 会关闭，请重新打开它。",
+      "在它第一次显示章节界面时，选择 **Copy my save** 并允许 root 权限。存档复制完成后 Phigros++ 会关闭，请重新打开它。",
     root3: "打开**设置 → 个人资料**，开启 **Sync to phigros.tools**，并保管好它显示的 16 个单词。",
     root4:
       "在其他任何设备上，无论是否已 root，安装 Phigros++，选择 **Sign in to my profile** 并输入这些单词。它会提供你第一台设备上传的存档。",
-    rootFallback: "如果复制在你的设备上行不通，你可以改为重建存档。",
+    taptapTitle: "用 TapTap 迁移你的存档",
+    taptapText:
+      "TapTap 云在 iPhone 和 iPad 上仍然响应 Phigros，因此可以把你的存档从 Phigros 带到 Phigros++。",
+    taptap1:
+      "在 Phigros 中打开**设置 → 个人资料**，用 TapTap 登录并点击**立即同步**。如果询问保留哪个存档，选择**本地存档**。",
+    taptap2:
+      "安装 Phigros++，在其中打开**设置 → 个人资料**，用同一个 TapTap 账号登录，点击**立即同步**并选择**云端存档**。",
+    fallback: "如果这在你的设备上行不通，你可以改为重建存档。",
     rebuildTitle: "在这里重建你的存档",
     androidText:
       "Android 把 Phigros 的存档放在只有 root 才能读取的位置，而 Phigros++ 是独立的应用，所以无法复制它。你可以根据游戏中显示的内容在 phigros.tools 上重建存档，之后 Phigros++ 会载入它。",

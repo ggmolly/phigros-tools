@@ -41,19 +41,20 @@ function CloudSavePage() {
         </div>
       </section>
       <section className="panel start">
-        <Outcome rooted title={c.rooted} note={s.rootFallback}>
+        <Outcome by="taptap" title={s.ios} note={s.fallback}>
+          <p className="meta">{s.taptapText}</p>
+        </Outcome>
+      </section>
+      <section className="panel start">
+        <Outcome by="root" title={c.rooted} note={s.fallback}>
           <p className="meta">{s.rootText}</p>
         </Outcome>
       </section>
       <section className="panel start">
-        <Outcome rooted={false} title={s.rebuildTitle} note={s.declared}>
-          {(["android", "ios", "gone"] as const).map((device) => (
+        <Outcome by="rebuild" title={s.rebuildTitle} note={s.declared}>
+          {(["android", "gone"] as const).map((device) => (
             <p key={device} className="meta">
-              <strong>{s[device]}.</strong>{" "}
-              <Rich
-                text={s[`${device}Text`]}
-                href={device === "ios" ? "/phigrospp?device=ios" : undefined}
-              />
+              <strong>{s[device]}.</strong> {s[`${device}Text`]}
             </p>
           ))}
         </Outcome>

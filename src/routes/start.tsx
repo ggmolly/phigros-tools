@@ -7,13 +7,15 @@ import { Rich, useT } from "../i18n";
 import { headT, pageHead } from "../seo";
 
 const DEVICES = ["android", "ios", "gone"] as const;
-type Answers = { device?: (typeof DEVICES)[number]; root?: boolean };
+// taptap is false for a player its cloud didn't work for
+type Answers = { device?: (typeof DEVICES)[number]; root?: boolean; taptap?: false };
 
 export const Route = createFileRoute("/start")({
   // the answers are the address, so what a player is told can be linked
   validateSearch: (search): Answers => ({
     device: DEVICES.find((device) => device === search.device),
     root: typeof search.root === "boolean" ? search.root : undefined,
+    taptap: search.taptap === false ? false : undefined,
   }),
   head: ({ match }) => {
     const { locale, t } = headT(match);
@@ -30,10 +32,12 @@ export const Route = createFileRoute("/start")({
 function StartPage() {
   const t = useT();
   const s = t.start;
-  const { device, root } = Route.useSearch();
+  const { device, root, taptap } = Route.useSearch();
   // root only changes what an Android device can do: Phigros++ copies the save of Phigros there
   const asksRoot = device === "android";
-  const rooted = asksRoot && root;
+  // TapTap's cloud only answers the game on iOS
+  const by =
+    asksRoot && root ? "root" : device === "ios" && taptap !== false ? "taptap" : "rebuild";
   const answered = device && (!asksRoot || root !== undefined);
   // an answer brings what follows it: the next question or the outcome takes the focus the answered tile had
   const form = useRef<HTMLElement>(null);
@@ -42,7 +46,7 @@ function StartPage() {
   useEffect(() => {
     if (loaded.current) form.current?.querySelector<HTMLElement>("h2")?.focus();
     loaded.current = true;
-  }, [device, root]);
+  }, [device, root, taptap]);
   return (
     <Page className="ppp-page">
       <section className="panel start" ref={form}>
@@ -79,27 +83,27 @@ function StartPage() {
           )}
           {answered && (
             <Outcome
-              rooted={!!rooted}
+              by={by}
               focusable
-              title={rooted ? s.rootTitle : s.rebuildTitle}
+              title={s[`${by}Title`]}
               note={
-                rooted ? (
+                by === "rebuild" ? (
+                  s.declared
+                ) : (
                   <Link
                     to="/start"
-                    search={{ device, root: false }}
+                    search={by === "root" ? { device, root: false } : { device, taptap: false }}
                     resetScroll={false}
                     className="text-link"
                   >
-                    {s.rootFallback}
+                    {s.fallback}
                   </Link>
-                ) : (
-                  s.declared
                 )
               }
             >
               <p className="meta">
                 <Rich
-                  text={rooted ? s.rootText : s[`${device}Text`]}
+                  text={by === "rebuild" ? s[`${device}Text`] : s[`${by}Text`]}
                   href={device === "ios" ? "/phigrospp?device=ios" : undefined}
                 />
               </p>

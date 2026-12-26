@@ -77,7 +77,7 @@ export const ms = {
   seo: {
     siteTitle: "Mod Phigros++, berbilang pemain, papan pendahulu dan pemalar carta",
     siteDescription:
-      "Phigros++ menambah main semula, bilik berbilang pemain, HUD dan mod Lua kepada Phigros, dan menyimpan save anda di phigros.tools kini setelah awan TapTap tiada lagi. Serta papan pendahulu RKS, pemalar kesukaran setiap carta dan penganalisis save.",
+      "Phigros++ menambah main semula, bilik berbilang pemain, HUD dan mod Lua kepada Phigros, dan menyimpan save anda di phigros.tools. Serta papan pendahulu RKS, pemalar kesukaran setiap carta dan penganalisis save.",
     siteImageAlt:
       "Phigros Tools: mod Phigros++, bilik berbilang pemain, papan pendahulu RKS dan pemalar setiap carta",
     chartsImageAlt: "Phigros Tools: pemalar kesukaran setiap chart",
@@ -727,14 +727,14 @@ export const ms = {
   cloudSave: {
     title: "Save awan Phigros tanpa TapTap",
     description:
-      "Awan TapTap tidak lagi menyegerakkan save Phigros. Lihat di mana save anda sekarang, cara Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari Android, iPhone atau peranti yang anda tiada lagi.",
-    lost: "Sejak November 2026, awan TapTap tidak lagi menjawab Phigros: **Sync** tidak lagi memuat naik save anda, dan tidak boleh mendapatkannya semula pada peranti lain.",
-    kept: "Save anda kini hanya ada dalam permainan, pada peranti tempat anda bermain, di mana Android dan iOS menyimpannya secara peribadi. Nyahpasang permainan atau hilang peranti, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, dikongsi oleh setiap peranti yang log masuk ke profil anda.",
+      "Awan TapTap tidak lagi menyegerakkan save Phigros pada Android, tetapi masih berfungsi pada iPhone dan iPad. Lihat di mana save anda sekarang, cara Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari mana-mana peranti, walaupun yang anda tiada lagi.",
+    lost: "Sejak November 2026, awan TapTap tidak lagi menjawab Phigros pada Android: **Sync** tidak lagi memuat naik save anda, dan tidak boleh mendapatkannya semula pada peranti lain. Pada iPhone dan iPad, ia masih berfungsi.",
+    kept: "Pada Android, save anda kini hanya ada dalam permainan, pada peranti tempat anda bermain, di mana sistem menyimpannya secara peribadi. Nyahpasang permainan atau hilang peranti, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, pada iOS juga, dikongsi oleh setiap peranti yang log masuk ke profil anda.",
     rooted: "Pada peranti Android yang di-root",
   },
   start: {
     description:
-      "Save Phigros anda kekal di dalam permainan kerana awan TapTap tidak lagi menjawab. Nyatakan di mana save anda berada untuk melihat cara phigros.tools membawanya ke dalam Phigros++.",
+      "Nyatakan di mana save Phigros anda berada untuk melihat cara membawanya ke dalam Phigros++.",
     cta: "Bawa save saya",
     device: "Di manakah Phigros yang anda mainkan?",
     android: "Pada telefon atau tablet Android",
@@ -749,13 +749,20 @@ export const ms = {
       "Dengan akses root, Phigros++ membaca save Phigros pada peranti yang sama, dan profil anda kemudian membawanya ke setiap peranti lain.",
     root1: "Pasang Phigros++ pada peranti itu.",
     root2:
-      "Pada skrin bab pertamanya, ia bertanya **Bring your Phigros save over?** Pilih **Copy my save** dan benarkan akses root. Phigros++ ditutup sebaik sahaja save disalin, jadi bukanya semula.",
+      "Pada skrin bab pertamanya, pilih **Copy my save** dan benarkan akses root. Phigros++ ditutup sebaik sahaja save disalin, jadi bukanya semula.",
     root3:
       "Buka **Tetapan → Profil**, hidupkan **Sync to phigros.tools** dan simpan 16 perkataan yang dipaparkan.",
     root4:
       "Pada mana-mana peranti lain, di-root atau tidak, pasang Phigros++, pilih **Sign in to my profile** dan taip perkataan itu. Ia menawarkan save yang dimuat naik oleh peranti pertama anda.",
-    rootFallback:
-      "Jika penyalinan tidak berjaya pada peranti anda, anda boleh membina semula save anda sebagai gantinya.",
+    taptapTitle: "TapTap memindahkan save anda",
+    taptapText:
+      "Awan TapTap masih menjawab Phigros pada iPhone dan iPad, jadi ia boleh membawa save anda dari Phigros ke Phigros++.",
+    taptap1:
+      "Dalam Phigros, buka **Tetapan → Profil**, log masuk dengan TapTap dan ketik **Sync Now**. Jika ia bertanya save mana yang hendak disimpan, pilih **Local Save**.",
+    taptap2:
+      "Pasang Phigros++, buka **Tetapan → Profil** di sana, log masuk dengan akaun TapTap yang sama, ketik **Sync Now** dan pilih **Cloud Save**.",
+    fallback:
+      "Jika ini tidak berjaya pada peranti anda, anda boleh membina semula save anda sebagai gantinya.",
     rebuildTitle: "Bina semula save anda di sini",
     androidText:
       "Android menyimpan save Phigros di tempat yang hanya boleh dibaca oleh root, dan Phigros++ ialah aplikasi berasingan, jadi ia tidak dapat menyalinnya. Anda boleh membinanya semula di phigros.tools daripada apa yang dipaparkan oleh permainan anda, dan Phigros++ kemudian memuatkannya.",
