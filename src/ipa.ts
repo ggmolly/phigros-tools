@@ -66,6 +66,9 @@ const DISCORD = "Frameworks/libdiscord_partner_sdk.dylib";
 // the application of phigros.tools' bot: the discord app comes back to the game with discord-<id>: once the player
 // linked their account to it, and the sdk asks ios whether that app is installed with discord:
 const DISCORD_APP = "1581744158765220013";
+// the game's client id on TapTap, whose sdk ends a login by opening tt<id>:. the game claims that too when both are
+// installed, so phigros++ comes back with pp<id>: instead
+const TAPTAP_APP = "rAK3FfdieFob2Nn8Am";
 // the store's data and the account that bought the game. each bundle's _CodeSignature/ and SC_Info/ (its encryption
 // info) go too
 const DROPPED = [
@@ -635,6 +638,20 @@ export async function hookable(ipa: Blob, packed: Bytes) {
   return found.map(([, name]) => name);
 }
 
+// TapTap's sdk makes the urls it comes back with from "tt%@" and "tt%@://login...": they start with pp instead
+function comeBack(data: Bytes, { segments }: Macho) {
+  const { offset, size } = segments[0].sections.find(({ name }) => name === "__cstring")!;
+  const strings = data.subarray(offset, offset + size);
+  const format = encoded("\0tt%@");
+  let found = 0;
+  for (let at = strings.indexOf(format[1]); at > 0; at = strings.indexOf(format[1], at + 1)) {
+    if (!format.every((byte, i) => strings[at - 1 + i] === byte)) continue;
+    strings.set(encoded("pp"), at);
+    found++;
+  }
+  if (!found) throw new Error("TapTap's login isn't where it's expected in UnityFramework");
+}
+
 // discord's sdk binds CMCopyDictionaryOfAttachments to libswiftCoreMedia, which older ios (16) doesn't give it from,
 // so dlopen fails: its lazy bind looks it up in every loaded image instead (BIND_SPECIAL_DYLIB_FLAT_LOOKUP), CoreMedia
 function rebound(sdk: Bytes): Bytes {
@@ -679,6 +696,7 @@ export async function patch(
   const { cryptid, segments } = binary;
   await tell(`UnityFramework: ${unity.length} bytes, cryptid ${cryptid}`, { cryptid, segments });
   if (cryptid) throw new Error("the IPA is encrypted, only a decrypted one can be patched");
+  comeBack(unity, binary);
   loadLibrary(unity, binary);
   await tell(`LC_LOAD_DYLIB @executable_path/${LIB} at ${hex(binary.end)}`, { load: binary.end });
 
@@ -706,18 +724,18 @@ export async function patch(
   Object.assign(info, INFO);
   delete info.UISupportedDevices;
   info.CFBundleURLTypes = [
-    ...((info.CFBundleURLTypes as Plist[] | undefined) ?? []),
     {
       CFBundleURLName: "Phigros++",
-      CFBundleURLSchemes: ["phigrospp", ...(discord ? [`discord-${DISCORD_APP}`] : [])],
+      CFBundleURLSchemes: [
+        "phigrospp",
+        `pp${TAPTAP_APP}`,
+        ...(discord ? [`discord-${DISCORD_APP}`] : []),
+      ],
     },
   ];
-  if (discord) {
-    info.LSApplicationQueriesSchemes = [
-      ...((info.LSApplicationQueriesSchemes as Plist[] | undefined) ?? []),
-      "discord",
-    ];
-  }
+  // without the game's own (tapsdk, tapiosdk) TapTap's sdk doesn't see its app, which only knows the game: it logs in
+  // on a page inside phigros++
+  info.LSApplicationQueriesSchemes = discord ? ["discord"] : [];
   for (const [key, icons] of Object.entries(artwork ? ICON_FILES : {}))
     info[key] = { CFBundlePrimaryIcon: { CFBundleIconFiles: icons } };
 
