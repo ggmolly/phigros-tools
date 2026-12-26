@@ -3,7 +3,7 @@ import { catalogSong } from "../catalog";
 import { totalOf } from "../coo";
 import { useFormat, useT } from "../i18n";
 import type { PlayerName } from "../plays";
-import type { Match, RoomChart, RoomView, Standing } from "../rooms";
+import { byRank, type Match, type RoomChart, type RoomView, type Standing } from "../rooms";
 import { Modifiers } from "./modifiers";
 import { ChartName, Watch } from "./player";
 import { Place, PlayerTag, PlayStatusLabel } from "./plays";
@@ -128,9 +128,8 @@ export function Lobby({
 }) {
   const t = useT();
   const picks = room.playing && onFollow;
-  const players = room.playing
-    ? room.players.toSorted((a, b) => totalOf(b.score, b.mods) - totalOf(a.score, a.mods))
-    : room.players;
+  const players =
+    room.playing && room.chart ? room.players.toSorted(byRank(room.chart.song)) : room.players;
   const rows = useSlide(players.map((seat) => seat.player.id).join());
   return (
     <section className="panel room-live">
@@ -159,7 +158,7 @@ export function Lobby({
         <tbody ref={rows}>
           {players.map((seat, index) => {
             const host = seat.player.id === room.host;
-            // in the match, or out of it with the score they left it with
+            // in the match, or done with it
             const scored = seat.playing || seat.score > 0;
             const out = seat.watching
               ? t.rooms.spectating

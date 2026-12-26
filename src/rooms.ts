@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { catalogSong, constantOf } from "./catalog";
+import { multiplierOf } from "./coo";
 import { game } from "./game";
+import { chartRks } from "./metrics";
 import { api, type Page, type PlayerName } from "./plays";
 
 export const ROOM_PLAYERS = 8;
@@ -28,7 +31,6 @@ interface RoomResult {
   miss: number;
 }
 
-// ranked by the total its modifiers give the score, then by accuracy
 export interface MatchPlay extends RoomResult {
   player: PlayerName;
   rank: number;
@@ -62,6 +64,22 @@ export interface RoomPlayer {
   score: number;
   accuracy: number;
   combo: number;
+}
+
+type Ranked = Pick<RoomPlayer, "level" | "mods" | "score" | "accuracy">;
+
+// best first, as the game ranks a room (its mods/multiplayer/init.lua): by RKS, then by accuracy (all there is on a
+// fan chart or under 70%), both times the modifiers' multiplier, then by score
+export function byRank(song: string) {
+  const known = catalogSong(song);
+  const keys = ({ level, mods, score, accuracy }: Ranked) => {
+    const constant = (known && constantOf(known, level)) ?? 0;
+    return [chartRks(accuracy, constant), accuracy, score].map((key) => key * multiplierOf(mods));
+  };
+  return (a: Ranked, b: Ranked) => {
+    const theirs = keys(a);
+    return keys(b).reduce((order, key, index) => order || key - theirs[index]!, 0);
+  };
 }
 
 // the site only sees rooms without a password
