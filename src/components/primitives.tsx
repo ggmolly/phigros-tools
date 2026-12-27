@@ -8,7 +8,7 @@ import {
 import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
-import { ROLE_TAGS, type Role } from "../roles";
+import { ROLE_TAGS, ROLES, type Role } from "../roles";
 import { COPIED_NOTE, shareLink } from "../share";
 
 // toLocaleDateString rejects timeStyle, so the time is asked for field by field
@@ -197,9 +197,13 @@ export function RoleTags({ roles }: { roles?: Role[] }) {
   if (!roles?.length) return null;
   return (
     <span className="role-tags">
-      {roles.map((role) => (
-        <span key={role} className={`role-tag role-${role}`}>
-          {ROLE_TAGS[role]}
+      {ROLES.filter((role) => roles.includes(role)).map((role) => (
+        <span
+          key={role}
+          className="role-tag"
+          style={{ "--role": ROLE_TAGS[role].colour } as CSSProperties}
+        >
+          {ROLE_TAGS[role].label}
         </span>
       ))}
     </span>

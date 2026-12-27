@@ -73,7 +73,9 @@
   font-weight: 600;
   line-height: 1.4;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+}
+.role-tag::before {
+  background: var(--role);
 }
 /* On a profile they rest on the RKS tag's top edge, larger. */
 .hero-rks .role-tags {
@@ -125,12 +127,8 @@
 .challenge-blue::before {
   background: var(--hd);
 }
-.role-admin::before,
 .challenge-red::before {
   background: var(--in);
-}
-.role-supporter::before {
-  background: #d63384;
 }
 .challenge-gold::before {
   background: #f2c65a;
