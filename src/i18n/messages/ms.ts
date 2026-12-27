@@ -337,7 +337,7 @@ export const ms = {
       verified: "Kami telah menyemak permainan ini dan ia konsisten.",
       imported: "Dihantar oleh permainan pemain, tanpa main semula sebagai bukti.",
       declared:
-        "Ditaip oleh pemain untuk membina semula simpanannya, dan tidak masuk kedudukan sehingga satu sesi main dalam permainan menyamai atau mengatasinya.",
+        "Ditaip atau diimport oleh pemain untuk membina semula simpanannya, dan tidak masuk kedudukan sehingga satu sesi main dalam permainan menyamai atau mengatasinya.",
       pending:
         "Belum disemak. Selepas kemas kini permainan, ia menunggu sehingga phigros.tools mengenali versi baharu.",
       unverified: "Memainkan semula sentuhan tidak memberi keputusan yang direkodkan.",
@@ -773,11 +773,11 @@ export const ms = {
       "Jika ini tidak berjaya pada peranti anda, anda boleh membina semula save anda sebagai gantinya.",
     rebuildTitle: "Bina semula save anda di sini",
     androidText:
-      "Android menyimpan save Phigros di tempat yang hanya boleh dibaca oleh root, dan Phigros++ ialah aplikasi berasingan, jadi ia tidak dapat menyalinnya. Anda boleh membinanya semula di phigros.tools daripada apa yang dipaparkan oleh permainan anda, dan Phigros++ kemudian memuatkannya.",
+      "Android menyimpan save Phigros di tempat yang hanya boleh dibaca oleh root, dan Phigros++ ialah aplikasi berasingan, jadi ia tidak dapat menyalinnya. Anda boleh membinanya semula di phigros.tools, secara manual daripada apa yang dipaparkan oleh permainan anda atau dengan eksport PhiBot, dan Phigros++ kemudian memuatkannya.",
     iosText:
-      "iOS menyimpan save Phigros di tempat yang hanya boleh dibaca oleh permainan itu, dan Phigros++ ialah app berasingan, jadi ia tidak boleh menyalinnya. Anda boleh membina semula save di phigros.tools daripada apa yang dipaparkan permainan, dan Phigros++ memuatkannya sebaik sahaja anda **memasangnya pada iPhone atau iPad anda**.",
+      "iOS menyimpan save Phigros di tempat yang hanya boleh dibaca oleh permainan itu, dan Phigros++ ialah app berasingan, jadi ia tidak boleh menyalinnya. Anda boleh membina semula save di phigros.tools, secara manual daripada apa yang dipaparkan permainan atau dengan eksport PhiBot, dan Phigros++ memuatkannya sebaik sahaja anda **memasangnya pada iPhone atau iPad anda**.",
     goneText:
-      "Save itu hilang bersama peranti, tetapi skor anda tidak jika anda mengingatinya atau menyimpan tangkapan skrin. Anda boleh membina semula save itu di phigros.tools, dan Phigros++ kemudian memuatkannya. Jika anda menyegerakkannya dengan akaun TapTap China, log masuk sahaja dengan akaun itu dalam Phigros++ untuk mendapatkannya semula.",
+      "Save itu hilang bersama peranti, tetapi skor anda tidak jika anda mengingatinya, menyimpan tangkapan skrin atau mengeksportnya dengan PhiBot. Anda boleh membina semula save itu di phigros.tools, dan Phigros++ kemudian memuatkannya. Jika anda menyegerakkannya dengan akaun TapTap China, log masuk sahaja dengan akaun itu dalam Phigros++ untuk mendapatkannya semula.",
     rebuild1:
       "Taip skor anda, atau bawa masuk daripada TapTap, PhiBot atau PSL, kemudian pilih avatar, pangkat Mod Cabaran dan apa yang telah anda buka kunci.",
     rebuild2:
@@ -819,7 +819,7 @@ export const ms = {
   rebuild: {
     title: "Bina Semula Save Anda",
     description:
-      "Taip skor yang dipaparkan oleh permainan anda, bermula dengan chart terbaik anda: 27 chart terbaik dan 3 chart Phi terbaik membentuk RKS anda, jadi ia sepadan dengan RKS dalam permainan sebaik sahaja semuanya diisi.",
+      "Taip skor yang dipaparkan oleh permainan anda, atau bawa masuk daripada eksport PhiBot. Mulakan dengan chart terbaik anda: 27 chart terbaik dan 3 chart Phi terbaik membentuk RKS anda, jadi ia sepadan dengan RKS dalam permainan sebaik sahaja semuanya diisi.",
     editing:
       "Ini bermula daripada save dalam profil anda. Menghantarnya akan menggantikan save pada peranti anda sebaik sahaja anda menerimanya dalam permainan.",
     charts: "Chart",

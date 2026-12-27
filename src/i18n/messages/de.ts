@@ -336,7 +336,7 @@ export const de = {
       verified: "Wir haben dieses Spiel geprüft und es ist stimmig.",
       imported: "Vom Spiel des Spielers gesendet, ohne Wiederholung als Beleg.",
       declared:
-        "Vom Spieler eingetippt, um seinen Spielstand wiederherzustellen, und erst gewertet, wenn ein Durchgang im Spiel ihn erreicht oder übertrifft.",
+        "Vom Spieler eingetippt oder importiert, um seinen Spielstand wiederherzustellen, und erst gewertet, wenn ein Durchgang im Spiel ihn erreicht oder übertrifft.",
       pending:
         "Noch nicht geprüft. Nach einem Spielupdate wartet es, bis phigros.tools die neue Version kennt.",
       unverified: "Die Berührungen erneut abgespielt ergeben nicht das gespeicherte Ergebnis.",
@@ -777,11 +777,11 @@ export const de = {
       "Falls das auf deinem Gerät nicht klappt, kannst du deinen Spielstand stattdessen nachbauen.",
     rebuildTitle: "Bau deinen Spielstand hier nach",
     androidText:
-      "Android bewahrt den Spielstand von Phigros dort auf, wo nur Root ihn lesen kann, und Phigros++ ist eine eigene App, kann ihn also nicht kopieren. Du kannst ihn auf phigros.tools aus dem nachbauen, was dein Spiel anzeigt, und Phigros++ lädt ihn dann.",
+      "Android bewahrt den Spielstand von Phigros dort auf, wo nur Root ihn lesen kann, und Phigros++ ist eine eigene App, kann ihn also nicht kopieren. Du kannst ihn auf phigros.tools von Hand aus dem nachbauen, was dein Spiel anzeigt, oder mit einem PhiBot-Export, und Phigros++ lädt ihn dann.",
     iosText:
-      "iOS bewahrt den Spielstand von Phigros dort auf, wo nur das Spiel ihn lesen kann, und Phigros++ ist eine eigene App, also kann es ihn nicht kopieren. Du kannst ihn auf phigros.tools aus dem nachbauen, was dein Spiel anzeigt, und Phigros++ lädt ihn dann, sobald du es **auf deinem iPhone oder iPad** hast.",
+      "iOS bewahrt den Spielstand von Phigros dort auf, wo nur das Spiel ihn lesen kann, und Phigros++ ist eine eigene App, also kann es ihn nicht kopieren. Du kannst ihn auf phigros.tools von Hand aus dem nachbauen, was dein Spiel anzeigt, oder mit einem PhiBot-Export, und Phigros++ lädt ihn dann, sobald du es **auf deinem iPhone oder iPad** hast.",
     goneText:
-      "Der Spielstand ist mit dem Gerät verschwunden, deine Scores aber nicht, wenn du sie noch weißt oder Screenshots aufbewahrt hast. Du kannst den Spielstand auf phigros.tools nachbauen, und Phigros++ lädt ihn dann. Hast du ihn mit einem chinesischen TapTap-Konto synchronisiert, melde dich stattdessen in Phigros++ mit diesem Konto an, um ihn zurückzuholen.",
+      "Der Spielstand ist mit dem Gerät verschwunden, deine Scores aber nicht, wenn du sie noch weißt, Screenshots aufbewahrt oder sie mit PhiBot exportiert hast. Du kannst den Spielstand auf phigros.tools nachbauen, und Phigros++ lädt ihn dann. Hast du ihn mit einem chinesischen TapTap-Konto synchronisiert, melde dich stattdessen in Phigros++ mit diesem Konto an, um ihn zurückzuholen.",
     rebuild1:
       "Tippe deine Scores ein oder übernimm sie aus TapTap, PhiBot oder PSL, und wähle dann deinen Avatar, deinen Rang im Challenge-Modus und was du freigeschaltet hattest.",
     rebuild2:
@@ -823,7 +823,7 @@ export const de = {
   rebuild: {
     title: "Spielstand nachbauen",
     description:
-      "Tippe die Scores ein, die dein Spiel anzeigt, und beginne mit deinen besten Charts: Die 27 besten und die 3 besten Phi ergeben deinen RKS, er stimmt also mit dem des Spiels überein, sobald sie eingetragen sind.",
+      "Tippe die Scores ein, die dein Spiel anzeigt, oder übernimm sie aus einem PhiBot-Export. Beginne mit deinen besten Charts: Die 27 besten und die 3 besten Phi ergeben deinen RKS, er stimmt also mit dem des Spiels überein, sobald sie eingetragen sind.",
     editing:
       "Ausgangspunkt ist der Spielstand deines Profils. Wenn du ihn sendest, ersetzt er den Spielstand auf deinem Gerät, sobald du ihn im Spiel annimmst.",
     charts: "Charts",

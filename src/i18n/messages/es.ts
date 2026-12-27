@@ -334,7 +334,7 @@ export const es = {
       verified: "Comprobamos esta partida y es coherente.",
       imported: "Enviado por el juego del jugador, sin repetición que lo demuestre.",
       declared:
-        "Escrito por el jugador para reconstruir su partida guardada, y sin clasificar hasta que una partida del juego lo iguale o lo supere.",
+        "Escrito o importado por el jugador para reconstruir su partida guardada, y sin clasificar hasta que una partida del juego lo iguale o lo supere.",
       pending:
         "Aún no se ha comprobado. Tras una actualización del juego, espera a que phigros.tools conozca la nueva versión.",
       unverified: "Volver a reproducir los toques no da el resultado registrado.",
@@ -768,11 +768,11 @@ export const es = {
     fallback: "Si esto no funciona en tu dispositivo, puedes reconstruir tu partida en su lugar.",
     rebuildTitle: "Reconstruye tu partida aquí",
     androidText:
-      "Android guarda la partida de Phigros donde solo root puede leerla, y Phigros++ es una app aparte, así que no puede copiarla. Puedes reconstruirla en phigros.tools a partir de lo que muestra tu juego, y después Phigros++ la carga.",
+      "Android guarda la partida de Phigros donde solo root puede leerla, y Phigros++ es una app aparte, así que no puede copiarla. Puedes reconstruirla en phigros.tools, a mano a partir de lo que muestra tu juego o con una exportación de PhiBot, y después Phigros++ la carga.",
     iosText:
-      "iOS guarda la partida de Phigros donde solo el juego puede leerla, y Phigros++ es una app aparte, así que no puede copiarla. Puedes reconstruirla en phigros.tools a partir de lo que muestra tu juego, y Phigros++ la carga después, una vez que lo **tienes en tu iPhone o iPad**.",
+      "iOS guarda la partida de Phigros donde solo el juego puede leerla, y Phigros++ es una app aparte, así que no puede copiarla. Puedes reconstruirla en phigros.tools, a mano a partir de lo que muestra tu juego o con una exportación de PhiBot, y Phigros++ la carga después, una vez que lo **tienes en tu iPhone o iPad**.",
     goneText:
-      "La partida se fue con el dispositivo, pero tus puntuaciones no si las recuerdas o guardaste capturas de pantalla. Puedes reconstruir la partida en phigros.tools, y después Phigros++ la carga. Si la sincronizaste con una cuenta china de TapTap, inicia sesión con ella en Phigros++ para recuperarla.",
+      "La partida se fue con el dispositivo, pero tus puntuaciones no si las recuerdas, guardaste capturas de pantalla o las exportaste con PhiBot. Puedes reconstruir la partida en phigros.tools, y después Phigros++ la carga. Si la sincronizaste con una cuenta china de TapTap, inicia sesión con ella en Phigros++ para recuperarla.",
     rebuild1:
       "Escribe tus puntuaciones, o tráelas de TapTap, PhiBot o PSL, y luego elige tu avatar, tu rango del Modo Desafío y lo que tenías desbloqueado.",
     rebuild2: "Guarda las 16 palabras que te da phigros.tools: son la contraseña de tu perfil.",
@@ -813,7 +813,7 @@ export const es = {
   rebuild: {
     title: "Reconstruye tu partida",
     description:
-      "Escribe las puntuaciones que muestra tu juego, empezando por tus mejores charts: los 27 mejores y los 3 mejores Phi forman tu RKS, así que coincide con el del juego en cuanto están escritos.",
+      "Escribe las puntuaciones que muestra tu juego, o tráelas de una exportación de PhiBot. Empieza por tus mejores charts: los 27 mejores y los 3 mejores Phi forman tu RKS, así que coincide con el del juego en cuanto están escritos.",
     editing:
       "Esto parte de la partida de tu perfil. Al enviarla, reemplaza la partida de tu dispositivo cuando la aceptes en el juego.",
     charts: "Charts",

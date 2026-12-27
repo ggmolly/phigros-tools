@@ -335,7 +335,7 @@ export const it = {
       verified: "Abbiamo controllato questa partita ed è coerente.",
       imported: "Inviato dal gioco del giocatore, senza replay che lo provi.",
       declared:
-        "Inserito dal giocatore per ricostruire il salvataggio, e non in classifica finché una partita dal gioco non lo eguaglia o lo supera.",
+        "Inserito o importato dal giocatore per ricostruire il salvataggio, e non in classifica finché una partita dal gioco non lo eguaglia o lo supera.",
       pending:
         "Non ancora controllata. Dopo un aggiornamento del gioco, attende che phigros.tools conosca la nuova versione.",
       unverified: "Rigiocando i tocchi non si ottiene il risultato registrato.",
@@ -772,11 +772,11 @@ export const it = {
     fallback: "Se non funziona sul tuo dispositivo, puoi invece ricostruire il tuo salvataggio.",
     rebuildTitle: "Ricostruisci qui il tuo salvataggio",
     androidText:
-      "Android tiene il salvataggio di Phigros dove solo root può leggerlo, e Phigros++ è un’app separata, quindi non può copiarlo. Puoi ricostruirlo su phigros.tools a partire da ciò che mostra il tuo gioco, e Phigros++ poi lo carica.",
+      "Android tiene il salvataggio di Phigros dove solo root può leggerlo, e Phigros++ è un’app separata, quindi non può copiarlo. Puoi ricostruirlo su phigros.tools, a mano a partire da ciò che mostra il tuo gioco o con un’esportazione di PhiBot, e Phigros++ poi lo carica.",
     iosText:
-      "iOS tiene il salvataggio di Phigros dove solo il gioco può leggerlo, e Phigros++ è un’app a parte, quindi non può copiarlo. Puoi ricostruirlo su phigros.tools da ciò che mostra il gioco, e Phigros++ lo carica poi, una volta che lo hai **sul tuo iPhone o iPad**.",
+      "iOS tiene il salvataggio di Phigros dove solo il gioco può leggerlo, e Phigros++ è un’app a parte, quindi non può copiarlo. Puoi ricostruirlo su phigros.tools, a mano da ciò che mostra il gioco o con un’esportazione di PhiBot, e Phigros++ lo carica poi, una volta che lo hai **sul tuo iPhone o iPad**.",
     goneText:
-      "Il salvataggio se n’è andato con il dispositivo, ma i tuoi punteggi no, se li ricordi o hai conservato degli screenshot. Puoi ricostruire il salvataggio su phigros.tools, e Phigros++ poi lo carica. Se l’avevi sincronizzato con un account TapTap cinese, accedi invece con quell’account in Phigros++ per recuperarlo.",
+      "Il salvataggio se n’è andato con il dispositivo, ma i tuoi punteggi no, se li ricordi, hai conservato degli screenshot o li hai esportati con PhiBot. Puoi ricostruire il salvataggio su phigros.tools, e Phigros++ poi lo carica. Se l’avevi sincronizzato con un account TapTap cinese, accedi invece con quell’account in Phigros++ per recuperarlo.",
     rebuild1:
       "Inserisci i tuoi punteggi, o importali da TapTap, PhiBot o PSL, poi scegli il tuo avatar, il tuo grado nella Modalità Sfida e ciò che avevi sbloccato.",
     rebuild2: "Conserva le 16 parole che phigros.tools ti dà: sono la password del tuo profilo.",
@@ -817,7 +817,7 @@ export const it = {
   rebuild: {
     title: "Ricostruisci il tuo salvataggio",
     description:
-      "Inserisci i punteggi che mostra il tuo gioco, partendo dai tuoi chart migliori: i 27 migliori e i 3 migliori Phi formano il tuo RKS, che quindi coincide con quello del gioco una volta inseriti.",
+      "Inserisci i punteggi che mostra il tuo gioco, o importali da un’esportazione di PhiBot. Parti dai tuoi chart migliori: i 27 migliori e i 3 migliori Phi formano il tuo RKS, che quindi coincide con quello del gioco una volta inseriti.",
     editing:
       "Si parte dal salvataggio del tuo profilo. Inviandolo, sostituisce il salvataggio sul tuo dispositivo quando lo accetti nel gioco.",
     charts: "Chart",

@@ -325,7 +325,7 @@ export const zhHant = {
     replayStatusHelp: {
       verified: "我們檢查過這次遊玩，結果可信。",
       imported: "由玩家的遊戲傳送，沒有回放可以證明。",
-      declared: "由玩家為重建存檔而手動填寫，在遊戲中的一次遊玩達到或超過它之前不計入排名。",
+      declared: "由玩家為重建存檔而填寫或匯入，在遊戲中的一次遊玩達到或超過它之前不計入排名。",
       pending: "尚未檢查。遊戲更新後，會等到 phigros.tools 支援新版本。",
       unverified: "重播這些觸控得不到記錄的結果。",
       cheated: "使用作弊遊玩，因此不計入任何地方。",
@@ -735,11 +735,11 @@ export const zhHant = {
     fallback: "如果這在你的裝置上行不通，你可以改為重建存檔。",
     rebuildTitle: "在這裡重建你的存檔",
     androidText:
-      "Android 把 Phigros 的存檔放在只有 root 才能讀取的位置，而 Phigros++ 是獨立的應用程式，所以無法複製它。你可以根據遊戲中顯示的內容在 phigros.tools 上重建存檔，之後 Phigros++ 會載入它。",
+      "Android 把 Phigros 的存檔放在只有 root 才能讀取的位置，而 Phigros++ 是獨立的應用程式，所以無法複製它。你可以在 phigros.tools 上重建存檔，既可以根據遊戲中顯示的內容手動填寫，也可以使用 PhiBot 匯出的檔案，之後 Phigros++ 會載入它。",
     iosText:
-      "iOS 把 Phigros 的存檔放在只有遊戲本身能讀取的地方，而 Phigros++ 是獨立的 App，所以無法複製它。你可以根據遊戲中顯示的內容在 phigros.tools 上重建存檔，**在你的 iPhone 或 iPad 上裝好** Phigros++ 後即可載入。",
+      "iOS 把 Phigros 的存檔放在只有遊戲本身能讀取的地方，而 Phigros++ 是獨立的 App，所以無法複製它。你可以在 phigros.tools 上重建存檔，既可以根據遊戲中顯示的內容手動填寫，也可以使用 PhiBot 匯出的檔案，**在你的 iPhone 或 iPad 上裝好** Phigros++ 後即可載入。",
     goneText:
-      "存檔隨裝置一起沒了，但只要你還記得成績或留有螢幕截圖，成績就還在。你可以在 phigros.tools 上重建存檔，之後 Phigros++ 會載入它。如果存檔曾與中國版 TapTap 帳號同步，在 Phigros++ 中登入該帳號即可取回。",
+      "存檔隨裝置一起沒了，但只要你還記得成績，或留有螢幕截圖或 PhiBot 匯出的檔案，成績就還在。你可以在 phigros.tools 上重建存檔，之後 Phigros++ 會載入它。如果存檔曾與中國版 TapTap 帳號同步，在 Phigros++ 中登入該帳號即可取回。",
     rebuild1:
       "填寫你的成績，或從 TapTap、PhiBot 或 PSL 匯入，然後選擇你的頭像、課題模式段位和已解鎖的內容。",
     rebuild2: "保管好 phigros.tools 給你的 16 個單字：它們就是你個人資料的密碼。",
@@ -778,7 +778,7 @@ export const zhHant = {
   rebuild: {
     title: "重建你的存檔",
     description:
-      "填寫遊戲中顯示的成績，從你最好的譜面開始：最好的 27 張譜面和最好的 3 張 Phi 譜面決定你的 RKS，所以填完它們後，RKS 就會與遊戲中的一致。",
+      "填寫遊戲中顯示的成績，或從 PhiBot 匯出的檔案匯入。請從你最好的譜面開始：最好的 27 張譜面和最好的 3 張 Phi 譜面決定你的 RKS，所以填完它們後，RKS 就會與遊戲中的一致。",
     editing:
       "這裡以你個人資料中的存檔為起點。傳送後，一旦你在遊戲中接受，它就會取代你裝置上的存檔。",
     charts: "譜面",

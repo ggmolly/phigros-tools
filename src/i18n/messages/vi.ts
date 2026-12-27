@@ -333,7 +333,7 @@ export const vi = {
       verified: "Chúng tôi đã kiểm tra lượt chơi này và nó hợp lệ.",
       imported: "Do trò chơi của người chơi gửi lên, không có bản phát lại để chứng minh.",
       declared:
-        "Do người chơi tự nhập để dựng lại bản lưu, và không được xếp hạng cho đến khi một lượt chơi trong trò chơi đạt bằng hoặc vượt qua.",
+        "Do người chơi tự nhập hoặc nhập từ tệp để dựng lại bản lưu, và không được xếp hạng cho đến khi một lượt chơi trong trò chơi đạt bằng hoặc vượt qua.",
       pending:
         "Chưa được kiểm tra. Sau khi trò chơi cập nhật, nó chờ đến khi phigros.tools hỗ trợ phiên bản mới.",
       unverified: "Phát lại các lần chạm không cho ra kết quả đã ghi.",
@@ -766,11 +766,11 @@ export const vi = {
       "Nếu cách này không hoạt động trên thiết bị của bạn, bạn có thể dựng lại save thay vào đó.",
     rebuildTitle: "Dựng lại save của bạn tại đây",
     androidText:
-      "Android giữ save của Phigros ở nơi chỉ root mới đọc được, còn Phigros++ là một ứng dụng riêng nên không thể sao chép nó. Bạn có thể dựng lại save trên phigros.tools từ những gì game hiển thị, rồi Phigros++ sẽ tải nó.",
+      "Android giữ save của Phigros ở nơi chỉ root mới đọc được, còn Phigros++ là một ứng dụng riêng nên không thể sao chép nó. Bạn có thể dựng lại save trên phigros.tools, bằng cách nhập tay từ những gì game hiển thị hoặc dùng tệp xuất từ PhiBot, rồi Phigros++ sẽ tải nó.",
     iosText:
-      "iOS giữ save của Phigros ở nơi chỉ game đọc được, còn Phigros++ là một ứng dụng riêng nên không thể sao chép nó. Bạn có thể dựng lại save trên phigros.tools từ những gì game hiển thị, và Phigros++ sẽ tải nó khi bạn đã **cài nó lên iPhone hoặc iPad của mình**.",
+      "iOS giữ save của Phigros ở nơi chỉ game đọc được, còn Phigros++ là một ứng dụng riêng nên không thể sao chép nó. Bạn có thể dựng lại save trên phigros.tools, bằng cách nhập tay từ những gì game hiển thị hoặc dùng tệp xuất từ PhiBot, và Phigros++ sẽ tải nó khi bạn đã **cài nó lên iPhone hoặc iPad của mình**.",
     goneText:
-      "Save đã mất theo thiết bị, nhưng điểm của bạn thì không nếu bạn còn nhớ hoặc đã giữ ảnh chụp màn hình. Bạn có thể dựng lại save trên phigros.tools, rồi Phigros++ sẽ tải nó. Nếu bạn đã đồng bộ save với một tài khoản TapTap Trung Quốc, hãy đăng nhập tài khoản đó trong Phigros++ để lấy lại.",
+      "Save đã mất theo thiết bị, nhưng điểm của bạn thì không nếu bạn còn nhớ, đã giữ ảnh chụp màn hình hoặc đã xuất chúng bằng PhiBot. Bạn có thể dựng lại save trên phigros.tools, rồi Phigros++ sẽ tải nó. Nếu bạn đã đồng bộ save với một tài khoản TapTap Trung Quốc, hãy đăng nhập tài khoản đó trong Phigros++ để lấy lại.",
     rebuild1:
       "Nhập điểm của bạn, hoặc lấy từ TapTap, PhiBot hay PSL, rồi chọn ảnh đại diện, hạng Chế độ Thử thách và những gì bạn đã mở khóa.",
     rebuild2: "Giữ lại 16 từ mà phigros.tools đưa cho bạn: chúng là mật khẩu của hồ sơ.",
@@ -811,7 +811,7 @@ export const vi = {
   rebuild: {
     title: "Dựng lại save của bạn",
     description:
-      "Nhập các điểm mà game hiển thị, bắt đầu từ những chart tốt nhất của bạn: 27 chart tốt nhất và 3 chart Phi tốt nhất tạo nên RKS của bạn, nên RKS sẽ khớp với trong game khi bạn nhập xong chúng.",
+      "Nhập các điểm mà game hiển thị, hoặc lấy từ tệp xuất của PhiBot. Hãy bắt đầu từ những chart tốt nhất của bạn: 27 chart tốt nhất và 3 chart Phi tốt nhất tạo nên RKS của bạn, nên RKS sẽ khớp với trong game khi bạn nhập xong chúng.",
     editing:
       "Bản này bắt đầu từ save trong hồ sơ của bạn. Khi gửi đi, nó sẽ thay thế save trên thiết bị của bạn sau khi bạn chấp nhận trong game.",
     charts: "Chart",

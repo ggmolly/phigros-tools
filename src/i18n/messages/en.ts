@@ -330,7 +330,7 @@ export const en = {
       verified: "We checked this play and it holds up.",
       imported: "Sent by the player's game, with no replay to prove it.",
       declared:
-        "Typed in by the player to rebuild their save, and not ranked until a play from the game matches or beats it.",
+        "Typed in or imported by the player to rebuild their save, and not ranked until a play from the game matches or beats it.",
       pending:
         "Not checked yet. After a game update, it waits until phigros.tools knows the new version.",
       unverified: "Replaying the touches doesn't give the recorded result.",
@@ -759,11 +759,11 @@ export const en = {
     fallback: "If this doesn’t work on your device, you can rebuild your save instead.",
     rebuildTitle: "Rebuild your save here",
     androidText:
-      "Android keeps the save of Phigros where only root can read it, and Phigros++ is a separate app, so it can’t copy it. You can rebuild it on phigros.tools from what your game shows, and Phigros++ then loads it.",
+      "Android keeps the save of Phigros where only root can read it, and Phigros++ is a separate app, so it can’t copy it. You can rebuild it on phigros.tools, by hand from what your game shows or with a PhiBot export, and Phigros++ then loads it.",
     iosText:
-      "iOS keeps the save of Phigros where only the game can read it, and Phigros++ is a separate app, so it can’t copy it. You can rebuild it on phigros.tools from what your game shows, and Phigros++ then loads it once you **get it on your iPhone or iPad**.",
+      "iOS keeps the save of Phigros where only the game can read it, and Phigros++ is a separate app, so it can’t copy it. You can rebuild it on phigros.tools, by hand from what your game shows or with a PhiBot export, and Phigros++ then loads it once you **get it on your iPhone or iPad**.",
     goneText:
-      "The save went with the device, but your scores didn’t if you remember them or kept screenshots. You can rebuild the save on phigros.tools, and Phigros++ then loads it. If you synced it with a Chinese TapTap account, log in with that account in Phigros++ to get it back instead.",
+      "The save went with the device, but your scores didn’t if you remember them, kept screenshots or exported them with PhiBot. You can rebuild the save on phigros.tools, and Phigros++ then loads it. If you synced it with a Chinese TapTap account, log in with that account in Phigros++ to get it back instead.",
     rebuild1:
       "Type your scores, or bring them in from TapTap, PhiBot or PSL, then pick your avatar, your Challenge Mode rank and what you had unlocked.",
     rebuild2: "Keep the 16 words phigros.tools gives you: they are the password of your profile.",
@@ -804,7 +804,7 @@ export const en = {
   rebuild: {
     title: "Rebuild Your Save",
     description:
-      "Type the scores your game shows, starting with your best charts: the 27 best and the 3 best Phi make your RKS, so it matches the game’s once they are in.",
+      "Type the scores your game shows, or bring them in from a PhiBot export. Start with your best charts: the 27 best and the 3 best Phi make your RKS, so it matches the game’s once they are in.",
     editing:
       "This starts from the save of your profile. Sending it replaces the save on your device once you accept it in the game.",
     charts: "Charts",

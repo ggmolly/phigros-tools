@@ -19,7 +19,7 @@ const PARTS: { title: string; text: string[] }[] = [
     title: "Playing fair",
     text: [
       "Records and leaderboards only mean something if everyone's plays are real. Don't upload replays you didn't play yourself, forge, edit or replay someone else's plays, use tools that play for you, or try to get around the replay checks.",
-      "A record that looks cheated may be hidden or removed and its profile unlisted, without notice. Records you rebuild by hand never count in the rankings until your plays reach them.",
+      "A record that looks cheated may be hidden or removed and its profile unlisted, without notice. Records of a save you rebuild, typed in or imported, never count in the rankings until your plays reach them.",
     ],
   },
   {

@@ -335,7 +335,7 @@ export const id = {
       verified: "Kami sudah memeriksa permainan ini dan hasilnya konsisten.",
       imported: "Dikirim oleh game pemain, tanpa replay sebagai bukti.",
       declared:
-        "Diketik oleh pemain untuk membangun ulang save-nya, dan tidak diperingkat sampai permainan dari game menyamai atau melampauinya.",
+        "Diketik atau diimpor oleh pemain untuk membangun ulang save-nya, dan tidak diperingkat sampai permainan dari game menyamai atau melampauinya.",
       pending:
         "Belum diperiksa. Setelah pembaruan game, ini menunggu sampai phigros.tools mengenal versi baru.",
       unverified: "Memutar ulang sentuhannya tidak memberi hasil yang tercatat.",
@@ -769,11 +769,11 @@ export const id = {
       "Kalau ini tidak berhasil di perangkatmu, kamu bisa membangun ulang save kamu sebagai gantinya.",
     rebuildTitle: "Bangun ulang save kamu di sini",
     androidText:
-      "Android menyimpan save Phigros di tempat yang hanya bisa dibaca root, dan Phigros++ adalah aplikasi terpisah, jadi tidak bisa menyalinnya. Kamu bisa membangunnya ulang di phigros.tools dari apa yang ditampilkan game-mu, lalu Phigros++ memuatnya.",
+      "Android menyimpan save Phigros di tempat yang hanya bisa dibaca root, dan Phigros++ adalah aplikasi terpisah, jadi tidak bisa menyalinnya. Kamu bisa membangunnya ulang di phigros.tools, secara manual dari apa yang ditampilkan game-mu atau dengan ekspor PhiBot, lalu Phigros++ memuatnya.",
     iosText:
-      "iOS menyimpan save Phigros di tempat yang hanya bisa dibaca game itu sendiri, dan Phigros++ adalah app terpisah, jadi tidak bisa menyalinnya. Kamu bisa membangun ulang save di phigros.tools dari apa yang ditampilkan game, lalu Phigros++ memuatnya setelah kamu **memasangnya di iPhone atau iPad kamu**.",
+      "iOS menyimpan save Phigros di tempat yang hanya bisa dibaca game itu sendiri, dan Phigros++ adalah app terpisah, jadi tidak bisa menyalinnya. Kamu bisa membangun ulang save di phigros.tools, secara manual dari apa yang ditampilkan game atau dengan ekspor PhiBot, lalu Phigros++ memuatnya setelah kamu **memasangnya di iPhone atau iPad kamu**.",
     goneText:
-      "Save-nya hilang bersama perangkat itu, tapi skormu tidak kalau kamu masih mengingatnya atau menyimpan tangkapan layar. Kamu bisa membangun ulang save itu di phigros.tools, lalu Phigros++ memuatnya. Kalau save itu disinkronkan dengan akun TapTap Tiongkok, masuk saja dengan akun itu di Phigros++ untuk mengambilnya kembali.",
+      "Save-nya hilang bersama perangkat itu, tapi skormu tidak kalau kamu masih mengingatnya, menyimpan tangkapan layar, atau mengekspornya dengan PhiBot. Kamu bisa membangun ulang save itu di phigros.tools, lalu Phigros++ memuatnya. Kalau save itu disinkronkan dengan akun TapTap Tiongkok, masuk saja dengan akun itu di Phigros++ untuk mengambilnya kembali.",
     rebuild1:
       "Ketik skormu, atau ambil dari TapTap, PhiBot, atau PSL, lalu pilih avatar, peringkat Mode Tantangan, dan apa saja yang sudah kamu buka.",
     rebuild2:
@@ -815,7 +815,7 @@ export const id = {
   rebuild: {
     title: "Bangun Ulang Save Kamu",
     description:
-      "Ketik skor yang ditampilkan game-mu, mulai dari chart terbaikmu: 27 chart terbaik dan 3 chart Phi terbaik menentukan RKS-mu, jadi RKS itu sama dengan yang di game setelah semuanya diisi.",
+      "Ketik skor yang ditampilkan game-mu, atau ambil dari ekspor PhiBot. Mulai dari chart terbaikmu: 27 chart terbaik dan 3 chart Phi terbaik menentukan RKS-mu, jadi RKS itu sama dengan yang di game setelah semuanya diisi.",
     editing:
       "Ini berawal dari save di profilmu. Kalau dikirim, save ini menggantikan save di perangkatmu setelah kamu menerimanya di game.",
     charts: "Chart",

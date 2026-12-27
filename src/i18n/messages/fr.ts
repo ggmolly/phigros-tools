@@ -337,7 +337,7 @@ export const fr = {
       verified: "Nous avons vérifié cette partie et elle est cohérente.",
       imported: "Envoyé par le jeu du joueur, sans replay pour le prouver.",
       declared:
-        "Saisi par le joueur pour reconstituer sa sauvegarde, et non classé tant qu’une partie jouée dans le jeu ne l’égale ou ne le dépasse pas.",
+        "Saisi ou importé par le joueur pour reconstituer sa sauvegarde, et non classé tant qu’une partie jouée dans le jeu ne l’égale ou ne le dépasse pas.",
       pending:
         "Pas encore vérifiée. Après une mise à jour du jeu, elle attend que phigros.tools connaisse la nouvelle version.",
       unverified: "Rejouer les touches ne donne pas le résultat enregistré.",
@@ -776,11 +776,11 @@ export const fr = {
       "Si cela ne fonctionne pas sur votre appareil, vous pouvez reconstituer votre save à la place.",
     rebuildTitle: "Reconstituez votre save ici",
     androidText:
-      "Android garde la save de Phigros là où seul root peut la lire, et Phigros++ est une app séparée, il ne peut donc pas la copier. Vous pouvez la reconstituer sur phigros.tools à partir de ce que votre jeu affiche, et Phigros++ la charge ensuite.",
+      "Android garde la save de Phigros là où seul root peut la lire, et Phigros++ est une app séparée, il ne peut donc pas la copier. Vous pouvez la reconstituer sur phigros.tools, à la main à partir de ce que votre jeu affiche ou avec un export PhiBot, et Phigros++ la charge ensuite.",
     iosText:
-      "iOS garde la save de Phigros là où seul le jeu peut la lire, et Phigros++ est une app à part, il ne peut donc pas la copier. Vous pouvez la reconstituer sur phigros.tools à partir de ce que votre jeu affiche, et Phigros++ la charge ensuite une fois que vous l’avez **sur votre iPhone ou iPad**.",
+      "iOS garde la save de Phigros là où seul le jeu peut la lire, et Phigros++ est une app à part, il ne peut donc pas la copier. Vous pouvez la reconstituer sur phigros.tools, à la main à partir de ce que votre jeu affiche ou avec un export PhiBot, et Phigros++ la charge ensuite une fois que vous l’avez **sur votre iPhone ou iPad**.",
     goneText:
-      "La save est partie avec l’appareil, mais pas vos scores si vous vous en souvenez ou si vous avez gardé des captures d’écran. Vous pouvez reconstituer la save sur phigros.tools, et Phigros++ la charge ensuite. Si vous l’aviez synchronisée avec un compte TapTap chinois, connectez-vous plutôt avec ce compte dans Phigros++ pour la récupérer.",
+      "La save est partie avec l’appareil, mais pas vos scores si vous vous en souvenez ou si vous avez gardé des captures d’écran ou un export PhiBot. Vous pouvez reconstituer la save sur phigros.tools, et Phigros++ la charge ensuite. Si vous l’aviez synchronisée avec un compte TapTap chinois, connectez-vous plutôt avec ce compte dans Phigros++ pour la récupérer.",
     rebuild1:
       "Saisissez vos scores, ou importez-les depuis TapTap, PhiBot ou PSL, puis choisissez votre avatar, votre rang en Mode Défi et ce que vous aviez débloqué.",
     rebuild2:
@@ -822,7 +822,7 @@ export const fr = {
   rebuild: {
     title: "Reconstituer votre save",
     description:
-      "Saisissez les scores affichés par votre jeu, en commençant par vos meilleurs charts : les 27 meilleurs et les 3 meilleurs Phi composent votre RKS, qui correspond donc à celui du jeu une fois qu’ils sont saisis.",
+      "Saisissez les scores affichés par votre jeu, ou importez-les depuis un export PhiBot. Commencez par vos meilleurs charts : les 27 meilleurs et les 3 meilleurs Phi composent votre RKS, qui correspond donc à celui du jeu une fois qu’ils sont saisis.",
     editing:
       "Vous partez de la save de votre profil. L’envoyer remplace la save de votre appareil une fois que vous l’acceptez dans le jeu.",
     charts: "Charts",
