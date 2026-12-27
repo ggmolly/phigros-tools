@@ -551,6 +551,13 @@ export const id = {
     entryTooShort: (file: string) => `${file}: entri terenkripsi terlalu pendek`,
     jsonTooLarge: (mb: string) => `JSON melebihi batas impor ${mb} MB`,
     invalidJson: "JSON tidak valid",
+    taptapFailed: (reason: string) => `TapTap tidak bisa menjawab (${reason}). Coba lagi.`,
+    taptapDeclined: "Login ditolak di TapTap.",
+    taptapExpired: "Kode login kedaluwarsa. Minta kode baru lalu coba lagi.",
+    taptapNoSave:
+      "Akun TapTap ini tidak punya save Phigros. Di Phigros, buka dulu Settings → Profile, masuk dengan akun itu, lalu ketuk Sync Now.",
+    scoresUnknown:
+      "Tidak ada skor yang ditemukan di file ini. File yang bisa dipakai adalah CSV atau JSON dari PhiBot, atau CSV dari /records export milik PSL.",
     pppRemoved: "Browser ini sudah dihapus dari profil. Login lagi untuk membukanya.",
     pppNoCode:
       "Kode ini tidak berlaku karena sudah dipakai atau lebih dari 10 menit. Minta kode baru.",
@@ -767,7 +774,7 @@ export const id = {
     goneText:
       "Save-nya hilang bersama perangkat itu, tapi skormu tidak kalau kamu masih mengingatnya atau menyimpan tangkapan layar. Kamu bisa membangun ulang save itu di phigros.tools, lalu Phigros++ memuatnya.",
     rebuild1:
-      "Ketik skormu, lalu pilih avatar, peringkat Mode Tantangan, dan apa saja yang sudah kamu buka.",
+      "Ketik skormu, atau ambil dari TapTap, PhiBot, atau PSL, lalu pilih avatar, peringkat Mode Tantangan, dan apa saja yang sudah kamu buka.",
     rebuild2:
       "Simpan 16 kata yang diberikan phigros.tools: kata-kata itu adalah kata sandi profilmu.",
     rebuild3:
@@ -779,6 +786,30 @@ export const id = {
     other: "Kamu sudah memakai Phigros++ di perangkat lain",
     otherText:
       "Pilih **Sign in another device** di sana, lalu **Sign in to my profile** di perangkat baru dan ketik kodenya atau 16 kata milikmu. Setelah itu Phigros++ menawarkan save yang diunggah perangkat lainmu.",
+  },
+  bring: {
+    title: "Ambil Skormu",
+    text: "Skor itu mengisi halaman di bawah, dan kamu masih bisa mengubah semuanya. Kalau sebuah chart sudah punya skor di sana, yang lebih baik dipertahankan.",
+    taptap: "Dari TapTap",
+    taptapText:
+      "Seluruh save kamu, dari cloud akun TapTap Tiongkok (taptap.cn). Supaya skornya langsung dihitung di papan peringkat, masuk saja dengan TapTap di Phigros++.",
+    logIn: "Masuk dengan TapTap",
+    scan: "Pindai kode dengan TapTap di ponselmu, atau ketuk **Buka TapTap** di ponsel itu sendiri, lalu setujui dengan akun yang kamu pakai untuk bermain Phigros.",
+    privacy:
+      "Browser kamu meminta save itu langsung ke TapTap: phigros.tools tidak menyimpan akun maupun login-nya.",
+    code: "Kode",
+    loading: "Mengambil kode login…",
+    waiting: "Menunggu kamu menyetujuinya di TapTap…",
+    scanned: "Sudah dipindai. Setujui login di TapTap.",
+    approved: "Disetujui. Mengambil save kamu…",
+    again: "Kode baru",
+    open: "Buka TapTap",
+    file: "Dari PhiBot atau PSL",
+    fileText:
+      "Skor yang diekspor situs web PhiBot, sebagai CSV atau JSON, atau `/records export` milik PSL.",
+    choose: "Pilih file",
+    brought: (count: string) => `Skor yang diambil: ${count}.`,
+    skipped: (count: string) => `Dilewati karena game tidak punya chart itu: ${count}.`,
   },
   rebuild: {
     title: "Bangun Ulang Save Kamu",
@@ -805,7 +836,7 @@ export const id = {
     level: "Level",
     unlocks: "Item terbuka",
     unlocksText:
-      "Lagu yang skornya kamu ketik ikut terbuka bersama skor itu, seperti avatar dan latar belakangmu. Tambahkan apa pun lainnya yang dulu kamu punya. Data tidak bisa diatur: save yang dibangun ulang dimulai tanpa Data.",
+      "Lagu yang skornya kamu ketik ikut terbuka bersama skor itu, seperti avatar dan latar belakangmu. Tambahkan apa pun lainnya yang dulu kamu punya. Data tidak bisa diatur di sini: hanya save dari TapTap yang membawanya.",
     kinds: ["Lagu", "Koleksi", "Ilustrasi", "Avatar"],
     picked: (count: number, total: number) => `${count} dari ${total}`,
     all: "Pilih semua",

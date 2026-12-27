@@ -555,6 +555,13 @@ export const fr = {
     entryTooShort: (file: string) => `${file} : entrée chiffrée trop courte`,
     jsonTooLarge: (mb: string) => `Le JSON dépasse la limite d'import de ${mb} Mo`,
     invalidJson: "JSON invalide",
+    taptapFailed: (reason: string) => `TapTap n’a pas pu répondre (${reason}). Réessayez.`,
+    taptapDeclined: "La connexion a été refusée dans TapTap.",
+    taptapExpired: "Le code de connexion a expiré. Demandez-en un nouveau et réessayez.",
+    taptapNoSave:
+      "Ce compte TapTap n’a pas de save Phigros. Dans Phigros, ouvrez d’abord Settings → Profile, connectez-vous avec ce compte et touchez Sync Now.",
+    scoresUnknown:
+      "Aucun score n’a été trouvé dans ce fichier. Il faut le CSV ou le JSON exporté par PhiBot, ou le CSV du /records export de PSL.",
     pppRemoved: "Ce navigateur a été retiré du profil. Reconnectez-vous pour l’ouvrir.",
     pppNoCode:
       "Ce code ne fonctionne pas, car il a déjà servi ou date de plus de 10 minutes. Demandez-en un nouveau.",
@@ -774,7 +781,7 @@ export const fr = {
     goneText:
       "La save est partie avec l’appareil, mais pas vos scores si vous vous en souvenez ou si vous avez gardé des captures d’écran. Vous pouvez reconstituer la save sur phigros.tools, et Phigros++ la charge ensuite.",
     rebuild1:
-      "Saisissez vos scores, puis choisissez votre avatar, votre rang en Mode Défi et ce que vous aviez débloqué.",
+      "Saisissez vos scores, ou importez-les depuis TapTap, PhiBot ou PSL, puis choisissez votre avatar, votre rang en Mode Défi et ce que vous aviez débloqué.",
     rebuild2:
       "Conservez les 16 mots que phigros.tools vous donne : ils sont le mot de passe de votre profil.",
     rebuild3:
@@ -786,6 +793,30 @@ export const fr = {
     other: "Vous utilisez déjà Phigros++ sur un autre appareil",
     otherText:
       "Choisissez **Sign in another device** sur celui-ci, puis **Sign in to my profile** sur le nouveau et saisissez son code ou vos 16 mots. Phigros++ propose alors la save envoyée par votre autre appareil.",
+  },
+  bring: {
+    title: "Importer vos scores",
+    text: "Ils remplissent la page ci-dessous, où vous pouvez encore tout modifier. Si un chart y a déjà un score, le meilleur des deux reste.",
+    taptap: "Depuis TapTap",
+    taptapText:
+      "Toute votre save, depuis le cloud d’un compte TapTap chinois (taptap.cn). Pour que ses scores comptent tout de suite aux classements, connectez-vous plutôt avec TapTap dans Phigros++.",
+    logIn: "Se connecter avec TapTap",
+    scan: "Scannez le code avec TapTap sur votre téléphone, ou touchez **Ouvrir TapTap** sur le téléphone lui-même, puis validez avec le compte avec lequel vous jouez à Phigros.",
+    privacy:
+      "Votre navigateur demande la save directement à TapTap : phigros.tools ne garde ni votre compte ni sa connexion.",
+    code: "Code",
+    loading: "Récupération d’un code de connexion…",
+    waiting: "En attente de votre validation dans TapTap…",
+    scanned: "Scanné. Validez la connexion dans TapTap.",
+    approved: "Validé. Récupération de votre save…",
+    again: "Nouveau code",
+    open: "Ouvrir TapTap",
+    file: "Depuis PhiBot ou PSL",
+    fileText:
+      "Les scores exportés par le site de PhiBot, en CSV ou JSON, ou par le `/records export` de PSL.",
+    choose: "Choisir le fichier",
+    brought: (count: string) => `Scores importés : ${count}.`,
+    skipped: (count: string) => `Ignorés, car le jeu n’a pas ce chart : ${count}.`,
   },
   rebuild: {
     title: "Reconstituer votre save",
@@ -812,7 +843,7 @@ export const fr = {
     level: "Niveau",
     unlocks: "Déblocages",
     unlocksText:
-      "Un morceau pour lequel vous avez saisi un score est débloqué avec lui, comme votre avatar et votre arrière-plan. Ajoutez tout ce que vous aviez d’autre. Les Data ne peuvent pas être définies : une save reconstituée n’en a aucune au départ.",
+      "Un morceau pour lequel vous avez saisi un score est débloqué avec lui, comme votre avatar et votre arrière-plan. Ajoutez tout ce que vous aviez d’autre. Les Data ne peuvent pas être définies ici : seule une save venue de TapTap en apporte.",
     kinds: ["Morceaux", "Collection", "Illustrations", "Avatars"],
     picked: (count: number, total: number) => `${count} sur ${total}`,
     all: "Tout sélectionner",

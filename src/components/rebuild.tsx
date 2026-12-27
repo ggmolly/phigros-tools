@@ -6,10 +6,11 @@ import { onGame } from "../game";
 import { Rich, useFormat, useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import { calculateRanking, chartRks } from "../metrics";
-import { LEVELS, type LevelRecord, type SongRecord } from "../modules";
+import { blankSong, LEVELS, type LevelRecord, mergeSongs, type SongRecord } from "../modules";
 import { useSave } from "../save-context";
 import { hasKey, KEYS, lockedChapters, setKey, unlock } from "../unlocks";
 import { Arrow } from "./arrow";
+import { Bring } from "./bring";
 import { avatarUrl, Difficulty, DifficultyFilter, Select, Stat, Switch } from "./primitives";
 
 const DRAFT = "rebuild";
@@ -212,13 +213,8 @@ export function Rebuild() {
 
   function setRecord(chart: Chart, value: Typed) {
     setDraft((doc) => {
-      const old: SongRecord = doc.songs.find((song) => song.songId === chart.song.id) ?? {
-        rawSongId: `${chart.song.id}.0`,
-        songId: chart.song.id,
-        fc: 0,
-        levels: [null, null, null, null],
-        legacy: null,
-      };
+      const old =
+        doc.songs.find((song) => song.songId === chart.song.id) ?? blankSong(chart.song.id);
       const levels = old.levels.with(chart.level, value?.record ?? null) as SongRecord["levels"];
       const fc = value?.fc ? old.fc | (1 << chart.level) : old.fc & ~(1 << chart.level);
       const others = doc.songs.filter((song) => song !== old);
@@ -227,6 +223,11 @@ export function Rebuild() {
         songs: levels.some(Boolean) || old.legacy ? [...others, { ...old, fc, levels }] : others,
       };
     });
+  }
+  // over the draft's songs, or over a whole save when there's one
+  function bring(songs: SongRecord[], save?: SaveDocumentV1) {
+    setDraft((doc) => ({ ...(save ?? doc), songs: mergeSongs(doc.songs, songs) }));
+    setVersion((v) => v + 1);
   }
   const setProfile = (change: Partial<typeof userProfile>) =>
     setDraft((doc) => ({ ...doc, profile: { ...doc.profile!, ...change } }));
@@ -301,6 +302,11 @@ export function Rebuild() {
         <p className="meta rebuild-lead">{r.description}</p>
         {profile && <p className="warning">{r.editing}</p>}
       </section>
+      <Bring
+        onScores={bring}
+        // a save this site reads only in part gives its scores alone
+        onSave={(save) => bring(save.songs, save.warnings ? undefined : save)}
+      />
       <section className="panel rebuild-records">
         <div className="rebuild-stats">
           <Stat label="RKS" value={ranking.rankingScore.toFixed(2)} />

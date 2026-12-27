@@ -530,6 +530,13 @@ export const zhHant = {
     entryTooShort: (file: string) => `${file}：加密項目過短`,
     jsonTooLarge: (mb: string) => `JSON 超過 ${mb} MB 匯入上限`,
     invalidJson: "無效的 JSON",
+    taptapFailed: (reason: string) => `TapTap 無法回應（${reason}），請重試。`,
+    taptapDeclined: "登入已在 TapTap 中被拒絕。",
+    taptapExpired: "登入碼已過期，請取得新的登入碼後重試。",
+    taptapNoSave:
+      "此 TapTap 帳號沒有 Phigros 存檔。請先在 Phigros 中開啟 Settings → Profile，用該帳號登入並點選 Sync Now。",
+    scoresUnknown:
+      "此檔案中沒有找到成績。可以使用 PhiBot 匯出的 CSV 或 JSON，或 PSL 的 /records export 匯出的 CSV。",
     pppRemoved: "此瀏覽器已從個人資料中移除，請重新登入後再開啟。",
     pppNoCode: "這個代碼無效：它已被使用過，或已超過 10 分鐘，請取得一個新的。",
     pppNoProfile: "沒有用這些單字建立的 phigros.tools 個人資料，請檢查每個單字及其順序。",
@@ -730,8 +737,9 @@ export const zhHant = {
     iosText:
       "iOS 把 Phigros 的存檔放在只有遊戲本身能讀取的地方，而 Phigros++ 是獨立的 App，所以無法複製它。你可以根據遊戲中顯示的內容在 phigros.tools 上重建存檔，**在你的 iPhone 或 iPad 上裝好** Phigros++ 後即可載入。",
     goneText:
-      "存檔隨裝置一起沒了，但只要你還記得成績或留有螢幕截圖，成績就還在。你可以在 phigros.tools 上重建存檔，之後 Phigros++ 會載入它。",
-    rebuild1: "填寫你的成績，然後選擇你的頭像、課題模式段位和已解鎖的內容。",
+      "存檔隨裝置一起沒了，但只要你還記得成績或留有螢幕截圖，成績就還在。你可以在 phigros.tools 上重建存檔，之後 Phigros++ 會載入它。如果存檔曾與中國版 TapTap 帳號同步，在 Phigros++ 中登入該帳號即可取回。",
+    rebuild1:
+      "填寫你的成績，或從 TapTap、PhiBot 或 PSL 匯入，然後選擇你的頭像、課題模式段位和已解鎖的內容。",
     rebuild2: "保管好 phigros.tools 給你的 16 個單字：它們就是你個人資料的密碼。",
     rebuild3:
       "安裝 Phigros++，開啟**設定 → 個人資料**，選擇 **Sign in to my profile** 並輸入這些單字。它會提示轉移你的存檔。",
@@ -741,6 +749,28 @@ export const zhHant = {
     other: "你已經在另一台裝置上使用 Phigros++",
     otherText:
       "在那台裝置上選擇 **Sign in another device**，然後在新裝置上選擇 **Sign in to my profile**，輸入它的代碼或你的 16 個單字。之後 Phigros++ 會提供另一台裝置上傳的存檔。",
+  },
+  bring: {
+    title: "匯入你的成績",
+    text: "匯入的成績會填入下方頁面，之後你仍可以修改任何內容。如果譜面已有成績，則保留較好的那個。",
+    taptap: "從 TapTap 匯入",
+    taptapText:
+      "從中國版 TapTap 帳號（taptap.cn）的雲端匯入你的整個存檔。如果想讓成績立即計入排行榜，請改為在 Phigros++ 中登入 TapTap。",
+    logIn: "用 TapTap 登入",
+    scan: "用手機上的 TapTap 掃描 QR 碼，或在手機上直接點選**開啟 TapTap**，然後用你玩 Phigros 的帳號確認。",
+    privacy: "你的瀏覽器直接向 TapTap 取得存檔：phigros.tools 不會保存你的帳號或登入資訊。",
+    code: "代碼",
+    loading: "正在取得登入碼…",
+    waiting: "等待你在 TapTap 中確認…",
+    scanned: "已掃描，請在 TapTap 中確認登入。",
+    approved: "已確認，正在取得你的存檔…",
+    again: "新代碼",
+    open: "開啟 TapTap",
+    file: "從 PhiBot 或 PSL 匯入",
+    fileText: "PhiBot 網站匯出的成績（CSV 或 JSON），或 PSL 的 `/records export` 匯出的成績。",
+    choose: "選擇檔案",
+    brought: (count: string) => `已匯入成績：${count}。`,
+    skipped: (count: string) => `遊戲中沒有該譜面，已略過：${count}。`,
   },
   rebuild: {
     title: "重建你的存檔",
@@ -767,7 +797,7 @@ export const zhHant = {
     level: "等級",
     unlocks: "解鎖內容",
     unlocksText:
-      "你填寫了成績的曲目會隨成績一起解鎖，你的頭像和背景也是如此。請把你擁有過的其他內容也加上。Data 無法設定：重建的存檔一開始沒有 Data。",
+      "你填寫了成績的曲目會隨成績一起解鎖，你的頭像和背景也是如此。請把你擁有過的其他內容也加上。Data 無法在此設定：只有來自 TapTap 的存檔會帶有 Data。",
     kinds: ["曲目", "收集品", "曲繪", "頭像"],
     picked: (count: number, total: number) => `${count} / ${total}`,
     all: "全選",

@@ -554,6 +554,13 @@ export const it = {
     entryTooShort: (file: string) => `${file}: voce cifrata troppo corta`,
     jsonTooLarge: (mb: string) => `Il JSON supera il limite di importazione di ${mb} MB`,
     invalidJson: "JSON non valido",
+    taptapFailed: (reason: string) => `TapTap non è riuscito a rispondere (${reason}). Riprova.`,
+    taptapDeclined: "L’accesso è stato rifiutato in TapTap.",
+    taptapExpired: "Il codice di accesso è scaduto. Richiedine uno nuovo e riprova.",
+    taptapNoSave:
+      "Questo account TapTap non ha un salvataggio di Phigros. In Phigros, apri prima Settings → Profile, accedi con questo account e tocca Sync Now.",
+    scoresUnknown:
+      "In questo file non è stato trovato alcun punteggio. Vanno bene il CSV o il JSON esportato da PhiBot, o il CSV di /records export di PSL.",
     pppRemoved: "Questo browser è stato rimosso dal profilo. Accedi di nuovo per aprirlo.",
     pppNoCode:
       "Questo codice non funziona perché è già stato usato o ha più di 10 minuti. Chiedine uno nuovo.",
@@ -770,7 +777,7 @@ export const it = {
     goneText:
       "Il salvataggio se n’è andato con il dispositivo, ma i tuoi punteggi no, se li ricordi o hai conservato degli screenshot. Puoi ricostruire il salvataggio su phigros.tools, e Phigros++ poi lo carica.",
     rebuild1:
-      "Inserisci i tuoi punteggi, poi scegli il tuo avatar, il tuo grado nella Modalità Sfida e ciò che avevi sbloccato.",
+      "Inserisci i tuoi punteggi, o importali da TapTap, PhiBot o PSL, poi scegli il tuo avatar, il tuo grado nella Modalità Sfida e ciò che avevi sbloccato.",
     rebuild2: "Conserva le 16 parole che phigros.tools ti dà: sono la password del tuo profilo.",
     rebuild3:
       "Installa Phigros++, apri **Settings → Profile**, scegli **Sign in to my profile** e inserisci le parole. Ti propone di trasferire il tuo salvataggio.",
@@ -781,6 +788,30 @@ export const it = {
     other: "Usi già Phigros++ su un altro dispositivo",
     otherText:
       "Scegli **Sign in another device** su quello, quindi **Sign in to my profile** su quello nuovo e inserisci il suo codice o le tue 16 parole. Phigros++ ti propone poi il salvataggio caricato dall’altro dispositivo.",
+  },
+  bring: {
+    title: "Importa i tuoi punteggi",
+    text: "Riempiono la pagina qui sotto, dove puoi ancora cambiare tutto. Se un chart ha già un punteggio, resta il migliore.",
+    taptap: "Da TapTap",
+    taptapText:
+      "Tutto il tuo salvataggio, dal cloud di un account TapTap cinese (taptap.cn). Perché i suoi punteggi contino subito nelle classifiche, accedi invece con TapTap in Phigros++.",
+    logIn: "Accedi con TapTap",
+    scan: "Scansiona il codice con TapTap sul telefono, oppure tocca **Apri TapTap** sul telefono stesso, e approva con l’account con cui giochi a Phigros.",
+    privacy:
+      "Il tuo browser chiede il salvataggio direttamente a TapTap: phigros.tools non conserva né il tuo account né il suo accesso.",
+    code: "Codice",
+    loading: "Richiesta di un codice di accesso…",
+    waiting: "In attesa della tua approvazione in TapTap…",
+    scanned: "Scansionato. Approva l’accesso in TapTap.",
+    approved: "Approvato. Recupero del tuo salvataggio…",
+    again: "Nuovo codice",
+    open: "Apri TapTap",
+    file: "Da PhiBot o PSL",
+    fileText:
+      "I punteggi esportati dal sito di PhiBot, in CSV o JSON, o dal `/records export` di PSL.",
+    choose: "Scegli il file",
+    brought: (count: string) => `Punteggi importati: ${count}.`,
+    skipped: (count: string) => `Esclusi, perché il gioco non ha quel chart: ${count}.`,
   },
   rebuild: {
     title: "Ricostruisci il tuo salvataggio",
@@ -807,7 +838,7 @@ export const it = {
     level: "Livello",
     unlocks: "Sblocchi",
     unlocksText:
-      "Un brano per cui hai inserito un punteggio viene sbloccato insieme a esso, come il tuo avatar e il tuo sfondo. Aggiungi tutto il resto che avevi. I Data non si possono impostare: un salvataggio ricostruito parte senza.",
+      "Un brano per cui hai inserito un punteggio viene sbloccato insieme a esso, come il tuo avatar e il tuo sfondo. Aggiungi tutto il resto che avevi. I Data non si possono impostare qui: solo un salvataggio da TapTap ne porta.",
     kinds: ["Brani", "Collezione", "Illustrazioni", "Avatar"],
     picked: (count: number, total: number) => `${count} di ${total}`,
     all: "Seleziona tutto",

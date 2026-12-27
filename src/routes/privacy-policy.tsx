@@ -55,8 +55,8 @@ const PARTS: Part[] = [
       ["Your browser's key, in IndexedDB", "<ed25519 key pair>", "Signing in to your profile"],
       ["The player's volume, in localStorage", "0.6", "Keeping the volume you chose"],
       [
-        "A save you're rebuilding by hand, in localStorage",
-        "<the scores typed so far>",
+        "A save you're rebuilding, in localStorage",
+        "<the scores typed or brought in so far>",
         "Not losing them before you're done",
       ],
       [
@@ -299,7 +299,7 @@ const PARTS: Part[] = [
 
 const NEVER = [
   "Your email address, phone number, real name or any password.",
-  "Your TapTap account or its session token.",
+  "Your TapTap account or its session token: when you bring your save over from TapTap on the Rebuild page, your browser asks TapTap for it itself. TapTap refuses one of those requests from a browser, the one for your TapTap name and id, so the server passes it on, without keeping or logging what it says.",
   "Your IP address: the server only holds it in memory to limit abuse (new profiles, pages open at once) and to tell whether the editor's window is on the same network as your game.",
   "Your location, contacts, photos, camera, microphone, advertising ids, Android ID, serial number or the apps you have.",
   "Your browser's user agent, unless it's a bot.",
@@ -322,6 +322,7 @@ const OTHERS = [
   "Cloudflare: every request to phigros.tools goes through it, as for most websites, so it sees your address and what you ask for.",
   "GitHub: Phigros++ checks for an update each time the game starts, and downloads updates and the mods you install from there. Only a plain download request is sent.",
   "PhiZone and Phira: browsing Fan charts asks their sites directly, with what you type in the search.",
+  "TapTap: only if you log in with it, on the Rebuild page or in the game, which asks its servers in China directly.",
 ];
 
 const DEVICE = [
@@ -368,7 +369,7 @@ function PrivacyPage() {
         <p>
           This is everything phigros.tools and Phigros++ keep about you, with an example of each
           value and why it's kept. Most of it serves diagnostics, finding out what breaks and fixing
-          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 13
+          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 27
           December 2026.
         </p>
 

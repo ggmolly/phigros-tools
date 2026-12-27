@@ -551,6 +551,13 @@ export const es = {
     entryTooShort: (file: string) => `${file}: la entrada cifrada es demasiado corta`,
     jsonTooLarge: (mb: string) => `El JSON supera el límite de importación de ${mb} MB`,
     invalidJson: "JSON no válido",
+    taptapFailed: (reason: string) => `TapTap no pudo responder (${reason}). Inténtalo de nuevo.`,
+    taptapDeclined: "El inicio de sesión se rechazó en TapTap.",
+    taptapExpired: "El código de inicio de sesión caducó. Pide uno nuevo e inténtalo de nuevo.",
+    taptapNoSave:
+      "Esta cuenta de TapTap no tiene ninguna partida de Phigros. En Phigros, abre primero Settings → Profile, inicia sesión con ella y toca Sync Now.",
+    scoresUnknown:
+      "No se encontró ninguna puntuación en este archivo. Sirven el CSV o JSON que exporta PhiBot, o el CSV de /records export de PSL.",
     pppRemoved: "Este navegador se quitó del perfil. Vuelve a iniciar sesión para abrirlo.",
     pppNoCode: "Este código no funciona: ya se usó o tiene más de 10 minutos. Pide uno nuevo.",
     pppNoProfile:
@@ -765,7 +772,7 @@ export const es = {
     goneText:
       "La partida se fue con el dispositivo, pero tus puntuaciones no si las recuerdas o guardaste capturas de pantalla. Puedes reconstruir la partida en phigros.tools, y después Phigros++ la carga.",
     rebuild1:
-      "Escribe tus puntuaciones y luego elige tu avatar, tu rango del Modo Desafío y lo que tenías desbloqueado.",
+      "Escribe tus puntuaciones, o tráelas de TapTap, PhiBot o PSL, y luego elige tu avatar, tu rango del Modo Desafío y lo que tenías desbloqueado.",
     rebuild2: "Guarda las 16 palabras que te da phigros.tools: son la contraseña de tu perfil.",
     rebuild3:
       "Instala Phigros++, abre **Ajustes → Perfil**, elige **Sign in to my profile** y escribe las palabras. Te ofrece traer tu partida.",
@@ -776,6 +783,30 @@ export const es = {
     other: "Ya usas Phigros++ en otro dispositivo",
     otherText:
       "Elige **Sign in another device** allí, luego **Sign in to my profile** en el nuevo y escribe su código o tus 16 palabras. Después, Phigros++ te ofrece la partida que subió tu otro dispositivo.",
+  },
+  bring: {
+    title: "Trae tus puntuaciones",
+    text: "Rellenan la página de abajo, donde aún puedes cambiarlo todo. Si un chart ya tiene una puntuación ahí, se queda la mejor.",
+    taptap: "Desde TapTap",
+    taptapText:
+      "Tu partida completa, desde la nube de una cuenta china de TapTap (taptap.cn). Para que sus puntuaciones cuenten enseguida en las clasificaciones, inicia sesión con TapTap en Phigros++.",
+    logIn: "Iniciar sesión con TapTap",
+    scan: "Escanea el código con TapTap en tu teléfono, o toca **Abrir TapTap** en el propio teléfono, y aprueba con la cuenta con la que juegas a Phigros.",
+    privacy:
+      "Tu navegador le pide la partida directamente a TapTap: phigros.tools no guarda ni tu cuenta ni su inicio de sesión.",
+    code: "Código",
+    loading: "Obteniendo un código de inicio de sesión…",
+    waiting: "Esperando a que lo apruebes en TapTap…",
+    scanned: "Escaneado. Aprueba el inicio de sesión en TapTap.",
+    approved: "Aprobado. Obteniendo tu partida…",
+    again: "Nuevo código",
+    open: "Abrir TapTap",
+    file: "Desde PhiBot o PSL",
+    fileText:
+      "Las puntuaciones que exporta la web de PhiBot, en CSV o JSON, o el `/records export` de PSL.",
+    choose: "Elegir el archivo",
+    brought: (count: string) => `Puntuaciones traídas: ${count}.`,
+    skipped: (count: string) => `Omitidas, porque el juego no tiene ese chart: ${count}.`,
   },
   rebuild: {
     title: "Reconstruye tu partida",
@@ -802,7 +833,7 @@ export const es = {
     level: "Nivel",
     unlocks: "Desbloqueos",
     unlocksText:
-      "Una canción para la que escribiste una puntuación se desbloquea con ella, igual que tu avatar y tu fondo. Añade todo lo demás que tenías. Los Data no se pueden establecer: una partida reconstruida empieza sin ninguno.",
+      "Una canción para la que escribiste una puntuación se desbloquea con ella, igual que tu avatar y tu fondo. Añade todo lo demás que tenías. Los Data no se pueden establecer aquí: solo una partida de TapTap los trae.",
     kinds: ["Canciones", "Colección", "Ilustraciones", "Avatares"],
     picked: (count: number, total: number) => `${count} de ${total}`,
     all: "Seleccionar todo",

@@ -101,6 +101,7 @@ const song = v.object({
   songId: shortString,
   fc: byte,
   levels,
+  legacy: v.optional(v.nullable(levelRecord), null),
 });
 const count = v.object({ cleared: nonNegativeInt, fc: nonNegativeInt, phi: nonNegativeInt });
 const counts = v.tuple([count, count, count, count]);

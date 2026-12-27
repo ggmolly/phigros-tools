@@ -555,6 +555,14 @@ export const de = {
     entryTooShort: (file: string) => `${file}: verschlüsselter Eintrag ist zu kurz`,
     jsonTooLarge: (mb: string) => `Das JSON überschreitet das Importlimit von ${mb} MB`,
     invalidJson: "Ungültiges JSON",
+    taptapFailed: (reason: string) =>
+      `TapTap konnte nicht antworten (${reason}). Versuche es erneut.`,
+    taptapDeclined: "Der Login wurde in TapTap abgelehnt.",
+    taptapExpired: "Der Login-Code ist abgelaufen. Hol dir einen neuen und versuche es erneut.",
+    taptapNoSave:
+      "Dieses TapTap-Konto hat keinen Phigros-Spielstand. Öffne in Phigros zuerst Settings → Profile, melde dich damit an und tippe auf Sync Now.",
+    scoresUnknown:
+      "In dieser Datei wurde kein Score gefunden. Möglich sind die CSV- oder JSON-Datei von PhiBot oder die CSV-Datei von PSLs /records export.",
     pppRemoved:
       "Dieser Browser wurde aus dem Profil entfernt. Melde dich erneut an, um es zu öffnen.",
     pppNoCode:
@@ -774,7 +782,7 @@ export const de = {
     goneText:
       "Der Spielstand ist mit dem Gerät verschwunden, deine Scores aber nicht, wenn du sie noch weißt oder Screenshots aufbewahrt hast. Du kannst den Spielstand auf phigros.tools nachbauen, und Phigros++ lädt ihn dann.",
     rebuild1:
-      "Tippe deine Scores ein und wähle dann deinen Avatar, deinen Rang im Challenge-Modus und was du freigeschaltet hattest.",
+      "Tippe deine Scores ein oder übernimm sie aus TapTap, PhiBot oder PSL, und wähle dann deinen Avatar, deinen Rang im Challenge-Modus und was du freigeschaltet hattest.",
     rebuild2:
       "Bewahre die 16 Wörter auf, die phigros.tools dir gibt: Sie sind das Passwort deines Profils.",
     rebuild3:
@@ -786,6 +794,30 @@ export const de = {
     other: "Du nutzt Phigros++ schon auf einem anderen Gerät",
     otherText:
       "Wähle dort **Sign in another device**, danach auf dem neuen Gerät **Sign in to my profile** und gib dessen Code oder deine 16 Wörter ein. Phigros++ bietet dir dann den Spielstand an, den dein anderes Gerät hochgeladen hat.",
+  },
+  bring: {
+    title: "Scores übernehmen",
+    text: "Sie füllen die Seite unten, wo du weiterhin alles ändern kannst. Hat ein Chart dort schon einen Score, bleibt der bessere.",
+    taptap: "Aus TapTap",
+    taptapText:
+      "Dein ganzer Spielstand, aus der Cloud eines chinesischen TapTap-Kontos (taptap.cn). Damit seine Scores sofort in den Ranglisten zählen, melde dich stattdessen in Phigros++ mit TapTap an.",
+    logIn: "Mit TapTap anmelden",
+    scan: "Scanne den Code mit TapTap auf deinem Handy oder tippe auf dem Handy selbst auf **TapTap öffnen**, und bestätige mit dem Konto, mit dem du Phigros spielst.",
+    privacy:
+      "Dein Browser holt den Spielstand selbst bei TapTap ab: phigros.tools speichert weder dein Konto noch dessen Anmeldung.",
+    code: "Code",
+    loading: "Login-Code wird angefordert…",
+    waiting: "Warte auf deine Bestätigung in TapTap…",
+    scanned: "Gescannt. Bestätige den Login in TapTap.",
+    approved: "Bestätigt. Dein Spielstand wird geholt…",
+    again: "Neuer Code",
+    open: "TapTap öffnen",
+    file: "Aus PhiBot oder PSL",
+    fileText:
+      "Die Scores, die PhiBots Website als CSV oder JSON oder PSLs `/records export` exportiert.",
+    choose: "Datei auswählen",
+    brought: (count: string) => `Übernommene Scores: ${count}.`,
+    skipped: (count: string) => `Ausgelassen, da das Spiel keinen solchen Chart hat: ${count}.`,
   },
   rebuild: {
     title: "Spielstand nachbauen",
@@ -812,7 +844,7 @@ export const de = {
     level: "Level",
     unlocks: "Freischaltungen",
     unlocksText:
-      "Ein Song, für den du einen Score eingetippt hast, wird damit freigeschaltet, ebenso dein Avatar und dein Hintergrund. Füge alles hinzu, was du sonst noch hattest. Data lässt sich nicht festlegen: Ein nachgebauter Spielstand beginnt ohne.",
+      "Ein Song, für den du einen Score eingetippt hast, wird damit freigeschaltet, ebenso dein Avatar und dein Hintergrund. Füge alles hinzu, was du sonst noch hattest. Data lässt sich hier nicht festlegen: Nur ein Spielstand aus TapTap bringt welche mit.",
     kinds: ["Songs", "Sammlung", "Illustrationen", "Avatare"],
     picked: (count: number, total: number) => `${count} von ${total}`,
     all: "Alle auswählen",

@@ -546,6 +546,13 @@ export const en = {
     entryTooShort: (file: string) => `${file}: encrypted entry is too short`,
     jsonTooLarge: (mb: string) => `JSON exceeds the ${mb} MB import limit`,
     invalidJson: "Invalid JSON",
+    taptapFailed: (reason: string) => `TapTap couldn't answer (${reason}). Try again.`,
+    taptapDeclined: "The login was declined in TapTap.",
+    taptapExpired: "The login code expired. Get a new one and try again.",
+    taptapNoSave:
+      "This TapTap account has no Phigros save. In Phigros, open Settings → Profile, log in with it and tap Sync Now first.",
+    scoresUnknown:
+      "No score was found in this file. It takes the CSV or JSON exported by PhiBot, or the CSV of PSL's /records export.",
     pppRemoved: "This browser was removed from the profile. Sign in again to open it.",
     pppNoCode:
       "This code doesn't work: it was already used or is older than 10 minutes. Ask for a new one.",
@@ -756,17 +763,41 @@ export const en = {
     goneText:
       "The save went with the device, but your scores didn’t if you remember them or kept screenshots. You can rebuild the save on phigros.tools, and Phigros++ then loads it.",
     rebuild1:
-      "Type your scores, then pick your avatar, your Challenge Mode rank and what you had unlocked.",
+      "Type your scores, or bring them in from TapTap, PhiBot or PSL, then pick your avatar, your Challenge Mode rank and what you had unlocked.",
     rebuild2: "Keep the 16 words phigros.tools gives you: they are the password of your profile.",
     rebuild3:
       "Install Phigros++, open **Settings → Profile**, choose **Sign in to my profile** and type the words. It offers to bring your save over.",
     declared:
-      "Scores you type show as Declared on your profile, and count on the leaderboards once you play them in Phigros++.",
+      "Scores of a rebuilt save show as Declared on your profile, and count on the leaderboards once you play them in Phigros++.",
     rebuild: "Rebuild my save",
     install: "Get Phigros++",
     other: "You already use Phigros++ on another device",
     otherText:
       "Choose **Sign in another device** there, then **Sign in to my profile** on the new one and type its code or your 16 words. Phigros++ then offers the save your other device uploaded.",
+  },
+  bring: {
+    title: "Bring Your Scores In",
+    text: "They fill the page below, where you can still change everything. When a chart already has a score there, the better one stays.",
+    taptap: "From TapTap",
+    taptapText:
+      "Your whole save, from the cloud of a Chinese TapTap account (taptap.cn). For its scores to count on the leaderboards right away, log in with TapTap in Phigros++ instead.",
+    logIn: "Log in with TapTap",
+    scan: "Scan the code with TapTap on your phone, or tap **Open TapTap** on the phone itself, and approve with the account you play Phigros with.",
+    privacy:
+      "Your browser asks TapTap for the save itself: phigros.tools keeps neither your account nor its login.",
+    code: "Code",
+    loading: "Getting a login code…",
+    waiting: "Waiting for you to approve it in TapTap…",
+    scanned: "Scanned. Approve the login in TapTap.",
+    approved: "Approved. Getting your save…",
+    again: "New code",
+    open: "Open TapTap",
+    file: "From PhiBot or PSL",
+    fileText:
+      "The scores exported by PhiBot’s website, as CSV or JSON, or by PSL’s `/records export`.",
+    choose: "Choose the file",
+    brought: (count: string) => `Scores brought in: ${count}.`,
+    skipped: (count: string) => `Left out, as the game has no such chart: ${count}.`,
   },
   rebuild: {
     title: "Rebuild Your Save",
@@ -793,7 +824,7 @@ export const en = {
     level: "Level",
     unlocks: "Unlocks",
     unlocksText:
-      "A song you typed a score for is unlocked with it, like your avatar and background. Add whatever else you had. Data can’t be set: a rebuilt save starts with none.",
+      "A song you typed a score for is unlocked with it, like your avatar and background. Add whatever else you had. Data can’t be set here: only a save from TapTap brings some.",
     kinds: ["Songs", "Collection", "Illustrations", "Avatars"],
     picked: (count: number, total: number) => `${count} of ${total}`,
     all: "Select all",

@@ -549,6 +549,13 @@ export const vi = {
     entryTooShort: (file: string) => `${file}: mục mã hóa quá ngắn`,
     jsonTooLarge: (mb: string) => `JSON vượt quá giới hạn nhập ${mb} MB`,
     invalidJson: "JSON không hợp lệ",
+    taptapFailed: (reason: string) => `TapTap không trả lời được (${reason}). Hãy thử lại.`,
+    taptapDeclined: "Đăng nhập đã bị từ chối trong TapTap.",
+    taptapExpired: "Mã đăng nhập đã hết hạn. Hãy lấy mã mới và thử lại.",
+    taptapNoSave:
+      "Tài khoản TapTap này không có save Phigros. Trong Phigros, trước tiên hãy mở Settings → Profile, đăng nhập bằng tài khoản đó và nhấn Sync Now.",
+    scoresUnknown:
+      "Không tìm thấy điểm nào trong tệp này. Hãy dùng tệp CSV hoặc JSON do PhiBot xuất, hoặc tệp CSV từ /records export của PSL.",
     pppRemoved: "Trình duyệt này đã bị gỡ khỏi hồ sơ. Hãy đăng nhập lại để mở.",
     pppNoCode: "Mã này không dùng được vì đã được dùng hoặc đã quá 10 phút. Hãy xin một mã mới.",
     pppNoProfile:
@@ -763,7 +770,7 @@ export const vi = {
     goneText:
       "Save đã mất theo thiết bị, nhưng điểm của bạn thì không nếu bạn còn nhớ hoặc đã giữ ảnh chụp màn hình. Bạn có thể dựng lại save trên phigros.tools, rồi Phigros++ sẽ tải nó.",
     rebuild1:
-      "Nhập điểm của bạn, rồi chọn ảnh đại diện, hạng Chế độ Thử thách và những gì bạn đã mở khóa.",
+      "Nhập điểm của bạn, hoặc lấy từ TapTap, PhiBot hay PSL, rồi chọn ảnh đại diện, hạng Chế độ Thử thách và những gì bạn đã mở khóa.",
     rebuild2: "Giữ lại 16 từ mà phigros.tools đưa cho bạn: chúng là mật khẩu của hồ sơ.",
     rebuild3:
       "Cài Phigros++, mở **Settings → Profile**, chọn **Sign in to my profile** và nhập các từ đó. Nó sẽ đề nghị chuyển save của bạn sang.",
@@ -774,6 +781,30 @@ export const vi = {
     other: "Bạn đã dùng Phigros++ trên thiết bị khác",
     otherText:
       "Chọn **Sign in another device** trên thiết bị đó, rồi chọn **Sign in to my profile** trên thiết bị mới và nhập mã của nó hoặc 16 từ của bạn. Sau đó Phigros++ sẽ đề nghị save mà thiết bị kia đã tải lên.",
+  },
+  bring: {
+    title: "Lấy điểm của bạn",
+    text: "Điểm sẽ được điền vào trang bên dưới, và bạn vẫn có thể sửa mọi thứ. Nếu một chart đã có điểm ở đó, điểm tốt hơn được giữ lại.",
+    taptap: "Từ TapTap",
+    taptapText:
+      "Toàn bộ save của bạn, từ đám mây của tài khoản TapTap Trung Quốc (taptap.cn). Để điểm được tính ngay trên bảng xếp hạng, hãy đăng nhập TapTap trong Phigros++ thay vào đó.",
+    logIn: "Đăng nhập bằng TapTap",
+    scan: "Quét mã bằng TapTap trên điện thoại, hoặc nhấn **Mở TapTap** ngay trên điện thoại, rồi xác nhận bằng tài khoản bạn dùng để chơi Phigros.",
+    privacy:
+      "Trình duyệt của bạn lấy save trực tiếp từ TapTap: phigros.tools không lưu tài khoản hay thông tin đăng nhập của bạn.",
+    code: "Mã",
+    loading: "Đang lấy mã đăng nhập…",
+    waiting: "Đang chờ bạn xác nhận trong TapTap…",
+    scanned: "Đã quét. Hãy xác nhận đăng nhập trong TapTap.",
+    approved: "Đã xác nhận. Đang lấy save của bạn…",
+    again: "Mã mới",
+    open: "Mở TapTap",
+    file: "Từ PhiBot hoặc PSL",
+    fileText:
+      "Điểm do trang web PhiBot xuất, dạng CSV hoặc JSON, hoặc do `/records export` của PSL xuất.",
+    choose: "Chọn tệp",
+    brought: (count: string) => `Số điểm đã lấy: ${count}.`,
+    skipped: (count: string) => `Bỏ qua vì game không có chart đó: ${count}.`,
   },
   rebuild: {
     title: "Dựng lại save của bạn",
@@ -800,7 +831,7 @@ export const vi = {
     level: "Cấp độ",
     unlocks: "Mở khóa",
     unlocksText:
-      "Bài hát mà bạn đã nhập điểm sẽ được mở khóa cùng với điểm đó, giống như ảnh đại diện và hình nền của bạn. Hãy thêm bất cứ thứ gì khác bạn từng có. Không thể đặt Data: save dựng lại bắt đầu mà không có Data.",
+      "Bài hát mà bạn đã nhập điểm sẽ được mở khóa cùng với điểm đó, giống như ảnh đại diện và hình nền của bạn. Hãy thêm bất cứ thứ gì khác bạn từng có. Không thể đặt Data ở đây: chỉ save lấy từ TapTap mới có.",
     kinds: ["Bài hát", "Bộ sưu tập", "Hình minh họa", "Ảnh đại diện"],
     picked: (count: number, total: number) => `${count} trên ${total}`,
     all: "Chọn tất cả",

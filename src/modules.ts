@@ -36,6 +36,36 @@ export interface SongRecord {
   legacy: LevelRecord | null;
 }
 
+export const blankSong = (songId: string): SongRecord => ({
+  rawSongId: `${songId}.0`,
+  songId,
+  fc: 0,
+  levels: [null, null, null, null],
+  legacy: null,
+});
+
+const better = (a: LevelRecord | null, b: LevelRecord | null) =>
+  a && b
+    ? { score: Math.max(a.score, b.score), accuracy: Math.max(a.accuracy, b.accuracy) }
+    : (a ?? b);
+
+// the best score, accuracy and FC of each chart, which the game keeps apart
+export function mergeSongs(songs: SongRecord[], others: SongRecord[]): SongRecord[] {
+  const merged = new Map(songs.map((song) => [song.songId, song]));
+  for (const other of others) {
+    const song = merged.get(other.songId) ?? other;
+    merged.set(other.songId, {
+      ...song,
+      fc: song.fc | other.fc,
+      levels: song.levels.map((record, level) =>
+        better(record, other.levels[level]!),
+      ) as SongRecord["levels"],
+      legacy: better(song.legacy, other.legacy),
+    });
+  }
+  return [...merged.values()];
+}
+
 export interface Summary {
   saveVersion: number;
   gameVersion: number;

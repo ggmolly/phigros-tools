@@ -139,6 +139,60 @@
 .rebuild-lead + .warning {
   margin: 1rem 0 0;
 }
+.bring-ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  gap: 1.125rem;
+  margin-top: 1rem;
+}
+.bring-ways > div {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  justify-items: start;
+  gap: 0.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  background: rgb(0 0 0 / 0.35);
+}
+.bring-ways h3 {
+  font-size: 1.1875rem;
+}
+.bring-ways .btn {
+  margin: 0.5rem 0.375rem 0;
+}
+.bring-result:not(:empty) {
+  margin-top: 1rem;
+}
+.taptap-login {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.625rem;
+  margin: 1.125rem 0;
+}
+.taptap-qr {
+  display: none;
+  flex: none;
+  width: 11rem;
+  aspect-ratio: 1;
+  background: rgb(255 255 255 / 0.06);
+}
+/* as .ppp-scan: only a screen with a mouse isn't the phone that scans */
+@media (hover: hover) and (pointer: fine) {
+  .taptap-qr {
+    display: block;
+  }
+}
+.taptap-side {
+  display: grid;
+  flex: 1 1 12rem;
+  justify-items: start;
+  gap: 0.75rem;
+}
+.taptap-side strong {
+  margin-left: 0.375rem;
+  font-size: 1.5rem;
+  letter-spacing: 0.12em;
+}
 /* the RKS stays in sight while scores are typed, to compare with the game's */
 .rebuild-records {
   overflow: visible;

@@ -546,6 +546,13 @@ export const ko = {
     entryTooShort: (file: string) => `${file}: 암호화된 항목이 너무 짧습니다`,
     jsonTooLarge: (mb: string) => `JSON이 가져오기 제한 ${mb} MB를 초과합니다`,
     invalidJson: "잘못된 JSON",
+    taptapFailed: (reason: string) => `TapTap이 응답하지 못했습니다(${reason}). 다시 시도하세요.`,
+    taptapDeclined: "TapTap에서 로그인이 거부되었습니다.",
+    taptapExpired: "로그인 코드가 만료되었습니다. 새 코드를 받아 다시 시도하세요.",
+    taptapNoSave:
+      "이 TapTap 계정에는 Phigros 세이브가 없습니다. 먼저 Phigros에서 Settings → Profile을 열고 이 계정으로 로그인한 뒤 Sync Now를 누르세요.",
+    scoresUnknown:
+      "이 파일에서 점수를 찾지 못했습니다. PhiBot이 내보낸 CSV나 JSON, 또는 PSL의 /records export CSV를 사용할 수 있습니다.",
     pppRemoved: "이 브라우저는 프로필에서 삭제되었습니다. 열려면 다시 로그인하세요.",
     pppNoCode:
       "이 코드는 사용할 수 없습니다. 이미 사용되었거나 10분이 지났습니다. 새 코드를 요청하세요.",
@@ -756,8 +763,9 @@ export const ko = {
     iosText:
       "iOS는 Phigros의 세이브를 게임만 읽을 수 있는 곳에 두고, Phigros++는 별도의 앱이라 이를 복사할 수 없습니다. 게임에 표시되는 내용으로 phigros.tools에서 세이브를 다시 만들면, **iPhone이나 iPad에 설치한** Phigros++가 불러옵니다.",
     goneText:
-      "세이브는 기기와 함께 사라졌지만, 점수를 기억하거나 스크린샷을 남겨 두었다면 점수는 사라지지 않았습니다. phigros.tools에서 세이브를 다시 만들면 Phigros++가 불러옵니다.",
-    rebuild1: "점수를 입력한 다음 아바타, 과제 모드 랭크, 해금했던 항목을 고르세요.",
+      "세이브는 기기와 함께 사라졌지만, 점수를 기억하거나 스크린샷을 남겨 두었다면 점수는 사라지지 않았습니다. phigros.tools에서 세이브를 다시 만들면 Phigros++가 불러옵니다. 중국 TapTap 계정으로 동기화했다면, 대신 Phigros++에서 그 계정으로 로그인해 되찾으세요.",
+    rebuild1:
+      "점수를 입력하거나 TapTap, PhiBot, PSL에서 가져온 다음 아바타, 과제 모드 랭크, 해금했던 항목을 고르세요.",
     rebuild2: "phigros.tools가 주는 16개 단어를 보관하세요. 이 단어들이 프로필의 비밀번호입니다.",
     rebuild3:
       "Phigros++를 설치하고 **Settings → Profile**을 연 다음 **Sign in to my profile**을 선택하고 그 단어들을 입력하세요. 그러면 세이브를 옮겨 올지 제안합니다.",
@@ -768,6 +776,30 @@ export const ko = {
     other: "이미 다른 기기에서 Phigros++를 쓰고 있다면",
     otherText:
       "그 기기에서 **Sign in another device**를 선택한 다음, 새 기기에서 **Sign in to my profile**을 선택하고 그 코드나 16개 단어를 입력하세요. 그러면 Phigros++가 다른 기기에서 업로드한 세이브를 제안합니다.",
+  },
+  bring: {
+    title: "점수 가져오기",
+    text: "가져온 점수는 아래 페이지에 채워지며, 그 뒤에도 모두 바꿀 수 있습니다. 이미 점수가 있는 채보는 더 좋은 쪽이 남습니다.",
+    taptap: "TapTap에서",
+    taptapText:
+      "중국 TapTap 계정(taptap.cn)의 클라우드에서 세이브 전체를 가져옵니다. 점수가 리더보드에 바로 반영되게 하려면 대신 Phigros++에서 TapTap으로 로그인하세요.",
+    logIn: "TapTap으로 로그인",
+    scan: "휴대폰의 TapTap으로 코드를 스캔하거나 휴대폰에서 **TapTap 열기**를 누른 다음, Phigros를 플레이하는 계정으로 승인하세요.",
+    privacy:
+      "브라우저가 TapTap에서 세이브를 직접 받습니다. phigros.tools는 계정도 로그인 정보도 보관하지 않습니다.",
+    code: "코드",
+    loading: "로그인 코드를 받는 중…",
+    waiting: "TapTap에서 승인하기를 기다리는 중…",
+    scanned: "스캔했습니다. TapTap에서 로그인을 승인하세요.",
+    approved: "승인되었습니다. 세이브를 가져오는 중…",
+    again: "새 코드",
+    open: "TapTap 열기",
+    file: "PhiBot 또는 PSL에서",
+    fileText:
+      "PhiBot 웹사이트가 CSV나 JSON으로 내보낸 점수, 또는 PSL의 `/records export`로 내보낸 점수입니다.",
+    choose: "파일 선택",
+    brought: (count: string) => `가져온 점수: ${count}개.`,
+    skipped: (count: string) => `게임에 없는 채보라 제외됨: ${count}개.`,
   },
   rebuild: {
     title: "세이브 다시 만들기",
@@ -794,7 +826,7 @@ export const ko = {
     level: "레벨",
     unlocks: "해금",
     unlocksText:
-      "점수를 입력한 곡은 아바타와 배경처럼 점수와 함께 해금됩니다. 그 밖에 가지고 있던 것을 모두 추가하세요. Data는 설정할 수 없으며, 다시 만든 세이브는 Data 없이 시작합니다.",
+      "점수를 입력한 곡은 아바타와 배경처럼 점수와 함께 해금됩니다. 그 밖에 가지고 있던 것을 모두 추가하세요. Data는 여기서 설정할 수 없으며, TapTap에서 가져온 세이브에만 들어 있습니다.",
     kinds: ["곡", "컬렉션", "일러스트", "아바타"],
     picked: (count: number, total: number) => `${total}개 중 ${count}개`,
     all: "모두 선택",

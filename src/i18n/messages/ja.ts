@@ -549,6 +549,15 @@ export const ja = {
     entryTooShort: (file: string) => `${file}：暗号化エントリが短すぎます`,
     jsonTooLarge: (mb: string) => `JSON がインポート上限の ${mb} MB を超えています`,
     invalidJson: "無効な JSON",
+    taptapFailed: (reason: string) =>
+      `TapTap が応答できませんでした（${reason}）。もう一度お試しください。`,
+    taptapDeclined: "TapTap でログインが拒否されました。",
+    taptapExpired:
+      "ログインコードの有効期限が切れました。新しいコードを取得して再度お試しください。",
+    taptapNoSave:
+      "この TapTap アカウントには Phigros のセーブがありません。先に Phigros で Settings → Profile を開き、このアカウントでログインして Sync Now をタップしてください。",
+    scoresUnknown:
+      "このファイルにはスコアが見つかりませんでした。PhiBot が書き出した CSV か JSON、または PSL の /records export の CSV を選んでください。",
     pppRemoved:
       "このブラウザはプロフィールから削除されました。開くにはもう一度サインインしてください。",
     pppNoCode:
@@ -766,8 +775,9 @@ export const ja = {
     iosText:
       "iOS は Phigros のセーブをゲーム自身しか読めない場所に置いていて、Phigros++ は別のアプリなのでコピーできません。ゲームに表示される内容をもとに phigros.tools でセーブを作り直せば、**iPhone や iPad に入れた** Phigros++ で読み込めます。",
     goneText:
-      "セーブはデバイスと一緒に失われましたが、スコアを覚えているかスクリーンショットを残していれば、スコアは失われていません。phigros.tools でセーブを作り直すと、Phigros++ がそれを読み込みます。",
-    rebuild1: "スコアを入力し、アバター、課題モードのランク、解放済みのものを選びます。",
+      "セーブはデバイスと一緒に失われましたが、スコアを覚えているかスクリーンショットを残していれば、スコアは失われていません。phigros.tools でセーブを作り直すと、Phigros++ がそれを読み込みます。中国版 TapTap アカウントで同期していた場合は、Phigros++ でそのアカウントにログインすれば取り戻せます。",
+    rebuild1:
+      "スコアを入力するか、TapTap、PhiBot、PSL から取り込み、アバター、課題モードのランク、解放済みのものを選びます。",
     rebuild2:
       "phigros.tools が表示する 16 語を控えておいてください。これがプロフィールのパスワードです。",
     rebuild3:
@@ -779,6 +789,30 @@ export const ja = {
     other: "すでに別のデバイスで Phigros++ を使っている場合",
     otherText:
       "そのデバイスで **Sign in another device** を選び、新しいデバイスで **Sign in to my profile** を選んで、そのコードか 16 語を入力してください。すると Phigros++ が、もう一方のデバイスがアップロードしたセーブを提案します。",
+  },
+  bring: {
+    title: "スコアを取り込む",
+    text: "取り込んだスコアは下のページに入り、あとからすべて変更できます。すでにスコアがある譜面では、良いほうが残ります。",
+    taptap: "TapTap から",
+    taptapText:
+      "中国版 TapTap アカウント（taptap.cn）のクラウドから、セーブ全体を取り込みます。スコアをすぐにランキングへ反映させたい場合は、代わりに Phigros++ で TapTap にログインしてください。",
+    logIn: "TapTap でログイン",
+    scan: "スマホの TapTap でコードをスキャンするか、スマホ上で **TapTap を開く** をタップし、Phigros をプレイしているアカウントで承認してください。",
+    privacy:
+      "セーブはブラウザーが TapTap から直接受け取ります。phigros.tools はアカウントもログイン情報も保存しません。",
+    code: "コード",
+    loading: "ログインコードを取得中…",
+    waiting: "TapTap での承認を待っています…",
+    scanned: "スキャンしました。TapTap でログインを承認してください。",
+    approved: "承認されました。セーブを取得中…",
+    again: "新しいコード",
+    open: "TapTap を開く",
+    file: "PhiBot または PSL から",
+    fileText:
+      "PhiBot のサイトが CSV か JSON で書き出したスコア、または PSL の `/records export` のスコアです。",
+    choose: "ファイルを選択",
+    brought: (count: string) => `取り込んだスコア：${count}。`,
+    skipped: (count: string) => `ゲームにない譜面のため除外：${count}。`,
   },
   rebuild: {
     title: "セーブを作り直す",
@@ -805,7 +839,7 @@ export const ja = {
     level: "レベル",
     unlocks: "解放",
     unlocksText:
-      "スコアを入力した楽曲は、アバターや背景と同じく、入力と同時に解放されます。ほかに持っていたものがあれば追加してください。Data は設定できず、作り直したセーブは Data なしで始まります。",
+      "スコアを入力した楽曲は、アバターや背景と同じく、入力と同時に解放されます。ほかに持っていたものがあれば追加してください。Data はここでは設定できず、TapTap のセーブからのみ引き継がれます。",
     kinds: ["楽曲", "コレクション", "イラスト", "アバター"],
     picked: (count: number, total: number) => `${count} / ${total}`,
     all: "すべて選択",

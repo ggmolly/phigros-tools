@@ -554,6 +554,13 @@ export const ms = {
     entryTooShort: (file: string) => `${file}: entri tersulit terlalu pendek`,
     jsonTooLarge: (mb: string) => `JSON melebihi had import ${mb} MB`,
     invalidJson: "JSON tidak sah",
+    taptapFailed: (reason: string) => `TapTap tidak dapat menjawab (${reason}). Cuba lagi.`,
+    taptapDeclined: "Log masuk ditolak dalam TapTap.",
+    taptapExpired: "Kod log masuk telah tamat tempoh. Dapatkan kod baharu dan cuba lagi.",
+    taptapNoSave:
+      "Akaun TapTap ini tiada save Phigros. Dalam Phigros, buka Settings → Profile dahulu, log masuk dengan akaun itu dan ketik Sync Now.",
+    scoresUnknown:
+      "Tiada skor ditemui dalam fail ini. Fail yang boleh digunakan ialah CSV atau JSON yang dieksport oleh PhiBot, atau CSV daripada /records export PSL.",
     pppRemoved: "Pelayar ini telah dibuang daripada profil. Log masuk semula untuk membukanya.",
     pppNoCode:
       "Kod ini tidak berfungsi kerana sudah digunakan atau melebihi 10 minit. Minta kod baharu.",
@@ -771,7 +778,7 @@ export const ms = {
     goneText:
       "Save itu hilang bersama peranti, tetapi skor anda tidak jika anda mengingatinya atau menyimpan tangkapan skrin. Anda boleh membina semula save itu di phigros.tools, dan Phigros++ kemudian memuatkannya.",
     rebuild1:
-      "Taip skor anda, kemudian pilih avatar, pangkat Mod Cabaran dan apa yang telah anda buka kunci.",
+      "Taip skor anda, atau bawa masuk daripada TapTap, PhiBot atau PSL, kemudian pilih avatar, pangkat Mod Cabaran dan apa yang telah anda buka kunci.",
     rebuild2:
       "Simpan 16 perkataan yang diberikan oleh phigros.tools: ia ialah kata laluan profil anda.",
     rebuild3:
@@ -783,6 +790,30 @@ export const ms = {
     other: "Anda sudah menggunakan Phigros++ pada peranti lain",
     otherText:
       "Pilih **Sign in another device** di sana, lalu **Sign in to my profile** pada peranti baharu dan taip kodnya atau 16 perkataan anda. Phigros++ kemudian menawarkan save yang dimuat naik oleh peranti lain anda.",
+  },
+  bring: {
+    title: "Bawa Masuk Skor Anda",
+    text: "Skor itu mengisi halaman di bawah, dan anda masih boleh menukar semuanya. Jika sesuatu chart sudah ada skor di situ, yang lebih baik dikekalkan.",
+    taptap: "Daripada TapTap",
+    taptapText:
+      "Seluruh save anda, daripada awan akaun TapTap China (taptap.cn). Supaya skornya terus dikira di papan pendahulu, log masuk dengan TapTap dalam Phigros++.",
+    logIn: "Log masuk dengan TapTap",
+    scan: "Imbas kod dengan TapTap pada telefon anda, atau ketik **Buka TapTap** pada telefon itu sendiri, kemudian luluskan dengan akaun yang anda gunakan untuk bermain Phigros.",
+    privacy:
+      "Pelayar anda meminta save itu terus daripada TapTap: phigros.tools tidak menyimpan akaun anda mahupun log masuknya.",
+    code: "Kod",
+    loading: "Mendapatkan kod log masuk…",
+    waiting: "Menunggu anda meluluskannya dalam TapTap…",
+    scanned: "Sudah diimbas. Luluskan log masuk dalam TapTap.",
+    approved: "Diluluskan. Mendapatkan save anda…",
+    again: "Kod baharu",
+    open: "Buka TapTap",
+    file: "Daripada PhiBot atau PSL",
+    fileText:
+      "Skor yang dieksport oleh laman web PhiBot, sebagai CSV atau JSON, atau oleh `/records export` PSL.",
+    choose: "Pilih fail",
+    brought: (count: string) => `Skor dibawa masuk: ${count}.`,
+    skipped: (count: string) => `Ditinggalkan kerana permainan tiada chart itu: ${count}.`,
   },
   rebuild: {
     title: "Bina Semula Save Anda",
@@ -809,7 +840,7 @@ export const ms = {
     level: "Tahap",
     unlocks: "Item dibuka",
     unlocksText:
-      "Lagu yang anda taip skornya dibuka kuncinya bersama skor itu, seperti avatar dan latar belakang anda. Tambah apa-apa lagi yang pernah anda miliki. Data tidak boleh ditetapkan: save yang dibina semula bermula tanpa Data.",
+      "Lagu yang anda taip skornya dibuka kuncinya bersama skor itu, seperti avatar dan latar belakang anda. Tambah apa-apa lagi yang pernah anda miliki. Data tidak boleh ditetapkan di sini: hanya save daripada TapTap membawanya.",
     kinds: ["Lagu", "Koleksi", "Ilustrasi", "Avatar"],
     picked: (count: number, total: number) => `${count} daripada ${total}`,
     all: "Pilih semua",

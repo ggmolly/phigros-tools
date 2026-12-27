@@ -530,6 +530,13 @@ export const zh = {
     entryTooShort: (file: string) => `${file}：加密条目过短`,
     jsonTooLarge: (mb: string) => `JSON 超过 ${mb} MB 导入上限`,
     invalidJson: "无效的 JSON",
+    taptapFailed: (reason: string) => `TapTap 无法响应（${reason}），请重试。`,
+    taptapDeclined: "登录已在 TapTap 中被拒绝。",
+    taptapExpired: "登录码已过期，请获取新的登录码后重试。",
+    taptapNoSave:
+      "此 TapTap 账号没有 Phigros 存档。请先在 Phigros 中打开 Settings → Profile，用该账号登录并点击 Sync Now。",
+    scoresUnknown:
+      "此文件中没有找到成绩。可以使用 PhiBot 导出的 CSV 或 JSON，或 PSL 的 /records export 导出的 CSV。",
     pppRemoved: "此浏览器已从资料中移除，请重新登录后再打开。",
     pppNoCode: "这个代码无效：它已被使用过，或已超过 10 分钟，请获取一个新的。",
     pppNoProfile: "没有用这些单词创建的 phigros.tools 资料，请检查每个单词及其顺序。",
@@ -730,8 +737,9 @@ export const zh = {
     iosText:
       "iOS 把 Phigros 的存档放在只有游戏本身能读取的地方，而 Phigros++ 是独立的应用，所以无法复制它。你可以根据游戏中显示的内容在 phigros.tools 上重建存档，**在你的 iPhone 或 iPad 上装好** Phigros++ 后即可载入。",
     goneText:
-      "存档随设备一起没了，但只要你还记得成绩或留有截图，成绩就还在。你可以在 phigros.tools 上重建存档，之后 Phigros++ 会载入它。",
-    rebuild1: "填写你的成绩，然后选择你的头像、课题模式段位和已解锁的内容。",
+      "存档随设备一起没了，但只要你还记得成绩或留有截图，成绩就还在。你可以在 phigros.tools 上重建存档，之后 Phigros++ 会载入它。如果存档曾与国内版 TapTap 账号同步，在 Phigros++ 中登录该账号即可取回。",
+    rebuild1:
+      "填写你的成绩，或从 TapTap、PhiBot 或 PSL 导入，然后选择你的头像、课题模式段位和已解锁的内容。",
     rebuild2: "保管好 phigros.tools 给你的 16 个单词：它们就是你资料的密码。",
     rebuild3:
       "安装 Phigros++，打开**设置 → 个人资料**，选择 **Sign in to my profile** 并输入这些单词。它会提示迁移你的存档。",
@@ -741,6 +749,28 @@ export const zh = {
     other: "你已经在另一台设备上使用 Phigros++",
     otherText:
       "在那台设备上选择 **Sign in another device**，然后在新设备上选择 **Sign in to my profile**，输入它的代码或你的 16 个单词。之后 Phigros++ 会提供另一台设备上传的存档。",
+  },
+  bring: {
+    title: "导入你的成绩",
+    text: "导入的成绩会填入下方页面，之后你仍可以修改任何内容。如果谱面已有成绩，则保留较好的那个。",
+    taptap: "从 TapTap 导入",
+    taptapText:
+      "从国内版 TapTap 账号（taptap.cn）的云端导入你的整个存档。如果想让成绩立即计入排行榜，请改为在 Phigros++ 中登录 TapTap。",
+    logIn: "用 TapTap 登录",
+    scan: "用手机上的 TapTap 扫描二维码，或在手机上直接点击**打开 TapTap**，然后用你玩 Phigros 的账号确认。",
+    privacy: "你的浏览器直接向 TapTap 获取存档：phigros.tools 不会保存你的账号或登录信息。",
+    code: "代码",
+    loading: "正在获取登录码…",
+    waiting: "等待你在 TapTap 中确认…",
+    scanned: "已扫描，请在 TapTap 中确认登录。",
+    approved: "已确认，正在获取你的存档…",
+    again: "新代码",
+    open: "打开 TapTap",
+    file: "从 PhiBot 或 PSL 导入",
+    fileText: "PhiBot 网站导出的成绩（CSV 或 JSON），或 PSL 的 `/records export` 导出的成绩。",
+    choose: "选择文件",
+    brought: (count: string) => `已导入成绩：${count}。`,
+    skipped: (count: string) => `游戏中没有该谱面，已略过：${count}。`,
   },
   rebuild: {
     title: "重建你的存档",
@@ -766,7 +796,7 @@ export const zh = {
     level: "等级",
     unlocks: "解锁内容",
     unlocksText:
-      "你填写了成绩的曲目会随成绩一起解锁，你的头像和背景也是如此。请把你拥有过的其他内容也加上。Data 无法设置：重建的存档一开始没有 Data。",
+      "你填写了成绩的曲目会随成绩一起解锁，你的头像和背景也是如此。请把你拥有过的其他内容也加上。Data 无法在此设置：只有来自 TapTap 的存档会带有 Data。",
     kinds: ["曲目", "收集品", "曲绘", "头像"],
     picked: (count: number, total: number) => `${count} / ${total}`,
     all: "全选",
