@@ -1,15 +1,18 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { eq } from "drizzle-orm";
 import { getCookie, type H3Event, HTTPError } from "nitro/h3";
 import type { SaveDocumentV1 } from "../src/document";
 import { openArchive, parseArchive } from "../src/save";
 import { ownerOf, signed } from "./auth";
 import { cached, whenChanged } from "./cache";
 import { config } from "./config";
-import { keyOf, playerId } from "./players";
+import { db } from "./db";
+import { playerId } from "./players";
 import { profilePage } from "./profiles";
 import { activeOf } from "./punishments";
 import { savedAt, savedSummary, saveFile } from "./saves";
+import { players } from "./schema";
 
 // the cookie of a browser signed in to a Phigros++ profile, so pages render with the player's save on the server: their
 // id and the device key that signed in, signed by the server. it's refused once that device is removed
@@ -60,15 +63,18 @@ export async function seerOf(event: H3Event) {
 const sessionOf = cached(
   async (cookie: string) => {
     const claim = sessionClaim(cookie)!;
-    const key = await keyOf(claim.id);
-    if (!key) return undefined;
+    const [who] = await db
+      .select({ id: players.id, key: players.key, roles: players.roles })
+      .from(players)
+      .where(eq(players.id, claim.id));
+    if (!who) return undefined;
     // the profile's own key, or a device added to it and not removed
     const owner = await ownerOf(claim.device);
-    return owner && Buffer.from(owner).equals(key) ? { id: claim.id, key } : undefined;
+    return owner && Buffer.from(owner).equals(who.key) ? who : undefined;
   },
   { ttl: 60_000 },
 );
-// a device signed out or removed announces its player
+// a device signed out or removed announces its player, and so does a role given or taken back
 whenChanged("player:", (id) => sessionOf.drop((cookie) => cookie.startsWith(`${id}.`)));
 
 // the uploaded save read once per upload, it's read for every page the player opens

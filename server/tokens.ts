@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { HTTPError } from "nitro/h3";
 import { db } from "./db";
-import { clean, playerId, rolesOf } from "./players";
+import { clean, player, playerId } from "./players";
 import { mcp_tokens } from "./schema";
 
 // a token lets an admin's agent use /api/mcp and nothing else (server/mcp.ts). it's told once, when made
@@ -44,7 +44,6 @@ export async function bearer(request: Request) {
     .set({ used: Date.now() })
     .where(eq(mcp_tokens.hash, hashOf(token)))
     .returning({ owner: mcp_tokens.owner, name: mcp_tokens.name });
-  return found && rolesOf(found.owner).includes("admin")
-    ? { id: playerId(found.owner), name: found.name }
-    : undefined;
+  const who = found && (await player(found.owner));
+  return who?.roles?.includes("admin") ? { id: who.id, name: found!.name } : undefined;
 }

@@ -6,21 +6,23 @@ import * as v from "valibot";
 import { decodeReplay, REPLAY_SIGNED } from "../src/coo";
 import { tagOf } from "../src/plays";
 import { permanent } from "../src/punishments";
+import { ROLES } from "../src/roles";
 import { topics } from "../src/topics";
 import { cached } from "./cache";
 import { measured } from "./clocks";
+import { config } from "./config";
 import { db } from "./db";
 import { fanBoards, hideFan } from "./fancharts";
 import { punished } from "./friends";
 import { log } from "./log";
 import { likeEscape } from "./page";
-import { fold, mayHold, player, rolesOf } from "./players";
+import { fold, player, setRole } from "./players";
 import { devicesOf, lift, listPunishments, punish } from "./punishments";
 import { announce, deadLetters, queueCatalog, queueVerify } from "./queue";
 import { infoOf, REPLAY_DIR } from "./replays";
 import { behind, erase, move } from "./roadmap";
 import { devices, error_marks, fan_replays, labels, players, replays, saves } from "./schema";
-import { SESSION, sessionClaim, sessionPlayer } from "./session";
+import { SESSION, sessionPlayer } from "./session";
 import {
   botStats,
   minutely,
@@ -35,13 +37,14 @@ import {
 import { post } from "./tell";
 import { mint, revoke, tokens } from "./tokens";
 
-// only the admins named in data/config.toml get /admin, anyone else a 404 as if nothing were there
+// only admins get /admin, anyone else a 404 as if nothing were there
 export async function holds(event: H3Event) {
-  const cookie = getCookie(event, SESSION);
-  const id = sessionClaim(cookie)?.id;
-  if (!id || !mayHold(id, "admin")) return undefined;
-  const who = await sessionPlayer(cookie);
-  return who && rolesOf(who.key).includes("admin") ? who : undefined;
+  const who = await sessionPlayer(getCookie(event, SESSION));
+  if (!who?.roles.includes("admin")) return undefined;
+  // the cookie is signed with the secret (server/session.ts): with the default one, anyone could write an admin's
+  if (config.hash_secret === "dev-secret")
+    throw new Error("admins need a hash_secret of their own in data/config.toml");
+  return who;
 }
 
 export async function allowed(event: H3Event) {
@@ -100,7 +103,6 @@ async function found(typed: string) {
       return {
         ...player,
         key: Buffer.from(key).toString("hex"),
-        roles: rolesOf(key),
         counts,
         ...rest,
       };
@@ -275,6 +277,8 @@ const Punished = v.object({
   devices: v.boolean(),
 });
 
+const Given = v.object({ id: v.string(), role: v.picklist(ROLES), held: v.boolean() });
+
 export const DONE = {
   // an idea of the roadmap to another stage, and one or a reply under it deleted
   stage: move,
@@ -308,6 +312,13 @@ export const DONE = {
   },
   async lift(text: string) {
     const id = await lift(Number.parseInt(text, 10) || 0);
+    await Promise.all([announce(topics.ranking), announce(topics.player(id))]);
+  },
+  // a role given or taken back. no admin takes back their own, so there is always one left
+  async role(text: string, who: { id: string }) {
+    const { id, role, held } = v.parse(Given, JSON.parse(text));
+    if (id === who.id && role === "admin") throw HTTPError.status(400);
+    await setRole(id, role, held);
     await Promise.all([announce(topics.ranking), announce(topics.player(id))]);
   },
   async retryDead(sha256: string) {

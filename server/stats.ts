@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import type { PunishmentKind } from "../src/punishments";
+import type { Role } from "../src/roles";
 import { cached, DAY } from "./cache";
 import { db, slow } from "./db";
 import * as editor from "./editor";
@@ -22,7 +23,7 @@ import * as friends from "./friends";
 import * as live from "./live";
 import { build, logged } from "./log";
 import { github } from "./mods";
-import { NAME, shownRoles } from "./players";
+import { NAME } from "./players";
 import { punished, punishedAs } from "./punishments";
 import { CATALOG_QUEUE, DEAD_QUEUE, openQueue, VERIFY_QUEUE } from "./queue";
 import { REPLAY_DIR } from "./replays";
@@ -290,13 +291,14 @@ const people = cached(async (days: number) => {
       rks: number;
       created: number;
       seen: number;
+      roles: Role[];
       unlisted: boolean;
       punished: PunishmentKind | null;
       devices: number;
       plays: number;
       replays: number;
     }>(
-      sql`select id, name, number, rks, created::float, seen::float, unlisted, ${punishedAs(sql`players.key`)} punished,
+      sql`select id, name, number, rks, created::float, seen::float, to_json(roles) roles, unlisted, ${punishedAs(sql`players.key`)} punished,
           (select count(*) from devices where owner = players.key and removed is null)::int devices,
           (select count(*) from plays where plays.key = players.key)::int plays,
           (select count(*) from replays where replays.key = players.key)::int replays
@@ -325,7 +327,6 @@ export async function peopleNow(days: number) {
     ...found,
     list: found.list.map((player) => ({
       ...player,
-      roles: shownRoles(player.id),
       online: online.has(player.id),
       ...whereIs(player.id, online),
     })),

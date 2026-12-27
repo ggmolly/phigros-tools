@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { Asked } from "../../admin";
 import { FAN_SITES, fanSource, fanWorth } from "../../fancharts";
 import { DAY, type PunishmentKind, permanent } from "../../punishments";
+import { ROLES } from "../../roles";
 import { SITE } from "../../site";
 import { DialogHead, Group, RoleTags, Switch } from "../primitives";
 import { REPLAYS, STATUSES } from "./game";
@@ -92,6 +93,24 @@ function FoundPlayers({ typed }: { typed: string }) {
               ]),
             ]}
           />
+          <p className="admin-acts">
+            <span>Roles</span>
+            {ROLES.map((role) => {
+              const held = player.roles.includes(role);
+              return (
+                <Act
+                  key={role}
+                  what="role"
+                  text={JSON.stringify({ id: player.id, role, held: !held })}
+                  sure={`${held ? "Take" : "Give"} the ${role} role ${held ? "from" : "to"} ${tag(player)}?`}
+                  then={again}
+                  ghost={held}
+                >
+                  {held ? `Remove ${role}` : `Make ${role}`}
+                </Act>
+              );
+            })}
+          </p>
           <Punish player={player} then={again} />
         </div>
       ))}

@@ -2,9 +2,8 @@ import { eq, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { HTTPError } from "nitro/h3";
 import type { PlayerName } from "../src/plays";
-import { ROLES, type Role } from "../src/roles";
+import type { Role } from "../src/roles";
 import { cached, DAY, whenChanged } from "./cache";
-import { config } from "./config";
 import { db, lock, type Tx } from "./db";
 import * as t from "./schema";
 
@@ -21,13 +20,6 @@ export async function markSeen(key: Uint8Array) {
 const NUMBERS = 9999;
 const NAME_LENGTH = 32;
 const INTRO_LENGTH = 500;
-
-const HOLDERS: Record<Role, string[]> = { admin: config.admins, supporter: config.supporters };
-
-export function rolesOf(key: Uint8Array): Role[] {
-  const hex = Buffer.from(key).toString("hex");
-  return ROLES.filter((role) => HOLDERS[role].includes(hex));
-}
 
 export const playerId = (key: Uint8Array) => Buffer.from(key.subarray(0, 6)).toString("hex");
 
@@ -56,23 +48,14 @@ function cleanIntro(intro: string): string {
   return [...cleaned].slice(0, INTRO_LENGTH).join("");
 }
 
-// an id is a prefix of the key, so no database read is needed
-export const mayHold = (id: string, role: Role) => HOLDERS[role].some((hex) => hex.startsWith(id));
-
-// the roles shown beside a name, left out when there are none
-export function shownRoles(id: string): Role[] | undefined {
-  const roles = ROLES.filter((role) => mayHold(id, role));
-  return roles.length ? roles : undefined;
-}
-
-type Named = "id" | "name" | "number" | "avatar";
+type Named = "id" | "name" | "number" | "avatar" | "roles";
 // of the players table or an alias of it
 export const nameIn = <T extends Record<Named, AnyPgColumn>>(of: T) => ({
   id: of.id as T["id"],
   name: of.name as T["name"],
   number: of.number as T["number"],
   avatar: of.avatar as T["avatar"],
-  roles: sql`${of.id}`.mapWith(shownRoles).as("roles"),
+  roles: of.roles as T["roles"],
 });
 export const NAME = nameIn(t.players);
 
@@ -156,6 +139,16 @@ export async function setLook(
       moved: sql<boolean>`old.avatar <> new.avatar or old.unlisted <> new.unlisted`,
     });
   return !!row?.moved;
+}
+
+export async function setRole(id: string, role: Role, held: boolean) {
+  const others = sql`array_remove(${t.players.roles}, ${role})`;
+  const changed = await db
+    .update(t.players)
+    .set({ roles: held ? sql`array_append(${others}, ${role})` : others })
+    .where(eq(t.players.id, id))
+    .returning({ id: t.players.id });
+  if (!changed.length) throw HTTPError.status(404);
 }
 
 // rks_at keeps when the RKS last changed, so the earlier player to reach it ranks first

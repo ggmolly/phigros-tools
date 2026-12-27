@@ -19,7 +19,7 @@ import { db, type Tx, taking } from "./db";
 import { FAN, fanRecent, fanShown } from "./fancharts";
 import { favourites } from "./favourites";
 import { known } from "./game";
-import { keyOf, NAME, rolesOf } from "./players";
+import { keyOf, NAME } from "./players";
 import { paid } from "./points";
 import { banOf, punished } from "./punishments";
 import { listed, placeOf, proven } from "./replays";
@@ -356,7 +356,7 @@ const pageOf = cached(async (id: string) => {
   const saved = summary && decodeSummary(summary);
   const profile: Omit<PlayerProfile, "rank" | "pointsRank" | "punishment"> = {
     player: { id: row.id, name: row.name, number: row.number, avatar: row.avatar },
-    roles: rolesOf(row.key),
+    roles: row.roles,
     intro: row.intro,
     background: gameSongId(row.background),
     rks: row.rks,

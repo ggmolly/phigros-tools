@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "roles" text[] DEFAULT '{}' NOT NULL;

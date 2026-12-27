@@ -1,8 +1,5 @@
+# /admin needs one of its own
 hash_secret = "replace-with-a-long-random-value"
-# optional: the public keys (hex) of the players who see /admin, which also needs a hash_secret of its own
-# admins = ["0123..."]
-# optional: the public keys (hex) of the early supporters, whose profile shows a <3 tag
-# supporters = ["0123..."]
 # optional: a GitHub token (no scope needed) for the mod catalog, which is limited to 60 requests an hour without
 # github_token = "github_pat_..."
 # optional: the secret of the GitHub webhook (release events, POST /api/github) of ggmolly/PhigrosPlusPlus

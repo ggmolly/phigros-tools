@@ -17,6 +17,7 @@ import type { DiscordSettings } from "../src/discord";
 import type { FanSite } from "../src/fancharts";
 import type { PunishmentKind } from "../src/punishments";
 import type { Kind, Stage } from "../src/roadmap";
+import type { Role } from "../src/roles";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
 
@@ -44,6 +45,7 @@ export const players = pgTable(
     intro: text().notNull().default(""),
     avatar: text().notNull().default(""),
     background: text().notNull().default(""),
+    roles: text().array().$type<Role[]>().notNull().default([]),
     unlisted: boolean().notNull().default(false),
     hide_favourites: boolean().notNull().default(false),
     rks: doublePrecision().notNull().default(0),

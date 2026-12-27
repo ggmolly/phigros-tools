@@ -50,6 +50,9 @@ bun run worker   # judges uploaded replays
 bun run seed     # made-up players with records and replays
 ```
 
+Admins give roles from the Tools tab of `/admin`. The first one is made in the database, by the id in their profile's
+link: `update players set roles = '{admin}' where id = '0123456789ab'`.
+
 The game's files and pictures of it aren't in this repository: its data goes in `data/game/`, its note skins and hit
 sounds in `public/player/`, the release notes' screenshots in `releases/<slug>/`. Check your changes with
 `bun run lint` and `bun run build`.
