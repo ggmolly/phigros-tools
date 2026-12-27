@@ -56,13 +56,23 @@ function cleanIntro(intro: string): string {
   return [...cleaned].slice(0, INTRO_LENGTH).join("");
 }
 
+// an id is a prefix of the key, so no database read is needed
+export const mayHold = (id: string, role: Role) => HOLDERS[role].some((hex) => hex.startsWith(id));
+
+// the roles shown beside a name, left out when there are none
+export function shownRoles(id: string): Role[] | undefined {
+  const roles = ROLES.filter((role) => mayHold(id, role));
+  return roles.length ? roles : undefined;
+}
+
 type Named = "id" | "name" | "number" | "avatar";
 // of the players table or an alias of it
-export const nameIn = <T extends Record<Named, AnyPgColumn>>(of: T): Pick<T, Named> => ({
-  id: of.id,
-  name: of.name,
-  number: of.number,
-  avatar: of.avatar,
+export const nameIn = <T extends Record<Named, AnyPgColumn>>(of: T) => ({
+  id: of.id as T["id"],
+  name: of.name as T["name"],
+  number: of.number as T["number"],
+  avatar: of.avatar as T["avatar"],
+  roles: sql`${of.id}`.mapWith(shownRoles).as("roles"),
 });
 export const NAME = nameIn(t.players);
 
@@ -78,9 +88,6 @@ export const keyOf = cached(
 );
 // a player registering announces their id (server/routes/api/profile.put.ts)
 whenChanged("player:", (id) => keyOf.drop((of) => of === id));
-
-// an id is a prefix of the key, so no database read is needed
-export const mayHold = (id: string, role: Role) => HOLDERS[role].some((hex) => hex.startsWith(id));
 
 export async function player(key: Uint8Array): Promise<PlayerName | undefined> {
   const [found] = await db.select(NAME).from(t.players).where(eq(t.players.key, key));

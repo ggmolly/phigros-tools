@@ -219,6 +219,9 @@ main > .seg {
     display: block;
     font-size: 0.8125rem;
   }
+  .podium-card .role-tags {
+    grid-area: 2 / 3;
+  }
   .leaderboard-layout :is(th, td):first-child {
     width: 3.5rem;
   }

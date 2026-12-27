@@ -137,11 +137,11 @@
     padding: 0.25rem 1.25rem 0;
   }
   /* at the band's right end, clear of the name above */
-  .role-tags {
+  .hero-rks .role-tags {
     right: 1rem;
     left: auto;
   }
-  .role-tag {
+  .hero-rks .role-tag {
     padding: 0 0.625rem;
     font-size: 0.75rem;
   }

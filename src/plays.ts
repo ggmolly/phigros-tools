@@ -12,6 +12,7 @@ export interface PlayerName {
   number: number;
   // "" for the game's default
   avatar: string;
+  roles?: Role[];
 }
 
 export const tagNumber = (number: number) => String(number).padStart(4, "0");

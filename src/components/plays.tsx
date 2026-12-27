@@ -9,7 +9,7 @@ import type { Board, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
 import { tagNumber } from "../plays";
 import { Arrow } from "./arrow";
 import { Modifiers } from "./modifiers";
-import { Avatar, Difficulty, Group, Rank, score7 } from "./primitives";
+import { Avatar, Difficulty, Group, Rank, RoleTags, score7 } from "./primitives";
 
 export function PlayerTag({ player, children }: { player: PlayerName; children?: ReactNode }) {
   return (
@@ -19,6 +19,7 @@ export function PlayerTag({ player, children }: { player: PlayerName; children?:
         {player.name}
         <span className="meta">#{tagNumber(player.number)}</span>
       </span>
+      <RoleTags roles={player.roles} />
       {children}
       <Arrow />
     </Link>

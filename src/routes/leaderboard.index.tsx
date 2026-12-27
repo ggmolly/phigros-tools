@@ -2,7 +2,7 @@ import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
 import { Pager, Place, PlayerTag, Unlisted } from "../components/plays";
-import { Avatar, Group, TableHead } from "../components/primitives";
+import { Avatar, Group, RoleTags, TableHead } from "../components/primitives";
 import { useFormat, useT } from "../i18n";
 import { getPlayerRanking, playerRankingPath } from "../leaderboard";
 import { useLiveData } from "../live";
@@ -87,6 +87,7 @@ function Players() {
                   {player.name}
                   <span className="meta">#{tagNumber(player.number)}</span>
                 </span>
+                <RoleTags roles={player.roles} />
                 {unlisted && <Unlisted />}
                 <span className="podium-rks">{score(scores)}</span>
                 <Arrow />

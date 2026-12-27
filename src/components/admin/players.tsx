@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Asked } from "../../admin";
 import { topics } from "../../topics";
 import { Columns, Steps, Trend } from "../plots";
+import { RoleTags } from "../primitives";
 import {
   ago,
   Chip,
@@ -176,7 +177,8 @@ export function PlayersTab() {
               of: (player) => tag(player).toLowerCase(),
               show: (player) => (
                 <>
-                  <Player id={player.id}>{tag(player)}</Player> <Listing of={player} />
+                  <Player id={player.id}>{tag(player)}</Player> <RoleTags roles={player.roles} />{" "}
+                  <Listing of={player} />
                 </>
               ),
             },

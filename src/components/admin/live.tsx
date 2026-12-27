@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import type { Asked } from "../../admin";
 import { topics } from "../../topics";
 import { Parts, Shares, Trend } from "../plots";
+import { RoleTags } from "../primitives";
 import {
   Chip,
   Choice,
@@ -123,7 +124,11 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
               {
                 name: "Player",
                 of: (player) => tag(player).toLowerCase(),
-                show: (player) => <Player id={player.id}>{tag(player)}</Player>,
+                show: (player) => (
+                  <>
+                    <Player id={player.id}>{tag(player)}</Player> <RoleTags roles={player.roles} />
+                  </>
+                ),
               },
               {
                 name: "Plays",

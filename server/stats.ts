@@ -22,6 +22,7 @@ import * as friends from "./friends";
 import * as live from "./live";
 import { build, logged } from "./log";
 import { github } from "./mods";
+import { NAME, shownRoles } from "./players";
 import { punished, punishedAs } from "./punishments";
 import { CATALOG_QUEUE, DEAD_QUEUE, openQueue, VERIFY_QUEUE } from "./queue";
 import { REPLAY_DIR } from "./replays";
@@ -324,6 +325,7 @@ export async function peopleNow(days: number) {
     ...found,
     list: found.list.map((player) => ({
       ...player,
+      roles: shownRoles(player.id),
       online: online.has(player.id),
       ...whereIs(player.id, online),
     })),
@@ -460,7 +462,7 @@ export async function state() {
     db.select({ n: count() }).from(matches),
     db.select({ status: replays.status, n: count() }).from(replays).groupBy(replays.status),
     db
-      .select({ id: players.id, name: players.name, number: players.number })
+      .select(NAME)
       .from(players)
       .where(inArray(players.id, [...shown.keys()])),
   ]);

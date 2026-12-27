@@ -413,9 +413,9 @@ export const playerRanking = cached(async function playerRanking(
       .from(players)
       .where(and(gt(players[by], 0), shown, matching(players))),
   ]);
-  const listing = rows.map(({ rank, rks, points, id, name, number, avatar, unlisted }) => ({
+  const listing = rows.map(({ rank, rks, points, id, name, number, avatar, roles, unlisted }) => ({
     rank,
-    player: { id, name, number, avatar },
+    player: { id, name, number, avatar, roles },
     rks,
     points,
     ...(unlisted && { unlisted }),

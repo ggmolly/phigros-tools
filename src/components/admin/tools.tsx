@@ -4,14 +4,13 @@ import type { Asked } from "../../admin";
 import { FAN_SITES, fanSource, fanWorth } from "../../fancharts";
 import { DAY, type PunishmentKind, permanent } from "../../punishments";
 import { SITE } from "../../site";
-import { DialogHead, Group, Switch } from "../primitives";
+import { DialogHead, Group, RoleTags, Switch } from "../primitives";
 import { REPLAYS, STATUSES } from "./game";
 import { FoundReplay } from "./replay";
 import {
   Act,
   Ask,
   ago,
-  Chip,
   type Column,
   Failed,
   Listing,
@@ -40,11 +39,7 @@ function FoundPlayers({ typed }: { typed: string }) {
           <div className="admin-found-head">
             <h3>
               {tag(player)}
-              {player.roles.map((role) => (
-                <Chip key={role} kind="new">
-                  {role}
-                </Chip>
-              ))}
+              <RoleTags roles={player.roles} />
               <Listing
                 of={{
                   unlisted: player.unlisted,
@@ -508,7 +503,12 @@ function Punishments() {
           {
             name: "Player",
             of: (p) => tag(p.player),
-            show: (p) => <Player id={p.player.id}>{tag(p.player)}</Player>,
+            show: (p) => (
+              <>
+                <Player id={p.player.id}>{tag(p.player)}</Player>{" "}
+                <RoleTags roles={p.player.roles} />
+              </>
+            ),
           },
           ...PUNISHMENT,
         ]}
