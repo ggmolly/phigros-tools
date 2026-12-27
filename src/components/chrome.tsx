@@ -162,7 +162,7 @@ export function SiteHeader() {
             ? "/rooms"
             : pathname.startsWith("/editor")
               ? "/editor"
-              : ["/start", "/rebuild", "/cloud-save"].includes(pathname)
+              : ["/rebuild", "/cloud-save"].includes(pathname)
                 ? "/phigrospp"
                 : (tabIds.find((id) => id === pathname) ??
                   // no tab leads to the admin's page, to the release notes, to the roadmap, to the docs or to the bans

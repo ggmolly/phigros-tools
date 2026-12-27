@@ -1,9 +1,52 @@
-/* ---------- Bringing a save over: the questions, then the save rebuilt by hand ---------- */
+/* ---------- Getting Phigros++: its steps and questions, then the save rebuilt by hand ---------- */
+/* a bar over the steps fills as the song's progress does at the top of the game's screen */
+.timeline {
+  margin: -1.375rem -1.875rem 1.75rem;
+  background: rgb(0 0 0 / 0.35);
+  overflow: clip;
+}
+.timeline::before {
+  content: "";
+  display: block;
+  height: 0.375rem;
+  border-right: 0.25rem solid var(--white);
+  background: rgb(255 255 255 / 0.4);
+  translate: calc(var(--at) - 100%);
+  transition: translate 0.6s var(--ease);
+}
+.timeline ol {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+.timeline li > * {
+  display: block;
+  padding: 0.75rem 1.875rem 0.875rem;
+  color: var(--dim);
+  font-size: 1.1875rem;
+  line-height: 1.25;
+}
+.timeline small {
+  margin-left: 0.75rem;
+  font-size: 0.875rem;
+}
+.timeline [aria-current] {
+  color: var(--text);
+  font-weight: 500;
+}
+.timeline a:hover {
+  color: var(--glow);
+}
+.timeline a:focus-visible {
+  outline-offset: -3px;
+}
+.timeline + .ppp-title {
+  margin-top: -0.5rem;
+}
 .start-flow {
   display: flex;
   flex-wrap: wrap;
   gap: 1.375rem 1rem;
-  margin-top: 1.375rem;
 }
 .start-question {
   flex: 1 0 100%;
@@ -25,26 +68,38 @@
 .start-question > .meta + .meta {
   margin-top: 0.625rem;
 }
+.start-sync {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
+  align-items: center;
+  gap: 1.375rem 2.25rem;
+}
+.start-sync .btn {
+  margin: 1.375rem 0.375rem 0;
+}
 /* tiles lean like the main menu's entries, so their row keeps the slant's travel free on both sides */
 .start-tiles {
   --tile-h: clamp(11rem, 34svh, 16rem);
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
+  grid-template-rows: auto auto;
   gap: 1.125rem;
+  min-height: var(--tile-h);
   margin-top: 0.875rem;
   padding: 0 calc(var(--tile-h) * var(--tan) / 2);
 }
+/* the drawings share a row and the labels another, however many lines they take */
 .start-tile {
   display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 1.125rem;
-  min-height: var(--tile-h);
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  place-items: start center;
   padding: 1rem 1.5rem;
   font-size: 1.375rem;
   line-height: 1.25;
   text-align: center;
+  text-wrap: balance;
   transition: color 0.15s ease;
 }
 .start-tile::before {
@@ -62,6 +117,7 @@
   box-shadow: 0 0 1.5rem rgb(255 255 255 / 0.45);
 }
 .start-tile svg {
+  align-self: end;
   height: calc(var(--tile-h) * 0.48);
   fill: none;
   stroke: currentColor;
@@ -317,20 +373,36 @@
   margin-top: 0.875rem;
 }
 @media (max-width: 45em) {
+  .timeline {
+    margin: -1.125rem -1rem 1.25rem;
+  }
+  .timeline li > * {
+    padding: 0.625rem 0.25rem;
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  .timeline small {
+    display: none;
+  }
   /* tiles become rows, the drawing before its label */
   .start-tiles {
     --tile-h: 4.75rem;
     grid-auto-flow: row;
+    grid-template-rows: none;
     gap: 0.625rem;
   }
   .start-tile {
-    grid-template-columns: auto 1fr;
+    grid-row: auto;
+    grid-template: none / auto 1fr;
     place-items: center start;
+    min-height: var(--tile-h);
+    gap: 1.125rem;
     padding: 0.5rem 1.25rem;
     font-size: 1.125rem;
     text-align: left;
   }
   .start-tile svg {
+    align-self: center;
     height: 3rem;
   }
   .start-steps li {

@@ -15,7 +15,7 @@ const Beacon = v.object({
 
 // what a page of questions was answered (src/components/question.tsx) is part of where it was seen, in this order.
 // nothing else of an address is: what a link added to it (utm_source...) would count one page as several
-const ANSWERS = ["device", "root"];
+const ANSWERS = ["device", "step", "from", "root"];
 function seenAt(path: string) {
   const [page, asked] = path.split("?");
   const query = new URLSearchParams(asked);

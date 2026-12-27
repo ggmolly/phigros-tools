@@ -5,7 +5,7 @@ import { Rebuild } from "../components/rebuild";
 import { headT, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/rebuild")({
-  // a tool for one player's save, reached from /start: kept out of search results
+  // a tool for one player's save, reached from /phigrospp: kept out of search results
   head: ({ match }) => {
     const { locale, t } = headT(match);
     return {

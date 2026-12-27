@@ -72,7 +72,7 @@ export function MainMenu({ songs }: { songs: string[] }) {
         </section>
       </Group>
       <p className="menu-more">
-        <Link to="/start" className="text-link">
+        <Link to="/phigrospp" search={{ step: "save" }} className="text-link">
           {t.start.cta}
         </Link>
       </p>

@@ -732,20 +732,21 @@ export const de = {
     iosNote:
       "Mods und Charts kommen in **Phigros++ → phigros++** der Dateien-App. Ein Mod, der Teile des Spiels hookt, die die eingebauten Mods nicht anfassen, braucht JIT oder einen eigenen Build mit ihm in `mods/`.",
     iosBuild: "Die Seite **Development** im Wiki erklärt, wie du Phigros++ selbst baust.",
-    bring: "Spielstand mitnehmen",
     source: "Quellcode",
   },
   cloudSave: {
     title: "Phigros-Cloud-Spielstand ohne TapTap",
     description:
-      "TapTaps Cloud synchronisiert Phigros-Spielstände auf Android nicht mehr, auf iPhone und iPad aber weiterhin. Wo dein Spielstand jetzt ist, wie Phigros++ ihn auf phigros.tools aufbewahrt und wie du ihn von jedem Gerät mitnimmst, auch von einem, das du nicht mehr hast.",
-    lost: "Seit November 2026 antwortet TapTaps Cloud Phigros auf Android nicht mehr: **Sync** lädt deinen Spielstand nicht mehr hoch und kann ihn auf einem anderen Gerät nicht mehr zurückholen. Auf iPhone und iPad funktioniert sie weiterhin.",
-    kept: "Auf Android liegt dein Spielstand jetzt nur noch im Spiel, auf dem Gerät, auf dem du spielst, wo das System ihn privat hält. Deinstallierst du das Spiel oder verlierst das Gerät, ist er weg. Phigros++ bewahrt eine Kopie auf phigros.tools auf, auch unter iOS, die alle mit deinem Profil angemeldeten Geräte teilen.",
+      "TapTaps Cloud synchronisiert Phigros-Spielstände nicht mehr mit globalen Konten, nur noch mit chinesischen. Wo dein Spielstand jetzt ist, wie Phigros++ ihn auf phigros.tools aufbewahrt und wie du ihn von jedem Gerät mitnimmst, auch von einem, das du nicht mehr hast.",
+    lost: "Seit November 2026 antwortet die Cloud mit den Spielständen globaler TapTap-Konten (taptap.io) Phigros nicht mehr. **Sync** funktioniert nur noch mit einem chinesischen Konto (taptap.cn): auf iPhone und iPad, im Spiel von TapTap und in dem von Google Play seit 4.1.0.",
+    kept: "Ein Spielstand, den du nur mit einem globalen Konto synchronisiert hast, liegt jetzt nur noch im Spiel, auf dem Gerät, auf dem du spielst, wo das System ihn privat hält. Deinstallierst du das Spiel oder verlierst das Gerät, ist er weg. Phigros++ bewahrt eine Kopie auf phigros.tools auf, die alle mit deinem Profil angemeldeten Geräte teilen.",
     rooted: "Auf einem gerooteten Android-Gerät",
   },
   start: {
-    description:
-      "Gib an, wo dein Phigros-Spielstand liegt, um zu sehen, wie du ihn in Phigros++ bringst.",
+    steps: { device: "Gerät", install: "Installation", save: "Spielstand", sync: "Sync" },
+    next: "Weiter",
+    syncTitle: "Bewahre deinen Fortschritt auf phigros.tools auf",
+    fresh: "Ich habe Phigros noch nie gespielt",
     cta: "Meinen Spielstand mitnehmen",
     device: "Wo ist das Phigros, auf dem du gespielt hast?",
     android: "Auf einem Android-Handy oder -Tablet",
@@ -767,11 +768,11 @@ export const de = {
       "Installiere Phigros++ auf einem beliebigen anderen Gerät, ob gerootet oder nicht, wähle **Sign in to my profile** und gib die Wörter ein. Es bietet dir den Spielstand an, den dein erstes Gerät hochgeladen hat.",
     taptapTitle: "TapTap überträgt deinen Spielstand",
     taptapText:
-      "TapTaps Cloud antwortet Phigros auf iPhone und iPad weiterhin und kann deinen Spielstand daher von Phigros zu Phigros++ bringen.",
+      "Phigros synchronisiert auf Android und iOS mit chinesischen TapTap-Konten (taptap.cn), daher kann TapTaps Cloud deinen Spielstand zu Phigros++ bringen. Die Anmeldeseite ist auf Chinesisch und fragt nach einer Telefonnummer: Für eine Nummer ohne Konto wird eins angelegt. Ein globales Konto (taptap.io) funktioniert nicht mehr.",
     taptap1:
-      "Öffne in Phigros **Settings → Profile**, melde dich mit TapTap an und tippe auf **Sync Now**. Wenn es fragt, welcher Spielstand bleiben soll, wähle **Local Save**.",
+      "Aktualisiere Phigros, öffne darin **Settings → Profile**, melde dich mit TapTap an und tippe auf **Sync Now**. Wenn es fragt, welcher Spielstand bleiben soll, wähle **Local Save**.",
     taptap2:
-      "Installiere Phigros++, öffne dort **Settings → Profile**, melde dich mit demselben TapTap-Konto an, tippe auf **Sync Now** und wähle **Cloud Save**.",
+      "Öffne in Phigros++ **Settings → Profile**, melde dich mit demselben TapTap-Konto an, tippe auf **Sync Now** und wähle **Cloud Save**.",
     fallback:
       "Falls das auf deinem Gerät nicht klappt, kannst du deinen Spielstand stattdessen nachbauen.",
     rebuildTitle: "Bau deinen Spielstand hier nach",
@@ -780,7 +781,7 @@ export const de = {
     iosText:
       "iOS bewahrt den Spielstand von Phigros dort auf, wo nur das Spiel ihn lesen kann, und Phigros++ ist eine eigene App, also kann es ihn nicht kopieren. Du kannst ihn auf phigros.tools aus dem nachbauen, was dein Spiel anzeigt, und Phigros++ lädt ihn dann, sobald du es **auf deinem iPhone oder iPad** hast.",
     goneText:
-      "Der Spielstand ist mit dem Gerät verschwunden, deine Scores aber nicht, wenn du sie noch weißt oder Screenshots aufbewahrt hast. Du kannst den Spielstand auf phigros.tools nachbauen, und Phigros++ lädt ihn dann.",
+      "Der Spielstand ist mit dem Gerät verschwunden, deine Scores aber nicht, wenn du sie noch weißt oder Screenshots aufbewahrt hast. Du kannst den Spielstand auf phigros.tools nachbauen, und Phigros++ lädt ihn dann. Hast du ihn mit einem chinesischen TapTap-Konto synchronisiert, melde dich stattdessen in Phigros++ mit diesem Konto an, um ihn zurückzuholen.",
     rebuild1:
       "Tippe deine Scores ein oder übernimm sie aus TapTap, PhiBot oder PSL, und wähle dann deinen Avatar, deinen Rang im Challenge-Modus und was du freigeschaltet hattest.",
     rebuild2:
@@ -788,7 +789,7 @@ export const de = {
     rebuild3:
       "Installiere Phigros++, öffne **Settings → Profile**, wähle **Sign in to my profile** und gib die Wörter ein. Es bietet dir an, deinen Spielstand zu übernehmen.",
     declared:
-      "Scores, die du eintippst, erscheinen in deinem Profil als Angegeben und zählen in den Ranglisten, sobald du sie in Phigros++ spielst.",
+      "Scores eines nachgebauten Spielstands erscheinen in deinem Profil als Angegeben und zählen in den Ranglisten, sobald du sie in Phigros++ spielst.",
     rebuild: "Meinen Spielstand nachbauen",
     install: "Phigros++ holen",
     other: "Du nutzt Phigros++ schon auf einem anderen Gerät",

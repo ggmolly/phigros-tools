@@ -692,19 +692,21 @@ export const zh = {
     iosNote:
       "模组和谱面放在“文件”App 的 **Phigros++ → phigros++** 中。如果模组要挂钩内置模组没有用到的游戏部分，就需要 JIT，或者把它放进 `mods/` 后自行构建。",
     iosBuild: "wiki 的 **Development** 页面说明了如何自行构建 Phigros++。",
-    bring: "迁移你的存档",
     source: "源代码",
   },
   cloudSave: {
     title: "没有 TapTap 的 Phigros 云存档",
     description:
-      "TapTap 云在 Android 上已不再同步 Phigros 存档，但在 iPhone 和 iPad 上仍然可用。了解你的存档现在在哪里、Phigros++ 如何把它保存在 phigros.tools 上，以及如何从任何设备（包括已不在手边的设备）把它带过来。",
-    lost: "自 2026 年 11 月起，TapTap 云在 Android 上不再响应 Phigros：**同步**既不会上传你的存档，也无法在其他设备上取回它。在 iPhone 和 iPad 上，它仍然可用。",
-    kept: "在 Android 上，你的存档现在只存在于游戏中，也就是你玩的那台设备上，系统把它设为私有。卸载游戏或丢失设备，存档就没了。Phigros++ 会在 phigros.tools 上保留一份副本，iOS 上也是如此，登录你资料的所有设备共享这份存档。",
+      "TapTap 云已不再为国际版账号同步 Phigros 存档，仅支持国内版账号。了解你的存档现在在哪里、Phigros++ 如何把它保存在 phigros.tools 上，以及如何从任何设备（包括已不在手边的设备）把它带过来。",
+    lost: "自 2026 年 11 月起，保存国际版 TapTap 账号（taptap.io）存档的云不再响应 Phigros。**同步**现在只能使用国内版账号（taptap.cn）：适用于 iPhone 和 iPad、TapTap 版游戏，以及 4.1.0 起的 Google Play 版。",
+    kept: "只与国际版账号同步过的存档，现在只存在于游戏中，也就是你玩的那台设备上，系统把它设为私有。卸载游戏或丢失设备，存档就没了。Phigros++ 会在 phigros.tools 上保留一份副本，登录你资料的所有设备共享这份存档。",
     rooted: "在已 root 的 Android 设备上",
   },
   start: {
-    description: "选择你的 Phigros 存档所在的位置，即可了解如何把它转入 Phigros++。",
+    steps: { device: "设备", install: "安装", save: "存档", sync: "同步" },
+    next: "继续",
+    syncTitle: "把进度保存在 phigros.tools 上",
+    fresh: "我没玩过 Phigros",
     cta: "迁移我的存档",
     device: "你游玩的 Phigros 在哪里？",
     android: "在 Android 手机或平板上",
@@ -725,11 +727,11 @@ export const zh = {
       "在其他任何设备上，无论是否已 root，安装 Phigros++，选择 **Sign in to my profile** 并输入这些单词。它会提供你第一台设备上传的存档。",
     taptapTitle: "用 TapTap 迁移你的存档",
     taptapText:
-      "TapTap 云在 iPhone 和 iPad 上仍然响应 Phigros，因此可以把你的存档从 Phigros 带到 Phigros++。",
+      "Phigros 在 Android 和 iOS 上都与国内版 TapTap 账号（taptap.cn）同步，因此 TapTap 云可以把你的存档带到 Phigros++。登录页面需要手机号，未注册的手机号会自动注册。国际版账号（taptap.io）已无法使用。",
     taptap1:
-      "在 Phigros 中打开**设置 → 个人资料**，用 TapTap 登录并点击**立即同步**。如果询问保留哪个存档，选择**本地存档**。",
+      "将 Phigros 更新到最新版本，打开其中的**设置 → 个人资料**，用 TapTap 登录并点击**立即同步**。如果询问保留哪个存档，选择**本地存档**。",
     taptap2:
-      "安装 Phigros++，在其中打开**设置 → 个人资料**，用同一个 TapTap 账号登录，点击**立即同步**并选择**云端存档**。",
+      "在 Phigros++ 中打开**设置 → 个人资料**，用同一个 TapTap 账号登录，点击**立即同步**并选择**云端存档**。",
     fallback: "如果这在你的设备上行不通，你可以改为重建存档。",
     rebuildTitle: "在这里重建你的存档",
     androidText:
@@ -743,7 +745,7 @@ export const zh = {
     rebuild2: "保管好 phigros.tools 给你的 16 个单词：它们就是你资料的密码。",
     rebuild3:
       "安装 Phigros++，打开**设置 → 个人资料**，选择 **Sign in to my profile** 并输入这些单词。它会提示迁移你的存档。",
-    declared: "你填写的成绩会在你的资料上显示为“已申报”，在 Phigros++ 中打出后即计入排行榜。",
+    declared: "重建存档中的成绩会在你的资料上显示为“已申报”，在 Phigros++ 中打出后即计入排行榜。",
     rebuild: "重建我的存档",
     install: "获取 Phigros++",
     other: "你已经在另一台设备上使用 Phigros++",

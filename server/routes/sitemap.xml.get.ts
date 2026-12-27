@@ -20,7 +20,6 @@ export default defineHandler(async () => {
   const entries = [
     ...[
       "/",
-      "/start",
       "/cloud-save",
       "/phigrospp",
       "/charts",

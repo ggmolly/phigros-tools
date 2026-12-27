@@ -728,20 +728,21 @@ export const ja = {
     iosNote:
       "Mod と譜面は「ファイル」アプリの **Phigros++ → phigros++** に入れます。内蔵 Mod が触れないゲームの部分をフックする Mod には JIT が必要です。または `mods/` に入れて自分でビルドします。",
     iosBuild: "Phigros++ を自分でビルドする方法は、wiki の **Development** ページにあります。",
-    bring: "セーブを引き継ぐ",
     source: "ソースコード",
   },
   cloudSave: {
     title: "TapTap なしの Phigros クラウドセーブ",
     description:
-      "TapTap のクラウドは Android では Phigros のセーブを同期しなくなりましたが、iPhone と iPad では今も使えます。セーブが今どこにあるか、Phigros++ がそれを phigros.tools にどう保存するか、手元にない端末も含めてどう引き継ぐかを説明します。",
-    lost: "2026 年 11 月から、Android では TapTap のクラウドが Phigros に応答しません。**同期**はセーブをアップロードせず、別の端末で取り戻すこともできません。iPhone と iPad では今も使えます。",
-    kept: "Android では、セーブは今、プレイしている端末のゲームの中にしかなく、システムがそれを非公開にしています。ゲームをアンインストールしたり端末をなくしたりすると消えてしまいます。Phigros++ は iOS でも phigros.tools にコピーを保存し、プロフィールにサインインしたすべての端末で共有します。",
+      "TapTap のクラウドは、グローバル版のアカウントでは Phigros のセーブを同期しなくなり、中国版のアカウントでのみ使えます。セーブが今どこにあるか、Phigros++ がそれを phigros.tools にどう保存するか、手元にない端末も含めてどう引き継ぐかを説明します。",
+    lost: "2026 年 11 月から、グローバル版 TapTap アカウント（taptap.io）のセーブを保存していたクラウドが Phigros に応答しません。**同期**は中国版のアカウント（taptap.cn）でのみ使えます。対象は iPhone と iPad、TapTap 版のゲーム、4.1.0 以降の Google Play 版です。",
+    kept: "グローバル版のアカウントだけで同期していたセーブは今、プレイしている端末のゲームの中にしかなく、システムがそれを非公開にしています。ゲームをアンインストールしたり端末をなくしたりすると消えてしまいます。Phigros++ は phigros.tools にコピーを保存し、プロフィールにサインインしたすべての端末で共有します。",
     rooted: "root 化した Android 端末の場合",
   },
   start: {
-    description:
-      "Phigros のセーブがどこにあるかを選ぶと、それを Phigros++ に移す方法を確認できます。",
+    steps: { device: "デバイス", install: "インストール", save: "セーブ", sync: "同期" },
+    next: "次へ",
+    syncTitle: "進行状況を phigros.tools に保存",
+    fresh: "Phigros をプレイしたことがない",
     cta: "セーブを引き継ぐ",
     device: "プレイしていた Phigros はどこにありますか？",
     android: "Android のスマートフォンかタブレット",
@@ -763,11 +764,11 @@ export const ja = {
       "ほかのデバイスでは、root 化の有無にかかわらず、Phigros++ をインストールして **Sign in to my profile** を選び、その単語を入力します。すると最初のデバイスがアップロードしたセーブを提案します。",
     taptapTitle: "TapTap でセーブを引き継ぐ",
     taptapText:
-      "iPhone と iPad では TapTap のクラウドが今も Phigros に応答するため、Phigros から Phigros++ へセーブを移せます。",
+      "Phigros は Android でも iOS でも中国版 TapTap アカウント（taptap.cn）と同期するため、TapTap のクラウドで Phigros++ へセーブを移せます。ログインページは中国語で、電話番号が必要です。アカウントのない番号には自動で作成されます。グローバル版のアカウント（taptap.io）は使えなくなりました。",
     taptap1:
-      "Phigros で **Settings → Profile** を開き、TapTap でログインして**今すぐ同期**をタップします。どのセーブを残すか聞かれたら、**本端末のデータ**を選びます。",
+      "Phigros を最新版に更新して **Settings → Profile** を開き、TapTap でログインして**今すぐ同期**をタップします。どのセーブを残すか聞かれたら、**本端末のデータ**を選びます。",
     taptap2:
-      "Phigros++ をインストールして **Settings → Profile** を開き、同じ TapTap アカウントでログインし、**今すぐ同期**をタップして**クラウド上のデータ**を選びます。",
+      "Phigros++ で **Settings → Profile** を開き、同じ TapTap アカウントでログインし、**今すぐ同期**をタップして**クラウド上のデータ**を選びます。",
     fallback: "お使いのデバイスでうまくいかない場合は、代わりにセーブを作り直せます。",
     rebuildTitle: "ここでセーブを作り直す",
     androidText:
@@ -783,7 +784,7 @@ export const ja = {
     rebuild3:
       "Phigros++ をインストールし、**Settings → Profile** を開いて **Sign in to my profile** を選び、その単語を入力します。するとセーブの引き継ぎを提案します。",
     declared:
-      "入力したスコアはプロフィールに「申告」と表示され、Phigros++ でプレイして出すとランキングに反映されます。",
+      "作り直したセーブのスコアはプロフィールに「申告」と表示され、Phigros++ でプレイして出すとランキングに反映されます。",
     rebuild: "セーブを作り直す",
     install: "Phigros++ を入手",
     other: "すでに別のデバイスで Phigros++ を使っている場合",

@@ -724,19 +724,21 @@ export const es = {
     iosNote:
       "Los mods y charts van en **Phigros++ → phigros++** de la app Archivos. Un mod que engancha partes del juego que los mods incluidos no tocan necesita JIT, o una compilación propia con él en `mods/`.",
     iosBuild: "La página **Development** de la wiki explica cómo compilar Phigros++ por tu cuenta.",
-    bring: "Trae tu partida",
     source: "Código fuente",
   },
   cloudSave: {
     title: "Partida en la nube de Phigros sin TapTap",
     description:
-      "La nube de TapTap ya no sincroniza las partidas de Phigros en Android, pero sí en iPhone y iPad. Descubre dónde está tu partida ahora, cómo Phigros++ la guarda en phigros.tools y cómo traerla desde cualquier dispositivo, incluso uno que ya no tienes.",
-    lost: "Desde noviembre de 2026, la nube de TapTap ya no responde a Phigros en Android: **Sync** ya no sube tu partida ni puede recuperarla en otro dispositivo. En iPhone y iPad sigue funcionando.",
-    kept: "En Android, tu partida ahora solo existe en el juego, en el dispositivo donde juegas, donde el sistema la mantiene privada. Si desinstalas el juego o pierdes el dispositivo, se pierde. Phigros++ guarda una copia en phigros.tools, también en iOS, compartida por todos los dispositivos conectados a tu perfil.",
+      "La nube de TapTap ya no sincroniza las partidas de Phigros con cuentas globales, solo con cuentas chinas. Descubre dónde está tu partida ahora, cómo Phigros++ la guarda en phigros.tools y cómo traerla desde cualquier dispositivo, incluso uno que ya no tienes.",
+    lost: "Desde noviembre de 2026, la nube que guardaba las partidas de las cuentas globales de TapTap (taptap.io) ya no responde a Phigros. **Sync** solo funciona con una cuenta china (taptap.cn): en iPhone y iPad, en el juego de TapTap y en el de Google Play desde la 4.1.0.",
+    kept: "Una partida que solo sincronizaste con una cuenta global ahora solo existe en el juego, en el dispositivo donde juegas, donde el sistema la mantiene privada. Si desinstalas el juego o pierdes el dispositivo, se pierde. Phigros++ guarda una copia en phigros.tools, compartida por todos los dispositivos conectados a tu perfil.",
     rooted: "En un dispositivo Android con root",
   },
   start: {
-    description: "Indica dónde está tu partida de Phigros para ver cómo llevarla a Phigros++.",
+    steps: { device: "Dispositivo", install: "Instalación", save: "Partida", sync: "Sync" },
+    next: "Continuar",
+    syncTitle: "Guarda tu progreso en phigros.tools",
+    fresh: "Nunca he jugado a Phigros",
     cta: "Traer mi partida",
     device: "¿Dónde está el Phigros en el que jugabas?",
     android: "En un móvil o una tableta Android",
@@ -758,11 +760,11 @@ export const es = {
       "En cualquier otro dispositivo, rooteado o no, instala Phigros++, elige **Sign in to my profile** y escribe las palabras. Te ofrece la partida que subió tu primer dispositivo.",
     taptapTitle: "TapTap transfiere tu partida",
     taptapText:
-      "La nube de TapTap sigue respondiendo a Phigros en iPhone y iPad, así que puede llevar tu partida de Phigros a Phigros++.",
+      "Phigros sincroniza con cuentas chinas de TapTap (taptap.cn), en Android y iOS, así que la nube de TapTap puede llevar tu partida a Phigros++. La página de inicio de sesión está en chino y pide un número de teléfono: si el número no tiene cuenta, se crea una. Una cuenta global (taptap.io) ya no funciona.",
     taptap1:
-      "En Phigros, abre **Ajustes → Perfil**, inicia sesión con TapTap y toca **Sync Now**. Si pregunta qué partida conservar, elige **Local Save**.",
+      "Actualiza Phigros, abre sus **Ajustes → Perfil**, inicia sesión con TapTap y toca **Sync Now**. Si pregunta qué partida conservar, elige **Local Save**.",
     taptap2:
-      "Instala Phigros++, abre allí **Ajustes → Perfil**, inicia sesión con la misma cuenta de TapTap, toca **Sync Now** y elige **Cloud Save**.",
+      "En Phigros++, abre **Ajustes → Perfil**, inicia sesión con la misma cuenta de TapTap, toca **Sync Now** y elige **Cloud Save**.",
     fallback: "Si esto no funciona en tu dispositivo, puedes reconstruir tu partida en su lugar.",
     rebuildTitle: "Reconstruye tu partida aquí",
     androidText:
@@ -770,14 +772,14 @@ export const es = {
     iosText:
       "iOS guarda la partida de Phigros donde solo el juego puede leerla, y Phigros++ es una app aparte, así que no puede copiarla. Puedes reconstruirla en phigros.tools a partir de lo que muestra tu juego, y Phigros++ la carga después, una vez que lo **tienes en tu iPhone o iPad**.",
     goneText:
-      "La partida se fue con el dispositivo, pero tus puntuaciones no si las recuerdas o guardaste capturas de pantalla. Puedes reconstruir la partida en phigros.tools, y después Phigros++ la carga.",
+      "La partida se fue con el dispositivo, pero tus puntuaciones no si las recuerdas o guardaste capturas de pantalla. Puedes reconstruir la partida en phigros.tools, y después Phigros++ la carga. Si la sincronizaste con una cuenta china de TapTap, inicia sesión con ella en Phigros++ para recuperarla.",
     rebuild1:
       "Escribe tus puntuaciones, o tráelas de TapTap, PhiBot o PSL, y luego elige tu avatar, tu rango del Modo Desafío y lo que tenías desbloqueado.",
     rebuild2: "Guarda las 16 palabras que te da phigros.tools: son la contraseña de tu perfil.",
     rebuild3:
       "Instala Phigros++, abre **Ajustes → Perfil**, elige **Sign in to my profile** y escribe las palabras. Te ofrece traer tu partida.",
     declared:
-      "Las puntuaciones que escribes aparecen como Declarado en tu perfil, y cuentan en las clasificaciones en cuanto las juegas en Phigros++.",
+      "Las puntuaciones de una partida reconstruida aparecen como Declarado en tu perfil, y cuentan en las clasificaciones en cuanto las juegas en Phigros++.",
     rebuild: "Reconstruir mi partida",
     install: "Consigue Phigros++",
     other: "Ya usas Phigros++ en otro dispositivo",

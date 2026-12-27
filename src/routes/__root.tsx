@@ -10,7 +10,6 @@ import {
 import type { CSSProperties } from "react";
 import { useEffect } from "react";
 import { Backdrop, Page, SiteFooter } from "../components/chrome";
-import { ASKING } from "../components/question";
 import saira from "../fonts/Saira.woff2?url";
 import { game } from "../game";
 import { getHome } from "../home";
@@ -27,9 +26,9 @@ import stylesheet from "../style.css?url";
 // our goal is just to know if we have users, we don't want to track them
 function Analytics() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  // each step of /phigrospp is told apart by its answers
   const answers = useRouterState({
-    select: (s) =>
-      ASKING.some((page) => page === s.location.pathname) ? s.location.searchStr : "",
+    select: (s) => (s.location.pathname === "/phigrospp" ? s.location.searchStr : ""),
   });
   useEffect(watchErrors, []);
   useEffect(() => {

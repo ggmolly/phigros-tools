@@ -722,19 +722,21 @@ export const vi = {
     iosNote:
       "Mod và chart nằm trong **Phigros++ → phigros++** của ứng dụng Tệp. Một mod hook vào những phần của game mà các mod có sẵn không dùng tới cần JIT, hoặc một bản build của riêng bạn có nó trong `mods/`.",
     iosBuild: "Trang **Development** của wiki hướng dẫn cách tự build Phigros++.",
-    bring: "Chuyển save của bạn sang",
     source: "Mã nguồn",
   },
   cloudSave: {
     title: "Save đám mây Phigros khi không còn TapTap",
     description:
-      "Đám mây của TapTap không còn đồng bộ save Phigros trên Android, nhưng vẫn hoạt động trên iPhone và iPad. Xem save của bạn hiện ở đâu, Phigros++ giữ nó trên phigros.tools như thế nào, và cách mang nó sang từ bất kỳ thiết bị nào, kể cả thiết bị bạn không còn giữ.",
-    lost: "Từ tháng 11 năm 2026, đám mây của TapTap không còn phản hồi Phigros trên Android: **Sync** không còn tải save của bạn lên, và cũng không thể lấy lại nó trên thiết bị khác. Trên iPhone và iPad, nó vẫn hoạt động.",
-    kept: "Trên Android, save của bạn giờ chỉ còn trong game, trên thiết bị bạn chơi, nơi hệ thống giữ nó ở chế độ riêng tư. Gỡ game hoặc mất thiết bị là mất save. Phigros++ giữ một bản sao trên phigros.tools, trên iOS cũng vậy, dùng chung cho mọi thiết bị đăng nhập vào hồ sơ của bạn.",
+      "Đám mây của TapTap không còn đồng bộ save Phigros với tài khoản quốc tế, chỉ còn với tài khoản Trung Quốc. Xem save của bạn hiện ở đâu, Phigros++ giữ nó trên phigros.tools như thế nào, và cách mang nó sang từ bất kỳ thiết bị nào, kể cả thiết bị bạn không còn giữ.",
+    lost: "Từ tháng 11 năm 2026, đám mây giữ save của các tài khoản TapTap quốc tế (taptap.io) không còn phản hồi Phigros. **Sync** giờ chỉ hoạt động với tài khoản Trung Quốc (taptap.cn): trên iPhone và iPad, trong game tải từ TapTap, và trong bản Google Play từ 4.1.0.",
+    kept: "Save chỉ được đồng bộ với tài khoản quốc tế giờ chỉ còn trong game, trên thiết bị bạn chơi, nơi hệ thống giữ nó ở chế độ riêng tư. Gỡ game hoặc mất thiết bị là mất save. Phigros++ giữ một bản sao trên phigros.tools, dùng chung cho mọi thiết bị đăng nhập vào hồ sơ của bạn.",
     rooted: "Trên thiết bị Android đã root",
   },
   start: {
-    description: "Hãy cho biết save Phigros của bạn ở đâu để xem cách đưa nó vào Phigros++.",
+    steps: { device: "Thiết bị", install: "Cài đặt", save: "Save", sync: "Đồng bộ" },
+    next: "Tiếp tục",
+    syncTitle: "Giữ tiến trình của bạn trên phigros.tools",
+    fresh: "Tôi chưa từng chơi Phigros",
     cta: "Chuyển save của tôi sang",
     device: "Phigros mà bạn đã chơi nằm ở đâu?",
     android: "Trên điện thoại hoặc máy tính bảng Android",
@@ -755,11 +757,11 @@ export const vi = {
       "Trên bất kỳ thiết bị nào khác, đã root hay chưa, hãy cài Phigros++, chọn **Sign in to my profile** và nhập các từ đó. Nó sẽ đề nghị save mà thiết bị đầu tiên của bạn đã tải lên.",
     taptapTitle: "TapTap chuyển save của bạn sang",
     taptapText:
-      "Đám mây của TapTap vẫn phản hồi Phigros trên iPhone và iPad, nên có thể mang save của bạn từ Phigros sang Phigros++.",
+      "Phigros đồng bộ với tài khoản TapTap Trung Quốc (taptap.cn), trên cả Android và iOS, nên đám mây của TapTap có thể mang save của bạn sang Phigros++. Trang đăng nhập bằng tiếng Trung và yêu cầu số điện thoại: số chưa có tài khoản sẽ được tạo một tài khoản. Tài khoản quốc tế (taptap.io) không còn dùng được.",
     taptap1:
-      "Trong Phigros, mở **Settings → Profile**, đăng nhập bằng TapTap và chạm **Sync Now**. Nếu được hỏi giữ save nào, hãy chọn **Local Save**.",
+      "Cập nhật Phigros, mở **Settings → Profile** trong game, đăng nhập bằng TapTap và chạm **Sync Now**. Nếu được hỏi giữ save nào, hãy chọn **Local Save**.",
     taptap2:
-      "Cài Phigros++, mở **Settings → Profile** trong đó, đăng nhập bằng cùng tài khoản TapTap, chạm **Sync Now** và chọn **Cloud Save**.",
+      "Trong Phigros++, mở **Settings → Profile**, đăng nhập bằng cùng tài khoản TapTap, chạm **Sync Now** và chọn **Cloud Save**.",
     fallback:
       "Nếu cách này không hoạt động trên thiết bị của bạn, bạn có thể dựng lại save thay vào đó.",
     rebuildTitle: "Dựng lại save của bạn tại đây",
@@ -768,14 +770,14 @@ export const vi = {
     iosText:
       "iOS giữ save của Phigros ở nơi chỉ game đọc được, còn Phigros++ là một ứng dụng riêng nên không thể sao chép nó. Bạn có thể dựng lại save trên phigros.tools từ những gì game hiển thị, và Phigros++ sẽ tải nó khi bạn đã **cài nó lên iPhone hoặc iPad của mình**.",
     goneText:
-      "Save đã mất theo thiết bị, nhưng điểm của bạn thì không nếu bạn còn nhớ hoặc đã giữ ảnh chụp màn hình. Bạn có thể dựng lại save trên phigros.tools, rồi Phigros++ sẽ tải nó.",
+      "Save đã mất theo thiết bị, nhưng điểm của bạn thì không nếu bạn còn nhớ hoặc đã giữ ảnh chụp màn hình. Bạn có thể dựng lại save trên phigros.tools, rồi Phigros++ sẽ tải nó. Nếu bạn đã đồng bộ save với một tài khoản TapTap Trung Quốc, hãy đăng nhập tài khoản đó trong Phigros++ để lấy lại.",
     rebuild1:
       "Nhập điểm của bạn, hoặc lấy từ TapTap, PhiBot hay PSL, rồi chọn ảnh đại diện, hạng Chế độ Thử thách và những gì bạn đã mở khóa.",
     rebuild2: "Giữ lại 16 từ mà phigros.tools đưa cho bạn: chúng là mật khẩu của hồ sơ.",
     rebuild3:
       "Cài Phigros++, mở **Settings → Profile**, chọn **Sign in to my profile** và nhập các từ đó. Nó sẽ đề nghị chuyển save của bạn sang.",
     declared:
-      "Điểm bạn nhập hiện là Tự khai trên hồ sơ của bạn, và được tính trên bảng xếp hạng khi bạn chơi đạt chúng trong Phigros++.",
+      "Điểm của save dựng lại hiện là Tự khai trên hồ sơ của bạn, và được tính trên bảng xếp hạng khi bạn chơi đạt chúng trong Phigros++.",
     rebuild: "Dựng lại save của tôi",
     install: "Tải Phigros++",
     other: "Bạn đã dùng Phigros++ trên thiết bị khác",

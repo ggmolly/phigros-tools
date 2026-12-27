@@ -715,19 +715,21 @@ export const en = {
     iosNote:
       "Mods and charts go in **Phigros++ → phigros++** of the Files app. A mod hooking parts of the game the built-in mods leave alone needs JIT, or a build of your own with it in `mods/`.",
     iosBuild: "The wiki’s **Development** page explains how to build Phigros++ yourself.",
-    bring: "Bring Your Save Over",
     source: "Source code",
   },
   cloudSave: {
     title: "Phigros Cloud Save Without TapTap",
     description:
-      "TapTap’s cloud no longer syncs Phigros saves on Android, but still does on iPhone and iPad. See where your save is now, how Phigros++ keeps it on phigros.tools, and how to bring it over from any device, even one you no longer have.",
-    lost: "Since November 2026, TapTap’s cloud no longer answers Phigros on Android: **Sync** doesn’t upload your save anymore, and can’t bring it back on another device. On iPhone and iPad, it still works.",
-    kept: "On Android, your save now lives only in the game, on the device you play on, where the system keeps it private. Uninstall the game or lose the device and it’s gone. Phigros++ keeps a copy on phigros.tools, on iOS too, shared by every device signed in to your profile.",
+      "TapTap’s cloud no longer syncs Phigros saves with global accounts, only with Chinese ones. See where your save is now, how Phigros++ keeps it on phigros.tools, and how to bring it over from any device, even one you no longer have.",
+    lost: "Since November 2026, the cloud that kept the saves of global TapTap accounts (taptap.io) no longer answers Phigros. **Sync** now only works with a Chinese account (taptap.cn): on iPhone and iPad, in the game from TapTap, and in the one from Google Play since 4.1.0.",
+    kept: "A save you only synced with a global account now lives only in the game, on the device you play on, where the system keeps it private. Uninstall the game or lose the device and it’s gone. Phigros++ keeps a copy on phigros.tools, shared by every device signed in to your profile.",
     rooted: "On a rooted Android device",
   },
   start: {
-    description: "Say where your Phigros save is to see how to bring it into Phigros++.",
+    steps: { device: "Device", install: "Install", save: "Save", sync: "Sync" },
+    next: "Continue",
+    syncTitle: "Keep your progress on phigros.tools",
+    fresh: "I’ve never played Phigros",
     cta: "Bring my save over",
     device: "Where is the Phigros you played on?",
     android: "On an Android phone or tablet",
@@ -749,11 +751,11 @@ export const en = {
       "On any other device, rooted or not, install Phigros++, choose **Sign in to my profile** and type the words. It offers the save your first device uploaded.",
     taptapTitle: "TapTap brings your save over",
     taptapText:
-      "TapTap’s cloud still answers Phigros on iPhone and iPad, so it can carry your save from Phigros to Phigros++.",
+      "Phigros syncs with Chinese TapTap accounts (taptap.cn), on Android and iOS, so TapTap’s cloud can carry your save to Phigros++. The login page is in Chinese and asks for a phone number, and TapTap creates an account if the number has none. A global account (taptap.io) no longer works.",
     taptap1:
-      "In Phigros, open **Settings → Profile**, log in with TapTap and tap **Sync Now**. If it asks which save to keep, choose **Local Save**.",
+      "Update Phigros, open its **Settings → Profile**, log in with TapTap and tap **Sync Now**. If it asks which save to keep, choose **Local Save**.",
     taptap2:
-      "Install Phigros++, open **Settings → Profile** there, log in with the same TapTap account, tap **Sync Now** and choose **Cloud Save**.",
+      "In Phigros++, open **Settings → Profile**, log in with the same TapTap account, tap **Sync Now** and choose **Cloud Save**.",
     fallback: "If this doesn’t work on your device, you can rebuild your save instead.",
     rebuildTitle: "Rebuild your save here",
     androidText:
@@ -761,7 +763,7 @@ export const en = {
     iosText:
       "iOS keeps the save of Phigros where only the game can read it, and Phigros++ is a separate app, so it can’t copy it. You can rebuild it on phigros.tools from what your game shows, and Phigros++ then loads it once you **get it on your iPhone or iPad**.",
     goneText:
-      "The save went with the device, but your scores didn’t if you remember them or kept screenshots. You can rebuild the save on phigros.tools, and Phigros++ then loads it.",
+      "The save went with the device, but your scores didn’t if you remember them or kept screenshots. You can rebuild the save on phigros.tools, and Phigros++ then loads it. If you synced it with a Chinese TapTap account, log in with that account in Phigros++ to get it back instead.",
     rebuild1:
       "Type your scores, or bring them in from TapTap, PhiBot or PSL, then pick your avatar, your Challenge Mode rank and what you had unlocked.",
     rebuild2: "Keep the 16 words phigros.tools gives you: they are the password of your profile.",

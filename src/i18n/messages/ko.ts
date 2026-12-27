@@ -716,20 +716,21 @@ export const ko = {
     iosNote:
       "모드와 채보는 파일 앱의 **Phigros++ → phigros++**에 넣습니다. 내장 모드가 건드리지 않는 게임 부분을 후킹하는 모드는 JIT가 필요하거나, `mods/`에 넣고 직접 빌드해야 합니다.",
     iosBuild: "Phigros++를 직접 빌드하는 방법은 위키의 **Development** 페이지에 있습니다.",
-    bring: "세이브 옮기기",
     source: "소스 코드",
   },
   cloudSave: {
     title: "TapTap 없는 Phigros 클라우드 세이브",
     description:
-      "TapTap 클라우드는 Android에서 더 이상 Phigros 세이브를 동기화하지 않지만, iPhone과 iPad에서는 여전히 작동합니다. 지금 세이브가 어디에 있는지, Phigros++가 phigros.tools에 어떻게 보관하는지, 더 이상 없는 기기를 포함해 어떤 기기에서든 어떻게 가져오는지 알아보세요.",
-    lost: "2026년 11월부터 Android에서는 TapTap 클라우드가 Phigros에 응답하지 않습니다. **동기화**는 세이브를 업로드하지 않고, 다른 기기에서 되찾을 수도 없습니다. iPhone과 iPad에서는 여전히 작동합니다.",
-    kept: "Android에서 세이브는 이제 플레이하는 기기의 게임 안에만 있고, 시스템이 이를 비공개로 보관합니다. 게임을 삭제하거나 기기를 잃어버리면 사라집니다. Phigros++는 iOS에서도 phigros.tools에 사본을 보관하고, 프로필에 로그인한 모든 기기가 이를 공유합니다.",
+      "TapTap 클라우드는 더 이상 글로벌 계정으로 Phigros 세이브를 동기화하지 않으며, 중국 계정으로만 작동합니다. 지금 세이브가 어디에 있는지, Phigros++가 phigros.tools에 어떻게 보관하는지, 더 이상 없는 기기를 포함해 어떤 기기에서든 어떻게 가져오는지 알아보세요.",
+    lost: "2026년 11월부터 글로벌 TapTap 계정(taptap.io)의 세이브를 보관하던 클라우드가 Phigros에 응답하지 않습니다. **동기화**는 이제 중국 계정(taptap.cn)으로만 작동합니다. iPhone과 iPad, TapTap에서 받은 게임, 4.1.0 이후의 Google Play 버전에서 됩니다.",
+    kept: "글로벌 계정으로만 동기화한 세이브는 이제 플레이하는 기기의 게임 안에만 있고, 시스템이 이를 비공개로 보관합니다. 게임을 삭제하거나 기기를 잃어버리면 사라집니다. Phigros++는 phigros.tools에 사본을 보관하고, 프로필에 로그인한 모든 기기가 이를 공유합니다.",
     rooted: "루팅된 Android 기기에서",
   },
   start: {
-    description:
-      "Phigros 세이브가 어디에 있는지 알려 주면 Phigros++로 옮기는 방법을 볼 수 있습니다.",
+    steps: { device: "기기", install: "설치", save: "세이브", sync: "동기화" },
+    next: "계속",
+    syncTitle: "진행 상황을 phigros.tools에 보관하기",
+    fresh: "Phigros를 플레이한 적이 없음",
     cta: "내 세이브 옮기기",
     device: "플레이하던 Phigros는 어디에 있나요?",
     android: "Android 휴대폰이나 태블릿",
@@ -751,11 +752,11 @@ export const ko = {
       "루팅 여부와 관계없이 다른 어떤 기기에서든 Phigros++를 설치하고 **Sign in to my profile**을 선택한 다음 그 단어들을 입력하세요. 그러면 첫 기기에서 업로드한 세이브를 제안합니다.",
     taptapTitle: "TapTap으로 세이브 옮기기",
     taptapText:
-      "iPhone과 iPad에서는 TapTap 클라우드가 여전히 Phigros에 응답하므로, Phigros에서 Phigros++로 세이브를 옮길 수 있습니다.",
+      "Phigros는 Android와 iOS 모두에서 중국 TapTap 계정(taptap.cn)과 동기화하므로, TapTap 클라우드로 세이브를 Phigros++로 옮길 수 있습니다. 로그인 페이지는 중국어이며 전화번호를 요구합니다. 계정이 없는 번호라면 계정이 만들어집니다. 글로벌 계정(taptap.io)은 더 이상 작동하지 않습니다.",
     taptap1:
-      "Phigros에서 **Settings → Profile**을 열고 TapTap으로 로그인한 다음 **지금 동기화**를 누르세요. 어떤 세이브를 유지할지 물으면 **로컬 저장**을 선택하세요.",
+      "Phigros를 업데이트하고 **Settings → Profile**을 열어 TapTap으로 로그인한 다음 **지금 동기화**를 누르세요. 어떤 세이브를 유지할지 물으면 **로컬 저장**을 선택하세요.",
     taptap2:
-      "Phigros++를 설치하고 **Settings → Profile**을 연 다음, 같은 TapTap 계정으로 로그인하고 **지금 동기화**를 눌러 **클라우드 저장**을 선택하세요.",
+      "Phigros++에서 **Settings → Profile**을 연 다음, 같은 TapTap 계정으로 로그인하고 **지금 동기화**를 눌러 **클라우드 저장**을 선택하세요.",
     fallback: "기기에서 이 방법이 되지 않으면 대신 세이브를 다시 만들 수 있습니다.",
     rebuildTitle: "여기서 세이브 다시 만들기",
     androidText:
@@ -770,7 +771,7 @@ export const ko = {
     rebuild3:
       "Phigros++를 설치하고 **Settings → Profile**을 연 다음 **Sign in to my profile**을 선택하고 그 단어들을 입력하세요. 그러면 세이브를 옮겨 올지 제안합니다.",
     declared:
-      "입력한 점수는 프로필에 “신고됨”으로 표시되며, Phigros++에서 플레이해 달성하면 리더보드에 반영됩니다.",
+      "다시 만든 세이브의 점수는 프로필에 “신고됨”으로 표시되며, Phigros++에서 플레이해 달성하면 리더보드에 반영됩니다.",
     rebuild: "내 세이브 다시 만들기",
     install: "Phigros++ 받기",
     other: "이미 다른 기기에서 Phigros++를 쓰고 있다면",

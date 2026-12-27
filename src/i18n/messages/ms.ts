@@ -728,20 +728,21 @@ export const ms = {
     iosNote:
       "Mod dan carta diletakkan dalam **Phigros++ → phigros++** pada app Fail. Mod yang mengait bahagian permainan yang tidak disentuh oleh mod terbina dalam memerlukan JIT, atau binaan anda sendiri dengan mod itu dalam `mods/`.",
     iosBuild: "Halaman **Development** dalam wiki menerangkan cara membina Phigros++ sendiri.",
-    bring: "Bawa Save Anda",
     source: "Kod sumber",
   },
   cloudSave: {
     title: "Save awan Phigros tanpa TapTap",
     description:
-      "Awan TapTap tidak lagi menyegerakkan save Phigros pada Android, tetapi masih berfungsi pada iPhone dan iPad. Lihat di mana save anda sekarang, cara Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari mana-mana peranti, walaupun yang anda tiada lagi.",
-    lost: "Sejak November 2026, awan TapTap tidak lagi menjawab Phigros pada Android: **Sync** tidak lagi memuat naik save anda, dan tidak boleh mendapatkannya semula pada peranti lain. Pada iPhone dan iPad, ia masih berfungsi.",
-    kept: "Pada Android, save anda kini hanya ada dalam permainan, pada peranti tempat anda bermain, di mana sistem menyimpannya secara peribadi. Nyahpasang permainan atau hilang peranti, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, pada iOS juga, dikongsi oleh setiap peranti yang log masuk ke profil anda.",
+      "Awan TapTap tidak lagi menyegerakkan save Phigros dengan akaun global, hanya dengan akaun China. Lihat di mana save anda sekarang, cara Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari mana-mana peranti, walaupun yang anda tiada lagi.",
+    lost: "Sejak November 2026, awan yang menyimpan save akaun TapTap global (taptap.io) tidak lagi menjawab Phigros. **Sync** kini hanya berfungsi dengan akaun China (taptap.cn): pada iPhone dan iPad, dalam permainan dari TapTap, dan dalam permainan dari Google Play sejak 4.1.0.",
+    kept: "Save yang hanya disegerakkan dengan akaun global kini hanya ada dalam permainan, pada peranti tempat anda bermain, di mana sistem menyimpannya secara peribadi. Nyahpasang permainan atau hilang peranti, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, dikongsi oleh setiap peranti yang log masuk ke profil anda.",
     rooted: "Pada peranti Android yang di-root",
   },
   start: {
-    description:
-      "Nyatakan di mana save Phigros anda berada untuk melihat cara membawanya ke dalam Phigros++.",
+    steps: { device: "Peranti", install: "Pasang", save: "Save", sync: "Sync" },
+    next: "Teruskan",
+    syncTitle: "Simpan kemajuan anda di phigros.tools",
+    fresh: "Saya tidak pernah bermain Phigros",
     cta: "Bawa save saya",
     device: "Di manakah Phigros yang anda mainkan?",
     android: "Pada telefon atau tablet Android",
@@ -763,11 +764,11 @@ export const ms = {
       "Pada mana-mana peranti lain, di-root atau tidak, pasang Phigros++, pilih **Sign in to my profile** dan taip perkataan itu. Ia menawarkan save yang dimuat naik oleh peranti pertama anda.",
     taptapTitle: "TapTap memindahkan save anda",
     taptapText:
-      "Awan TapTap masih menjawab Phigros pada iPhone dan iPad, jadi ia boleh membawa save anda dari Phigros ke Phigros++.",
+      "Phigros menyegerak dengan akaun TapTap China (taptap.cn), pada Android dan iOS, jadi awan TapTap boleh membawa save anda ke Phigros++. Halaman log masuknya dalam bahasa Cina dan meminta nombor telefon: nombor yang tiada akaun akan dibuatkan akaun. Akaun global (taptap.io) tidak lagi berfungsi.",
     taptap1:
-      "Dalam Phigros, buka **Tetapan → Profil**, log masuk dengan TapTap dan ketik **Sync Now**. Jika ia bertanya save mana yang hendak disimpan, pilih **Local Save**.",
+      "Kemas kini Phigros, buka **Tetapan → Profil** di dalamnya, log masuk dengan TapTap dan ketik **Sync Now**. Jika ia bertanya save mana yang hendak disimpan, pilih **Local Save**.",
     taptap2:
-      "Pasang Phigros++, buka **Tetapan → Profil** di sana, log masuk dengan akaun TapTap yang sama, ketik **Sync Now** dan pilih **Cloud Save**.",
+      "Dalam Phigros++, buka **Tetapan → Profil**, log masuk dengan akaun TapTap yang sama, ketik **Sync Now** dan pilih **Cloud Save**.",
     fallback:
       "Jika ini tidak berjaya pada peranti anda, anda boleh membina semula save anda sebagai gantinya.",
     rebuildTitle: "Bina semula save anda di sini",
@@ -776,7 +777,7 @@ export const ms = {
     iosText:
       "iOS menyimpan save Phigros di tempat yang hanya boleh dibaca oleh permainan itu, dan Phigros++ ialah app berasingan, jadi ia tidak boleh menyalinnya. Anda boleh membina semula save di phigros.tools daripada apa yang dipaparkan permainan, dan Phigros++ memuatkannya sebaik sahaja anda **memasangnya pada iPhone atau iPad anda**.",
     goneText:
-      "Save itu hilang bersama peranti, tetapi skor anda tidak jika anda mengingatinya atau menyimpan tangkapan skrin. Anda boleh membina semula save itu di phigros.tools, dan Phigros++ kemudian memuatkannya.",
+      "Save itu hilang bersama peranti, tetapi skor anda tidak jika anda mengingatinya atau menyimpan tangkapan skrin. Anda boleh membina semula save itu di phigros.tools, dan Phigros++ kemudian memuatkannya. Jika anda menyegerakkannya dengan akaun TapTap China, log masuk sahaja dengan akaun itu dalam Phigros++ untuk mendapatkannya semula.",
     rebuild1:
       "Taip skor anda, atau bawa masuk daripada TapTap, PhiBot atau PSL, kemudian pilih avatar, pangkat Mod Cabaran dan apa yang telah anda buka kunci.",
     rebuild2:
@@ -784,7 +785,7 @@ export const ms = {
     rebuild3:
       "Pasang Phigros++, buka **Tetapan → Profil**, pilih **Sign in to my profile** dan taip perkataan itu. Ia menawarkan untuk membawa save anda.",
     declared:
-      "Skor yang anda taip dipaparkan sebagai Diisytiharkan pada profil anda, dan dikira di papan pendahulu sebaik sahaja anda memainkannya dalam Phigros++.",
+      "Skor save yang dibina semula dipaparkan sebagai Diisytiharkan pada profil anda, dan dikira di papan pendahulu sebaik sahaja anda memainkannya dalam Phigros++.",
     rebuild: "Bina semula save saya",
     install: "Dapatkan Phigros++",
     other: "Anda sudah menggunakan Phigros++ pada peranti lain",

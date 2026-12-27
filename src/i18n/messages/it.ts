@@ -728,20 +728,21 @@ export const it = {
     iosNote:
       "Mod e chart vanno in **Phigros++ → phigros++** dell’app File. Una mod che aggancia parti del gioco che le mod incluse non toccano ha bisogno del JIT, o di una tua compilazione con lei in `mods/`.",
     iosBuild: "La pagina **Development** della wiki spiega come compilare Phigros++ da te.",
-    bring: "Porta con te il salvataggio",
     source: "Codice sorgente",
   },
   cloudSave: {
     title: "Salvataggio cloud di Phigros senza TapTap",
     description:
-      "Il cloud di TapTap non sincronizza più i salvataggi di Phigros su Android, ma lo fa ancora su iPhone e iPad. Scopri dov’è ora il tuo salvataggio, come Phigros++ lo conserva su phigros.tools e come recuperarlo da qualsiasi dispositivo, anche uno che non hai più.",
-    lost: "Da novembre 2026 il cloud di TapTap non risponde più a Phigros su Android: **Sync** non carica più il tuo salvataggio e non può recuperarlo su un altro dispositivo. Su iPhone e iPad funziona ancora.",
-    kept: "Su Android il tuo salvataggio ora esiste solo nel gioco, sul dispositivo su cui giochi, dove il sistema lo tiene privato. Se disinstalli il gioco o perdi il dispositivo, va perso. Phigros++ ne conserva una copia su phigros.tools, anche su iOS, condivisa da tutti i dispositivi collegati al tuo profilo.",
+      "Il cloud di TapTap non sincronizza più i salvataggi di Phigros con gli account globali, ma solo con quelli cinesi. Scopri dov’è ora il tuo salvataggio, come Phigros++ lo conserva su phigros.tools e come recuperarlo da qualsiasi dispositivo, anche uno che non hai più.",
+    lost: "Da novembre 2026 il cloud che conservava i salvataggi degli account TapTap globali (taptap.io) non risponde più a Phigros. **Sync** ora funziona solo con un account cinese (taptap.cn): su iPhone e iPad, nel gioco di TapTap e in quello di Google Play dalla 4.1.0.",
+    kept: "Un salvataggio sincronizzato solo con un account globale ora esiste solo nel gioco, sul dispositivo su cui giochi, dove il sistema lo tiene privato. Se disinstalli il gioco o perdi il dispositivo, va perso. Phigros++ ne conserva una copia su phigros.tools, condivisa da tutti i dispositivi collegati al tuo profilo.",
     rooted: "Su un dispositivo Android con root",
   },
   start: {
-    description:
-      "Indica dove si trova il tuo salvataggio di Phigros per vedere come portarlo in Phigros++.",
+    steps: { device: "Dispositivo", install: "Installazione", save: "Salvataggio", sync: "Sync" },
+    next: "Continua",
+    syncTitle: "Conserva i tuoi progressi su phigros.tools",
+    fresh: "Non ho mai giocato a Phigros",
     cta: "Trasferisci il mio salvataggio",
     device: "Dove si trova il Phigros su cui hai giocato?",
     android: "Su un telefono o un tablet Android",
@@ -763,11 +764,11 @@ export const it = {
       "Su qualsiasi altro dispositivo, con o senza root, installa Phigros++, scegli **Sign in to my profile** e inserisci le parole. Ti propone il salvataggio caricato dal tuo primo dispositivo.",
     taptapTitle: "TapTap trasferisce il tuo salvataggio",
     taptapText:
-      "Il cloud di TapTap risponde ancora a Phigros su iPhone e iPad, quindi può portare il tuo salvataggio da Phigros a Phigros++.",
+      "Phigros si sincronizza con gli account TapTap cinesi (taptap.cn), su Android e iOS, quindi il cloud di TapTap può portare il tuo salvataggio su Phigros++. La pagina di accesso è in cinese e chiede un numero di telefono: se il numero non ha un account, ne viene creato uno. Un account globale (taptap.io) non funziona più.",
     taptap1:
-      "In Phigros apri **Settings → Profile**, accedi con TapTap e tocca **Sync Now**. Se chiede quale salvataggio tenere, scegli **Local Save**.",
+      "Aggiorna Phigros, apri **Settings → Profile** al suo interno, accedi con TapTap e tocca **Sync Now**. Se chiede quale salvataggio tenere, scegli **Local Save**.",
     taptap2:
-      "Installa Phigros++, apri lì **Settings → Profile**, accedi con lo stesso account TapTap, tocca **Sync Now** e scegli **Cloud Save**.",
+      "In Phigros++ apri **Settings → Profile**, accedi con lo stesso account TapTap, tocca **Sync Now** e scegli **Cloud Save**.",
     fallback: "Se non funziona sul tuo dispositivo, puoi invece ricostruire il tuo salvataggio.",
     rebuildTitle: "Ricostruisci qui il tuo salvataggio",
     androidText:
@@ -775,14 +776,14 @@ export const it = {
     iosText:
       "iOS tiene il salvataggio di Phigros dove solo il gioco può leggerlo, e Phigros++ è un’app a parte, quindi non può copiarlo. Puoi ricostruirlo su phigros.tools da ciò che mostra il gioco, e Phigros++ lo carica poi, una volta che lo hai **sul tuo iPhone o iPad**.",
     goneText:
-      "Il salvataggio se n’è andato con il dispositivo, ma i tuoi punteggi no, se li ricordi o hai conservato degli screenshot. Puoi ricostruire il salvataggio su phigros.tools, e Phigros++ poi lo carica.",
+      "Il salvataggio se n’è andato con il dispositivo, ma i tuoi punteggi no, se li ricordi o hai conservato degli screenshot. Puoi ricostruire il salvataggio su phigros.tools, e Phigros++ poi lo carica. Se l’avevi sincronizzato con un account TapTap cinese, accedi invece con quell’account in Phigros++ per recuperarlo.",
     rebuild1:
       "Inserisci i tuoi punteggi, o importali da TapTap, PhiBot o PSL, poi scegli il tuo avatar, il tuo grado nella Modalità Sfida e ciò che avevi sbloccato.",
     rebuild2: "Conserva le 16 parole che phigros.tools ti dà: sono la password del tuo profilo.",
     rebuild3:
       "Installa Phigros++, apri **Settings → Profile**, scegli **Sign in to my profile** e inserisci le parole. Ti propone di trasferire il tuo salvataggio.",
     declared:
-      "I punteggi che inserisci compaiono come Dichiarato sul tuo profilo, e contano nelle classifiche una volta che li giochi in Phigros++.",
+      "I punteggi di un salvataggio ricostruito compaiono come Dichiarato sul tuo profilo, e contano nelle classifiche una volta che li giochi in Phigros++.",
     rebuild: "Ricostruisci il mio salvataggio",
     install: "Ottieni Phigros++",
     other: "Usi già Phigros++ su un altro dispositivo",

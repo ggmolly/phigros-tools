@@ -731,20 +731,21 @@ export const fr = {
     iosNote:
       "Les mods et les charts vont dans **Phigros++ → phigros++** de l’app Fichiers. Un mod qui modifie des parties du jeu que les mods intégrés ne touchent pas a besoin du JIT, ou de votre propre compilation avec lui dans `mods/`.",
     iosBuild: "La page **Development** du wiki explique comment compiler Phigros++ vous-même.",
-    bring: "Récupérer votre save",
     source: "Code source",
   },
   cloudSave: {
     title: "Save cloud de Phigros sans TapTap",
     description:
-      "Le cloud de TapTap ne synchronise plus les saves de Phigros sur Android, mais le fait toujours sur iPhone et iPad. Où se trouve votre save maintenant, comment Phigros++ la garde sur phigros.tools, et comment la récupérer depuis n’importe quel appareil, même un que vous n’avez plus.",
-    lost: "Depuis novembre 2026, le cloud de TapTap ne répond plus à Phigros sur Android : **Sync** n’envoie plus votre save, et ne peut plus la récupérer sur un autre appareil. Sur iPhone et iPad, il fonctionne toujours.",
-    kept: "Sur Android, votre save n’existe plus que dans le jeu, sur l’appareil où vous jouez, là où le système la garde privée. Si vous désinstallez le jeu ou perdez l’appareil, elle disparaît. Phigros++ en garde une copie sur phigros.tools, sur iOS aussi, partagée par tous les appareils connectés à votre profil.",
+      "Le cloud de TapTap ne synchronise plus les saves de Phigros avec les comptes globaux, seulement avec les comptes chinois. Où se trouve votre save maintenant, comment Phigros++ la garde sur phigros.tools, et comment la récupérer depuis n’importe quel appareil, même un que vous n’avez plus.",
+    lost: "Depuis novembre 2026, le cloud qui gardait les saves des comptes TapTap globaux (taptap.io) ne répond plus à Phigros. **Sync** ne fonctionne plus qu’avec un compte chinois (taptap.cn) : sur iPhone et iPad, dans le jeu de TapTap, et dans celui de Google Play depuis la 4.1.0.",
+    kept: "Une save synchronisée seulement avec un compte global n’existe plus que dans le jeu, sur l’appareil où vous jouez, là où le système la garde privée. Si vous désinstallez le jeu ou perdez l’appareil, elle disparaît. Phigros++ en garde une copie sur phigros.tools, partagée par tous les appareils connectés à votre profil.",
     rooted: "Sur un appareil Android rooté",
   },
   start: {
-    description:
-      "Indiquez où se trouve votre save Phigros pour voir comment l’amener dans Phigros++.",
+    steps: { device: "Appareil", install: "Installation", save: "Save", sync: "Sync" },
+    next: "Continuer",
+    syncTitle: "Gardez votre progression sur phigros.tools",
+    fresh: "Je n’ai jamais joué à Phigros",
     cta: "Récupérer ma save",
     device: "Où se trouve le Phigros sur lequel vous avez joué ?",
     android: "Sur un téléphone ou une tablette Android",
@@ -766,11 +767,11 @@ export const fr = {
       "Sur n’importe quel autre appareil, rooté ou non, installez Phigros++, choisissez **Sign in to my profile** et saisissez les mots. Il propose la save envoyée par votre premier appareil.",
     taptapTitle: "TapTap transfère votre save",
     taptapText:
-      "Le cloud de TapTap répond toujours à Phigros sur iPhone et iPad, il peut donc transporter votre save de Phigros à Phigros++.",
+      "Phigros se synchronise avec les comptes TapTap chinois (taptap.cn), sur Android et iOS : le cloud de TapTap peut donc transporter votre save jusqu’à Phigros++. La page de connexion est en chinois et demande un numéro de téléphone : un compte est créé si le numéro n’en a pas. Un compte global (taptap.io) ne fonctionne plus.",
     taptap1:
-      "Dans Phigros, ouvrez **Settings → Profile**, connectez-vous avec TapTap et touchez **Sync Now**. S’il demande quelle save garder, choisissez **Local Save**.",
+      "Mettez Phigros à jour, ouvrez ses **Settings → Profile**, connectez-vous avec TapTap et touchez **Sync Now**. S’il demande quelle save garder, choisissez **Local Save**.",
     taptap2:
-      "Installez Phigros++, ouvrez-y **Settings → Profile**, connectez-vous avec le même compte TapTap, touchez **Sync Now** et choisissez **Cloud Save**.",
+      "Dans Phigros++, ouvrez **Settings → Profile**, connectez-vous avec le même compte TapTap, touchez **Sync Now** et choisissez **Cloud Save**.",
     fallback:
       "Si cela ne fonctionne pas sur votre appareil, vous pouvez reconstituer votre save à la place.",
     rebuildTitle: "Reconstituez votre save ici",
@@ -779,7 +780,7 @@ export const fr = {
     iosText:
       "iOS garde la save de Phigros là où seul le jeu peut la lire, et Phigros++ est une app à part, il ne peut donc pas la copier. Vous pouvez la reconstituer sur phigros.tools à partir de ce que votre jeu affiche, et Phigros++ la charge ensuite une fois que vous l’avez **sur votre iPhone ou iPad**.",
     goneText:
-      "La save est partie avec l’appareil, mais pas vos scores si vous vous en souvenez ou si vous avez gardé des captures d’écran. Vous pouvez reconstituer la save sur phigros.tools, et Phigros++ la charge ensuite.",
+      "La save est partie avec l’appareil, mais pas vos scores si vous vous en souvenez ou si vous avez gardé des captures d’écran. Vous pouvez reconstituer la save sur phigros.tools, et Phigros++ la charge ensuite. Si vous l’aviez synchronisée avec un compte TapTap chinois, connectez-vous plutôt avec ce compte dans Phigros++ pour la récupérer.",
     rebuild1:
       "Saisissez vos scores, ou importez-les depuis TapTap, PhiBot ou PSL, puis choisissez votre avatar, votre rang en Mode Défi et ce que vous aviez débloqué.",
     rebuild2:
@@ -787,7 +788,7 @@ export const fr = {
     rebuild3:
       "Installez Phigros++, ouvrez **Settings → Profile**, choisissez **Sign in to my profile** et saisissez les mots. Il propose de récupérer votre save.",
     declared:
-      "Les scores que vous saisissez apparaissent comme Déclaré sur votre profil, et comptent aux classements une fois que vous les avez joués dans Phigros++.",
+      "Les scores d’une save reconstituée apparaissent comme Déclaré sur votre profil, et comptent aux classements une fois que vous les avez joués dans Phigros++.",
     rebuild: "Reconstituer ma save",
     install: "Obtenir Phigros++",
     other: "Vous utilisez déjà Phigros++ sur un autre appareil",
