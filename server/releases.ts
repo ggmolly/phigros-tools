@@ -1,7 +1,8 @@
 import { versionNumber } from "../src/release";
 import type { Note } from "../src/releases";
 import built from "../src/releases.json";
-import { cached } from "./cache";
+import { topics } from "../src/topics";
+import { cached, whenChanged } from "./cache";
 import { IOS_DIR } from "./ios";
 
 // release notes: see the README's Release notes section
@@ -15,6 +16,7 @@ export const latest = cached(
   },
   { always: true },
 );
+whenChanged(topics.releases, () => latest.clear());
 
 // a note written ahead for a Phigros++ release waits for that release
 export async function notes() {

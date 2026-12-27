@@ -8,6 +8,8 @@ export const topics = {
   rooms: "rooms",
   // the mod catalog changed: its listing or a README
   mods: "mods",
+  // a release of Phigros++ was kept, the notes waiting for it show
+  releases: "releases",
   room: (id: string) => `room:${id}`,
   fan: (board: string) => `fan:${board}`,
   // a player's friends list on the site changed
