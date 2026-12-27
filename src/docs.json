@@ -423,6 +423,21 @@
    "anchor": "view-checkbox-parent-pos-label-checked-fn"
   },
   {
+   "name": "View.player(parent, pos, size, player, ink?, above?)",
+   "page": "mod-api/screens",
+   "anchor": "view-player-parent-pos-size-player-ink-above"
+  },
+  {
+   "name": "View.field(parent, pos, size, options)",
+   "page": "mod-api/screens",
+   "anchor": "view-field-parent-pos-size-options"
+  },
+  {
+   "name": "View.rows(root, options)",
+   "page": "mod-api/screens",
+   "anchor": "view-rows-root-options"
+  },
+  {
    "name": "View.titles(root, titles, own, pick)",
    "page": "mod-api/screens",
    "anchor": "view-titles-root-titles-own-pick"
@@ -553,6 +568,26 @@
    "anchor": "ui-text-parent-name-font-pos-size-fontsize-alignment-pivot"
   },
   {
+   "name": "ui.chip(under, name, value, row)",
+   "page": "mod-api/screens",
+   "anchor": "ui-chip-under-name-value-row"
+  },
+  {
+   "name": "FieldOptions",
+   "page": "mod-api/screens",
+   "anchor": "fieldoptions"
+  },
+  {
+   "name": "ui.field(parent, name, font, pos, size, options)",
+   "page": "mod-api/screens",
+   "anchor": "ui-field-parent-name-font-pos-size-options"
+  },
+  {
+   "name": "ui.menuFont()",
+   "page": "mod-api/screens",
+   "anchor": "ui-menufont"
+  },
+  {
    "name": "ui.scoreFont()",
    "page": "mod-api/screens",
    "anchor": "ui-scorefont"
@@ -608,6 +643,16 @@
    "anchor": "ui-avatar-parent-name-pos-size-key"
   },
   {
+   "name": "Player",
+   "page": "mod-api/screens",
+   "anchor": "player"
+  },
+  {
+   "name": "ui.player(parent, name, font, pos, size, player, ink?, above?)",
+   "page": "mod-api/screens",
+   "anchor": "ui-player-parent-name-font-pos-size-player-ink-above"
+  },
+  {
    "name": "ui.header(area, font, label, icon?, note?)",
    "page": "mod-api/screens",
    "anchor": "ui-header-area-font-label-icon-note"
@@ -621,6 +666,16 @@
    "name": "ui.list(parent, name, pos, size, width?)",
    "page": "mod-api/screens",
    "anchor": "ui-list-parent-name-pos-size-width"
+  },
+  {
+   "name": "RowsOptions",
+   "page": "mod-api/screens",
+   "anchor": "rowsoptions"
+  },
+  {
+   "name": "ui.rows(parent, name, font, pos, size, options)",
+   "page": "mod-api/screens",
+   "anchor": "ui-rows-parent-name-font-pos-size-options"
   },
   {
    "name": "ui.video(parent, name, pos, size, url, poster?, pivot?)",
@@ -15203,6 +15258,384 @@
      "spans": [
       {
        "code": true,
+       "text": "View.player(parent, pos, size, player, ink?, above?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A player from the middle of their left side, as "
+      },
+      {
+       "code": true,
+       "text": "ui.player"
+      },
+      {
+       "text": " draws one. Returns how wide it is, without the tags when they go over the name."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local width = view.player(row, { 40, 48 }, 64, { name = \"ggmolly\", number = 42, avatar = appearance().avatar })\nview.text(row, { 40 + width + 20, 48 }, 30, \"is ready\", ui.colours.dim)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "the avatar's, the texts follow it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "player"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Player"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "ink?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Colour"
+        }
+       ],
+       [
+        {
+         "text": "the name's, white when left out. The avatar is as see-through as it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "above?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       [
+        {
+         "text": "the role tags go over the name, smaller, instead of after the number"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
+      },
+      {
+       "text": " (width)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "View.field(parent, pos, size, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A text box from the middle of its left side, as "
+      },
+      {
+       "code": true,
+       "text": "ui.field"
+      },
+      {
+       "text": " makes one."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local search = view.field(root, { view.left, 900 }, { 600, 76 }, {\n  hint = \"Search a song\",\n  done = function(text) toast(\"Looking for \" .. text) end,\n})\nprint(search.text) -- what's in it now",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "FieldOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Unity"
+      },
+      {
+       "text": " (field): a UnityEngine.UI.InputField"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "View.rows(root, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A list of rows alike filling the screen under the top bar, as "
+      },
+      {
+       "code": true,
+       "text": "ui.rows"
+      },
+      {
+       "text": " makes one."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "view.rows(root, {\n  height = 88,\n  items = songs(),\n  row = function(row, item) view.text(row, { 60, 44 }, 36, item.name) end,\n  tap = function(item) toast(item.composer) end,\n})",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "root"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "RowsOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "{ transform: Unity, reload: fun() }"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "View.titles(root, titles, own, pick)"
       }
      ]
@@ -17946,6 +18379,496 @@
      "spans": [
       {
        "code": true,
+       "text": "ui.chip(under, name, value, row)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A dark slanted chip with a gold text, dropping in under a text of the game's player bar, their right ends together. Returns its text, to change what it says."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "on(\"scene\", function(name)\n  if name ~= \"LevelOver\" then return end\n  local bar = CS.UnityEngine.Object.FindObjectOfType(CS.PlayerBarControl)\n  ui.chip(bar.rank, \"my-chip\", \"3 plays today\", 2) -- under the RKS and points chips of Phigros++\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "under"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Text"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "value"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "row"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "how many chips have their place above it, 0 for right under the text"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Text"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "FieldOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "hint"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "shown while it's empty"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "value?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "its text at first"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "its text's, 28 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "limit?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "how many characters it takes at most"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "wrap?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       [
+        {
+         "text": "a long text goes over several lines"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "lines?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       [
+        {
+         "text": "as "
+        },
+        {
+         "code": true,
+         "text": "wrap"
+        },
+        {
+         "text": ", and enter starts a new line"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "done?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(text: string)"
+        }
+       ],
+       [
+        {
+         "text": "runs once the keyboard is closed, not with back, as a button's function does"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.field(parent, name, font, pos, size, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A text box from the middle of its left side: the keyboard opens when it's tapped. Returns its InputField, whose "
+      },
+      {
+       "code": true,
+       "text": "text"
+      },
+      {
+       "text": " is what's in it."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local field = ui.field(parent, \"my-name\", font, { 100, 600 }, { 500, 76 }, {\n  hint = \"Your name\",\n  limit = 20,\n  done = function(text) toast(\"Hello \" .. text) end,\n})\nfield.text = \"Molly\"",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "FieldOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Unity"
+      },
+      {
+       "text": " (field): a UnityEngine.UI.InputField"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.menuFont()"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The font of the menus, for what "
+      },
+      {
+       "code": true,
+       "text": "ui.text"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "ui.rows"
+      },
+      {
+       "text": "... draw in one of them. A view has it already."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local canvas = ui.screen(\"my-mod\", 50)\nui.text(canvas, \"my-label\", ui.menuFont(), { 40, 40 }, { 0, 0 }, 32, 3).text = \"Hi\" -- MiddleLeft",
+     "lang": "lua"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Unity"
+      },
+      {
+       "text": " (font)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.scoreFont()"
       }
      ]
@@ -18787,6 +19710,302 @@
      "spans": [
       {
        "code": true,
+       "text": "Player"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A player, as phigros.tools gives them in its answers."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "what follows the # of their tag"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "avatar"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "the game's key of it, one this version doesn't have shows as the default one"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "roles?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string[]"
+        }
+       ],
+       [
+        {
+         "text": "the roles whose tags show"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.player(parent, name, font, pos, size, player, ink?, above?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A player from the middle of their left side: avatar, name, number and role tags. Returns how wide it is, without the tags when they go over the name."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local player = { name = \"ggmolly\", number = 42, avatar = appearance().avatar, roles = { \"supporter\" } }\nlocal width = ui.player(row, \"my-player\", font, { 40, 48 }, 64, player)\nui.player(row, \"my-offline\", font, { 60 + width, 48 }, 64, player, ui.colours.dim) -- name and avatar dimmed",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "the avatar's, the texts follow it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "player"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Player"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "ink?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Colour"
+        }
+       ],
+       [
+        {
+         "text": "the name's, white when left out. The avatar is as see-through as it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "above?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       [
+        {
+         "text": "the role tags go over the name, smaller, instead of after the number"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
+      },
+      {
+       "text": " (width)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.header(area, font, label, icon?, note?)"
       }
      ]
@@ -19121,7 +20340,14 @@
        "text": "list.content.sizeDelta"
       },
       {
-       "text": "'s y is their height. Without a width it's upright: what's put in rows scrolls straight up and down, with a thin bar on its right."
+       "text": "'s y is their height. Without a width it's upright: what's put in rows scrolls straight up and down, with a thin bar on its right. Rows alike are simpler with "
+      },
+      {
+       "code": true,
+       "text": "ui.rows"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -19232,6 +20458,450 @@
       {
        "code": true,
        "text": "{ transform: Unity, content: Unity, rows: Unity, width: number? }"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "RowsOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "height"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "a row's"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "width?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "a row's: "
+        },
+        {
+         "code": true,
+         "text": "ui.rows"
+        },
+        {
+         "text": " needs it, "
+        },
+        {
+         "code": true,
+         "text": "View.rows"
+        },
+        {
+         "text": " makes it 70% of the screen when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "bottom?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "View.rows"
+        },
+        {
+         "text": " only: where the list ends above the bottom of the screen, 30 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "row"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(root: Unity, item: any, width: number, bar: LeanPolygon)"
+        }
+       ],
+       [
+        {
+         "text": "fills an item's row from its bottom left, "
+        },
+        {
+         "code": true,
+         "text": "bar.color"
+        },
+        {
+         "text": " is its colour"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "items?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "any[]"
+        }
+       ],
+       [
+        {
+         "text": "an item per row. Without "
+        },
+        {
+         "code": true,
+         "text": "more"
+        },
+        {
+         "text": " either, a spinner shows: draw the list again once they're there"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "empty?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "said in the middle of a list without any item"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "tap?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(item: any)"
+        }
+       ],
+       [
+        {
+         "text": "runs when a row is tapped, as a button's function does"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "more?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(count: integer, tapped?: boolean): any[], (boolean|string)?, string?"
+        }
+       ],
+       [
+        {
+         "text": "gives the items a page at a time instead of "
+        },
+        {
+         "code": true,
+         "text": "items"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.rows(parent, name, font, pos, size, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A list of slanted rows alike, scrolling like the game's, from its bottom left corner."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "With "
+      },
+      {
+       "code": true,
+       "text": "more"
+      },
+      {
+       "text": ", the rows come a page at a time, with a spinner while they load. It gets how many rows there are, runs in a coroutine so it can wait, and returns up to three things:"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "the next items, "
+      },
+      {
+       "code": true,
+       "text": "{}"
+      },
+      {
+       "text": " for none"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "whether others follow: "
+      },
+      {
+       "code": true,
+       "text": "true"
+      },
+      {
+       "text": " to be asked again near the end of the list, a text for a last row saying it, which asks again once tapped ("
+      },
+      {
+       "code": true,
+       "text": "tapped"
+      },
+      {
+       "text": " is then true), nothing when it was the last page"
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "what went wrong, if something did: written in the middle of an empty list nothing follows, in a toast otherwise (once, until it's something else)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "reload()"
+      },
+      {
+       "text": " empties a list with "
+      },
+      {
+       "code": true,
+       "text": "more"
+      },
+      {
+       "text": " and asks for its first page again."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "ui.rows(root, \"my-songs\", font, { 0, 30 }, { view.width, 880 }, {\n  width = 1200,\n  height = 88,\n  items = songs(),\n  empty = \"No song yet\",\n  row = function(row, item) view.text(row, { 60, 44 }, 36, item.name) end,\n  tap = function(item) toast(item.composer) end,\n})\n\nlocal players = ui.rows(root, \"my-players\", font, { 0, 30 }, { view.width, 880 }, {\n  width = 1200,\n  height = 88,\n  empty = \"No player yet\",\n  row = function(row, item) view.player(row, { 60, 44 }, 64, item.player) end,\n  more = function(count)\n    local path = (\"/api/players?page=%d\"):format(count // 50 + 1) -- 50 players a page\n    local status, body = phigrospp.request(\"GET\", path)\n    if status ~= 200 then return {}, \"Try again\", \"phigros.tools can't be reached\" end\n    local answer = phigrospp.json.decode(body)\n    return answer.players, count + #answer.players < answer.count\n  end,\n})\nplayers.reload()",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "RowsOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "{ transform: Unity, reload: fun() }"
       }
      ]
     },
