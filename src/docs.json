@@ -198,6 +198,11 @@
    "anchor": "setting-label-default-options"
   },
   {
+   "name": "category(name, icon?, options?)",
+   "page": "mod-api/settings",
+   "anchor": "category-name-icon-options"
+  },
+  {
    "name": "button(label, fn, options?)",
    "page": "mod-api/settings",
    "anchor": "button-label-fn-options"
@@ -503,9 +508,19 @@
    "anchor": "ui-bar-parent-name-pos-size-colour"
   },
   {
-   "name": "ui.cover(parent, name, pos, size, id, level?)",
+   "name": "ui.cover(parent, name, pos, size, id, level?, sharp?)",
    "page": "mod-api/screens",
-   "anchor": "ui-cover-parent-name-pos-size-id-level"
+   "anchor": "ui-cover-parent-name-pos-size-id-level-sharp"
+  },
+  {
+   "name": "CarouselOptions",
+   "page": "mod-api/screens",
+   "anchor": "carouseloptions"
+  },
+  {
+   "name": "ui.carousel(parent, name, pos, size, options)",
+   "page": "mod-api/screens",
+   "anchor": "ui-carousel-parent-name-pos-size-options"
   },
   {
    "name": "ui.panel(canvas, name, closed?, shade?)",
@@ -591,6 +606,16 @@
    "name": "ui.avatar(parent, name, pos, size, key)",
    "page": "mod-api/screens",
    "anchor": "ui-avatar-parent-name-pos-size-key"
+  },
+  {
+   "name": "ui.header(area, font, label, icon?, note?)",
+   "page": "mod-api/screens",
+   "anchor": "ui-header-area-font-label-icon-note"
+  },
+  {
+   "name": "ui.roles(parent, name, font, pos, size, roles?)",
+   "page": "mod-api/screens",
+   "anchor": "ui-roles-parent-name-font-pos-size-roles"
   },
   {
    "name": "ui.list(parent, name, pos, size, width?)",
@@ -1648,6 +1673,34 @@
      "kind": "code",
      "text": "local enabled = setting(\"Say hello\", true, { tab = \"My mod\" })\nbutton(\"Say it now\", sayIt, { tab = \"My mod\" })",
      "lang": "lua"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Once a tab has more than a few rows, put them under headers and explain the ones whose label doesn't say it all:"
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "category(\"Greetings\", \"star\", { tab = \"My mod\" })\nsetting(\"Say hello\", true, { tab = \"My mod\", category = \"Greetings\", hint = \"Each time the game starts\" })",
+     "lang": "lua"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "In the Phigros++ tab, rows without a "
+      },
+      {
+       "code": true,
+       "text": "category"
+      },
+      {
+       "text": " go under \"Mods\"."
+      }
+     ]
     },
     {
      "kind": "text",
@@ -11072,6 +11125,51 @@
          "text": "the row shows only while it returns true"
         }
        ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "category?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "the header the row goes under ("
+        },
+        {
+         "code": true,
+         "text": "category"
+        },
+        {
+         "text": "), \"Mods\" in the Phigros++ tab when not given"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "hint?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "a short line under the label of a toggle, a choice, a link or a slider with a step"
+        }
+       ]
       ]
      ]
     },
@@ -11182,6 +11280,103 @@
        "code": true,
        "text": "fun(value?: T): T"
       }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "category(name, icon?, options?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A header in a tab, over the rows whose "
+      },
+      {
+       "code": true,
+       "text": "category"
+      },
+      {
+       "text": " is its name, wherever they were made. Headers go in the order they're declared, and one without rows to show is hidden. A category only named by its rows gets a header too, without an icon."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "category(\"Look\", \"eye\", { tab = \"My mod\" })\ncategory(\"Sound\", \"play\", { tab = \"My mod\", note = \"Opus and Ogg\" })\nsetting(\"Big notes\", false, { tab = \"My mod\", category = \"Look\", hint = \"Twice the size\" })\nsetting(\"Louder hits\", false, { tab = \"My mod\", category = \"Sound\" })",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "icon?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Icon"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "{ tab?: string, note?: string }"
+        }
+       ],
+       [
+        {
+         "text": "the note is written at the header's right end"
+        }
+       ]
+      ]
      ]
     },
     {
@@ -16469,7 +16664,7 @@
      "spans": [
       {
        "code": true,
-       "text": "ui.cover(parent, name, pos, size, id, level?)"
+       "text": "ui.cover(parent, name, pos, size, id, level?, sharp?)"
       }
      ]
     },
@@ -16483,7 +16678,7 @@
     },
     {
      "kind": "code",
-     "text": "ui.cover(row, \"my-cover\", { 0, 96 }, { 170, 96 }, \"Glaciaxion.SunsetRay.0\", \"IN\")",
+     "text": "ui.cover(row, \"my-cover\", { 0, 96 }, { 170, 96 }, \"Glaciaxion.SunsetRay.0\", \"IN\")\nui.cover(root, \"my-big-cover\", { 200, 900 }, { 900, 600 }, \"Glaciaxion.SunsetRay.0\", nil, true)",
      "lang": "lua"
     },
     {
@@ -16595,6 +16790,25 @@
         }
        ],
        []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "sharp?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
+        }
+       ],
+       [
+        {
+         "text": "the full illustration instead of the small one, for a big bar"
+        }
+       ]
       ]
      ]
     },
@@ -16607,6 +16821,305 @@
       {
        "code": true,
        "text": "LeanPolygon"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "CarouselOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "count"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "card"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(root: Unity, i: integer)"
+        }
+       ],
+       [
+        {
+         "text": "fills a card from its bottom left, once it comes into sight"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "select?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(i: integer)"
+        }
+       ],
+       [
+        {
+         "text": "runs when another card opens, the first one too"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "tap?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(i: integer)"
+        }
+       ],
+       [
+        {
+         "text": "runs when the open card is tapped, as a button's function does"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "at?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "the card open at first, 1 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "width?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "an open card's, 1.3 times the height when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "narrow?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "a closed card's, a quarter of the height when left out"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.carousel(parent, name, pos, size, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Slanted cards side by side like the chapters': the one in the middle is open, the others are narrow. They follow a finger and settle on a card, and a tap on a closed one opens it. "
+      },
+      {
+       "code": true,
+       "text": "go(i)"
+      },
+      {
+       "text": " opens one, "
+      },
+      {
+       "code": true,
+       "text": "at()"
+      },
+      {
+       "text": " is the open one."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local ids = { \"Glaciaxion.SunsetRay.0\", \"Igallta.SeURa.0\" }\nlocal carousel = ui.carousel(root, \"my-songs\", { 0, 600 }, { view.width, 560 }, {\n  count = #ids,\n  width = 800,\n  card = function(card, i) ui.cover(card, \"my-cover\", { 0, 560 }, { 800, 560 }, ids[i], nil, true) end,\n  select = function(i) title.text = song(ids[i]).name end,\n  tap = function(i) phigrospp.play(ids[i], \"HD\") end,\n})\ncarousel.go(2)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "CarouselOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "{ transform: Unity, go: fun(i: integer), at: fun(): integer }"
       }
      ]
     },
@@ -18265,6 +18778,304 @@
       {
        "code": true,
        "text": "Image"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.header(area, font, label, icon?, note?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The header "
+      },
+      {
+       "code": true,
+       "text": "category"
+      },
+      {
+       "text": " draws, for a tab or a screen drawing its own rows. It fills "
+      },
+      {
+       "code": true,
+       "text": "area"
+      },
+      {
+       "text": ", as wide as the slanted rows under it and "
+      },
+      {
+       "code": true,
+       "text": "ui.HEADER"
+      },
+      {
+       "text": " high."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local area = ui.rect(list.rows, \"my-header\", { 0, 0 }, { list.width, ui.HEADER }, { 0, 0, 0, 0 }, { 0, 1 }).transform\nui.header(area, font, \"Songs\", \"play\", \"12 of them\")",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "area"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "label"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "icon?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Icon"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "note?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "written at its right end"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.roles(parent, name, font, pos, size, roles?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The tags of a player's roles ("
+      },
+      {
+       "code": true,
+       "text": "player.roles"
+      },
+      {
+       "text": " in what phigros.tools answers), which look as the site says, from the middle of their left side. Returns what holds them, nil for a player without any, and how wide they are."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local tags, width = ui.roles(row, \"my-roles\", font, { 300, 48 }, 34, { \"supporter\" })",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "how high they are"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "roles?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string[]"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Transform?,"
+      },
+      {
+       "text": " (number)"
       }
      ]
     },
