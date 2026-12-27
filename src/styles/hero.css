@@ -121,6 +121,9 @@
 .challenge-red::before {
   background: var(--in);
 }
+.role-supporter::before {
+  background: #d63384;
+}
 .challenge-gold::before {
   background: #f2c65a;
 }

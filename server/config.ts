@@ -13,6 +13,8 @@ const configSchema = v.object({
   github_webhook_secret: v.optional(v.string()),
   // the public keys (hex) of the players who see /admin (server/admin.ts)
   admins: v.optional(v.array(v.string()), []),
+  // the public keys (hex) of the early supporters, whose profile shows a <3 tag
+  supporters: v.optional(v.array(v.string()), []),
   // the public bot (server/interactions): its application id, its public key (hex) Discord signs with, and where
   // answers are sent (the harness scripts/discord-ask.ts serves its own)
   discord_app: v.optional(v.string()),

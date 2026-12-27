@@ -22,7 +22,7 @@ const NUMBERS = 9999;
 const NAME_LENGTH = 32;
 const INTRO_LENGTH = 500;
 
-const HOLDERS: Record<Role, string[]> = { admin: config.admins };
+const HOLDERS: Record<Role, string[]> = { admin: config.admins, supporter: config.supporters };
 
 export function rolesOf(key: Uint8Array): Role[] {
   const hex = Buffer.from(key).toString("hex");
