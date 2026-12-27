@@ -1,5 +1,279 @@
 [
  {
+  "slug": "bring-your-save-over",
+  "title": "Bringing your save over is easier",
+  "date": "2026-12-27",
+  "phigrospp": "1.12.1",
+  "summary": "Phigros++ 1.12.1 and phigros.tools guide you through bringing your Phigros save over, in fewer steps and with less to type. The settings are also grouped by when you need them.",
+  "shown": {
+   "poster": "086dcfaa2223.jpg",
+   "small": "086dcfaa2223-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.12.1 and phigros.tools guide you through bringing your Phigros save over, in fewer steps and with less to type. The settings are also grouped by when you need them."
+     }
+    ]
+   },
+   {
+    "poster": "086dcfaa2223.jpg",
+    "small": "086dcfaa2223-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Your save"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros++ welcomes an empty save with every way to bring yours over, and "
+     },
+     {
+      "bold": true,
+      "text": "Bring my save over"
+     },
+     {
+      "text": ", on the Profile page of the settings, shows them again at any time."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Use TapTap"
+     },
+     {
+      "text": " explains how to carry your save with TapTap's cloud: sync it from an up-to-date Phigros, then log in with the same account in Phigros++. It takes a Chinese TapTap account (taptap.cn), since the cloud of global accounts closed."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Copy my save"
+     },
+     {
+      "text": " takes it straight from Phigros on a rooted device."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/rebuild",
+      "text": "Rebuild page"
+     },
+     {
+      "text": " of phigros.tools makes your save again "
+     },
+     {
+      "bold": true,
+      "text": "by hand"
+     },
+     {
+      "text": ", typing the scores you remember, or from the scores "
+     },
+     {
+      "bold": true,
+      "text": "exported by PhiBot's website"
+     },
+     {
+      "text": ". It also takes PSL's "
+     },
+     {
+      "code": true,
+      "text": "/records export"
+     },
+     {
+      "text": ", and your save from TapTap with a code to scan. These scores show as Declared until you play them in Phigros++."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp",
+      "text": "Phigros++ page"
+     },
+     {
+      "text": " takes you from your device to a synced save in four steps."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Settings"
+     }
+    ]
+   },
+   {
+    "poster": "3eb1d842d668.jpg",
+    "small": "3eb1d842d668-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "settings.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "bold": true,
+      "text": "Phigros++"
+     },
+     {
+      "text": " tab groups its settings under Updates, During a song, Between songs, Replays, Friends, Performance and Mods, and explains those whose name doesn't say it all."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "bold": true,
+      "text": "Mods"
+     },
+     {
+      "text": " tab is drawn like the rest of the game, with the picture of each mod, its author and its version."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Phigros++ Discord"
+     },
+     {
+      "text": ", on the Misc page, opens our server."
+     }
+    ]
+   },
+   {
+    "poster": "bbf4d536a38e.jpg",
+    "small": "bbf4d536a38e-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "mods.webp"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Rooms and mods"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A room ranks its players by accuracy, so where a miss breaks your combo no longer matters. Players on different levels are compared by the RKS their accuracy is worth."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "link": "https://github.com/ggmolly/phigrospp-boss-cinematics",
+      "text": "Boss cinematics"
+     },
+     {
+      "text": ", new in the catalog, plays the cinematics of the bosses you unlocked again, from the chapter screen."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iPhone and iPad, logging in with TapTap comes back to Phigros++ even when Phigros is installed. Patch the game again on "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "phigros.tools"
+     },
+     {
+      "text": " to get it."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "watch-your-last-play",
   "title": "See where you missed as soon as the song ends",
   "date": "2026-12-25",
