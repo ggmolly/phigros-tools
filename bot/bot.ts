@@ -9,6 +9,7 @@ import {
 import { flush, log } from "../server/log";
 import { COUNTS, openQueue, POSTS_QUEUE } from "../server/queue";
 import { config } from "./config";
+import { guard, press } from "./guard";
 import { choose, moderate, punish } from "./moderation";
 import { mark, send } from "./posts";
 import { erase, move, open, watch } from "./roadmap";
@@ -31,13 +32,14 @@ const client = new Client({
   partials: [Partials.Message],
   allowedMentions: { parse: [] },
 });
-// players' commands are the public bot's (server/interactions), this one only has the admins': the error posts'
-// buttons and Punish
+// players' commands are the public bot's (server/interactions), this one only has the admins': the buttons of the
+// error posts and of what the guard found, and Punish
 async function answer(asked: Interaction) {
   if (!asked.isRepliable()) return;
   if (!asked.inCachedGuild() || !asked.member.roles.cache.has(config.ADMIN_ROLE))
     return asked.reply({ content: "Only admins can do this.", flags: MessageFlags.Ephemeral });
-  if (asked.isButton()) return mark(asked);
+  if (asked.isButton())
+    return /^(punish|ignore) /.test(asked.customId) ? press(asked) : mark(asked);
   if (asked.isContextMenuCommand()) return choose(asked);
   if (asked.isModalSubmit()) return punish(asked);
 }
@@ -93,6 +95,7 @@ await channel.consume(POSTS_QUEUE, (message) => {
   if (message) void post(message.content).then(() => channel.ack(message));
 });
 log.info("start", { queue: POSTS_QUEUE });
+guard(online);
 // the rest of the bot goes on without these
 watch(online).catch((error) => log.error("roadmap.failed", { error }));
 moderate(online).catch((error) => log.error("moderation.failed", { error }));

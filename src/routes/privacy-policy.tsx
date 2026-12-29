@@ -275,12 +275,18 @@ const PARTS: Part[] = [
     title: "Moderation of the Discord server",
     text: [
       "When an admin of the site's Discord server warns, times out or bans someone there with its bot, the site keeps it. Timeouts and bans show on the Punishments page with the username, the reason and the dates, never with a link to a profile. Warnings, and the message a punishment is about, are only shown to the admins on Discord.",
+      "The bot has the messages sent on that server read by an AI model running on the site's own server, to find ads, scams, threats and the like. They go to no other company and train nothing. What the model finds is shown to the admins on Discord, who alone decide, and the other messages aren't kept.",
     ],
     rows: [
       [
         "Your Discord id and username, the punishment with its reason and dates, and the admin's username",
         "903344102938477620, kairos_7, a timeout of 1 day for No spam or ads, by ggmolly",
         "Showing timeouts and bans to everyone, and telling admins how many times someone was punished before",
+      ],
+      [
+        "The messages you send on the site's Discord server, only while they're read",
+        "join my server, discord.gg/example",
+        "Telling the admins about ads, scams, threats and the like",
       ],
     ],
   },

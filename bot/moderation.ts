@@ -2,6 +2,8 @@ import {
   type APIModalInteractionResponseCallbackData,
   ApplicationCommandType,
   AuditLogEvent,
+  type ButtonInteraction,
+  ButtonStyle,
   type Client,
   ComponentType,
   type ContextMenuCommandInteraction,
@@ -14,6 +16,7 @@ import {
   RESTJSONErrorCodes,
   type SendableChannels,
   TextInputStyle,
+  type User,
 } from "discord.js";
 import { log } from "../server/log";
 import type { DiscordKind } from "../src/punishments";
@@ -22,14 +25,15 @@ import { config } from "./config";
 import { RULES } from "./rules";
 import { ask } from "./site";
 
-// admins punish someone from a right click on them or on their message (Apps, Punish). the site keeps every
-// punishment (server/punishments.ts) and shows the timeouts and bans on /punishments
+// admins punish someone from a right click on them or on their message (Apps, Punish), or from what the guard found
+// (bot/guard.ts). the site keeps every punishment (server/punishments.ts) and shows the timeouts and bans on
+// /punishments
 // needs Moderate Members, Ban Members, Manage Messages and View Audit Log, and a role above the members'
 
 const HOUR = 3_600_000;
-const YELLOW = 0xf5c94a;
-const ORANGE = 0xff9a3c;
-const RED = 0xe5484d;
+export const YELLOW = 0xf5c94a;
+export const ORANGE = 0xff9a3c;
+export const RED = 0xe5484d;
 const SANCTIONS: Record<
   string,
   { label: string; kind: DiscordKind; color: number; lasts?: number }
@@ -124,10 +128,34 @@ const form = (id: string, name: string, message: boolean) =>
     ],
   }) satisfies APIModalInteractionResponseCallbackData;
 
-// the form's id names who it's about, and the message when there's one
+// what replaces the buttons of what the guard found once an admin answered
+export const answered = (label: string) => [
+  {
+    type: ComponentType.ActionRow as const,
+    components: [
+      {
+        type: ComponentType.Button as const,
+        style: ButtonStyle.Secondary as const,
+        label: label.slice(0, 80),
+        custom_id: "answered",
+        disabled: true,
+      },
+    ],
+  },
+];
+
 export async function choose(asked: ContextMenuCommandInteraction<"cached">) {
   const message = asked.isMessageContextMenuCommand() ? asked.targetMessage : undefined;
   const user = message?.author ?? (await asked.client.users.fetch(asked.targetId));
+  return open(asked, user, message ? [message.channelId, message.id] : []);
+}
+
+// the form's id names who it's about, and the channel and the id of the message when there's one
+export async function open(
+  asked: ContextMenuCommandInteraction<"cached"> | ButtonInteraction<"cached">,
+  user: User,
+  message: string[],
+) {
   const refuse = (content: string) => asked.reply({ content, flags: MessageFlags.Ephemeral });
   if (!asked.appPermissions.has(NEEDED))
     return refuse("The bot's role needs Timeout Members, Ban Members and Manage Messages.");
@@ -135,8 +163,8 @@ export async function choose(asked: ContextMenuCommandInteraction<"cached">) {
   const member = await memberOf(asked.guild, user.id);
   if (member && (member.roles.cache.has(config.ADMIN_ROLE) || !member.manageable))
     return refuse("They're an admin, or their role is above the bot's.");
-  const id = ["punish", user.id, ...(message ? [message.channelId, message.id] : [])].join(" ");
-  return asked.showModal(form(id, user.username, !!message));
+  const id = ["punish", user.id, ...message].join(" ");
+  return asked.showModal(form(id, user.username, message.length > 0));
 }
 
 export async function punish(asked: ModalSubmitInteraction<"cached">) {
@@ -192,6 +220,8 @@ export async function punish(asked: ModalSubmitInteraction<"cached">) {
     ],
   });
   if (message && fields.getCheckbox("delete")) await found(message.delete());
+  if (asked.isFromMessage())
+    await asked.message.edit({ components: answered(`${label} by @${by}`) });
   return asked.editReply(`${user.username}: ${label}. ${told ? "They were told." : untold}`);
 }
 

@@ -2,7 +2,7 @@ import type { Client, GuildTextBasedChannel } from "discord.js";
 import { SITE } from "../src/site";
 import { config } from "./config";
 
-const MODDING = "<#1571766340895772672>"; // the phigros-modding forum
+export const MODDING = "1571766340895772672"; // the phigros-modding forum
 
 // the server's rules, kept as one message of the rules channel. a punishment names the one broken by its title
 export const RULES = [
@@ -12,7 +12,7 @@ export const RULES = [
   },
   {
     title: "No spam or ads",
-    text: `Share your mod once, as a post in ${MODDING}, and put its updates in that same post. Don't ping people about it, and don't advertise other servers.`,
+    text: `Share your mod once, as a post in <#${MODDING}>, and put its updates in that same post. Don't ping people about it, and don't advertise other servers.`,
   },
   {
     title: "Keep it safe for everyone",

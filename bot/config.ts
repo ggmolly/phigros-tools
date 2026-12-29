@@ -18,6 +18,10 @@ const schema = v.object({
   BANS_CHANNEL: v.string(),
   // the channel of the server's rules (bot/rules.ts)
   RULES_CHANNEL: v.string(),
+  // where the admins are told what the guard found, and the llama.cpp server it asks: nothing is read without it
+  // (bot/guard.ts)
+  MOD_CHANNEL: v.string(),
+  GUARD_URL: v.optional(v.string()),
   // the role whose members may mark the errors posted and punish (bot/moderation.ts)
   ADMIN_ROLE: v.string(),
   // the channels or categories renamed to the totals
