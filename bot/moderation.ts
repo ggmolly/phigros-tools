@@ -51,6 +51,12 @@ const COMMANDS = ([ApplicationCommandType.Message, ApplicationCommandType.User] 
   }),
 );
 
+const NEEDED = [
+  PermissionFlagsBits.ModerateMembers,
+  PermissionFlagsBits.BanMembers,
+  PermissionFlagsBits.ManageMessages,
+];
+
 // undefined for what Discord doesn't have anymore: someone who left, a deleted message, a lifted ban
 const GONE: unknown[] = [
   RESTJSONErrorCodes.UnknownMember,
@@ -123,6 +129,8 @@ export async function choose(asked: ContextMenuCommandInteraction<"cached">) {
   const message = asked.isMessageContextMenuCommand() ? asked.targetMessage : undefined;
   const user = message?.author ?? (await asked.client.users.fetch(asked.targetId));
   const refuse = (content: string) => asked.reply({ content, flags: MessageFlags.Ephemeral });
+  if (!asked.appPermissions.has(NEEDED))
+    return refuse("The bot's role needs Timeout Members, Ban Members and Manage Messages.");
   if (user.bot) return refuse("Bots can't be punished.");
   const member = await memberOf(asked.guild, user.id);
   if (member && (member.roles.cache.has(config.ADMIN_ROLE) || !member.manageable))
