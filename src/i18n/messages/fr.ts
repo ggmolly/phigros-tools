@@ -881,7 +881,7 @@ export const fr = {
   punishments: {
     title: "Sanctions",
     description:
-      "Les joueurs bannis de phigros.tools, avec la raison et le jour où chaque bannissement prend fin.",
+      "Les sanctions données sur phigros.tools et son serveur Discord, avec leur raison et le jour où elles prennent fin.",
     intro:
       "Un joueur banni quitte tous les classements et ne peut plus rejoindre de salons ni d’amis jusqu’à la fin du bannissement.",
     bannedTitle: (tag: string) => `${tag} (banni)`,
@@ -890,12 +890,19 @@ export const fr = {
     reason: (message: string) => `Raison : ${message}`,
     noReason: "Aucune raison n’a été donnée.",
     why: "Raison",
-    from: "Banni le",
     ends: "Fin",
     status: "État",
     permanent: "Définitif",
     state: { active: "En cours", expired: "Terminé", lifted: "Levé" },
-    empty: "Aucun joueur n’a encore été banni.",
+    empty: "Personne n’a encore été sanctionné.",
+    game: "Jeu",
+    discordIntro:
+      "Une exclusion temporaire ou un bannissement du serveur Discord ne change rien sur phigros.tools.",
+    user: "Utilisateur",
+    kind: "Sanction",
+    timeout: "Exclusion temporaire",
+    ban: "Bannissement",
+    given: "Donnée le",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

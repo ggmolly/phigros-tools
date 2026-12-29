@@ -1,4 +1,4 @@
-import type { PunishmentKind } from "./punishments";
+import type { DiscordKind, PunishmentKind } from "./punishments";
 import type { Kind, Stage } from "./roadmap";
 
 // what the site and its Discord bot say to each other, see the README's Discord bot section
@@ -138,4 +138,19 @@ export interface Asked {
   // the threads the site has, and one that's gone from Discord
   ideas: [object, string[]];
   gone: [{ id: string }, null];
+  // an admin punished someone on Discord, `until` null for a ban. answered with how many times they were before
+  punished: [
+    {
+      discord: string;
+      name: string;
+      kind: DiscordKind;
+      message: string;
+      until: number | null;
+      by: string;
+    },
+    { before: number },
+  ];
+  // the timeouts and bans the site shows as running, and one that ended early on Discord
+  running: [object, { id: number; discord: string; kind: DiscordKind }[]];
+  lifted: [{ id: number }, null];
 }

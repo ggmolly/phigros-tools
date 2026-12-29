@@ -882,7 +882,7 @@ export const de = {
   punishments: {
     title: "Strafen",
     description:
-      "Die von phigros.tools gesperrten Spieler, mit dem Grund und dem Tag, an dem jede Sperre endet.",
+      "Die Strafen auf phigros.tools und seinem Discord-Server, mit dem Grund und dem Tag, an dem sie enden.",
     intro:
       "Ein gesperrter Spieler verschwindet aus allen Ranglisten und kann bis zum Ende der Sperre keinen Räumen oder Freunden beitreten.",
     bannedTitle: (tag: string) => `${tag} (gesperrt)`,
@@ -893,12 +893,19 @@ export const de = {
     reason: (message: string) => `Grund: ${message}`,
     noReason: "Es wurde kein Grund angegeben.",
     why: "Grund",
-    from: "Gesperrt am",
     ends: "Endet",
     status: "Status",
     permanent: "Dauerhaft",
     state: { active: "Aktiv", expired: "Abgelaufen", lifted: "Aufgehoben" },
-    empty: "Bisher wurde kein Spieler gesperrt.",
+    empty: "Bisher wurde niemand bestraft.",
+    game: "Spiel",
+    discordIntro:
+      "Ein Timeout oder eine Sperre auf dem Discord-Server ändert auf phigros.tools nichts.",
+    user: "Nutzer",
+    kind: "Strafe",
+    timeout: "Timeout",
+    ban: "Sperre",
+    given: "Verhängt am",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import { and, desc, eq, getTableColumns, gt, isNull, ne, type SQL, sql } from "drizzle-orm";
 import { type AnyPgColumn, alias } from "drizzle-orm/pg-core";
 import { HTTPError } from "nitro/h3";
+import type { Asked } from "../src/bot";
 import type { PlayerName } from "../src/plays";
 import {
   type Ban,
@@ -12,11 +13,13 @@ import {
   permanent,
   stateOf,
 } from "../src/punishments";
+import { topics } from "../src/topics";
 import { cached, whenChanged } from "./cache";
 import { config } from "./config";
 import { db } from "./db";
 import { NAME, nameIn, playerId } from "./players";
-import { hardware, players, punishments } from "./schema";
+import { announce } from "./queue";
+import { discord_punishments, hardware, players, punishments } from "./schema";
 
 // the database's clock, so a query kept in a constant still knows when a punishment ended
 const NOW = sql`(extract(epoch from now()) * 1000)`;
@@ -164,6 +167,7 @@ export async function listPunishments(of?: Uint8Array) {
 export async function bans(): Promise<PublicPunishment[]> {
   const rows = await db
     .select({
+      id: punishments.id,
       player: NAME,
       message: punishments.message,
       created: punishments.created,
@@ -175,7 +179,72 @@ export async function bans(): Promise<PublicPunishment[]> {
     .where(eq(punishments.kind, "ban"))
     .orderBy(desc(punishments.created))
     .limit(200);
-  return rows.map(({ lifted, ...row }) => ({ ...row, state: stateOf({ ...row, lifted }) }));
+  return rows.map(({ lifted, ...row }) => ({
+    ...row,
+    on: "game",
+    kind: "ban",
+    state: stateOf({ ...row, lifted }),
+  }));
+}
+
+const given = discord_punishments;
+const ongoing = () => and(isNull(given.lifted), gt(given.expires, Date.now()));
+
+// a timeout or a ban takes the place of the one running, as Discord keeps one
+export async function punishDiscord({ until, ...asked }: Asked["punished"][0]) {
+  const now = Date.now();
+  const warning = asked.kind === "warning";
+  const expires = warning ? now : (until ?? now + PERMANENT_DAYS * DAY);
+  const before = await db.transaction(async (tx) => {
+    const before = await tx.$count(given, eq(given.discord, asked.discord));
+    if (!warning)
+      await tx
+        .update(given)
+        .set({ lifted: now })
+        .where(and(eq(given.discord, asked.discord), ongoing()));
+    await tx.insert(given).values({ ...asked, created: now, expires });
+    return before;
+  });
+  if (!warning) void announce(topics.punishments);
+  return { before };
+}
+
+export const runningDiscord = () =>
+  db
+    .select({ id: given.id, discord: given.discord, kind: given.kind })
+    .from(given)
+    .where(ongoing());
+
+export async function liftDiscord({ id }: Asked["lifted"][0]) {
+  await db
+    .update(given)
+    .set({ lifted: Date.now() })
+    .where(and(eq(given.id, id), ongoing()));
+  void announce(topics.punishments);
+  return null;
+}
+
+// the timeouts and bans of the Discord server, the newest first
+export async function discordBans(): Promise<PublicPunishment[]> {
+  const rows = await db
+    .select({
+      id: given.id,
+      name: given.name,
+      kind: given.kind,
+      message: given.message,
+      created: given.created,
+      expires: given.expires,
+      lifted: given.lifted,
+    })
+    .from(given)
+    .where(ne(given.kind, "warning"))
+    .orderBy(desc(given.created))
+    .limit(200);
+  return rows.map(({ lifted, ...row }) => ({
+    ...row,
+    on: "discord",
+    state: stateOf({ ...row, lifted }),
+  }));
 }
 
 const hardwareOf = (reported: string) =>

@@ -15,7 +15,7 @@ import {
 import type { ReplayHeader } from "../src/coo";
 import type { DiscordSettings } from "../src/discord";
 import type { FanSite } from "../src/fancharts";
-import type { PunishmentKind } from "../src/punishments";
+import type { DiscordKind, PunishmentKind } from "../src/punishments";
 import type { Kind, Stage } from "../src/roadmap";
 import type { Role } from "../src/roles";
 
@@ -99,6 +99,24 @@ export const punishments = pgTable(
     lifted: ms(),
   },
   (t) => [index().on(t.player), index().on(t.created.desc())],
+);
+
+// what the Discord server's admins gave through the bot (bot/moderation.ts), apart from any profile. `discord` is the
+// user's id with `name` their username then, `by` the admin's. a warning ends as it's created
+export const discord_punishments = pgTable(
+  "discord_punishments",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    discord: text().notNull(),
+    name: text().notNull(),
+    kind: text().$type<DiscordKind>().notNull(),
+    message: text().notNull(),
+    by: text().notNull(),
+    created: ms().notNull(),
+    expires: ms().notNull(),
+    lifted: ms(),
+  },
+  (t) => [index().on(t.discord), index().on(t.created.desc())],
 );
 
 // the devices a profile's game ran on. `id` is a keyed hash of what the game says its device is, never the id itself

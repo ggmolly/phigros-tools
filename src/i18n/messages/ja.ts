@@ -875,7 +875,7 @@ export const ja = {
   },
   punishments: {
     title: "処分",
-    description: "phigros.tools から BAN されたプレイヤーと、その理由、BAN が終わる日です。",
+    description: "phigros.tools とその Discord サーバーでの処分と、その理由、終わる日です。",
     intro:
       "BAN されたプレイヤーは BAN が終わるまですべてのランキングから外れ、ルームやフレンドに参加できません。",
     bannedTitle: (tag: string) => `${tag}（BAN 中）`,
@@ -886,12 +886,18 @@ export const ja = {
     reason: (message: string) => `理由：${message}`,
     noReason: "理由は示されていません。",
     why: "理由",
-    from: "BAN した日",
     ends: "終了",
     status: "状態",
     permanent: "永久",
     state: { active: "有効", expired: "終了", lifted: "解除" },
-    empty: "BAN されたプレイヤーはまだいません。",
+    empty: "処分された人はまだいません。",
+    game: "ゲーム",
+    discordIntro: "Discord サーバーでのタイムアウトや BAN は、phigros.tools には何も影響しません。",
+    user: "ユーザー",
+    kind: "処分",
+    timeout: "タイムアウト",
+    ban: "BAN",
+    given: "処分日",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

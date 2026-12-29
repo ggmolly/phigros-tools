@@ -1,9 +1,18 @@
-import { Client, Events, GatewayIntentBits, Partials } from "discord.js";
+import {
+  Client,
+  Events,
+  GatewayIntentBits,
+  type Interaction,
+  MessageFlags,
+  Partials,
+} from "discord.js";
 import { flush, log } from "../server/log";
 import { COUNTS, openQueue, POSTS_QUEUE } from "../server/queue";
 import { config } from "./config";
+import { choose, moderate, punish } from "./moderation";
 import { mark, send } from "./posts";
 import { erase, move, open, watch } from "./roadmap";
+import { showRules } from "./rules";
 import { heard } from "./site";
 import { counted, showStats } from "./stats";
 
@@ -15,21 +24,33 @@ const TRIES = 5; // a post Discord refuses is tried again a minute later, this m
 const client = new Client({
   intents: [
     GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildModeration,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.MessageContent,
   ],
   partials: [Partials.Message],
   allowedMentions: { parse: [] },
 });
-// players' commands are the public bot's (server/interactions), this one only has the error posts' buttons
+// players' commands are the public bot's (server/interactions), this one only has the admins': the error posts'
+// buttons and Punish
+async function answer(asked: Interaction) {
+  if (!asked.isRepliable()) return;
+  if (!asked.inCachedGuild() || !asked.member.roles.cache.has(config.ADMIN_ROLE))
+    return asked.reply({ content: "Only admins can do this.", flags: MessageFlags.Ephemeral });
+  if (asked.isButton()) return mark(asked);
+  if (asked.isContextMenuCommand()) return choose(asked);
+  if (asked.isModalSubmit()) return punish(asked);
+}
 client.on(Events.InteractionCreate, (asked) => {
-  if (asked.isButton()) mark(asked).catch((error) => log.error("command.failed", { error }));
+  answer(asked).catch(async (error) => {
+    log.error("command.failed", { error });
+    if (asked.isModalSubmit() && asked.deferred)
+      await asked.editReply(`It stopped halfway: ${error.message}`).catch(() => undefined);
+  });
 });
 const ready = new Promise<Client<true>>((done) => client.once(Events.ClientReady, done));
 await client.login(config.DISCORD_TOKEN);
 const online = await ready;
-// clears the commands it once had
-await client.application!.commands.set([], config.GUILD);
 
 const channel = await openQueue();
 // the broker went away: exit so the container restarts and reconnects, the queue keeps the posts meanwhile
@@ -72,5 +93,7 @@ await channel.consume(POSTS_QUEUE, (message) => {
   if (message) void post(message.content).then(() => channel.ack(message));
 });
 log.info("start", { queue: POSTS_QUEUE });
-// the rest of the bot goes on without the roadmap
+// the rest of the bot goes on without these
 watch(online).catch((error) => log.error("roadmap.failed", { error }));
+moderate(online).catch((error) => log.error("moderation.failed", { error }));
+showRules(online).catch((error) => log.error("rules.failed", { error }));

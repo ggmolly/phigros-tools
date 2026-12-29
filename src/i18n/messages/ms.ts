@@ -877,8 +877,7 @@ export const ms = {
   },
   punishments: {
     title: "Hukuman",
-    description:
-      "Pemain yang disekat daripada phigros.tools, dengan sebab dan hari setiap sekatan tamat.",
+    description: "Hukuman di phigros.tools dan pelayan Discordnya, dengan sebab dan hari ia tamat.",
     intro:
       "Pemain yang disekat keluar daripada semua kedudukan dan tidak boleh menyertai bilik atau rakan sehingga sekatan tamat.",
     bannedTitle: (tag: string) => `${tag} (disekat)`,
@@ -887,12 +886,19 @@ export const ms = {
     reason: (message: string) => `Sebab: ${message}`,
     noReason: "Tiada sebab diberikan.",
     why: "Sebab",
-    from: "Disekat pada",
     ends: "Tamat",
     status: "Status",
     permanent: "Kekal",
     state: { active: "Aktif", expired: "Tamat", lifted: "Ditarik balik" },
-    empty: "Belum ada pemain yang disekat.",
+    empty: "Belum ada sesiapa yang dihukum.",
+    game: "Permainan",
+    discordIntro:
+      "Tamat masa atau sekatan di pelayan Discord tidak mengubah apa-apa di phigros.tools.",
+    user: "Pengguna",
+    kind: "Hukuman",
+    timeout: "Tamat masa",
+    ban: "Sekatan",
+    given: "Diberikan pada",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

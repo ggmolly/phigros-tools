@@ -4,7 +4,6 @@ import {
   type Client,
   ComponentType,
   type MessageCreateOptions,
-  MessageFlags,
   type SendableChannels,
 } from "discord.js";
 import type { ErrorPlace, Post } from "../src/bot";
@@ -251,8 +250,6 @@ export async function send(client: Client, post: Exclude<Post, { t: "idea" | "st
 }
 
 export async function mark(asked: ButtonInteraction) {
-  if (!asked.inCachedGuild() || !asked.member.roles.cache.has(config.ADMIN_ROLE))
-    return asked.reply({ content: "Only admins can mark errors.", flags: MessageFlags.Ephemeral });
   await asked.deferUpdate();
   const [state = "", ...of] = asked.customId.split(" ");
   const [source = "", id = "", version = ""] = of;

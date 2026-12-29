@@ -8,8 +8,10 @@ import {
 import { game, gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
+import type { Author } from "../roadmap";
 import { ROLE_TAGS, ROLES, type Role } from "../roles";
 import { COPIED_NOTE, shareLink } from "../share";
+import { DISCORD_MARK } from "../site";
 
 // toLocaleDateString rejects timeStyle, so the time is asked for field by field
 export const DATE_TIME: Intl.DateTimeFormatOptions = {
@@ -303,6 +305,20 @@ export function Select({ label, ...props }: { label: string } & ComponentProps<"
       <span className="select-label">{label}</span>
       <select className="select-field" {...props} />
     </label>
+  );
+}
+
+// a Discord user wears Discord's mark, a profile of the site nothing
+export function By({ by }: { by: Author }) {
+  return (
+    <span className="road-by">
+      {!by.player && (
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d={DISCORD_MARK} />
+        </svg>
+      )}
+      <span>{by.name}</span>
+    </span>
   );
 }
 

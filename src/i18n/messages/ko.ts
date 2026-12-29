@@ -863,7 +863,7 @@ export const ko = {
   },
   punishments: {
     title: "제재",
-    description: "phigros.tools에서 차단된 플레이어와 그 이유, 각 차단이 끝나는 날입니다.",
+    description: "phigros.tools와 Discord 서버에서 내려진 제재와 그 이유, 끝나는 날입니다.",
     intro:
       "차단된 플레이어는 차단이 끝날 때까지 모든 순위에서 빠지고 방이나 친구에 참여할 수 없습니다.",
     bannedTitle: (tag: string) => `${tag} (차단됨)`,
@@ -872,12 +872,18 @@ export const ko = {
     reason: (message: string) => `이유: ${message}`,
     noReason: "이유가 주어지지 않았습니다.",
     why: "이유",
-    from: "차단일",
     ends: "종료",
     status: "상태",
     permanent: "영구",
     state: { active: "진행 중", expired: "만료", lifted: "해제" },
-    empty: "아직 차단된 플레이어가 없습니다.",
+    empty: "아직 제재받은 사람이 없습니다.",
+    game: "게임",
+    discordIntro: "Discord 서버에서 받은 타임아웃이나 차단은 phigros.tools에 아무 영향이 없습니다.",
+    user: "사용자",
+    kind: "제재",
+    timeout: "타임아웃",
+    ban: "차단",
+    given: "제재일",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

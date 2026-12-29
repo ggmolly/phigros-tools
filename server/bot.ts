@@ -9,6 +9,7 @@ import { config } from "./config";
 import { db } from "./db";
 import { postId } from "./discord";
 import { build } from "./log";
+import { liftDiscord, punishDiscord, runningDiscord } from "./punishments";
 import { latest } from "./releases";
 import { gone, known, replied, synced } from "./roadmap";
 import { error_posts } from "./schema";
@@ -41,6 +42,9 @@ const ASKED: { [W in keyof Asked]: (query: Asked[W][0]) => Asked[W][1] | Promise
   replied,
   ideas: known,
   gone,
+  punished: punishDiscord,
+  running: runningDiscord,
+  lifted: liftDiscord,
 };
 
 // signed like the game's by the bot's key only. the sealed answer carries the request's nonce, so the bot

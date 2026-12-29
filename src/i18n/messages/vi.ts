@@ -869,7 +869,7 @@ export const vi = {
   punishments: {
     title: "Hình phạt",
     description:
-      "Những người chơi bị cấm khỏi phigros.tools, kèm lý do và ngày mỗi lệnh cấm kết thúc.",
+      "Các hình phạt trên phigros.tools và máy chủ Discord của trang, kèm lý do và ngày kết thúc.",
     intro:
       "Người chơi bị cấm rời khỏi mọi bảng xếp hạng và không thể tham gia phòng hay bạn bè cho đến khi lệnh cấm kết thúc.",
     bannedTitle: (tag: string) => `${tag} (bị cấm)`,
@@ -878,12 +878,19 @@ export const vi = {
     reason: (message: string) => `Lý do: ${message}`,
     noReason: "Không có lý do nào được đưa ra.",
     why: "Lý do",
-    from: "Bị cấm ngày",
     ends: "Kết thúc",
     status: "Trạng thái",
     permanent: "Vĩnh viễn",
     state: { active: "Đang áp dụng", expired: "Đã hết hạn", lifted: "Đã gỡ" },
-    empty: "Chưa có người chơi nào bị cấm.",
+    empty: "Chưa có ai bị phạt.",
+    game: "Trò chơi",
+    discordIntro:
+      "Bị hạn chế tạm thời hoặc bị cấm trên máy chủ Discord không thay đổi gì trên phigros.tools.",
+    user: "Người dùng",
+    kind: "Hình phạt",
+    timeout: "Hạn chế tạm thời",
+    ban: "Cấm",
+    given: "Áp dụng ngày",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

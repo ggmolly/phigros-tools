@@ -874,7 +874,7 @@ export const id = {
   punishments: {
     title: "Hukuman",
     description:
-      "Pemain yang diblokir dari phigros.tools, dengan alasan dan hari berakhirnya setiap blokir.",
+      "Hukuman di phigros.tools dan server Discord-nya, dengan alasan dan hari berakhirnya.",
     intro:
       "Pemain yang diblokir keluar dari semua peringkat dan tidak bisa bergabung ke room atau teman sampai blokirnya berakhir.",
     bannedTitle: (tag: string) => `${tag} (diblokir)`,
@@ -883,12 +883,18 @@ export const id = {
     reason: (message: string) => `Alasan: ${message}`,
     noReason: "Tidak ada alasan yang diberikan.",
     why: "Alasan",
-    from: "Diblokir pada",
     ends: "Berakhir",
     status: "Status",
     permanent: "Permanen",
     state: { active: "Aktif", expired: "Berakhir", lifted: "Dicabut" },
-    empty: "Belum ada pemain yang diblokir.",
+    empty: "Belum ada yang dihukum.",
+    game: "Game",
+    discordIntro: "Timeout atau blokir di server Discord tidak mengubah apa pun di phigros.tools.",
+    user: "Pengguna",
+    kind: "Hukuman",
+    timeout: "Timeout",
+    ban: "Blokir",
+    given: "Diberikan pada",
   },
   history: {
     trend: (count: number, from: string, to: string) =>

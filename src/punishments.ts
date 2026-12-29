@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { api, type PlayerName } from "./plays";
 
 export type PunishmentKind = "shadow" | "ban";
+// what admins give on the Discord server (bot/moderation.ts), a warning is only shown to them
+export type DiscordKind = "warning" | "timeout" | "ban";
 export type PunishmentState = "active" | "expired" | "lifted";
 
 export const DAY = 86_400_000;
@@ -25,10 +27,13 @@ export interface Ban {
   expires: number;
 }
 
-export interface PublicPunishment extends Ban {
-  player: PlayerName;
-  state: PunishmentState;
-}
+export const PLACES = ["game", "discord"] as const;
+
+// a player's ban from phigros.tools, or what a user of the Discord server got there with their username then
+export type PublicPunishment = Ban & { id: number; kind: DiscordKind; state: PunishmentState } & (
+    | { on: "game"; player: PlayerName }
+    | { on: "discord"; name: string }
+  );
 
 export const PUNISHMENTS_PATH = "/api/punishments";
 

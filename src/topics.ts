@@ -3,6 +3,8 @@ export const topics = {
   chart: (song: string, level: string) => `chart:${song}:${level}`,
   ranking: "ranking",
   roadmap: "roadmap",
+  // someone was punished on the Discord server, or it ended early there
+  punishments: "punishments",
   // the training script of chartreux told what a run measured
   chartreux: "chartreux",
   rooms: "rooms",

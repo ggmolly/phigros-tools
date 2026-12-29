@@ -272,6 +272,19 @@ const PARTS: Part[] = [
     ],
   },
   {
+    title: "Moderation of the Discord server",
+    text: [
+      "When an admin of the site's Discord server warns, times out or bans someone there with its bot, the site keeps it. Timeouts and bans show on the Punishments page with the username, the reason and the dates, never with a link to a profile. Warnings, and the message a punishment is about, are only shown to the admins on Discord.",
+    ],
+    rows: [
+      [
+        "Your Discord id and username, the punishment with its reason and dates, and the admin's username",
+        "903344102938477620, kairos_7, a timeout of 1 day for No spam or ads, by ggmolly",
+        "Showing timeouts and bans to everyone, and telling admins how many times someone was punished before",
+      ],
+    ],
+  },
+  {
     title: "The Discord bot",
     text: [
       "The phigros.tools bot answers commands on Discord from what your profile already shows. Linking it to your profile is your choice, approved on this site, and /unlink or this site's Link page undoes it.",
@@ -315,6 +328,7 @@ const PUBLIC = [
   "Uploaded replays can be downloaded by anyone, without your device model, system or mods (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
   "A ban shows on your profile page and on the Punishments page, with its reason and dates.",
+  "A timeout or a ban on the site's Discord server shows on the Punishments page with your Discord username, its reason and dates.",
   "A thread you open in the Discord server's suggestions or bug-reports forum, and a reply you write under one, are copied to the roadmap: a thread's title and text are public, your Discord username and your replies are only shown to the site's admins. What you post on the roadmap from the site shows on Discord with your name, and on the site without it. Your upvotes only show as a count.",
 ];
 

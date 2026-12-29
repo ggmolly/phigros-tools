@@ -7,7 +7,6 @@ import { useLiveData } from "../live";
 import type { Signer } from "../phigrospp";
 import { tagOf } from "../plays";
 import {
-  type Author,
   type Behind,
   BODY,
   type Idea,
@@ -20,28 +19,13 @@ import {
   TITLE,
 } from "../roadmap";
 import { useSave } from "../save-context";
-import { DISCORD_MARK } from "../site";
 import { topics } from "../topics";
 import { Arrow } from "./arrow";
 import { Page } from "./chrome";
 import { SignInDialog } from "./phigrospp";
-import { DialogHead } from "./primitives";
+import { By, DialogHead } from "./primitives";
 
 const pathOf = (kind: Kind) => (kind === "bugs" ? "/roadmap/bugs" : "/roadmap");
-
-// a Discord user wears Discord's mark, a profile of the site nothing
-function By({ by }: { by: Author }) {
-  return (
-    <span className="road-by">
-      {!by.player && (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={DISCORD_MARK} />
-        </svg>
-      )}
-      <span>{by.name}</span>
-    </span>
-  );
-}
 
 function PostDialog({
   ref,
