@@ -5440,7 +5440,14 @@
        "text": "/ios/beta/phigrospp.ios"
       },
       {
-       "text": ", the highest version among the newest releases), and the page checks the release key's signature before patching with it."
+       "text": ", the highest version among the newest releases), and the page checks the release key's signature before patching with it. The "
+      },
+      {
+       "link": "https://apt.phigros.tools/",
+       "text": "installer for jailbroken devices"
+      },
+      {
+       "text": " patches the Phigros on the device with it, after the same check."
       }
      ]
     },
