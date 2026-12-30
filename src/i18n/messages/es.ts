@@ -615,7 +615,7 @@ export const es = {
     updated: (date: string) => `Actualizado el ${date}`,
     verified: "Autor verificado",
     openNote:
-      "El botón abre el mod en Phigros++ en el dispositivo donde se lee esta página. Los mods se ejecutan con tu clave de phigros.tools, así que añade solo los que te inspiren confianza.",
+      "El botón abre el mod en Phigros++ en el dispositivo donde se lee esta página. Los mods se ejecutan en un entorno aislado, sin acceso a tu clave de phigros.tools ni a tus archivos, y si uno quiere usar internet, antes te pide permiso.",
     open: "Abrir en Phigros++",
     empty: "Aún no hay ningún mod en la lista.",
     publish: "Publica tu mod",
@@ -719,7 +719,7 @@ export const es = {
       "Toca **Install**: convierte tu Phigros en Phigros++, una app propia junto al juego, y lo actualiza más adelante.",
     sync: "En Phigros++, abre **Ajustes → Perfil**, activa **Sync to phigros.tools** y guarda las 16 palabras que muestra.",
     installNote:
-      "Los mods se ejecutan con tu clave de phigros.tools, así que añade solo mods de confianza.",
+      "Los mods se ejecutan en un entorno aislado, sin acceso a tu clave de phigros.tools ni a tus archivos, y si uno quiere usar internet, antes te pide permiso.",
     iosTitle: "Parchéalo para iPhone y iPad",
     iosNote:
       "Los mods y charts van en **Phigros++ → phigros++** de la app Archivos. Un mod que engancha partes del juego que los mods incluidos no tocan necesita JIT, o una compilación propia con él en `mods/`.",

@@ -608,7 +608,7 @@ export const en = {
     updated: (date: string) => `Updated ${date}`,
     verified: "Verified author",
     openNote:
-      "The button opens the mod in Phigros++ on the device this page is read on. Mods run with your phigros.tools key, so only add mods you trust.",
+      "The button opens the mod in Phigros++ on the device this page is read on. Mods run in a sandbox that keeps your phigros.tools key and your files out of their reach, and one that wants the internet asks you first.",
     open: "Open in Phigros++",
     empty: "No mod is listed yet.",
     publish: "Publish your own mod",
@@ -710,7 +710,8 @@ export const en = {
     install4:
       "Tap **Install**: it patches your Phigros into Phigros++, an app of its own next to the game, and updates it later.",
     sync: "In Phigros++, open **Settings → Profile**, turn on **Sync to phigros.tools** and keep the 16 words it shows.",
-    installNote: "Mods run with your phigros.tools key, so only add mods you trust.",
+    installNote:
+      "Mods run in a sandbox that keeps your phigros.tools key and your files out of their reach, and one that wants the internet asks you first.",
     iosTitle: "Patch It for iPhone and iPad",
     iosNote:
       "Mods and charts go in **Phigros++ → phigros++** of the Files app. A mod hooking parts of the game the built-in mods leave alone needs JIT, or a build of your own with it in `mods/`.",

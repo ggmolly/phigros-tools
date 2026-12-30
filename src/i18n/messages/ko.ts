@@ -609,7 +609,7 @@ export const ko = {
     updated: (date: string) => `${date} 업데이트`,
     verified: "인증된 제작자",
     openNote:
-      "버튼을 누르면 이 페이지를 보고 있는 기기의 Phigros++에서 모드가 열립니다. 모드는 phigros.tools 키로 실행되므로 신뢰하는 모드만 추가하세요.",
+      "버튼을 누르면 이 페이지를 보고 있는 기기의 Phigros++에서 모드가 열립니다. 모드는 샌드박스 안에서 실행되어 내 phigros.tools 키와 파일에 접근할 수 없으며, 인터넷을 쓰려는 모드는 먼저 허락을 구합니다.",
     open: "Phigros++에서 열기",
     empty: "아직 등록된 모드가 없습니다.",
     publish: "내 모드 공개하기",
@@ -711,7 +711,8 @@ export const ko = {
     install4:
       "**Install**을 누르면 Phigros를 패치해 게임 옆에 별도의 앱인 Phigros++를 만들고, 이후 업데이트도 해 줍니다.",
     sync: "Phigros++에서 **Settings → Profile**을 열고 **Sync to phigros.tools**를 켠 다음, 표시되는 16개 단어를 보관하세요.",
-    installNote: "모드는 내 phigros.tools 키로 실행되므로 믿을 수 있는 모드만 추가하세요.",
+    installNote:
+      "모드는 샌드박스 안에서 실행되어 내 phigros.tools 키와 파일에 접근할 수 없으며, 인터넷을 쓰려는 모드는 먼저 허락을 구합니다.",
     iosTitle: "iPhone과 iPad용으로 패치하기",
     iosNote:
       "모드와 채보는 파일 앱의 **Phigros++ → phigros++**에 넣습니다. 내장 모드가 건드리지 않는 게임 부분을 후킹하는 모드는 JIT가 필요하거나, `mods/`에 넣고 직접 빌드해야 합니다.",

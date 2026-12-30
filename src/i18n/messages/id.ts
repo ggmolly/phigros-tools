@@ -615,7 +615,7 @@ export const id = {
     updated: (date: string) => `Diperbarui ${date}`,
     verified: "Pembuat terverifikasi",
     openNote:
-      "Tombol ini membuka mod di Phigros++ pada perangkat tempat halaman ini dibaca. Mod berjalan dengan kunci phigros.tools Anda, jadi tambahkan hanya mod yang Anda percayai.",
+      "Tombol ini membuka mod di Phigros++ pada perangkat tempat halaman ini dibaca. Mod berjalan di dalam sandbox sehingga tidak bisa menjangkau kunci phigros.tools dan file Anda, dan mod yang ingin memakai internet akan meminta izin Anda dulu.",
     open: "Buka di Phigros++",
     empty: "Belum ada mod yang terdaftar.",
     publish: "Terbitkan mod Anda",
@@ -719,7 +719,7 @@ export const id = {
       "Ketuk **Install**: installer akan mengubah Phigros kamu menjadi Phigros++, aplikasi tersendiri di samping game, dan memperbaruinya nanti.",
     sync: "Di Phigros++, buka **Pengaturan → Profil**, aktifkan **Sync to phigros.tools**, lalu simpan 16 kata yang ditampilkan.",
     installNote:
-      "Mod berjalan dengan kunci phigros.tools kamu, jadi pasang hanya mod yang kamu percaya.",
+      "Mod berjalan di dalam sandbox sehingga tidak bisa menjangkau kunci phigros.tools dan file kamu, dan mod yang ingin memakai internet akan meminta izin kamu dulu.",
     iosTitle: "Tambal untuk iPhone dan iPad",
     iosNote:
       "Mod dan chart masuk ke **Phigros++ → phigros++** di app File. Mod yang meng-hook bagian game yang tidak disentuh mod bawaan butuh JIT, atau build buatanmu sendiri dengan mod itu di `mods/`.",

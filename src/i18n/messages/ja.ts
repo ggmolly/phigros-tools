@@ -618,7 +618,7 @@ export const ja = {
     updated: (date: string) => `${date} 更新`,
     verified: "認証済みの作者",
     openNote:
-      "ボタンを押すと、このページを見ている端末の Phigros++ で Mod が開きます。Mod はあなたの phigros.tools キーで動作するため、信頼できるものだけを追加してください。",
+      "ボタンを押すと、このページを見ている端末の Phigros++ で Mod が開きます。Mod はサンドボックス内で動作するため、あなたの phigros.tools キーやファイルには触れられず、インターネットを使いたい Mod は事前に許可を求めます。",
     open: "Phigros++ で開く",
     empty: "まだ Mod は掲載されていません。",
     publish: "自分の Mod を公開する",
@@ -723,7 +723,7 @@ export const ja = {
       "**Install** をタップすると、Phigros にパッチを当てて、ゲームとは別のアプリである Phigros++ を作成し、以後の更新も行います。",
     sync: "Phigros++ で **Settings → Profile** を開き、**Sync to phigros.tools** をオンにして、表示される 16 語を控えておきます。",
     installNote:
-      "Mod はあなたの phigros.tools の鍵で動くので、信頼できる Mod だけを追加してください。",
+      "Mod はサンドボックスの中で動くので、あなたの phigros.tools の鍵やファイルには触れられず、インターネットを使いたい Mod は事前に許可を求めます。",
     iosTitle: "iPhone と iPad 向けにパッチを当てる",
     iosNote:
       "Mod と譜面は「ファイル」アプリの **Phigros++ → phigros++** に入れます。内蔵 Mod が触れないゲームの部分をフックする Mod には JIT が必要です。または `mods/` に入れて自分でビルドします。",

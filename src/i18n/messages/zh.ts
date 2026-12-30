@@ -590,7 +590,7 @@ export const zh = {
     updated: (date: string) => `更新于 ${date}`,
     verified: "已验证的作者",
     openNote:
-      "按钮会在浏览此页面的设备上用 Phigros++ 打开该模组。模组可以使用你的 phigros.tools 密钥，请只添加你信任的模组。",
+      "按钮会在浏览此页面的设备上用 Phigros++ 打开该模组。模组在沙盒中运行，无法接触你的 phigros.tools 密钥和文件，想要联网的模组会先征求你的同意。",
     open: "在 Phigros++ 中打开",
     empty: "暂时还没有模组。",
     publish: "发布你的模组",
@@ -687,7 +687,8 @@ export const zh = {
     install4:
       "点击 **Install**：它会把你的 Phigros 修补为 Phigros++，作为独立应用安装在游戏旁边，并在之后负责更新。",
     sync: "在 Phigros++ 中打开**设置 → 个人资料**，开启 **Sync to phigros.tools**，并保管好它显示的 16 个单词。",
-    installNote: "模组会以你的 phigros.tools 密钥运行，所以只添加你信任的模组。",
+    installNote:
+      "模组在沙盒中运行，无法接触你的 phigros.tools 密钥和文件，想要联网的模组会先征求你的同意。",
     iosTitle: "为 iPhone 和 iPad 修补",
     iosNote:
       "模组和谱面放在“文件”App 的 **Phigros++ → phigros++** 中。如果模组要挂钩内置模组没有用到的游戏部分，就需要 JIT，或者把它放进 `mods/` 后自行构建。",

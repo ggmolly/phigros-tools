@@ -619,7 +619,7 @@ export const ms = {
     updated: (date: string) => `Dikemas kini ${date}`,
     verified: "Pembangun disahkan",
     openNote:
-      "Butang ini membuka mod dalam Phigros++ pada peranti tempat halaman ini dibaca. Mod berjalan dengan kunci phigros.tools anda, jadi tambah mod yang anda percayai sahaja.",
+      "Butang ini membuka mod dalam Phigros++ pada peranti tempat halaman ini dibaca. Mod berjalan dalam sandbox supaya tidak dapat mencapai kunci phigros.tools dan fail anda, dan mod yang mahu menggunakan internet akan meminta izin anda dahulu.",
     open: "Buka dalam Phigros++",
     empty: "Belum ada mod yang disenaraikan.",
     publish: "Terbitkan mod anda",
@@ -723,7 +723,7 @@ export const ms = {
       "Ketik **Install**: ia menukar Phigros anda menjadi Phigros++, aplikasi tersendiri di sebelah permainan, dan mengemas kininya kemudian.",
     sync: "Dalam Phigros++, buka **Tetapan → Profil**, hidupkan **Sync to phigros.tools** dan simpan 16 perkataan yang dipaparkan.",
     installNote:
-      "Mod berjalan dengan kunci phigros.tools anda, jadi tambah hanya mod yang anda percayai.",
+      "Mod berjalan dalam sandbox supaya tidak dapat mencapai kunci phigros.tools dan fail anda, dan mod yang mahu menggunakan internet akan meminta izin anda dahulu.",
     iosTitle: "Tampal untuk iPhone dan iPad",
     iosNote:
       "Mod dan carta diletakkan dalam **Phigros++ → phigros++** pada app Fail. Mod yang mengait bahagian permainan yang tidak disentuh oleh mod terbina dalam memerlukan JIT, atau binaan anda sendiri dengan mod itu dalam `mods/`.",

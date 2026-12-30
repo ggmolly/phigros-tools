@@ -613,7 +613,7 @@ export const vi = {
     updated: (date: string) => `Cập nhật ${date}`,
     verified: "Tác giả đã xác minh",
     openNote:
-      "Nút này mở mod trong Phigros++ trên thiết bị đang xem trang này. Mod chạy với khóa phigros.tools của bạn, vì vậy chỉ thêm những mod bạn tin tưởng.",
+      "Nút này mở mod trong Phigros++ trên thiết bị đang xem trang này. Mod chạy trong sandbox nên không thể chạm tới khóa phigros.tools và tệp của bạn, còn mod nào muốn dùng internet sẽ hỏi bạn trước.",
     open: "Mở trong Phigros++",
     empty: "Chưa có mod nào được liệt kê.",
     publish: "Đăng mod của bạn",
@@ -717,7 +717,8 @@ export const vi = {
     install4:
       "Nhấn **Install**: nó vá Phigros của bạn thành Phigros++, một ứng dụng riêng bên cạnh game, và cập nhật nó về sau.",
     sync: "Trong Phigros++, mở **Settings → Profile**, bật **Sync to phigros.tools** và giữ lại 16 từ hiện ra.",
-    installNote: "Mod chạy bằng khóa phigros.tools của bạn, nên chỉ thêm những mod bạn tin tưởng.",
+    installNote:
+      "Mod chạy trong sandbox nên không thể chạm tới khóa phigros.tools và tệp của bạn, còn mod nào muốn dùng internet sẽ hỏi bạn trước.",
     iosTitle: "Vá cho iPhone và iPad",
     iosNote:
       "Mod và chart nằm trong **Phigros++ → phigros++** của ứng dụng Tệp. Một mod hook vào những phần của game mà các mod có sẵn không dùng tới cần JIT, hoặc một bản build của riêng bạn có nó trong `mods/`.",
