@@ -884,13 +884,14 @@ export const fanPlays = cached(
     seer: string,
   ): Promise<FanPlays> => {
     const byFile = HASH.test(id);
-    const [chart] = await db
-      .select({ ...fanText, file: fan_charts.hash })
+    const [found] = await db
+      .select({ ...fanText, file: fan_charts.hash, hidden: fan_charts.hidden })
       .from(fan_charts)
       .where(
         and(
           eq(byFile ? fan_charts.hash : fan_charts.board, id),
-          // a file's board is hidden until an admin shows it, the game still reads it by its file
+          // a file's board is hidden until an admin shows it, the game still reads its plays by its file. its texts are
+          // a mod's, which could send what it isn't allowed to with them
           byFile
             ? or(eq(fan_charts.hidden, false), eq(fan_charts.site, "file"))
             : eq(fan_charts.hidden, false),
@@ -898,7 +899,8 @@ export const fanPlays = cached(
       )
       .orderBy(fan_charts.created)
       .limit(1);
-    if (!chart) return { count: 0, plays: [] };
+    if (!found) return { count: 0, plays: [] };
+    const { hidden, ...chart } = found;
     const b = (modded ? fan_modded : fan_bests) as typeof fan_bests;
     const on = and(eq(b.board, chart.board), listedFor(seer));
     const [rows, [total]] = await Promise.all([
@@ -933,7 +935,7 @@ export const fanPlays = cached(
       status: statusOf("verified", outdated),
       date: played,
     }));
-    return { chart, count: total!.count, plays };
+    return { chart: hidden ? undefined : chart, count: total!.count, plays };
   },
   { ttl: 60_000, always: true },
 );
