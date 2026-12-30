@@ -149,10 +149,11 @@ async function sign(token: v.InferOutput<typeof macToken>, url: string) {
   return `MAC id="${token.kid}",ts="${ts}",nonce="${nonce}",mac="${mac.toBase64()}"`;
 }
 
-const SIGNED = /^MAC id="[^"\\]{1,256}",ts="\d{1,12}",nonce="\d{1,12}",mac="[A-Za-z0-9+/=]{1,64}"$/;
+const SIGNED =
+  /^MAC id="[^"\\]{1,4096}",ts="\d{1,12}",nonce="\d{1,12}",mac="[A-Za-z0-9+/=]{1,64}"$/;
 
 // the one request TapTap refuses from a browser. the server sees its signature, good once, and the profile, never the
-// token, and keeps neither. an error thrown here would show in English
+// token, and keeps neither
 const taptapProfile = createServerFn({ method: "POST" })
   .validator((signature: unknown) => v.parse(v.pipe(v.string(), v.regex(SIGNED)), signature))
   .handler(({ data }) =>
@@ -166,7 +167,9 @@ export async function taptapSave(
 ): Promise<SaveDocumentV1> {
   const token = await approval(code, onStatus, signal);
   onStatus("approved");
-  const profile = await taptapProfile({ data: await sign(token, PROFILE), signal });
+  const signature = await sign(token, PROFILE);
+  // a refused signature is quoted in the error, which players would post in their screenshots
+  const profile = await taptapProfile({ data: signature, signal }).catch(() => null);
   if (!profile) throw new AppError("taptapFailed", "profile");
   const app = { "X-LC-Id": CLIENT, "X-LC-Key": KEY };
   // failOnNotExist: an account that never played gets an error, not an empty Phigros account
