@@ -703,6 +703,13 @@ export const it = {
     ios2: "Scegli quell’IPA qui. Il tuo browser lo trasforma in `Phigros++.ipa` su questo dispositivo.",
     ios3: "Installa **SideStore** sul tuo iPhone o iPad seguendo la sua guida (va bene anche AltStore) e attiva la modalità sviluppatore in Impostazioni → Privacy e sicurezza quando iOS lo chiede.",
     ios4: "Invia `Phigros++.ipa` al dispositivo, apri SideStore e aggiungilo da My Apps con il pulsante +. Un ID Apple gratuito lo firma per 7 giorni, e SideStore lo rinnova in background.",
+    jailNote:
+      "Per iOS e iPadOS 15 o successivo con un jailbreak rootless come Dopamine, e circa 3 GB di spazio libero",
+    jail1: "Installa Phigros dall’App Store.",
+    jail2:
+      "Apri **apt.phigros.tools** sul dispositivo, aggiungilo a Sileo o Zebra e installa il pacchetto **Phigros++ Installer**.",
+    jail3:
+      "Apri **Phi++ Installer** dalla schermata Home e tocca **Install Phigros++**: trasforma il tuo Phigros in Phigros++, un’app a sé accanto al gioco, e in seguito lo aggiorna.",
     patchDrop: "Trascina qui l’IPA decriptato, oppure sceglilo.",
     patchChoose: "Scegli l’IPA",
     patchChannel: "Canale degli aggiornamenti",
@@ -751,17 +758,23 @@ export const it = {
     root: "Quel dispositivo ha il root?",
     rooted: "Sì, ha l’accesso root",
     unrooted: "No, oppure non lo so con certezza",
+    jailbreak: "Quel dispositivo ha il jailbreak?",
+    jailbroken: "Sì, ha il jailbreak",
     change: "Cambia",
     rootTitle: "Phigros++ copia il tuo salvataggio",
     rootText:
       "Con l’accesso root, Phigros++ legge il salvataggio del Phigros sullo stesso dispositivo, e il tuo profilo lo porta poi su tutti gli altri dispositivi.",
     root1: "Installa Phigros++ su quel dispositivo.",
     root2:
-      "Nella sua prima schermata dei capitoli, scegli **Copy my save** e consenti l’accesso root. Phigros++ si chiude quando il salvataggio è stato copiato, quindi aprilo di nuovo.",
+      "Nella sua prima schermata dei capitoli, scegli **Copy my save** e consenti l’accesso root. Phigros++ torna alla schermata del titolo con il tuo salvataggio.",
     root3:
       "Apri **Settings → Profile**, attiva **Sync to phigros.tools** e conserva le 16 parole che compaiono.",
     root4:
-      "Su qualsiasi altro dispositivo, con o senza root, installa Phigros++, scegli **Sign in to my profile** e inserisci le parole. Ti propone il salvataggio caricato dal tuo primo dispositivo.",
+      "Su qualsiasi altro dispositivo, installa Phigros++, scegli **Sign in to my profile** e inserisci le parole. Ti propone il salvataggio caricato dal tuo primo dispositivo.",
+    jailText:
+      "Su un dispositivo con jailbreak, il Phigros++ del suo installer legge il salvataggio di Phigros, e il tuo profilo lo porta poi su tutti gli altri dispositivi.",
+    jailCopy:
+      "Nella sua prima schermata dei capitoli, scegli **Copy my save**. Phigros++ torna alla schermata del titolo con il tuo salvataggio.",
     taptapTitle: "TapTap trasferisce il tuo salvataggio",
     taptapText:
       "Phigros si sincronizza con gli account TapTap cinesi (taptap.cn), su Android e iOS, quindi il cloud di TapTap può portare il tuo salvataggio su Phigros++. La pagina di accesso è in cinese e chiede un numero di telefono: se il numero non ha un account, ne viene creato uno. Un account globale (taptap.io) non funziona più.",

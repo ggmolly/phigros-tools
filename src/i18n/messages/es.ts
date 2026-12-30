@@ -699,6 +699,13 @@ export const es = {
     ios2: "Elige ese IPA aquí. Tu navegador lo parchea en este dispositivo y lo convierte en `Phigros++.ipa`.",
     ios3: "Instala **SideStore** en tu iPhone o iPad siguiendo su guía (AltStore también sirve) y activa el modo de desarrollador en Ajustes → Privacidad y seguridad cuando iOS lo pida.",
     ios4: "Envía `Phigros++.ipa` al dispositivo, abre SideStore y añádelo desde My Apps con el botón +. Un Apple ID gratuito lo firma durante 7 días, y SideStore lo renueva en segundo plano.",
+    jailNote:
+      "Para iOS y iPadOS 15 o posterior con un jailbreak rootless como Dopamine, y unos 3 GB de espacio libre",
+    jail1: "Instala Phigros desde la App Store.",
+    jail2:
+      "Abre **apt.phigros.tools** en el dispositivo, añádelo a Sileo o Zebra e instala el paquete **Phigros++ Installer**.",
+    jail3:
+      "Abre **Phi++ Installer** en la pantalla de inicio y toca **Install Phigros++**: convierte tu Phigros en Phigros++, una app propia junto al juego, y lo actualiza más adelante.",
     patchDrop: "Suelta aquí el IPA descifrado, o elígelo.",
     patchChoose: "Elegir el IPA",
     patchChannel: "Canal de actualizaciones",
@@ -747,17 +754,23 @@ export const es = {
     root: "¿Ese dispositivo está rooteado?",
     rooted: "Sí, tiene acceso root",
     unrooted: "No, o no lo sé con seguridad",
+    jailbreak: "¿Ese dispositivo tiene jailbreak?",
+    jailbroken: "Sí, tiene jailbreak",
     change: "Cambiar",
     rootTitle: "Phigros++ copia tu partida",
     rootText:
       "Con acceso root, Phigros++ lee la partida del Phigros del mismo dispositivo, y después tu perfil la lleva a todos los demás dispositivos.",
     root1: "Instala Phigros++ en ese dispositivo.",
     root2:
-      "En su primera pantalla de capítulos, elige **Copy my save** y permite el acceso root. Phigros++ se cierra cuando la partida está copiada, así que vuelve a abrirlo.",
+      "En su primera pantalla de capítulos, elige **Copy my save** y permite el acceso root. Phigros++ vuelve a su pantalla de título con tu partida.",
     root3:
       "Abre **Ajustes → Perfil**, activa **Sync to phigros.tools** y guarda las 16 palabras que muestra.",
     root4:
-      "En cualquier otro dispositivo, rooteado o no, instala Phigros++, elige **Sign in to my profile** y escribe las palabras. Te ofrece la partida que subió tu primer dispositivo.",
+      "En cualquier otro dispositivo, instala Phigros++, elige **Sign in to my profile** y escribe las palabras. Te ofrece la partida que subió tu primer dispositivo.",
+    jailText:
+      "En un dispositivo con jailbreak, el Phigros++ de su instalador lee la partida de Phigros, y después tu perfil la lleva a todos los demás dispositivos.",
+    jailCopy:
+      "En su primera pantalla de capítulos, elige **Copy my save**. Phigros++ vuelve a su pantalla de título con tu partida.",
     taptapTitle: "TapTap transfiere tu partida",
     taptapText:
       "Phigros sincroniza con cuentas chinas de TapTap (taptap.cn), en Android y iOS, así que la nube de TapTap puede llevar tu partida a Phigros++. La página de inicio de sesión está en chino y pide un número de teléfono: si el número no tiene cuenta, se crea una. Una cuenta global (taptap.io) ya no funciona.",

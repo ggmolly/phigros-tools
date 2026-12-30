@@ -699,6 +699,13 @@ export const id = {
     ios2: "Pilih IPA itu di sini. Browsermu menambalnya menjadi `Phigros++.ipa` di perangkat ini.",
     ios3: "Pasang **SideStore** di iPhone atau iPad kamu dengan panduannya (AltStore juga bisa), dan nyalakan Mode Pengembang di Pengaturan → Privasi & Keamanan saat iOS memintanya.",
     ios4: "Kirim `Phigros++.ipa` ke perangkat, buka SideStore dan tambahkan dari My Apps dengan tombol +. Apple ID gratis menandatanganinya untuk 7 hari, dan SideStore memperbaruinya di latar belakang.",
+    jailNote:
+      "Untuk iOS dan iPadOS 15 ke atas dengan jailbreak rootless seperti Dopamine, dan ruang kosong sekitar 3 GB",
+    jail1: "Pasang Phigros dari App Store.",
+    jail2:
+      "Buka **apt.phigros.tools** di perangkat itu, tambahkan ke Sileo atau Zebra, lalu pasang paket **Phigros++ Installer**.",
+    jail3:
+      "Buka **Phi++ Installer** di layar utama lalu ketuk **Install Phigros++**: installer akan mengubah Phigros kamu menjadi Phigros++, aplikasi tersendiri di samping game, dan memperbaruinya nanti.",
     patchDrop: "Letakkan IPA yang sudah didekripsi di sini, atau pilih filenya.",
     patchChoose: "Pilih IPA",
     patchChannel: "Kanal pembaruan",
@@ -747,17 +754,23 @@ export const id = {
     root: "Apakah perangkat itu sudah di-root?",
     rooted: "Ya, perangkat itu punya akses root",
     unrooted: "Tidak, atau saya tidak yakin",
+    jailbreak: "Apakah perangkat itu sudah di-jailbreak?",
+    jailbroken: "Ya, sudah di-jailbreak",
     change: "Ubah",
     rootTitle: "Phigros++ menyalin save kamu",
     rootText:
       "Dengan akses root, Phigros++ membaca save Phigros di perangkat yang sama, lalu profilmu membawanya ke semua perangkat lain.",
     root1: "Pasang Phigros++ di perangkat itu.",
     root2:
-      "Di layar chapter pertamanya, pilih **Copy my save** dan izinkan akses root. Phigros++ akan tertutup setelah save selesai disalin, jadi buka lagi.",
+      "Di layar chapter pertamanya, pilih **Copy my save** dan izinkan akses root. Phigros++ akan kembali ke layar judulnya dengan save kamu.",
     root3:
       "Buka **Pengaturan → Profil**, aktifkan **Sync to phigros.tools**, lalu simpan 16 kata yang ditampilkan.",
     root4:
-      "Di perangkat lain mana pun, di-root atau tidak, pasang Phigros++, pilih **Sign in to my profile**, lalu ketik kata-kata itu. Phigros++ akan menawarkan save yang diunggah perangkat pertamamu.",
+      "Di perangkat lain mana pun, pasang Phigros++, pilih **Sign in to my profile**, lalu ketik kata-kata itu. Phigros++ akan menawarkan save yang diunggah perangkat pertamamu.",
+    jailText:
+      "Di perangkat yang di-jailbreak, Phigros++ dari installernya membaca save Phigros, lalu profilmu membawanya ke semua perangkat lain.",
+    jailCopy:
+      "Di layar chapter pertamanya, pilih **Copy my save**. Phigros++ akan kembali ke layar judulnya dengan save kamu.",
     taptapTitle: "TapTap memindahkan save kamu",
     taptapText:
       "Phigros melakukan sinkronisasi dengan akun TapTap Tiongkok (taptap.cn), di Android dan iOS, jadi cloud TapTap bisa membawa save kamu ke Phigros++. Halaman masuknya berbahasa Mandarin dan meminta nomor telepon: nomor yang belum punya akun akan dibuatkan akun. Akun global (taptap.io) tidak berfungsi lagi.",

@@ -692,6 +692,12 @@ export const ko = {
     ios2: "그 IPA를 여기에서 선택하세요. 브라우저가 이 기기에서 패치해 `Phigros++.ipa`로 만듭니다.",
     ios3: "가이드를 따라 iPhone이나 iPad에 **SideStore**를 설치하고(AltStore도 됩니다), iOS가 요청하면 설정 → 개인정보 보호 및 보안에서 개발자 모드를 켜세요.",
     ios4: "`Phigros++.ipa`를 기기로 보내고, SideStore를 열어 My Apps의 + 버튼으로 추가하세요. 무료 Apple ID는 7일 동안 서명하며, SideStore가 백그라운드에서 갱신합니다.",
+    jailNote: "iOS 및 iPadOS 15 이상, Dopamine 같은 rootless 탈옥과 약 3GB의 여유 공간 필요",
+    jail1: "App Store에서 Phigros를 설치하세요.",
+    jail2:
+      "기기에서 **apt.phigros.tools**를 열어 Sileo나 Zebra에 추가하고 **Phigros++ Installer** 패키지를 설치하세요.",
+    jail3:
+      "홈 화면에서 **Phi++ Installer**를 열고 **Install Phigros++**를 누르면 내 Phigros로 게임 옆에 별도의 앱인 Phigros++를 만들고, 이후 업데이트도 해 줍니다.",
     patchDrop: "복호화된 IPA를 여기에 놓거나 선택하세요.",
     patchChoose: "IPA 선택",
     patchChannel: "업데이트 채널",
@@ -740,17 +746,23 @@ export const ko = {
     root: "그 기기는 루팅되어 있나요?",
     rooted: "네, 루트 권한이 있습니다",
     unrooted: "아니요, 또는 잘 모르겠습니다",
+    jailbreak: "그 기기는 탈옥되어 있나요?",
+    jailbroken: "네, 탈옥되어 있습니다",
     change: "변경",
     rootTitle: "Phigros++가 세이브를 복사합니다",
     rootText:
       "루트 권한이 있으면 Phigros++가 같은 기기에 있는 Phigros의 세이브를 읽고, 그다음 프로필이 다른 모든 기기로 옮겨 줍니다.",
     root1: "그 기기에 Phigros++를 설치하세요.",
     root2:
-      "첫 챕터 화면에서 **Copy my save**를 선택하고 루트 권한을 허용하세요. 세이브가 복사되면 Phigros++가 종료되므로 다시 여세요.",
+      "첫 챕터 화면에서 **Copy my save**를 선택하고 루트 권한을 허용하세요. Phigros++가 내 세이브를 가지고 타이틀 화면으로 돌아갑니다.",
     root3:
       "**Settings → Profile**을 열고 **Sync to phigros.tools**를 켠 다음, 표시되는 16개 단어를 보관하세요.",
     root4:
-      "루팅 여부와 관계없이 다른 어떤 기기에서든 Phigros++를 설치하고 **Sign in to my profile**을 선택한 다음 그 단어들을 입력하세요. 그러면 첫 기기에서 업로드한 세이브를 제안합니다.",
+      "다른 어떤 기기에서든 Phigros++를 설치하고 **Sign in to my profile**을 선택한 다음 그 단어들을 입력하세요. 그러면 첫 기기에서 업로드한 세이브를 제안합니다.",
+    jailText:
+      "탈옥한 기기에서는 설치 프로그램으로 설치한 Phigros++가 Phigros의 세이브를 읽고, 그다음 프로필이 다른 모든 기기로 옮겨 줍니다.",
+    jailCopy:
+      "첫 챕터 화면에서 **Copy my save**를 선택하세요. Phigros++가 내 세이브를 가지고 타이틀 화면으로 돌아갑니다.",
     taptapTitle: "TapTap으로 세이브 옮기기",
     taptapText:
       "Phigros는 Android와 iOS 모두에서 중국 TapTap 계정(taptap.cn)과 동기화하므로, TapTap 클라우드로 세이브를 Phigros++로 옮길 수 있습니다. 로그인 페이지는 중국어이며 전화번호를 요구합니다. 계정이 없는 번호라면 계정이 만들어집니다. 글로벌 계정(taptap.io)은 더 이상 작동하지 않습니다.",

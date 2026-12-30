@@ -670,6 +670,13 @@ export const zh = {
     ios2: "在这里选择那个 IPA。你的浏览器会在这台设备上把它修补为 `Phigros++.ipa`。",
     ios3: "按照 **SideStore** 的指南把它安装到你的 iPhone 或 iPad 上（AltStore 也可以），并在 iOS 提示时，在“设置 → 隐私与安全性”中打开开发者模式。",
     ios4: "把 `Phigros++.ipa` 发送到设备上，打开 SideStore，在 My Apps 中用 + 按钮添加它。免费 Apple ID 的签名有效期为 7 天，SideStore 会在后台续签。",
+    jailNote:
+      "适用于 iOS 和 iPadOS 15 及以上版本，需要 Dopamine 等 rootless 越狱，以及约 3 GB 的可用空间",
+    jail1: "从 App Store 安装 Phigros。",
+    jail2:
+      "在设备上打开 **apt.phigros.tools**，把它添加到 Sileo 或 Zebra，然后安装 **Phigros++ Installer** 软件包。",
+    jail3:
+      "在主屏幕打开 **Phi++ Installer** 并点击 **Install Phigros++**：它会用你的 Phigros 制作 Phigros++，作为独立应用安装在游戏旁边，并在之后负责更新。",
     patchDrop: "把解密后的 IPA 拖到这里，或者选择文件。",
     patchChoose: "选择 IPA",
     patchChannel: "更新渠道",
@@ -716,16 +723,22 @@ export const zh = {
     root: "那台设备已 root 吗？",
     rooted: "是的，它有 root 权限",
     unrooted: "没有，或者我不确定",
+    jailbreak: "那台设备已越狱吗？",
+    jailbroken: "是的，它已越狱",
     change: "更改",
     rootTitle: "Phigros++ 复制你的存档",
     rootText:
       "有了 root 权限，Phigros++ 就能读取同一台设备上 Phigros 的存档，之后你的资料会把它带到其他每一台设备。",
     root1: "在那台设备上安装 Phigros++。",
     root2:
-      "在它第一次显示章节界面时，选择 **Copy my save** 并允许 root 权限。存档复制完成后 Phigros++ 会关闭，请重新打开它。",
+      "在它第一次显示章节界面时，选择 **Copy my save** 并允许 root 权限。Phigros++ 会带着你的存档回到标题界面。",
     root3: "打开**设置 → 个人资料**，开启 **Sync to phigros.tools**，并保管好它显示的 16 个单词。",
     root4:
-      "在其他任何设备上，无论是否已 root，安装 Phigros++，选择 **Sign in to my profile** 并输入这些单词。它会提供你第一台设备上传的存档。",
+      "在其他任何设备上，安装 Phigros++，选择 **Sign in to my profile** 并输入这些单词。它会提供你第一台设备上传的存档。",
+    jailText:
+      "在已越狱的设备上，用安装器安装的 Phigros++ 能读取 Phigros 的存档，之后你的资料会把它带到其他每一台设备。",
+    jailCopy:
+      "在它第一次显示章节界面时，选择 **Copy my save**。Phigros++ 会带着你的存档回到标题界面。",
     taptapTitle: "用 TapTap 迁移你的存档",
     taptapText:
       "Phigros 在 Android 和 iOS 上都与国内版 TapTap 账号（taptap.cn）同步，因此 TapTap 云可以把你的存档带到 Phigros++。登录页面需要手机号，未注册的手机号会自动注册。国际版账号（taptap.io）已无法使用。",

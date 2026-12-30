@@ -707,6 +707,13 @@ export const de = {
     ios2: "Wähle diese IPA hier aus. Dein Browser patcht sie auf diesem Gerät zu `Phigros++.ipa`.",
     ios3: "Installiere **SideStore** mit seiner Anleitung auf deinem iPhone oder iPad (AltStore geht auch) und aktiviere den Entwicklermodus unter Einstellungen → Datenschutz & Sicherheit, wenn iOS danach fragt.",
     ios4: "Schick `Phigros++.ipa` auf das Gerät, öffne SideStore und füge es unter My Apps mit dem +-Knopf hinzu. Eine kostenlose Apple-ID signiert es für 7 Tage, und SideStore erneuert das im Hintergrund.",
+    jailNote:
+      "Für iOS und iPadOS 15 oder neuer mit einem Rootless-Jailbreak wie Dopamine und etwa 3 GB freiem Speicher",
+    jail1: "Installiere Phigros aus dem App Store.",
+    jail2:
+      "Öffne **apt.phigros.tools** auf dem Gerät, füge es zu Sileo oder Zebra hinzu und installiere das Paket **Phigros++ Installer**.",
+    jail3:
+      "Öffne **Phi++ Installer** auf dem Home-Bildschirm und tippe auf **Install Phigros++**: Er macht aus deinem Phigros das Phigros++, eine eigene App neben dem Spiel, und hält es später aktuell.",
     patchDrop: "Zieh die entschlüsselte IPA hierher oder wähle sie aus.",
     patchChoose: "IPA auswählen",
     patchChannel: "Update-Kanal",
@@ -755,17 +762,23 @@ export const de = {
     root: "Ist dieses Gerät gerootet?",
     rooted: "Ja, es hat Root-Zugriff",
     unrooted: "Nein, oder ich bin mir nicht sicher",
+    jailbreak: "Hat dieses Gerät einen Jailbreak?",
+    jailbroken: "Ja, es hat einen Jailbreak",
     change: "Ändern",
     rootTitle: "Phigros++ kopiert deinen Spielstand",
     rootText:
       "Mit Root-Zugriff liest Phigros++ den Spielstand von Phigros auf demselben Gerät, und dein Profil bringt ihn dann auf jedes andere Gerät.",
     root1: "Installiere Phigros++ auf diesem Gerät.",
     root2:
-      "Wähle auf seinem ersten Kapitelbildschirm **Copy my save** und erlaube den Root-Zugriff. Phigros++ schließt sich, sobald der Spielstand kopiert ist, öffne es also erneut.",
+      "Wähle auf seinem ersten Kapitelbildschirm **Copy my save** und erlaube den Root-Zugriff. Phigros++ kehrt mit deinem Spielstand zum Titelbildschirm zurück.",
     root3:
       "Öffne **Settings → Profile**, aktiviere **Sync to phigros.tools** und bewahre die 16 angezeigten Wörter auf.",
     root4:
-      "Installiere Phigros++ auf einem beliebigen anderen Gerät, ob gerootet oder nicht, wähle **Sign in to my profile** und gib die Wörter ein. Es bietet dir den Spielstand an, den dein erstes Gerät hochgeladen hat.",
+      "Installiere Phigros++ auf einem beliebigen anderen Gerät, wähle **Sign in to my profile** und gib die Wörter ein. Es bietet dir den Spielstand an, den dein erstes Gerät hochgeladen hat.",
+    jailText:
+      "Auf einem Gerät mit Jailbreak liest das mit seinem Installer installierte Phigros++ den Spielstand von Phigros, und dein Profil bringt ihn dann auf jedes andere Gerät.",
+    jailCopy:
+      "Wähle auf seinem ersten Kapitelbildschirm **Copy my save**. Phigros++ kehrt mit deinem Spielstand zum Titelbildschirm zurück.",
     taptapTitle: "TapTap überträgt deinen Spielstand",
     taptapText:
       "Phigros synchronisiert auf Android und iOS mit chinesischen TapTap-Konten (taptap.cn), daher kann TapTaps Cloud deinen Spielstand zu Phigros++ bringen. Die Anmeldeseite ist auf Chinesisch und fragt nach einer Telefonnummer: Für eine Nummer ohne Konto wird eins angelegt. Ein globales Konto (taptap.io) funktioniert nicht mehr.",

@@ -35,7 +35,7 @@
 - **[Chart editor](https://phigros.tools/editor)** makes charts in the browser and pairs with the game's editor to edit together.
 - **[Mods](https://phigros.tools/mods)** lists the mods anyone can install from inside the game.
 - **[Roadmap](https://phigros.tools/roadmap)** follows the suggestions and bug reports of the Discord server.
-- **[Phigros++ for iOS](https://phigros.tools/phigrospp?device=ios)** patches a decrypted IPA in the browser, without uploading it.
+- **[Phigros++ for iOS](https://phigros.tools/phigrospp?device=ios)** patches a decrypted IPA in the browser, without uploading it, and sends jailbroken devices to [their installer](https://apt.phigros.tools).
 
 ## Quick start
 

@@ -703,6 +703,12 @@ export const ja = {
     ios2: "その IPA をここで選びます。ブラウザがこのデバイス上でパッチを当てて `Phigros++.ipa` にします。",
     ios3: "ガイドに従って iPhone か iPad に **SideStore** をインストールし（AltStore でも可）、iOS に求められたら「設定 → プライバシーとセキュリティ」でデベロッパモードをオンにします。",
     ios4: "`Phigros++.ipa` をデバイスに送り、SideStore を開いて My Apps の + ボタンから追加します。無料の Apple ID の署名は 7 日間有効で、SideStore がバックグラウンドで更新します。",
+    jailNote: "iOS / iPadOS 15 以降、Dopamine などの rootless 脱獄と、約 3 GB の空き容量が必要です",
+    jail1: "App Store から Phigros をインストールします。",
+    jail2:
+      "デバイスで **apt.phigros.tools** を開き、Sileo か Zebra に追加して、**Phigros++ Installer** パッケージをインストールします。",
+    jail3:
+      "ホーム画面の **Phi++ Installer** を開いて **Install Phigros++** をタップすると、お使いの Phigros から、ゲームとは別のアプリである Phigros++ を作成し、以後の更新も行います。",
     patchDrop: "復号済みの IPA をここにドロップするか、選択してください。",
     patchChoose: "IPA を選択",
     patchChannel: "アップデートチャンネル",
@@ -751,17 +757,23 @@ export const ja = {
     root: "そのデバイスは root 化されていますか？",
     rooted: "はい、root 権限があります",
     unrooted: "いいえ、またはわかりません",
+    jailbreak: "そのデバイスは脱獄していますか？",
+    jailbroken: "はい、脱獄しています",
     change: "変更",
     rootTitle: "Phigros++ がセーブをコピーします",
     rootText:
       "root 権限があれば、Phigros++ は同じデバイスにある Phigros のセーブを読み取り、その後プロフィールがほかのすべてのデバイスへ届けます。",
     root1: "そのデバイスに Phigros++ をインストールします。",
     root2:
-      "最初のチャプター画面で **Copy my save** を選び、root 権限を許可してください。セーブのコピーが終わると Phigros++ は終了するので、もう一度開いてください。",
+      "最初のチャプター画面で **Copy my save** を選び、root 権限を許可してください。Phigros++ はセーブを引き継いでタイトル画面に戻ります。",
     root3:
       "**Settings → Profile** を開き、**Sync to phigros.tools** をオンにして、表示される 16 語を控えておきます。",
     root4:
-      "ほかのデバイスでは、root 化の有無にかかわらず、Phigros++ をインストールして **Sign in to my profile** を選び、その単語を入力します。すると最初のデバイスがアップロードしたセーブを提案します。",
+      "ほかのデバイスでは、Phigros++ をインストールして **Sign in to my profile** を選び、その単語を入力します。すると最初のデバイスがアップロードしたセーブを提案します。",
+    jailText:
+      "脱獄したデバイスでは、インストーラーで入れた Phigros++ が Phigros のセーブを読み取り、その後プロフィールがほかのすべてのデバイスへ届けます。",
+    jailCopy:
+      "最初のチャプター画面で **Copy my save** を選んでください。Phigros++ はセーブを引き継いでタイトル画面に戻ります。",
     taptapTitle: "TapTap でセーブを引き継ぐ",
     taptapText:
       "Phigros は Android でも iOS でも中国版 TapTap アカウント（taptap.cn）と同期するため、TapTap のクラウドで Phigros++ へセーブを移せます。ログインページは中国語で、電話番号が必要です。アカウントのない番号には自動で作成されます。グローバル版のアカウント（taptap.io）は使えなくなりました。",

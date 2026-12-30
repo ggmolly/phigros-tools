@@ -22,6 +22,7 @@ export type Answers = {
   // a step further than the device's own, which is installing
   step?: "save" | "sync";
   from?: (typeof SAVES)[number];
+  // root access on Android, a jailbreak on iOS: of the device to install on, or of the one with the save
   root?: boolean;
   // false for a player TapTap's cloud didn't work for
   taptap?: false;

@@ -698,6 +698,13 @@ export const vi = {
     ios2: "Chọn tệp IPA đó tại đây. Trình duyệt của bạn vá nó thành `Phigros++.ipa` ngay trên thiết bị này.",
     ios3: "Cài **SideStore** lên iPhone hoặc iPad theo hướng dẫn của nó (AltStore cũng được), và bật Chế độ nhà phát triển trong Cài đặt → Quyền riêng tư & Bảo mật khi iOS yêu cầu.",
     ios4: "Gửi `Phigros++.ipa` sang thiết bị, mở SideStore và thêm nó từ My Apps bằng nút +. Apple ID miễn phí ký nó trong 7 ngày, và SideStore gia hạn ở chế độ nền.",
+    jailNote:
+      "Dành cho iOS và iPadOS 15 trở lên có jailbreak rootless như Dopamine, và khoảng 3 GB dung lượng trống",
+    jail1: "Cài Phigros từ App Store.",
+    jail2:
+      "Mở **apt.phigros.tools** trên thiết bị, thêm nó vào Sileo hoặc Zebra rồi cài gói **Phigros++ Installer**.",
+    jail3:
+      "Mở **Phi++ Installer** trên màn hình chính và nhấn **Install Phigros++**: nó tạo Phigros++ từ Phigros của bạn, một ứng dụng riêng bên cạnh game, và cập nhật nó về sau.",
     patchDrop: "Thả tệp IPA đã giải mã vào đây, hoặc chọn tệp.",
     patchChoose: "Chọn tệp IPA",
     patchChannel: "Kênh cập nhật",
@@ -746,16 +753,22 @@ export const vi = {
     root: "Thiết bị đó đã root chưa?",
     rooted: "Rồi, nó có quyền root",
     unrooted: "Chưa, hoặc tôi không chắc",
+    jailbreak: "Thiết bị đó đã jailbreak chưa?",
+    jailbroken: "Rồi, nó đã jailbreak",
     change: "Đổi",
     rootTitle: "Phigros++ sao chép save của bạn",
     rootText:
       "Với quyền root, Phigros++ đọc save của Phigros trên cùng thiết bị, rồi hồ sơ của bạn mang nó sang mọi thiết bị khác.",
     root1: "Cài Phigros++ trên thiết bị đó.",
     root2:
-      "Ở màn hình chương đầu tiên, hãy chọn **Copy my save** và cho phép quyền root. Phigros++ sẽ đóng sau khi sao chép xong save, nên hãy mở lại.",
+      "Ở màn hình chương đầu tiên, hãy chọn **Copy my save** và cho phép quyền root. Phigros++ sẽ quay lại màn hình tiêu đề với save của bạn.",
     root3: "Mở **Settings → Profile**, bật **Sync to phigros.tools** và giữ lại 16 từ hiện ra.",
     root4:
-      "Trên bất kỳ thiết bị nào khác, đã root hay chưa, hãy cài Phigros++, chọn **Sign in to my profile** và nhập các từ đó. Nó sẽ đề nghị save mà thiết bị đầu tiên của bạn đã tải lên.",
+      "Trên bất kỳ thiết bị nào khác, hãy cài Phigros++, chọn **Sign in to my profile** và nhập các từ đó. Nó sẽ đề nghị save mà thiết bị đầu tiên của bạn đã tải lên.",
+    jailText:
+      "Trên thiết bị đã jailbreak, Phigros++ cài từ trình cài đặt của nó đọc save của Phigros, rồi hồ sơ của bạn mang nó sang mọi thiết bị khác.",
+    jailCopy:
+      "Ở màn hình chương đầu tiên, hãy chọn **Copy my save**. Phigros++ sẽ quay lại màn hình tiêu đề với save của bạn.",
     taptapTitle: "TapTap chuyển save của bạn sang",
     taptapText:
       "Phigros đồng bộ với tài khoản TapTap Trung Quốc (taptap.cn), trên cả Android và iOS, nên đám mây của TapTap có thể mang save của bạn sang Phigros++. Trang đăng nhập bằng tiếng Trung và yêu cầu số điện thoại: số chưa có tài khoản sẽ được tạo một tài khoản. Tài khoản quốc tế (taptap.io) không còn dùng được.",
