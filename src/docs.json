@@ -34,6 +34,11 @@
      "summary": "releases players install from the game, signing, the catalog"
     },
     {
+     "slug": "samuelle",
+     "title": "Samuelle",
+     "summary": "what a mod reaches, and how it asks for the internet"
+    },
+    {
      "slug": "mod-api",
      "title": "Mod API",
      "summary": "every function, for when you know the basics"
@@ -76,7 +81,7 @@
     {
      "slug": "mod-api/network",
      "title": "Network",
-     "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead."
+     "summary": "An HTTPS request to a host the mod's mod.json asks for (Samuelle), timeout in seconds (30, 0 for none, for big files). Redirects aren't followed. status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead."
     },
     {
      "slug": "mod-api/replays",
@@ -291,6 +296,21 @@
    "name": "phigrospp.write(path, data)",
    "page": "mod-api/timers-toasts-and-files",
    "anchor": "phigrospp-write-path-data"
+  },
+  {
+   "name": "phigrospp.exists(path)",
+   "page": "mod-api/timers-toasts-and-files",
+   "anchor": "phigrospp-exists-path"
+  },
+  {
+   "name": "phigrospp.list(path)",
+   "page": "mod-api/timers-toasts-and-files",
+   "anchor": "phigrospp-list-path"
+  },
+  {
+   "name": "phigrospp.remove(path)",
+   "page": "mod-api/timers-toasts-and-files",
+   "anchor": "phigrospp-remove-path"
   },
   {
    "name": "phigrospp.root",
@@ -678,9 +698,9 @@
    "anchor": "ui-rows-parent-name-font-pos-size-options"
   },
   {
-   "name": "ui.video(parent, name, pos, size, url, poster?, pivot?)",
+   "name": "ui.video(parent, name, pos, size, path, poster?, pivot?)",
    "page": "mod-api/screens",
-   "anchor": "ui-video-parent-name-pos-size-url-poster-pivot"
+   "anchor": "ui-video-parent-name-pos-size-path-poster-pivot"
   },
   {
    "name": "ui.fit(rawImage, texture)",
@@ -796,6 +816,11 @@
    "name": "phigrospp.fetch(method, url, body?, done?, timeout?)",
    "page": "mod-api/network",
    "anchor": "phigrospp-fetch-method-url-body-done-timeout"
+  },
+  {
+   "name": "phigrospp.open(url)",
+   "page": "mod-api/network",
+   "anchor": "phigrospp-open-url"
   },
   {
    "name": "phigrospp.request(method, path, body?, done?)",
@@ -1550,11 +1575,26 @@
        "text": "node mod.mjs push hello.lua"
       },
       {
-       "text": "). Mods load in name order, and one mod can use another with "
+       "text": "). Mods load in name order."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A mod runs in "
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": ", a sandbox: it changes the game as much as it wants, but it doesn't reach the player's files or key, and it asks for the internet in a "
       },
       {
        "code": true,
-       "text": "require(\"other\")"
+       "text": "mod.json"
       },
       {
        "text": "."
@@ -2901,14 +2941,14 @@
        "text": "Mods"
       },
       {
-       "text": " tab of the game's settings: the mods of the catalog, and any other GitHub repository from its link. A mod is a public GitHub repository, and what's installed is its "
+       "text": " tab of the game's settings: the mods of the catalog, and any other GitHub repository from its link. A mod is a public GitHub repository, and what's installed is one of its "
       },
       {
        "bold": true,
-       "text": "latest release"
+       "text": "releases"
       },
       {
-       "text": "."
+       "text": ": the last one reviewed for a mod of the catalog, the latest for any other."
       }
      ]
     },
@@ -2991,7 +3031,21 @@
      "kind": "text",
      "spans": [
       {
-       "text": "There's no manifest: the repository's name is the mod's name, the release's tag its version, and the README describes it. The zip is at most 32 MB, 64 MB unpacked in 512 files."
+       "text": "The repository's name is the mod's name, the release's tag its version, and the README describes it. The zip is at most 32 MB, 64 MB unpacked in 512 files. A mod that uses the internet or opens web pages asks for it in a "
+      },
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": ")."
       }
      ]
     },
@@ -3013,20 +3067,20 @@
        "text": "setting()"
       },
       {
-       "text": " or elsewhere under "
+       "text": " or under "
       },
       {
        "code": true,
        "text": "phigrospp.root"
       },
       {
-       "text": "."
+       "text": ", a folder of its own that stays."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local sprite = image(\"logo.png\")      -- files are found next to the file naming them, as in mods/\nlocal util = require(\"util\")          -- util.lua of your mod's own folder, before any other mod's\nlocal dir = phigrospp.dir()           -- your mod's folder, for anything else",
+     "text": "local sprite = image(\"logo.png\")      -- files are found next to the file naming them, as in mods/\nlocal util = require(\"util\")          -- util.lua of your mod's own folder\nlocal dir = phigrospp.dir()           -- your mod's folder, for anything else",
      "lang": "lua"
     },
     {
@@ -3153,28 +3207,34 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Once it's merged, phigros.tools follows the repository: a new release shows in the game and on "
+       "text": "Each release is reviewed before players get it. What was reviewed is written at the end of your mod's line, the release's tag and the hash of its files, and the game refuses anything else: until your next release is reviewed, the catalog keeps giving the one before. A release that isn't signed by your key is never listed either. The README isn't part of the review: a change to it shows within a quarter of an hour."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Only the reviewer writes a tag and a hash: a pull request which adds or changes one is refused. Names of files are in plain ASCII, and no two differ only by case, as phones take them for the same file."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "scripts/review.sh"
       },
       {
-       "link": "https://phigros.tools/mods",
-       "text": "phigros.tools/mods"
-      },
-      {
-       "text": " within a quarter of an hour, with no other pull request, or at once after "
+       "text": " does the review: for each mod with a new release, it shows what changed since the one reviewed, asks whether it's fine and writes the line. "
       },
       {
        "code": true,
-       "text": "curl -X POST https://phigros.tools/api/catalog"
+       "text": "scripts/registry.sh"
       },
       {
-       "text": " (the workflow of "
-      },
-      {
-       "code": true,
-       "text": "node mod.mjs new"
-      },
-      {
-       "text": " runs it). A release that isn't signed by your key is never listed, and the game refuses it too."
+       "text": " then publishes the catalog."
       }
      ]
     },
@@ -3225,7 +3285,7 @@
        ],
        [
         {
-         "text": "The latest release and its asset"
+         "text": "The reviewed release and its asset"
         }
        ]
       ],
@@ -3407,6 +3467,610 @@
       },
       {
        "text": " link. The player is warned that nobody reviewed the mod. Its release doesn't have to be signed, but once a signed one was installed, the next ones must be signed by the same key."
+      }
+     ]
+    }
+   ]
+  },
+  "samuelle": {
+   "title": "Samuelle",
+   "summary": "what a mod reaches, and how it asks for the internet",
+   "blocks": [
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Samuelle is the sandbox mods run in: a mod is someone else's code, so it can't do everything Phigros++ can. Mods installed from GitHub and mods of "
+      },
+      {
+       "code": true,
+       "text": "phigros++/mods/"
+      },
+      {
+       "text": " run the same way, with globals of their own that hold what this page lists. Phigros++'s own mods, part of the signed bundle, aren't in Samuelle."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "What a mod reaches"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Lua"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "table"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "math"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "utf8"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "coroutine"
+        },
+        {
+         "text": ", the time and date functions of "
+        },
+        {
+         "code": true,
+         "text": "os"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "debug.traceback"
+        },
+        {
+         "text": ". No "
+        },
+        {
+         "code": true,
+         "text": "io"
+        },
+        {
+         "text": ", no "
+        },
+        {
+         "code": true,
+         "text": "package"
+        },
+        {
+         "text": ", no "
+        },
+        {
+         "code": true,
+         "text": "__gc"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "getmetatable"
+        },
+        {
+         "text": " gives only the metatables of the mod, and "
+        },
+        {
+         "code": true,
+         "text": "load"
+        },
+        {
+         "text": " takes text only"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "The API"
+        }
+       ],
+       [
+        {
+         "text": "All of "
+        },
+        {
+         "link": "https://docs.phigros.tools/mod-api",
+         "text": "Mod API"
+        },
+        {
+         "text": " but what's marked \"Phigros++'s own mods only\""
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "The game"
+        }
+       ],
+       [
+        {
+         "text": "The classes of "
+        },
+        {
+         "link": "https://github.com/ggmolly/PhigrosPlusPlus/blob/main/phigrospp/samuelle/classes.txt",
+         "code": true,
+         "text": "classes.txt"
+        },
+        {
+         "text": ", through "
+        },
+        {
+         "code": true,
+         "text": "CS"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "il2cpp"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "hook"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "Files"
+        }
+       ],
+       [
+        {
+         "text": "Its own folder and "
+        },
+        {
+         "code": true,
+         "text": "phigros++/replays/"
+        },
+        {
+         "text": " to read, "
+        },
+        {
+         "code": true,
+         "text": "phigrospp.root"
+        },
+        {
+         "text": " to read and write"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "Internet, web pages"
+        }
+       ],
+       [
+        {
+         "text": "Nothing, unless its "
+        },
+        {
+         "code": true,
+         "text": "mod.json"
+        },
+        {
+         "text": " asks and the player accepts"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A mod never reaches the player's phigros.tools key, their save files, other mods, Android or iOS. It does see the screen as the player does, with what they type in a room's chat or a friend's name."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Tables are copied when they go from the API to a mod or back, so changing one after the call changes nothing on the other side: call "
+      },
+      {
+       "code": true,
+       "text": "songs()"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "playing()"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "stats()"
+      },
+      {
+       "text": " again to see what's new, and give "
+      },
+      {
+       "code": true,
+       "text": "ui.rows"
+      },
+      {
+       "text": " its list again when it changes. Tables with functions (a page, a carousel, a socket) and "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.replay.state()"
+      },
+      {
+       "text": " are to read only, and follow what Phigros++ does with them. "
+      },
+      {
+       "code": true,
+       "text": "coroutine.running()"
+      },
+      {
+       "text": " is nil in a coroutine the mod didn't make: wait with "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.wait"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Classes"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A class that isn't in "
+      },
+      {
+       "code": true,
+       "text": "classes.txt"
+      },
+      {
+       "text": ", or a member it refuses, is an error ending in \"or not for mods\". Classes under "
+      },
+      {
+       "code": true,
+       "text": "[game]"
+      },
+      {
+       "text": " give every member, private ones too, and any of their methods can be hooked. Those under "
+      },
+      {
+       "code": true,
+       "text": "[public]"
+      },
+      {
+       "text": ", Unity's and .NET's, give their public members, and only the methods with a "
+      },
+      {
+       "code": true,
+       "text": "+"
+      },
+      {
+       "text": " can be hooked. Members made of raw pointers are always refused."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A C# delegate of the game (a callback a hook is given, say) can't be called, and a struct holding an index native code follows, as "
+      },
+      {
+       "code": true,
+       "text": "GlobalKeyword"
+      },
+      {
+       "text": " does, can't be given: name a shader's keyword by its string."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "SongsItem"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "LevelStartInfo"
+      },
+      {
+       "text": " don't give the song's id, its levels nor their constants: "
+      },
+      {
+       "code": true,
+       "text": "songs()"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "playing()"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.selected()"
+      },
+      {
+       "text": " do."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "An enum takes a value it names only, and a method of fewer than four instructions, as most getters are, can't be hooked: hook what calls it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A chapter takes a code and song ids no other mod's nor Phigros++'s chapter has."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "If your mod needs a class that isn't there, open an issue naming it and what for: most are missing because nobody asked."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Permissions"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A "
+      },
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": " at the root of "
+      },
+      {
+       "code": true,
+       "text": "mod.zip"
+      },
+      {
+       "text": ", next to "
+      },
+      {
+       "code": true,
+       "text": "init.lua"
+      },
+      {
+       "text": ", asks for the rest:"
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "{\n  \"permissions\": {\n    \"network\": { \"hosts\": [\"api.example.com\"], \"why\": \"Shows the difficulty votes of each song\" },\n    \"links\": { \"why\": \"Opens the guide of a song\" }\n  }\n}",
+     "lang": "json"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Permission"
+        }
+       ],
+       [
+        {
+         "text": "Gives"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "network"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "phigrospp.fetch"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "phigrospp.socket"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "chapter{ url = }"
+        },
+        {
+         "text": " to these exact hosts, over HTTPS and without following redirects"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "links"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "phigrospp.open"
+        },
+        {
+         "text": ", which opens a page in the browser"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The player sees each host and your reason, up to 120 characters, before the mod is installed, and refuses all of it or none. An update only asks again when it wants something new, and refusing keeps the version they have. A single "
+      },
+      {
+       "code": true,
+       "text": "mod.lua"
+      },
+      {
+       "text": " has no "
+      },
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": ", so it gets no permission. A mod you push to "
+      },
+      {
+       "code": true,
+       "text": "phigros++/mods/"
+      },
+      {
+       "text": " gets what its "
+      },
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": " asks without a question."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Turning mods off"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The Mods tab disables or uninstalls a mod. When one keeps the player from reaching it, or stops the game after it started, the link "
+      },
+      {
+       "code": true,
+       "text": "phigrospp://mods/off"
+      },
+      {
+       "text": " opens the game with every installed mod off. When the game stops three times in a row within 30 seconds of its start, the next one runs without them."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Dialogs kept from mods"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Some dialogs of Phigros++ show a secret (the 16 words, a code to sign in, a room's password) or ask for what a mod can't choose (installing one, signing out, replacing the save). They look like the game's but are drawn by Android or iOS over it, where a mod can't read, cover or tap anything. Their yes takes a tap after a second, and every mod is paused until they're gone: events, hooks and timers don't run, reaching the game is an error, and a function of the API that was waiting gives its answer after."
       }
      ]
     }
@@ -3695,6 +4359,56 @@
         }
        ]
       ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "What "
+      },
+      {
+       "code": true,
+       "text": "make push"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "make push-core"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "node scripts/mod.mjs eval"
+      },
+      {
+       "text": " send runs with Phigros++'s own rights, so the game only takes it on a developer's device. They say it is one through adb ("
+      },
+      {
+       "code": true,
+       "text": "setprop debug.phigrospp.dev 1"
+      },
+      {
+       "text": "), which no app can do, until the device restarts or "
+      },
+      {
+       "code": true,
+       "text": "make reset"
+      },
+      {
+       "text": ". On iOS, an IPA made by "
+      },
+      {
+       "code": true,
+       "text": "make ipa"
+      },
+      {
+       "text": " is a developer's and one patched by phigros.tools never is."
+      }
      ]
     },
     {
@@ -4546,7 +5260,14 @@
        "text": "~/.config/phigrospp/catalog.key"
       },
       {
-       "text": " and sends it to phigros.tools, its first line the time it was published: the game keeps the newest one it saw and refuses an older one. phigros.tools only serves it, along with a listing the game doesn't trust: a mod is shown when the signed registry names it, and installed when its release is signed by its author's key of the registry. A mod installed from a link has no such check, and says so."
+       "text": " and sends it to phigros.tools, its first line the time it was published: the game keeps the newest one it saw and refuses an older one. phigros.tools only serves it, along with a listing the game doesn't trust: a mod is shown when the signed registry names it, and installed when its release is signed by its author's key of the registry. A mod installed from a link has no such check, and says so. Both run in a "
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -4612,28 +5333,35 @@
        "text": "phigros++/bundle"
       },
       {
-       "text": ", its Ed25519 signature first. The native side runs it only when the signature is the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one runs. The signature protects the download: a tampered release file, a hijacked mirror or someone who can upload release files but has no key can't run code on players' devices. What's already in "
+       "text": ", its Ed25519 signature first. The native side runs it only when the signature is the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one runs. The signature protects the download: a tampered release file, a hijacked mirror or someone who can upload release files but has no key can't run code on players' devices. The Lua a developer sends ("
       },
       {
        "code": true,
-       "text": "phigros++/"
+       "text": "phigros++/core/"
       },
       {
-       "text": " ("
-      },
-      {
-       "code": true,
-       "text": "mods/"
-      },
-      {
-       "text": ", "
+       "text": ", copies in "
       },
       {
        "code": true,
-       "text": "core/"
+       "text": "phigros++/mods/"
       },
       {
-       "text": ") is trusted as before, since anything that can write there could add a mod."
+       "text": " of the bundle's own mods, "
+      },
+      {
+       "code": true,
+       "text": "mod.mjs eval"
+      },
+      {
+       "text": ") runs as the bundle does, on a developer's device only ("
+      },
+      {
+       "link": "https://docs.phigros.tools/development",
+       "text": "Development"
+      },
+      {
+       "text": "): elsewhere those files are ignored."
       }
      ]
     },
@@ -9902,7 +10630,7 @@
   },
   "mod-api": {
    "title": "Mod API",
-   "summary": "A mod is mods/<name>.lua or mods/<name>/init.lua, run in name order. Names starting with _ are skipped. Mods are loaded with require, so a mod can require(\"other\") and get what it returns. A mod installed from GitHub (Publishing a mod) is a folder too, in installed/<owner>/<name>/, and runs before them. In a folder mod, require(\"util\") runs the util.lua (or util/init.lua) of its own folder first, once.",
+   "summary": "A mod is mods/<name>.lua or mods/<name>/init.lua, run in name order. Names starting with _ are skipped. A mod installed from GitHub (Publishing a mod) is a folder too, in installed/<owner>/<name>/, and runs before them. In a folder mod, require(\"util\") runs the util.lua (or util/init.lua) of its own folder, once.",
    "blocks": [
     {
      "kind": "text",
@@ -9929,21 +10657,7 @@
        "text": "_"
       },
       {
-       "text": " are skipped. Mods are loaded with "
-      },
-      {
-       "code": true,
-       "text": "require"
-      },
-      {
-       "text": ", so a mod can "
-      },
-      {
-       "code": true,
-       "text": "require(\"other\")"
-      },
-      {
-       "text": " and get what it returns. A mod installed from GitHub ("
+       "text": " are skipped. A mod installed from GitHub ("
       },
       {
        "link": "https://docs.phigros.tools/publishing-a-mod",
@@ -9978,7 +10692,22 @@
        "text": "util/init.lua"
       },
       {
-       "text": ") of its own folder first, once."
+       "text": ") of its own folder, once."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Mods run in a sandbox, "
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": ": each has its own globals, and what's marked \"Phigros++'s own mods only\" here is nil for the others."
       }
      ]
     },
@@ -10127,7 +10856,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Every class of the game and of Unity, by full name: "
+       "text": "The classes of the game and of Unity by full name, "
       },
       {
        "code": true,
@@ -10141,7 +10870,15 @@
        "text": "CS.ScoreControl"
       },
       {
-       "text": "."
+       "text": ": those of "
+      },
+      {
+       "link": "https://github.com/ggmolly/PhigrosPlusPlus/blob/main/phigrospp/samuelle/classes.txt",
+       "code": true,
+       "text": "classes.txt"
+      },
+      {
+       "text": ", the others are errors."
       }
      ]
     },
@@ -12514,21 +13251,21 @@
        "text": "installed/<owner>/<name>/"
       },
       {
-       "text": ", "
+       "text": " or "
       },
       {
        "code": true,
        "text": "mods/<name>/"
       },
       {
-       "text": ", or "
+       "text": ", which a single file "
       },
       {
        "code": true,
-       "text": "mods/"
+       "text": "mods/<name>.lua"
       },
       {
-       "text": " for a single file."
+       "text": " can have too."
       }
      ]
     },
@@ -12563,20 +13300,27 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A whole file. "
+       "text": "A whole file of the mod's folder, of "
       },
       {
        "code": true,
-       "text": "bundle/<path>"
+       "text": "phigrospp.root"
       },
       {
-       "text": " reads a file of the bundle."
+       "text": " or of "
+      },
+      {
+       "code": true,
+       "text": "phigros++/replays/"
+      },
+      {
+       "text": ". A path that isn't absolute is from the mod's folder, here and in the functions below."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local text = phigrospp.read(phigrospp.root .. \"/my-mod.json\")\nlocal words = phigrospp.read(\"bundle/words.txt\") -- a file of the bundle",
+     "text": "local text = phigrospp.read(phigrospp.root .. \"/scores.json\")\nlocal notes = phigrospp.read(\"notes.txt\")",
      "lang": "lua"
     },
     {
@@ -12866,13 +13610,20 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Writes a whole file, through a temporary one so a crash never leaves half of it."
+       "text": "Writes a whole file under "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.root"
+      },
+      {
+       "text": ", through a temporary one so a crash never leaves half of it. Folders of its path that don't exist are made."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "phigrospp.write(phigrospp.root .. \"/my-mod.json\", phigrospp.json.encode({ plays = 3 }))",
+     "text": "phigrospp.write(phigrospp.root .. \"/scores.json\", phigrospp.json.encode({ plays = 3 }))",
      "lang": "lua"
     },
     {
@@ -12929,6 +13680,205 @@
      "spans": [
       {
        "code": true,
+       "text": "phigrospp.exists(path)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Whether a file or a folder is there."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local file = phigrospp.root .. \"/scores.json\"\nlocal scores = phigrospp.exists(file) and phigrospp.json.decode(phigrospp.read(file)) or {}",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "path"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "boolean"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.list(path)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The names of the files and folders in a folder, sorted."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "for _, name in ipairs(phigrospp.list(phigrospp.root)) do print(name) end --> scores.json",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "path"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string[]"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.remove(path)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Deletes a file, or a folder with all it holds, under "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.root"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.remove(phigrospp.root .. \"/scores.json\")",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "path"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "phigrospp.root"
       }
      ]
@@ -12946,7 +13896,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The phigros++ folder, where mods keep their files."
+       "text": "The mod's own folder to write in, "
+      },
+      {
+       "code": true,
+       "text": "phigros++/data/<owner>/<name>"
+      },
+      {
+       "text": " once installed, which updates keep."
       }
      ]
     },
@@ -12964,7 +13921,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The app's own folder, which no other app can read."
+       "text": "The app's own folder, which no other app can read. Phigros++'s own mods only."
       }
      ]
     },
@@ -15444,7 +16401,7 @@
     },
     {
      "kind": "code",
-     "text": "local search = view.field(root, { view.left, 900 }, { 600, 76 }, {\n  hint = \"Search a song\",\n  done = function(text) toast(\"Looking for \" .. text) end,\n})\nprint(search.text) -- what's in it now",
+     "text": "view.field(root, { view.left, 900 }, { 600, 76 }, {\n  hint = \"Search a song\",\n  done = function(text) toast(\"Looking for \" .. text) end,\n})",
      "lang": "lua"
     },
     {
@@ -15536,7 +16493,18 @@
        "text": "Unity"
       },
       {
-       "text": " (field): a UnityEngine.UI.InputField"
+       "text": " (field): its "
+      },
+      {
+       "code": true,
+       "text": "transform"
+      },
+      {
+       "text": " places it, its text is only told to "
+      },
+      {
+       "code": true,
+       "text": "done"
       }
      ]
     },
@@ -18672,20 +19640,20 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A text box from the middle of its left side: the keyboard opens when it's tapped. Returns its InputField, whose "
+       "text": "A text box from the middle of its left side: the keyboard opens when it's tapped, and "
       },
       {
        "code": true,
-       "text": "text"
+       "text": "done"
       },
       {
-       "text": " is what's in it."
+       "text": " gets the text once it's closed. A mod can't read a text box otherwise, as the player types in those of Phigros++ and of other mods too."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local field = ui.field(parent, \"my-name\", font, { 100, 600 }, { 500, 76 }, {\n  hint = \"Your name\",\n  limit = 20,\n  done = function(text) toast(\"Hello \" .. text) end,\n})\nfield.text = \"Molly\"",
+     "text": "ui.field(parent, \"my-name\", font, { 100, 600 }, { 500, 76 }, {\n  hint = \"Your name\",\n  value = \"Molly\",\n  limit = 20,\n  done = function(text) toast(\"Hello \" .. text) end,\n})",
      "lang": "lua"
     },
     {
@@ -18807,7 +19775,18 @@
        "text": "Unity"
       },
       {
-       "text": " (field): a UnityEngine.UI.InputField"
+       "text": " (field): its "
+      },
+      {
+       "code": true,
+       "text": "transform"
+      },
+      {
+       "text": " places it, its text is only told to "
+      },
+      {
+       "code": true,
+       "text": "done"
       }
      ]
     },
@@ -20911,7 +21890,7 @@
      "spans": [
       {
        "code": true,
-       "text": "ui.video(parent, name, pos, size, url, poster?, pivot?)"
+       "text": "ui.video(parent, name, pos, size, path, poster?, pivot?)"
       }
      ]
     },
@@ -20919,20 +21898,27 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A RawImage looping a video of a url or a file without sound, showing "
+       "text": "A RawImage looping a video file without sound, showing "
       },
       {
        "code": true,
        "text": "poster"
       },
       {
-       "text": " (a Texture) until it plays."
+       "text": " (a Texture) until it plays. One of a site is downloaded with "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.fetch"
+      },
+      {
+       "text": " first."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "ui.video(parent, \"my-clip\", { 0, 0 }, { 640, 360 }, \"https://phigros.tools/catalog/clip.mp4\")",
+     "text": "ui.video(parent, \"my-clip\", { 0, 0 }, { 640, 360 }, phigrospp.dir() .. \"clip.mp4\")",
      "lang": "lua"
     },
     {
@@ -21015,7 +22001,7 @@
        [
         {
          "code": true,
-         "text": "url"
+         "text": "path"
         }
        ],
        [
@@ -21784,13 +22770,13 @@
        "text": "ui.tappable"
       },
       {
-       "text": " does for a graphic: in a coroutine, so it can wait for a dialog, and not again while it waits."
+       "text": " does for a graphic: in a coroutine, so it can wait for a dialog, and not again while it waits. A button Phigros++ already uses, as the player's bar, is refused."
       }
      ]
     },
     {
      "kind": "code",
-     "text": "local bar = CS.UnityEngine.Object.FindObjectOfType(CS.PlayerBarControl)\nphigrospp.click(bar:GetComponent(CS.UnityEngine.UI.Button), function() toast(\"Hi\") end)",
+     "text": "local result = CS.UnityEngine.Object.FindObjectOfType(CS.LevelOverControl)\nphigrospp.click(result.retryButton, function() toast(\"Again!\") end)",
      "lang": "lua"
     },
     {
@@ -22073,21 +23059,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Shows a status on the player's Discord profile, through the Discord app of the device (on iOS through their account, once linked with "
+       "text": "Phigros++'s own mods only. Shows a status on the player's Discord profile, through the Discord app of the device (on iOS through their account, once linked with "
       },
       {
        "code": true,
        "text": "phigrospp.discordAccount"
       },
       {
-       "text": "), nil clears it. Discord takes 5 every 20 seconds: the built-in Discord status ("
-      },
-      {
-       "code": true,
-       "text": "mods/presence.lua"
-      },
-      {
-       "text": ") already sends one, so a mod only calls this to show something else. Times are Unix seconds: from "
+       "text": "), nil clears it. Discord takes 5 every 20 seconds. Times are Unix seconds: from "
       },
       {
        "code": true,
@@ -22201,7 +23180,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Whether "
+       "text": "Phigros++'s own mods only. Whether "
       },
       {
        "code": true,
@@ -22235,7 +23214,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "On iOS, where Discord shows the status only through the player's account: whether it's linked, or with true asks the player in the Discord app to link it, with false unlinks it. The built-in Discord status has its button. nil on Android, which needs no account, and without Discord's SDK."
+       "text": "Phigros++'s own mods only. On iOS, where Discord shows the status only through the player's account: whether it's linked, or with true asks the player in the Discord app to link it, with false unlinks it. The built-in Discord status has its button. nil on Android, which needs no account, and without Discord's SDK."
       }
      ]
     },
@@ -22531,7 +23510,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Seconds each mod's handlers and hooks took since load, by mod name."
+       "text": "Phigros++'s own mods only. Seconds each mod's handlers and hooks took since load, by mod name."
       }
      ]
     },
@@ -22646,7 +23625,7 @@
   },
   "mod-api/network": {
    "title": "Network",
-   "summary": "An HTTP request, timeout in seconds (30, 0 for none, for big files). status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead.",
+   "summary": "An HTTPS request to a host the mod's mod.json asks for (Samuelle), timeout in seconds (30, 0 for none, for big files). Redirects aren't followed. status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead.",
    "blocks": [
     {
      "kind": "heading",
@@ -22662,14 +23641,28 @@
      "kind": "text",
      "spans": [
       {
-       "text": "An HTTP request, "
+       "text": "An HTTPS request to a host the mod's "
+      },
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": " asks for ("
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": "), "
       },
       {
        "code": true,
        "text": "timeout"
       },
       {
-       "text": " in seconds (30, 0 for none, for big files). "
+       "text": " in seconds (30, 0 for none, for big files). Redirects aren't followed. "
       },
       {
        "code": true,
@@ -22703,7 +23696,7 @@
     },
     {
      "kind": "code",
-     "text": "phigrospp.fetch(\"GET\", \"https://phigros.tools/api/releases\", nil, function(status, body)\n  if status ~= 200 then return toast(\"Offline\") end\n  print(phigrospp.json.decode(body).version) --> 0.3.0-beta.17\nend)\nbutton(\"Check\", function()\n  local status, body = phigrospp.fetch(\"GET\", \"https://phigros.tools/api/releases\")\n  toast(status == 200 and phigrospp.json.decode(body).version or \"Offline\")\nend)",
+     "text": "phigrospp.fetch(\"GET\", \"https://api.example.com/songs\", nil, function(status, body)\n  if status ~= 200 then return toast(\"Offline\") end\n  print(#phigrospp.json.decode(body)) --> 211\nend)\nbutton(\"Check\", function()\n  local status = phigrospp.fetch(\"GET\", \"https://api.example.com/songs\")\n  toast(status == 200 and \"Online\" or \"Offline\")\nend)",
      "lang": "lua"
     },
     {
@@ -22810,14 +23803,7 @@
        "text": "UnityWebRequest\\|integer, string?"
       },
       {
-       "text": ": the request, "
-      },
-      {
-       "code": true,
-       "text": ":Abort()"
-      },
-      {
-       "text": " cancels it. without "
+       "text": ": without "
       },
       {
        "code": true,
@@ -22834,6 +23820,83 @@
      "spans": [
       {
        "code": true,
+       "text": "phigrospp.open(url)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Opens an "
+      },
+      {
+       "code": true,
+       "text": "https://"
+      },
+      {
+       "text": " page in the browser, once the mod's "
+      },
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": " asked for links ("
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": ")."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "button(\"Guide\", function() phigrospp.open(\"https://example.com/guide\") end)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "url"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "phigrospp.request(method, path, body?, done?)"
       }
      ]
@@ -22841,6 +23904,9 @@
     {
      "kind": "text",
      "spans": [
+      {
+       "text": "Phigros++'s own mods only. "
+      },
       {
        "code": true,
        "text": "phigrospp.fetch"
@@ -22965,6 +24031,9 @@
     {
      "kind": "text",
      "spans": [
+      {
+       "text": "Phigros++'s own mods only. "
+      },
       {
        "code": true,
        "text": "phigrospp.request"
@@ -23253,7 +24322,21 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A WebSocket carrying texts, and bytes as binary messages."
+       "text": "A WebSocket ("
+      },
+      {
+       "code": true,
+       "text": "wss://"
+      },
+      {
+       "text": ") to a host the mod's "
+      },
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": " asks for, carrying texts, and bytes as binary messages."
       }
      ]
     },
@@ -23336,7 +24419,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A socket of phigros.tools signed in with the player's key ("
+       "text": "Phigros++'s own mods only. A socket of phigros.tools signed in with the player's key ("
       },
       {
        "code": true,
@@ -28263,14 +29346,14 @@
        "text": "{ url =, key = }"
       },
       {
-       "text": ". Paths are next to the mod unless absolute. A song's "
+       "text": ". Paths are in the mod's folder. A song's "
       },
       {
        "code": true,
        "text": "id"
       },
       {
-       "text": " stays the same when its title changes. A "
+       "text": " stays the same when its title changes, and isn't one of the game's. A "
       },
       {
        "code": true,
@@ -28424,7 +29507,7 @@
     },
     {
      "kind": "code",
-     "text": "chapter{\n  code = \"MyPack\", title = \"My pack\", cover = \"cover.jpg\",\n  songs = {\n    { folder = \"song\", title = \"Song\", artist = \"Composer\", illustrator = \"Cover artist\",\n      levels = { IN = { difficulty = 13.8, charter = \"Me\" } } },\n  },\n}\nchapter{ code = \"Drafts\", title = \"Drafts\", cover = \"/sdcard/cover.jpg\", private = true, songs = {\n  { id = \"draft-1\", folder = \"/sdcard/draft\", title = \"Draft\", artist = \"Me\", illustrator = \"Me\",\n    levels = { EZ = { difficulty = 1, charter = \"Me\" } } } } }\nchapter{ url = \"https://example.com/mypack/index.json\", key = \"<hex ed25519 public key>\" }\nchapter{ code = \"Inbox\", title = \"Inbox\", cover = \"cover.jpg\", songs = {}, empty = function()\n  toast(\"Nothing downloaded yet\")\nend }",
+     "text": "chapter{\n  code = \"MyPack\", title = \"My pack\", cover = \"cover.jpg\",\n  songs = {\n    { folder = \"song\", title = \"Song\", artist = \"Composer\", illustrator = \"Cover artist\",\n      levels = { IN = { difficulty = 13.8, charter = \"Me\" } } },\n  },\n}\nchapter{ code = \"Drafts\", title = \"Drafts\", cover = \"cover.jpg\", private = true, songs = {\n  { id = \"draft-1\", folder = \"draft\", title = \"Draft\", artist = \"Me\", illustrator = \"Me\",\n    levels = { EZ = { difficulty = 1, charter = \"Me\" } } } } }\nchapter{ url = \"https://example.com/mypack/index.json\", key = \"<hex ed25519 public key>\" }\nchapter{ code = \"Inbox\", title = \"Inbox\", cover = \"cover.jpg\", songs = {}, empty = function()\n  toast(\"Nothing downloaded yet\")\nend }",
      "lang": "lua"
     },
     {
@@ -28585,7 +29668,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Sends the chart of a chapter with "
+       "text": "Phigros++'s own mods only. Sends the chart of a chapter with "
       },
       {
        "code": true,
@@ -28798,7 +29881,7 @@
        "text": "phigrospp.charts.has"
       },
       {
-       "text": ", after the mods that can get a missing file or update an outdated one tried to: Fan charts asks the player, then downloads the chart from its site. From a coroutine."
+       "text": ", after the mods that can get a missing file or update an outdated one tried to: Fan charts asks the player, then downloads the chart from its site. From a coroutine. Phigros++'s own mods only."
       }
      ]
     },
@@ -29041,7 +30124,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Takes away a chapter "
+       "text": "Phigros++'s own mods only. Takes away a chapter "
       },
       {
        "code": true,
@@ -30379,7 +31462,7 @@
     },
     {
      "kind": "code",
-     "text": "print(il2cpp.unbytes(CS.System.Text.Encoding.UTF8:GetBytes(\"hi!\"))) --> hi!",
+     "text": "print(il2cpp.unbytes(il2cpp.bytes(\"hi!\"))) --> hi!",
      "lang": "lua"
     },
     {
