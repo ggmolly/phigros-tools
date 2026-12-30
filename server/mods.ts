@@ -12,8 +12,8 @@ import { announce } from "./queue";
 import { parse } from "./readme";
 
 // follows the mods of the signed registry.txt on GitHub into index.json and <repo>/readme.json
-// the game trusts the registry and the authors' signatures, never this listing
-const ASSET_CAP = 32 * 1024 * 1024; // as the game refuses bigger ones
+// the game trusts the registry's reviewed releases and the authors' signatures, never this listing
+const [ASSET_CAP, UNPACKED_CAP] = [32 * 1024 * 1024, 64 * 1024 * 1024]; // as the game refuses bigger ones
 const MEDIA_CAP = 64 * 1024 * 1024;
 const DOMAIN = "phigros++ mod v1\0"; // what mod/scripts/mod.mjs signs under
 const AGENT = "phigros.tools";
@@ -81,28 +81,57 @@ export async function download(url: string, cap: number) {
   };
 }
 
+// a release reviewed for the catalog (mod/scripts/review.sh), the hash of its files in hex
+interface Reviewed {
+  repo: string;
+  version: string;
+  hash: string;
+}
+
 function registry() {
   const authors = new Map<string, Buffer>();
-  const repos: string[] = [];
+  const reviewed: Reviewed[] = [];
   const file = `${MODS_DIR}/registry.txt`;
   for (const line of existsSync(file) ? readFileSync(file, "utf8").split("\n") : []) {
     const [author, key] = line.split(":");
     if (key) authors.set(author!, Buffer.from(key, "hex"));
-    else if (line.includes("/")) repos.push(line);
+    else if (line.includes("/")) {
+      const [repo, version, hash] = line.split(" ");
+      reviewed.push({ repo: repo!, version: version!, hash: hash! });
+    }
   }
-  return { authors, repos };
+  return { authors, reviewed };
+}
+
+const sha512 = (data: Uint8Array | string) => createHash("sha512").update(data);
+
+// the files of an asset, without the folder holding them all when there's one, as the game installs them
+function unpack(file: string, data: Uint8Array): [path: string, data: Uint8Array][] {
+  if (file === "mod.lua") return [["init.lua", data]];
+  let size = 0;
+  const files = unzipSync(data, {
+    filter: ({ name, originalSize }) => {
+      size += originalSize;
+      return !name.endsWith("/") && size <= UNPACKED_CAP;
+    },
+  });
+  return Object.entries(files).map(([path, content]) => [
+    files["init.lua"] ? path : path.slice(path.indexOf("/") + 1),
+    content,
+  ]);
+}
+
+// the hash a review names, of what sha512sum says of each file (mod/scripts/review.sh)
+function digest(files: [path: string, data: Uint8Array][]) {
+  const lines = files
+    .toSorted(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)))
+    .map(([path, data]) => `${sha512(data).digest("hex")}  ${path}\n`);
+  return sha512(lines.join("")).digest("hex");
 }
 
 // null when a hook() call isn't written with a literal class and method name
-function hooksOf(file: string, data: Uint8Array): string[] | null {
-  const sources =
-    file === "mod.lua"
-      ? [data]
-      : Object.values(
-          unzipSync(data, {
-            filter: (entry) => entry.name.endsWith(".lua") && entry.originalSize < ASSET_CAP,
-          }),
-        );
+function hooksOf(files: [path: string, data: Uint8Array][]): string[] | null {
+  const sources = files.filter(([path]) => path.endsWith(".lua")).map(([, data]) => data);
   const hooks = new Set<string>();
   for (const source of sources.map((lua) => strFromU8(lua))) {
     const read = [...source.matchAll(/\bhook\s*\(\s*([\w.]+)\s*,\s*"(\w+)"/g)];
@@ -112,27 +141,29 @@ function hooksOf(file: string, data: Uint8Array): string[] | null {
   return [...hooks].sort();
 }
 
-// an asset its author didn't sign for this repo and tag is never listed
-async function release(repo: string, key: Buffer, { tag_name: tag, assets }: Release) {
+// an asset which isn't the one reviewed, or its author didn't sign for this repo and tag, is never listed
+async function release({ repo, version, hash }: Reviewed, key: Buffer, { assets }: Release) {
   const asset =
     assets.find(({ name }) => name === "mod.zip") ?? assets.find(({ name }) => name === "mod.lua");
   const sig = assets.find(({ name }) => name === `${asset?.name}.sig`);
-  if (!asset || !sig) throw new Error("its latest release has no mod.zip or mod.lua with its .sig");
+  if (!asset || !sig) throw new Error("its release has no mod.zip or mod.lua with its .sig");
   const [{ data }, { data: signed }] = await Promise.all([
     download(asset.browser_download_url, ASSET_CAP),
     download(sig.browser_download_url, 96),
   ]);
+  const files = unpack(asset.name, data);
+  if (digest(files) !== hash) throw new Error("its release isn't the one reviewed");
   const message = Buffer.concat([
-    Buffer.from(`${DOMAIN}${repo}\0${tag}\0`),
-    createHash("sha512").update(data).digest(),
+    Buffer.from(`${DOMAIN}${repo}\0${version}\0`),
+    sha512(data).digest(),
   ]);
   if (
     signed.length !== 96 ||
     !key.equals(signed.subarray(0, 32)) ||
     !verifySignature(key, message, signed.subarray(32))
   )
-    throw new Error("its latest release isn't signed by its author's key");
-  return { file: asset.name as Mod["file"], size: data.length, hooks: hooksOf(asset.name, data) };
+    throw new Error("its release isn't signed by its author's key");
+  return { file: asset.name as Mod["file"], size: data.length, hooks: hooksOf(files) };
 }
 
 // a poster, plus a short muted clip for a video or GIF. nothing without ffmpeg
@@ -206,13 +237,14 @@ const textOf = (block: Block) =>
   "spans" in block ? block.spans.map((span) => span.text).join("") : "";
 
 // the asset is only fetched again for a new tag
-async function refresh(repo: string, key: Buffer, old?: Mod): Promise<Mod> {
-  const [info, latest, readme] = await Promise.all([
+async function refresh(reviewed: Reviewed, key: Buffer, old?: Mod): Promise<Mod> {
+  const { repo, version } = reviewed;
+  const [info, current, readme] = await Promise.all([
     github(repo).then((body) => JSON.parse(body) as Repo),
-    github(`${repo}/releases/latest`).then((body) => JSON.parse(body) as Release),
+    github(`${repo}/releases/tags/${version}`).then((body) => JSON.parse(body) as Release),
     github(`${repo}/readme`, "application/vnd.github.raw+json"),
   ]);
-  const asset = latest.tag_name === old?.version ? old : await release(repo, key, latest);
+  const asset = version === old?.version ? old : await release(reviewed, key, current);
   const blocks = await document(repo, readme, info.default_branch);
   // the README's title when it has one (a repository's name is rarely how its mod is called), and its text up to
   // its next heading
@@ -227,11 +259,11 @@ async function refresh(repo: string, key: Buffer, old?: Mod): Promise<Mod> {
     name: (title && textOf(first)) || info.name,
     author: info.owner.login,
     description: intro.join("\n\n").slice(0, 600) || (info.description ?? ""),
-    version: latest.tag_name,
+    version,
     file: asset.file,
     size: asset.size,
     stars: info.stargazers_count,
-    updated: latest.published_at,
+    updated: current.published_at,
     poster: shown?.poster,
     clip: shown?.clip,
     hooks: asset.hooks,
@@ -252,14 +284,15 @@ export function listedMods(): Mod[] {
 
 // a mod that can't be read keeps what was known of it, a new one stays unlisted
 export async function refreshMods() {
-  const { authors, repos } = registry();
+  const { authors, reviewed } = registry();
   const old = listedMods();
   const mods: Mod[] = [];
   changed = false;
-  for (const repo of repos) {
+  for (const mod of reviewed) {
+    const { repo } = mod;
     const known = old.find((mod) => mod.repo === repo);
     try {
-      mods.push(await refresh(repo, authors.get(repo.split("/")[0]!)!, known));
+      mods.push(await refresh(mod, authors.get(repo.split("/")[0]!)!, known));
     } catch (error) {
       log.warn("mods.refresh.failed", { repo, error });
       if (known) mods.push(known);

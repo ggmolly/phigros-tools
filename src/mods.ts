@@ -44,7 +44,7 @@ export interface Mod {
   name: string;
   author: string;
   description: string;
-  // tag of the latest signed release, whose asset is `file`
+  // tag of the reviewed release, whose asset is `file`
   version: string;
   file: "mod.zip" | "mod.lua";
   size: number;
