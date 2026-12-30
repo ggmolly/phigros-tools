@@ -1,5 +1,1958 @@
 [
  {
+  "slug": "jailbreak-and-sandbox",
+  "title": "Jailbreak support, less memory and safer mods",
+  "date": "2026-12-30",
+  "phigrospp": "1.13.0",
+  "installer": true,
+  "summary": "Phigros++ 1.13.0 installs right on a jailbroken iPhone or iPad, and its own code takes half the memory it did. Every mod now runs in a sandbox, where your phigros.tools key and your files are out of its reach.",
+  "shown": {
+   "poster": "5b7b89cecb9f.jpg",
+   "small": "5b7b89cecb9f-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ 1.13.0 installs right on a jailbroken iPhone or iPad, and its own code takes half the memory it did. Every mod now runs in a sandbox, where your phigros.tools key and your files are out of its reach."
+     }
+    ]
+   },
+   {
+    "poster": "5b7b89cecb9f.jpg",
+    "small": "5b7b89cecb9f-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "An installer for jailbroken iPhones and iPads"
+     }
+    ]
+   },
+   {
+    "poster": "8ba1a5a40367.jpg",
+    "small": "8ba1a5a40367-704.jpg",
+    "width": 1280,
+    "height": 960,
+    "kind": "media",
+    "src": "installer.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ now installs from Sileo or Zebra. Its installer makes Phigros++ from the Phigros you have, right on the device, so there's no computer to plug in, no IPA to prepare and nothing to sign again every week."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "1.",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On the device, open "
+     },
+     {
+      "link": "https://apt.phigros.tools/",
+      "text": "apt.phigros.tools"
+     },
+     {
+      "text": " and tap "
+     },
+     {
+      "bold": true,
+      "text": "Add to Sileo"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Add to Zebra"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "2.",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Install the "
+     },
+     {
+      "bold": true,
+      "text": "Phigros++ Installer"
+     },
+     {
+      "text": " package."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "3.",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Open "
+     },
+     {
+      "bold": true,
+      "text": "Phi++ Installer"
+     },
+     {
+      "text": " on the home screen and tap "
+     },
+     {
+      "bold": true,
+      "text": "Install Phigros++"
+     },
+     {
+      "text": ". The button then becomes "
+     },
+     {
+      "bold": true,
+      "text": "Open Phigros++"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "What it needs:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "an iPhone or iPad with iOS or iPadOS 15 or later, and a rootless jailbreak such as Dopamine"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros 4.0.3, 4.0.4, 4.0.5 or 4.2.0"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "about 3 GB of free space, for a second copy of the game"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "What it does:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros++ is an app of its own next to Phigros, whose game and save stay as they are."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Copy my save"
+     },
+     {
+      "text": ", new on these devices, brings your records, unlocks and settings over from Phigros. It's on the welcome of an empty save, and behind "
+     },
+     {
+      "bold": true,
+      "text": "Bring my save over"
+     },
+     {
+      "text": " on the Profile page of the settings."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Stable"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Beta"
+     },
+     {
+      "text": " pick which releases it follows, and you can go back from one to the other."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Every release is checked against the release key of Phigros++ before it's used. The package carries one, for when GitHub can't be reached."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When Phigros is updated, or Phigros++ needs a new app, the button reads "
+     },
+     {
+      "bold": true,
+      "text": "Update Phigros++"
+     },
+     {
+      "text": " and your data stays. The other updates come inside the game, as everywhere else."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Your mods and charts are in the "
+     },
+     {
+      "code": true,
+      "text": "phigros++"
+     },
+     {
+      "text": " folder of the Files app."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Removing the package removes Phigros++ too, and leaves Phigros."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Discord status"
+     },
+     {
+      "text": " works there too: link your account in the settings. The installer is brand new and was only tried on an iPad with iPadOS 18.6 and Dopamine so far: if it fails on yours, send us a screenshot of its "
+     },
+     {
+      "bold": true,
+      "text": "Details"
+     },
+     {
+      "text": " on Discord."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Without a jailbreak nothing changes: "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "phigros.tools"
+     },
+     {
+      "text": " patches the game in your browser."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Half the memory"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Phigros++ used to read the full description of every part of the game it touched, and keep it. It now looks up only what it uses, when it uses it. Measured on an iPad 7, in the same song, against 1.12.2:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Memory in the menus"
+     },
+     {
+      "text": ": 14.0 MB before, 6.6 MB now."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Memory at its highest during the song"
+     },
+     {
+      "text": ": 17.8 MB before, 9.7 MB now."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Time taken from each frame of the song"
+     },
+     {
+      "text": ": 0.71 ms before, 0.44 ms now."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "A Pixel 8a gives about the same memory, 6.7 MB in the menus and 10.2 MB during the song. With the nine mods of the catalog on at once, it's 7.6 MB and 13.3 MB. The time per frame didn't change on Android."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "This is the memory of Phigros++ and its mods, not of the whole game. It helps most on the devices that have little of it."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "A sandbox for every mod"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Until now a mod could do everything Phigros++ does, reading the key of your phigros.tools profile included. Mods now run in a sandbox named "
+     },
+     {
+      "bold": true,
+      "text": "Samuelle"
+     },
+     {
+      "text": ", which only gives them what a mod needs."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "It holds the mods of the "
+     },
+     {
+      "link": "https://phigros.tools/mods",
+      "text": "catalog"
+     },
+     {
+      "text": ", those you install from GitHub and those you put in "
+     },
+     {
+      "code": true,
+      "text": "phigros++/mods/"
+     },
+     {
+      "text": " yourself. Rooms, friends, the editor and the rest of Phigros++ come in its signed release and stay out of it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A mod can't reach your profile's key or your 16 words, change your name or self-introduction, nor touch the files of other mods."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Of Android or iOS, it only gets the share sheet, the file picker, where you pick the file yourself, and what your device is."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "It reads its own folder and your replays, and only writes in a folder kept for it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Of the roughly 13,000 classes inside the game, Unity's and .NET's included, 417 are open to mods. The ones that sign you in, open files or use the network aren't."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A mod from outside the catalog still installs behind a warning, which now reads \"Nobody reviewed this mod. It can change how the game plays and looks. It can't reach your phigros.tools key or your files, and it asks you before it uses the internet.\""
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "A mod still changes the game, which is what it's for. It sees your screen, with your name and what you type in a room's chat, and a badly made one can slow the game down or crash it, so keep to the ones you trust."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "A mod asks before it uses the internet"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A mod that wants the internet names each site it talks to and says why. Phigros++ then asks you whether to allow it, before installing it: "
+     },
+     {
+      "bold": true,
+      "text": "Allow and install"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "bold": true,
+      "text": "Don't install"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Opening a web page in your browser is asked the same way."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "It's all or nothing: refusing installs nothing, and keeps the version you had if it was an update. An update only asks again when it wants something new."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "What you accepted is listed on the mod's page, under \"You allowed it to:\"."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A mod then only reaches the exact sites you saw, over an encrypted connection."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "None of the catalog's nine mods asks for anything today."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Every release in the catalog is reviewed"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Each release of a mod of the catalog is now read before you get it. The game checks that the files it downloads are the very ones that were reviewed, and refuses any other with \"this release wasn't reviewed yet\"."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When an author publishes a new version, you keep the last reviewed one until the new one is reviewed too. The "
+     },
+     {
+      "link": "https://phigros.tools/mods",
+      "text": "mods page"
+     },
+     {
+      "text": " lists that same release."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "PB pace"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Phira skins"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Practice"
+     },
+     {
+      "text": " have a new version made for the sandbox: update them in the Mods tab. The six others work as they are."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Questions only you can answer"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The questions that matter most still look like the game's own, but Android or iOS now draws them over the game, where a mod can't read or answer them:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "showing your 16 words, signing in, the code for another device and signing out"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "bringing a save over, replacing yours, and copying the one of Phigros"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "installing a mod, what it's allowed to do, and uninstalling it"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "the password of a room, when you create or join one"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Every mod is paused while one is open, and the button that says yes only works after a second, so a tap meant for something else doesn't answer. On Android, the keyboard is asked not to learn what you type there."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "A mod could still draw a question that looks like one of these, so only type your 16 words after tapping "
+     },
+     {
+      "bold": true,
+      "text": "Sign in to my profile"
+     },
+     {
+      "text": " yourself."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Your save is guarded"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "With or without a mod, Phigros++ now checks what the game is about to save:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A record never goes down: a lower score or accuracy, or a lost full combo, isn't saved. Neither is a score above 1,000,000 or an accuracy above 100%."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "What you unlocked with a key, like a song or an illustration, stays unlocked."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Your data only goes down when you buy a song."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Loading another save still replaces everything, once you agreed to it."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "A record made with a mod from outside the catalog isn't sent from your save, as before: only its replay counts, once phigros.tools has judged it. Phigros++ used to hold back the score alone, and now does it for the accuracy and the full combo too."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "When a mod goes wrong"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When three starts in a row end within 30 seconds, the next one runs without your installed mods, and a toast says so. They come back at a later launch, once that one ran for 30 seconds or you changed a mod, so you have time to turn off the one that stops the game."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "bold": true,
+      "text": "Mods"
+     },
+     {
+      "text": " tab is there before any mod loads, so none can keep you from removing it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When you can't even reach that tab, the "
+     },
+     {
+      "link": "https://phigros.tools/docs/samuelle",
+      "text": "Samuelle page"
+     },
+     {
+      "text": " of the docs gives the link that opens the game with every installed mod off."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Updating a mod you had turned off no longer turns it back on."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "1.13.0 changes the app, so it doesn't come as an in-game update. Your save and your Phigros++ data stay, and it runs on the same versions of Phigros as 1.12.2."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "On Android"
+     },
+     {
+      "text": ": open the Phigros++ Installer and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update Phigros++"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "On iPhone and iPad"
+     },
+     {
+      "text": ": patch the game again on "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "phigros.tools"
+     },
+     {
+      "text": ", even if you did it recently, and install it over the one you have."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "On a jailbroken device"
+     },
+     {
+      "text": ": update the "
+     },
+     {
+      "bold": true,
+      "text": "Phigros++ Installer"
+     },
+     {
+      "text": " package in Sileo or Zebra, then open "
+     },
+     {
+      "bold": true,
+      "text": "Phi++ Installer"
+     },
+     {
+      "text": " and tap "
+     },
+     {
+      "bold": true,
+      "text": "Update Phigros++"
+     },
+     {
+      "text": ", rather than going to phigros.tools as the game suggests."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Mods you installed before stay installed, with their settings."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Smaller changes and fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On a rooted Android device, "
+     },
+     {
+      "bold": true,
+      "text": "Copy my save"
+     },
+     {
+      "text": " goes back to the title screen with your save loaded, instead of closing the game."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Since 1.12.2, which had no note of its own, the in-game leaderboard, the rooms and the friends list show a spinner while they load, and the points you win on the result screen drop in like the RKS."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Android, a play is no longer left unranked because of a file that only has the name of a cheating tool."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Two mods with the same name, from different authors, no longer share their settings. Yours are carried over."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A mod's setting that can't be shown is left out, and the others still show."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When one of Phigros++'s own parts has failed 10 times, it tries again after 5 seconds instead of staying off."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Cancelling or finishing a download closes its own dialog, never another one opened over it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A custom song with a very short id no longer keeps some of the game's own songs from being saved, and one named with the id of a game's song no longer hides it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Lua files left in "
+     },
+     {
+      "code": true,
+      "text": "phigros++/core/"
+     },
+     {
+      "text": ", or replacing one of Phigros++'s own mods, no longer run on players' devices: only its signed release can change Phigros++ itself."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Error reports sent to phigros.tools say \"custom\" instead of the id of a custom song."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "For mod authors"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Six of the nine mods of the catalog run unchanged. The rules are on the "
+     },
+     {
+      "link": "https://phigros.tools/docs/samuelle",
+      "text": "Samuelle page"
+     },
+     {
+      "text": ", and the "
+     },
+     {
+      "link": "https://phigros.tools/docs/mod-api",
+      "text": "Mod API"
+     },
+     {
+      "text": " marks what is now kept for Phigros++'s own mods."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Asking for the internet"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "A "
+     },
+     {
+      "code": true,
+      "text": "mod.json"
+     },
+     {
+      "text": " at the root of "
+     },
+     {
+      "code": true,
+      "text": "mod.zip"
+     },
+     {
+      "text": ", next to "
+     },
+     {
+      "code": true,
+      "text": "init.lua"
+     },
+     {
+      "text": ", says what the mod asks for and why:"
+     }
+    ]
+   },
+   {
+    "kind": "code",
+    "text": "{\n  \"permissions\": {\n    \"network\": {\n      \"hosts\": [\"api.example.com\"],\n      \"why\": \"Shows the difficulty votes of each song\"\n    },\n    \"links\": { \"why\": \"Opens the guide of a song\" }\n  }\n}",
+    "lang": "json"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "network"
+     },
+     {
+      "text": " opens "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.fetch"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.socket"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "chapter{ url = }"
+     },
+     {
+      "text": " to up to 6 exact hosts, over "
+     },
+     {
+      "code": true,
+      "text": "https://"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "wss://"
+     },
+     {
+      "text": ". Redirects aren't followed. "
+     },
+     {
+      "code": true,
+      "text": "links"
+     },
+     {
+      "text": " opens "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.open"
+     },
+     {
+      "text": ", which shows a page in the browser."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The player reads up to 120 characters of each reason, and an unknown permission stops the install."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A single "
+     },
+     {
+      "code": true,
+      "text": "mod.lua"
+     },
+     {
+      "text": " has no "
+     },
+     {
+      "code": true,
+      "text": "mod.json"
+     },
+     {
+      "text": ", so it gets no permission. A mod you push to "
+     },
+     {
+      "code": true,
+      "text": "phigros++/mods/"
+     },
+     {
+      "text": " gets what it asks without a question."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "What changes in a mod"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.root"
+     },
+     {
+      "text": " is now your mod's own folder, kept through its updates. What it saved in "
+     },
+     {
+      "code": true,
+      "text": "phigros++/"
+     },
+     {
+      "text": " before isn't moved, except for PB pace and Phira skins."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "io"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "os.remove"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "os.rename"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "CS.System.IO"
+     },
+     {
+      "text": " are gone: use "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.read"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "write"
+     },
+     {
+      "text": ", and the new "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.exists"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "list"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "remove"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "package"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "dofile"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "loadfile"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "rawset"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "string.dump"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "__gc"
+     },
+     {
+      "text": " and all of "
+     },
+     {
+      "code": true,
+      "text": "debug"
+     },
+     {
+      "text": " but "
+     },
+     {
+      "code": true,
+      "text": "debug.traceback"
+     },
+     {
+      "text": " are gone. "
+     },
+     {
+      "code": true,
+      "text": "os"
+     },
+     {
+      "text": " keeps its time and date functions, and "
+     },
+     {
+      "code": true,
+      "text": "load"
+     },
+     {
+      "text": " takes text only."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "require"
+     },
+     {
+      "text": " only finds your own files. Mods talk to each other with "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.emit"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "on"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A class out of "
+     },
+     {
+      "link": "https://github.com/ggmolly/PhigrosPlusPlus/blob/main/phigrospp/samuelle/classes.txt",
+      "text": "classes.txt"
+     },
+     {
+      "text": " is an error saying \"or not for mods\". If yours needs one, open an issue naming it and what for."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Some classes and methods have a replacement:"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 1,
+    "spans": [
+     {
+      "code": true,
+      "text": "TouchScreenKeyboard"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "InputField"
+     },
+     {
+      "text": ": "
+     },
+     {
+      "code": true,
+      "text": "ui.ask"
+     },
+     {
+      "text": ", or "
+     },
+     {
+      "code": true,
+      "text": "ui.field"
+     },
+     {
+      "text": " with its "
+     },
+     {
+      "code": true,
+      "text": "done"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 1,
+    "spans": [
+     {
+      "code": true,
+      "text": "Button.onClick"
+     },
+     {
+      "text": ": "
+     },
+     {
+      "code": true,
+      "text": "ui.tappable"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.click"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 1,
+    "spans": [
+     {
+      "code": true,
+      "text": "UnityWebRequest"
+     },
+     {
+      "text": ": "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.fetch"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 1,
+    "spans": [
+     {
+      "code": true,
+      "text": "Application.OpenURL"
+     },
+     {
+      "text": ": "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.open"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 1,
+    "spans": [
+     {
+      "code": true,
+      "text": "StartCoroutine"
+     },
+     {
+      "text": ": "
+     },
+     {
+      "code": true,
+      "text": "after"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "every"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "songs()"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "playing()"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.selected()"
+     },
+     {
+      "text": " give a song's id and levels, which "
+     },
+     {
+      "code": true,
+      "text": "SongsItem"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "LevelStartInfo"
+     },
+     {
+      "text": " no longer do."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tables are copied between your mod and the API: call "
+     },
+     {
+      "code": true,
+      "text": "songs()"
+     },
+     {
+      "text": " or "
+     },
+     {
+      "code": true,
+      "text": "stats()"
+     },
+     {
+      "text": " again to see what's new, and give "
+     },
+     {
+      "code": true,
+      "text": "ui.rows"
+     },
+     {
+      "text": " its list again when it changes."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.video"
+     },
+     {
+      "text": " takes a file, no longer an address. "
+     },
+     {
+      "code": true,
+      "text": "ui.close"
+     },
+     {
+      "text": " only closes your own dialog."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Wait with "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.wait"
+     },
+     {
+      "text": ": "
+     },
+     {
+      "code": true,
+      "text": "coroutine.running()"
+     },
+     {
+      "text": " is nil in a coroutine your mod didn't make."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A mod has 64 hooks at most. A method of fewer than four instructions, as most getters are, can't be hooked: hook what calls it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.private"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "request"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "signed"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "channel"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "presence"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "presenceAvailable"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "discordAccount"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "spent"
+     },
+     {
+      "text": ", and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.charts.get"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "code": true,
+      "text": "publish"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "remove"
+     },
+     {
+      "text": ", are kept for Phigros++'s own mods."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "New in the kit since 1.12.1"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.rows"
+     },
+     {
+      "text": " draws a list of the game's slanted rows, a page at a time, with its spinner, its empty text and its errors."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.player"
+     },
+     {
+      "text": " draws a player with their avatar, name and tags, "
+     },
+     {
+      "code": true,
+      "text": "ui.field"
+     },
+     {
+      "text": " a text box, "
+     },
+     {
+      "code": true,
+      "text": "ui.chip"
+     },
+     {
+      "text": " a slanted chip under the player's bar, and "
+     },
+     {
+      "code": true,
+      "text": "ui.menuFont"
+     },
+     {
+      "text": " gives the font of the menus."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Publishing"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A new version still only takes a tag. Players get it once it's reviewed, and until then keep the one before."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "To list a mod, open a pull request with your key and its repository, never with a version or a hash: the reviewer writes those."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "File names are plain ASCII, and two can't differ only by their case."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Get the new "
+     },
+     {
+      "code": true,
+      "text": "mod.mjs"
+     },
+     {
+      "text": ": its "
+     },
+     {
+      "code": true,
+      "text": "eval"
+     },
+     {
+      "text": " turns the developer mode of the device on. What it runs has the rights of Phigros++, so try your code in a mod too."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "bring-your-save-over",
   "title": "Bringing your save over is easier",
   "date": "2026-12-27",
