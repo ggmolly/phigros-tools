@@ -448,9 +448,9 @@
    "anchor": "view-checkbox-parent-pos-label-checked-fn"
   },
   {
-   "name": "View.player(parent, pos, size, player, ink?, above?)",
+   "name": "View.player(parent, pos, size, player, ink?, above?, box?)",
    "page": "mod-api/screens",
-   "anchor": "view-player-parent-pos-size-player-ink-above"
+   "anchor": "view-player-parent-pos-size-player-ink-above-box"
   },
   {
    "name": "View.field(parent, pos, size, options)",
@@ -6644,7 +6644,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Tapping a player's row, anyone can ask them to be a friend, and the host can make them host instead or remove them, who then can't join that room again. Tapping the room's name renames it."
+       "text": "Tapping a player's row, anyone can ask them to be a friend, and the host can make them host instead or remove them, who then can't join that room again. A player in the match of a 1v1 can't be removed. Tapping the room's name renames it."
       }
      ]
     },
@@ -6754,7 +6754,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A player who leaves a song, or stays out of the app or on its pause menu for more than 30 seconds during one, gives it up: the other says whether it's played again or counts as 0% for them, and without an answer in 30 seconds it's played again, as it is when both left. One who leaves the room, or whose connection is gone for 2 minutes, loses the match."
+       "text": "A player who leaves a song, or stays out of the app or on its pause menu for more than 30 seconds during one, gives it up: the other says whether it's played again or counts as 0% for them, and without an answer in 30 seconds it's played again, as it is when both left. The server gives up for a game that sends nothing of its song for 40 seconds. One who leaves the room, or whose connection is gone for 2 minutes, loses the match."
       }
      ]
     },
@@ -7806,7 +7806,7 @@
        "text": "Rooms"
       },
       {
-       "text": ") for 2 to 128 players: the loser of a match is out, the winner meets another one. Designed by srxomoiden, in the brief of the mod the 1v1 comes from ("
+       "text": ") for up to 128 players: the loser of a match is out, the winner meets another one. Designed by srxomoiden, in the brief of the mod the 1v1 comes from ("
       },
       {
        "link": "https://github.com/srxomoiden/phigros-tournament-mod",
@@ -7859,7 +7859,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round. A player hosts one tournament at a time, and may play in it."
+       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round (the semifinals and the final start at 5 songs). A player hosts one tournament at a time, and may play in it."
       }
      ]
     },
@@ -7890,7 +7890,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The host makes a player staff by tapping them. The host and the staff settle what goes wrong: they make a player lose, have a song or a whole match played again, but never in a match they play themselves. Manage lists the matches being played, those waiting for someone first. A match already over can be changed until one after it drew its songs, and the matches after it then get their new players. Each decision shows on the tournament's page with who took it."
+       "text": "The host makes a player staff by tapping them, before it starts. One who leaves the tournament stays its staff, to run it without playing, until they leave again or the host takes the role back. The host and the staff settle what goes wrong: they make a player lose, have a song or a whole match played again, but never in a match they play themselves. Manage lists the matches being played, those waiting for someone first. A match already over can be changed until the one its players go to draws its songs, and the matches after it then get their new players. Each decision shows on the tournament's page with who took it."
       }
      ]
     },
@@ -8262,7 +8262,7 @@
          "text": "player"
         },
         {
-         "text": " is staff ("
+         "text": " who entered is staff ("
         },
         {
          "code": true,
@@ -8296,7 +8296,7 @@
          "text": "player"
         },
         {
-         "text": " out before it starts, by its host or staff, or oneself"
+         "text": " out before it starts, by its host or staff, or oneself. Staff who don't play leave their role"
         }
        ]
       ],
@@ -8676,7 +8676,7 @@
        "text": "Tournaments"
       },
       {
-       "text": "), which wait for its end. Tapping a request's toast opens the friends' screen, tapping an invitation's joins the room as its "
+       "text": "), which wait for the next menu. A match still open is told again each time the game connects. Tapping a request's toast opens the friends' screen, tapping an invitation's joins the room as its "
       },
       {
        "code": true,
@@ -17584,7 +17584,7 @@
      "spans": [
       {
        "code": true,
-       "text": "View.player(parent, pos, size, player, ink?, above?)"
+       "text": "View.player(parent, pos, size, player, ink?, above?, box?)"
       }
      ]
     },
@@ -17723,6 +17723,25 @@
        [
         {
          "text": "the role tags go over the name, smaller, instead of after the number"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "box?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "the width all of it fits in: the number goes first, then a long name is cut and ends with \"...\""
         }
        ]
       ]
@@ -22568,7 +22587,7 @@
        ],
        [
         {
-         "text": "the width all of it fits in: a long name is cut and ends with \"...\""
+         "text": "the width all of it fits in: the number goes first, then a long name is cut and ends with \"...\""
         }
        ]
       ]
