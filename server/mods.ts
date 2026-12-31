@@ -35,6 +35,8 @@ interface Repo {
   default_branch: string;
   stargazers_count: number;
   owner: { login: string };
+  // the repository a fork comes from
+  source?: { owner: { login: string } };
 }
 
 // GitHub's last answer per address with its etag: a 304 to an etag request doesn't count against the hourly
@@ -271,7 +273,7 @@ async function refresh(reviewed: Reviewed, key: Buffer, old?: Mod): Promise<Mod>
   return {
     repo,
     name: (title && textOf(first)) || info.name,
-    author: info.owner.login,
+    author: [info.source, info].flatMap((from) => from?.owner.login ?? []).join(", "),
     description: intro.join("\n\n").slice(0, 600) || (info.description ?? ""),
     version,
     file: asset.file,

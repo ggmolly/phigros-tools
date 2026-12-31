@@ -1138,6 +1138,16 @@
    "anchor": "song-id"
   },
   {
+   "name": "phigrospp.levels(fn?)",
+   "page": "mod-api/songs-and-the-player",
+   "anchor": "phigrospp-levels-fn"
+  },
+  {
+   "name": "phigrospp.level(constant, difficulty?)",
+   "page": "mod-api/songs-and-the-player",
+   "anchor": "phigrospp-level-constant-difficulty"
+  },
+  {
    "name": "phigrospp.unlocked(id, difficulty)",
    "page": "mod-api/songs-and-the-player",
    "anchor": "phigrospp-unlocked-id-difficulty"
@@ -27866,7 +27876,14 @@
        ],
        [
         {
-         "text": "\"15\""
+         "text": "\"15\", as "
+        },
+        {
+         "code": true,
+         "text": "phigrospp.levels"
+        },
+        {
+         "text": " writes it"
         }
        ]
       ],
@@ -31072,6 +31089,152 @@
       {
        "code": true,
        "text": "Song?"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.levels(fn?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Writes the level of every chart your way wherever the game and Phigros++ show it as a whole number: the song lists, the start of a song, its name while it plays, the result screens, challenge mode. An SP level stays \"?\", and a longer text is shrunk to its label's room. nil gives the game's own back."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "phigrospp.levels(function(constant) return (\"%.1f\"):format(constant) end) -- 15.9 instead of 15",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(constant: number): string"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "phigrospp.level(constant, difficulty?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A chart's level as the game shows it, for a screen of your own: the whole part of its constant or what "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.levels"
+      },
+      {
+       "text": " makes of it, \"?\" for an SP one."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "print(phigrospp.level(song(\"Glaciaxion.SunsetRay.0\").charts.IN.constant, \"IN\")) --> 12",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "constant"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "difficulty?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Difficulty"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "string"
       }
      ]
     },
