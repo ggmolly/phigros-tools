@@ -4,7 +4,16 @@ import { Page } from "../components/chrome";
 import { ModFacts, ModLinks, ModMedia, Readme } from "../components/mods";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
-import { getMod, type Media, MODS_PATH, type Mod, modImage, modsSource, readmePath } from "../mods";
+import {
+  everyMod,
+  getMod,
+  type Listing,
+  type Media,
+  MODS_PATH,
+  modImage,
+  modsSource,
+  readmePath,
+} from "../mods";
 import { headT, pageHead } from "../seo";
 
 // link previews show the mod's name, author and what its README shows first (server/cards/)
@@ -34,12 +43,11 @@ function ModPage() {
   const mod = useLiveData(
     modsSource(MODS_PATH),
     loaded.mod,
-    (raw: { mods: Mod[] }, current) =>
-      raw.mods.find((listed) => listed.repo === current.repo) ?? current,
+    (raw: Listing, current) =>
+      everyMod(raw).find((listed) => listed.repo === current.repo) ?? current,
   );
   const blocks = useLiveData(modsSource(readmePath(mod.repo)), loaded.blocks);
   const t = useT();
-  const p = t.modsPage;
   const shown = blocks.find((block): block is Media => block.kind === "media");
   return (
     <Page className="mods-page mod-page">
@@ -51,7 +59,7 @@ function ModPage() {
           {shown && <ModMedia {...shown} slanted />}
           <h1 className="mod-name">{mod.name}</h1>
           <ModFacts mod={mod} dated />
-          <p className="mod-text meta">{p.openNote}</p>
+          <p className="mod-text meta">{t.pppPage.installNote}</p>
           <ModLinks mod={mod} />
         </section>
       </div>

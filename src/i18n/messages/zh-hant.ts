@@ -19,6 +19,16 @@ export const zhHant = {
     github: "GitHub 上的 phigros-tools",
     language: "語言",
   },
+  jump: {
+    label: "搜尋",
+    placeholder: "搜尋歌曲、頁面、模組或玩家",
+    none: "沒有叫這個名稱的內容。",
+  },
+  gameLink: {
+    title: "在手機上開啟",
+    scan: "Phigros++ 執行於你的手機或平板上。用它掃描此 QR Code 即可在那裡開啟本頁面，然後點選同一個按鈕。",
+    here: "在此裝置上開啟",
+  },
   notFound: {
     title: "頁面不存在",
     body: "這個地址什麼都沒有。",
@@ -187,6 +197,8 @@ export const zhHant = {
       `無法讀取 ${module}，因此不顯示其資料。請在 phigros.tools 更新後重試。`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} 比 phigros.tools 能讀取的版本（最高 v${known}）更新，因此部分資料可能缺失。`,
+    noSave:
+      "phigros.tools 還沒有你的存檔，只有遊戲傳送的遊玩紀錄。在 Phigros++ 中開啟**設定 → 個人資料**，開啟 **Upload my save**：存檔會立即上傳，之後每首歌結束後也會上傳。",
   },
   profile: {
     globalRank: "全球排名",
@@ -276,6 +288,8 @@ export const zhHant = {
     notReady: "未準備",
     missing: "沒有這張譜面",
     waiting: "等待下一局",
+    away: "暫時離開",
+    downloading: "下載中",
     standings: "排名",
     wins: "勝場",
     matches: "對局",
@@ -303,6 +317,7 @@ export const zhHant = {
     rank: "評級",
     yourRecords: "你的成績",
     preview: "預覽",
+    hardestAt: (time: string) => `最難處在 ${time}`,
     playInGame: "在遊戲中遊玩",
     watchInGame: "在遊戲中觀看",
     best: (n: number) => `Best #${n}`,
@@ -399,6 +414,20 @@ export const zhHant = {
       aboveBelow: "依附在判定線上方與下方的音符數。",
       motionEvents: "判定線移動、旋轉和消失關鍵影格的總數：粗略反映譜面畫面的運動量。",
     },
+  },
+  analysis: {
+    title: "遊玩分析",
+    early: "偏早",
+    late: "偏晚",
+    mean: "平均值",
+    deviation: "標準差",
+    unstable: "不穩定率",
+    offsets: "擊打時機",
+    overTime: "全曲擊打時機",
+    note: "音符",
+    byKind: "依音符類型",
+    touches: "觸點",
+    mistakes: "失誤",
   },
   player: {
     back: "返回譜面",
@@ -588,9 +617,8 @@ export const zhHant = {
     description:
       "玩家為 Phigros++ 製作的模組。可在遊戲設定的 Mods 分頁中安裝，也可從這裡在遊戲中開啟。",
     updated: (date: string) => `更新於 ${date}`,
+    needs: (version: string) => `需要 Phigros++ ${version} 或更新版本`,
     verified: "已驗證的作者",
-    openNote:
-      "按鈕會在瀏覽此頁面的裝置上用 Phigros++ 開啟該模組。模組在沙盒中執行，無法接觸你的 phigros.tools 金鑰和檔案，想要連網的模組會先徵求你的同意。",
     open: "在 Phigros++ 中開啟",
     empty: "目前還沒有模組。",
     publish: "發布你的模組",

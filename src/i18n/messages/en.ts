@@ -17,6 +17,16 @@ export const en = {
     github: "phigros-tools on GitHub",
     language: "Language",
   },
+  jump: {
+    label: "Search",
+    placeholder: "Search a song, a page, a mod or a player",
+    none: "Nothing has that name.",
+  },
+  gameLink: {
+    title: "Open on your phone",
+    scan: "Phigros++ runs on your phone or tablet. Scan this code with it to open this page there, then use the same button.",
+    here: "Open here",
+  },
   notFound: {
     title: "Page Not Found",
     body: "Nothing lives at this address.",
@@ -188,6 +198,8 @@ export const en = {
       `${module} couldn't be read, so its data isn't shown. Try again once phigros.tools has updated.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} is newer than phigros.tools reads (up to v${known}), so some of its data may be missing.`,
+    noSave:
+      "phigros.tools doesn't have your save yet, only the plays your game sent. In Phigros++, open **Settings → Profile** and turn on **Upload my save**: it's sent right away, then after each song.",
   },
   profile: {
     globalRank: "Global rank",
@@ -280,6 +292,8 @@ export const en = {
     notReady: "Not ready",
     missing: "Doesn't have this chart",
     waiting: "Waiting for the next match",
+    away: "Away",
+    downloading: "Downloading",
     standings: "Standings",
     wins: "Wins",
     matches: "Matches",
@@ -307,6 +321,7 @@ export const en = {
     rank: "Rank",
     yourRecords: "Your Records",
     preview: "Preview",
+    hardestAt: (time: string) => `Hardest at ${time}`,
     playInGame: "Play in game",
     watchInGame: "Watch in game",
     best: (n: number) => `Best #${n}`,
@@ -411,6 +426,20 @@ export const en = {
       motionEvents:
         "Combined count of line movement, rotation and disappearance keyframes: a rough proxy for how much the chart's visuals move.",
     },
+  },
+  analysis: {
+    title: "Play analysis",
+    early: "Early",
+    late: "Late",
+    mean: "Mean",
+    deviation: "Standard deviation",
+    unstable: "Unstable rate",
+    offsets: "Hit timing",
+    overTime: "Timing over the song",
+    note: "Note",
+    byKind: "By note type",
+    touches: "Touches",
+    mistakes: "Mistakes",
   },
   player: {
     back: "Back to Chart",
@@ -606,9 +635,8 @@ export const en = {
     description:
       "Mods made by players for Phigros++. Install one from the Mods tab of the game’s settings, or open it in the game from here.",
     updated: (date: string) => `Updated ${date}`,
+    needs: (version: string) => `Needs Phigros++ ${version} or newer`,
     verified: "Verified author",
-    openNote:
-      "The button opens the mod in Phigros++ on the device this page is read on. Mods run in a sandbox that keeps your phigros.tools key and your files out of their reach, and one that wants the internet asks you first.",
     open: "Open in Phigros++",
     empty: "No mod is listed yet.",
     publish: "Publish your own mod",

@@ -19,6 +19,16 @@ export const ko = {
     github: "GitHub의 phigros-tools",
     language: "언어",
   },
+  jump: {
+    label: "검색",
+    placeholder: "곡, 페이지, 모드, 플레이어 검색",
+    none: "그런 이름을 가진 항목이 없습니다.",
+  },
+  gameLink: {
+    title: "휴대폰에서 열기",
+    scan: "Phigros++는 휴대폰이나 태블릿에서 실행됩니다. 그 기기로 이 코드를 스캔해 이 페이지를 연 다음 같은 버튼을 누르세요.",
+    here: "여기서 열기",
+  },
   notFound: {
     title: "페이지를 찾을 수 없습니다",
     body: "이 주소에는 아무것도 없습니다.",
@@ -188,6 +198,8 @@ export const ko = {
       `${module}을(를) 읽을 수 없어 해당 데이터를 표시하지 않습니다. phigros.tools가 업데이트된 후 다시 시도하세요.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version}은(는) phigros.tools가 읽을 수 있는 버전(v${known}까지)보다 새로워 일부 데이터가 누락될 수 있습니다.`,
+    noSave:
+      "phigros.tools에 아직 세이브가 없고 게임에서 보낸 플레이만 있습니다. Phigros++에서 **Settings → Profile**을 열고 **Upload my save**를 켜면 세이브가 바로 전송되고, 이후에는 곡을 마칠 때마다 전송됩니다.",
   },
   profile: {
     globalRank: "전체 순위",
@@ -282,6 +294,8 @@ export const ko = {
     notReady: "준비 안 됨",
     missing: "이 채보가 없습니다",
     waiting: "다음 매치를 기다리는 중",
+    away: "자리 비움",
+    downloading: "다운로드 중",
     standings: "순위표",
     wins: "승리",
     matches: "매치",
@@ -309,6 +323,7 @@ export const ko = {
     rank: "랭크",
     yourRecords: "내 기록",
     preview: "미리보기",
+    hardestAt: (time: string) => `가장 어려운 구간 ${time}`,
     playInGame: "게임에서 플레이",
     watchInGame: "게임에서 보기",
     best: (n: number) => `Best #${n}`,
@@ -412,6 +427,20 @@ export const ko = {
       motionEvents:
         "라인 이동, 회전, 사라짐 키프레임의 합계: 채보의 화면이 얼마나 움직이는지 대략적으로 보여 줍니다.",
     },
+  },
+  analysis: {
+    title: "플레이 분석",
+    early: "빠름",
+    late: "느림",
+    mean: "평균",
+    deviation: "표준편차",
+    unstable: "불안정도",
+    offsets: "타격 타이밍",
+    overTime: "곡 진행에 따른 타이밍",
+    note: "노트",
+    byKind: "노트 종류별",
+    touches: "터치",
+    mistakes: "실수",
   },
   player: {
     back: "채보로 돌아가기",
@@ -607,9 +636,8 @@ export const ko = {
     description:
       "플레이어가 만든 Phigros++용 모드입니다. 게임 설정의 Mods 탭에서 설치하거나 여기에서 게임으로 열 수 있습니다.",
     updated: (date: string) => `${date} 업데이트`,
+    needs: (version: string) => `Phigros++ ${version} 이상 필요`,
     verified: "인증된 제작자",
-    openNote:
-      "버튼을 누르면 이 페이지를 보고 있는 기기의 Phigros++에서 모드가 열립니다. 모드는 샌드박스 안에서 실행되어 내 phigros.tools 키와 파일에 접근할 수 없으며, 인터넷을 쓰려는 모드는 먼저 허락을 구합니다.",
     open: "Phigros++에서 열기",
     empty: "아직 등록된 모드가 없습니다.",
     publish: "내 모드 공개하기",

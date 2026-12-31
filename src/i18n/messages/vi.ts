@@ -19,6 +19,16 @@ export const vi = {
     github: "phigros-tools trên GitHub",
     language: "Ngôn ngữ",
   },
+  jump: {
+    label: "Tìm kiếm",
+    placeholder: "Tìm bài hát, trang, mod hoặc người chơi",
+    none: "Không có gì mang tên đó.",
+  },
+  gameLink: {
+    title: "Mở trên điện thoại",
+    scan: "Phigros++ chạy trên điện thoại hoặc máy tính bảng của bạn. Quét mã này bằng thiết bị đó để mở trang này, rồi dùng đúng nút vừa rồi.",
+    here: "Mở tại đây",
+  },
   notFound: {
     title: "Không tìm thấy trang",
     body: "Không có gì ở địa chỉ này.",
@@ -189,6 +199,8 @@ export const vi = {
       `Không đọc được ${module} nên dữ liệu của nó không được hiển thị. Hãy thử lại khi phigros.tools đã cập nhật.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} mới hơn phiên bản phigros.tools đọc được (tối đa v${known}) nên có thể thiếu một số dữ liệu.`,
+    noSave:
+      "phigros.tools chưa có save của bạn, chỉ có các lượt chơi mà game đã gửi. Trong Phigros++, mở **Settings → Profile** và bật **Upload my save**: save được gửi ngay, rồi gửi lại sau mỗi bài.",
   },
   profile: {
     globalRank: "Hạng toàn cầu",
@@ -283,6 +295,8 @@ export const vi = {
     notReady: "Chưa sẵn sàng",
     missing: "Không có chart này",
     waiting: "Đang chờ trận tiếp theo",
+    away: "Vắng mặt",
+    downloading: "Đang tải",
     standings: "Bảng thành tích",
     wins: "Thắng",
     matches: "Trận",
@@ -310,6 +324,7 @@ export const vi = {
     rank: "Hạng",
     yourRecords: "Thành tích của bạn",
     preview: "Xem trước",
+    hardestAt: (time: string) => `Khó nhất tại ${time}`,
     playInGame: "Chơi trong game",
     watchInGame: "Xem trong game",
     best: (n: number) => `Best #${n}`,
@@ -413,6 +428,20 @@ export const vi = {
       motionEvents:
         "Tổng số keyframe di chuyển, xoay và biến mất của các đường: ước lượng thô về mức độ chuyển động hình ảnh của chart.",
     },
+  },
+  analysis: {
+    title: "Phân tích lượt chơi",
+    early: "Sớm",
+    late: "Muộn",
+    mean: "Trung bình",
+    deviation: "Độ lệch chuẩn",
+    unstable: "Độ thiếu ổn định",
+    offsets: "Thời điểm chạm nốt",
+    overTime: "Thời điểm chạm theo bài hát",
+    note: "Nốt",
+    byKind: "Theo loại nốt",
+    touches: "Điểm chạm",
+    mistakes: "Lỗi",
   },
   player: {
     back: "Quay lại chart",
@@ -611,9 +640,8 @@ export const vi = {
     description:
       "Các mod do người chơi tạo cho Phigros++. Cài đặt từ thẻ Mods trong phần cài đặt của trò chơi, hoặc mở trong trò chơi từ đây.",
     updated: (date: string) => `Cập nhật ${date}`,
+    needs: (version: string) => `Cần Phigros++ ${version} trở lên`,
     verified: "Tác giả đã xác minh",
-    openNote:
-      "Nút này mở mod trong Phigros++ trên thiết bị đang xem trang này. Mod chạy trong sandbox nên không thể chạm tới khóa phigros.tools và tệp của bạn, còn mod nào muốn dùng internet sẽ hỏi bạn trước.",
     open: "Mở trong Phigros++",
     empty: "Chưa có mod nào được liệt kê.",
     publish: "Đăng mod của bạn",

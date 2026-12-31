@@ -19,6 +19,16 @@ export const id = {
     github: "phigros-tools di GitHub",
     language: "Bahasa",
   },
+  jump: {
+    label: "Cari",
+    placeholder: "Cari lagu, halaman, mod, atau pemain",
+    none: "Tidak ada yang bernama itu.",
+  },
+  gameLink: {
+    title: "Buka di ponsel Anda",
+    scan: "Phigros++ berjalan di ponsel atau tablet Anda. Pindai kode ini dengan perangkat itu untuk membuka halaman ini di sana, lalu pakai tombol yang sama.",
+    here: "Buka di sini",
+  },
   notFound: {
     title: "Halaman Tidak Ditemukan",
     body: "Tidak ada apa pun di alamat ini.",
@@ -189,6 +199,8 @@ export const id = {
       `${module} tidak dapat dibaca, jadi datanya tidak ditampilkan. Coba lagi setelah phigros.tools diperbarui.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} lebih baru dari yang dibaca phigros.tools (hingga v${known}), jadi sebagian datanya mungkin hilang.`,
+    noSave:
+      "phigros.tools belum punya save kamu, hanya permainan yang dikirim game-mu. Di Phigros++, buka **Pengaturan → Profil** dan aktifkan **Upload my save**: save langsung dikirim, lalu dikirim lagi setelah setiap lagu.",
   },
   profile: {
     globalRank: "Peringkat global",
@@ -284,6 +296,8 @@ export const id = {
     notReady: "Belum siap",
     missing: "Tidak punya chart ini",
     waiting: "Menunggu pertandingan berikutnya",
+    away: "Tidak di tempat",
+    downloading: "Mengunduh",
     standings: "Klasemen",
     wins: "Menang",
     matches: "Pertandingan",
@@ -312,6 +326,7 @@ export const id = {
     rank: "Peringkat",
     yourRecords: "Rekor Kamu",
     preview: "Pratinjau",
+    hardestAt: (time: string) => `Bagian tersulit di ${time}`,
     playInGame: "Main di game",
     watchInGame: "Tonton di game",
     best: (n: number) => `Best #${n}`,
@@ -415,6 +430,20 @@ export const id = {
       motionEvents:
         "Gabungan keyframe gerakan, rotasi, dan hilangnya garis: perkiraan kasar seberapa banyak visual chart bergerak.",
     },
+  },
+  analysis: {
+    title: "Analisis permainan",
+    early: "Terlalu cepat",
+    late: "Terlambat",
+    mean: "Rata-rata",
+    deviation: "Simpangan baku",
+    unstable: "Tingkat ketidakstabilan",
+    offsets: "Ketepatan waktu ketukan",
+    overTime: "Ketepatan waktu sepanjang lagu",
+    note: "Not",
+    byKind: "Per jenis not",
+    touches: "Sentuhan",
+    mistakes: "Kesalahan",
   },
   player: {
     back: "Kembali ke Chart",
@@ -613,9 +642,8 @@ export const id = {
     description:
       "Mod buatan pemain untuk Phigros++. Pasang dari tab Mods di pengaturan game, atau buka di game dari sini.",
     updated: (date: string) => `Diperbarui ${date}`,
+    needs: (version: string) => `Memerlukan Phigros++ ${version} atau lebih baru`,
     verified: "Pembuat terverifikasi",
-    openNote:
-      "Tombol ini membuka mod di Phigros++ pada perangkat tempat halaman ini dibaca. Mod berjalan di dalam sandbox sehingga tidak bisa menjangkau kunci phigros.tools dan file Anda, dan mod yang ingin memakai internet akan meminta izin Anda dulu.",
     open: "Buka di Phigros++",
     empty: "Belum ada mod yang terdaftar.",
     publish: "Terbitkan mod Anda",

@@ -7,7 +7,7 @@ import { ModFacts, ModLinks, ModMedia } from "../components/mods";
 import { Select } from "../components/primitives";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
-import { getMods, MODS_PATH, type Mod, modImage, modsSource } from "../mods";
+import { everyMod, getMods, MODS_PATH, type Mod, modImage, modsSource } from "../mods";
 import { headT, pageHead } from "../seo";
 
 const PUBLISH = "https://github.com/ggmolly/PhigrosPlusPlus/wiki/Publishing-a-mod";
@@ -47,11 +47,7 @@ export const Route = createFileRoute("/mods/")({
 });
 
 function ModsPage() {
-  const mods = useLiveData(
-    modsSource(MODS_PATH),
-    Route.useLoaderData(),
-    (raw: { mods: Mod[] }) => raw.mods,
-  );
+  const mods = useLiveData(modsSource(MODS_PATH), Route.useLoaderData(), everyMod);
   const { q: search = "", sort = "" } = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const setFilter = (key: "q" | "sort", value: string) =>

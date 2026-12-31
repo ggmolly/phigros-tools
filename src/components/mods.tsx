@@ -6,6 +6,7 @@ import { DOCS, SITE } from "../seo";
 import { Arrow } from "./arrow";
 import { Lua } from "./code";
 import { STAR } from "./favourites";
+import { GameLink } from "./game-link";
 
 const VERIFIED =
   "M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Zm12.15.38-5.5 5.5L8 12";
@@ -46,6 +47,7 @@ export function ModFacts({ mod, dated }: { mod: Mod; dated?: boolean }) {
           {t.modsPage.updated(format.date(mod.updated, { dateStyle: "medium" }))}
         </time>
       )}
+      {dated && mod.needs && <span>{t.modsPage.needs(mod.needs)}</span>}
     </p>
   );
 }
@@ -54,9 +56,9 @@ export function ModLinks({ mod }: { mod: Mod }) {
   const t = useT();
   return (
     <footer>
-      <a className="btn" href={modLink(mod.repo)}>
+      <GameLink className="btn" href={modLink(mod.repo)} page={`/mods/${mod.repo}`}>
         {t.modsPage.open} <Arrow />
-      </a>
+      </GameLink>
       <a
         className="text-link"
         href={`https://github.com/${mod.repo}`}

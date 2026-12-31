@@ -19,6 +19,16 @@ export const es = {
     github: "phigros-tools en GitHub",
     language: "Idioma",
   },
+  jump: {
+    label: "Buscar",
+    placeholder: "Buscar una canción, una página, un mod o un jugador",
+    none: "Nada tiene ese nombre.",
+  },
+  gameLink: {
+    title: "Abrir en tu teléfono",
+    scan: "Phigros++ funciona en tu teléfono o tableta. Escanea este código con él para abrir allí esta página y usa el mismo botón.",
+    here: "Abrir aquí",
+  },
   notFound: {
     title: "Página no encontrada",
     body: "No hay nada en esta dirección.",
@@ -189,6 +199,8 @@ export const es = {
       `No se pudo leer ${module}, así que sus datos no se muestran. Inténtalo de nuevo cuando phigros.tools se actualice.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} es más nuevo de lo que phigros.tools lee (hasta v${known}), así que pueden faltar algunos de sus datos.`,
+    noSave:
+      "phigros.tools aún no tiene tu partida guardada, solo las jugadas que envió tu juego. En Phigros++, abre **Ajustes → Perfil** y activa **Upload my save**: se envía al momento y luego después de cada canción.",
   },
   profile: {
     globalRank: "Ranking global",
@@ -284,6 +296,8 @@ export const es = {
     notReady: "No está listo",
     missing: "No tiene este chart",
     waiting: "Espera la próxima partida",
+    away: "Ausente",
+    downloading: "Descargando",
     standings: "Clasificación",
     wins: "Victorias",
     matches: "Partidas",
@@ -311,6 +325,7 @@ export const es = {
     rank: "Rango",
     yourRecords: "Tus récords",
     preview: "Vista previa",
+    hardestAt: (time: string) => `Parte más difícil en ${time}`,
     playInGame: "Jugar en el juego",
     watchInGame: "Ver en el juego",
     best: (n: number) => `Best n.º ${n}`,
@@ -415,6 +430,20 @@ export const es = {
       motionEvents:
         "Total de fotogramas clave de movimiento, rotación y desaparición de líneas: una medida aproximada de cuánto se mueve el chart visualmente.",
     },
+  },
+  analysis: {
+    title: "Análisis de la partida",
+    early: "Adelantado",
+    late: "Atrasado",
+    mean: "Media",
+    deviation: "Desviación estándar",
+    unstable: "Tasa de inestabilidad",
+    offsets: "Precisión de los golpes",
+    overTime: "Precisión a lo largo de la canción",
+    note: "Nota",
+    byKind: "Por tipo de nota",
+    touches: "Toques",
+    mistakes: "Errores",
   },
   player: {
     back: "Volver al chart",
@@ -613,9 +642,8 @@ export const es = {
     description:
       "Mods creados por jugadores para Phigros++. Instala uno desde la pestaña Mods de los ajustes del juego, o ábrelo en el juego desde aquí.",
     updated: (date: string) => `Actualizado el ${date}`,
+    needs: (version: string) => `Requiere Phigros++ ${version} o posterior`,
     verified: "Autor verificado",
-    openNote:
-      "El botón abre el mod en Phigros++ en el dispositivo donde se lee esta página. Los mods se ejecutan en un entorno aislado, sin acceso a tu clave de phigros.tools ni a tus archivos, y si uno quiere usar internet, antes te pide permiso.",
     open: "Abrir en Phigros++",
     empty: "Aún no hay ningún mod en la lista.",
     publish: "Publica tu mod",

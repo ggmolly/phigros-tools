@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
 import { Arrow, BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
+import { GameLink } from "../components/game-link";
 import { Share, score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
 import { Lobby, Matches, RoomName, Standings } from "../components/rooms";
@@ -144,9 +145,9 @@ function RoomPage() {
         </div>
         <span className="room-actions">
           {page.open && (
-            <a className="btn" href={roomLink(page.id)}>
+            <GameLink className="btn" href={roomLink(page.id)}>
               {t.rooms.join} <Arrow />
-            </a>
+            </GameLink>
           )}
           {page.open && !live && (
             <button

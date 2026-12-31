@@ -67,3 +67,18 @@ dialog strong {
   justify-content: flex-end;
   margin-top: 1.25rem;
 }
+/* a phigrospp:// link on a computer: the page to scan with the phone that has the game */
+.game-scan {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 1.125rem;
+}
+.game-scan svg {
+  flex: none;
+  width: 11rem;
+}
+.game-scan ~ .dialog-actions {
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}

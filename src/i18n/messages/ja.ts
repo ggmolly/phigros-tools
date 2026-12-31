@@ -19,6 +19,16 @@ export const ja = {
     github: "GitHub の phigros-tools",
     language: "言語",
   },
+  jump: {
+    label: "検索",
+    placeholder: "曲、ページ、Mod、プレイヤーを検索",
+    none: "その名前のものは見つかりません。",
+  },
+  gameLink: {
+    title: "スマートフォンで開く",
+    scan: "Phigros++ はスマートフォンやタブレットで動きます。その端末でこのコードを読み取ってこのページを開き、同じボタンを押してください。",
+    here: "この端末で開く",
+  },
   notFound: {
     title: "ページが見つかりません",
     body: "このアドレスには何もありません。",
@@ -188,6 +198,8 @@ export const ja = {
       `${module} を読み込めなかったため、そのデータは表示されません。phigros.tools の更新後にもう一度お試しください。`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} は phigros.tools が読める版（v${known} まで）より新しいため、一部のデータが欠けている可能性があります。`,
+    noSave:
+      "phigros.tools にはまだあなたのセーブがなく、ゲームから送られたプレイだけがあります。Phigros++ で **Settings → Profile** を開き、**Upload my save** をオンにすると、セーブがすぐに送信され、その後は 1 曲ごとに送信されます。",
   },
   profile: {
     globalRank: "世界ランク",
@@ -282,6 +294,8 @@ export const ja = {
     notReady: "準備中",
     missing: "この譜面を持っていません",
     waiting: "次のマッチを待機中",
+    away: "離席中",
+    downloading: "ダウンロード中",
     standings: "順位表",
     wins: "勝利",
     matches: "マッチ",
@@ -310,6 +324,7 @@ export const ja = {
     rank: "ランク",
     yourRecords: "あなたの記録",
     preview: "プレビュー",
+    hardestAt: (time: string) => `最難所は ${time}`,
     playInGame: "ゲームでプレイ",
     watchInGame: "ゲームで見る",
     best: (n: number) => `Best #${n}`,
@@ -413,6 +428,20 @@ export const ja = {
       motionEvents:
         "ラインの移動・回転・消失キーフレームの合計：譜面の見た目がどれだけ動くかの大まかな目安です。",
     },
+  },
+  analysis: {
+    title: "プレイ分析",
+    early: "早い",
+    late: "遅い",
+    mean: "平均",
+    deviation: "標準偏差",
+    unstable: "不安定率",
+    offsets: "ヒットのタイミング",
+    overTime: "曲を通したタイミング",
+    note: "ノーツ",
+    byKind: "ノーツの種類別",
+    touches: "タッチ",
+    mistakes: "ミス",
   },
   player: {
     back: "譜面に戻る",
@@ -616,9 +645,8 @@ export const ja = {
     description:
       "プレイヤーが作った Phigros++ 用の Mod です。ゲームの設定の Mods タブからインストールするか、ここからゲームで開けます。",
     updated: (date: string) => `${date} 更新`,
+    needs: (version: string) => `Phigros++ ${version} 以降が必要`,
     verified: "認証済みの作者",
-    openNote:
-      "ボタンを押すと、このページを見ている端末の Phigros++ で Mod が開きます。Mod はサンドボックス内で動作するため、あなたの phigros.tools キーやファイルには触れられず、インターネットを使いたい Mod は事前に許可を求めます。",
     open: "Phigros++ で開く",
     empty: "まだ Mod は掲載されていません。",
     publish: "自分の Mod を公開する",

@@ -19,6 +19,16 @@ export const zh = {
     github: "GitHub 上的 phigros-tools",
     language: "语言",
   },
+  jump: {
+    label: "搜索",
+    placeholder: "搜索歌曲、页面、模组或玩家",
+    none: "没有叫这个名字的内容。",
+  },
+  gameLink: {
+    title: "在手机上打开",
+    scan: "Phigros++ 运行在你的手机或平板上。用它扫描此二维码即可在那里打开本页面，然后点击同一个按钮。",
+    here: "在此设备上打开",
+  },
   notFound: {
     title: "页面不存在",
     body: "这个地址什么都没有。",
@@ -187,6 +197,8 @@ export const zh = {
       `无法读取 ${module}，因此不显示其数据。请在 phigros.tools 更新后重试。`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} 比 phigros.tools 能读取的版本（最高 v${known}）更新，因此部分数据可能缺失。`,
+    noSave:
+      "phigros.tools 还没有你的存档，只有游戏发送的游玩记录。在 Phigros++ 中打开**设置 → 个人资料**，开启 **Upload my save**：存档会立即上传，之后每首歌结束后也会上传。",
   },
   profile: {
     globalRank: "全球排名",
@@ -276,6 +288,8 @@ export const zh = {
     notReady: "未准备",
     missing: "没有这张谱面",
     waiting: "等待下一局",
+    away: "暂时离开",
+    downloading: "下载中",
     standings: "排名",
     wins: "胜场",
     matches: "对局",
@@ -303,6 +317,7 @@ export const zh = {
     rank: "评级",
     yourRecords: "你的成绩",
     preview: "预览",
+    hardestAt: (time: string) => `最难处在 ${time}`,
     playInGame: "在游戏中游玩",
     watchInGame: "在游戏中观看",
     best: (n: number) => `Best #${n}`,
@@ -399,6 +414,20 @@ export const zh = {
       aboveBelow: "依附在判定线上方与下方的音符数。",
       motionEvents: "判定线移动、旋转和消失关键帧的总数：粗略反映谱面画面的运动量。",
     },
+  },
+  analysis: {
+    title: "游玩分析",
+    early: "偏早",
+    late: "偏晚",
+    mean: "平均值",
+    deviation: "标准差",
+    unstable: "不稳定率",
+    offsets: "击打时机",
+    overTime: "全曲击打时机",
+    note: "音符",
+    byKind: "按音符类型",
+    touches: "触点",
+    mistakes: "失误",
   },
   player: {
     back: "返回谱面",
@@ -588,9 +617,8 @@ export const zh = {
     description:
       "玩家为 Phigros++ 制作的模组。可在游戏设置的 Mods 标签页中安装，也可从这里在游戏中打开。",
     updated: (date: string) => `更新于 ${date}`,
+    needs: (version: string) => `需要 Phigros++ ${version} 或更高版本`,
     verified: "已验证的作者",
-    openNote:
-      "按钮会在浏览此页面的设备上用 Phigros++ 打开该模组。模组在沙盒中运行，无法接触你的 phigros.tools 密钥和文件，想要联网的模组会先征求你的同意。",
     open: "在 Phigros++ 中打开",
     empty: "暂时还没有模组。",
     publish: "发布你的模组",

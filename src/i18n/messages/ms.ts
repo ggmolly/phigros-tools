@@ -19,6 +19,16 @@ export const ms = {
     github: "phigros-tools di GitHub",
     language: "Bahasa",
   },
+  jump: {
+    label: "Cari",
+    placeholder: "Cari lagu, halaman, mod atau pemain",
+    none: "Tiada apa-apa dengan nama itu.",
+  },
+  gameLink: {
+    title: "Buka pada telefon anda",
+    scan: "Phigros++ berjalan pada telefon atau tablet anda. Imbas kod ini dengan peranti itu untuk membuka halaman ini di sana, kemudian gunakan butang yang sama.",
+    here: "Buka di sini",
+  },
   notFound: {
     title: "Halaman Tidak Dijumpai",
     body: "Tiada apa-apa di alamat ini.",
@@ -190,6 +200,8 @@ export const ms = {
       `${module} tidak dapat dibaca, jadi datanya tidak ditunjukkan. Cuba lagi selepas phigros.tools dikemas kini.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} lebih baharu daripada yang dibaca phigros.tools (sehingga v${known}), jadi sebahagian datanya mungkin tiada.`,
+    noSave:
+      "phigros.tools belum ada save anda, hanya permainan yang dihantar oleh game anda. Dalam Phigros++, buka **Tetapan → Profil** dan hidupkan **Upload my save**: save dihantar serta-merta, kemudian selepas setiap lagu.",
   },
   profile: {
     globalRank: "Kedudukan global",
@@ -286,6 +298,8 @@ export const ms = {
     notReady: "Belum sedia",
     missing: "Tiada chart ini",
     waiting: "Menunggu perlawanan seterusnya",
+    away: "Tiada di tempat",
+    downloading: "Memuat turun",
     standings: "Kedudukan",
     wins: "Menang",
     matches: "Perlawanan",
@@ -314,6 +328,7 @@ export const ms = {
     rank: "Pangkat",
     yourRecords: "Rekod Anda",
     preview: "Pratonton",
+    hardestAt: (time: string) => `Bahagian paling sukar pada ${time}`,
     playInGame: "Main dalam game",
     watchInGame: "Tonton dalam game",
     best: (n: number) => `Best #${n}`,
@@ -418,6 +433,20 @@ export const ms = {
       motionEvents:
         "Jumlah keyframe gerakan, putaran dan kehilangan garisan: anggaran kasar sejauh mana visual chart bergerak.",
     },
+  },
+  analysis: {
+    title: "Analisis permainan",
+    early: "Awal",
+    late: "Lewat",
+    mean: "Purata",
+    deviation: "Sisihan piawai",
+    unstable: "Kadar ketidakstabilan",
+    offsets: "Ketepatan masa ketukan",
+    overTime: "Ketepatan masa sepanjang lagu",
+    note: "Not",
+    byKind: "Mengikut jenis not",
+    touches: "Sentuhan",
+    mistakes: "Kesilapan",
   },
   player: {
     back: "Kembali ke Chart",
@@ -617,9 +646,8 @@ export const ms = {
     description:
       "Mod yang dibuat oleh pemain untuk Phigros++. Pasang dari tab Mods dalam tetapan permainan, atau buka dalam permainan dari sini.",
     updated: (date: string) => `Dikemas kini ${date}`,
+    needs: (version: string) => `Memerlukan Phigros++ ${version} atau lebih baharu`,
     verified: "Pembangun disahkan",
-    openNote:
-      "Butang ini membuka mod dalam Phigros++ pada peranti tempat halaman ini dibaca. Mod berjalan dalam sandbox supaya tidak dapat mencapai kunci phigros.tools dan fail anda, dan mod yang mahu menggunakan internet akan meminta izin anda dahulu.",
     open: "Buka dalam Phigros++",
     empty: "Belum ada mod yang disenaraikan.",
     publish: "Terbitkan mod anda",
