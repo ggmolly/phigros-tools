@@ -167,7 +167,7 @@
       "idx": 23,
       "version": "7",
       "when": 1797199620594,
-      "tag": "0023_lush_shiva",
+      "tag": "0023_outdated-replays",
       "breakpoints": true
     },
     {
@@ -237,7 +237,7 @@
       "idx": 33,
       "version": "7",
       "when": 1798718950214,
-      "tag": "0033_fixed_titanium_man",
+      "tag": "0033_tournaments",
       "breakpoints": true
     },
     {
