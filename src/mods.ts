@@ -54,7 +54,18 @@ export interface Mod {
   clip?: string;
   // Class.Method of each hook() call, for iOS where hooks are written ahead. null when one couldn't be read
   hooks: string[] | null;
+  // the oldest Phigros++ it works on, from its mod.json
+  needs?: string;
 }
+
+// the mods with `needs` are apart: games before 1.14.0 don't know it, and would install one they can't run
+export interface Listing {
+  mods: Mod[];
+  needing?: Mod[];
+}
+
+export const everyMod = ({ mods, needing = [] }: Listing) =>
+  [...mods, ...needing].sort((a, b) => b.stars - a.stars);
 
 export const modLink = (repo: string) => `phigrospp://install/${repo}`;
 
@@ -79,5 +90,5 @@ export const getMod = createServerFn({ method: "GET" })
   });
 
 export const getMods = createServerFn({ method: "GET" }).handler(async () => {
-  return (await api<{ mods: Mod[] }>(MODS_PATH))?.mods ?? [];
+  return everyMod((await api<Listing>(MODS_PATH)) ?? { mods: [] });
 });

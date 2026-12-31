@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { strFromU8, unzipSync } from "fflate";
-import type { Block, Media, Mod } from "../src/mods";
+import { type Block, everyMod, type Listing, type Media, type Mod } from "../src/mods";
 import { topics } from "../src/topics";
 import { verifySignature } from "./auth";
 import { config } from "./config";
@@ -141,6 +141,15 @@ function hooksOf(files: [path: string, data: Uint8Array][]): string[] | null {
   return [...hooks].sort();
 }
 
+// the version of Phigros++ a mod.json asks, as the game reads it (samuelle.asks)
+function needsOf(files: [path: string, data: Uint8Array][]): string | undefined {
+  const manifest = files.find(([path]) => path === "mod.json");
+  const needs = manifest && JSON.parse(strFromU8(manifest[1])).needs;
+  if (needs !== undefined && !/^\d+\.\d+\.\d+$/.test(needs))
+    throw new Error("its mod.json needs an unusable version of Phigros++");
+  return needs;
+}
+
 // an asset which isn't the one reviewed, or its author didn't sign for this repo and tag, is never listed
 async function release({ repo, version, hash }: Reviewed, key: Buffer, { assets }: Release) {
   const asset =
@@ -163,7 +172,12 @@ async function release({ repo, version, hash }: Reviewed, key: Buffer, { assets 
     !verifySignature(key, message, signed.subarray(32))
   )
     throw new Error("its release isn't signed by its author's key");
-  return { file: asset.name as Mod["file"], size: data.length, hooks: hooksOf(files) };
+  return {
+    file: asset.name as Mod["file"],
+    size: data.length,
+    hooks: hooksOf(files),
+    needs: needsOf(files),
+  };
 }
 
 // a poster, plus a short muted clip for a video or GIF. nothing without ffmpeg
@@ -267,6 +281,7 @@ async function refresh(reviewed: Reviewed, key: Buffer, old?: Mod): Promise<Mod>
     poster: shown?.poster,
     clip: shown?.clip,
     hooks: asset.hooks,
+    needs: asset.needs,
   };
 }
 
@@ -278,7 +293,7 @@ let listed: { at: number; mods: Mod[] } | undefined;
 export function listedMods(): Mod[] {
   const at = statSync(INDEX, { throwIfNoEntry: false })?.mtimeMs ?? 0;
   if (listed?.at !== at)
-    listed = { at, mods: at ? JSON.parse(readFileSync(INDEX, "utf8")).mods : [] };
+    listed = { at, mods: at ? everyMod(JSON.parse(readFileSync(INDEX, "utf8"))) : [] };
   return listed.mods;
 }
 
@@ -300,6 +315,10 @@ export async function refreshMods() {
   }
   mods.sort((a, b) => b.stars - a.stars);
   mkdirSync(MODS_DIR, { recursive: true });
-  store(INDEX, JSON.stringify({ mods }));
+  const listing: Listing = {
+    mods: mods.filter((mod) => !mod.needs),
+    needing: mods.filter((mod) => mod.needs),
+  };
+  store(INDEX, JSON.stringify(listing));
   if (changed) await announce(topics.mods);
 }
