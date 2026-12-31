@@ -1,5 +1,7 @@
 export interface Signer {
-  key: CryptoKey;
+  // the secret's own 32 bytes where crypto.subtle has no Ed25519: noble signs then, imported once needed as in
+  // release.ts
+  key: CryptoKey | Uint8Array;
   public: Uint8Array;
 }
 
@@ -54,8 +56,15 @@ export async function secretKey(pkcs8: Uint8Array): Promise<Signer> {
   return { key, public: Uint8Array.fromBase64(x!, { alphabet: "base64url" }) };
 }
 
-const sign = async (signer: Signer, bytes: Uint8Array) =>
-  new Uint8Array(await crypto.subtle.sign("Ed25519", signer.key, bytes as BufferSource));
+export const rawSigner = async (key: Uint8Array): Promise<Signer> => ({
+  key,
+  public: await (await import("@noble/ed25519")).getPublicKeyAsync(key),
+});
+
+export const sign = async ({ key }: Signer, bytes: Uint8Array) =>
+  key instanceof Uint8Array
+    ? (await import("@noble/ed25519")).signAsync(bytes, key)
+    : new Uint8Array(await crypto.subtle.sign("Ed25519", key, bytes as BufferSource));
 
 // signed like Phigros++ does (`signed` in server/auth.ts): public key, signature, time (only goes forward per key)
 // and body

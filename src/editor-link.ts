@@ -20,6 +20,7 @@ import { emptyProject } from "./editor/projects";
 import { BURST, type Desk, DOMAIN, type EditorError, MAX_AUDIO, PART } from "./editor-pair";
 import type { Signer } from "./phigrospp";
 import type { Clock } from "./player/clock";
+import { sign } from "./signing";
 
 // the editor's end of its link with the game, ported message for message by link.lua: see the wiki's Editor.md
 // it can also play the game's end, to try the link with two windows
@@ -222,12 +223,8 @@ export function link(signer: Signer | undefined, host: Host, as: Side = "window"
   async function heard(m: Message) {
     switch (m.t) {
       case "hello": {
-        const sig = await crypto.subtle.sign(
-          "Ed25519",
-          signer!.key,
-          new TextEncoder().encode(DOMAIN + m.nonce),
-        );
-        return send({ t: "auth", key: signer!.public.toHex(), sig: new Uint8Array(sig).toHex() });
+        const sig = await sign(signer!, new TextEncoder().encode(DOMAIN + m.nonce));
+        return send({ t: "auth", key: signer!.public.toHex(), sig: sig.toHex() });
       }
       case "welcome":
         retries = 0;

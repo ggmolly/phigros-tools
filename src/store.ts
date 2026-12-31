@@ -76,10 +76,14 @@ export async function listCredentials(): Promise<Credential[]> {
   return transaction<Credential[]>(CREDENTIALS, "readonly", (store) => store.getAll());
 }
 
+// a browser is signed in to one account: the last
 export async function saveCredential(credential: Credential): Promise<void> {
-  await transaction(CREDENTIALS, "readwrite", (store) => store.put(credential));
+  await transaction(CREDENTIALS, "readwrite", (store) => {
+    store.clear();
+    return store.put(credential);
+  });
 }
 
-export async function deleteCredential(playerId: string): Promise<void> {
-  await transaction(CREDENTIALS, "readwrite", (store) => store.delete(playerId));
+export async function clearCredentials(): Promise<void> {
+  await transaction(CREDENTIALS, "readwrite", (store) => store.clear());
 }

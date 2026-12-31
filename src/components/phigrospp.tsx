@@ -217,7 +217,7 @@ export function DevicesPanel({ credential }: { credential: Credential }) {
               <button
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => confirm(t.ppp.signOutConfirm) && void signOut(credential)}
+                onClick={() => confirm(t.ppp.signOutConfirm) && void signOut()}
               >
                 {t.ppp.signOut}
               </button>

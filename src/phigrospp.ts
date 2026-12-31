@@ -1,12 +1,12 @@
 import { UAParser } from "ua-parser-js";
 import { AppError } from "./i18n/errors";
-import { concat, type Signer, secretKey, signedRequest } from "./signing";
+import { concat, rawSigner, type Signer, signedRequest } from "./signing";
 
 export { pack } from "./signing";
 
 import WORDS from "./words.txt?raw";
 
-// the browser signs in with its own non extractable Ed25519 key, added with a code a signed-in device shows
+// the browser signs in with its own Ed25519 key, added with a code a signed-in device shows
 // the recovery phrase is the profile's own key: it's only used to make such a code, then dropped
 
 export interface Device {
@@ -82,14 +82,16 @@ export const request = async <T>(
   body?: Uint8Array | string,
 ) => answer<T>(await call(signer, method, path, body));
 
+// no script can read the key, except in a browser whose crypto.subtle has no Ed25519
 async function newSigner(): Promise<Signer> {
-  const pair = (await crypto.subtle.generateKey("Ed25519", false, [
-    "sign",
-    "verify",
-  ])) as CryptoKeyPair;
+  const pair = await crypto.subtle
+    .generateKey("Ed25519", false, ["sign", "verify"])
+    .catch(() => undefined);
+  if (!pair) return rawSigner(crypto.getRandomValues(new Uint8Array(32)));
+  const { privateKey, publicKey } = pair as CryptoKeyPair;
   return {
-    key: pair.privateKey,
-    public: new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey)),
+    key: privateKey,
+    public: new Uint8Array(await crypto.subtle.exportKey("raw", publicKey)),
   };
 }
 
@@ -115,12 +117,7 @@ export async function seedSigner(seed: Uint8Array): Promise<Signer> {
     "SHA-512",
     concat([new TextEncoder().encode("phigros++ identity"), seed]),
   );
-  // pkcs8 of a raw ed25519 seed
-  const pkcs8 = concat([
-    Uint8Array.fromHex("302e020100300506032b657004220420"),
-    new Uint8Array(hashed, 0, 32),
-  ]);
-  return secretKey(pkcs8);
+  return rawSigner(new Uint8Array(hashed, 0, 32));
 }
 
 function deviceName(): string {
