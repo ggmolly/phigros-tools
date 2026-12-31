@@ -7,7 +7,7 @@ import { isBack, shape } from "../src/errors";
 import type { Media } from "../src/mods";
 import { CARD_PLACES, tagOf } from "../src/plays";
 import { db } from "./db";
-import { latestBeta, notes } from "./releases";
+import { isBeta, latestBeta, notes } from "./releases";
 import { chartPlays } from "./replays";
 import { error_marks, error_posts } from "./schema";
 import { post, site } from "./tell";
@@ -57,7 +57,8 @@ export async function announceReleases() {
     await post({ t: "beta", version });
     posted([version]);
   }
-  const fresh = (await notes()).filter((note) => !done.includes(note.slug));
+  // a beta was told above, its note is once it's the release's
+  const fresh = (await notes()).filter((note) => !isBeta(note) && !done.includes(note.slug));
   if (!fresh[0]) return;
   const { slug, title, summary, phigrospp, installer, blocks } = fresh[0];
   await post({

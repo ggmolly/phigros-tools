@@ -18,9 +18,11 @@ export const latest = cached(() => kept(IOS_DIR), { always: true });
 export const latestBeta = () => kept(`${IOS_DIR}/beta`);
 whenChanged(topics.releases, () => latest.clear());
 
-// a note written ahead for a Phigros++ release waits for that release
+export const isBeta = (note: Note) => note.phigrospp?.includes("-beta.") === true;
+
+// a note written ahead for a Phigros++ release waits for that release, on the Beta channel for a beta's
 export async function notes() {
-  const version = await latest();
+  const version = await latestBeta();
   return (built as Note[]).filter(
     ({ phigrospp }) => !phigrospp || !version || versionNumber(phigrospp) <= versionNumber(version),
   );

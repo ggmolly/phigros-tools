@@ -3,7 +3,7 @@
   "slug": "tournaments",
   "title": "Tournaments of 1v1 matches",
   "date": "2026-12-31",
-  "phigrospp": "1.15.0",
+  "phigrospp": "1.15.0-beta.1",
   "summary": "You can now host a tournament for up to 128 players. Its matches are a new kind of room, where two players pick and ban the charts they play against each other. srxomoiden designed both.",
   "shown": {
    "poster": "d312aefb1047.jpg",
@@ -369,14 +369,35 @@
     "kind": "text",
     "spans": [
      {
-      "text": "1.15.0 comes as an in-game update when you have 1.13 or later, on Android and iOS: tap the toast on the chapter screen, then "
+      "text": "1.15.0 is in beta. To try it, set "
+     },
+     {
+      "bold": true,
+      "text": "Updates channel"
+     },
+     {
+      "text": " to "
+     },
+     {
+      "bold": true,
+      "text": "Beta"
+     },
+     {
+      "text": " in the settings' "
+     },
+     {
+      "bold": true,
+      "text": "Phigros++"
+     },
+     {
+      "text": " tab, tap the toast on the chapter screen, then "
      },
      {
       "bold": true,
       "text": "Update"
      },
      {
-      "text": ". An older version can only spectate 1v1 rooms."
+      "text": ". It comes as an in-game update when you have 1.13 or later, on Android and iOS. An older version can only spectate 1v1 rooms."
      }
     ]
    },

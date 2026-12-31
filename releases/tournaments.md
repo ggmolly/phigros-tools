@@ -1,6 +1,6 @@
 ---
 date: 2026-12-31
-phigrospp: 1.15.0
+phigrospp: 1.15.0-beta.1
 ---
 # Tournaments of 1v1 matches
 
@@ -68,8 +68,9 @@ plays with Nightcore, Half Time or Random follow the same change, and RKS doesn'
 
 ## Updating
 
-1.15.0 comes as an in-game update when you have 1.13 or later, on Android and iOS: tap the toast on the chapter screen,
-then **Update**. An older version can only spectate 1v1 rooms.
+1.15.0 is in beta. To try it, set **Updates channel** to **Beta** in the settings' **Phigros++** tab, tap the toast on
+the chapter screen, then **Update**. It comes as an in-game update when you have 1.13 or later, on Android and iOS. An
+older version can only spectate 1v1 rooms.
 
 ## Smaller changes and fixes
 
