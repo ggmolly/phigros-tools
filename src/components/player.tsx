@@ -267,29 +267,42 @@ function Result({ play }: { play: PlayedChart }) {
   );
 }
 
-// starts again from `first` when `from` changes
+interface Pages<T> {
+  shown: Page<T>;
+  loading: boolean;
+  more: () => void;
+}
+
+// a live update brings a new `first`: it goes before the pages opened after it, which stay
 export function usePages<T>(
-  from: unknown,
   first: Page<T>,
   load: (offset: number) => Promise<Page<T>>,
-) {
+  keyOf: (item: T) => string,
+): Pages<T> {
   const [shown, setShown] = useState(first);
   const [loading, setLoading] = useState(false);
-  const [of, setOf] = useState(from);
-  if (of !== from) {
-    setOf(from);
-    setShown(first);
+  const [of, setOf] = useState(first);
+  const join = (items: T[], next: Page<T>): Page<T> => {
+    const known = new Set(items.map(keyOf));
+    return {
+      items: [...items, ...next.items.filter((item) => !known.has(keyOf(item)))],
+      more: next.more,
+    };
+  };
+  if (of !== first) {
+    setOf(first);
+    setShown(loading || shown.items.length > of.items.length ? join(first.items, shown) : first);
   }
   const more = () => {
     setLoading(true);
     void load(shown.items.length)
-      .then((next) => setShown({ items: [...shown.items, ...next.items], more: next.more }))
+      .then((next) => setShown((now) => join(now.items, next)))
       .finally(() => setLoading(false));
   };
   return { shown, loading, more };
 }
 
-export function ShowMore({ pages }: { pages: ReturnType<typeof usePages> }) {
+export function ShowMore({ pages }: { pages: Pages<unknown> }) {
   const t = useT();
   if (!pages.shown.more) return null;
   return (
@@ -306,23 +319,17 @@ export function ShowMore({ pages }: { pages: ReturnType<typeof usePages> }) {
 
 function List<T>({
   title,
-  profile,
-  first,
-  load,
+  pages,
   className,
   head,
   row,
 }: {
   title: string;
-  profile: PlayerProfile;
-  first: Page<T>;
-  load: (offset: number) => Promise<Page<T>>;
+  pages: Pages<T>;
   className: string;
   head?: React.ReactNode;
   row: (item: T, place: number) => React.ReactNode;
 }) {
-  // a live update brings a new profile: start again from its first page
-  const pages = usePages(profile, first, load);
   if (!pages.shown.items.length) return null;
   return (
     <section className="panel">
@@ -336,22 +343,19 @@ function List<T>({
   );
 }
 
-const slice = <T,>(items: T[], offset: number, limit: number): Page<T> => ({
-  items: items.slice(offset, offset + limit),
-  more: items.length > offset + limit,
-});
-
 export function TopPlays({ profile }: { profile: PlayerProfile }) {
   const t = useT();
   const [points, setPoints] = useState(false);
+  const [count, setCount] = useState(LIST_FIRST);
   const plays = points ? profile.paid : profile.top;
   return (
     <List
-      key={points ? "points" : "rks"}
       title={t.profile.topPlays}
-      profile={profile}
-      first={slice(plays, 0, LIST_FIRST)}
-      load={async (offset) => slice(plays, offset, LIST_MORE)}
+      pages={{
+        shown: { items: plays.slice(0, count), more: plays.length > count },
+        loading: false,
+        more: () => setCount(count + LIST_MORE),
+      }}
       className="profile-top"
       head={
         <Group label={t.profile.topPlays}>
@@ -403,18 +407,19 @@ const fetchMore =
       response.json(),
     );
 
+const keyOf = (play: PlayedChart | Activity) => `${play.date}:${play.song}:${play.level}`;
+
 export function RecentActivity({ profile }: { profile: PlayerProfile }) {
   const t = useT();
   const format = useFormat();
+  const load = fetchMore<Activity>(profile.player.id, "activity");
   return (
     <List
       title={t.profile.recentActivity}
-      profile={profile}
-      first={profile.activity}
-      load={fetchMore<Activity>(profile.player.id, "activity")}
+      pages={usePages(profile.activity, load, keyOf)}
       className="profile-activity"
       row={(event) => (
-        <li key={`${event.date}:${event.song}:${event.level}`}>
+        <li key={keyOf(event)}>
           <span>
             {t.profile.achieved(format.number(event.rank))} <ChartName chart={event} />
           </span>
@@ -428,15 +433,14 @@ export function RecentActivity({ profile }: { profile: PlayerProfile }) {
 export function RecentPlays({ profile }: { profile: PlayerProfile }) {
   const t = useT();
   const format = useFormat();
+  const load = fetchMore<PlayedChart>(profile.player.id, "recent");
   return (
     <List
       title={t.profile.recentPlays}
-      profile={profile}
-      first={profile.recent}
-      load={fetchMore<PlayedChart>(profile.player.id, "recent")}
+      pages={usePages(profile.recent, load, keyOf)}
       className="profile-recent"
       row={(play) => (
-        <li key={`${play.date}:${play.song}:${play.level}`}>
+        <li key={keyOf(play)}>
           <ChartName chart={play} />
           <Result play={play} />
           <span className="meta">{play.date ? format.date(play.date) : "-"}</span>

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_tool/devices")({
 });
 
 function DevicesRoute() {
-  const { loaded, credential } = useSave();
-  if (!loaded || !credential) return null; // _tool.tsx redirects to "/" when signed out
+  const { credential } = useSave();
+  if (!credential) return null; // _tool.tsx redirects to "/" when signed out
   return <DevicesPanel key={credential.playerId} credential={credential} />;
 }

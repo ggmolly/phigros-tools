@@ -90,11 +90,10 @@ const documentOf = cached(
   { ttl: 3_600_000, max: 32, always: true },
 );
 
-// leaves out the profile's bests (two thirds of it), which only the player page shows and fetches itself
+// leaves out the profile's bests (two thirds of it) when there's a save, which the pages read instead
 export async function home(id: string) {
   const [page, at] = await Promise.all([profilePage(id), savedAt(id, "saves")]);
   if (!page) return undefined;
-  const profile = { ...page, top: [] };
-  if (at === undefined) return { id, profile, document: undefined };
-  return { id, profile, document: await documentOf(id, at) };
+  if (at === undefined) return { id, profile: page, document: undefined };
+  return { id, profile: { ...page, top: [] }, document: await documentOf(id, at) };
 }

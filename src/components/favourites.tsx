@@ -15,7 +15,7 @@ export function useFavourites() {
   const signer = credential?.signer;
   const live = useLiveData<string[] | undefined>(
     !!account && { path: "/api/favourites", topics: [topics.favourites(account)] },
-    home?.id === account ? home?.favourites : undefined,
+    home?.favourites,
   );
   // a change shows until the server pushes the list again (a push makes `base` stale) or refuses it
   const [local, setLocal] = useState<{ base: typeof live; songs: string[] }>();

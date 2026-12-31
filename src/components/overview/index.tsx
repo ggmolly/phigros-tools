@@ -7,10 +7,10 @@ import { useT } from "../../i18n";
 import { blankChart, type ChartMetric, calculateRanking } from "../../metrics";
 import { countLevels, LEVELS, type LevelName } from "../../modules";
 import type { PlayerProfile } from "../../plays";
-import { useSave } from "../../save-context";
-import { FavouritesPanel, OwnFavourites } from "../favourites";
+import { type Records, useSave } from "../../save-context";
+import { OwnFavourites } from "../favourites";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../player";
-import { Loading, Share } from "../primitives";
+import { Share } from "../primitives";
 import { B30Image } from "./b30-image";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
@@ -37,24 +37,23 @@ function withSave(profile: PlayerProfile, document: SaveDocumentV1, rks: number)
 }
 
 export function Overview({
+  records,
   document,
   profile,
-  pending,
 }: {
-  document: SaveDocumentV1;
-  profile?: PlayerProfile;
-  // the profile is on its way, its place is kept
-  pending?: boolean;
+  records: Records;
+  document?: SaveDocumentV1;
+  profile: PlayerProfile;
 }) {
   const t = useT();
-  const ranking = calculateRanking(document);
-  const unknown = unknownSongIds(document.songs.map((song) => song.songId));
-  const { chartKey, setChartKey, account } = useSave();
+  const ranking = calculateRanking(records);
+  const unknown = unknownSongIds(records.songs.map((song) => song.songId));
+  const { chartKey, setChartKey } = useSave();
   const [accuracy, setAccuracy] = useState("100.00");
   const playedChart = ranking.charts.find((record) => record.key === chartKey);
   const unplayed = playedChart ? undefined : unplayedChart(chartKey);
   const chart = playedChart ?? unplayed ?? ranking.charts[0];
-  const bests = new Map(profile?.top.map((best) => [`${best.song}:${best.level}`, best]));
+  const bests = new Map(profile.top.map((best) => [`${best.song}:${best.level}`, best]));
   const bestOf = (key: string) => byKey(bests, key);
   function pick(key: string, nextAccuracy = "100.00") {
     setChartKey(key);
@@ -63,7 +62,7 @@ export function Overview({
 
   return (
     <>
-      {!catalogCompatible(document.summary?.gameVersion) && (
+      {!catalogCompatible(records.summary?.gameVersion) && (
         <p className="warning">{t.overview.catalogDiffers}</p>
       )}
       {unknown.length > 0 && (
@@ -75,41 +74,30 @@ export function Overview({
         </p>
       )}
 
-      {profile && (
-        <>
-          <Card
-            profile={withSave(profile, document, ranking.rankingScore)}
-            money={document.gameProgress.money}
-            synced={document.source.cloudUpdatedAt}
-          >
-            <Link
-              to="/players/$id"
-              params={{ id: profile.player.id }}
-              search={{ public: true }}
-              className="link-button"
-            >
-              {t.profile.asVisitors}
-            </Link>
-            <B30Image profile={profile} />
-            <Share path={`/players/${profile.player.id}`} />
-          </Card>
-          <div className="profile-latest">
-            <RecentPlays profile={profile} />
-            <div>
-              <RecentActivity profile={profile} />
-            </div>
-          </div>
-          <TopPlays profile={profile} />
-          {account ? (
-            <OwnFavourites profile={profile} />
-          ) : (
-            !!profile.favourites?.length && (
-              <FavouritesPanel player={profile.player.id} songs={profile.favourites} />
-            )
-          )}
-        </>
-      )}
-      {!profile && pending && <Loading className="panel meta" />}
+      <Card
+        profile={document ? withSave(profile, document, ranking.rankingScore) : profile}
+        money={document?.gameProgress.money}
+        synced={document?.source.cloudUpdatedAt}
+      >
+        <Link
+          to="/players/$id"
+          params={{ id: profile.player.id }}
+          search={{ public: true }}
+          className="link-button"
+        >
+          {t.profile.asVisitors}
+        </Link>
+        <B30Image profile={profile} />
+        <Share path={`/players/${profile.player.id}`} />
+      </Card>
+      <div className="profile-latest">
+        <RecentPlays profile={profile} />
+        <div>
+          <RecentActivity profile={profile} />
+        </div>
+      </div>
+      <TopPlays profile={profile} />
+      <OwnFavourites profile={profile} />
 
       {chart ? (
         <div className="select-screen">

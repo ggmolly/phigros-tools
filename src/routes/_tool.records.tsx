@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ChartTable } from "../components/chart-table";
+import { useT } from "../i18n";
 import { useSave } from "../save-context";
 import { headT, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/_tool/records")({
-  // empty without a save, so kept out of search results
+  // empty when signed out, so kept out of search results
   head: ({ match }) => {
     const { locale, t } = headT(match);
     return {
@@ -21,7 +22,9 @@ export const Route = createFileRoute("/_tool/records")({
 });
 
 function RecordsRoute() {
-  const { loaded } = useSave();
-  if (!loaded) return null; // _tool.tsx redirects to "/" when signed out
-  return <ChartTable key={loaded.document.source.importedAt} document={loaded.document} />;
+  const { records } = useSave();
+  const t = useT();
+  if (!records) return null; // _tool.tsx redirects to "/" when signed out
+  if (!records.songs.length) return <p className="panel meta">{t.profile.nothingPlayed}</p>;
+  return <ChartTable records={records} />;
 }

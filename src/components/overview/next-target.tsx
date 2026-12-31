@@ -32,9 +32,10 @@ export function NextTarget({
   onPick: (key: string, accuracy: string) => void;
 }) {
   const t = useT();
-  const [target, setTarget] = useState(
-    Math.min(20, Math.ceil((ranking.rankingScore + 0.01) * 100) / 100).toFixed(2),
-  );
+  // until one is typed, the target follows the RKS
+  const [typed, setTyped] = useState<string>();
+  const target =
+    typed ?? Math.min(20, Math.ceil((ranking.rankingScore + 0.01) * 100) / 100).toFixed(2);
   const valid = target !== "" && Number(target) >= 0 && Number(target) <= 20;
   const similarity = useChartSimilarity();
   const candidates = valid ? targetSuggestions(ranking, Number(target), { similarity }) : [];
@@ -55,7 +56,7 @@ export function NextTarget({
             max="20"
             step="0.01"
             value={target}
-            onChange={(e) => setTarget(e.target.value)}
+            onChange={(e) => setTyped(e.target.value)}
           />
         </label>
       </div>

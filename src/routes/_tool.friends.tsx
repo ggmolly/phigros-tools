@@ -21,7 +21,7 @@ export const Route = createFileRoute("/_tool/friends")({
 });
 
 function FriendsRoute() {
-  const { loaded, credential } = useSave();
-  if (!loaded || !credential) return null; // _tool.tsx redirects to "/" when signed out
+  const { credential } = useSave();
+  if (!credential) return null; // _tool.tsx redirects to "/" when signed out
   return <FriendsPanel key={credential.playerId} credential={credential} />;
 }

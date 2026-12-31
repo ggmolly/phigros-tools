@@ -43,23 +43,22 @@ export const Route = createFileRoute("/_tool/")({
 });
 
 function OverviewRoute() {
-  const { loaded, home } = useSave();
+  const { home, records } = useSave();
   const { notes, firsts: loadedFirsts, songs } = Route.useLoaderData();
   const firsts = useLiveData(
-    !loaded && { path: FIRSTS_PATH, topics: ["chart:*", topics.ranking] },
+    !home && { path: FIRSTS_PATH, topics: ["chart:*", topics.ranking] },
     loadedFirsts,
   );
-  // the signed-in player's save is their public page too: home renders it without the bests, which the first push of
-  // the profile brings
-  const profileId = loaded?.playerId;
+  // the signed-in player's save is their public page too: home renders it without the bests when there's a save, which
+  // the first push of the profile brings
+  const profileId = home?.id;
   const fetched = useLiveData(
     profileId
       ? { path: profilePath(profileId), topics: [topics.player(profileId), topics.ranking] }
       : undefined,
     undefined as PlayerProfile | undefined,
   );
-  const rendered = home?.id === profileId ? home?.profile : undefined;
-  const profile = (fetched?.player.id === profileId ? fetched : undefined) ?? rendered;
+  const profile = fetched?.player.id === profileId ? fetched : home?.profile;
   const navigate = useNavigate();
   const masked = useRouterState({ select: (state) => !!state.location.maskedLocation });
   // false once a navigation away has started: this tab is still mounted then, and must not pull the address back
@@ -77,13 +76,8 @@ function OverviewRoute() {
   }, [profileId, masked, here, navigate]);
   return (
     <>
-      {loaded ? (
-        <Overview
-          key={loaded.document.source.importedAt}
-          document={loaded.document}
-          profile={profile}
-          pending={!!profileId}
-        />
+      {home && records && profile ? (
+        <Overview key={home.id} records={records} document={home.document} profile={profile} />
       ) : (
         <>
           <MainMenu songs={songs} />

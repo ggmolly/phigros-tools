@@ -166,7 +166,7 @@ function Keys({
 }
 
 export function Rebuild() {
-  const { credential: profile, loaded, storageReady, publish, openSignIn } = useSave();
+  const { credential: profile, home, storageReady, publish, openSignIn } = useSave();
   const t = useT();
   const format = useFormat();
   const r = t.rebuild;
@@ -188,7 +188,7 @@ export function Rebuild() {
     try {
       if (kept) setDraft(parseJsonDocument(kept));
       // a signed-in player starts from their profile's save
-      else if (loaded && !loaded.document.warnings) setDraft(loaded.document);
+      else if (home?.document && !home.document.warnings) setDraft(home.document);
     } catch {
       // a draft from an older phigros.tools that this one can't read
       localStorage.removeItem(DRAFT);

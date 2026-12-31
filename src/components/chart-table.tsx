@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { catalogSong, compareText, searchFold } from "../catalog";
-import type { SaveDocumentV1 } from "../document";
 import { useFormat, useT } from "../i18n";
 import { calculateRanking, chartRks, projectAccuracy } from "../metrics";
 import { LEVELS } from "../modules";
+import type { Records } from "../save-context";
 import { Arrow } from "./arrow";
 import {
   Difficulty,
@@ -18,8 +18,8 @@ import {
   TableHead,
 } from "./primitives";
 
-function rowsFor(document: SaveDocumentV1) {
-  return document.songs.flatMap((song) =>
+function rowsFor(records: Records) {
+  return records.songs.flatMap((song) =>
     song.levels.flatMap((record, levelIndex) => {
       if (!record) return [];
       const metadata = catalogSong(song.songId);
@@ -42,18 +42,18 @@ function rowsFor(document: SaveDocumentV1) {
   );
 }
 
-export function ChartTable({ document }: { document: SaveDocumentV1 }) {
+export function ChartTable({ records }: { records: Records }) {
   const t = useT();
   const format = useFormat();
   const [search, setSearch] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [sort, setSort] = useState("rks");
   const [status, setStatus] = useState("");
-  const ranking = calculateRanking(document);
+  const ranking = calculateRanking(records);
   const inBest = new Set(ranking.best.map((record) => record.key));
   const phiSlot = new Map(ranking.phi.map((record, index) => [record.key, index]));
   const unfiltered = sort === "rks" && !search.trim() && difficulty === "" && status === "";
-  const all = rowsFor(document);
+  const all = rowsFor(records);
   const query = searchFold(search);
   const rows = all.filter(
     (row) =>

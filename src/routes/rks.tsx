@@ -46,10 +46,10 @@ export const Route = createFileRoute("/rks")({
 
 function RksPage() {
   const t = useT();
-  const { loaded } = useSave();
+  const { records } = useSave();
   const [constant, setConstant] = useState(String(EXAMPLE));
   const [accuracy, setAccuracy] = useState("98");
-  const ranking = loaded && calculateRanking(loaded.document);
+  const ranking = records && calculateRanking(records);
   return (
     <Page>
       <section className="panel rks-page">

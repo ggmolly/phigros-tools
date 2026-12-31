@@ -20,6 +20,7 @@ export const Route = createFileRoute("/players/$id")({
   validateSearch: (search): { public?: true } =>
     search.public === undefined ? {} : { public: true },
   loaderDeps: ({ search }) => ({ public: search.public }),
+  remountDeps: ({ params }) => params,
   loader: async ({ params, parentMatchPromise, deps }) => {
     // a player opening their own page is sent to their Overview before it renders, as the effect below would do
     // while the page is still hydrating
@@ -72,7 +73,7 @@ export const Route = createFileRoute("/players/$id")({
 
 function PlayerPage() {
   const { id } = Route.useParams();
-  const { loaded, credential } = useSave();
+  const { account, credential } = useSave();
   const navigate = useNavigate();
   const profile = useLiveData(
     { path: profilePath(id), topics: [topics.player(id), topics.ranking] },
@@ -81,7 +82,7 @@ function PlayerPage() {
   );
   const t = useT();
   const asVisitor = Route.useSearch().public;
-  const mine = loaded?.playerId === profile.player.id;
+  const mine = account === profile.player.id;
   // a player's own page is their Overview, with their save around it
   useEffect(() => {
     if (mine && !asVisitor) void navigate({ to: "/", replace: true });
