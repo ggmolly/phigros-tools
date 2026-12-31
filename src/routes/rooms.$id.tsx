@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
 import { Arrow, BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
+import { DuelBoard } from "../components/duel";
 import { GameLink } from "../components/game-link";
 import { Share, score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
@@ -12,12 +13,12 @@ import { useLive, useLiveData } from "../live";
 import { CARDS, type PlayerName, tagOf } from "../plays";
 import {
   getRoom,
-  ROOM_PLAYERS,
   type RoomChart,
   type RoomPage as RoomPageData,
   type RoomPlayer,
   roomLink,
   roomPath,
+  roomSize,
 } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/rooms/$id")({
       : page.open?.locked
         ? t.rooms.private
         : page.open
-          ? t.rooms.players(page.open.players, ROOM_PLAYERS)
+          ? t.rooms.players(page.open.players, roomSize(page.open))
           : t.rooms.closed;
     return {
       meta: pageMeta({
@@ -138,7 +139,9 @@ function RoomPage() {
             <RoomName name={shown?.name ?? page.name} locked={!!page.open?.locked} />
           </h1>
           <p className="meta mod-facts">
-            <span>{page.open ? t.rooms.players(players ?? 0, ROOM_PLAYERS) : t.rooms.closed}</span>
+            <span>
+              {page.open ? t.rooms.players(players ?? 0, roomSize(page.open)) : t.rooms.closed}
+            </span>
             {playing && <span>{t.rooms.playing}</span>}
             {!!shown?.watchers && <span>{t.rooms.watchers(shown.watchers)}</span>}
           </p>
@@ -181,6 +184,7 @@ function RoomPage() {
           frames={watching.frames}
         />
       )}
+      {shown?.duel && <DuelBoard duel={shown.duel} />}
       {shown && (
         <Lobby
           room={shown}

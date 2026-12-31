@@ -67,7 +67,7 @@ function Headings({ names, text = 2 }: { names: string[]; text?: number }) {
   );
 }
 
-function Num({ children, title }: { children: React.ReactNode; title?: string }) {
+export function Num({ children, title }: { children: React.ReactNode; title?: string }) {
   return (
     <td className="num end" title={title}>
       {children}
@@ -75,7 +75,7 @@ function Num({ children, title }: { children: React.ReactNode; title?: string })
   );
 }
 
-function Table({ label, children }: { label: string; children: React.ReactNode }) {
+export function Table({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <Scroll label={label} className="chart-stats-scroll">
       <table className="song-diff-table">{children}</table>
@@ -141,6 +141,8 @@ export function Lobby({
             ) : (
               <RoomChartLabel chart={room.chart} />
             )
+          ) : room.duel ? (
+            t.leaderboard.players
           ) : (
             t.rooms.picking
           )}
@@ -188,7 +190,7 @@ export function Lobby({
                   <td className="meta end">
                     {room.chart && !seat.watching && <Picked play={seat} chart={room.chart} />}{" "}
                     {seat.able && !seat.watching && !seat.away
-                      ? !host && (
+                      ? (!host || room.duel) && (
                           <span className={seat.ready ? "status status-verified" : "status"}>
                             {seat.ready ? t.rooms.ready : t.rooms.notReady}
                           </span>

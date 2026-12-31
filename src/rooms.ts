@@ -6,6 +6,7 @@ import { chartRks } from "./metrics";
 import { api, type Page, type PlayerName } from "./plays";
 
 export const ROOM_PLAYERS = 8;
+export const DUEL_PLAYERS = 2;
 
 // each player plays the level and modifiers it was added with until they pick their own
 // `entry` tells the room's charts apart, `id` is the game's song id
@@ -85,6 +86,74 @@ export function byRank(song: string) {
   };
 }
 
+// constants are whole tenths, 158 for 15.8
+export type DuelRange = [number, number];
+export type DuelSongs = 3 | 5;
+export const DUEL_RANGE: DuelRange = [10, 200];
+export const validRange = ([low, high]: DuelRange) =>
+  Number.isInteger(low) &&
+  Number.isInteger(high) &&
+  DUEL_RANGE[0] <= low &&
+  low <= high &&
+  high <= DUEL_RANGE[1];
+export const rangeText = ([low, high]: DuelRange) =>
+  `${(low / 10).toFixed(1)}-${(high / 10).toFixed(1)}`;
+
+export type DuelPhase = "waiting" | "choosing" | "ready" | "playing" | "settling";
+export type DuelWhy = "acc" | "score" | "tiebreak" | "left" | "staff";
+
+export interface DuelCard {
+  entry: number;
+  song: string;
+  id: string;
+  level: "IN" | "AT";
+  constant: number;
+  state: "open" | "pick" | "ban" | "decider";
+  by?: string;
+  random?: true;
+}
+
+// `zero`: its player left the song, scored as 0%
+export interface DuelPlay {
+  accuracy: number;
+  score: number;
+  zero?: true;
+}
+
+export interface DuelRound {
+  entry: number;
+  tiebreak?: true;
+  // by player id
+  plays: Record<string, DuelPlay>;
+}
+
+// a 1v1 room's match, the last one once over (server/duel.ts). players are their ids but in `players`
+export interface DuelView {
+  range: DuelRange;
+  songs: DuelSongs;
+  phase: DuelPhase;
+  // ms before the phase's time is up
+  left?: number;
+  // whose unlocked charts the server has
+  told: string[];
+  // while waiting, how many songs both have in the range, and how many a match draws
+  common: number;
+  needs: number;
+  // who won the flip comes first
+  players?: [PlayerName, PlayerName];
+  steps: { by: string; kind: "pick" | "ban" }[];
+  turn: number;
+  cards: DuelCard[];
+  rounds: DuelRound[];
+  round: number;
+  totals: Record<string, number>;
+  // who says what a song the other left counts for
+  asked?: string;
+  // a player, or "draw"
+  winner?: string;
+  why?: DuelWhy;
+}
+
 // the site only sees rooms without a password
 export interface RoomView {
   id: string;
@@ -97,6 +166,7 @@ export interface RoomView {
   players: RoomPlayer[];
   watchers: number;
   last: Match | null;
+  duel?: DuelView;
 }
 
 // a room with a password says nothing of what it plays
@@ -107,6 +177,7 @@ export interface RoomSummary {
   playing: boolean;
   players: number;
   chart: RoomChart | null;
+  duel?: { range: DuelRange; songs: DuelSongs };
 }
 
 export interface Standing {
@@ -134,6 +205,8 @@ export interface PlayedRoom {
   players: PlayerName[];
   songs: string[];
 }
+
+export const roomSize = (room: { duel?: object }) => (room.duel ? DUEL_PLAYERS : ROOM_PLAYERS);
 
 export const roomLink = (id: string) => `phigrospp://room/${id}`;
 

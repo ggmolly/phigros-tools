@@ -9,7 +9,14 @@ import { RoomChartLabel, RoomName } from "../components/rooms";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
-import { fetchPlayedRooms, getRooms, PLAYED_ROOMS_PATH, ROOM_PLAYERS, ROOMS_PATH } from "../rooms";
+import {
+  fetchPlayedRooms,
+  getRooms,
+  PLAYED_ROOMS_PATH,
+  ROOMS_PATH,
+  rangeText,
+  roomSize,
+} from "../rooms";
 import { headT, pageHead } from "../seo";
 import { topics } from "../topics";
 
@@ -66,13 +73,15 @@ function RoomsPage() {
                 t.rooms.password
               ) : room.chart ? (
                 <RoomChartLabel chart={room.chart} />
+              ) : room.duel ? (
+                `${t.rooms.duel.tag} ${rangeText(room.duel.range)}`
               ) : (
                 t.rooms.picking
               )}
             </p>
             <p className="room-count">
               {room.playing && <span className="status status-verified">{t.rooms.playing}</span>}
-              {t.rooms.players(room.players, ROOM_PLAYERS)}
+              {t.rooms.players(room.players, roomSize(room))}
             </p>
           </Row>
         ))}
