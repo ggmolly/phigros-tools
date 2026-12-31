@@ -28,6 +28,7 @@ import { db } from "./db";
 import * as rules from "./duel";
 import { moved } from "./friends";
 import { takeOver } from "./handover";
+import { judgeMatch } from "./judging";
 import { log } from "./log";
 import { keepMatch, matchesOf } from "./matches";
 import { clean } from "./players";
@@ -55,6 +56,8 @@ const AWAY = 30_000;
 const MATCH_LIMIT = 20 * 60_000;
 const MAX_MESSAGE = 65_536; // a pool is the longest, `Base64` and `text` keep their own limits
 const DUEL_PROTOCOL = 5; // older games can only watch a 1v1
+const QUIET = 40_000; // without a frame of a 1v1's song: its game gives up by itself after 30 s, unless it's closed
+const BACK = 10_000; // a 1v1's song never starts sooner once an away player is back
 const SCORES_PUSH = 1000;
 const CHAT_PAUSE = 500;
 export const ID_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -71,6 +74,8 @@ interface Seat {
   // undefined while the connection is down, then `away` removes the seat
   peer?: Peer;
   away?: Timer;
+  // gives up the song of a 1v1 whose frames stopped
+  quiet?: Timer;
   ready: boolean;
   // the chart's level and mods as added, until the player picks their own
   level: string;
@@ -120,11 +125,18 @@ interface Room {
   listed: string;
   // a 1v1's room plays what its rules say (duel.ts) instead of a queue
   duel?: rules.Duel;
+  // the time before its song as a player went away
+  left?: number;
   // runs at `armed`, the duel's deadline
   clock?: Timer;
   armed?: number | null;
-  // a tournament's match: its two players' ids, and when one who isn't there loses
-  bracket?: DuelBracket & { players: [string, string]; wait: number; until: number; done?: true };
+  // a tournament's match: its two players' ids, when one who isn't there loses, and how it ended
+  bracket?: DuelBracket & {
+    players: [string, string];
+    wait: number;
+    until: number;
+    done?: Outcome;
+  };
 }
 
 type Who = NonNullable<Awaited<ReturnType<typeof socketPlayer>>> & { protocol: number };
@@ -232,6 +244,11 @@ function sideOf({ room, player }: Seat): rules.Side | undefined {
 
 const awayFor = (seat: Seat) => (sideOf(seat) === undefined ? AWAY : rules.LIMITS.away);
 
+function expect(seat: Seat) {
+  clearTimeout(seat.away);
+  seat.away = setTimeout(() => leave(seat), awayFor(seat));
+}
+
 const bothTold = (room: Room) => playersOf(room).filter((seat) => seat.pool).length === 2;
 
 // the room's chart follows the duel's, and the time before a song stops while a player is away
@@ -261,8 +278,12 @@ function stage(room: Room, duel: rules.Duel) {
     );
   }
   if (phase !== "ready") return;
-  if (playersOf(room).some((seat) => !seat.peer)) duel.deadline = null;
-  else duel.deadline ??= Date.now() + rules.LIMITS.autostart;
+  if (playersOf(room).every((seat) => seat.peer))
+    duel.deadline ??= Date.now() + Math.max(BACK, room.left ?? 0);
+  else if (duel.deadline !== null) {
+    room.left = duel.deadline - Date.now();
+    duel.deadline = null;
+  }
 }
 
 function wind(room: Room, duel: rules.Duel) {
@@ -337,9 +358,10 @@ const told: {
 export const whenBracket = (does: typeof told) => Object.assign(told, does);
 
 function decided(room: Room, duel: rules.Duel, winner: string | null, why: MatchWhy) {
-  room.bracket!.done = true;
+  const outcome = { winner, why, duel: rules.view(duel, Date.now()) };
+  room.bracket!.done = outcome;
   duel.deadline = null;
-  told.decided?.(bracketOf(room)!, room.id, { winner, why, duel: rules.view(duel, Date.now()) });
+  told.decided?.(bracketOf(room)!, room.id, outcome);
 }
 
 // the time for a tournament's players to come is up: a match starts, or who isn't there loses
@@ -350,6 +372,27 @@ function arrive(room: Room, duel: rules.Duel) {
   decided(room, duel, one && !two ? one.player.id : null, "absent");
 }
 
+// what a song of a 1v1 counts for, judged again from its stream. nothing unless it's a whole play of the chart
+function countOf(room: Room, player: string, streams: Room["streams"]): rules.Play | null {
+  const result = room.results.find((each) => each.player.id === player)?.result;
+  const { chunks = [], cut } = streams.get(player) ?? {};
+  if (!result) return null;
+  const refused = (reason: unknown) => {
+    log.warn("room.duel.refused", { room: room.id, player, reason });
+    return null;
+  };
+  if (!chunks.length || cut) return refused("no stream");
+  try {
+    const { song, level, mods } = room.chart!;
+    const { judged, broken } = judgeMatch({ song, level, mods, result, chunks });
+    if (broken) return refused(broken);
+    const { perfect, good, bad, miss, score } = judged?.result.replayed ?? result;
+    return { perfect, good, bad, miss, score };
+  } catch (error) {
+    return refused(error); // chunks that aren't a replay
+  }
+}
+
 function finish(room: Room) {
   clearTimeout(room.limit);
   room.playing = false;
@@ -357,17 +400,14 @@ function finish(room: Room) {
   const streams = new Map(room.streams);
   room.streams.clear();
   const chart = room.chart!;
-  const order = byRank(chart.song);
-  const results = room.results.sort((a, b) => order(a.result, b.result));
-  room.results = [];
   if (room.duel?.phase === "playing") {
-    const [a, b] = room.duel.players!.map(({ id }) => {
-      const play = results.find(({ player }) => player.id === id)?.result;
-      return play && play.perfect + play.good + play.bad + play.miss > 0 ? play : null;
-    });
+    const [a, b] = room.duel.players!.map(({ id }) => countOf(room, id, streams));
     rules.played(room.duel, [a!, b!], Date.now());
     ended(room, room.duel);
   }
+  const order = byRank(chart.song);
+  const results = room.results.sort((a, b) => order(a.result, b.result));
+  room.results = [];
   room.played = true;
   if (room.queue.length) turn(room, room.queue.shift()!);
   if (!results.length) return;
@@ -438,10 +478,28 @@ function settle(room: Room) {
   else close(room);
 }
 
+function giveUp(seat: Seat) {
+  // the accuracy of a few notes would rank above those still playing
+  Object.assign(seat, { playing: false, score: 0, accuracy: 0, combo: 0 });
+  settle(seat.room);
+}
+
+// a phone keeps the connection of a game left for its home screen, which then says nothing of the song
+function listen(seat: Seat) {
+  clearTimeout(seat.quiet);
+  if (!seat.room.duel || !seat.playing) return;
+  seat.quiet = setTimeout(() => {
+    if (!seat.playing) return;
+    if (seat.peer) giveUp(seat);
+    else listen(seat); // `away` waits for it
+  }, QUIET);
+}
+
 function leave(seat: Seat) {
   const room = seat.room;
   const side = sideOf(seat);
   clearTimeout(seat.away);
+  clearTimeout(seat.quiet);
   seated.delete(seat.player.id);
   moved(seat.player.id);
   room.seats.splice(room.seats.indexOf(seat), 1);
@@ -567,7 +625,11 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   seat.peer = peer;
   seat.player = found;
   seat.protocol = m.protocol;
-  if (seat.room.duel) begin(seat.room, seat.room.duel);
+  if (seat.room.duel) {
+    // a game opened again knows no room yet, which `start` needs
+    send(peer, { t: "room", room: view(seat.room) });
+    begin(seat.room, seat.room.duel);
+  }
   push(seat.room);
 }
 
@@ -636,6 +698,7 @@ export function closeBracketRoom(id: string) {
   if (!room) return;
   for (const seat of room.seats) {
     clearTimeout(seat.away);
+    clearTimeout(seat.quiet);
     seated.delete(seat.player.id);
     moved(seat.player.id);
     send(seat.peer, { t: "room", room: null });
@@ -650,6 +713,9 @@ export function bracketLive(id: string): TournamentMatch["live"] {
   const { phase, left } = rules.view(room.duel, Date.now());
   return { phase, here, left };
 }
+
+/** how a match ended, while its room is open */
+export const bracketOutcome = (id: string) => rooms.get(id)?.bracket?.done;
 
 /** what a tournament's staff decides of a match, false when it can't be now */
 export function decide(
@@ -672,6 +738,7 @@ export function decide(
   } else {
     room.duel = rules.newDuel(duel.range, duel.songs);
     bracket.until = Date.now() + bracket.wait;
+    room.duel.deadline = bracket.until;
     for (const seat of room.seats) seat.ready = false;
   }
   settle(room);
@@ -795,7 +862,10 @@ function drawSongs(room: Room, duel: rules.Duel) {
     charts = drawable(room);
   }
   rules.draw(duel, [a!.player, b!.player], charts, () => ++room.entries, Date.now());
-  for (const seat of room.seats) seat.ready = false;
+  for (const seat of room.seats) {
+    seat.ready = false;
+    if (!seat.peer) expect(seat); // its match began, which it has longer to come back to
+  }
   if (room.bracket) told.drawn?.(bracketOf(room)!, room.id);
 }
 
@@ -807,6 +877,7 @@ function launch(room: Room, player: string) {
   for (const seat of room.seats) {
     seat.playing = plays(seat);
     seat.score = seat.accuracy = seat.combo = 0;
+    listen(seat);
   }
   limit(room);
   log.info("room.match.start", {
@@ -928,10 +999,8 @@ function act(seat: Seat, m: Message) {
       return settle(room);
     }
     case "quit":
-      if (!seat.playing) return;
-      // the accuracy of a few notes would rank above those still playing
-      Object.assign(seat, { playing: false, score: 0, accuracy: 0, combo: 0 });
-      return settle(room);
+      if (seat.playing) giveUp(seat);
+      return;
     case "chat": {
       const line = clean(m.text, ROOM_CHAT);
       const now = Date.now();
@@ -953,6 +1022,7 @@ function act(seat: Seat, m: Message) {
     }
     case "frames": {
       if (!seat.playing) return;
+      listen(seat);
       const id = seat.player.id;
       const stream = room.streams.get(id) ?? { chunks: [], size: 0 };
       if (stream.cut || stream.size + m.data.length > STREAM) {
@@ -977,7 +1047,7 @@ function act(seat: Seat, m: Message) {
       for (const each of room.seats) each.ready = false;
       return push(room);
     case "pool":
-      if (!duel || duel.phase !== "waiting") return;
+      if (duel?.phase !== "waiting" || seat.watching) return;
       seat.pool = rules.pooled(m.IN, m.AT);
       for (const each of room.seats) each.ready = false;
       return push(room);
@@ -1005,6 +1075,7 @@ function act(seat: Seat, m: Message) {
         room.host = m.player;
         return push(room);
       }
+      if (sideOf(target) !== undefined) return; // it would lose them the match
       room.banned.add(m.player);
       room.invited.clear(); // some may be theirs
       log.info("room.kick", { room: room.id, player: seat.player.id, target: m.player });
@@ -1049,7 +1120,7 @@ export function closed(peer: Peer) {
       const seat = session.who && seated.get(session.who.player.id);
       if (!seat || seat.peer !== peer) return;
       seat.peer = undefined;
-      seat.away = setTimeout(() => leave(seat), awayFor(seat));
+      expect(seat);
       push(seat.room);
     })
     .catch(failed());
@@ -1083,7 +1154,7 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
 
 // a deploy hands the rooms to the next process (server/handover.ts): each seat is away until its game reconnects, a
 // match goes on with the frames it had, and browsers watch again on their own
-type KeptSeat = Omit<Seat, "room" | "peer" | "away" | "key"> & { key: string };
+type KeptSeat = Omit<Seat, "room" | "peer" | "away" | "quiet" | "key"> & { key: string };
 type KeptRoom = Omit<
   Room,
   | "seats"
@@ -1122,7 +1193,7 @@ export const keptRooms = (): KeptRoom[] =>
       ...kept
     }) => ({
       ...kept,
-      seats: seats.map(({ room, peer, away, key, ...seat }) => ({
+      seats: seats.map(({ room, peer, away, quiet, key, ...seat }) => ({
         ...seat,
         key: Buffer.from(key).toString("hex"),
       })),
@@ -1150,7 +1221,8 @@ for (const { seats, banned, invited, results, streams, ...kept } of handed) {
   };
   for (const { key, ...was } of seats) {
     const seat: Seat = { ...was, key: Buffer.from(key, "hex"), room };
-    seat.away = setTimeout(() => leave(seat), awayFor(seat));
+    expect(seat);
+    listen(seat);
     room.seats.push(seat);
     seated.set(seat.player.id, seat);
   }

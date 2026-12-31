@@ -1,27 +1,19 @@
 import { existsSync, readFileSync } from "node:fs";
 import { and, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
-import { catalogManifest, gameSongId } from "../src/catalog";
+import { catalogManifest } from "../src/catalog";
 import {
-  createJudge,
   decodeReplay,
   factorOf,
   judge,
   Mod,
   REPLAY_SIGNED,
-  type ReplayClocks,
-  type ReplayFrame,
   type ReplayHeader,
-  type Result,
-  rateOf,
   replayHeader,
-  timingAccuracy,
 } from "../src/coo";
 import { topics } from "../src/topics";
-import { offsetBins, touchGrid } from "../src/touches";
 import { HOUR } from "./cache";
 import { challenging, expireChallenges, type Settled, settle, settleFan } from "./challenges";
-import { BEHIND, behind, drift, hooked, PACE, pace, pausesOf, rebuilt } from "./clocks";
 import { db, lock } from "./db";
 import { announceRank, announceReleases } from "./discord";
 import { expireEvents } from "./events";
@@ -36,9 +28,10 @@ import {
   pendingFan,
   reworth,
 } from "./fancharts";
-import { chartOf, followGame, GAME_DIR, loadGame } from "./game";
+import { followGame, loadGame } from "./game";
 import { expireUses } from "./interactions/uses";
 import { refreshIos } from "./ios";
+import { type Compared, chartFile, compare, judgeMatch } from "./judging";
 import { flush, log } from "./log";
 import { refreshMods } from "./mods";
 import { playerId } from "./players";
@@ -61,116 +54,20 @@ import {
   VERIFY_QUEUE,
 } from "./queue";
 import { chartPlace, countReplay, passedBy, REPLAY_DIR } from "./replays";
-import {
-  fan_modded,
-  fan_replays,
-  type Judgement,
-  match_plays,
-  modded,
-  players,
-  replays,
-} from "./schema";
+import { fan_modded, fan_replays, match_plays, modded, players, replays } from "./schema";
 import { addTotals } from "./tell";
 import { bytesOf, copies, int16s, noteOffsets, replayTouches } from "./touches";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
 // a replay it can't judge yet waits among the dead letters (queue.ts) until a game update or an admin
 loadGame();
-const CHARTS = `${GAME_DIR}/chart-data`;
-const RESULT = [
-  "score",
-  "maxcombo",
-  "perfect",
-  "good",
-  "bad",
-  "miss",
-  "early",
-  "late",
-  "accuracy",
-] as const;
-// a room's play is told without its early and late counts, and its accuracy isn't a replay's f32
-const MATCHED = RESULT.slice(0, 6);
-
-// stats() of mod/phigrospp/lua/game.lua as a replay's header keeps it, the same to the last bit
-const accuracyOf = ({ perfect, good, bad, miss }: Result) => {
-  const notes = perfect + good + bad + miss;
-  return notes ? Math.fround(((perfect + 0.65 * good) / notes) * 100) : 100;
-};
-
-type Fields = readonly (typeof RESULT)[number][];
-interface Compared {
-  same: boolean;
-  result: Judgement;
-  timing: number | null;
-  touches: Uint8Array;
-  offsets: Uint8Array;
-  hits: Uint8Array;
-}
-
-// what gives a play away whatever its result, nothing for a fair one. a room's play comes without clocks, and its
-// chunks lose the countdown of a pause they cut, which would count as a slowed song
-function flawOf(
-  { mods, width, height }: ReplayHeader,
-  frames: ReplayFrame[],
-  { good, bad, miss, hits }: Result,
-  clocks?: ReplayClocks[],
-) {
-  // Sudden Death and Perfect end at their first bad or good, so no real replay has one
-  if ((mods & Mod.SD && bad + miss) || (mods & Mod.PF && good + bad + miss))
-    return "against its modifiers’ rules";
-  // the narrower the screen, the closer the notes, until a finger in the middle of a line reaches them all. unfolded
-  // phones are almost square, none is taller
-  if (width < height) return `on a screen taller than wide, ${width}×${height}`;
-  // a Nightcore score isn't for a slower song, nor any score for a song slowed down
-  const speed = pace(frames) / rateOf(mods);
-  if (!(Math.abs(speed - 1) <= PACE)) return `at ${speed.toFixed(3)}× its speed`;
-  if (!clocks) return;
-  const late = behind(frames, rateOf(mods), hits);
-  if (!(late <= BEHIND)) return `slowed by ${late.toFixed(1)} s in places`;
-  if (clocks.some(({ scale }) => scale !== 1)) return "with Unity’s time scale changed";
-  if (rebuilt(clocks) > 0.5) return "with clocks rebuilt from its frames";
-  if (hooked(frames, clocks) > 0.1) return "with a delta time its clocks don’t give";
-  if (!drift(frames, clocks).every((rate) => Math.abs(rate - 1) <= PACE))
-    return "with the system’s clock off the audio’s or its frames’";
-}
-
-// a replay played again, and whether it gives the result its header says
-function compare(
-  phc: Uint8Array,
-  header: ReplayHeader,
-  frames: ReplayFrame[],
-  judged: Result,
-  fields: Fields = RESULT,
-  clocks?: ReplayClocks[],
-): Compared {
-  // a play of chapter 9's story may end with its score frozen, never above the one it would have had
-  const score = header.score === judged.frozen ? judged.frozen : judged.score;
-  const given = { ...judged, score, accuracy: accuracyOf(judged) };
-  const recorded = Object.fromEntries(fields.map((field) => [field, header[field]]));
-  const replayed = Object.fromEntries(fields.map((field) => [field, given[field]]));
-  const broken = flawOf(header, frames, judged, clocks);
-  const same = !broken && fields.every((field) => recorded[field] === replayed[field]);
-  return {
-    same,
-    result: {
-      recorded,
-      replayed,
-      broken,
-      ...(clocks && pausesOf(frames, clocks)),
-    },
-    timing: timingAccuracy(judged.hits, header.mods),
-    touches: bytesOf(touchGrid(header, frames)),
-    offsets: bytesOf(offsetBins(judged.hits)),
-    hits: bytesOf(noteOffsets(phc, judged.hits)),
-  };
-}
 
 // an upload played again on a chart file
 function replayOn(chart: string, data: Uint8Array) {
   const { clocks } = decodeReplay(data, true);
   const phc = readFileSync(chart);
   const { header, frames, result } = judge(phc, data, true);
-  return compare(phc, header, frames, result, RESULT, clocks);
+  return compare(phc, header, frames, result, undefined, clocks);
 }
 
 // a verified play hitting its notes as another verified one of the same chart did is that one signed again (anyone
@@ -192,23 +89,15 @@ async function unlessCopied(
   judged.result.broken = `copied from replay ${original.sha256}`;
 }
 
-const chartFile = (song: string, level: string, header: ReplayHeader) =>
-  `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`;
-
 // what a verified replay's modifiers make of its chart's worth in points
 const factorOn = (chart: string, header: ReplayHeader) =>
   rankedMods(header.mods) ? factorOf(readFileSync(chart), header) : 1;
 
-// a replay of a chart of the game, played again by `play` on its file. returns a string when it can't be judged yet
-function replay(
-  song: string,
-  level: string,
-  header: ReplayHeader,
-  play: (chart: string) => Compared,
-) {
+// a replay of a chart of the game, played again on its file. returns a string when it can't be judged yet
+function replay(song: string, level: string, header: ReplayHeader, data: Uint8Array) {
   const chart = chartFile(song, level, header);
   if (!existsSync(chart)) return `The site has no chart of ${song} ${level}`;
-  const judged = play(chart);
+  const judged = replayOn(chart, data);
   // the chart of another game version may have changed since
   if (!judged.same && header.game !== catalogManifest.gameVersion)
     return `Played on game ${header.game}, its result differs on the site's ${catalogManifest.gameVersion}`;
@@ -227,7 +116,7 @@ async function verify(sha256: string): Promise<string | undefined> {
   const { key, song, level } = row;
   const began = performance.now();
   const { data, header } = read(sha256);
-  const judged = replay(song, level, header, (chart) => replayOn(chart, data));
+  const judged = replay(song, level, header, data);
   if (typeof judged === "string") return judged;
   const chart = and(eq(replays.song, song), eq(replays.level, level));
   await unlessCopied(judged, replays, chart);
@@ -340,36 +229,19 @@ async function verifyFan(sha256: string) {
   log.info("fan.judged", { sha256, player: playerId(row.key), site, chart, status, ...result });
 }
 
-// a play of another chart or other modifiers than the room's isn't verified
 async function verifyMatch(play: MatchPlayed) {
-  const chunks = play.chunks.map((chunk) => Buffer.from(chunk, "base64"));
-  const header = { ...replayHeader(chunks[0]!), ...play.result };
-  const ours =
-    gameSongId(header.id) === play.song &&
-    header.difficulty === play.level &&
-    header.mods === play.mods;
-  // the room's play came chunk by chunk as it was played, fed the same way
-  const judged = ours
-    ? replay(play.song, play.level, header, (chart) => {
-        const phc = readFileSync(chart);
-        const live = createJudge(phc, header);
-        try {
-          const frames = chunks.flatMap((chunk) => live.feed(chunk));
-          return compare(phc, header, frames, live.result, MATCHED);
-        } finally {
-          live.free();
-        }
-      })
-    : { same: false };
   const { match, room } = play;
   const player = playerId(Buffer.from(play.key, "hex"));
-  if (typeof judged === "string")
-    return log.info("match.skipped", { match, player, reason: judged });
+  const { game, judged, broken } = judgeMatch(play);
+  const verified = !broken && judged?.same === true;
+  // not judged when the site has no such chart, or may have the one of another game version
+  if (!broken && !verified && (!judged || game !== catalogManifest.gameVersion))
+    return log.info("match.skipped", { match, player, game });
   await db
     .update(match_plays)
-    .set({ verified: judged.same })
+    .set({ verified })
     .where(and(eq(match_plays.match, match), eq(match_plays.key, Buffer.from(play.key, "hex"))));
-  log.info("match.judged", { match, player, verified: judged.same });
+  log.info("match.judged", { match, player, verified, broken });
   void announce(topics.room(room));
 }
 
@@ -536,7 +408,7 @@ async function backfill() {
     for (const { sha256, song, level, header } of rows)
       await db
         .update(replays)
-        .set(touchesOf(sha256, `${CHARTS}/${song}/${chartOf(song, level, header)}.phc`))
+        .set(touchesOf(sha256, chartFile(song, level, header)))
         .where(eq(replays.sha256, sha256));
     for (const { sha256, header } of fans)
       await db

@@ -25,7 +25,7 @@ import { log } from "./log";
 export const GAME_DIR = process.env.GAME_DIR ?? "./data/game";
 
 const noteCounts = new Map<string, number>();
-const notesOf = (path: string) => {
+export const notesOf = (path: string) => {
   const real = realpathSync(path);
   let notes = noteCounts.get(real);
   if (notes === undefined) {
