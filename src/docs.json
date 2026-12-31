@@ -433,9 +433,9 @@
    "anchor": "view-back-root-fn"
   },
   {
-   "name": "View.tappable(shape, fn)",
+   "name": "View.tappable(shape, fn, sound?)",
    "page": "mod-api/screens",
-   "anchor": "view-tappable-shape-fn"
+   "anchor": "view-tappable-shape-fn-sound"
   },
   {
    "name": "View.checkbox(parent, pos, label, checked, fn)",
@@ -488,9 +488,9 @@
    "anchor": "ui-icon-name"
   },
   {
-   "name": "ui.clone(button, offset, fn)",
+   "name": "ui.clone(button, offset, fn, sound?)",
    "page": "mod-api/screens",
-   "anchor": "ui-clone-button-offset-fn"
+   "anchor": "ui-clone-button-offset-fn-sound"
   },
   {
    "name": "ui.sideButton(play, slot, sprite, fn)",
@@ -506,6 +506,11 @@
    "name": "ui.resultButton(label, fn)",
    "page": "mod-api/screens",
    "anchor": "ui-resultbutton-label-fn"
+  },
+  {
+   "name": "ui.againButton(label, fn)",
+   "page": "mod-api/screens",
+   "anchor": "ui-againbutton-label-fn"
   },
   {
    "name": "ui.switch(label, lit, fn)",
@@ -578,9 +583,9 @@
    "anchor": "ui-group-parent-name"
   },
   {
-   "name": "ui.tappable(shape, fn)",
+   "name": "ui.tappable(shape, fn, sound?)",
    "page": "mod-api/screens",
-   "anchor": "ui-tappable-shape-fn"
+   "anchor": "ui-tappable-shape-fn-sound"
   },
   {
    "name": "ui.text(parent, name, font, pos, size, fontSize, alignment, pivot?)",
@@ -621,6 +626,11 @@
    "name": "ui.overlay(name, order)",
    "page": "mod-api/screens",
    "anchor": "ui-overlay-name-order"
+  },
+  {
+   "name": "ui.hud(side)",
+   "page": "mod-api/screens",
+   "anchor": "ui-hud-side"
   },
   {
    "name": "ui.dialog",
@@ -668,9 +678,9 @@
    "anchor": "player"
   },
   {
-   "name": "ui.player(parent, name, font, pos, size, player, ink?, above?)",
+   "name": "ui.player(parent, name, font, pos, size, player, ink?, above?, box?)",
    "page": "mod-api/screens",
-   "anchor": "ui-player-parent-name-font-pos-size-player-ink-above"
+   "anchor": "ui-player-parent-name-font-pos-size-player-ink-above-box"
   },
   {
    "name": "ui.header(area, font, label, icon?, note?)",
@@ -1428,10 +1438,17 @@
       },
       {
        "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": " says which version of Phigros++ it needs, and its "
+      },
+      {
+       "code": true,
        "text": "init.lua"
       },
       {
-       "text": ":"
+       "text": " is the mod:"
       }
      ]
     },
@@ -1590,7 +1607,7 @@
        "text": "Samuelle"
       },
       {
-       "text": ", a sandbox: it changes the game as much as it wants, but it doesn't reach the player's files or key, and it asks for the internet in a "
+       "text": ", a sandbox: it changes the game as much as it wants, but it doesn't reach the player's files or key, and it asks for the internet in its "
       },
       {
        "code": true,
@@ -1794,6 +1811,14 @@
       },
       {
        "text": " go under \"Mods\"."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Once the player changed a setting of a tab, the tab ends with a \"Back to defaults\" row that puts all of its settings back to the values you gave them. There's nothing to write for it."
       }
      ]
     },
@@ -3110,6 +3135,68 @@
      "level": 2,
      "spans": [
       {
+       "text": "The Phigros++ it needs"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "code": true,
+       "text": "mod.json"
+      },
+      {
+       "text": ", next to "
+      },
+      {
+       "code": true,
+       "text": "init.lua"
+      },
+      {
+       "text": ", says the oldest version of Phigros++ your mod works on:"
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "{ \"needs\": \"1.14.0\" }",
+     "lang": "json"
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "An older game isn't offered the release: the player keeps the one they have, and the mod's page in the game tells them to update Phigros++ first. Its page on phigros.tools shows the version too. Raise it when your mod starts using something new of "
+      },
+      {
+       "link": "https://docs.phigros.tools/mod-api",
+       "text": "Mod API"
+      },
+      {
+       "text": ", to the version you tested it on. "
+      },
+      {
+       "code": true,
+       "text": "node mod.mjs new"
+      },
+      {
+       "text": " writes the latest one. A beta of a version counts as that version. Games older than 1.14.0 don't read "
+      },
+      {
+       "code": true,
+       "text": "needs"
+      },
+      {
+       "text": ": the catalog hides these mods from them, a link to your repository doesn't."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
        "text": "Signing"
       }
      ]
@@ -3443,6 +3530,14 @@
       },
       {
        "text": " opens the game on the mod, from a README or a web page."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Players who installed your mod are told of its update once the game starts, in a toast that opens the Mods tab."
       }
      ]
     },
@@ -3923,7 +4018,14 @@
        "text": "init.lua"
       },
       {
-       "text": ", asks for the rest:"
+       "text": ", asks for the rest (and names the Phigros++ the mod needs, see "
+      },
+      {
+       "link": "https://docs.phigros.tools/publishing-a-mod",
+       "text": "Publishing a mod"
+      },
+      {
+       "text": "):"
       }
      ]
     },
@@ -5289,7 +5391,22 @@
        "text": "ggmolly/PhigrosPlusPlus"
       },
       {
-       "text": "), its bundle's first line. A newer bundle for this app and game is offered in a toast on the chapter screen, which waits on nobody: tapped, it opens a popup whose Update downloads the bundle under a progress bar, then the game reloads into it. A release that needs a newer app (another native, or a newer game) is offered the same way and opens the release page. Skip keeps that version out of the toasts, the Phigros++ tab still offers it."
+       "text": "), its bundle's first line. A newer bundle for this app and game is offered in a toast on the chapter screen, which waits on nobody: tapped, it opens a popup whose Update downloads the bundle under a progress bar, then the game reloads into it. A release that needs a newer app (another native, or a newer game) is offered the same way and opens the release page. Skip keeps that version out of the toasts, the Phigros++ tab still offers it. When the check fails, a row of that tab says so and tries again."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The popup says what the update brings, and its What's new opens the release notes of phigros.tools with their pictures ("
+      },
+      {
+       "code": true,
+       "text": "/api/releases?after=<version>"
+      },
+      {
+       "text": "), whose button updates too. Without an answer from phigros.tools, the popup only offers the update. The What's new row of the Phigros++ tab opens the notes of the running version and the latest ones before it."
       }
      ]
     },
@@ -5624,6 +5741,28 @@
      "kind": "text",
      "spans": [
       {
+       "text": "Under the judgements of any result screen, a replay's too, a strip shows the histogram of the play's offsets over the judgement windows, their mean and the timing accuracy. The Stats button opens a page with where on the screen each note was hit, that histogram in large, every offset at its time in the song with a tick for each miss and the 10 seconds that cost the most accuracy, the unstable rate (10 times the standard deviation), the longest row of perfects, the most notes per second held for 3 seconds without a bad or a miss, and the accuracy of each kind of note and of each half of the screen ("
+      },
+      {
+       "code": true,
+       "text": "mods/results/numbers.lua"
+      },
+      {
+       "text": "). When the hits of a play are on average 8 ms or more off, over at least 50 of them, the page says how far to move the game's Chart Offset, or moves a fan chart's own offset with a button. It doesn't with Half Time or Nightcore. The "
+      },
+      {
+       "link": "https://github.com/ggmolly/phigrospp-practice",
+       "text": "Practice"
+      },
+      {
+       "text": " mod adds a Practise button starting those 10 seconds."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
        "text": "Pages of phigros.tools open the game: a replay's Watch in game is a "
       },
       {
@@ -5667,7 +5806,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A tap during a replay shows the player: a seek bar, restart, 5 seconds back and forward, pause and a speed from 0.25× to 16×. Fast speeds and seeking play the recorded frames several at a time inside one screen frame (as many as fit in 8 ms while seeking), slow ones and the pause hold the game between frames, and going back puts every note back ("
+       "text": "A tap during a replay shows the player: a seek bar, restart, 5 seconds back and forward, pause and a speed from 0.25× to 16×. A play just made opens at once, its mistakes were kept as it was played. Any other replay is judged once behind a progress bar the first time it's watched, to find them. Fast speeds and seeking play the recorded frames several at a time inside one screen frame (as many as fit in 8 ms while seeking, 50 behind the progress bar), slow ones and the pause hold the game between frames, and going back puts every note back ("
       },
       {
        "code": true,
@@ -6326,7 +6465,14 @@
        "text": "screen.lua"
       },
       {
-       "text": " draws the rooms and the room."
+       "text": " draws the rooms and the room, "
+      },
+      {
+       "code": true,
+       "text": "board.lua"
+      },
+      {
+       "text": " the scores over a song and its result screen."
       }
      ]
     },
@@ -6462,14 +6608,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Each game tells the room whether it has the chart unlocked at the level its player picked. A player who doesn't is marked \"No chart\" and sits the match out, unless they pick a level they have: a room never gives a song the player doesn't own. A fan chart has one level and is named by its file: a player without that very file is marked \"No chart\" too, and tapping the level offers to download it from its site. The others tap Ready, and once everyone who has the chart is ready the host's Start sends them all into it, through the song list's own start ("
+       "text": "Each game tells the room whether it has the chart unlocked at the level its player picked. A player who doesn't is marked \"No chart\" and sits the match out, unless they pick a level they have: a room never gives a song the player doesn't own. A fan chart has one level and is named by its file: a player without that very file is marked \"No chart\" too: Download takes the place of their Ready or Start and gets it from its site, and the others see \"Downloading\" on their row meanwhile. Whether the game has the chart is asked again each time the room shows, so one downloaded or unlocked while browsing counts at once. The others tap Ready, and once everyone who has the chart is ready the host's Start sends them all into it, through the song list's own start ("
       },
       {
        "code": true,
        "text": "phigrospp.play"
       },
       {
-       "text": "). A chart played with Random is shuffled from a seed the server draws, the same for everyone."
+       "text": "). Until then the host reads who the room waits for, and Start asks before leaving a player who is still downloading out. A chart played with Random is shuffled from a seed the server draws, the same for everyone."
       }
      ]
     },
@@ -6477,7 +6623,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A play in a room is a play like any other: recorded, saved by the game when it has no modifiers, and sent to phigros.tools with the player's toggles. While it lasts, the room's accuracies and scores show on the left of the screen, ranked like the match over the notes judged so far (\"Show the room's scores while playing\"). The game sends its own as notes are judged, twice a second at most, and its result when the song ends. The others wait on it, so such a play can't be paused from its button nor started again ("
+       "text": "A play in a room is a play like any other: recorded, saved by the game when it has no modifiers, and sent to phigros.tools with the player's toggles. While it lasts, the room's accuracies and scores show on the left of the screen, ranked like the match over the notes judged so far (\"Show the room's scores while playing\"), and a player who passes another slides to their place. They show on the result screen too, those still playing dimmed, until everyone is done and the match's own ranking takes their place, the player's row in gold. The game sends its own as notes are judged, twice a second at most, and its result when the song ends. The others wait on it, so such a play can't be paused from its button nor started again ("
       },
       {
        "code": true,
@@ -6598,7 +6744,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A connection that drops is made again every 3 seconds, and the server keeps the player's place for 30: what the game had to say meanwhile, its frames and result included, goes once it's back. A spectator back from a dropped connection asks for the stream from the part it missed, the server keeps the match's streams until it ends."
+       "text": "A connection that drops is made again every 3 seconds for about two minutes, the room's title saying \"Reconnecting...\", and the server keeps the player's place for 30: what the game had to say meanwhile, its frames and result included, goes once it's back. The others see the player \"Away\" until then, and a match starts without them. Once the place is gone the game joins the room again by itself, with the password it was entered with (kept in memory only), and a toast says it's back, or a dialog that the room closed. A spectator back from a dropped connection asks for the stream from the part it missed, the server keeps the match's streams until it ends."
       }
      ]
     },
@@ -6810,7 +6956,14 @@
        ],
        [
         {
-         "text": "Whether this game has the chart at the level picked, and whether the player is ready"
+         "text": "Whether this game has the chart at the level picked ("
+        },
+        {
+         "code": true,
+         "text": "downloading"
+        },
+        {
+         "text": " while it gets it), and whether the player is ready"
         }
        ]
       ],
@@ -7073,7 +7226,18 @@
          "text": "null"
         },
         {
-         "text": " once out of it"
+         "text": " once out of it. A player whose connection is down has "
+        },
+        {
+         "code": true,
+         "text": "away"
+        },
+        {
+         "text": ", one getting the chart "
+        },
+        {
+         "code": true,
+         "text": "downloading"
         }
        ]
       ],
@@ -8937,7 +9101,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The pencil next to the chapter screen's leaderboard opens My charts, the player's projects. New chart asks for a title, a song file (8 MB at most) and its BPM. Each project lives in "
+       "text": "The pencil next to the chapter screen's leaderboard opens My charts, the player's projects. New chart asks for a song file (8 MB at most), its title, filled with the file's name, and its BPM. Each project lives in "
       },
       {
        "code": true,
@@ -8995,7 +9159,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The lane has two views: Notes, and Events, which shows the tracks of the layer picked (0 to 4) where a tap makes an event one beat long and its edges drag. Two fingers zoom and move through the song. Tapping a note, an event or a line opens its sheet, and the top menu holds the tempo (BPM list and offset), the stage settings, the effects and videos, the undo history, Check and Export a .pez. Open a .pez on My charts makes a project of a Phira chart, as Edit a copy does on a Phira chart downloaded in "
+       "text": "The lane has two views: Notes, and Events, which shows the tracks of the layer picked (0 to 4) where a tap makes an event one beat long and its edges drag. Two fingers zoom and move through the song, the bar over the timeline holds the whole song to drag through, its BPM points marked, and tapping the time asks for a beat to go to. Tapping a note, an event or a line opens its sheet, and the top menu holds the tempo (BPM list and offset), the stage settings, the effects and videos, the undo history, Check and Export a .pez. Open a .pez on My charts makes a project of a Phira chart, as Edit a copy does on a Phira chart downloaded in "
       },
       {
        "link": "https://docs.phigros.tools/fan-charts",
@@ -9027,7 +9191,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The editor on phigros.tools edits the same projects with a mouse, a keyboard or a touch screen. Every command has its shortcut (by key position, so it's the same on AZERTY), its tooltip says it, and Ctrl+K searches them all. Q, W, E and R place a tap, a drag, a flick and a hold under the pointer; a touch screen gets a toolbar instead. It opens "
+       "text": "The editor on phigros.tools edits the same projects with a mouse, a keyboard or a touch screen. Every command has its shortcut (by key position, so it's the same on AZERTY), its tooltip says it, and Ctrl+K searches them all. Q, W, E and R place a tap, a drag, a flick and a hold under the pointer; a touch screen gets a toolbar instead. The list of projects takes a file opened or dropped on it: an audio file starts a project titled by its name, and "
       },
       {
        "code": true,
@@ -9041,25 +9205,60 @@
        "text": ".phc"
       },
       {
-       "text": ", official and RPE charts and "
+       "text": ", official and RPE charts, "
       },
       {
        "code": true,
        "text": "project.json"
       },
       {
-       "text": ", and exports "
+       "text": " and the zips it exports are opened. It exports "
       },
       {
        "code": true,
        "text": ".phc"
       },
       {
-       "text": " and "
+       "text": ", "
       },
       {
        "code": true,
        "text": ".pez"
+      },
+      {
+       "text": " and a "
+      },
+      {
+       "code": true,
+       "text": ".zip"
+      },
+      {
+       "text": ": the song's folder with "
+      },
+      {
+       "code": true,
+       "text": "project.json"
+      },
+      {
+       "text": " and every file of the project, so opening it brings the whole project back. A file named as one of the folder's own ("
+      },
+      {
+       "code": true,
+       "text": "cover.jpg"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "IN.phc"
+      },
+      {
+       "text": ") goes in its "
+      },
+      {
+       "code": true,
+       "text": "files/"
       },
       {
        "text": "."
@@ -13093,7 +13292,14 @@
        "text": "phigrospp.preview"
       },
       {
-       "text": " holds it: one made meanwhile shows once it's left. One saying what another on screen or waiting says isn't made, whatever its icon. A tap dismisses a toast, and so does the function it returns."
+       "text": " holds it: one made meanwhile shows once it's left. One saying what another on screen or waiting says isn't made, whatever its icon. A tap dismisses a toast, and so does the function it returns. A reload shows it again, unless it has a "
+      },
+      {
+       "code": true,
+       "text": "tap"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -14819,7 +15025,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The back button closes the page."
+       "text": "The back button closes the page, and so does Android's back."
       }
      ]
     },
@@ -15928,7 +16134,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The back arrow."
+       "text": "The back arrow, whose "
+      },
+      {
+       "code": true,
+       "text": "fn"
+      },
+      {
+       "text": " Android's back runs too."
       }
      ]
     },
@@ -15991,7 +16204,7 @@
      "spans": [
       {
        "code": true,
-       "text": "View.tappable(shape, fn)"
+       "text": "View.tappable(shape, fn, sound?)"
       }
      ]
     },
@@ -16057,6 +16270,21 @@
         {
          "code": true,
          "text": "fun()"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "sound?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "\"tap\"|\"back\""
         }
        ],
        []
@@ -16809,7 +17037,7 @@
      "spans": [
       {
        "code": true,
-       "text": "{ white: Colour, dim: Colour, faint: Colour, dark: Colour, gold: Colour, green: Colour, red: Colour, EZ: Colour, HD: Colour, IN: Colour, AT: Colour }"
+       "text": "{ white: Colour, dim: Colour, faint: Colour, dark: Colour, gold: Colour, green: Colour, red: Colour, EZ: Colour, HD: Colour, IN: Colour, AT: Colour, perfect: Colour, good: Colour, bad: Colour }"
       }
      ]
     },
@@ -16817,7 +17045,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "What they're drawn in, and a level's plate."
+       "text": "What they're drawn in, a level's plate, and the judgements of the timing bar and the result screen's stats."
       }
      ]
     },
@@ -17081,7 +17309,7 @@
      "spans": [
       {
        "code": true,
-       "text": "ui.clone(button, offset, fn)"
+       "text": "ui.clone(button, offset, fn, sound?)"
       }
      ]
     },
@@ -17165,6 +17393,32 @@
         }
        ],
        []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "sound?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "\"tap\"|\"back\""
+        }
+       ],
+       [
+        {
+         "text": "as "
+        },
+        {
+         "code": true,
+         "text": "ui.tappable"
+        },
+        {
+         "text": "'s"
+        }
+       ]
       ]
      ]
     },
@@ -17463,6 +17717,91 @@
      "spans": [
       {
        "code": true,
+       "text": "ui.againButton(label, fn)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A "
+      },
+      {
+       "code": true,
+       "text": "ui.resultButton"
+      },
+      {
+       "text": " starting the chart just played another way, given to "
+      },
+      {
+       "code": true,
+       "text": "fn"
+      },
+      {
+       "text": ". It isn't there when that can't be: in a room, a challenge mode run, a replay's result or a chart the song list doesn't have yet. When the story goes on from the result screen, a tap only says so."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "on(\"scene\", function(name)\n  if name ~= \"LevelOver\" then return end\n  ui.againButton(\"Hard Rock\", function(chart) phigrospp.play(chart.id, chart.difficulty, 16) end)\nend)",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "label"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "fn"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(chart: Chart)"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.switch(label, lit, fn)"
       }
      ]
@@ -17705,7 +18044,14 @@
        "text": "done"
       },
       {
-       "text": ". The song list is off under it."
+       "text": ". The song list is off under it. Android's back answers no, or yes when "
+      },
+      {
+       "code": true,
+       "text": "no"
+      },
+      {
+       "text": " is false."
       }
      ]
     },
@@ -19072,7 +19418,7 @@
      "spans": [
       {
        "code": true,
-       "text": "ui.tappable(shape, fn)"
+       "text": "ui.tappable(shape, fn, sound?)"
       }
      ]
     },
@@ -19101,7 +19447,14 @@
        "text": "fn"
       },
       {
-       "text": " when tapped."
+       "text": " when tapped, with the sound the game's own buttons make: "
+      },
+      {
+       "code": true,
+       "text": "\"back\""
+      },
+      {
+       "text": " is the one of those that leave. It makes none during a song."
       }
      ]
     },
@@ -19155,6 +19508,25 @@
         }
        ],
        []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "sound?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "\"tap\"|\"back\""
+        }
+       ],
+       [
+        {
+         "text": "\"tap\" when left out"
+        }
+       ]
       ]
      ]
     },
@@ -20088,6 +20460,84 @@
      "spans": [
       {
        "code": true,
+       "text": "ui.hud(side)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A line of text over the song: on the left under the pause button, or on the right under the score and what shows there. The lines of every mod are stacked, they hide while the song is paused and go when it's left. Ask for the line once as the mod loads, then call it at any time of a song: outside of one it does nothing. A restart in place (the "
+      },
+      {
+       "code": true,
+       "text": "restart"
+      },
+      {
+       "text": " event) keeps what it says."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local say = ui.hud(\"left\")\non(\"song\", function(chart) say(chart.name) end)\non(\"hit\", function(hit)\n  if hit.judgement == \"miss\" then say(\"Missed\", ui.colours.red) end\nend)\non(\"restart\", function() say() end) -- clears it",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "side"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "\"left\"|\"right\""
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "fun(text?: string, colour?: Colour)"
+      },
+      {
+       "text": " (say): shows the text, white unless given a colour, or clears it without one"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
        "text": "ui.dialog"
       }
      ]
@@ -20804,7 +21254,7 @@
      "spans": [
       {
        "code": true,
-       "text": "ui.player(parent, name, font, pos, size, player, ink?, above?)"
+       "text": "ui.player(parent, name, font, pos, size, player, ink?, above?, box?)"
       }
      ]
     },
@@ -20966,6 +21416,25 @@
        [
         {
          "text": "the role tags go over the name, smaller, instead of after the number"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "box?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "the width all of it fits in: a long name is cut and ends with \"...\""
         }
        ]
       ]
@@ -25253,7 +25722,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The goods, bads and misses of the replay being watched, in order, "
+       "text": "The goods, bads and misses of the replay being watched, or else of the play going on or just ended, in order, "
       },
       {
        "code": true,
