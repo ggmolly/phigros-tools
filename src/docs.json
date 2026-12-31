@@ -5436,7 +5436,14 @@
        "text": "/api/releases?after=<version>"
       },
       {
-       "text": "), whose button updates too. Without an answer from phigros.tools, the popup only offers the update. The What's new row of the Phigros++ tab opens the notes of the running version and the latest ones before it."
+       "text": ", with "
+      },
+      {
+       "code": true,
+       "text": "&channel=beta"
+      },
+      {
+       "text": " on the Beta channel for the betas' notes), whose button updates too. Without an answer from phigros.tools, the popup only offers the update. The What's new row of the Phigros++ tab opens the notes of the running version and the latest ones before it."
       }
      ]
     },
