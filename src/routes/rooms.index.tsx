@@ -36,14 +36,7 @@ function RoomsPage() {
     { path: PLAYED_ROOMS_PATH, topics: [topics.rooms, "room:*"] },
     loaded.played,
   );
-  // pages shown through "show more" stay as loaded, only the first page follows the pushes
-  const pages = usePages(loaded.played, loaded.played, fetchPlayedRooms);
-  const later = pages.shown.items.slice(loaded.played.items.length);
-  const items = [
-    ...first.items,
-    ...later.filter((room) => !first.items.some((each) => each.id === room.id)),
-  ];
-  const played = { ...pages, shown: { items, more: later.length ? pages.shown.more : first.more } };
+  const played = usePages(first, fetchPlayedRooms, (room) => room.id);
   return (
     <Page className="rooms-page">
       <div className="leaderboard-head">

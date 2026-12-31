@@ -58,6 +58,9 @@ export interface RoomPlayer {
   mods: number;
   // whether their game has the chart unlocked at that level, else they sit the match out
   able: boolean;
+  downloading?: boolean;
+  // their connection is down, their place waits for them
+  away?: boolean;
   // spectators don't play nor count among the room's players
   watching: boolean;
   playing: boolean;

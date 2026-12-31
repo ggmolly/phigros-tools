@@ -160,11 +160,15 @@ export function Lobby({
             const host = seat.player.id === room.host;
             // in the match, or done with it
             const scored = seat.playing || seat.score > 0;
-            const out = seat.watching
-              ? t.rooms.spectating
-              : seat.able
-                ? t.rooms.waiting
-                : t.rooms.missing;
+            const out = seat.away
+              ? t.rooms.away
+              : seat.watching
+                ? t.rooms.spectating
+                : seat.downloading
+                  ? t.rooms.downloading
+                  : seat.able
+                    ? t.rooms.waiting
+                    : t.rooms.missing;
             return (
               <tr key={seat.player.id} data-key={seat.player.id}>
                 {room.playing && <Place rank={index + 1} />}
@@ -183,7 +187,7 @@ export function Lobby({
                 ) : (
                   <td className="meta end">
                     {room.chart && !seat.watching && <Picked play={seat} chart={room.chart} />}{" "}
-                    {seat.able && !seat.watching
+                    {seat.able && !seat.watching && !seat.away
                       ? !host && (
                           <span className={seat.ready ? "status status-verified" : "status"}>
                             {seat.ready ? t.rooms.ready : t.rooms.notReady}

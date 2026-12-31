@@ -68,6 +68,7 @@ interface Seat {
   level: string;
   mods: number;
   able: boolean;
+  downloading?: boolean;
   watching: boolean;
   follows: string;
   playing: boolean;
@@ -138,6 +139,8 @@ function view(room: Room): RoomView {
       level: seat.level,
       mods: seat.mods,
       able: seat.able,
+      downloading: seat.downloading,
+      away: !seat.peer || undefined,
       watching: seat.watching,
       playing: seat.playing,
       score: seat.score,
@@ -194,7 +197,7 @@ function turn(room: Room, chart: RoomChart | null) {
   room.chart = chart;
   room.played = false;
   for (const seat of room.seats) {
-    seat.ready = false;
+    seat.ready = seat.downloading = false;
     seat.able ||= !same;
     if (chart) Object.assign(seat, { level: chart.level, mods: chart.mods });
   }
@@ -356,7 +359,11 @@ const Message = v.variant("t", [
   v.object({ t: v.literal("move"), entry: count(1_000_000), to: count(ROOM_QUEUE) }),
   v.object({ t: v.literal("pick"), level: v.picklist(FAN_LEVELS), mods: v.number() }),
   v.object({ t: v.literal("ready"), ready: v.boolean() }),
-  v.object({ t: v.literal("able"), able: v.boolean() }),
+  v.object({
+    t: v.literal("able"),
+    able: v.boolean(),
+    downloading: v.optional(v.boolean()),
+  }),
   v.object({ t: v.literal("start") }),
   v.object({ t: v.literal("score"), score: Score, accuracy: Accuracy, combo: Notes }),
   v.object({
@@ -396,7 +403,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   seat.away = undefined;
   seat.peer = peer;
   seat.player = found;
-  send(peer, { t: "room", room: view(seat.room) });
+  push(seat.room);
 }
 
 const nameOf = (typed: string, player: PlayerName) =>
@@ -512,9 +519,9 @@ function limit(room: Room) {
 }
 
 function start(room: Room, host: Seat) {
-  const waits = (seat: Seat) => seat !== host && !seat.watching && seat.able && !seat.ready;
   // a seat whose connection is down wouldn't hear the start, so it doesn't play
   const plays = (seat: Seat) => !seat.watching && seat.able && seat.peer !== undefined;
+  const waits = (seat: Seat) => seat !== host && plays(seat) && !seat.ready;
   if (!room.chart || room.seats.some(waits) || !room.seats.some(plays)) return;
   room.playing = true;
   room.results = [];
@@ -606,6 +613,7 @@ function act(seat: Seat, m: Message) {
       return push(room);
     case "able":
       seat.able = m.able;
+      seat.downloading = m.downloading;
       seat.ready &&= m.able;
       return push(room);
     case "start":
@@ -731,6 +739,7 @@ export function closed(peer: Peer) {
       if (!seat || seat.peer !== peer) return;
       seat.peer = undefined;
       seat.away = setTimeout(() => leave(seat), AWAY);
+      push(seat.room);
     })
     .catch(failed());
 }
