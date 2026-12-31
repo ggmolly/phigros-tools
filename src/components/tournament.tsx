@@ -66,7 +66,7 @@ function Match({ match, names }: { match: TournamentMatch; names: Map<string, Pl
     </>
   );
   // a match nobody played has no page
-  return room && (live || result) ? (
+  return room && (live || result?.rounds.length) ? (
     <Link to="/rooms/$id" params={{ id: room }} className="bracket-match">
       {box}
     </Link>

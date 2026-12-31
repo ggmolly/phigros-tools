@@ -102,6 +102,14 @@ export function shared(a: string[], b: string[], [low, high]: DuelRange): Chart[
 
 export const titles = (charts: Chart[]) => new Set(charts.map((chart) => chart.song)).size;
 
+/** the songs of a pool in each range */
+export function countsIn(pool: string[], ranges: [string, DuelRange][]) {
+  const charts = pool.map((entry) => chartOf(entry)!);
+  const within = ([low, high]: DuelRange) =>
+    charts.filter(({ constant }) => low <= constant && constant <= high);
+  return Object.fromEntries(ranges.map(([name, range]) => [name, titles(within(range))]));
+}
+
 export function shuffled<T>(list: T[]): T[] {
   const mixed = [...list];
   for (let i = mixed.length - 1; i > 0; i--) {

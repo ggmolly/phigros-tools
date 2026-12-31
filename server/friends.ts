@@ -231,6 +231,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   });
   log.info("friends.online", { player: p.player.id });
   await tell(p);
+  await back?.(p.player.id, p.key);
 }
 
 export async function keyFor(typed: string) {
@@ -473,6 +474,10 @@ export function punished(id: string) {
     if (notice?.banned) fail(p.peer, "banned");
   }).catch(failed());
 }
+
+// what server/tournaments.ts tells a player whose game is back: this module can't import it
+let back: ((id: string, key: Uint8Array) => Promise<void>) | undefined;
+export const whenBack = (does: typeof back) => (back = does);
 
 // a match of a tournament waits for a player in a room
 export function tellMatch(id: string, m: { name: string; room: string; against: PlayerName }) {

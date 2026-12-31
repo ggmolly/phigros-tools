@@ -14,7 +14,7 @@ import { announce } from "../queue";
 import { keptRooms } from "../rooms";
 import { SESSION, sessionClaim } from "../session";
 import { gauges, kept } from "../stats";
-import "../tournaments"; // opens the matches a crash lost as the server starts
+import { idle } from "../tournaments"; // opens the matches a crash lost as the server starts
 
 // a line per request, never with what was sent. files, beacons and what a page asks while it renders
 // are left out unless they fail
@@ -87,6 +87,7 @@ export default definePlugin((nitro) => {
   // before the lines are flushed, so the handover's own line goes too. then the process ends: its timers would
   // otherwise keep it until Docker kills it, and the next server waits for that
   nitro.hooks.hook("close", async () => {
+    await idle();
     await Promise.all([
       handOver("rooms", keptRooms()),
       handOver("friends", keptFriends()),
