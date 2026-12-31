@@ -7,7 +7,8 @@
 .chapter-link:hover,
 .artist-link:hover,
 .song-links a:hover,
-.link-button:hover {
+.link-button:hover,
+.glance-curve:hover .link-button {
   color: var(--glow);
 }
 .link-button {
@@ -172,6 +173,19 @@
 }
 .glance-card strong {
   margin-top: 0.5rem;
+}
+/* how hard the chart is over its length, its hardest part in white */
+.glance-curve {
+  display: block;
+  margin-top: 0.5rem;
+}
+.glance-curve svg {
+  width: 100%;
+  height: 2.25rem;
+  fill: rgb(255 255 255 / 0.28);
+}
+.glance-curve path + path {
+  fill: var(--white);
 }
 .glance-card .chart-links {
   flex-wrap: wrap;

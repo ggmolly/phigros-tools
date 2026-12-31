@@ -76,20 +76,22 @@ export class Clock {
     if (this.audio) this.audio.currentTime = Math.max(0, t + this.lead);
   }
 
+  /** false when the browser waits for a click to play the music */
   async play() {
     this.base = this.now();
     this.wall = performance.now();
     // time ran on the wall clock while the music was refused: the music picks up from there
     if (this.audio && this.refused) this.audio.currentTime = Math.max(0, this.base + this.lead);
     this.playing = true;
-    if (!this.audio) return false;
+    if (!this.audio) return true;
     try {
       await this.audio.play();
       this.refused = false;
-    } catch {
+      return true;
+    } catch (error) {
       this.refused = true;
+      return (error as Error).name !== "NotAllowedError";
     }
-    return !this.refused;
   }
 
   pause() {

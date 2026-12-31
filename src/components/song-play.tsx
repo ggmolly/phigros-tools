@@ -1,8 +1,8 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   type CatalogSong,
   type CustomSong,
+  chartFile,
   customParams,
   isCustom,
   songCard,
@@ -11,17 +11,18 @@ import {
   songPath,
 } from "../catalog";
 import { bpmRange, type ChartStats } from "../chartStats";
-import { decodePhc } from "../coo";
+import { decodePhc, strainsOf } from "../coo";
 import { type Files, filesAt } from "../fancharts";
-import { chartDataFile, fetchBytes, gameFile } from "../game";
+import { fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
 import type { Messages } from "../i18n/messages";
 import { freeChart, type Chart as PlayerChart, parseChart } from "../player/chart";
+import { loadArt } from "../player/render";
 import { pageHead, pageMeta, SITE } from "../seo";
 import { BackLink } from "./arrow";
-import { type Chart, chartsOf } from "./chart-overview";
-import { ChartPlayer } from "./chart-player";
+import { chartsOf, PlayLink } from "./chart-overview";
+import { ChartPlayer, PlayerWaiting } from "./chart-player";
 import { Page } from "./chrome";
 import { SongLink } from "./song-table";
 
@@ -85,13 +86,14 @@ export function playHead(
 // a custom chart's files are next to it, as the chart names them: its GIFs show their first frame only, as the site
 // lays out the frames of the fan charts' alone
 async function loadChart(song: Song, level: string) {
-  if (!isCustom(song))
-    return { chart: parseChart(decodePhc(await fetchBytes(chartDataFile(song.id, level)))) };
-  const raw = decodePhc(await fetchBytes(`${song.folder}${level}.phc`));
+  const [phc] = await Promise.all([fetchBytes(chartFile(song, level)), loadArt()]);
+  const raw = decodePhc(phc);
+  const strains = strainsOf(phc);
+  if (!isCustom(song)) return { chart: parseChart(raw), strains };
   const files = filesAt(raw, (kind, name) =>
     kind === "gifs" ? undefined : song.folder + name.split("/").map(encodeURIComponent).join("/"),
   );
-  return { chart: parseChart(raw), files };
+  return { chart: parseChart(raw), strains, files };
 }
 
 export function SongPlay({
@@ -104,7 +106,11 @@ export function SongPlay({
   startAt?: number;
 }) {
   const t = useT();
-  const [loaded, setLoaded] = useState<{ chart: PlayerChart; files?: Files }>();
+  const [loaded, setLoaded] = useState<{
+    chart: PlayerChart;
+    strains: Float64Array;
+    files?: Files;
+  }>();
   const [error, setError] = useState<string>();
   // raised by the retry button, to load the chart again
   const [attempt, setAttempt] = useState(0);
@@ -157,12 +163,16 @@ export function SongPlay({
         </div>
         <nav className="seg player-levels" aria-label={t.common.difficulty}>
           {charts.map((other) => (
-            <LevelLink
+            <PlayLink
               key={other.level}
               song={song}
-              chart={other}
-              current={other.level === level}
-            />
+              level={other.level}
+              className={`num seg-option level-${other.level.toLowerCase()}`}
+              aria-current={other.level === level ? "page" : undefined}
+            >
+              <small>{other.level}</small>
+              {other.constant}
+            </PlayLink>
           ))}
         </nav>
       </div>
@@ -170,6 +180,7 @@ export function SongPlay({
         <ChartPlayer
           key={songKey(song)}
           chart={loaded.chart}
+          strains={loaded.strains}
           files={loaded.files}
           background={songCover(song, "full")}
           music={isCustom(song) ? `${song.folder}music.webm` : gameFile(`/music/${song.id}.webm`)}
@@ -183,43 +194,8 @@ export function SongPlay({
           }
         />
       ) : (
-        <div className="chart-player">
-          <div className="chart-player-stage" role="status">
-            <p className="meta">{error ?? t.player.loading}</p>
-            {error && (
-              <button type="button" className="btn" onClick={() => setAttempt(attempt + 1)}>
-                {t.common.retry}
-              </button>
-            )}
-          </div>
-        </div>
+        <PlayerWaiting error={error} retry={() => setAttempt(attempt + 1)} />
       )}
     </Page>
-  );
-}
-
-function LevelLink({ song, chart, current }: { song: Song; chart: Chart; current: boolean }) {
-  const props = {
-    className: `num seg-option level-${chart.level.toLowerCase()}`,
-    "aria-current": current ? ("page" as const) : undefined,
-    children: (
-      <>
-        <small>{chart.level}</small>
-        {chart.constant}
-      </>
-    ),
-  };
-  return isCustom(song) ? (
-    <Link
-      to="/charts/custom/$chapter/$song/play/$level"
-      params={{ ...customParams(song), level: chart.level }}
-      {...props}
-    />
-  ) : (
-    <Link
-      to="/charts/$id/play/$level"
-      params={{ id: song.id, level: chart.level as never }}
-      {...props}
-    />
   );
 }

@@ -253,7 +253,6 @@ td .spark {
   color: var(--text);
   font-weight: 400;
 }
-.plot-ends,
 .plot-names {
   display: flex;
   justify-content: space-between;

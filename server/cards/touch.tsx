@@ -1,9 +1,9 @@
 "use no memo";
 
 import { WINDOWS } from "../../src/coo";
+import { BINS, FROM, GX, GY, heatOf, STEP } from "../../src/touches";
 import { cached } from "../cache";
 import { WORDS } from "../interactions/words";
-import { BINS, FROM, GX, GY, STEP } from "../touches";
 import { DIM, drawn, ellipsis, FAINT, Frame, render, row } from "./draw";
 import { backdropOf, Stars, type Theme } from "./theme";
 
@@ -43,7 +43,7 @@ export const renderTouchCard = cached(
   }) => {
     const c = WORDS.card;
     const backdrop = await backdropOf(theme, 1200);
-    const most = Math.max(1, ...grid);
+    const heat = heatOf(grid);
     const tallest = Math.max(1, ...bins);
     const { n, mean, sd } = offsetStats(bins);
     const perfect = WINDOWS[0] * 1000;
@@ -64,21 +64,18 @@ export const renderTouchCard = cached(
               }}
             >
               {Array.from({ length: GY }, (_, r) => GY - 1 - r).flatMap((gy) =>
-                Array.from({ length: GX }, (_, gx) => {
-                  const alpha = Math.round(Math.sqrt(grid[gy * GX + gx]! / most) * 8) / 8;
-                  return (
-                    <div
-                      // biome-ignore lint/suspicious/noArrayIndexKey: cells never move
-                      key={gy * GX + gx}
-                      style={{
-                        width: CELL,
-                        height: CELL,
-                        background: theme.accent,
-                        opacity: alpha,
-                      }}
-                    />
-                  );
-                }),
+                Array.from({ length: GX }, (_, gx) => (
+                  <div
+                    // biome-ignore lint/suspicious/noArrayIndexKey: cells never move
+                    key={gy * GX + gx}
+                    style={{
+                      width: CELL,
+                      height: CELL,
+                      background: theme.accent,
+                      opacity: heat[gy * GX + gx]! / 8,
+                    }}
+                  />
+                )),
               )}
             </div>
           </div>

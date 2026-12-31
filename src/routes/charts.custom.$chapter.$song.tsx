@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { catalogSongs, customLevels, customSong, customSongs } from "../catalog";
-import { getSongDetails } from "../chartStats";
+import { getCurves, getSongDetails } from "../chartStats";
 import {
   ChartGlance,
   ChartStatsPanel,
@@ -27,13 +27,14 @@ export const Route = createFileRoute("/charts/custom/$chapter/$song")({
     const song = customSong(params.chapter, params.song);
     if (!song) throw notFound();
     const levels = customLevels(song);
-    const [details, ...boards] = await Promise.all([
+    const [details, curves, ...boards] = await Promise.all([
       getSongDetails({ data: song.folder }),
+      getCurves({ data: song.folder }),
       ...levels.map((level) =>
         getFanPlays({ data: { id: song.boards[level]!, page: 1, modded: false } }),
       ),
     ]);
-    return { ...details, boards };
+    return { ...details, curves, boards };
   },
   head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
@@ -46,7 +47,7 @@ export const Route = createFileRoute("/charts/custom/$chapter/$song")({
 function CustomSongPage() {
   const params = Route.useParams();
   const song = customSong(params.chapter, params.song)!; // the loader 404s unknown songs
-  const { stats, boards } = Route.useLoaderData();
+  const { stats, curves, boards } = Route.useLoaderData();
   const t = useT();
   const charts = chartsOf(song, stats);
   const levels = customLevels(song);
@@ -89,7 +90,7 @@ function CustomSongPage() {
                 <p className="meta">{t.song.customRecords}</p>
               </div>
             </section>
-            <ChartGlance song={song} charts={charts} />
+            <ChartGlance song={song} charts={charts} curves={curves} />
             <ChartStatsPanel charts={charts} />
             <TopPlays
               tops={tops}

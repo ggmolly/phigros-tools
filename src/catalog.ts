@@ -1,4 +1,4 @@
-import { gameFile, onGame } from "./game";
+import { chartDataFile, gameFile, onGame } from "./game";
 import { LEVELS, type LevelName } from "./modules";
 
 export interface CatalogSong {
@@ -75,6 +75,9 @@ export function songCover(song: CatalogSong | CustomSong, size: "thumb" | "full"
     ? customFile(song, custom!)
     : gameFile(`/covers/${encodeURIComponent(song.id)}${game}`);
 }
+
+export const chartFile = (song: CatalogSong | CustomSong, level: string) =>
+  isCustom(song) ? `${song.folder}${level}.phc` : chartDataFile(song.id, level);
 
 // the link preview of a chart (server/routes/og/chart and og/custom)
 export const songCard = (song: CatalogSong | CustomSong, level: string) =>
@@ -164,9 +167,13 @@ const normalize = (text: string, form: string) => {
   }
 };
 
+// Latin letters lose their accents, other scripts keep their marks
+export const unaccented = (text: string) =>
+  normalize(text, "NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1");
+
 // "Chapter EX-Immaculée Sekai" is chapter-ex-immaculee-sekai
 export const chapterSlug = (label: string) =>
-  normalize(normalize(label, "NFKD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1"), "NFC")
+  normalize(unaccented(label), "NFC")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "");
@@ -194,8 +201,7 @@ export function searchFold(...fields: (string | undefined)[]): string {
   return fields
     .filter(Boolean)
     .map((field) =>
-      normalize(field!, "NFKD")
-        .replace(/(\p{Script=Latin})\p{M}+/gu, "$1")
+      unaccented(field!)
         .toLocaleLowerCase()
         .replace(/[^\p{L}\p{M}\p{N}]+/gu, ""),
     )

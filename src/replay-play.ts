@@ -1,5 +1,7 @@
 import {
   CHALLENGE,
+  type Hit,
+  type Judgement,
   lifted,
   type RawChart,
   type ReplayFrame,
@@ -82,10 +84,10 @@ export function toPlay(
 ): Play & { hits: Chart["hits"] } {
   const judged: Play["judged"] = new Map();
   const hits: Chart["hits"] = [];
+  const noteOf = ({ line, below, index }: Hit) =>
+    chart.lines[line]!.notes[(below ? raw.judgeLineList[line]!.notesAbove.length : 0) + index]!;
   for (const hit of result.hits) {
-    const line = chart.lines[hit.line]!;
-    const note =
-      line.notes[(hit.below ? raw.judgeLineList[hit.line]!.notesAbove.length : 0) + hit.index]!;
+    const note = noteOf(hit);
     judged.set(note, { judgement: hit.judgement, hit: hit.hit, end: hit.t });
     if (hit.hit !== undefined && hit.judgement !== "bad" && hit.judgement !== "miss")
       hits.push({ sec: hit.hit, type: note.type, sound: note.sound });
@@ -117,10 +119,34 @@ export function toPlay(
   for (const hit of [...result.hits].sort((a, b) => (a.hit ?? a.t) - (b.hit ?? b.t))) {
     if (hit.offset === undefined || hit.judgement === "miss") continue;
     average = average * 0.9 + hit.offset * 1000 * 0.1;
-    timing.push({ at: hit.hit ?? hit.t, ms: hit.offset * 1000, judgement: hit.judgement, average });
+    timing.push({
+      at: hit.hit ?? hit.t,
+      ms: hit.offset * 1000,
+      judgement: hit.judgement,
+      average,
+      type: noteOf(hit).type,
+    });
   }
   const windows = (challenge ? CHALLENGE : windowsOf(mods)).map(
     (window) => window * 1000,
   ) as Play["windows"];
   return { judged, state, hits, timing, windows, mods };
+}
+
+/** mistakes this close to the one before are one, in seconds */
+const MISTAKE_GAP = 1;
+
+/** where a play's combo broke, or its goods when it never did, in the order they happened */
+export function mistakesOf(play: Play) {
+  const notes = [...play.judged.values()].filter((note) => note.judgement !== "perfect");
+  const breaks = notes.filter((note) => note.judgement !== "good");
+  const mistakes: { at: number; judgements: Judgement[] }[] = [];
+  let last = Number.NEGATIVE_INFINITY;
+  const at = (note: (typeof notes)[number]) => note.hit ?? note.end;
+  for (const note of (breaks.length ? breaks : notes).sort((a, b) => at(a) - at(b))) {
+    if (at(note) - last > MISTAKE_GAP) mistakes.push({ at: at(note), judgements: [] });
+    mistakes.at(-1)!.judgements.push(note.judgement);
+    last = at(note);
+  }
+  return mistakes;
 }

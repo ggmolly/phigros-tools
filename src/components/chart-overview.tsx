@@ -12,11 +12,12 @@ import {
   songCover,
   songPath,
 } from "../catalog";
-import { bpmRange, type ChartStats } from "../chartStats";
+import { bpmRange, type ChartStats, type Curve } from "../chartStats";
 import { useFormat, useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
 import { type Messages, messagesOf } from "../i18n/messages";
 import { LEVELS, type LevelName } from "../modules";
+import { barsPath } from "../player/strain";
 import { playLink } from "../rooms";
 import {
   breadcrumbs,
@@ -30,6 +31,7 @@ import {
   SITE_NAME,
 } from "../seo";
 import { Page } from "./chrome";
+import { GameLink } from "./game-link";
 import { Difficulty, EMPTY } from "./primitives";
 import { ChapterLink, SongChapter } from "./song-table";
 
@@ -182,7 +184,7 @@ export function mmss(totalSeconds: number) {
   return `${Math.floor(seconds / 3600)}:${String(Math.floor(seconds / 60) % 60).padStart(2, "0")}:${ss}`;
 }
 
-const TYPES = ["tap", "drag", "hold", "flick"] as const;
+export const TYPES = ["tap", "drag", "hold", "flick"] as const;
 // taps are the bulk of most charts, so a chart stands out by its share of other types
 // (thresholds tuned on the catalog)
 const STANDS_OUT = { drag: 0.35, hold: 0.3, flick: 0.15 };
@@ -290,8 +292,44 @@ export function songSentences(song: CatalogSong | CustomSong, charts: Chart[], l
   );
 }
 
+// to a chart's player
+export function PlayLink({
+  song,
+  level,
+  ...props
+}: {
+  song: CatalogSong | CustomSong;
+  level: string;
+  search?: { t?: number };
+  className: string;
+  "aria-current"?: "page";
+  children: ReactNode;
+}) {
+  return isCustom(song) ? (
+    <Link
+      to="/charts/custom/$chapter/$song/play/$level"
+      params={{ ...customParams(song), level }}
+      {...props}
+    />
+  ) : (
+    <Link
+      to="/charts/$id/play/$level"
+      params={{ id: song.id, level: level as LevelName }}
+      {...props}
+    />
+  );
+}
+
 // a custom song is only previewed: the game's links play its own songs, and only those have leaderboards
-export function ChartGlance({ song, charts }: { song: CatalogSong | CustomSong; charts: Chart[] }) {
+export function ChartGlance({
+  song,
+  charts,
+  curves,
+}: {
+  song: CatalogSong | CustomSong;
+  charts: Chart[];
+  curves: Record<string, Curve> | null;
+}) {
   const t = useT();
   const format = useFormat();
   const custom = isCustom(song);
@@ -299,14 +337,15 @@ export function ChartGlance({ song, charts }: { song: CatalogSong | CustomSong; 
     <section className="chart-glance" aria-label={t.tabs.charts}>
       {charts.map(({ level, constant, charter, stats }) => {
         const trait = stats && character(stats);
+        const curve = curves?.[level];
         return (
           <div key={level} className={`panel glance-card level-${level.toLowerCase()}`}>
             <span className="glance-head">
               <Difficulty level={level} />
               {!custom && (
-                <a href={playLink(song.id, level)} className="link-button">
+                <GameLink href={playLink(song.id, level)} className="link-button">
                   {t.song.playInGame}
-                </a>
+                </GameLink>
               )}
             </span>
             <span className="glance-constant">{constant}</span>
@@ -325,32 +364,37 @@ export function ChartGlance({ song, charts }: { song: CatalogSong | CustomSong; 
                 )}
               </span>
             )}
+            {curve && (
+              <PlayLink
+                song={song}
+                level={level}
+                // a second before it, 0 being the start
+                search={{ t: Math.max(0, Math.floor(curve.peak) - 1) || undefined }}
+                className="glance-curve"
+              >
+                <svg
+                  viewBox={`0 0 ${curve.bars.length * 10} 100`}
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path d={barsPath(curve.bars)} />
+                  <path d={barsPath(curve.bars.map(Math.floor))} />
+                </svg>
+                <span className="link-button">{t.song.hardestAt(mmss(curve.peak))}</span>
+              </PlayLink>
+            )}
             <span className="chart-links">
-              {custom ? (
+              <PlayLink song={song} level={level} className="link-button">
+                {t.song.preview}
+              </PlayLink>
+              {!custom && (
                 <Link
-                  to="/charts/custom/$chapter/$song/play/$level"
-                  params={{ ...customParams(song), level }}
+                  to="/charts/$id/plays/$level"
+                  params={{ id: song.id, level: level as LevelName }}
                   className="link-button"
                 >
-                  {t.song.preview}
+                  {t.tabs.leaderboard}
                 </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/charts/$id/play/$level"
-                    params={{ id: song.id, level: level as LevelName }}
-                    className="link-button"
-                  >
-                    {t.song.preview}
-                  </Link>
-                  <Link
-                    to="/charts/$id/plays/$level"
-                    params={{ id: song.id, level: level as LevelName }}
-                    className="link-button"
-                  >
-                    {t.tabs.leaderboard}
-                  </Link>
-                </>
               )}
             </span>
           </div>

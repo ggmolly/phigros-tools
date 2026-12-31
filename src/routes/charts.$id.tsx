@@ -6,7 +6,7 @@ import {
   catalogSongs,
   songLevels,
 } from "../catalog";
-import { getSongDetails } from "../chartStats";
+import { getCurves, getSongDetails } from "../chartStats";
 import {
   ChartGlance,
   ChartStatsPanel,
@@ -39,8 +39,9 @@ export const Route = createFileRoute("/charts/$id")({
   loader: async ({ params }) => {
     const song = catalogSong(params.id);
     if (!song) throw notFound(); // a real 404, not a 200 "not found" page
-    const [details, ...rankings] = await Promise.all([
+    const [details, curves, ...rankings] = await Promise.all([
       getSongDetails({ data: params.id }),
+      getCurves({ data: song.id }),
       ...songLevels(song.id).map((level) =>
         getChartPlays({ data: { song: song.id, level, page: 1, board: 0 } }),
       ),
@@ -49,7 +50,7 @@ export const Route = createFileRoute("/charts/$id")({
       level,
       plays: rankings[index]!.plays.slice(0, TOP_PLAYS),
     }));
-    return { ...details, tops };
+    return { ...details, curves, tops };
   },
   head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
@@ -60,9 +61,9 @@ export const Route = createFileRoute("/charts/$id")({
 });
 
 function YourRecords({ song }: { song: CatalogSong }) {
-  const { loaded } = useSave();
+  const { records: played } = useSave();
   const t = useT();
-  if (!loaded)
+  if (!played)
     return (
       <section className="panel records-cta">
         <div>
@@ -74,7 +75,7 @@ function YourRecords({ song }: { song: CatalogSong }) {
         </Link>
       </section>
     );
-  const ranking = calculateRanking(loaded.document);
+  const ranking = calculateRanking(played);
   const bestIndex = new Map(ranking.best.map((chart, index) => [chart.key, index + 1]));
   const records = ranking.charts.filter((chart) => canonicalSongId(chart.songId) === song.id);
   const columns = [
@@ -155,9 +156,9 @@ function SongTops({ song, tops }: { song: CatalogSong; tops: Tops }) {
 function SongPage() {
   const { id } = Route.useParams();
   const song = catalogSong(id)!; // the loader 404s unknown IDs
-  const { stats, tops } = Route.useLoaderData();
+  const { stats, curves, tops } = Route.useLoaderData();
   const charts = chartsOf(song, stats);
-  const { loaded, account } = useSave();
+  const { records, account } = useSave();
   const t = useT();
   return (
     <Page>
@@ -178,11 +179,11 @@ function SongPage() {
         </div>
         <div className="song-side">
           <section className="song-scroll" aria-label={t.song.scrollLabel}>
-            {loaded && <YourRecords song={song} />}
-            <ChartGlance song={song} charts={charts} />
+            {records && <YourRecords song={song} />}
+            <ChartGlance song={song} charts={charts} curves={curves} />
             <ChartStatsPanel charts={charts} />
             <SongTops song={song} tops={tops} />
-            {!loaded && <YourRecords song={song} />}
+            {!records && <YourRecords song={song} />}
           </section>
           {/* outside the scroll area so it stays in place from one song to the next */}
           <SongPager song={song} songs={catalogSongs} />

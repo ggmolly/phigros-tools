@@ -96,8 +96,10 @@
 
 /* ---------- The player: its controls lie over the chart and fade once the pointer rests on a playing chart ---------- */
 .chart-player {
+  --tall: calc(100svh - var(--topbar) - var(--head, 6.5rem));
   position: relative;
-  width: min(100%, (100svh - var(--topbar) - var(--head, 6.5rem)) * 16 / 9);
+  scroll-margin-top: var(--topbar);
+  width: min(100%, var(--tall) * 16 / 9);
   margin-inline: auto;
   box-shadow: 0 1.125rem 3.125rem rgb(0 0 0 / 0.45);
 }
@@ -153,6 +155,8 @@
 }
 /* full screen, over the whole page on an iPhone, which has none for a page's elements */
 .chart-player[data-full] {
+  --wide: 100vw;
+  --tall: 100svh;
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -162,13 +166,29 @@
   background: #000;
 }
 .chart-player[data-full] .chart-player-stage {
-  width: min(100vw, 100svh * 16 / 9);
+  width: min(var(--wide), var(--tall) * 16 / 9);
+}
+/* the seek bar keeps the finger that would scroll the page, even once turned */
+.chart-player[data-full] .player-timeline input {
+  touch-action: none;
+}
+/* an iPhone can't lock its screen sideways: the player is turned in it */
+@media (orientation: portrait) and (max-width: 40em) {
+  .chart-player[data-full] {
+    --wide: 100dvh;
+    --tall: 100vw;
+    inset: 50% auto auto 50%;
+    width: var(--wide);
+    height: var(--tall);
+    translate: -50% -50%;
+    rotate: 90deg;
+  }
 }
 html:has(.chart-player[data-full]) {
   overflow: hidden;
 }
 
-/* The seek bar: a replay's marks over the song's note density, the part played in white */
+/* The seek bar: a replay's marks over the chart's difficulty curve, the part played in white */
 .player-timeline {
   position: relative;
   height: 2.5rem;
@@ -190,7 +210,7 @@ html:has(.chart-player[data-full]) {
 .player-marks .player-mark-good {
   stroke: rgb(160 225 255);
 }
-.player-density {
+.player-curve {
   bottom: 0;
   height: 1.75rem;
   fill: rgb(255 255 255 / 0.28);
@@ -362,7 +382,7 @@ html:has(.chart-player[data-full]) {
   padding: 1.125rem 1.25rem 1.25rem;
   background: rgb(6 3 8 / 0.92);
   backdrop-filter: blur(0.75rem);
-  max-height: calc(100svh - var(--topbar) - 2rem);
+  max-height: calc(var(--tall) - 8rem);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -452,12 +472,27 @@ html:has(.chart-player[data-full]) {
 .slider-caps::after {
   right: 2px;
 }
-/* all the room above the controls */
-.chart-player[data-full] .player-settings {
-  max-height: calc(100svh - 9rem);
+
+/* on a phone the volume moves to the settings. held sideways it has room for the chart alone */
+@media (max-width: 40em), (max-height: 30em) {
+  .player-controls .player-volume {
+    display: none;
+  }
+  .player-setting-volume {
+    display: flex;
+  }
+}
+@media (orientation: landscape) and (max-height: 30em) {
+  .chart-player {
+    --tall: 100svh;
+  }
+  .player-bar {
+    gap: 0.25rem;
+    padding: 0.375rem 1rem 0.5rem;
+  }
 }
 
-/* On a phone the controls sit under the chart, never fade, and the volume moves to the settings */
+/* upright its controls sit under the chart and never fade */
 @media (max-width: 40em) {
   .player-head > .btn {
     min-height: 2.75rem;
@@ -494,11 +529,8 @@ html:has(.chart-player[data-full]) {
     opacity: 1;
     pointer-events: auto;
   }
-  .player-controls :is(.player-volume, .player-speed) {
+  .player-controls .player-speed {
     display: none;
-  }
-  .player-setting-volume {
-    display: flex;
   }
   .chart-player:not([data-full]) .player-settings {
     position: fixed;
@@ -531,5 +563,88 @@ html:has(.chart-player[data-full]) {
   }
   .player-text {
     padding-inline: 0.375rem;
+  }
+}
+
+/* ---------- What a replay's play tells, under its player ---------- */
+.replay-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.125rem;
+  margin-top: 1.125rem;
+}
+.replay-stats > :is(:first-child, :last-child:nth-child(even)) {
+  grid-column: 1 / -1;
+}
+.replay-stats .panel-title {
+  margin-bottom: 0.75rem;
+}
+.replay-numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+.replay-numbers .stat {
+  justify-content: start;
+}
+.replay-numbers .stat-value {
+  font-size: 1.75rem;
+}
+.replay-numbers .stat-label {
+  white-space: normal;
+}
+.replay-stats figure {
+  position: relative;
+}
+.offset-plot {
+  width: 100%;
+  height: 12rem;
+  background: rgb(0 0 0 / 0.35);
+}
+.offset-window {
+  fill: rgb(255 255 255 / 0.07);
+}
+.offset-zero {
+  stroke: rgb(255 255 255 / 0.5);
+  vector-effect: non-scaling-stroke;
+}
+.offset-dots {
+  stroke-width: 3px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.offset-side {
+  position: absolute;
+  top: 0.25rem;
+  left: 0.5rem;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.offset-side + .offset-side {
+  top: 10.5rem;
+}
+.plot-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
+  margin-top: 0.25rem;
+  color: var(--dim);
+  font-size: 0.8125rem;
+}
+.touch-heat {
+  width: 100%;
+  background: rgb(0 0 0 / 0.35);
+  fill: var(--glow);
+}
+.mistakes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mistakes .btn {
+  gap: 0.5rem;
+}
+@media (max-width: 60em) {
+  .replay-stats {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

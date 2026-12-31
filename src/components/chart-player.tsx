@@ -1,7 +1,9 @@
 import {
   type CSSProperties,
   type KeyboardEvent as KeyPress,
+  type Ref,
   useEffect,
+  useImperativeHandle,
   useMemo,
   useRef,
   useState,
@@ -22,11 +24,13 @@ import {
   type Play,
 } from "../player/render";
 import { useEffects, useStage } from "../player/stage";
+import { barsPath, strainBars } from "../player/strain";
+import { mistakesOf } from "../replay-play";
 import { COPIED_NOTE, shareLink } from "../share";
 import { Slider, Switch } from "./primitives";
 
 const SPEEDS = [0.1, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
-/** the seek bar's note density, in bars */
+/** the seek bar's difficulty curve, in bars */
 const BARS = 64;
 /** how long the controls stay over a playing chart once the pointer rests, in ms */
 const IDLE_AFTER = 2500;
@@ -41,8 +45,8 @@ const MARKED_KEY = "chart-player-judgements";
 const OFFSET_STEP = 5;
 /** how long before its note a jump lands, so it can be seen coming, in seconds */
 const JUMP_LEAD = 1;
-/** mistakes this close to the one before are one stop of "Next mistake", in seconds */
-const MISTAKE_GAP = 1;
+/** a phone held sideways, which has room for the chart alone */
+const SIDEWAYS = "(orientation: landscape) and (max-height: 30em)";
 // seconds behind a live play's frames: drawn MARGIN behind so notes in their judgement windows don't fade as missed,
 // started DELAY behind, and waits RESUME once they're late
 const LIVE_MARGIN = 0.3;
@@ -102,13 +106,34 @@ function useOffset(chartKey: string) {
 const msLabel = (ms: number) => `${ms > 0 ? `+${ms}` : ms} ms`;
 
 /** m:ss, from 0 */
-function clockTime(seconds: number) {
+export function clockTime(seconds: number) {
   const s = Math.max(0, Math.floor(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
+/** the player's place until its chart comes, `retry` asking for it again after an error */
+export function PlayerWaiting({ error, retry }: { error?: string; retry: () => void }) {
+  const t = useT();
+  return (
+    <div className="chart-player">
+      <div className="chart-player-stage" role="status">
+        <p className="meta">{error ?? t.player.loading}</p>
+        {error && (
+          <button type="button" className="btn" onClick={retry}>
+            {t.common.retry}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** plays from just before a time of the chart, brought back into view */
+export type Watch = (t: number) => void;
+
 export function ChartPlayer({
   chart,
+  strains,
   background,
   music,
   title,
@@ -119,8 +144,11 @@ export function ChartPlayer({
   play,
   live,
   chartKey,
+  watch,
 }: {
   chart: Chart;
+  /** strainsOf the chart's file */
+  strains: Float64Array;
   background: string;
   /** the song's music, streamed (public/music, see scripts/build-music.ts) */
   music: string;
@@ -137,6 +165,7 @@ export function ChartPlayer({
   live?: () => number;
   /** names the chart for the offset kept for it alone */
   chartKey: string;
+  watch?: Ref<Watch>;
 }) {
   const t = useT();
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -145,7 +174,7 @@ export function ChartPlayer({
   const root = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const [settings, setSettings] = useState(false);
-  const [fullscreen, setFullscreen] = useState(false);
+  const [fullscreen, setFullscreen] = useState(() => matchMedia(SIDEWAYS).matches);
   // the controls fade out over a playing chart once the pointer rests, a touch on the chart brings them back
   const [idle, setIdle] = useState(false);
   const idleTimer = useRef(0);
@@ -196,28 +225,14 @@ export function ChartPlayer({
     }
     return lines[0] || lines[1] ? lines : undefined;
   }, [play, start, duration]);
-  // where a replay's combo broke, or its goods when it never did
-  const mistakes = useMemo(() => {
-    if (!play || live) return [];
-    const notes = [...play.judged.values()].filter((note) => note.judgement !== "perfect");
-    const breaks = notes.filter((note) => note.judgement !== "good");
-    const times = (breaks.length ? breaks : notes)
-      .map((note) => note.hit ?? note.end)
-      .sort((a, b) => a - b);
-    return times.filter((time, i) => i === 0 || time - times[i - 1]! > MISTAKE_GAP);
-  }, [play, live]);
-  // how many notes each stretch of the song holds, drawn as bars under the seek bar
-  const density = useMemo(() => {
-    const counts = new Array<number>(BARS).fill(0);
-    for (const hit of chart.hits) {
-      const slot = Math.min(BARS - 1, Math.floor(along(hit.sec, start, duration) * BARS));
-      counts[slot] = counts[slot]! + 1;
-    }
-    const top = Math.max(...counts);
-    return counts
-      .map((n, i) => (n ? `M${i * 10 + 1} ${100 - (100 * n) / top}h8V100h-8Z` : ""))
-      .join("");
-  }, [chart, start, duration]);
+  const mistakes = useMemo(
+    () => (play && !live ? mistakesOf(play).map(({ at }) => at) : []),
+    [play, live],
+  );
+  const curve = useMemo(
+    () => barsPath(strainBars(strains, start, duration, BARS)),
+    [strains, start, duration],
+  );
 
   useEffect(() => {
     void loadArt().then(setArt);
@@ -248,8 +263,15 @@ export function ChartPlayer({
 
   useEffect(() => {
     const change = () => setFullscreen(document.fullscreenElement === root.current);
+    // a phone turned sideways fills its screen with the chart, turned back it shows the page again
+    const sideways = matchMedia(SIDEWAYS);
+    const turn = () => document.fullscreenElement || setFullscreen(sideways.matches);
     document.addEventListener("fullscreenchange", change);
-    return () => document.removeEventListener("fullscreenchange", change);
+    sideways.addEventListener("change", turn);
+    return () => {
+      document.removeEventListener("fullscreenchange", change);
+      sideways.removeEventListener("change", turn);
+    };
   }, []);
 
   // an iPhone's full screen is only styles, so Escape leaves it here
@@ -285,6 +307,12 @@ export function ChartPlayer({
     else clock.pause();
     setPlaying(play);
   };
+
+  useImperativeHandle(watch, () => (t: number) => {
+    hitSounds.start();
+    seek(Math.max(start, t - JUMP_LEAD), true);
+    root.current!.scrollIntoView({ block: "nearest" });
+  });
 
   // a live play starts playing, which a browser allows once the page was clicked (the player picked)
   // biome-ignore lint/correctness/useExhaustiveDependencies: seek only reads refs; start over per chart.
@@ -433,8 +461,8 @@ export function ChartPlayer({
   };
 
   const toggleFullscreen = () => {
-    if (!document.fullscreenEnabled) setFullscreen(!fullscreen);
-    else if (document.fullscreenElement) void document.exitFullscreen();
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else if (fullscreen || !document.fullscreenEnabled) setFullscreen(!fullscreen);
     // a phone turns the chart sideways, a desktop refuses the lock
     else
       void root.current
@@ -449,8 +477,8 @@ export function ChartPlayer({
     idleTimer.current = window.setTimeout(() => setIdle(true), IDLE_AFTER);
   };
 
-  const spaceToggles = (event: KeyPress<HTMLElement>) => {
-    if (event.key !== " ") return;
+  const keyToggles = (event: KeyPress<HTMLElement>) => {
+    if (event.key !== " " && event.key !== "Enter") return;
     event.preventDefault();
     toggle();
   };
@@ -486,7 +514,7 @@ export function ChartPlayer({
           tabIndex={0}
           role="button"
           aria-label={running ? t.player.pause : t.player.play}
-          onKeyDown={spaceToggles}
+          onKeyDown={keyToggles}
           onPointerDown={(event) => {
             // a touch while the controls are hidden only brings them back
             tapWakes.current =
@@ -508,7 +536,7 @@ export function ChartPlayer({
               <path d={marks[0]} />
             </svg>
           )}
-          {["player-density", "player-density player-played"].map((className) => (
+          {["player-curve", "player-curve player-played"].map((className) => (
             <svg
               key={className}
               className={className}
@@ -516,7 +544,7 @@ export function ChartPlayer({
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path d={density} />
+              <path d={curve} />
             </svg>
           ))}
           <input
@@ -527,7 +555,7 @@ export function ChartPlayer({
             step="any"
             defaultValue={start}
             aria-label={t.player.position}
-            onKeyDown={spaceToggles}
+            onKeyDown={keyToggles}
             onChange={(event) => {
               behind.current = false;
               seek(Number(event.currentTarget.value), playing);

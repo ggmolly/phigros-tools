@@ -14,6 +14,7 @@ import {
 } from "../../src/metrics";
 import { LEVELS } from "../../src/modules";
 import type { PlayerName, PlayerProfile } from "../../src/plays";
+import { BINS, GX, GY } from "../../src/touches";
 import { cached } from "../cache";
 import { db } from "../db";
 import { fanPath } from "../fancharts";
@@ -21,7 +22,7 @@ import { chartOf, GAME_DIR, known } from "../game";
 import { punished } from "../punishments";
 import { REPLAY_DIR } from "../replays";
 import { activity, fan_replays } from "../schema";
-import { BINS, GX, GY, replayTouches, uint16s } from "../touches";
+import { replayTouches, uint16s } from "../touches";
 
 // what the bot's cards read that the site's pages don't
 

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { canonicalSongId, catalogSongs, customChapters, customSongs, songKey } from "./catalog";
 import { game } from "./game";
+import { api } from "./plays";
 
 export interface ChartStats {
   notes: number;
@@ -40,6 +41,19 @@ export const getSongDetails = createServerFn({ method: "GET" })
       themeColor: game().accents![id], // the cover's dominant colour, see scripts/build-accents.ts
     };
   });
+
+/** how hard a chart is over its length: bars from 0 to 1, and the second its hardest part starts at */
+export interface Curve {
+  bars: number[];
+  peak: number;
+}
+
+/** by level, `song` being its id or a custom song's folder (server/curves.ts) */
+export const getCurves = createServerFn({ method: "GET" })
+  .validator((song: string) => song)
+  .handler(({ data }) =>
+    api<Record<string, Curve>>(`/api/curves?song=${encodeURIComponent(data)}`),
+  );
 
 // `song` is a song's id or a custom song's folder, `level` an index of LEVELS or CUSTOM_LEVELS
 export interface ChartRow {

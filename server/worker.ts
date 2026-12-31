@@ -18,6 +18,7 @@ import {
   timingAccuracy,
 } from "../src/coo";
 import { topics } from "../src/topics";
+import { offsetBins, touchGrid } from "../src/touches";
 import { HOUR } from "./cache";
 import { challenging, expireChallenges, type Settled, settle, settleFan } from "./challenges";
 import { BEHIND, behind, drift, hooked, PACE, pace, pausesOf, rebuilt } from "./clocks";
@@ -70,15 +71,7 @@ import {
   replays,
 } from "./schema";
 import { addTotals } from "./tell";
-import {
-  bytesOf,
-  copies,
-  int16s,
-  noteOffsets,
-  offsetBins,
-  replayTouches,
-  touchGrid,
-} from "./touches";
+import { bytesOf, copies, int16s, noteOffsets, replayTouches } from "./touches";
 
 // judges replays and room plays, keeps the daily RKS history, the mod catalog and the ios patch up to date
 // a replay it can't judge yet waits among the dead letters (queue.ts) until a game update or an admin

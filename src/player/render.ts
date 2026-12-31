@@ -8,6 +8,7 @@ import {
   enabled,
   type Judgement,
   type ModId,
+  type NoteType,
   noteAlpha,
   type RawBlockArea,
   totalOf,
@@ -99,7 +100,13 @@ export interface Play {
     counts: [number, number, number, number];
   };
   // only hits with a timing (not drags and flicks): ms late (negative early) and osu!'s running average
-  timing: { at: number; ms: number; judgement: Exclude<Judgement, "miss">; average: number }[];
+  timing: {
+    at: number;
+    ms: number;
+    judgement: Exclude<Judgement, "miss">;
+    average: number;
+    type: NoteType;
+  }[];
   windows: [number, number, number];
   mods: number;
 }
@@ -122,7 +129,7 @@ const HIT_LIFE = 0.5;
 const HIT_FRAMES = 30;
 const HIT_TINT = "255 236 160";
 // the timing bar of the Phigros++ HUD (mod/mods/hud.lua), scaled to this score font
-const JUDGE_COLORS = { perfect: "#ffeca0", good: "#a2eeff", bad: "#e2696d" };
+export const JUDGE_COLORS = { perfect: "#ffeca0", good: "#a2eeff", bad: "#e2696d" };
 const BAR = { length: 510, thickness: 3.6, tick: 19.4, ticks: 50, y: 985 };
 const GOOD_TINT = "160 225 255";
 // a good, bad or missed note glows in these, as in the game's replay player (mod/phigrospp/lua/player.lua)
@@ -146,7 +153,13 @@ export function loadArt() {
   artLoading ??= Promise.all([
     Promise.all(NOTES.map(async (name) => [name, await image(`/player/${name}.png`)] as const)),
     document.fonts.load(`40px ${HUD_FONT}`),
-  ]).then(([entries]) => Object.fromEntries(entries) as Art);
+  ]).then(
+    ([entries]) => Object.fromEntries(entries) as Art,
+    (error) => {
+      artLoading = undefined;
+      throw error;
+    },
+  );
   return artLoading;
 }
 

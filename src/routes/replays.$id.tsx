@@ -1,13 +1,15 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
 import { BackLink } from "../components/arrow";
-import { ChartPlayer } from "../components/chart-player";
+import { ChartPlayer, PlayerWaiting, type Watch } from "../components/chart-player";
 import { Page } from "../components/chrome";
+import { GameLink } from "../components/game-link";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
 import { Difficulty, Rank, score7 } from "../components/primitives";
-import { activeMods, type Judged, judge, modChart, type RawChart } from "../coo";
+import { ReplayStats } from "../components/replay-stats";
+import { activeMods, type Judged, judge, modChart, type RawChart, strainsOf } from "../coo";
 import {
   FAN_SITES,
   type Files,
@@ -22,6 +24,7 @@ import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
 import { LEVELS, type LevelName } from "../modules";
 import { type Chart, parseChart } from "../player/chart";
+import { loadArt } from "../player/render";
 import { CARDS, getReplayInfo, type ReplayInfo, replayInfoPath, tagOf } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
 import { playLink, replayLink } from "../rooms";
@@ -123,6 +126,7 @@ function ReplayPage() {
   const [chart, setChart] = useState<{
     raw: RawChart;
     parsed: Chart;
+    strains: Float64Array;
     files?: Files;
   }>();
   const { fan } = info;
@@ -130,14 +134,20 @@ function ReplayPage() {
   const hash = fan?.file;
   const placedByFans = fan !== undefined && fan.site !== "phigrospp";
   const [error, setError] = useState<string>();
+  // raised by the retry button, to load the replay again
+  const [attempt, setAttempt] = useState(0);
+  const watch = useRef<Watch>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt only asks for another load
   useEffect(() => {
+    let live = true;
     setReplay(undefined);
     setChart(undefined);
     setError(undefined);
     if (!file) return;
-    Promise.all([fetchBytes(`/api/replays/${encodeURIComponent(id)}`), fetchBytes(file)])
+    Promise.all([fetchBytes(`/api/replays/${encodeURIComponent(id)}`), fetchBytes(file), loadArt()])
       .then(([sent, data]) => {
+        if (!live) return;
         // judged like the game did, on the chart as it was played, which is also the one drawn
         const replay = judge(data, sent, true);
         const { mods, seed, mirror } = replay.header;
@@ -146,14 +156,18 @@ function ReplayPage() {
         setChart({
           raw,
           parsed: parseChart(raw, placedByFans),
+          strains: strainsOf(data),
           files:
             hash === undefined
               ? undefined
               : filesAt(raw, (kind, _, place) => fanFile(hash, keptName(kind, place))),
         });
       })
-      .catch((reason: Error) => setError(t.player.loadError(reason.message)));
-  }, [id, file, hash, placedByFans, t]);
+      .catch((reason: Error) => live && setError(t.player.loadError(reason.message)));
+    return () => {
+      live = false;
+    };
+  }, [id, file, hash, placedByFans, t, attempt]);
 
   const level = info.level;
   const overlay = useMemo(() => replay && drawFingers(replay.header, replay.frames), [replay]);
@@ -205,16 +219,16 @@ function ReplayPage() {
             <PlayerTag player={info.player} />
             <PlayStatusLabel status={info.status} />
             {t.song.playedWith(info.phigrospp)}
-            <a href={replayLink(id)} className="link-button">
+            <GameLink href={replayLink(id)} className="link-button">
               {t.song.watchInGame}
-            </a>
+            </GameLink>
             {replay && (
-              <a
+              <GameLink
                 href={playLink(info.song, level, info.mods, replay.header.seed, fan?.file)}
                 className="link-button"
               >
                 {t.song.playInGame}
-              </a>
+              </GameLink>
             )}
           </p>
         </div>
@@ -235,31 +249,38 @@ function ReplayPage() {
           <Rank score={info.score} fc={info.fc} />
         </p>
       </div>
-      {error && (
-        <p className="meta" role="alert">
-          {error}
-        </p>
-      )}
       {fan?.kept === false ? (
         <p className="meta">
           {fan.site === "file" ? t.player.fileOnly : t.player.noSong(FAN_SITES[fan.site])}
         </p>
       ) : chart ? (
-        <ChartPlayer
-          key={id}
-          chart={chart.parsed}
-          background={on.background}
-          music={on.music}
-          title={on.title}
-          level={`${level}  Lv.${Math.floor(on.constant)}`}
-          startAt={startAt}
-          files={chart.files}
-          overlay={overlay}
-          play={play}
-          chartKey={fan ? fan.file : `${info.song}.${level}`}
-        />
+        <>
+          <ChartPlayer
+            key={id}
+            chart={chart.parsed}
+            strains={chart.strains}
+            background={on.background}
+            music={on.music}
+            title={on.title}
+            level={`${level}  Lv.${Math.floor(on.constant)}`}
+            startAt={startAt}
+            files={chart.files}
+            overlay={overlay}
+            play={play}
+            chartKey={fan ? fan.file : `${info.song}.${level}`}
+            watch={watch}
+          />
+          {replay && play && (
+            <ReplayStats
+              replay={replay}
+              play={play}
+              duration={chart.parsed.duration}
+              watch={watch}
+            />
+          )}
+        </>
       ) : (
-        !error && <p className="meta">{t.player.loading}</p>
+        <PlayerWaiting error={error} retry={() => setAttempt(attempt + 1)} />
       )}
       {home?.profile.roles.includes("admin") && (
         <Suspense>

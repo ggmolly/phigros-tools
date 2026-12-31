@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
-import { createJudge, modChart, type RawChart, type ReplayFrame, replayHeader } from "../coo";
+import {
+  createJudge,
+  modChart,
+  type RawChart,
+  type ReplayFrame,
+  replayHeader,
+  strainsOf,
+} from "../coo";
 import { chartDataFile, fetchBytes, gameFile } from "../game";
 import { useT } from "../i18n";
 import { wsUrl } from "../live";
@@ -134,6 +141,7 @@ export function WatchDialog({
 
 interface Stream {
   parsed: Chart;
+  strains: Float64Array;
   frames: ReplayFrame[];
   overlay: ReturnType<typeof drawFingers>;
   live: () => number;
@@ -171,6 +179,7 @@ export function RoomWatch({
         judging = { raw: played, judge: createJudge(phc!, header) };
         current = {
           parsed: parseChart(played),
+          strains: strainsOf(phc!),
           frames: all,
           overlay: drawFingers(header, all),
           live: () => all.at(-1)?.t ?? 0,
@@ -215,6 +224,7 @@ export function RoomWatch({
       ) : stream ? (
         <ChartPlayer
           chart={stream.parsed}
+          strains={stream.strains}
           background={gameFile(`/covers/${song.id}.avif`)}
           music={gameFile(`/music/${song.id}.webm`)}
           title={song.title}
