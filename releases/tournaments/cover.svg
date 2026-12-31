@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" font-family="Saira">
+<defs>
+<linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0d1c" stop-opacity="0.3"/><stop offset="1" stop-color="#05070d" stop-opacity="0.72"/></linearGradient>
+<linearGradient id="line" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<filter id="blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="34"/></filter>
+<filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<image href="data/game/covers/AboutTheUniverse.SOTUIMIssionary.avif" x="-80" y="-45" width="1760" height="990" preserveAspectRatio="xMidYMid slice" filter="url(#blur)"/>
+<rect width="1600" height="900" fill="url(#shade)"/>
+<g transform="rotate(-5 800 470)"><rect x="-200" y="464" width="2000" height="12" fill="url(#line)" opacity=".45" filter="url(#soft)"/><rect x="-200" y="468" width="2000" height="4" fill="url(#line)" opacity=".7"/></g>
+<image href="public/player/flick.png" x="1010" y="73.8" width="220" height="44.5" transform="rotate(-5 1120.0 96)"/>
+<image href="public/player/tap.png" x="560" y="818.4" width="230" height="23.3" transform="rotate(-5 675.0 830)"/>
+<path d="M482 214H524.0V372H482M524.0 293.0H566" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+<path d="M482 530H524.0V688H482M524.0 609.0H566" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+<path d="M918 293H960.0V609H918M960.0 451.0H1002" fill="none" stroke="#fff" stroke-width="3" opacity=".6"/>
+<polygon points="159.0,156.0 511.0,156.0 496.5,214.0 144.5,214.0" fill="#fff" opacity="1"/>
+<clipPath id="cut1"><polygon points="164.0,162.0 210.0,162.0 198.5,208.0 152.5,208.0" /></clipPath><image href="data/game/avatars/云女孩.avif" x="152.5" y="162.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut1)" />
+<text x="226.5" y="194.3" font-size="26.68" font-weight="600" fill="#0b0613" text-anchor="start" >Lumi</text>
+<text x="482.5" y="194.3" font-size="23.779999999999998" font-weight="600" fill="#0b0613" text-anchor="end" fill-opacity="1">296.05%</text>
+<polygon points="144.0,216.0 496.0,216.0 481.5,274.0 129.5,274.0" fill="#000" opacity=".8"/>
+<clipPath id="cut2"><polygon points="149.0,222.0 195.0,222.0 183.5,268.0 137.5,268.0" /></clipPath><image href="data/game/avatars/花花.avif" x="137.5" y="222.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut2)" />
+<text x="211.5" y="254.3" font-size="26.68" font-weight="400" fill="#fff" text-anchor="start" >Tobi</text>
+<text x="467.5" y="254.3" font-size="23.779999999999998" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".7">291.38%</text>
+<polygon points="159.0,314.0 511.0,314.0 496.5,372.0 144.5,372.0" fill="#000" opacity=".8"/>
+<clipPath id="cut3"><polygon points="164.0,320.0 210.0,320.0 198.5,366.0 152.5,366.0" /></clipPath><image href="data/game/avatars/光.avif" x="152.5" y="320.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut3)" />
+<text x="226.5" y="352.3" font-size="26.68" font-weight="400" fill="#fff" text-anchor="start" >Orin</text>
+<text x="482.5" y="352.3" font-size="23.779999999999998" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".7">292.71%</text>
+<polygon points="144.0,374.0 496.0,374.0 481.5,432.0 129.5,432.0" fill="#fff" opacity="1"/>
+<clipPath id="cut4"><polygon points="149.0,380.0 195.0,380.0 183.5,426.0 137.5,426.0" /></clipPath><image href="data/game/avatars/Dash.avif" x="137.5" y="380.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut4)" />
+<text x="211.5" y="412.3" font-size="26.68" font-weight="600" fill="#0b0613" text-anchor="start" >Juno</text>
+<text x="467.5" y="412.3" font-size="23.779999999999998" font-weight="600" fill="#0b0613" text-anchor="end" fill-opacity="1">294.16%</text>
+<polygon points="159.0,472.0 511.0,472.0 496.5,530.0 144.5,530.0" fill="#fff" opacity="1"/>
+<clipPath id="cut5"><polygon points="164.0,478.0 210.0,478.0 198.5,524.0 152.5,524.0" /></clipPath><image href="data/game/avatars/青芽.avif" x="152.5" y="478.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut5)" />
+<text x="226.5" y="510.3" font-size="26.68" font-weight="600" fill="#0b0613" text-anchor="start" >Kessa</text>
+<text x="482.5" y="510.3" font-size="23.779999999999998" font-weight="600" fill="#0b0613" text-anchor="end" fill-opacity="1">295.27%</text>
+<polygon points="144.0,532.0 496.0,532.0 481.5,590.0 129.5,590.0" fill="#000" opacity=".8"/>
+<clipPath id="cut6"><polygon points="149.0,538.0 195.0,538.0 183.5,584.0 137.5,584.0" /></clipPath><image href="data/game/avatars/praw.avif" x="137.5" y="538.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut6)" />
+<text x="211.5" y="570.3" font-size="26.68" font-weight="400" fill="#fff" text-anchor="start" >Quill</text>
+<text x="467.5" y="570.3" font-size="23.779999999999998" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".7">293.42%</text>
+<polygon points="159.0,630.0 511.0,630.0 496.5,688.0 144.5,688.0" fill="#000" opacity=".8"/>
+<clipPath id="cut7"><polygon points="164.0,636.0 210.0,636.0 198.5,682.0 152.5,682.0" /></clipPath><image href="data/game/avatars/HumaN.avif" x="152.5" y="636.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut7)" />
+<text x="226.5" y="668.3" font-size="26.68" font-weight="400" fill="#fff" text-anchor="start" >Pax</text>
+<text x="482.5" y="668.3" font-size="23.779999999999998" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".7">292.09%</text>
+<polygon points="144.0,690.0 496.0,690.0 481.5,748.0 129.5,748.0" fill="#fff" opacity="1"/>
+<clipPath id="cut8"><polygon points="149.0,696.0 195.0,696.0 183.5,742.0 137.5,742.0" /></clipPath><image href="data/game/avatars/Sein.avif" x="137.5" y="696.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut8)" />
+<text x="211.5" y="728.3" font-size="26.68" font-weight="600" fill="#0b0613" text-anchor="start" >Nacre</text>
+<text x="467.5" y="728.3" font-size="23.779999999999998" font-weight="600" fill="#0b0613" text-anchor="end" fill-opacity="1">295.38%</text>
+<polygon points="595.0,235.0 947.0,235.0 932.5,293.0 580.5,293.0" fill="#fff" opacity="1"/>
+<clipPath id="cut9"><polygon points="600.0,241.0 646.0,241.0 634.5,287.0 588.5,287.0" /></clipPath><image href="data/game/avatars/云女孩.avif" x="588.5" y="241.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut9)" />
+<text x="662.5" y="273.3" font-size="26.68" font-weight="600" fill="#0b0613" text-anchor="start" >Lumi</text>
+<text x="918.5" y="273.3" font-size="23.779999999999998" font-weight="600" fill="#0b0613" text-anchor="end" fill-opacity="1">294.93%</text>
+<polygon points="580.0,295.0 932.0,295.0 917.5,353.0 565.5,353.0" fill="#000" opacity=".8"/>
+<clipPath id="cut10"><polygon points="585.0,301.0 631.0,301.0 619.5,347.0 573.5,347.0" /></clipPath><image href="data/game/avatars/Dash.avif" x="573.5" y="301.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut10)" />
+<text x="647.5" y="333.3" font-size="26.68" font-weight="400" fill="#fff" text-anchor="start" >Juno</text>
+<text x="903.5" y="333.3" font-size="23.779999999999998" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".7">293.18%</text>
+<polygon points="595.0,551.0 947.0,551.0 932.5,609.0 580.5,609.0" fill="#000" opacity=".8"/>
+<clipPath id="cut11"><polygon points="600.0,557.0 646.0,557.0 634.5,603.0 588.5,603.0" /></clipPath><image href="data/game/avatars/青芽.avif" x="588.5" y="557.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut11)" />
+<text x="662.5" y="589.3" font-size="26.68" font-weight="400" fill="#fff" text-anchor="start" >Kessa</text>
+<text x="918.5" y="589.3" font-size="23.779999999999998" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".7">294.40%</text>
+<polygon points="580.0,611.0 932.0,611.0 917.5,669.0 565.5,669.0" fill="#fff" opacity="1"/>
+<clipPath id="cut12"><polygon points="585.0,617.0 631.0,617.0 619.5,663.0 573.5,663.0" /></clipPath><image href="data/game/avatars/Sein.avif" x="573.5" y="617.0" width="57.5" height="46.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut12)" />
+<text x="647.5" y="649.3" font-size="26.68" font-weight="600" fill="#0b0613" text-anchor="start" >Nacre</text>
+<text x="903.5" y="649.3" font-size="23.779999999999998" font-weight="600" fill="#0b0613" text-anchor="end" fill-opacity="1">295.12%</text>
+<polygon points="1044.0,367.0 1454.0,367.0 1433.0,451.0 1023.0,451.0" fill="#8fdcff" opacity="1"/>
+<clipPath id="cut13"><polygon points="1049.0,373.0 1121.0,373.0 1103.0,445.0 1031.0,445.0" /></clipPath><image href="data/game/avatars/云女孩.avif" x="1031.0" y="373.0" width="90.0" height="72.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut13)" />
+<text x="1131.0" y="422.4" font-size="38.64" font-weight="600" fill="#0b0613" text-anchor="start" >Lumi</text>
+<text x="1419.0" y="422.4" font-size="34.44" font-weight="600" fill="#0b0613" text-anchor="end" fill-opacity="1">492.58%</text>
+<polygon points="1022.5,453.0 1432.5,453.0 1411.5,537.0 1001.5,537.0" fill="#000" opacity=".8"/>
+<clipPath id="cut14"><polygon points="1027.5,459.0 1099.5,459.0 1081.5,531.0 1009.5,531.0" /></clipPath><image href="data/game/avatars/Sein.avif" x="1009.5" y="459.0" width="90.0" height="72.0" preserveAspectRatio="xMidYMid slice" clip-path="url(#cut14)" />
+<text x="1109.5" y="508.4" font-size="38.64" font-weight="400" fill="#fff" text-anchor="start" >Nacre</text>
+<text x="1397.5" y="508.4" font-size="34.44" font-weight="400" fill="#fff" text-anchor="end" fill-opacity=".7">488.06%</text>
+<polygon points="1187,352 1179,298 1209,322 1237,280 1265,322 1295,298 1287,352" fill="#f5c94a"/>
+</svg>

@@ -1,5 +1,534 @@
 [
  {
+  "slug": "tournaments",
+  "title": "Tournaments of 1v1 matches",
+  "date": "2026-12-31",
+  "phigrospp": "1.15.0",
+  "summary": "You can now host a tournament for up to 128 players. Its matches are a new kind of room, where two players pick and ban the charts they play against each other. srxomoiden designed both.",
+  "shown": {
+   "poster": "d312aefb1047.jpg",
+   "small": "d312aefb1047-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "You can now host a tournament for up to 128 players. Its matches are a new kind of room, where two players pick and ban the charts they play against each other. "
+     },
+     {
+      "bold": true,
+      "text": "srxomoiden"
+     },
+     {
+      "text": " designed both."
+     }
+    ]
+   },
+   {
+    "poster": "d312aefb1047.jpg",
+    "small": "d312aefb1047-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "1v1 picks and bans"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Create a room"
+     },
+     {
+      "text": " now asks what to play: "
+     },
+     {
+      "bold": true,
+      "text": "Free play"
+     },
+     {
+      "text": " is the room you know, and "
+     },
+     {
+      "bold": true,
+      "text": "1v1 picks and bans"
+     },
+     {
+      "text": " is a match between two players."
+     }
+    ]
+   },
+   {
+    "poster": "1aaabe0a6d6e.jpg",
+    "small": "1aaabe0a6d6e-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "settings.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "You choose a range of constants and how many songs the match has, 3 or 5. The game then draws charts of that range among the IN and AT you both have unlocked."
+     }
+    ]
+   },
+   {
+    "poster": "7a8321d0479d.jpg",
+    "small": "7a8321d0479d-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "ban.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A coin decides who starts. You each pick charts to play and ban one, with 30 seconds per turn."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The last chart left is the "
+     },
+     {
+      "bold": true,
+      "text": "Decider"
+     },
+     {
+      "text": ", played after your picks."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "You both play each song at the same time, without modifiers. The next one starts when you're both ready, or after a minute."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When a player leaves a song, the other chooses between "
+     },
+     {
+      "bold": true,
+      "text": "Play it again"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "0% for them"
+     },
+     {
+      "text": ". Leaving the room loses the match."
+     }
+    ]
+   },
+   {
+    "poster": "4c33e73475d5.jpg",
+    "small": "4c33e73475d5-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "result.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The highest accuracy over all the songs wins. If it's the same, the total score decides, then a banned chart is played as a tiebreak. "
+     },
+     {
+      "bold": true,
+      "text": "Rematch"
+     },
+     {
+      "text": " draws new charts."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Up to 8 more players can spectate in the game, and anyone can watch on the room's page at "
+     },
+     {
+      "link": "https://phigros.tools/rooms",
+      "text": "phigros.tools"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Tournaments"
+     }
+    ]
+   },
+   {
+    "poster": "9ccfa01c7b78.jpg",
+    "small": "9ccfa01c7b78-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "bracket.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Tournaments"
+     },
+     {
+      "text": " is a new tab next to "
+     },
+     {
+      "bold": true,
+      "text": "Rooms"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Friends"
+     },
+     {
+      "text": ". It needs a phigros.tools profile, so turn on "
+     },
+     {
+      "bold": true,
+      "text": "Sync"
+     },
+     {
+      "text": " in the settings if you don't have one."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Create"
+     },
+     {
+      "text": " sets the size, from 4 to 128 players, the range and number of songs of each round, how long to wait for a missing player, and whether there's a match for the third place."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Players enter with the code you give them, or with the "
+     },
+     {
+      "bold": true,
+      "text": "Invite"
+     },
+     {
+      "text": " link. They see how many songs of each round they have unlocked."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Close entries"
+     },
+     {
+      "text": " draws the bracket, by RKS or at random. You can still swap players or draw it again before you start."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When a match is ready, its two players get a toast, and a tap takes them to its room. A player who doesn't show up in time loses it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "You can make other players staff. They can replay a song or a match, or decide who loses it, but never in a match they play. Staff who don't want to play can leave the bracket and keep their role. The page of the tournament shows each decision and who made it."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Live bracket on phigros.tools"
+     }
+    ]
+   },
+   {
+    "poster": "746329186e0f.jpg",
+    "small": "746329186e0f-704.jpg",
+    "width": 1280,
+    "height": 860,
+    "kind": "media",
+    "src": "site.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Share"
+     },
+     {
+      "text": " the tournament's page to follow it from a browser: the bracket moves as matches end, and you can watch the ones being played."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Fan charts' points"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "What each fan chart is worth was computed again. Drags no longer count, and the hardest charts are no longer overrated: one shown at 18 is now at 17.6. Your points moved with it, by a few percent at most for nearly everyone. The points of plays with Nightcore, Half Time or Random follow the same change, and RKS doesn't move."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "1.15.0 comes as an in-game update when you have 1.13 or later, on Android and iOS: tap the toast on the chapter screen, then "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": ". An older version can only spectate 1v1 rooms."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Smaller changes and fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "In a room, a long name is cut before the level and the modifiers instead of running under them."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The message telling you a level is locked in a room now fits on the screen."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Spectators of a room are told when they can't watch a player because they don't have the chart."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A link to a fan chart no longer asks to install a mod that doesn't exist."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Discord, a release now pings the members who picked the Stable or Beta role instead of everyone."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "For mod authors"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.slider"
+     },
+     {
+      "text": " picks a value or a range, and "
+     },
+     {
+      "code": true,
+      "text": "ui.segments"
+     },
+     {
+      "text": " one of a few choices."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.confirm"
+     },
+     {
+      "text": " takes a "
+     },
+     {
+      "code": true,
+      "text": "body"
+     },
+     {
+      "text": ", a function that draws your own controls between the message and the buttons."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "view.player"
+     },
+     {
+      "text": " takes the width a player must fit in, as "
+     },
+     {
+      "code": true,
+      "text": "ui.player"
+     },
+     {
+      "text": " does. The number goes first, then the name is cut."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/docs/mod-api",
+      "text": "Mod API"
+     },
+     {
+      "text": " has the details of each."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "stats-after-a-song",
   "title": "Detailed stats on the result screen",
   "date": "2026-12-31",
