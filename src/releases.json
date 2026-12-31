@@ -1,5 +1,949 @@
 [
  {
+  "slug": "stats-after-a-song",
+  "title": "Detailed stats on the result screen",
+  "date": "2026-12-31",
+  "phigrospp": "1.14.0",
+  "summary": "The result screen now has a Stats page: where you hit each note, how early or late, and the 10 seconds that cost you the most accuracy. Rooms also keep your place when your connection drops.",
+  "shown": {
+   "poster": "20f7f660305d.jpg",
+   "small": "20f7f660305d-704.jpg",
+   "width": 1280,
+   "height": 720,
+   "kind": "media",
+   "src": "cover.svg"
+  },
+  "blocks": [
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The result screen now has a "
+     },
+     {
+      "bold": true,
+      "text": "Stats"
+     },
+     {
+      "text": " page: where you hit each note, how early or late, and the 10 seconds that cost you the most accuracy. Rooms also keep your place when your connection drops."
+     }
+    ]
+   },
+   {
+    "poster": "20f7f660305d.jpg",
+    "small": "20f7f660305d-704.jpg",
+    "width": 1280,
+    "height": 720,
+    "kind": "media",
+    "src": "cover.svg"
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Stats page"
+     }
+    ]
+   },
+   {
+    "poster": "3775b474de35.jpg",
+    "small": "3775b474de35-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "result.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Under the judgements, a strip now shows how early or late your hits were, their mean and your timing accuracy. It's on every result screen, a replay's too, and the "
+     },
+     {
+      "bold": true,
+      "text": "Stats"
+     },
+     {
+      "text": " button next to retry opens the rest:"
+     }
+    ]
+   },
+   {
+    "poster": "656a3a222faf.jpg",
+    "small": "656a3a222faf-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "stats.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Where notes were hit"
+     },
+     {
+      "text": " places every note on the screen, in the colour of its judgement."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Offsets"
+     },
+     {
+      "text": " shows how early or late you hit, over the judgement windows of the play, Hard Rock's and Easy's included."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Under them is the whole song: each hit at its time, a tick for each miss, and the 10 seconds that cost the most accuracy lit up."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Twelve numbers close the page, such as your unstable rate, your longest row of perfects, the most notes per second you held for 3 seconds, and your accuracy on each kind of note and on each half of the screen."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When your hits are 8 ms or more off on average, the page says how far to move the game's "
+     },
+     {
+      "bold": true,
+      "text": "Chart Offset"
+     },
+     {
+      "text": ". On a fan chart, a button moves the offset of that chart alone."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Practise button on the result screen"
+     }
+    ]
+   },
+   {
+    "poster": "88eaca45ac04.jpg",
+    "small": "88eaca45ac04-704.jpg",
+    "width": 1280,
+    "height": 248,
+    "kind": "media",
+    "src": "practise.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "With the "
+     },
+     {
+      "link": "https://phigros.tools/mods/ggmolly/phigrospp-practice",
+      "text": "Practice"
+     },
+     {
+      "text": " mod, the result screen has a "
+     },
+     {
+      "bold": true,
+      "text": "Practise"
+     },
+     {
+      "text": " button. It starts the song again on the 10 seconds that cost the most, paused and in a loop, with your mistakes on the timeline."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Watch replay"
+     },
+     {
+      "text": " opens the play you just made at once. An older replay prepares once, behind a bar that shows how far it is, and going back in it no longer moves its mistakes."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Automatic reconnection in rooms"
+     }
+    ]
+   },
+   {
+    "poster": "30220a8fd9d6.jpg",
+    "small": "30220a8fd9d6-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "room.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When your connection drops, the room says "
+     },
+     {
+      "bold": true,
+      "text": "Reconnecting..."
+     },
+     {
+      "text": " and comes back by itself, for about two minutes and without asking for the password again. Until then the others see you "
+     },
+     {
+      "bold": true,
+      "text": "Away"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The host reads who the room is waiting for, and is asked before starting without someone who is still downloading the chart."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When you don't have the room's fan chart, "
+     },
+     {
+      "bold": true,
+      "text": "Download"
+     },
+     {
+      "text": " takes the place of "
+     },
+     {
+      "bold": true,
+      "text": "Ready"
+     },
+     {
+      "text": ", and the others see "
+     },
+     {
+      "bold": true,
+      "text": "Downloading"
+     },
+     {
+      "text": " on your row."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The room's scores stay on the result screen until everyone is done, then the final ranking takes their place with you in gold. A player who passes another now slides to their new place."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Whole-song bar and audio import in the chart editor"
+     }
+    ]
+   },
+   {
+    "poster": "f4930448b0f0.jpg",
+    "small": "f4930448b0f0-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "editor.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "In the game, a bar over the timeline holds the whole song: drag it to go anywhere. Tapping the time asks for a beat to go to."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "New chart"
+     },
+     {
+      "text": " fills in the title from the name of the audio file you pick."
+     }
+    ]
+   },
+   {
+    "poster": "1c307354b82b.jpg",
+    "small": "1c307354b82b-704.jpg",
+    "width": 1280,
+    "height": 800,
+    "kind": "media",
+    "src": "new-chart.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On "
+     },
+     {
+      "link": "https://phigros.tools/editor",
+      "text": "phigros.tools"
+     },
+     {
+      "text": ", open an audio file or drop it on the list of your charts to start one with it. Charts and the zips you exported open the same way."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "phigros.tools"
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Advanced stats on replays"
+     }
+    ]
+   },
+   {
+    "poster": "1e217b88b7a7.jpg",
+    "small": "1e217b88b7a7-704.jpg",
+    "width": 1280,
+    "height": 884,
+    "kind": "media",
+    "src": "analysis.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Under each replay, the site now shows its hit timing, its timing over the song, where the player touched the screen and how each type of note went. Pick a mistake to watch it."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Mobile UI redesign"
+     }
+    ]
+   },
+   {
+    "poster": "04e7e8169657.jpg",
+    "small": "04e7e8169657-704.jpg",
+    "width": 1280,
+    "height": 848,
+    "kind": "media",
+    "src": "phone.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Turn your phone sideways and the player fills the screen, with bigger buttons and a bar you can drag with a thumb."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "One menu now reaches every page."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The magnifier finds any song, page, mod or player by its name. On a computer, it's also Ctrl+K."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Difficulty curves on charts"
+     }
+    ]
+   },
+   {
+    "poster": "522d1746a026.jpg",
+    "small": "522d1746a026-704.jpg",
+    "width": 1280,
+    "height": 708,
+    "kind": "media",
+    "src": "song.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Each level of a song shows its difficulty from start to end, and "
+     },
+     {
+      "bold": true,
+      "text": "Hardest at"
+     },
+     {
+      "text": " plays it from there. The player's bar shows the same curve."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "QR codes to open the game"
+     }
+    ]
+   },
+   {
+    "poster": "ead7940809c2.jpg",
+    "width": 700,
+    "height": 440,
+    "kind": "media",
+    "src": "dialog.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Play in game"
+     },
+     {
+      "text": " and the other links to the game show a code to scan when you're on a computer."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Profiles without an uploaded save"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Your profile works before you upload a save: it shows the plays your game sent, your records and your RKS from them."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "In-game changelogs"
+     }
+    ]
+   },
+   {
+    "poster": "cba60a8c27f9.jpg",
+    "small": "cba60a8c27f9-704.jpg",
+    "width": 1280,
+    "height": 582,
+    "kind": "media",
+    "src": "update.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "From the next update on, the popup says what's new, and "
+     },
+     {
+      "bold": true,
+      "text": "What's new"
+     },
+     {
+      "text": " opens these notes in the game with their pictures. The Phigros++ tab has a "
+     },
+     {
+      "bold": true,
+      "text": "What's new"
+     },
+     {
+      "text": " row too."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Updating"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "1.14.0 comes as an in-game update when you have 1.13, on Android and iOS: tap the toast on the chapter screen, then "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": ". Then update "
+     },
+     {
+      "bold": true,
+      "text": "Practice"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "PB pace"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Attempts"
+     },
+     {
+      "text": " in the "
+     },
+     {
+      "bold": true,
+      "text": "Mods"
+     },
+     {
+      "text": " tab, their new versions need 1.14.0."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "Smaller changes and fixes"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A toast tells you when one of your mods has an update, and opens the "
+     },
+     {
+      "bold": true,
+      "text": "Mods"
+     },
+     {
+      "text": " tab when you tap it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When the check for updates fails, the Phigros++ tab says so and lets you try again."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Once you changed a setting, its tab ends with "
+     },
+     {
+      "bold": true,
+      "text": "Back to defaults"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Android's back button closes the pages and popups of Phigros++, whose buttons now sound like the game's."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The toast that says Phigros++ was updated stays on screen instead of going away with the reload."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "PB pace"
+     },
+     {
+      "text": " keeps going when you use "
+     },
+     {
+      "bold": true,
+      "text": "SKIP"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The grade shown while you play follows the scoring of Challenge Mode when you're in it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The RKS you gained no longer breaks the result screen of a save whose RKS isn't a number."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The arrow of the timing bar starts again from the middle when you restart."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Tiles no longer run past the slanted edge of a popup, such as the welcome of an empty save."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A long name is cut instead of running over the numbers of the leaderboard."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Since 1.13.0, the game opens again on the chapter you left, a replay opened from "
+     },
+     {
+      "bold": true,
+      "text": "All Songs"
+     },
+     {
+      "text": " goes back there, restarting works after the song has ended, and signing in to TapTap goes through its website."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On phigros.tools, exporting a chart as a "
+     },
+     {
+      "code": true,
+      "text": ".zip"
+     },
+     {
+      "text": " keeps its images. The zips you exported before don't have them, so export those charts again."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Going back to a list on the site returns to where you were in it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Signing in to another profile signs the browser out of the one before, instead of coming back to it when the page reloads."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The site works again on browsers that haven't been updated for a while, signing in included."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
+      "text": "For mod authors"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.hud(\"left\")"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "ui.hud(\"right\")"
+     },
+     {
+      "text": " give your mod a line of text over the song. The lines of every mod stack, hide during the pause and go when the song is left."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.againButton"
+     },
+     {
+      "text": " adds a button to the result screen that plays the same chart another way."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "{ \"needs\": \"1.14.0\" }"
+     },
+     {
+      "text": " in "
+     },
+     {
+      "code": true,
+      "text": "mod.json"
+     },
+     {
+      "text": " says the oldest Phigros++ your mod works on. An older game keeps the version it has and tells the player why."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.replay.marks()"
+     },
+     {
+      "text": " also gives the mistakes of the play going on or just ended, and "
+     },
+     {
+      "code": true,
+      "text": "ui.colours"
+     },
+     {
+      "text": " has the colours of the judgements."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.tappable"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "ui.clone"
+     },
+     {
+      "text": " play the game's own sounds, and "
+     },
+     {
+      "code": true,
+      "text": "ui.player"
+     },
+     {
+      "text": " cuts a name to the width you give it."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/docs/mod-api",
+      "text": "Mod API"
+     },
+     {
+      "text": " has the details of each."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "jailbreak-and-sandbox",
   "title": "Jailbreak support, less memory and safer mods",
   "date": "2026-12-30",
