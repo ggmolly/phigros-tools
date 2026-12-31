@@ -253,11 +253,26 @@ export function settle(duel: Duel, side: Side, again: boolean, now: number) {
   advance(duel, now);
 }
 
+/** the song before the one to come is played again, or the one being settled. false when there's none */
+export function replay(duel: Duel, now: number) {
+  const { phase, round, rounds } = duel;
+  if (phase !== "settling" && (phase !== "ready" || round === 0)) return false;
+  if (phase === "ready") {
+    if (rounds[round]!.tiebreak) rounds.pop();
+    duel.round--;
+  }
+  prepare(duel, now);
+  return true;
+}
+
 export function forfeit(duel: Duel, side: Side, why: "left" | "staff") {
   if (duel.phase !== "waiting") finish(duel, other(side), why);
 }
 
-export function view(duel: Duel, now: number): Omit<DuelView, "told" | "common" | "needs"> {
+export function view(
+  duel: Duel,
+  now: number,
+): Omit<DuelView, "told" | "common" | "needs" | "bracket"> {
   const { range, songs, phase, deadline, players, cards, turn, round, asked, winner, why } = duel;
   const byId = <T>(of: (side: Side) => T | null) =>
     Object.fromEntries(

@@ -46,6 +46,7 @@ import { Route as RoadmapIdRouteImport } from './routes/roadmap.$id'
 import { Route as RoadmapBugsRouteImport } from './routes/roadmap.bugs'
 import { Route as RoomsIndexRouteImport } from './routes/rooms.index'
 import { Route as RoomsIdRouteImport } from './routes/rooms.$id'
+import { Route as TournamentsIdRouteImport } from './routes/tournaments.$id'
 import { Route as ChartsChaptersChapterRouteImport } from './routes/charts.chapters.$chapter'
 import { Route as LeaderboardFanIdRouteImport } from './routes/leaderboard_.fan.$id'
 import { Route as ModsOwnerNameRouteImport } from './routes/mods.$owner.$name'
@@ -239,6 +240,11 @@ const RoomsIdRoute = RoomsIdRouteImport.update({
   path: '/rooms/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TournamentsIdRoute = TournamentsIdRouteImport.update({
+  id: '/tournaments/$id',
+  path: '/tournaments/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ChartsChaptersChapterRoute = ChartsChaptersChapterRouteImport.update({
   id: '/charts/chapters/$chapter',
   path: '/charts/chapters/$chapter',
@@ -310,6 +316,7 @@ export interface FileRoutesByFullPath {
   '/roadmap/$id': typeof RoadmapIdRoute
   '/roadmap/bugs': typeof RoadmapBugsRoute
   '/rooms/$id': typeof RoomsIdRoute
+  '/tournaments/$id': typeof TournamentsIdRoute
   '/charts/': typeof ChartsIndexRoute
   '/docs/': typeof DocsIndexRoute
   '/editor/': typeof EditorIndexRoute
@@ -353,6 +360,7 @@ export interface FileRoutesByTo {
   '/roadmap/$id': typeof RoadmapIdRoute
   '/roadmap/bugs': typeof RoadmapBugsRoute
   '/rooms/$id': typeof RoomsIdRoute
+  '/tournaments/$id': typeof TournamentsIdRoute
   '/': typeof ToolIndexRoute
   '/charts': typeof ChartsIndexRoute
   '/docs': typeof DocsIndexRoute
@@ -401,6 +409,7 @@ export interface FileRoutesById {
   '/roadmap/$id': typeof RoadmapIdRoute
   '/roadmap/bugs': typeof RoadmapBugsRoute
   '/rooms/$id': typeof RoomsIdRoute
+  '/tournaments/$id': typeof TournamentsIdRoute
   '/_tool/': typeof ToolIndexRoute
   '/charts/': typeof ChartsIndexRoute
   '/docs/': typeof DocsIndexRoute
@@ -450,6 +459,7 @@ export interface FileRouteTypes {
     | '/roadmap/$id'
     | '/roadmap/bugs'
     | '/rooms/$id'
+    | '/tournaments/$id'
     | '/charts/'
     | '/docs/'
     | '/editor/'
@@ -493,6 +503,7 @@ export interface FileRouteTypes {
     | '/roadmap/$id'
     | '/roadmap/bugs'
     | '/rooms/$id'
+    | '/tournaments/$id'
     | '/'
     | '/charts'
     | '/docs'
@@ -540,6 +551,7 @@ export interface FileRouteTypes {
     | '/roadmap/$id'
     | '/roadmap/bugs'
     | '/rooms/$id'
+    | '/tournaments/$id'
     | '/_tool/'
     | '/charts/'
     | '/docs/'
@@ -583,6 +595,7 @@ export interface RootRouteChildren {
   RoadmapIdRoute: typeof RoadmapIdRoute
   RoadmapBugsRoute: typeof RoadmapBugsRoute
   RoomsIdRoute: typeof RoomsIdRoute
+  TournamentsIdRoute: typeof TournamentsIdRoute
   ChartsIndexRoute: typeof ChartsIndexRoute
   EditorIndexRoute: typeof EditorIndexRoute
   ModsIndexRoute: typeof ModsIndexRoute
@@ -860,6 +873,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RoomsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/tournaments/$id': {
+      id: '/tournaments/$id'
+      path: '/tournaments/$id'
+      fullPath: '/tournaments/$id'
+      preLoaderRoute: typeof TournamentsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/charts/chapters/$chapter': {
       id: '/charts/chapters/$chapter'
       path: '/charts/chapters/$chapter'
@@ -985,6 +1005,7 @@ const rootRouteChildren: RootRouteChildren = {
   RoadmapIdRoute: RoadmapIdRoute,
   RoadmapBugsRoute: RoadmapBugsRoute,
   RoomsIdRoute: RoomsIdRoute,
+  TournamentsIdRoute: TournamentsIdRoute,
   ChartsIndexRoute: ChartsIndexRoute,
   EditorIndexRoute: EditorIndexRoute,
   ModsIndexRoute: ModsIndexRoute,

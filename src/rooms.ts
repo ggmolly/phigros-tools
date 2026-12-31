@@ -127,6 +127,16 @@ export interface DuelRound {
   plays: Record<string, DuelPlay>;
 }
 
+// the tournament's match a 1v1 room is for. `size` is how many players its round has
+export interface DuelBracket {
+  tournament: string;
+  name: string;
+  round: number;
+  slot: number;
+  size: number;
+  third?: true;
+}
+
 // a 1v1 room's match, the last one once over (server/duel.ts). players are their ids but in `players`
 export interface DuelView {
   range: DuelRange;
@@ -152,6 +162,7 @@ export interface DuelView {
   // a player, or "draw"
   winner?: string;
   why?: DuelWhy;
+  bracket?: DuelBracket;
 }
 
 // the site only sees rooms without a password
@@ -177,7 +188,7 @@ export interface RoomSummary {
   playing: boolean;
   players: number;
   chart: RoomChart | null;
-  duel?: { range: DuelRange; songs: DuelSongs };
+  duel?: { range: DuelRange; songs: DuelSongs; bracket?: DuelBracket };
 }
 
 export interface Standing {

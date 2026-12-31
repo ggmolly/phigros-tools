@@ -13,6 +13,7 @@ export const topics = {
   // a release of Phigros++ was kept, the notes waiting for it show
   releases: "releases",
   room: (id: string) => `room:${id}`,
+  tournament: (id: string) => `tournament:${id}`,
   fan: (board: string) => `fan:${board}`,
   // a player's friends list on the site changed
   friends: (id: string) => `friends:${id}`,

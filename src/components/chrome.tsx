@@ -191,7 +191,7 @@ export function SiteHeader() {
         ? "/charts"
         : pathname.startsWith("/mods")
           ? "/mods"
-          : pathname.startsWith("/rooms")
+          : /^\/(rooms|tournaments)\b/.test(pathname)
             ? "/rooms"
             : pathname.startsWith("/editor")
               ? "/editor"

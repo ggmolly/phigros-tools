@@ -9,6 +9,8 @@ import { LEVELS } from "../src/modules";
 import type { PlayerName } from "../src/plays";
 import {
   byRank,
+  DUEL_RANGE,
+  type DuelBracket,
   type Match,
   type MatchPlay,
   type RoomChart,
@@ -19,6 +21,7 @@ import {
   validRange,
 } from "../src/rooms";
 import { topics } from "../src/topics";
+import type { MatchWhy, RoundSettings, TournamentMatch } from "../src/tournaments";
 import { type socketPlayer, socketRival } from "./auth";
 import { peerAddress } from "./client";
 import { db } from "./db";
@@ -54,9 +57,10 @@ const MAX_MESSAGE = 65_536; // a pool is the longest, `Base64` and `text` keep t
 const DUEL_PROTOCOL = 5; // older games can only watch a 1v1
 const SCORES_PUSH = 1000;
 const CHAT_PAUSE = 500;
-const ID_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const ID_LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 // a scheme or www. and what follows, or anything ending like a domain
-const URLS = /(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S*|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?/giu;
+export const URLS =
+  /(?:[a-z][a-z\d+.-]*:\/\/|www\.)\S*|[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}(?:\/\S*)?/giu;
 
 type Timer = ReturnType<typeof setTimeout>;
 
@@ -119,6 +123,8 @@ interface Room {
   // runs at `armed`, the duel's deadline
   clock?: Timer;
   armed?: number | null;
+  // a tournament's match: its two players' ids, and when one who isn't there loses
+  bracket?: DuelBracket & { players: [string, string]; wait: number; until: number; done?: true };
 }
 
 type Who = NonNullable<Awaited<ReturnType<typeof socketPlayer>>> & { protocol: number };
@@ -143,11 +149,18 @@ function drawable(room: Room) {
   return a?.pool && b?.pool ? rules.shared(a.pool, b.pool, room.duel!.range) : [];
 }
 
+function bracketOf(room: Room): DuelBracket | undefined {
+  if (!room.bracket) return undefined;
+  const { players, wait, until, done, ...shown } = room.bracket;
+  return shown;
+}
+
 const duelView = (room: Room, duel: rules.Duel) => ({
   ...rules.view(duel, Date.now()),
   told: playersOf(room).flatMap((seat) => (seat.pool ? [seat.player.id] : [])),
   common: duel.phase === "waiting" ? rules.titles(drawable(room)) : 0,
   needs: rules.needs(duel.songs),
+  bracket: bracketOf(room),
 });
 
 function view(room: Room): RoomView {
@@ -190,7 +203,11 @@ function summary(room: Room): RoomSummary {
     playing: room.playing,
     players: players(room),
     chart: locked ? null : room.chart,
-    duel: room.duel && { range: room.duel.range, songs: room.duel.songs },
+    duel: room.duel && {
+      range: room.duel.range,
+      songs: room.duel.songs,
+      bracket: bracketOf(room),
+    },
   };
 }
 
@@ -215,8 +232,15 @@ function sideOf({ room, player }: Seat): rules.Side | undefined {
 
 const awayFor = (seat: Seat) => (sideOf(seat) === undefined ? AWAY : rules.LIMITS.away);
 
+const bothTold = (room: Room) => playersOf(room).filter((seat) => seat.pool).length === 2;
+
 // the room's chart follows the duel's, and the time before a song stops while a player is away
 function stage(room: Room, duel: rules.Duel) {
+  const { bracket } = room;
+  if (bracket && !bracket.done && duel.phase === "waiting") {
+    if (!bothTold(room)) duel.deadline = bracket.until;
+    else if (duel.deadline === bracket.until) duel.deadline = Date.now() + rules.LIMITS.autostart;
+  }
   if (room.playing) return;
   const { phase, rounds, round } = duel;
   const entry = phase === "waiting" || phase === "choosing" ? undefined : rounds[round]!.entry;
@@ -248,8 +272,9 @@ function wind(room: Room, duel: rules.Duel) {
   if (duel.deadline === null) return;
   room.clock = setTimeout(() => {
     if (duel.phase === "ready") play(room, duel);
+    else if (duel.phase === "waiting") arrive(room, duel);
     else rules.expire(duel, Date.now());
-    push(room);
+    settle(room);
   }, duel.deadline - Date.now());
 }
 
@@ -294,8 +319,35 @@ function playedLevel(room: Room, data: string) {
   }
 }
 
-function ended(room: Room, { phase, winner, why }: rules.Duel) {
-  if (phase === "waiting") log.info("room.duel.end", { room: room.id, why: why ?? winner });
+function ended(room: Room, duel: rules.Duel) {
+  const { phase, winner, why, players } = duel;
+  if (phase !== "waiting") return;
+  log.info("room.duel.end", { room: room.id, why: why ?? winner });
+  if (!room.bracket) return;
+  if (winner === "draw") drawSongs(room, duel);
+  else decided(room, duel, players![winner!].id, why!);
+}
+
+export type Outcome = { winner: string | null; why: MatchWhy; duel: ReturnType<typeof rules.view> };
+// what server/tournaments.ts does of its matches: this module can't import it back
+const told: {
+  drawn?: (bracket: DuelBracket, room: string) => void;
+  decided?: (bracket: DuelBracket, room: string, outcome: Outcome) => void;
+} = {};
+export const whenBracket = (does: typeof told) => Object.assign(told, does);
+
+function decided(room: Room, duel: rules.Duel, winner: string | null, why: MatchWhy) {
+  room.bracket!.done = true;
+  duel.deadline = null;
+  told.decided?.(bracketOf(room)!, room.id, { winner, why, duel: rules.view(duel, Date.now()) });
+}
+
+// the time for a tournament's players to come is up: a match starts, or who isn't there loses
+function arrive(room: Room, duel: rules.Duel) {
+  if (bothTold(room)) return drawSongs(room, duel);
+  const here = playersOf(room);
+  const [one, two] = here.some((seat) => seat.pool) ? here.filter((seat) => seat.pool) : here;
+  decided(room, duel, one && !two ? one.player.id : null, "absent");
 }
 
 function finish(room: Room) {
@@ -382,7 +434,7 @@ function close(room: Room) {
 
 function settle(room: Room) {
   if (room.playing && !room.seats.some((seat) => seat.playing)) finish(room);
-  if (room.seats.length) push(room);
+  if (room.seats.length || (room.bracket && !room.bracket.done)) push(room);
   else close(room);
 }
 
@@ -439,9 +491,9 @@ function sit(room: Room, who: Who, peer: Peer, spectating: boolean) {
 const Score = count(1_000_000);
 const Notes = count(100_000);
 const Accuracy = v.pipe(v.number(), v.minValue(0), v.maxValue(100));
-const Range = v.pipe(v.tuple([count(200), count(200)]), v.check(validRange));
-const Songs = v.picklist([3, 5]);
-const Pool = v.pipe(v.array(text(128)), v.maxLength(1000));
+export const Range = v.pipe(v.tuple([count(200), count(200)]), v.check(validRange));
+export const Songs = v.picklist([3, 5]);
+export const Pool = v.pipe(v.array(text(128)), v.maxLength(1000));
 
 const Message = v.variant("t", [
   Auth,
@@ -527,17 +579,12 @@ function refuse(peer: Peer, action: string, code: string, room?: Room, player?: 
   fail(peer, code);
 }
 
-async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>) {
-  const { player } = who;
-  const id = await freeId();
-  if (rooms.size >= MAX_ROOMS) return refuse(peer, "create", "rooms", undefined, player.id);
-  const current = seated.get(player.id);
-  if (current) leave(current);
+function make(
+  given: Pick<Room, "id" | "name" | "password" | "host" | "duel" | "bracket">,
+  mode?: string,
+) {
   const room: Room = {
-    id,
-    name: nameOf(m.name, player),
-    password: m.password,
-    host: player.id,
+    ...given,
     seats: [],
     banned: new Set(),
     invited: new Set(),
@@ -551,16 +598,84 @@ async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>
     streams: new Map(),
     watchers: new Set(),
     listed: "",
-    duel: m.mode && rules.newDuel(m.mode.range, m.mode.songs),
   };
   rooms.set(room.id, room);
-  log.info("room.create", {
-    room: id,
-    player: room.host,
-    locked: room.password !== "",
-    mode: m.mode?.t,
-  });
+  const { id, host, password } = room;
+  log.info("room.create", { room: id, player: host || undefined, locked: password !== "", mode });
+  return room;
+}
+
+async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>) {
+  const { player } = who;
+  const id = await freeId();
+  const made = [...rooms.values()].filter((room) => !room.bracket).length;
+  if (made >= MAX_ROOMS) return refuse(peer, "create", "rooms", undefined, player.id);
+  const current = seated.get(player.id);
+  if (current) leave(current);
+  const { name, password, mode } = m;
+  const duel = mode && rules.newDuel(mode.range, mode.songs);
+  const room = make({ id, name: nameOf(name, player), password, host: player.id, duel }, mode?.t);
   sit(room, who, peer, false);
+}
+
+/** a tournament's match gets a room without a host, which waits for its players until `wait` ms from now */
+export async function openBracketRoom(
+  bracket: DuelBracket & { players: [string, string]; wait: number },
+  { range, songs }: RoundSettings,
+) {
+  const id = await freeId();
+  const name = clean(bracket.name, ROOM_NAME);
+  const until = Date.now() + bracket.wait;
+  const duel = rules.newDuel(range, songs);
+  push(make({ id, name, password: "", host: "", duel, bracket: { ...bracket, until } }, "bracket"));
+  return id;
+}
+
+export function closeBracketRoom(id: string) {
+  const room = rooms.get(id);
+  if (!room) return;
+  for (const seat of room.seats) {
+    clearTimeout(seat.away);
+    seated.delete(seat.player.id);
+    moved(seat.player.id);
+    send(seat.peer, { t: "room", room: null });
+  }
+  close(room);
+}
+
+export function bracketLive(id: string): TournamentMatch["live"] {
+  const room = rooms.get(id);
+  if (!room?.duel) return undefined;
+  const here = playersOf(room).flatMap((seat) => (seat.peer ? [seat.player.id] : []));
+  const { phase, left } = rules.view(room.duel, Date.now());
+  return { phase, here, left };
+}
+
+/** what a tournament's staff decides of a match, false when it can't be now */
+export function decide(
+  id: string,
+  what: { t: "lose"; player: string; why: "left" | "staff" } | { t: "song" | "match" },
+) {
+  const room = rooms.get(id);
+  if (!room?.duel || !room.bracket || room.bracket.done) return false;
+  const { duel, bracket } = room;
+  if (what.t === "lose") {
+    if (duel.phase === "waiting") {
+      const winner = bracket.players.find((player) => player !== what.player)!;
+      decided(room, duel, winner, what.why);
+    } else {
+      rules.forfeit(duel, duel.players![0].id === what.player ? 0 : 1, what.why);
+      ended(room, duel);
+    }
+  } else if (what.t === "song") {
+    if (!rules.replay(duel, Date.now())) return false;
+  } else {
+    room.duel = rules.newDuel(duel.range, duel.songs);
+    bracket.until = Date.now() + bracket.wait;
+    for (const seat of room.seats) seat.ready = false;
+  }
+  settle(room);
+  return true;
 }
 
 // one wrong password per second per address: brute force is slow, and a guesser only locks out themselves
@@ -582,8 +697,9 @@ function admits(room: Room, peer: Peer, password: string) {
   return false;
 }
 
-const seats = (room: Room, { protocol }: { protocol: number }) =>
-  players(room) < roomSize(room) && (!room.duel || protocol >= DUEL_PROTOCOL);
+const seats = (room: Room, { player, protocol }: { player: PlayerName; protocol: number }) =>
+  (room.bracket ? room.bracket.players.includes(player.id) : players(room) < roomSize(room)) &&
+  (!room.duel || protocol >= DUEL_PROTOCOL);
 
 function join(peer: Peer, who: Who, m: Extract<Message, { t: "join" }>) {
   const id = who.player.id;
@@ -663,9 +779,23 @@ function begin(room: Room, duel: rules.Duel) {
   const [a, b] = playersOf(room);
   if (room.playing || !a?.peer || !b?.peer || !a.ready || !b.ready) return;
   if (duel.phase === "ready") return play(room, duel);
-  const charts = drawable(room);
-  if (duel.phase !== "waiting" || rules.titles(charts) < rules.needs(duel.songs)) return;
-  rules.draw(duel, [a.player, b.player], charts, () => ++room.entries, Date.now());
+  if (duel.phase === "waiting" && !room.bracket?.done) drawSongs(room, duel);
+}
+
+// a tournament's match widens its range until its players share enough songs, or waits for the staff
+function drawSongs(room: Room, duel: rules.Duel) {
+  const [a, b] = playersOf(room);
+  const [lowest, highest] = DUEL_RANGE;
+  let charts = drawable(room);
+  while (rules.titles(charts) < rules.needs(duel.songs)) {
+    const [low, high] = duel.range;
+    duel.deadline = null;
+    if (!room.bracket || (low === lowest && high === highest)) return;
+    duel.range = [Math.max(lowest, low - 1), Math.min(highest, high + 1)];
+    charts = drawable(room);
+  }
+  rules.draw(duel, [a!.player, b!.player], charts, () => ++room.entries, Date.now());
+  if (room.bracket) told.drawn?.(bracketOf(room)!, room.id);
 }
 
 // "start" goes before the room update: a game told it plays without having started knows it was restarted
@@ -760,8 +890,12 @@ function act(seat: Seat, m: Message) {
     case "ready":
       if (room.playing || !seat.able || seat.watching) return;
       if (duel && duel.phase !== "waiting" && duel.phase !== "ready") return;
-      if (duel?.phase === "waiting" && rules.titles(drawable(room)) < rules.needs(duel.songs))
-        return;
+      if (duel?.phase === "waiting") {
+        const enough = room.bracket
+          ? bothTold(room) && !room.bracket.done
+          : rules.titles(drawable(room)) >= rules.needs(duel.songs);
+        if (!enough) return;
+      }
       seat.ready = m.ready;
       if (duel) begin(room, duel);
       return push(room);
@@ -807,7 +941,8 @@ function act(seat: Seat, m: Message) {
       return;
     }
     case "spectate": {
-      if (seat.playing || seat.watching === m.spectate || sideOf(seat) !== undefined) return;
+      if (seat.playing || seat.watching === m.spectate || room.bracket) return;
+      if (sideOf(seat) !== undefined) return;
       const full = m.spectate
         ? room.seats.length - players(room) >= ROOM_SPECTATORS
         : !seats(room, seat);

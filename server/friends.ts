@@ -233,7 +233,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   await tell(p);
 }
 
-async function keyFor(typed: string) {
+export async function keyFor(typed: string) {
   if (/^[0-9a-f]{12}$/.test(typed)) return keyOf(typed);
   const [, name, number] = /^(.*)#(\d{1,4})$/.exec(typed.trim()) ?? [];
   if (name === undefined) return undefined;
@@ -472,6 +472,12 @@ export function punished(id: string) {
     if (notice) send(p.peer, { t: "punishment", ...notice });
     if (notice?.banned) fail(p.peer, "banned");
   }).catch(failed());
+}
+
+// a match of a tournament waits for a player in a room
+export function tellMatch(id: string, m: { name: string; room: string; against: PlayerName }) {
+  const p = online.get(id);
+  if (p?.peer && p.protocol >= 5) send(p.peer, { t: "match", ...m });
 }
 
 // a player's points moved: their game counts the rise up

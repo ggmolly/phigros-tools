@@ -14,6 +14,7 @@ import { announce } from "../queue";
 import { keptRooms } from "../rooms";
 import { SESSION, sessionClaim } from "../session";
 import { gauges, kept } from "../stats";
+import "../tournaments"; // opens the matches a crash lost as the server starts
 
 // a line per request, never with what was sent. files, beacons and what a page asks while it renders
 // are left out unless they fail

@@ -1,0 +1,111 @@
+import { createServerFn } from "@tanstack/react-start";
+import { api, type PlayerName } from "./plays";
+import type { DuelPhase, DuelPlay, DuelRange, DuelSongs, DuelWhy } from "./rooms";
+
+export type TournamentState = "open" | "seeded" | "running" | "done" | "cancelled";
+// live: its songs were drawn
+export type MatchState = "pending" | "open" | "live" | "done";
+export type MatchWhy = DuelWhy | "absent" | "bye";
+export type Seeding = "rks" | "random";
+
+export interface RoundSettings {
+  range: DuelRange;
+  songs: DuelSongs;
+}
+
+// `plays` and `totals` are by player id
+export interface MatchResult {
+  totals: Record<string, number>;
+  rounds: { song: string; level: string; tiebreak?: true; plays: Record<string, DuelPlay> }[];
+}
+
+// round 1 is the first, the match for the third place is slot 1 of the final's
+export interface TournamentMatch {
+  round: number;
+  slot: number;
+  third?: true;
+  // player ids
+  a: string | null;
+  b: string | null;
+  state: MatchState;
+  winner: string | null;
+  why: MatchWhy | null;
+  room: string | null;
+  opened: number | null;
+  ended: number | null;
+  result: MatchResult | null;
+  // of an open or live match, as its room is. `here` is who is in it
+  live?: { phase: DuelPhase; here: string[]; left?: number };
+}
+
+export interface Entrant {
+  player: PlayerName;
+  seed: number | null;
+  rks: number;
+  // by how many players a round has, how many songs of its range they have unlocked
+  charts: Record<string, number>;
+}
+
+export interface Decision {
+  round: number;
+  slot: number;
+  by: PlayerName;
+  at: number;
+  what: "lose" | "song" | "match" | "remove";
+  player?: PlayerName;
+}
+
+export interface TournamentView {
+  id: string;
+  name: string;
+  host: PlayerName;
+  staff: PlayerName[];
+  state: TournamentState;
+  cap: number;
+  seeding: Seeding;
+  // minutes for a missing player
+  wait: number;
+  third: boolean;
+  // by how many players a round has: "2" is the final
+  rounds: Record<string, RoundSettings>;
+  // the bracket's, 0 until it's drawn
+  size: number;
+  players: Entrant[];
+  matches: TournamentMatch[];
+  decisions: Decision[];
+  created: number;
+  started: number | null;
+  ended: number | null;
+}
+
+export interface TournamentSummary {
+  id: string;
+  name: string;
+  state: TournamentState;
+  players: number;
+  cap: number;
+  role: "host" | "staff" | "player";
+  // for its host and staff
+  code?: string;
+  // the match waiting for the player
+  next?: { room: string; against: PlayerName; size: number; third?: true };
+  winner?: PlayerName;
+}
+
+export const CAP = [4, 128] as const;
+export const WAIT = [5, 30] as const;
+
+/** how many players each round has, the final first */
+export function roundSizes(players: number) {
+  const sizes = [2];
+  while (sizes.at(-1)! < players) sizes.push(sizes.at(-1)! * 2);
+  return sizes;
+}
+
+export const tournamentPath = (id: string) => `/api/tournaments/${encodeURIComponent(id)}`;
+export const tournamentLink = (id: string, code?: string) =>
+  `phigrospp://tournament/${id}${code ? `/${code}` : ""}`;
+
+export const getTournament = createServerFn({ method: "GET" })
+  .validator((id: string) => id)
+  .handler(({ data: id }) => api<TournamentView>(tournamentPath(id)));

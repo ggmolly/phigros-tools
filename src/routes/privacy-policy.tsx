@@ -236,6 +236,16 @@ const PARTS: Part[] = [
         "The room's past matches on the site",
       ],
       [
+        "The tournaments you host, help with or play in, their brackets and results",
+        'Tournament "Spring cup", 3rd seed, lost its final',
+        "The tournament's page in the game and on the site",
+      ],
+      [
+        "The IN and AT charts you had unlocked when you joined a tournament, until it ends",
+        "Rrharil.TeamGrimoire [IN]",
+        "Telling whether you have enough songs for each round",
+      ],
+      [
         "The songs you star",
         "Rrharil.TeamGrimoire",
         "Your favourites on every device, your profile page and the Discord bot's /favorites",

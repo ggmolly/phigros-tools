@@ -139,6 +139,11 @@
      "summary": "playing a chart with other players at the same time, and the socket that carries it"
     },
     {
+     "slug": "tournaments",
+     "title": "Tournaments",
+     "summary": "brackets of 1v1 matches, hosted and played in the game"
+    },
+    {
      "slug": "friends",
      "title": "Friends",
      "summary": "seeing friends online, watching their plays live, inviting them into a room"
@@ -6472,7 +6477,14 @@
        "text": "board.lua"
       },
       {
-       "text": " the scores over a song and its result screen."
+       "text": " the scores over a song and its result screen, and "
+      },
+      {
+       "code": true,
+       "text": "duel.lua"
+      },
+      {
+       "text": " the 1v1."
       }
      ]
     },
@@ -6487,14 +6499,21 @@
        "text": "GET /api/rooms"
       },
       {
-       "text": "), with \"Create a room\" on its right. Its top bar reads Rooms and Friends: tapping Friends shows the player's friends instead ("
+       "text": "), with \"Create a room\" on its right. Its top bar reads Rooms, Friends and Tournaments: tapping another shows the player's friends ("
       },
       {
        "link": "https://docs.phigros.tools/friends",
        "text": "Friends"
       },
       {
-       "text": "). A room has a name (24 characters at most, links are taken out, the player's name when empty) and may have a password: only the players who type it or were invited join, and nothing of what such a room plays shows on phigros.tools. A room without one is open to anyone, shows live on "
+       "text": ") or their tournaments ("
+      },
+      {
+       "link": "https://docs.phigros.tools/tournaments",
+       "text": "Tournaments"
+      },
+      {
+       "text": ") instead. Creating a room first asks its mode (below). A room has a name (24 characters at most, links are taken out, the player's name when empty) and may have a password: only the players who type it or were invited join, and nothing of what such a room plays shows on phigros.tools. A room without one is open to anyone, shows live on "
       },
       {
        "code": true,
@@ -6631,6 +6650,108 @@
       },
       {
        "text": "): Retry and Instant restart do nothing, and Perfect ends the song at anything but a perfect, as Sudden Death does. The game still pauses when the app goes to the background, and its menu then resumes or quits. A player who leaves the song before its end gave up. The match is over once nobody plays any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows. The room then goes to the next chart of its queue, and stays on the one it played when nothing is queued: the next chart added takes its place."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Modes"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A room is created in a mode it keeps. Free play is all of the above, for up to 8 players."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "text": "1v1 picks and bans"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Designed by srxomoiden, first as a mod of its own ("
+      },
+      {
+       "link": "https://github.com/srxomoiden/phigros-tournament-mod",
+       "text": "phigros-tournament-mod"
+      },
+      {
+       "text": "), whose rules the server ports ("
+      },
+      {
+       "code": true,
+       "text": "web/server/duel.ts"
+      },
+      {
+       "text": "). Two players play, whoever else joins watches, and there is no queue nor modifiers."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The host sets a range of constants (\"14.0-15.5\") and 3 or 5 songs, which they may change between two matches. Each game tells the server the IN and AT its player has unlocked, and a match draws its songs among those both have in the range: 5 for a match of 3, 7 for one of 5, never the same song twice. The room says how many they share when that's too few."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Once both are ready a coin says who goes first. In a match of 3 the first player picks a chart, the second picks one then bans one, the first bans one, and the chart left is the decider. In a match of 5 the picks go first, second, second, first before the two bans. A turn lasts 30 seconds, then a chart is taken at random."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The songs picked are played in that order, both players at the same time after a 3 seconds countdown. A song starts once both are ready, or after a minute. The highest total accuracy over the songs wins, counted from the notes, then the highest total score, then up to 2 more songs as a tiebreak, then it's a draw. \"Rematch\" draws other songs."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A player who leaves a song, or stays out of the app or on its pause menu for more than 30 seconds during one, gives it up: the other says whether it's played again or counts as 0% for them, and without an answer in 30 seconds it's played again, as it is when both left. One who leaves the room, or whose connection is gone for 2 minutes, loses the match."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A game older than "
+      },
+      {
+       "code": true,
+       "text": "protocol"
+      },
+      {
+       "text": " 5 can only watch such a room. The matches of a "
+      },
+      {
+       "link": "https://docs.phigros.tools/tournaments",
+       "text": "Tournaments"
+      },
+      {
+       "text": " bracket are played in rooms of this mode that the server opens."
       }
      ]
     },
@@ -6786,14 +6907,28 @@
          "text": "name"
         },
         {
-         "text": " and "
+         "text": ", "
         },
         {
          "code": true,
          "text": "password"
         },
         {
-         "text": ", or "
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "mode"
+        },
+        {
+         "text": " (left out for free play, "
+        },
+        {
+         "code": true,
+         "text": "{ t = \"duel\", range, songs }"
+        },
+        {
+         "text": " for a 1v1, its range in tenths of a constant), or "
         },
         {
          "code": true,
@@ -7150,6 +7285,97 @@
        [
         {
          "code": true,
+         "text": "duel"
+        }
+       ],
+       [
+        {
+         "text": "The host's, between two matches of a 1v1: another "
+        },
+        {
+         "code": true,
+         "text": "range"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "songs"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pool"
+        }
+       ],
+       [
+        {
+         "text": "The songs unlocked at "
+        },
+        {
+         "code": true,
+         "text": "IN"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "AT"
+        },
+        {
+         "text": " (the game's ids), which a 1v1 draws from"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "choose"
+        }
+       ],
+       [
+        {
+         "text": "The chart (its "
+        },
+        {
+         "code": true,
+         "text": "entry"
+        },
+        {
+         "text": ") picked or banned, on one's turn"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "settle"
+        }
+       ],
+       [
+        {
+         "text": "Whether a song the opponent left is played "
+        },
+        {
+         "code": true,
+         "text": "again"
+        },
+        {
+         "text": ", or counts as 0% for them"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
          "text": "watch"
         }
        ],
@@ -7238,6 +7464,121 @@
         {
          "code": true,
          "text": "downloading"
+        },
+        {
+         "text": ". A 1v1's has "
+        },
+        {
+         "code": true,
+         "text": "duel"
+        },
+        {
+         "text": ": its "
+        },
+        {
+         "code": true,
+         "text": "phase"
+        },
+        {
+         "text": " ("
+        },
+        {
+         "code": true,
+         "text": "waiting"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "choosing"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "ready"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "playing"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "settling"
+        },
+        {
+         "text": ") with the ms "
+        },
+        {
+         "code": true,
+         "text": "left"
+        },
+        {
+         "text": ", the "
+        },
+        {
+         "code": true,
+         "text": "cards"
+        },
+        {
+         "text": " drawn, whose "
+        },
+        {
+         "code": true,
+         "text": "turn"
+        },
+        {
+         "text": " of the "
+        },
+        {
+         "code": true,
+         "text": "steps"
+        },
+        {
+         "text": " it is, the "
+        },
+        {
+         "code": true,
+         "text": "rounds"
+        },
+        {
+         "text": " played, the "
+        },
+        {
+         "code": true,
+         "text": "totals"
+        },
+        {
+         "text": ", the "
+        },
+        {
+         "code": true,
+         "text": "winner"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "why"
+        },
+        {
+         "text": ", and the tournament's match it's for ("
+        },
+        {
+         "code": true,
+         "text": "bracket"
+        },
+        {
+         "text": ")"
         }
        ]
       ],
@@ -7425,6 +7766,693 @@
     }
    ]
   },
+  "tournaments": {
+   "title": "Tournaments",
+   "summary": "brackets of 1v1 matches, hosted and played in the game",
+   "blocks": [
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A tournament is a bracket of 1v1 matches ("
+      },
+      {
+       "link": "https://docs.phigros.tools/rooms",
+       "text": "Rooms"
+      },
+      {
+       "text": ") for 2 to 128 players: the loser of a match is out, the winner meets another one. Designed by srxomoiden, in the brief of the mod the 1v1 comes from ("
+      },
+      {
+       "link": "https://github.com/srxomoiden/phigros-tournament-mod",
+       "text": "phigros-tournament-mod"
+      },
+      {
+       "text": "). In the game it's "
+      },
+      {
+       "code": true,
+       "text": "mods/multiplayer/tournaments.lua"
+      },
+      {
+       "text": ", and phigros.tools keeps the brackets ("
+      },
+      {
+       "code": true,
+       "text": "web/server/tournaments.ts"
+      },
+      {
+       "text": "), so everyone needs a profile there ("
+      },
+      {
+       "link": "https://docs.phigros.tools/phigros-tools",
+       "text": "phigros.tools"
+      },
+      {
+       "text": ")."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The rooms' top bar reads Rooms, Friends and Tournaments: tapping the last one lists the tournaments the player hosts, helps with or plays in, until a week after they end."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Hosting one"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round. A player hosts one tournament at a time, and may play in it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Players enter with its code: Invite shares it as a link to "
+      },
+      {
+       "code": true,
+       "text": "phigros.tools/tournaments/<id>?code=<code>"
+      },
+      {
+       "text": ", whose \"Join in Phigros++\" opens the game in it, or makes a new code when the old one went too far. A player who enters sees how many songs of each round's range they have unlocked, and the host sees in red who has too few."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Close entries draws the bracket: the seeds are placed so the best ones meet last, and the first seeds have no opponent in the first round when the players don't fill it. The host may then swap two players, draw it again, remove someone or reopen the entries. Start opens the first matches, and nothing of the bracket moves by hand any more."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The host makes a player staff by tapping them. The host and the staff settle what goes wrong: they make a player lose, have a song or a whole match played again, but never in a match they play themselves. Manage lists the matches being played, those waiting for someone first. A match already over can be changed until one after it drew its songs, and the matches after it then get their new players. Each decision shows on the tournament's page with who took it."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Playing in one"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A match opens as soon as both its players are known, in a room only they play in and anyone watches. Both get a toast in the game that joins it, and the tournament's page has \"Join your match\". Songs are drawn once both are ready, or a minute after both came. The match goes to the player who came when the other doesn't in time, and to nobody when neither does. When the two share too few songs in the round's range, it widens by 0.1 at each end until they share enough, and a match level to the last note is played again. \"Give up\" leaves the match to the opponent."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The bracket is on "
+      },
+      {
+       "code": true,
+       "text": "phigros.tools/tournaments/<id>"
+      },
+      {
+       "text": " too, live, each match leading to its room's page with its songs."
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "The requests"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The game's are signed with the profile's key, as its others ("
+      },
+      {
+       "link": "https://docs.phigros.tools/phigros-tools",
+       "text": "phigros.tools"
+      },
+      {
+       "text": ")."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "code": true,
+         "text": "POST /api/tournaments"
+        }
+       ],
+       [
+        {
+         "text": "Creates one: "
+        },
+        {
+         "code": true,
+         "text": "name"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "cap"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "seeding"
+        },
+        {
+         "text": " ("
+        },
+        {
+         "code": true,
+         "text": "rks"
+        },
+        {
+         "text": " or "
+        },
+        {
+         "code": true,
+         "text": "random"
+        },
+        {
+         "text": "), "
+        },
+        {
+         "code": true,
+         "text": "wait"
+        },
+        {
+         "text": " in minutes, "
+        },
+        {
+         "code": true,
+         "text": "third"
+        },
+        {
+         "text": ", and "
+        },
+        {
+         "code": true,
+         "text": "rounds"
+        },
+        {
+         "text": " by how many players each has ("
+        },
+        {
+         "code": true,
+         "text": "\"2\""
+        },
+        {
+         "text": " is the final), with their "
+        },
+        {
+         "code": true,
+         "text": "range"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "songs"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "POST /api/tournaments/mine"
+        }
+       ],
+       [
+        {
+         "text": "The player's tournaments, each with the match waiting for them ("
+        },
+        {
+         "code": true,
+         "text": "next"
+        },
+        {
+         "text": "), and its "
+        },
+        {
+         "code": true,
+         "text": "code"
+        },
+        {
+         "text": " for its host and staff"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "PUT /api/tournaments/join"
+        }
+       ],
+       [
+        {
+         "text": "Enters the one of a "
+        },
+        {
+         "code": true,
+         "text": "code"
+        },
+        {
+         "text": ", with the charts unlocked ("
+        },
+        {
+         "code": true,
+         "text": "IN"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "AT"
+        },
+        {
+         "text": "), kept until it ends"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "GET /api/tournaments/<id>"
+        }
+       ],
+       [
+        {
+         "text": "A tournament with its players, matches and decisions, for anyone"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "PATCH /api/tournaments/<id>"
+        }
+       ],
+       [
+        {
+         "text": "Changes it, by its "
+        },
+        {
+         "code": true,
+         "text": "t"
+        },
+        {
+         "text": " below"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "code": true,
+         "text": "t"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "settings"
+        }
+       ],
+       [
+        {
+         "text": "The host's: any of what it was created with. Once it runs, only the rounds that didn't begin"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "code"
+        }
+       ],
+       [
+        {
+         "text": "The host's: a new code"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "close"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "reopen"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "start"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "cancel"
+        }
+       ],
+       [
+        {
+         "text": "The host's: draws the bracket, takes entries again, opens the matches, ends it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seed"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "swap"
+        }
+       ],
+       [
+        {
+         "text": "The host's, once it's drawn: draws it again by a "
+        },
+        {
+         "code": true,
+         "text": "seeding"
+        },
+        {
+         "text": ", or swaps the players "
+        },
+        {
+         "code": true,
+         "text": "a"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "b"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "staff"
+        }
+       ],
+       [
+        {
+         "text": "The host's: whether a "
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": " is staff ("
+        },
+        {
+         "code": true,
+         "text": "on"
+        },
+        {
+         "text": ")"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "remove"
+        },
+        {
+         "text": ", "
+        },
+        {
+         "code": true,
+         "text": "leave"
+        }
+       ],
+       [
+        {
+         "text": "Takes a "
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": " out before it starts, by its host or staff, or oneself"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "lose"
+        }
+       ],
+       [
+        {
+         "text": "The "
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": " loses the match of a "
+        },
+        {
+         "code": true,
+         "text": "round"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "slot"
+        },
+        {
+         "text": ": by its host or staff, or oneself"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "replay"
+        }
+       ],
+       [
+        {
+         "text": "The host's and staff's: plays the "
+        },
+        {
+         "code": true,
+         "text": "song"
+        },
+        {
+         "text": " or the "
+        },
+        {
+         "code": true,
+         "text": "match"
+        },
+        {
+         "text": " ("
+        },
+        {
+         "code": true,
+         "text": "what"
+        },
+        {
+         "text": ") of a "
+        },
+        {
+         "code": true,
+         "text": "round"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "slot"
+        },
+        {
+         "text": " again"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A refusal says why in its "
+      },
+      {
+       "code": true,
+       "text": "code"
+      },
+      {
+       "text": ": "
+      },
+      {
+       "code": true,
+       "text": "hosting"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "unknown"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "closed"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "full"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "few"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "cap"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "late"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "now"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "state"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "role"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "slow"
+      },
+      {
+       "text": ". The matches' rooms live in the server's memory like the others, and those a crash closed open again with it."
+      }
+     ]
+    }
+   ]
+  },
   "friends": {
    "title": "Friends",
    "summary": "seeing friends online, watching their plays live, inviting them into a room",
@@ -7469,7 +8497,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "That screen goes with the rooms': the tab with two people on the chapter screen opens the rooms, whose top bar reads Rooms and Friends, and tapping one shows it. Tapping the avatar at the top right of the song list opens the friends directly (without a profile the game slides the player's name out, as it always did). The two screens take turns: a room just entered closes the friends, and the friends opened from a room hide it until they're closed."
+       "text": "That screen goes with the rooms': the tab with two people on the chapter screen opens the rooms, whose top bar reads Rooms, Friends and Tournaments, and tapping one shows it. Tapping the avatar at the top right of the song list opens the friends directly (without a profile the game slides the player's name out, as it always did). The two screens take turns: a room just entered closes the friends, and the friends opened from a room hide it until they're closed."
       }
      ]
     },
@@ -7616,7 +8644,14 @@
        "text": "Mod API"
       },
       {
-       "text": ") with the friend's avatar, name and number. The requests that came while the game was closed are told together at launch (\"2 pending friend requests\"), and that toast opens the friends' screen. Nothing is told during a song: no toast shows over one, and what friends did meanwhile is dropped, but for challenges (below), which wait for its end. Tapping a request's toast opens the friends' screen, tapping an invitation's joins the room as its "
+       "text": ") with the friend's avatar, name and number. The requests that came while the game was closed are told together at launch (\"2 pending friend requests\"), and that toast opens the friends' screen. Nothing is told during a song: no toast shows over one, and what friends did meanwhile is dropped, but for challenges (below) and the match of a tournament ("
+      },
+      {
+       "link": "https://docs.phigros.tools/tournaments",
+       "text": "Tournaments"
+      },
+      {
+       "text": "), which wait for its end. Tapping a request's toast opens the friends' screen, tapping an invitation's joins the room as its "
       },
       {
        "code": true,
@@ -8652,6 +9687,54 @@
         },
         {
          "text": " of a fan chart"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "match"
+        }
+       ],
+       [
+        {
+         "text": "A match of the player's tournament opened ("
+        },
+        {
+         "link": "https://docs.phigros.tools/tournaments",
+         "text": "Tournaments"
+        },
+        {
+         "text": "): the tournament's "
+        },
+        {
+         "code": true,
+         "text": "name"
+        },
+        {
+         "text": ", the "
+        },
+        {
+         "code": true,
+         "text": "room"
+        },
+        {
+         "text": " it's played in and who it's "
+        },
+        {
+         "code": true,
+         "text": "against"
+        },
+        {
+         "text": ", to a game of "
+        },
+        {
+         "code": true,
+         "text": "protocol"
+        },
+        {
+         "text": " 5 or more"
         }
        ]
       ],

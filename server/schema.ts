@@ -18,6 +18,15 @@ import type { FanSite } from "../src/fancharts";
 import type { DiscordKind, PunishmentKind } from "../src/punishments";
 import type { Kind, Stage } from "../src/roadmap";
 import type { Role } from "../src/roles";
+import type {
+  Decision,
+  MatchResult,
+  MatchState,
+  MatchWhy,
+  RoundSettings,
+  Seeding,
+  TournamentState,
+} from "../src/tournaments";
 
 // `bun run generate` writes changes to drizzle/, applied when the server and worker start (server/db.ts)
 
@@ -648,6 +657,84 @@ export const event_days = pgTable("event_days", {
   visitors: integer().notNull(),
   bot_views: integer().notNull(),
 });
+// a bracket of 1v1 matches (server/tournaments.ts). `code` is what players join with, `rounds` is by how many players
+// a round has, `wait` in minutes
+export const tournaments = pgTable(
+  "tournaments",
+  {
+    id: text().primaryKey(),
+    code: text().notNull().unique(),
+    name: text().notNull(),
+    host: owner(),
+    state: text().$type<TournamentState>().notNull(),
+    cap: integer().notNull(),
+    seeding: text().$type<Seeding>().notNull(),
+    wait: integer().notNull(),
+    third: boolean().notNull(),
+    rounds: json<Record<string, RoundSettings>>().notNull(),
+    size: integer().notNull().default(0),
+    created: ms().notNull(),
+    started: ms(),
+    ended: ms(),
+  },
+  (t) => [index().on(t.host)],
+);
+const tournament = () =>
+  text()
+    .notNull()
+    .references(() => tournaments.id, { onDelete: "cascade" });
+const rival = () => bytes().references(() => players.key);
+// `pool` is the IN and AT charts the player had unlocked when joining, gone once the tournament ends
+export const tournament_players = pgTable(
+  "tournament_players",
+  {
+    tournament: tournament(),
+    player: owner(),
+    joined: ms().notNull(),
+    seed: integer(),
+    rks: doublePrecision().notNull(),
+    pool: json<string[]>(),
+  },
+  (t) => [primaryKey({ columns: [t.tournament, t.player] }), index().on(t.player)],
+);
+export const tournament_staff = pgTable(
+  "tournament_staff",
+  { tournament: tournament(), player: owner() },
+  (t) => [primaryKey({ columns: [t.tournament, t.player] }), index().on(t.player)],
+);
+export const tournament_matches = pgTable(
+  "tournament_matches",
+  {
+    tournament: tournament(),
+    round: integer().notNull(),
+    slot: integer().notNull(),
+    a: rival(),
+    b: rival(),
+    state: text().$type<MatchState>().notNull(),
+    winner: rival(),
+    why: text().$type<MatchWhy>(),
+    room: text(),
+    opened: ms(),
+    ended: ms(),
+    result: json<MatchResult>(),
+  },
+  (t) => [primaryKey({ columns: [t.tournament, t.round, t.slot] })],
+);
+// what the host and the staff decided of a match, or who they removed (round 0)
+export const tournament_decisions = pgTable(
+  "tournament_decisions",
+  {
+    id: integer().primaryKey().generatedByDefaultAsIdentity(),
+    tournament: tournament(),
+    round: integer().notNull(),
+    slot: integer().notNull(),
+    by: owner(),
+    at: ms().notNull(),
+    what: text().$type<Decision["what"]>().notNull(),
+    player: rival(),
+  },
+  (t) => [index().on(t.tournament)],
+);
 // the runs of chartreux's training script (server/chartreux.ts). `at` is when their log last grew, `steps` how many
 // they're trained for
 export const chartreux_runs = pgTable("chartreux_runs", {
