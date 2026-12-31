@@ -207,7 +207,7 @@ async function advance(l: Loaded) {
   // by round: a match only waits for those before it
   for (const m of l.matches) {
     const from = feeders(l, m);
-    if (m.state !== "pending" || from.some((each) => each.state !== "done")) continue;
+    if (m.state !== "pending") continue;
     if (from.length) {
       const passed = from.map((each) => {
         if (!m.third || !each.winner) return m.third ? null : each.winner;
@@ -215,6 +215,7 @@ async function advance(l: Loaded) {
       });
       [m.a, m.b] = passed as [string | null, string | null];
     }
+    if (from.some((each) => each.state !== "done")) continue;
     if (m.a && m.b) {
       await open(l, m);
       opened.push(m);

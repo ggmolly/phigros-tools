@@ -795,6 +795,7 @@ function drawSongs(room: Room, duel: rules.Duel) {
     charts = drawable(room);
   }
   rules.draw(duel, [a!.player, b!.player], charts, () => ++room.entries, Date.now());
+  for (const seat of room.seats) seat.ready = false;
   if (room.bracket) told.drawn?.(bracketOf(room)!, room.id);
 }
 

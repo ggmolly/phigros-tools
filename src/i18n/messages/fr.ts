@@ -325,7 +325,8 @@ export const fr = {
       decider: "Decider",
       songs: (n: number) => `${n} musiques`,
       waiting: "En attente que les deux joueurs soient prêts",
-      common: (n: number, needs: number) => `${n} musiques en commun, ${needs} nécessaires`,
+      common: (n: number, needs: number) =>
+        `${n} ${n < 2 ? "musique" : "musiques"} en commun, ${needs} nécessaires`,
       picking: (name: string) => `${name} choisit un pick`,
       banning: (name: string) => `${name} choisit un ban`,
       random: "au hasard",

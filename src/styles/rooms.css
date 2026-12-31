@@ -172,7 +172,7 @@
 }
 .duel-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 40%), 1fr));
   gap: 0.75rem 1.125rem;
   margin-block: 1.125rem;
 }
@@ -202,16 +202,25 @@
 .duel-card[data-state="decider"] .duel-tag {
   color: var(--phi);
 }
+/* a long title goes to the next line, so both players' accuracies fit on a phone */
+.room-page .duel table {
+  min-width: 0;
+}
+.duel .room-player {
+  white-space: normal;
+}
 
 /* takes a Watch link's room in a match without replays, so every match's columns line up */
 .room-no-watch {
   visibility: hidden;
 }
 
-/* a tournament's bracket: a column per round, each match in the middle of the two it comes from */
+/* a tournament's bracket: rows as high as each other keep each match in the middle of the two it comes from */
 .bracket {
+  --link: 0.875rem;
+  --line: 2px solid rgb(255 255 255 / 0.35);
   display: flex;
-  gap: 1.625rem;
+  gap: calc(2 * var(--link));
   margin-top: 1.125rem;
   overflow-x: auto;
 }
@@ -220,44 +229,88 @@
   flex: 1 0 13rem;
   flex-direction: column;
 }
+.bracket h3 {
+  margin-bottom: 0.375rem;
+}
 .bracket-round ol {
-  display: flex;
+  display: grid;
   flex: 1;
-  flex-direction: column;
+  grid-auto-rows: 1fr;
 }
 .bracket-round li {
+  position: relative;
   display: flex;
-  flex: 1;
   align-items: center;
   padding-block: 0.375rem;
 }
+/* the lines from two matches to the one their winners play */
+.bracket-round:not(:last-child) li::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  width: var(--link);
+  height: 50%;
+  border-right: var(--line);
+}
+.bracket-round:not(:last-child) li:nth-child(odd)::after {
+  top: 50%;
+  border-top: var(--line);
+}
+.bracket-round:not(:last-child) li:nth-child(even)::after {
+  bottom: 50%;
+  border-bottom: var(--line);
+}
+.bracket-round + .bracket-round li::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 100%;
+  width: var(--link);
+  border-top: var(--line);
+}
 .bracket-match {
-  display: grid;
-  gap: 0.25rem;
+  display: block;
   width: 100%;
   min-width: 0;
-  padding: 0.625rem 0.875rem;
-  background: var(--glass);
+  background: #1a131a;
+  border: 1px solid rgb(255 255 255 / 0.2);
 }
 a.bracket-match:is(:hover, :focus-visible) {
-  background: var(--glass-strong);
+  border-color: var(--white);
 }
-.bracket-player {
+.bracket-player,
+.bracket-note {
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
-  color: var(--dim);
+  padding: 0.375rem 0.875rem;
+  color: rgb(255 255 255 / 0.8);
 }
 .bracket-player[data-won="true"] {
+  background: rgb(255 255 255 / 0.14);
   color: var(--text);
+  font-weight: 600;
 }
 .bracket-player > :first-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.bracket-player > .num {
+  flex: none;
+}
+.bracket-note {
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  font-size: 0.9375rem;
+}
 .bracket-live {
   color: var(--phi);
+}
+.bracket-third {
+  display: grid;
+  gap: 0.375rem;
+  max-width: 24rem;
+  margin-top: 1.375rem;
 }
 .bracket-decisions {
   display: grid;

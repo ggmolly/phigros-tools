@@ -733,6 +733,31 @@
    "anchor": "ui-checkbox-parent-name-font-pos-size-label-checked-fn"
   },
   {
+   "name": "SliderOptions",
+   "page": "mod-api/screens",
+   "anchor": "slideroptions"
+  },
+  {
+   "name": "Slider",
+   "page": "mod-api/screens",
+   "anchor": "slider"
+  },
+  {
+   "name": "ui.slider(parent, name, font, pos, width, options)",
+   "page": "mod-api/screens",
+   "anchor": "ui-slider-parent-name-font-pos-width-options"
+  },
+  {
+   "name": "SegmentsOptions",
+   "page": "mod-api/screens",
+   "anchor": "segmentsoptions"
+  },
+  {
+   "name": "ui.segments(parent, name, font, pos, size, options)",
+   "page": "mod-api/screens",
+   "anchor": "ui-segments-parent-name-font-pos-size-options"
+  },
+  {
    "name": "phigrospp.texture(bytes)",
    "page": "mod-api/the-device",
    "anchor": "phigrospp-texture-bytes"
@@ -6705,7 +6730,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The host sets a range of constants (\"14.0-15.5\") and 3 or 5 songs, which they may change between two matches. Each game tells the server the IN and AT its player has unlocked, and a match draws its songs among those both have in the range: 5 for a match of 3, 7 for one of 5, never the same song twice. The room says how many they share when that's too few."
+       "text": "The host sets a range of constants (14.0 to 15.5) and 3 or 5 songs, which they may change between two matches. Each game tells the server the IN and AT its player has unlocked, and a match draws its songs among those both have in the range: 5 for a match of 3, 7 for one of 5, never the same song twice. The room says how many they share when that's too few."
       }
      ]
     },
@@ -15727,6 +15752,32 @@
        [
         {
          "code": true,
+         "text": "body?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(root: Unity, font: Unity, width: number): number"
+        }
+       ],
+       [
+        {
+         "text": "draws pieces of your own between the message and the grid, from "
+        },
+        {
+         "code": true,
+         "text": "root"
+        },
+        {
+         "text": "'s bottom left, and returns how high they are"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
          "text": "input?"
         }
        ],
@@ -24030,6 +24081,674 @@
       },
       {
        "text": " (width)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "SliderOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "min"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "max"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "step?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "1 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "values"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number[]"
+        }
+       ],
+       [
+        {
+         "text": "where its thumbs start, from the lowest: one is a slider, two a range"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "text?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(value: number): string"
+        }
+       ],
+       [
+        {
+         "text": "writes each value over the track, between a - and a +. The track is alone without it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "change"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(...: number)"
+        }
+       ],
+       [
+        {
+         "text": "gets every value as one moves"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "colour?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Colour"
+        }
+       ],
+       [
+        {
+         "text": "the thumbs', white when left out"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "Slider"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "height"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "set"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(...: number)"
+        }
+       ],
+       [
+        {
+         "text": "moves the thumbs, without running "
+        },
+        {
+         "code": true,
+         "text": "change"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.slider(parent, name, font, pos, width, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A track with a thumb for each of its values, in a screen or a popup's "
+      },
+      {
+       "code": true,
+       "text": "body"
+      },
+      {
+       "text": ". A thumb is dragged, or moved by a step with the - and + around its value, and never crosses another one. "
+      },
+      {
+       "code": true,
+       "text": "pos"
+      },
+      {
+       "text": " is its bottom left corner."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local low, high = 13, 15\nlocal ok = ui.confirm({ title = \"Which levels?\", yes = \"OK\", body = function(root, font, width)\n  return ui.slider(root, \"my-range\", font, { 0, 0 }, width, { min = 1, max = 18, values = { low, high }, text = tostring,\n    change = function(from, to) low, high = from, to end }).height\nend })",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "width"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "SliderOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "Slider"
+      },
+      {
+       "text": " (slider)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "SegmentsOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "choices"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "{ label: string, value: any }[]"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "value"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "any"
+        }
+       ],
+       [
+        {
+         "text": "the one picked at first"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "change"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(value: any)"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "colour?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Colour"
+        }
+       ],
+       [
+        {
+         "text": "the picked one's plate, white when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "the labels', 32 when left out"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.segments(parent, name, font, pos, size, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Slanted plates side by side to pick one of, the picked one lit, in a screen or a popup's "
+      },
+      {
+       "code": true,
+       "text": "body"
+      },
+      {
+       "text": ". They share "
+      },
+      {
+       "code": true,
+       "text": "size"
+      },
+      {
+       "text": " from its bottom left corner, "
+      },
+      {
+       "code": true,
+       "text": "pos"
+      },
+      {
+       "text": ". Returns what picks a value from code, without running "
+      },
+      {
+       "code": true,
+       "text": "change"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local pick = ui.segments(parent, \"my-sort\", font, { 60, 800 }, { 600, 72 }, { value = \"date\",\n  choices = { { label = \"Date\", value = \"date\" }, { label = \"Score\", value = \"score\" } },\n  change = function(value) print(\"sorted by\", value) end })",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "size"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "SegmentsOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "fun(value: any)"
+      },
+      {
+       "text": " (pick)"
       }
      ]
     }

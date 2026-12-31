@@ -45,23 +45,24 @@ export function Entrants({ players }: Pick<TournamentView, "players">) {
 
 function Match({ match, names }: { match: TournamentMatch; names: Map<string, PlayerName> }) {
   const t = useT();
-  const { state, winner, why, room, result, third } = match;
+  const { state, winner, why, room, result } = match;
   const live = state === "open" || state === "live";
-  const note = live
-    ? t.rooms.playing
-    : why === "bye" || why === "absent"
-      ? t.tournaments[why]
-      : why && why !== "acc" && t.rooms.duel.why[why];
+  const quiet = why === "bye" || why === "absent" || why === "acc";
+  const note = live ? t.rooms.playing : why && !quiet && t.rooms.duel.why[why];
+  const aside = (id: string | null) => {
+    if (why === "bye") return t.tournaments.bye;
+    if (why === "absent") return id !== winner && t.tournaments.absent;
+    return id && result && percent(result.totals[id] ?? 0);
+  };
   const box = (
     <>
-      {third && <span className="meta">{t.tournaments.third}</span>}
-      {[match.a, match.b].map((id, index) => (
+      {(why === "bye" ? [winner] : [match.a, match.b]).map((id, index) => (
         <span key={id ?? index} className="bracket-player" data-won={id !== null && id === winner}>
           <span>{id ? names.get(id)!.name : "-"}</span>
-          {id && result && <span className="num">{percent(result.totals[id] ?? 0)}</span>}
+          <span className="num">{aside(id)}</span>
         </span>
       ))}
-      {note && <span className={live ? "bracket-live" : "meta"}>{note}</span>}
+      {note && <span className={live ? "bracket-note bracket-live" : "bracket-note"}>{note}</span>}
     </>
   );
   // a match nobody played has no page
@@ -78,6 +79,7 @@ export function Bracket({ size, players, matches }: TournamentView) {
   const t = useT();
   const names = new Map(players.map(({ player }) => [player.id, player]));
   const rounds = Array.from({ length: Math.log2(size) }, (_, at) => at + 1);
+  const third = matches.find((match) => match.third);
   return (
     <section className="panel">
       <h2 className="panel-title">{t.tournaments.bracket}</h2>
@@ -85,10 +87,10 @@ export function Bracket({ size, players, matches }: TournamentView) {
       <section className="bracket" tabIndex={0} aria-label={t.tournaments.bracket}>
         {rounds.map((round) => (
           <div key={round} className="bracket-round">
-            <h3 className="meta">{roundOf(t.tournaments, size / 2 ** (round - 1))}</h3>
+            <h3>{roundOf(t.tournaments, size / 2 ** (round - 1))}</h3>
             <ol>
               {matches
-                .filter((match) => match.round === round)
+                .filter((match) => match.round === round && !match.third)
                 .map((match) => (
                   <li key={match.slot}>
                     <Match match={match} names={names} />
@@ -98,6 +100,12 @@ export function Bracket({ size, players, matches }: TournamentView) {
           </div>
         ))}
       </section>
+      {third && (
+        <div className="bracket-third">
+          <h3>{t.tournaments.third}</h3>
+          <Match match={third} names={names} />
+        </div>
+      )}
     </section>
   );
 }
