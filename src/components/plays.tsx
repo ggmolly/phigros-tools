@@ -279,10 +279,13 @@ export function Pager({
   page,
   pages,
   name = "page",
+  hash,
 }: {
   page: number;
   pages: number;
   name?: "page" | "fpage";
+  // the id of the list, when the page starts with something else
+  hash?: string;
 }) {
   const t = useT();
   const format = useFormat();
@@ -293,7 +296,12 @@ export function Pager({
       aria-label={t.song.pageOf(format.number(page), format.number(pages))}
     >
       {page > 1 ? (
-        <Link to="." search={(search) => ({ ...search, [name]: page - 1 })} className="link-button">
+        <Link
+          to="."
+          search={(search) => ({ ...search, [name]: page - 1 })}
+          hash={hash}
+          className="link-button"
+        >
           {t.song.previous}
         </Link>
       ) : (
@@ -301,7 +309,12 @@ export function Pager({
       )}
       <span className="meta">{t.song.pageOf(format.number(page), format.number(pages))}</span>
       {page < pages ? (
-        <Link to="." search={(search) => ({ ...search, [name]: page + 1 })} className="link-button">
+        <Link
+          to="."
+          search={(search) => ({ ...search, [name]: page + 1 })}
+          hash={hash}
+          className="link-button"
+        >
           {t.song.next}
         </Link>
       ) : (
@@ -331,6 +344,7 @@ export function ScopeSwitch({ board, boards = [0, 1] }: { board: Board; boards?:
         <Link
           key={option}
           to="."
+          resetScroll={false}
           search={(search) => ({
             ...search,
             verified: option === 1 || undefined,

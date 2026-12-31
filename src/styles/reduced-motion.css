@@ -7,6 +7,13 @@
     transition: none !important;
     animation: none !important;
   }
+  /* still, it fills the width, and as late as the moving one */
+  .loading-bar {
+    animation: fade 0s 0.25s backwards !important;
+  }
+  .loading-bar::before {
+    width: 100%;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

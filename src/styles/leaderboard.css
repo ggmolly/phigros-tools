@@ -63,8 +63,27 @@ main > .seg {
     margin-left: auto;
   }
 }
+/* the charts come after a page of players, the heading leads to them */
+#charts {
+  scroll-margin-top: 0.75rem;
+}
+@media (min-width: 45.0625em) {
+  #charts {
+    scroll-margin-top: calc(var(--topbar) + 0.75rem);
+  }
+}
+.to-charts .button-arrow {
+  rotate: 90deg;
+}
 /* wide screens: the players lead, the charts stay beside them and scroll on their own */
 @media (min-width: 68.8125em) {
+  .to-charts {
+    display: none;
+  }
+  /* stuck, it is already in sight */
+  #charts {
+    scroll-margin-top: 1.125rem;
+  }
   .leaderboard-layout {
     display: grid;
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);

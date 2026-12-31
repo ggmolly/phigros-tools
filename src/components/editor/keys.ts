@@ -1,6 +1,7 @@
 import { type RefObject, useEffect } from "react";
 import { copy, paste, readClip, remove, snap, tickOf } from "../../coo";
-import { type Command, type Live, pressed } from "./commands";
+import { pressed } from "../../keys";
+import type { Command, Live } from "./commands";
 import { type Editor, inDialog, typing } from "./context";
 
 const ZOOM = { min: 40, max: 2000, step: 1.1 };

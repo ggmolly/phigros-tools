@@ -8,6 +8,10 @@
 .editor-home .leaderboard-head .meta {
   margin: 0.25rem 0 0;
 }
+/* the whole list takes a dropped song or chart */
+.editor-drop {
+  min-height: 60svh;
+}
 .editor-projects {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
@@ -684,42 +688,6 @@
   overflow: auto;
   font-size: 0.75rem;
   white-space: pre-wrap;
-}
-
-/* the command palette, Ctrl+K */
-.editor-palette {
-  width: min(32rem, calc(100% - 2rem));
-  margin: 12svh auto auto;
-  padding: 0.5rem;
-}
-.editor-palette > .field {
-  width: 100%;
-}
-.editor-palette-list {
-  display: grid;
-  gap: 0.125rem;
-  max-height: 50svh;
-  margin: 0.5rem 0 0;
-  padding: 0;
-  overflow-y: auto;
-  list-style: none;
-}
-.editor-palette-list .editor-pick {
-  width: 100%;
-  background: none;
-}
-.editor-palette-list .editor-pick[aria-current="true"] {
-  background: var(--white);
-  color: var(--ink);
-}
-.editor-palette-list .editor-pick:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-.editor-palette kbd {
-  font-family: inherit;
-  font-size: 0.75rem;
-  opacity: 0.7;
 }
 
 /* the touch toolbar: what a finger can't reach by keys, at the bottom of the screen */

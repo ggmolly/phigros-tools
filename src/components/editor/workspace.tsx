@@ -22,7 +22,7 @@ import { useKeys, usePinch } from "./keys";
 import { Lane } from "./lane";
 import { Overview } from "./overview";
 import { linkedTo, Pair, useLink } from "./pair";
-import { Palette, Toolbar } from "./palette";
+import { Commands, Toolbar } from "./palette";
 import { Panels } from "./panels";
 import { Stage } from "./stage";
 import { Tracks } from "./tracks";
@@ -31,7 +31,7 @@ const RATES = [0.25, 0.5, 0.75, 1];
 /** hit sounds and the metronome are scheduled this far ahead of the frame, in seconds of audio */
 const AHEAD = 0.1;
 const GLIDE_MS = 120;
-/** taps further apart than this, in ms, start a new run */
+/** taps further apart than this, in ms of the song, start a new run */
 const TAP_GAP = 2000;
 
 /** m:ss.mmm, signed */
@@ -91,7 +91,7 @@ export function Workspace({
     hitSounds: true,
   });
   const [palette, setPalette] = useState(false);
-  // the time a test play started from while it runs, and the taps (ms) of the run for BPM
+  // the time a test play started from while it runs, and the taps (ms of the song) of the run for BPM
   const [test, setTest] = useState<number>();
   const [taps, setTaps] = useState<number[]>([]);
   const marks = useMemo(() => tempo(doc.bpm), [doc.bpm]);
@@ -191,10 +191,12 @@ export function Workspace({
   };
 
   // no `at` starts the run over
-  const tap = (at?: number) =>
-    setTaps((run) =>
-      at === undefined ? [] : [...(at - (run.at(-1) ?? -Infinity) > TAP_GAP ? [] : run), at],
-    );
+  // taps are in ms of the song, so a slowed song is tapped slower. a new rate shifts them past TAP_GAP: a new run
+  const tap = (at?: number) => {
+    if (at === undefined) return setTaps([]);
+    const ms = at * clock.rate;
+    setTaps((run) => [...(Math.abs(ms - (run.at(-1) ?? ms)) > TAP_GAP ? [] : run), ms]);
+  };
 
   useEffect(() => {
     sounds.enabled = (view.hitSounds || test !== undefined) && hears;
@@ -485,7 +487,7 @@ export function Workspace({
           </span>
         </div>
         {test === undefined && !readOnly && <Toolbar palette={() => setPalette(true)} />}
-        <Palette open={palette} close={() => setPalette(false)} />
+        {palette && <Commands close={() => setPalette(false)} />}
       </div>
     </EditorContext.Provider>
   );

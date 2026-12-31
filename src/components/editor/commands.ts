@@ -240,13 +240,6 @@ export function commands(act: Act): Command[] {
 export const nextDivisor = (divisor: number, by: number) =>
   DIVISORS[Math.min(DIVISORS.length - 1, Math.max(0, DIVISORS.indexOf(divisor) + by))]!;
 
-/** an event's keys as a command names them */
-export const pressed = (event: KeyboardEvent) =>
-  (event.ctrlKey || event.metaKey ? "Ctrl+" : "") +
-  (event.shiftKey ? "Shift+" : "") +
-  (event.altKey ? "Alt+" : "") +
-  event.code;
-
 const NAMES: Record<string, string> = {
   Space: "Space",
   ArrowUp: "↑",

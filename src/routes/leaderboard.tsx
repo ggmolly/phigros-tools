@@ -2,6 +2,7 @@ import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-rout
 import { useDeferredValue, useState } from "react";
 import * as v from "valibot";
 import { catalogSong, searchFold } from "../catalog";
+import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
 import {
   ChartLink,
@@ -71,6 +72,7 @@ function Kind({ fan }: { fan: boolean }) {
         <Link
           key={label}
           to="."
+          resetScroll={false}
           search={(search) => ({
             ...search,
             fan: option === 1 || undefined,
@@ -98,6 +100,7 @@ function Order({ hardest }: { hardest: boolean }) {
         <Link
           key={label}
           to="."
+          resetScroll={false}
           search={(search) => ({
             ...search,
             fsort: option === 1 ? ("worth" as const) : undefined,
@@ -120,7 +123,7 @@ function Fans({ fans }: { fans: FanCharts }) {
   const t = useT();
   const format = useFormat();
   return (
-    <section className="panel">
+    <section className="panel" id="charts">
       <div className="panel-head">
         <h2 className="panel-title">{t.tabs.charts}</h2>
         <Kind fan />
@@ -140,6 +143,7 @@ function Fans({ fans }: { fans: FanCharts }) {
                 fpage: undefined,
               }),
               replace: true,
+              resetScroll: false,
             })
           }
         />
@@ -166,7 +170,7 @@ function Fans({ fans }: { fans: FanCharts }) {
         </table>
       </div>
       {!fans.count && <p className="meta">{fq ? t.charts.empty : t.leaderboard.noFan}</p>}
-      <Pager page={fpage} pages={Math.ceil(fans.count / FANS_PAGE)} name="fpage" />
+      <Pager page={fpage} pages={Math.ceil(fans.count / FANS_PAGE)} name="fpage" hash="charts" />
     </section>
   );
 }
@@ -186,7 +190,7 @@ function Charts({ charts }: { charts: ChartCount[] }) {
       : [];
   });
   return (
-    <section className="panel">
+    <section className="panel" id="charts">
       <div className="panel-head">
         <h2 className="panel-title">{t.tabs.charts}</h2>
         <Kind fan={false} />
@@ -243,6 +247,9 @@ function LeaderboardPage() {
           <h1>{t.tabs.leaderboard}</h1>
           <PlaysFrom />
         </div>
+        <a href="#charts" className="btn btn-ghost to-charts">
+          {t.tabs.charts} <Arrow />
+        </a>
       </div>
       <div className="leaderboard-layout">
         <Outlet />

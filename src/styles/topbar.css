@@ -1,4 +1,4 @@
-/* ---------- Top bar: tab strip + player tag + links ---------- */
+/* ---------- Top bar: tab strip + search + player tag or Get Phigros++ + links ---------- */
 /* the pages sized to the window take its height off theirs */
 :root {
   --topbar: 4.25rem;
@@ -21,10 +21,13 @@
   align-items: center;
   gap: 1rem;
   flex: none;
-  margin-left: auto;
 }
-.player-area ~ .header-links {
-  margin-left: 0;
+.get-button {
+  flex: none;
+}
+/* the header's links are at the bottom of the page where it has no room for them */
+.site-footer .header-links {
+  display: none;
 }
 .header-link {
   display: flex;
@@ -37,6 +40,11 @@
   color: var(--dim);
   font-size: 0.875rem;
   transition: color 0.15s ease;
+}
+/* the tabs keep the left, everything after them the right */
+.jump-button {
+  flex: none;
+  margin-left: auto;
 }
 .header-link:hover,
 .lang-switch:hover {
@@ -57,11 +65,19 @@
   background: #1a131a;
   color: #fff;
 }
+.site-nav {
+  display: contents;
+}
+/* a popover on narrow screens only (responsive.css), so its default look is taken off */
 .tabs {
   display: flex;
   flex: none;
   align-self: stretch;
+  height: auto;
   padding: 0 1.375rem;
+  overflow: visible;
+  background: none;
+  color: inherit;
 }
 .tabs::before {
   inset: 0.5625rem 0;
@@ -92,13 +108,15 @@
 .tab:focus-visible::before {
   outline-offset: -2px; /* inside the scrolling strip, which clips */
 }
+.topbar .menu-button {
+  display: none;
+}
 /* the tabs scroll instead of squeezing the player's name */
 .player-area {
   display: flex;
   flex: none;
   align-items: center;
   gap: 1.375rem;
-  margin-left: auto;
 }
 .player-tag {
   display: flex;

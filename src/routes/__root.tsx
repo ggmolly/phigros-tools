@@ -44,6 +44,16 @@ function Analytics() {
   return null;
 }
 
+// shown once a page takes a moment to load (styles/motion.css). last in the page: the router finds the columns to scroll
+// back by their place in it
+function LoadingBar() {
+  const loading = useRouterState({ select: (s) => s.isLoading });
+  const t = useT();
+  return (
+    loading && <div className="loading-bar" role="progressbar" aria-label={t.player.loading} />
+  );
+}
+
 // the save is loaded here so it survives following a song link and coming back
 function Root() {
   const { locale, timeZone, home } = Route.useLoaderData();
@@ -54,6 +64,7 @@ function Root() {
         <Analytics />
         <Outlet />
         <SiteFooter />
+        <LoadingBar />
       </SaveProvider>
     </I18nProvider>
   );

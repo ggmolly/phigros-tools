@@ -1,13 +1,25 @@
-import { Link, useLoaderData, useRouterState } from "@tanstack/react-router";
-import { Fragment, type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { createLink, Link, useLoaderData, useRouterState } from "@tanstack/react-router";
+import {
+  Fragment,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { setLocale, useFormat, useLocale, useT } from "../i18n";
 import { isLocale, LOCALE_NAME, LOCALES } from "../i18n/locales";
+import { pressed } from "../keys";
 import { calculateRanking } from "../metrics";
 import { report } from "../report";
 import { useSave } from "../save-context";
 import { DISCORD, DOCS } from "../seo";
 import { DISCORD_MARK } from "../site";
 import { Avatar } from "./primitives";
+
+const Jump = lazy(() => import("./jump"));
 
 // x%, y% and size of each bokeh dot
 const BOKEH: [number, number, number][] = [
@@ -69,6 +81,14 @@ function HeaderLinks() {
   );
 }
 
+// the header says which tab is the current one: the router keeps the page left as current until the next one is loaded,
+// and marks "/" and "/charts" on the pages under them
+const Tab = createLink(
+  ({ current, ...props }: { current: boolean } & React.ComponentProps<"a">) => (
+    <a {...props} className="tab" aria-current={current ? "page" : undefined} />
+  ),
+);
+
 export type TabId =
   | "/"
   | "/records"
@@ -116,30 +136,32 @@ export function toolTabs(signedIn: boolean): TabId[] {
 }
 
 function PlayerTag() {
-  const { loaded, home } = useSave();
-  if (!loaded || !home) return null;
+  const { home, records } = useSave();
+  if (!home || !records) return null;
+  const { document, profile } = home;
   return (
     <Link to="/" className="player-tag">
       <Avatar
         className="player-avatar"
-        name={loaded.document.profile?.avatar || loaded.document.summary?.avatar || ""}
+        name={document?.profile?.avatar || document?.summary?.avatar || profile.player.avatar}
       />
-      <span className="player-name">{home.profile.player.name}</span>
+      <span className="player-name">{profile.player.name}</span>
       <span className="player-rks">
         <span className="sr-only">RKS </span>
-        {calculateRanking(loaded.document).rankingScore.toFixed(2)}
+        {calculateRanking(records).rankingScore.toFixed(2)}
       </span>
     </Link>
   );
 }
 
 export function SiteHeader() {
-  const { loaded, home } = useSave();
+  const { account, home } = useSave();
   const t = useT();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const tabs = useRef<HTMLElement>(null);
-  const tabIds = [
-    ...toolTabs(!!loaded),
+  const tabs = useRef<HTMLDivElement>(null);
+  const [jumping, setJumping] = useState(false);
+  const pages = [
+    ...toolTabs(!!account),
     "/charts" as const,
     "/leaderboard" as const,
     "/rooms" as const,
@@ -147,6 +169,17 @@ export function SiteHeader() {
     "/editor" as const,
     "/phigrospp" as const,
   ];
+  // whoever isn't signed in has the last one as a button, always in sight
+  const tabIds = account ? pages : pages.slice(0, -1);
+  const tabName = (id: TabId) =>
+    // "/" is the profile when signed in and the home page otherwise, which is about Phigros++
+    id === "/phigrospp"
+      ? t.ppp.get
+      : id !== "/"
+        ? t.tabs[TAB_KEY[id]]
+        : account
+          ? t.tabs.profile
+          : t.tabs.home;
   // a chart's ranking, a player's page and a replay are reached from the leaderboard
   const activeTab: TabId | undefined =
     pathname.startsWith("/leaderboard") ||
@@ -162,63 +195,109 @@ export function SiteHeader() {
             ? "/rooms"
             : pathname.startsWith("/editor")
               ? "/editor"
-              : ["/rebuild", "/cloud-save"].includes(pathname)
+              : ["/phigrospp", "/rebuild", "/cloud-save"].includes(pathname)
                 ? "/phigrospp"
-                : (tabIds.find((id) => id === pathname) ??
+                : (pages.find((id) => id === pathname) ??
                   // no tab leads to the admin's page, to the release notes, to the roadmap, to the docs or to the bans
                   (/^\/(admin|releases|roadmap|docs|punishments)\b/.test(pathname)
                     ? undefined
                     : "/"));
-  // on phones the strip scrolls: bring the current tab to its middle
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new current tab moves the strip, not every render.
+  const shown = tabIds.find((id) => id === activeTab);
+  // the strip scrolls when it's too long for the window: bring the current tab to its middle
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new page moves the strip or closes the menu, not every render.
   useLayoutEffect(() => {
     const nav = tabs.current!;
+    nav.hidePopover?.();
     const tab = nav.querySelector<HTMLElement>("[aria-current]");
     if (tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
-  }, [activeTab]);
+  }, [pathname]);
+  // the editor has a palette of its own on the same keys (editor/commands.ts)
+  const editing = pathname.startsWith("/editor/");
+  useEffect(() => {
+    if (editing) return;
+    const press = (event: KeyboardEvent) => {
+      if (pressed(event) !== "Ctrl+KeyK") return;
+      event.preventDefault();
+      setJumping(true);
+    };
+    addEventListener("keydown", press);
+    return () => removeEventListener("keydown", press);
+  }, [editing]);
   return (
     <>
       <a className="skip-link" href="#main">
         {t.tool.skip}
       </a>
       <header className="topbar">
-        <nav ref={tabs} className="tabs" aria-label={t.tabs.label}>
-          {tabIds.map((id) => (
-            <Link
-              key={id}
-              to={id}
-              className="tab"
-              // exact, or the router also marks "/" and "/charts" as current on the pages under them
-              activeOptions={{ exact: true }}
-              aria-current={activeTab === id ? "page" : undefined}
-            >
-              {/* "/" is the profile when signed in and the home page otherwise, which is about Phigros++ */}
-              {id === "/phigrospp"
-                ? t.ppp.get
-                : id !== "/"
-                  ? t.tabs[TAB_KEY[id]]
-                  : loaded
-                    ? t.tabs.profile
-                    : t.tabs.home}
-            </Link>
-          ))}
-          {/* admins are named in data/config.toml (server/admin.ts) */}
-          {home?.profile.roles.includes("admin") && (
-            <Link
-              to="/admin"
-              className="tab"
-              aria-current={pathname === "/admin" ? "page" : undefined}
-            >
-              Admin
-            </Link>
-          )}
+        <nav className="site-nav" aria-label={t.tabs.label}>
+          {/* a narrow screen opens the tabs from this button, a wide one shows them in a row */}
+          <button type="button" className="tab menu-button" popoverTarget="tabs">
+            {shown && <span className="sr-only">{t.tabs.label}</span>}
+            <span>{shown ? tabName(shown) : t.tabs.label}</span>
+          </button>
+          <div
+            ref={tabs}
+            id="tabs"
+            popover="auto"
+            className="tabs"
+            // or the router gives the strip of the next page the scroll of this one
+            data-scroll-restoration-id={`tabs ${activeTab}`}
+          >
+            {tabIds.map((id) => (
+              <Tab key={id} to={id} current={activeTab === id}>
+                {tabName(id)}
+              </Tab>
+            ))}
+            {/* admins are named in data/config.toml (server/admin.ts) */}
+            {home?.profile.roles.includes("admin") && (
+              <Tab to="/admin" current={pathname === "/admin"}>
+                Admin
+              </Tab>
+            )}
+          </div>
         </nav>
-        {loaded && (
+        <button
+          type="button"
+          className="header-link jump-button"
+          title={editing ? t.jump.label : `${t.jump.label} (Ctrl+K)`}
+          aria-label={t.jump.label}
+          onClick={() => setJumping(true)}
+        >
+          <svg
+            className="header-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
+          >
+            <path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" />
+          </svg>
+        </button>
+        {!account && (
+          <Link
+            to="/phigrospp"
+            className="btn get-button"
+            aria-current={activeTab === "/phigrospp" ? "page" : undefined}
+          >
+            {t.ppp.get}
+          </Link>
+        )}
+        {home && (
           <div className="player-area">
             <PlayerTag />
           </div>
         )}
         <HeaderLinks />
+        {/* in the header, or the router no longer finds the columns to scroll back by their place in the page */}
+        {jumping && (
+          <Suspense>
+            <Jump
+              tabs={pages.map((to) => ({ to, label: tabName(to) }))}
+              onClose={() => setJumping(false)}
+            />
+          </Suspense>
+        )}
       </header>
     </>
   );
@@ -280,6 +359,7 @@ export function SiteFooter() {
         <a href={DOCS}>{t.footer.docs}</a>
         <Link to="/privacy-policy">{t.footer.privacy}</Link>
         <Link to="/terms">{t.footer.terms}</Link>
+        <HeaderLinks />
       </span>
       <span className="footer-group">
         <span>{t.footer.disclaimer}</span>

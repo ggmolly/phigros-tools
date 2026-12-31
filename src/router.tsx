@@ -5,6 +5,7 @@ import { routeTree } from "./routeTree.gen";
 
 // docs.phigros.tools and chartreux.phigros.tools (docs.localhost...) show /docs and /chartreux from their root
 const HOST = /^(docs|chartreux)\./;
+const COLUMNS = ".table-scroll, .chart-stats-scroll, .song-main, .song-scroll, .mod-side";
 
 // the language prefix is taken off every incoming URL and put back on every link, so routes never see it
 export function getRouter() {
@@ -13,6 +14,14 @@ export function getRouter() {
     routeTree,
     context: { i18n },
     defaultErrorComponent: PageError,
+    defaultPreload: "intent",
+    scrollRestoration: true,
+    // columns two pages have in common would keep the scroll of the page left. a selector alone finds only the first,
+    // and a chart page has six
+    scrollToTopSelectors: Array.from(
+      { length: 6 },
+      (_, index) => () => document.querySelectorAll(COLUMNS)[index],
+    ),
     // a new page wipes in (styles/motion.css), a search or a filter changing the address doesn't
     defaultViewTransition: { types: ({ pathChanged }) => pathChanged && ["page"] },
     rewrite: {

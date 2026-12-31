@@ -36,6 +36,76 @@
     scrollbar-width: none;
   }
 }
+/* the tabs open from a button that names the current one */
+@media (max-width: 64em) {
+  .topbar .header-links {
+    display: none;
+  }
+  .site-footer .header-links {
+    display: flex;
+  }
+  @supports selector(:popover-open) {
+    .topbar .menu-button {
+      display: flex;
+      anchor-name: --menu;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+      height: 2.5rem;
+      margin-left: 1rem;
+      padding: 0 1rem;
+      font-size: 1.0625rem;
+    }
+    .menu-button::before {
+      background: var(--glass-strong);
+    }
+    .menu-button > span:last-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .menu-button::after {
+      content: "";
+      flex: none;
+      width: 0.5rem;
+      height: 0.5rem;
+      border: solid;
+      border-width: 0 2px 2px 0;
+      transform: translateY(-25%) rotate(45deg);
+    }
+    .topbar .tabs {
+      position: fixed;
+      inset: var(--topbar) 1rem auto;
+      top: anchor(--menu bottom, var(--topbar));
+      width: auto;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: 0.25rem;
+      max-width: 34rem;
+      max-height: calc(100dvh - var(--topbar) - 1rem);
+      margin-top: 0.5rem;
+      padding: 0.75rem;
+      overflow-y: auto;
+      background: #100a10;
+      color: var(--text);
+      box-shadow: 0 1.25rem 3.75rem rgb(0 0 0 / 0.6);
+      mask-image: none;
+      animation: none;
+    }
+    .topbar .tabs:not(:popover-open) {
+      display: none;
+    }
+    .topbar .tabs:popover-open {
+      display: grid;
+    }
+    .topbar .tabs::before {
+      display: none;
+    }
+    .topbar .tabs .tab {
+      min-height: 2.75rem;
+      padding: 0 1rem;
+      font-size: 1.0625rem;
+    }
+  }
+}
 /* the tab strip fades out on the sides that have more tabs to scroll to */
 @property --tabs-left {
   syntax: "<length>";
