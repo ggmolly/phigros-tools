@@ -3,6 +3,7 @@ import { useFormat, useT } from "../i18n";
 import type { Bytes, Report, Tell } from "../ipa";
 import { opened } from "../release";
 import { Arrow } from "./arrow";
+import { useDrop } from "./drop";
 import { Group, Scroll, TableHead } from "./primitives";
 
 interface Pack {
@@ -296,7 +297,6 @@ export function Patcher({ beta: asked }: { beta: boolean }) {
   const [beta, setBeta] = useState(asked);
   const [pack, setPack] = useState<Pack | Error>();
   const [run, setRun] = useState<Run>();
-  const [over, setOver] = useState(false);
   const ready = pack && !(pack instanceof Error);
   const busy = run && !run.url && !run.error;
 
@@ -358,6 +358,7 @@ export function Patcher({ beta: asked }: { beta: boolean }) {
     }
   }
 
+  const drop = useDrop((file) => void start(file));
   const { report, log } = run ?? { report: {} as Partial<Report>, log: [] };
   const failure =
     pack instanceof Error
@@ -369,23 +370,7 @@ export function Patcher({ beta: asked }: { beta: boolean }) {
             ? p.patchUnsupported(report.game, report.games?.join(", ") ?? "")
             : p.patchFailed);
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a file is dropped anywhere on it, the button chooses one too.
-    <div
-      className="patcher"
-      data-over={over || undefined}
-      onDragOver={(event) => {
-        event.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(false);
-      }}
-      onDrop={(event) => {
-        event.preventDefault();
-        setOver(false);
-        void start(event.dataTransfer.files[0]);
-      }}
-    >
+    <div className="patcher" {...drop}>
       <div className="patcher-bar">
         <div>
           <p role="status" className={failure ? "warning" : undefined}>

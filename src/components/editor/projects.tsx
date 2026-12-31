@@ -10,9 +10,10 @@ import {
   saveProject,
 } from "../../editor/projects";
 import { useFormat } from "../../i18n";
+import { useDrop } from "../drop";
 import { Difficulty } from "../primitives";
 import { EditorText, useEditorT } from "./context";
-import { blank, duplicate, saveOpened } from "./files";
+import { AUDIO, blank, duplicate, saveOpened } from "./files";
 
 export function Projects() {
   return (
@@ -54,8 +55,11 @@ function List() {
     setError(undefined);
     const doc = await saveOpened(file);
     if (doc === "unknown") setError(t.list.unknown);
+    else if (doc === "size") setError(t.song.tooBig);
+    else if (doc === "decode") setError(t.song.undecodable);
     else await open(doc);
   };
+  const drop = useDrop((file) => void pick(file));
 
   const copy = async (row: ProjectRow) => {
     const doc = (await loadProject(row.id))!;
@@ -73,7 +77,7 @@ function List() {
   };
 
   return (
-    <>
+    <div className="editor-drop" {...drop}>
       <div className="leaderboard-head">
         <div>
           <h1>{t.list.title}</h1>
@@ -88,7 +92,7 @@ function List() {
             <input
               className="file-input"
               type="file"
-              accept=".phc,.json,.zip,.pez"
+              accept={`.phc,.json,.zip,.pez,${AUDIO}`}
               onChange={(event) => {
                 void pick(event.target.files?.[0]);
                 event.target.value = "";
@@ -145,6 +149,6 @@ function List() {
           </button>
         </form>
       </dialog>
-    </>
+    </div>
   );
 }

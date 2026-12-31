@@ -100,7 +100,7 @@ export type Editor = {
   lane: { place?: (type: Note["type"]) => boolean };
   /** every command, by the keys, the palette, the tooltips and the touch toolbar */
   commands: Command[];
-  /** tap times in ms (DOM time) of the current BPM run */
+  /** tap times of the current BPM run, in ms of the song */
   taps: number[];
   /** adds a tap at `at` ms (a run goes on unless it was 2 s ago), none starts over */
   tap: (at?: number) => void;

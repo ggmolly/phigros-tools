@@ -6,7 +6,7 @@ const zhHant = {
     intro: "專案只保存在這個瀏覽器中，所以匯出譜面即可保留副本或在其他地方遊玩。",
     new: "新增譜面",
     open: "開啟檔案",
-    empty: "這個瀏覽器中還沒有專案。",
+    empty: "這個瀏覽器中還沒有專案。開啟音訊檔案或將它拖到這裡，即可用它建立專案。",
     untitled: "未命名",
     notes: (n: number) => `${n} 個音符`,
     edited: (date: string) => `編輯於 ${date}`,

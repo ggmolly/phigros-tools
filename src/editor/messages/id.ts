@@ -7,7 +7,8 @@ const id = {
       "Proyek hanya disimpan di browser ini, jadi ekspor chart untuk menyimpan salinan atau memainkannya di tempat lain.",
     new: "Chart Baru",
     open: "Buka File",
-    empty: "Belum ada proyek di browser ini.",
+    empty:
+      "Belum ada proyek di browser ini. Buka file audio atau seret ke sini untuk memulai proyek dengannya.",
     untitled: "Tanpa judul",
     notes: (n: number) => `${n} not`,
     edited: (date: string) => `Diedit ${date}`,

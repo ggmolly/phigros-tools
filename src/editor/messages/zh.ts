@@ -6,7 +6,7 @@ const zh = {
     intro: "工程只保存在这个浏览器中，所以导出谱面即可保留副本或在其他地方游玩。",
     new: "新建谱面",
     open: "打开文件",
-    empty: "这个浏览器中还没有工程。",
+    empty: "这个浏览器中还没有工程。打开音频文件或将它拖到这里，即可用它新建工程。",
     untitled: "未命名",
     notes: (n: number) => `${n} 个音符`,
     edited: (date: string) => `编辑于 ${date}`,

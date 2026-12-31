@@ -7,7 +7,8 @@ const fr = {
       "Les projets sont conservés dans ce navigateur seulement : exportez un chart pour en garder une copie ou le jouer ailleurs.",
     new: "Nouveau chart",
     open: "Ouvrir un fichier",
-    empty: "Aucun projet dans ce navigateur pour le moment.",
+    empty:
+      "Aucun projet dans ce navigateur pour le moment. Ouvrez un fichier audio ou déposez-le ici pour en commencer un avec.",
     untitled: "Sans titre",
     notes: (n: number) => (n <= 1 ? `${n} note` : `${n} notes`),
     edited: (date: string) => `Modifié le ${date}`,

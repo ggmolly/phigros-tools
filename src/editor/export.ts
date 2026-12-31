@@ -9,6 +9,7 @@ import {
   openPez,
   type Project,
 } from "../coo";
+import { songHash } from "./audio";
 import { mimeOf, readInfoTxt, readInfoYml } from "./pez";
 import type { ProjectFile } from "./projects";
 
@@ -18,7 +19,7 @@ export type Opened = {
   doc: Project;
   audio?: Blob;
   cover?: Blob;
-  files: { name: string; bytes: Uint8Array }[];
+  files: { name: string; bytes: Uint8Array; type?: string }[];
 };
 
 /** the MIME subtypes whose file extension is another word */
@@ -27,6 +28,10 @@ const COVER = 2048;
 const BLUR = 512;
 // the blurred cover is the cover shrunk to this width, then stretched back
 const BLUR_FROM = 32;
+
+/** the names a zip of `exportZip`, a project's folder in the game and a .pez keep for themselves */
+const OURS =
+  /^((project|link|song)\.json|(cover|blur)\.jpg|music\.[^/]*|[a-z]{2}\.phc|info\.(yml|txt))$/i;
 
 const base = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 // music and images are compressed already
@@ -42,7 +47,12 @@ function extOf(type: string) {
 // pure: `covers` makes the images
 export function exportZip(
   doc: Project,
-  files: { audio?: Stored; cover?: Uint8Array; blur?: Uint8Array },
+  files: {
+    audio?: Stored;
+    cover?: Uint8Array;
+    blur?: Uint8Array;
+    own: Map<string, Uint8Array>;
+  },
 ) {
   const { meta } = doc;
   const music = files.audio && `music.${extOf(files.audio.type) || "bin"}`;
@@ -61,6 +71,14 @@ export function exportZip(
   if (music) zip[music] = [files.audio!.bytes, STORED];
   if (files.cover) zip["cover.jpg"] = [files.cover, STORED];
   if (files.blur) zip["blur.jpg"] = [files.blur, STORED];
+  // some file systems ignore the case of names. opening finds the files by their hash, wherever they are
+  const taken = new Set<string>();
+  for (const [name, bytes] of files.own) {
+    let path = name;
+    while (OURS.test(path) || taken.has(path.toLowerCase())) path = `files/${path}`;
+    taken.add(path.toLowerCase());
+    zip[path] = [bytes, STORED];
+  }
   return zipSync(zip);
 }
 
@@ -114,15 +132,19 @@ function openPezZip(files: Unzipped): Opened {
   return opened;
 }
 
-function openZip(bytes: Uint8Array): Opened {
+async function openZip(bytes: Uint8Array): Promise<Opened> {
   const files = unzipSync(bytes);
   if (files["info.yml"] || files["info.txt"]) return openPezZip(files);
-  const find = (match: (name: string) => boolean) => {
-    const path = Object.keys(files).find((p) => match(base(p)));
-    return path === undefined ? undefined : files[path];
-  };
+  // the song's files are beside its json, those of the same names in deeper folders are the project's own
+  const depth = (path: string) => path.split("/").length;
+  const [top] = Object.keys(files)
+    .filter((p) => /^(project|song)\.json$/.test(base(p)))
+    .sort((a, b) => depth(a) - depth(b));
+  if (!top) throw new Error("song");
+  const folder = top.slice(0, -base(top).length);
+  const find = (name: string) => files[folder + name];
   const json = (name: string) => {
-    const file = find((n) => n === name);
+    const file = find(name);
     return file && JSON.parse(strFromU8(file));
   };
   const saved = json("project.json");
@@ -130,10 +152,10 @@ function openZip(bytes: Uint8Array): Opened {
   if (saved) doc = savedProject(saved);
   else {
     const song = json("song.json");
-    const level = LEVELS.find((l) => song?.levels?.[l] && find((n) => n === `${l}.phc`));
+    const level = LEVELS.find((l) => song?.levels?.[l] && find(`${l}.phc`));
     if (!level) throw new Error("song");
     const { difficulty, charter } = song.levels[level];
-    doc = importChart(find((n) => n === `${level}.phc`)!, {
+    doc = importChart(find(`${level}.phc`)!, {
       title: song.title,
       composer: song.artist,
       illustrator: song.illustrator,
@@ -143,9 +165,20 @@ function openZip(bytes: Uint8Array): Opened {
     });
   }
   const opened: Opened = { doc, files: [] };
-  const music = Object.keys(files).find((p) => /^music\.\w+$/.test(base(p)));
+  if (doc.files.length) {
+    const found = new Map<string, Uint8Array>();
+    for (const file of Object.values(files))
+      found.set(await songHash(file as Uint8Array<ArrayBuffer>), file);
+    for (const { id, hash, mime } of doc.files) {
+      const file = found.get(hash);
+      if (file) opened.files.push({ name: id, bytes: file, type: mime });
+    }
+  }
+  const music = Object.keys(files).find(
+    (p) => p.startsWith(folder) && /^music\.\w+$/.test(p.slice(folder.length)),
+  );
   if (music) opened.audio = new Blob([files[music]!], { type: mimeOf(music) });
-  const cover = find((n) => n === "cover.jpg");
+  const cover = find("cover.jpg");
   if (cover) opened.cover = new Blob([cover], { type: "image/jpeg" });
   return opened;
 }
@@ -159,14 +192,17 @@ function openJson(bytes: Uint8Array, title: string): Opened {
   return { doc: importChart(bytes, { title }), files: [] };
 }
 
+/** a file's name without its extension */
+export const titleOf = (name: string) => name.replace(/\.[^.]*$/, "");
+
 // a `.phc`, a chart's json (official, Re:PhiEdit or a project.json), a .pez or a zip from `exportZip`, always as a
 // new project titled with the file's name unless it names itself
 export async function openFile(file: File): Promise<Opened | "unknown"> {
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const title = file.name.replace(/\.[^.]*$/, "");
+  const title = titleOf(file.name);
   try {
     // "PK" starts a zip, "{" a json
-    if (bytes[0] === 0x50 && bytes[1] === 0x4b) return openZip(bytes);
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b) return await openZip(bytes);
     if (strFromU8(bytes.subarray(0, 64)).trimStart().startsWith("{")) return openJson(bytes, title);
     return { doc: importChart(bytes, { title }), files: [] };
   } catch {

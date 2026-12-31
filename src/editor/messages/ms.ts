@@ -7,7 +7,8 @@ const malay = {
       "Projek disimpan dalam pelayar ini sahaja, jadi eksport chart untuk menyimpan salinan atau memainkannya di tempat lain.",
     new: "Chart Baharu",
     open: "Buka Fail",
-    empty: "Belum ada projek dalam pelayar ini.",
+    empty:
+      "Belum ada projek dalam pelayar ini. Buka fail audio atau seret ke sini untuk memulakan projek dengannya.",
     untitled: "Tanpa tajuk",
     notes: (n: number) => `${n} not`,
     edited: (date: string) => `Disunting ${date}`,

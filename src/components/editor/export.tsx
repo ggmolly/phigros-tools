@@ -18,19 +18,25 @@ export function Export() {
   // browsers without popovers (Chrome before 114, Safari before 17) show the menu in place
   const close = () => menu.current?.hidePopover?.();
 
-  const zip = async () => {
-    const image = await loadFile(doc.id, "cover");
-    const files = image && (await covers(image));
-    download(exportZip(doc, { audio: song, ...files }), `${name}.zip`, "application/zip");
-  };
-  const pez = async () => {
-    close();
+  // the project's own files, by their names
+  const owned = async () => {
     const own = new Map<string, Uint8Array>();
     for (const f of doc.files) {
       const file = await loadFile(doc.id, FILE(f.id));
       if (file) own.set(f.id, file.bytes);
     }
-    download(exportPezZip(doc, { audio: song, cover, own }), `${name}.pez`, "application/zip");
+    return own;
+  };
+  const zip = async () => {
+    const image = await loadFile(doc.id, "cover");
+    const files = image && (await covers(image));
+    const zipped = exportZip(doc, { audio: song, ...files, own: await owned() });
+    download(zipped, `${name}.zip`, "application/zip");
+  };
+  const pez = async () => {
+    close();
+    const zipped = exportPezZip(doc, { audio: song, cover, own: await owned() });
+    download(zipped, `${name}.pez`, "application/zip");
   };
   const ask = () => {
     close();

@@ -7,7 +7,8 @@ const it = {
       "I progetti sono conservati solo in questo browser: esporta un chart per tenerne una copia o per giocarlo altrove.",
     new: "Nuovo chart",
     open: "Apri un file",
-    empty: "Non c’è ancora nessun progetto in questo browser.",
+    empty:
+      "Non c’è ancora nessun progetto in questo browser. Apri un file audio o trascinalo qui per iniziarne uno.",
     untitled: "Senza titolo",
     notes: (n: number) => (n === 1 ? "1 nota" : `${n} note`),
     edited: (date: string) => `Modificato ${date}`,

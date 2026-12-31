@@ -288,9 +288,11 @@
   outline: 1px dashed var(--faint);
   outline-offset: -1px;
 }
-.patcher[data-over] {
+/* whatever takes a dropped file, `useDrop` */
+[data-over] {
   background: rgb(143 220 255 / 0.14);
   outline: 2px solid var(--glow);
+  outline-offset: -2px;
 }
 .patcher-bar {
   display: flex;

@@ -4,13 +4,14 @@ import {
   CHILDREN,
   type File as Entry,
   type Line,
+  META,
   newId,
   type Op,
   type Project,
   putFile,
 } from "../../coo";
 import { loadSong, songHash } from "../../editor/audio";
-import { type Opened, openFile } from "../../editor/export";
+import { type Opened, openFile, titleOf } from "../../editor/export";
 import { mimeOf } from "../../editor/pez";
 import {
   emptyProject,
@@ -22,9 +23,15 @@ import {
 } from "../../editor/projects";
 import type { FileKind, Files } from "../../fancharts";
 
+/** what a file input takes as a song */
+export const AUDIO = "audio/*,.ogg,.webm,.mp3,.m4a,.wav,.flac";
+// a browser may call an audio-only webm or ogg a video
+const SONG = /^audio\/|^video\/(webm|ogg)$/;
+
 /** a project with one line at 120 BPM */
-export const blank = (): Project => ({
+export const blank = (title = ""): Project => ({
   ...emptyProject(newId()),
+  meta: { ...META, title },
   bpm: [{ id: newId(), beat: 0, bpm: 120 }],
   lines: [{ id: newId(), z: 0, ...Object.fromEntries(CHILDREN.map((c) => [c, []])) } as Line],
 });
@@ -70,11 +77,16 @@ export async function storeFile(
   return putFile(doc, name, file.hash!, bytes.length, type);
 }
 
+/** a file as a new project: a song starts an empty one, a chart or a project is opened */
 export async function saveOpened(file: File) {
-  const opened: Opened | "unknown" = await openFile(file);
+  const opened: Opened | "unknown" = SONG.test(file.type || mimeOf(file.name))
+    ? { doc: blank(titleOf(file.name)), audio: file, files: [] }
+    : await openFile(file);
   if (opened === "unknown") return opened;
   let { doc } = opened;
   const song = opened.audio && (await storeAudio(doc.id, opened.audio));
+  // a song alone that can't be stored makes no project
+  if (typeof song === "string" && opened.audio === file) return song;
   const ops: Op[] = [];
   if (song && typeof song !== "string")
     ops.push({
@@ -86,8 +98,8 @@ export async function saveOpened(file: File) {
   const cover = opened.cover && (await storeCover(doc.id, opened.cover));
   if (cover && cover !== "decode") ops.push({ op: "set", id: "meta", k: "cover", v: cover.hash });
   doc = apply(doc, ops).doc;
-  for (const { name, bytes } of opened.files)
-    doc = apply(doc, await storeFile(doc, name, bytes)).doc;
+  for (const { name, bytes, type } of opened.files)
+    doc = apply(doc, await storeFile(doc, name, bytes, type)).doc;
   await saveProject(doc);
   return doc;
 }

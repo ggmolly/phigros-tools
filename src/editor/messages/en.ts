@@ -6,7 +6,8 @@ const en = {
       "Projects are kept in this browser only, so export a chart to keep a copy or to play it elsewhere.",
     new: "New chart",
     open: "Open a file",
-    empty: "There is no project in this browser yet.",
+    empty:
+      "There is no project in this browser yet. Open an audio file or drop it here to start one with it.",
     untitled: "Untitled",
     notes: (n: number) => (n === 1 ? "1 note" : `${n} notes`),
     edited: (date: string) => `Edited ${date}`,

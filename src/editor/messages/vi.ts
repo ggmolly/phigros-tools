@@ -7,7 +7,8 @@ const vi = {
       "Dự án chỉ được giữ trong trình duyệt này, nên hãy xuất chart để giữ một bản sao hoặc chơi ở nơi khác.",
     new: "Chart mới",
     open: "Mở tệp",
-    empty: "Chưa có dự án nào trong trình duyệt này.",
+    empty:
+      "Chưa có dự án nào trong trình duyệt này. Mở một tệp âm thanh hoặc thả vào đây để bắt đầu một dự án với tệp đó.",
     untitled: "Chưa đặt tên",
     notes: (n: number) => `${n} nốt`,
     edited: (date: string) => `Sửa lần cuối ${date}`,

@@ -20,7 +20,7 @@ import { MAX_AUDIO } from "../../editor-pair";
 import { Check } from "./check";
 import { useEditor, useEditorT } from "./context";
 import { Effects } from "./effects";
-import { storeAudio, storeCover, storeFile } from "./files";
+import { AUDIO, storeAudio, storeCover, storeFile } from "./files";
 import type { Media } from "./index";
 import { Choice, Field, filesOf, Inspector, numeric, Toggle } from "./inspector";
 import { Timing } from "./timing";
@@ -43,8 +43,8 @@ type Setter = { setMedia: (media: Media) => void };
 export function Panels({ setMedia }: Setter) {
   const t = useEditorT();
   const { issues, taps, state } = useEditor();
-  const [tab, setTab] = useState<Tab>("lines");
   const { doc, selection } = state;
+  const [tab, setTab] = useState<Tab>(doc.meta.audio ? "lines" : "song");
   // notes and events only: a check may select tempo points or lines
   const picked = doc.lines.reduce(
     (n, line) =>
@@ -337,7 +337,7 @@ function Song({ setMedia }: Setter) {
           <input
             className="file-input"
             type="file"
-            accept="audio/*,.ogg,.webm,.mp3,.m4a,.wav,.flac"
+            accept={AUDIO}
             onChange={(event) => {
               void pickAudio(event.target.files?.[0]);
               event.target.value = "";
