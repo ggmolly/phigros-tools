@@ -532,7 +532,7 @@ async function have(site: FanSite, id: string, hash: string) {
   return board;
 }
 
-// worth is set when a chart is first had: those had before get theirs, a custom chapter's follow its index
+// worth is set when a chart is first had: those a migration cleared get theirs again, a custom chapter's follow its index
 export async function reworth() {
   const rows = await db
     .select()

@@ -350,14 +350,14 @@ export const fan_bests = pgTable(
 );
 
 // each player's best verified replay on a fan chart's board with each set of modifiers, as `modded` is to `bests`:
-// `score` is the total after modifiers, `factor` what they make of the chart's worth
+// `score` is the total after modifiers, `factor` what they make of the chart's worth, null until the worker read it
 export const fan_modded = pgTable(
   "fan_modded",
   {
     key: owner(),
     board: text().notNull(),
     mods: integer().notNull(),
-    factor: doublePrecision().notNull(),
+    factor: doublePrecision(),
     score: integer().notNull(),
     accuracy: doublePrecision().notNull(),
     fc: boolean().notNull(),

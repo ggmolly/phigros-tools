@@ -76,7 +76,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
       .from(fan_modded)
       .innerJoin(fan_replays, eq(fan_replays.sha256, fan_modded.sha256))
       .innerJoin(fan_charts, eq(fan_charts.hash, fan_replays.hash))
-      .where(and(eq(fan_modded.key, key), paying)),
+      .where(and(eq(fan_modded.key, key), isNotNull(fan_modded.factor), paying)),
     await q
       .selectDistinctOn([replays.song, replays.level, replays.mods], {
         song: replays.song,
@@ -178,7 +178,7 @@ export async function paid(q: Tx | typeof db, key: Uint8Array): Promise<Paid[]> 
       fan: chart,
     })),
     ...fansModded.map(({ best, score, timing, outdated, chart }) => ({
-      ...played(best, timing, outdated, chart.worth! * best.factor),
+      ...played(best, timing, outdated, chart.worth! * best.factor!),
       song: `${chart.site}-${chart.chart}`,
       level: chart.level,
       score,

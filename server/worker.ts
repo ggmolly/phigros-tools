@@ -554,7 +554,7 @@ const redrain = (taken: Parameters<typeof deadLetters>[0]) =>
   deadLetters(taken)
     .then(drain)
     .catch((error) => log.error("drain.failed", { error }));
-// the modded bests kept before they had a factor get it from their replay
+// the modded bests whose factor a migration cleared get it again from their replay
 async function refactor() {
   const rows = await db
     .select({ sha256: modded.sha256, song: modded.song, level: modded.level })
@@ -568,6 +568,19 @@ async function refactor() {
         .update(modded)
         .set({ factor: factorOn(chart, header) })
         .where(eq(modded.sha256, sha256));
+  }
+  const fans = await db
+    .select({ sha256: fan_modded.sha256 })
+    .from(fan_modded)
+    .where(isNull(fan_modded.factor));
+  for (const { sha256 } of fans) {
+    const { header } = read(sha256);
+    const chart = fanPath(header.hash);
+    if (existsSync(chart))
+      await db
+        .update(fan_modded)
+        .set({ factor: factorOn(chart, header) })
+        .where(eq(fan_modded.sha256, sha256));
   }
 }
 
@@ -598,13 +611,13 @@ async function rerank() {
       factor: fan_modded.factor,
     })
     .from(fan_modded)
-    .where(unranked(fan_modded.mods));
+    .where(and(unranked(fan_modded.mods), isNotNull(fan_modded.factor)));
   for (const row of fans)
     await db.transaction(async (tx) => {
       await lock(tx, row.key);
       await tx.delete(fan_modded).where(eq(fan_modded.sha256, row.sha256));
       const { header } = read(row.sha256);
-      if (rankedMods(header.mods)) await countFanModded(tx, row, row.board, header, row.factor);
+      if (rankedMods(header.mods)) await countFanModded(tx, row, row.board, header, row.factor!);
       else await countFan(tx, row, row.board, header);
       await updatePoints(tx, row.key);
     });

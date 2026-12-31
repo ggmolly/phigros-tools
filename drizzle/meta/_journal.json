@@ -239,6 +239,13 @@
       "when": 1798718950214,
       "tag": "0033_fixed_titanium_man",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798728372488,
+      "tag": "0034_recompute_chart_worth",
+      "breakpoints": true
     }
   ]
 }
