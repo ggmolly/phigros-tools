@@ -7,7 +7,7 @@ import { isBack, shape } from "../src/errors";
 import type { Media } from "../src/mods";
 import { CARD_PLACES, tagOf } from "../src/plays";
 import { db } from "./db";
-import { notes } from "./releases";
+import { latestBeta, notes } from "./releases";
 import { chartPlays } from "./replays";
 import { error_marks, error_posts } from "./schema";
 import { post, site } from "./tell";
@@ -39,7 +39,7 @@ export async function announceRank(sha256: string, song: string, level: string, 
   });
 }
 
-const ANNOUNCED = "./data/releases"; // its announced.txt names the notes already posted, a line each
+const ANNOUNCED = "./data/releases"; // its announced.txt names the notes and the betas already posted, a line each
 const GALLERY = 4; // the images Discord lays out as one embed's
 
 // older unseen notes count as told, so a first run makes one message. what was posted is kept in data/,
@@ -48,6 +48,15 @@ export async function announceReleases() {
   if (!site) return;
   const file = `${ANNOUNCED}/announced.txt`;
   const done = existsSync(file) ? readFileSync(file, "utf8").split("\n") : [];
+  const posted = (names: string[]) => {
+    mkdirSync(ANNOUNCED, { recursive: true });
+    appendFileSync(file, names.map((name) => `${name}\n`).join(""));
+  };
+  const version = await latestBeta();
+  if (version?.includes("-beta.") && !done.includes(version)) {
+    await post({ t: "beta", version });
+    posted([version]);
+  }
   const fresh = (await notes()).filter((note) => !done.includes(note.slug));
   if (!fresh[0]) return;
   const { slug, title, summary, phigrospp, installer, blocks } = fresh[0];
@@ -68,8 +77,7 @@ export async function announceReleases() {
       .slice(0, GALLERY)
       .map(({ poster }) => poster),
   });
-  mkdirSync(ANNOUNCED, { recursive: true });
-  appendFileSync(file, fresh.map((note) => `${note.slug}\n`).join(""));
+  posted(fresh.map((note) => note.slug));
 }
 
 export const postId = (message: string) =>

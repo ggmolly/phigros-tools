@@ -61,6 +61,8 @@ export type Post =
       sections: string[];
       posters: string[];
     }
+  // a beta of Phigros++, which has no note
+  | { t: "beta"; version: string }
   | {
       t: "error";
       source: "page" | "game";

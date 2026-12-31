@@ -22,6 +22,11 @@ const IN_GAME = {
   value:
     "Open Phigros++ and tap the toast on the chapter screen, or Update in the Phigros++ settings.",
 };
+const BETA = {
+  name: "Get it in the game",
+  value:
+    "Set Updates channel to Beta in the Phigros++ settings, then tap Update there. If it needs the installer, the button opens it.",
+};
 const INSTALLER = {
   name: "Needs the installer",
   value: `On Android, open the Phigros++ Installer and tap Update. On iPhone and iPad, patch the game again on [phigros.tools](${SITE}/phigrospp?device=ios).`,
@@ -45,6 +50,11 @@ async function rank(play: Extract<Post, { t: "rank" }>): Promise<MessageCreateOp
   };
 }
 
+const ping = (roles: string[], news: string): MessageCreateOptions => ({
+  content: `${roles.map((role) => `<@&${role}>`).join(" ")} — ${news}`,
+  allowedMentions: { roles },
+});
+
 // embeds of the same url are shown as one, their images side by side
 async function release(note: Extract<Post, { t: "release" }>): Promise<MessageCreateOptions> {
   const url = `${SITE}/releases/${note.slug}`;
@@ -53,10 +63,9 @@ async function release(note: Extract<Post, { t: "release" }>): Promise<MessageCr
     image: { url: `attachment://${poster}` },
   }));
   return {
-    content: note.phigrospp
-      ? `@everyone — version ${note.phigrospp} released!`
-      : "@everyone — phigros.tools was updated!",
-    allowedMentions: { parse: ["everyone"] },
+    ...(note.phigrospp
+      ? ping([config.STABLE_ROLE, config.BETA_ROLE], `version ${note.phigrospp} released!`)
+      : ping([config.SITE_ROLE], "phigros.tools was updated!")),
     embeds: [
       {
         ...first,
@@ -74,6 +83,19 @@ async function release(note: Extract<Post, { t: "release" }>): Promise<MessageCr
     files: await Promise.all(note.posters.map((poster) => file(`/releases/${poster}`, poster))),
   };
 }
+
+const beta = ({ version }: Extract<Post, { t: "beta" }>): MessageCreateOptions => ({
+  ...ping([config.BETA_ROLE], `beta ${version} released!`),
+  embeds: [
+    {
+      title: releaseTag({ phigrospp: version }),
+      url: `https://github.com/ggmolly/PhigrosPlusPlus/releases/tag/v${version}`,
+      description: `Betas get new features first and may have bugs: tell us about them in <#${config.BUGS_CHANNEL}>.`,
+      color: GOLD,
+      fields: [BETA],
+    },
+  ],
+});
 
 // the card is drawn when the bot reads the post, so it shows what the player uploaded by then
 async function newcomer(joined: Extract<Post, { t: "player" }>): Promise<MessageCreateOptions> {
@@ -229,6 +251,7 @@ function error(told: Extract<Post, { t: "error" }>): MessageCreateOptions {
 const CHANNELS = {
   rank: config.RANKS_CHANNEL,
   release: config.RELEASES_CHANNEL,
+  beta: config.RELEASES_CHANNEL,
   error: config.ERRORS_CHANNEL,
   punishment: config.BANS_CHANNEL,
   player: config.NEWCOMERS_CHANNEL,
@@ -241,11 +264,13 @@ export async function send(client: Client, post: Exclude<Post, { t: "idea" | "st
       ? await rank(post)
       : post.t === "release"
         ? await release(post)
-        : post.t === "player"
-          ? await newcomer(post)
-          : post.t === "punishment"
-            ? punishment(post)
-            : error(post);
+        : post.t === "beta"
+          ? beta(post)
+          : post.t === "player"
+            ? await newcomer(post)
+            : post.t === "punishment"
+              ? punishment(post)
+              : error(post);
   await ((await client.channels.fetch(CHANNELS[post.t])) as SendableChannels).send(message);
 }
 

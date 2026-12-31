@@ -24,6 +24,10 @@ const schema = v.object({
   GUARD_URL: v.optional(v.string()),
   // the role whose members may mark the errors posted and punish (bot/moderation.ts)
   ADMIN_ROLE: v.string(),
+  // the roles members pick to be pinged about the releases and betas of Phigros++ and the site's updates
+  STABLE_ROLE: v.string(),
+  BETA_ROLE: v.string(),
+  SITE_ROLE: v.string(),
   // the channels or categories renamed to the totals
   PLAYERS_CHANNEL: v.string(),
   NOTES_CHANNEL: v.string(),
