@@ -1,5 +1,19 @@
 import { randomInt } from "node:crypto";
-import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
+import {
+  and,
+  desc,
+  eq,
+  getTableColumns,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  ne,
+  or,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
@@ -30,6 +44,7 @@ import { announce } from "./queue";
 import {
   bracketLive,
   bracketOutcome,
+  bracketStaff,
   closeBracketRoom,
   decide,
   ID_LETTERS,
@@ -51,6 +66,7 @@ import { count, limiter, MINUTE, text } from "./socket";
 
 const NAME_LENGTH = 32;
 const SHOWN = 7 * DAY; // how long a tournament that ended stays in the game's list and the site's
+const UNSTARTED = 30 * DAY; // how long one that never starts is kept without a change
 const LISTED = 10;
 
 const turn = serial();
@@ -63,7 +79,7 @@ type Match = Omit<TournamentMatch, "live">;
 // a tournament with its players by joining order and its matches by round
 interface Loaded {
   row: Row;
-  players: (typeof t.tournament_players.$inferSelect & { id: string })[];
+  players: (Omit<typeof t.tournament_players.$inferSelect, "pool"> & { id: string })[];
   staff: string[];
   matches: Match[];
 }
@@ -73,12 +89,15 @@ const refuse = (status: number, code: string) => new HTTPError({ status, body: {
 const LETTERS = ID_LETTERS.replace(/\d/g, "");
 const code = () => Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join("");
 
+// 128 pools weigh over a megabyte, only what counts their songs reads them
+const { pool: _, ...ENTERED } = getTableColumns(t.tournament_players);
+
 async function load(id: string): Promise<Loaded | undefined> {
   const [row] = await db.select().from(t.tournaments).where(eq(t.tournaments.id, id));
   if (!row) return undefined;
   const { tournament_players: players, tournament_staff: staff, tournament_matches: matches } = t;
   const [entered, helping, drawn] = await Promise.all([
-    db.select().from(players).where(eq(players.tournament, id)).orderBy(players.joined),
+    db.select(ENTERED).from(players).where(eq(players.tournament, id)).orderBy(players.joined),
     db.select().from(staff).where(eq(staff.tournament, id)),
     db
       .select()
@@ -103,6 +122,7 @@ async function load(id: string): Promise<Loaded | undefined> {
 }
 
 async function save({ row, players, matches }: Loaded) {
+  row.changed = Date.now();
   const keys = new Map(players.map((each) => [each.id, each.player]));
   const key = (id: string | null) => (id === null ? null : keys.get(id)!);
   const { id, ...set } = row;
@@ -114,8 +134,13 @@ async function save({ row, players, matches }: Loaded) {
         .values(players.map(({ id: _, ...each }) => each))
         .onConflictDoUpdate({
           target: [t.tournament_players.tournament, t.tournament_players.player],
-          set: taking(t.tournament_players, "seed", "rks", "pool"),
+          set: taking(t.tournament_players, "seed", "rks"),
         });
+    if (row.ended)
+      await tx
+        .update(t.tournament_players)
+        .set({ pool: null })
+        .where(eq(t.tournament_players.tournament, id));
     await tx.delete(t.tournament_matches).where(eq(t.tournament_matches.tournament, id));
     if (matches.length)
       await tx.insert(t.tournament_matches).values(
@@ -195,6 +220,13 @@ const feeders = (l: Loaded, { round, slot, third }: Match) =>
 
 const nexts = (l: Loaded, m: Match) => l.matches.filter((each) => feeders(l, each).includes(m));
 
+// who runs it, as its rooms know them
+const staffOf = ({ row, staff }: Loaded) => [playerId(row.host), ...staff];
+
+function tellStaff(l: Loaded) {
+  for (const m of l.matches) if (m.room && m.state !== "done") bracketStaff(m.room, staffOf(l));
+}
+
 async function open(l: Loaded, m: Match) {
   const { row } = l;
   const size = sizeOf(row, m);
@@ -210,6 +242,7 @@ async function open(l: Loaded, m: Match) {
       third,
       players: [a, b],
       wait: row.wait * MINUTE,
+      staff: staffOf(l),
     },
     row.rounds[size]!,
   );
@@ -250,7 +283,7 @@ function wake(id: string, ms: number) {
 /** opens the matches whose players are known and whose time came, and passes on those of matches that end by themselves */
 async function advance(l: Loaded) {
   const { row } = l;
-  const opened: Match[] = [];
+  const opened: string[] = [];
   const now = Date.now();
   let next = Infinity;
   // by round: a match only waits for those before it
@@ -273,7 +306,7 @@ async function advance(l: Loaded) {
         continue;
       }
       await open(l, m);
-      opened.push(m);
+      opened.push(m.room!);
     } else {
       const winner = m.a ?? m.b;
       Object.assign(m, {
@@ -286,38 +319,47 @@ async function advance(l: Loaded) {
   }
   const over = l.matches.every((m) => m.state === "done");
   Object.assign(row, { state: over ? "done" : "running", ended: over ? Date.now() : null });
-  if (over) for (const each of l.players) each.pool = null;
   await save(l);
   if (next < Infinity) wake(row.id, next - now);
-  await tellOpened(l, opened);
+  if (opened.length) await call(inArray(t.tournament_matches.room, opened));
 }
 
-async function tellOpened(l: Loaded, opened: Match[]) {
-  const names = await named(opened.flatMap((m) => [m.a!, m.b!]).map((id) => keyIn(l, id)));
-  for (const { a, b, room } of opened)
-    for (const [id, other] of [
-      [a!, b!],
-      [b!, a!],
-    ] as const)
-      tellMatch(id, { name: l.row.name, room: room!, against: names.get(other)! });
-}
-
-// a match opened while its player's game was closed, or that they left since
-whenBack(async (id, key) => {
+// tells the players who aren't in the room of their match, all of them or `only` one
+async function call(which: SQL | undefined, only?: string) {
   const { tournaments, tournament_matches: matches } = t;
   const rows = await db
     .select({ name: tournaments.name, room: matches.room, a: matches.a, b: matches.b })
     .from(matches)
     .innerJoin(tournaments, eq(tournaments.id, matches.tournament))
-    .where(
-      and(inArray(matches.state, ["open", "live"]), or(eq(matches.a, key), eq(matches.b, key))),
-    );
-  for (const { name, room, a, b } of rows) {
-    if (roomOf(id)?.id === room) continue;
-    const [against] = (await named([playerId(a!) === id ? b! : a!])).values();
-    tellMatch(id, { name, room: room!, against: against! });
+    .where(which);
+  const away = rows.flatMap(({ name, room, a, b }) => {
+    const live = bracketLive(room!);
+    if (!live || bracketOutcome(room!)) return [];
+    const left = live.phase === "waiting" ? live.left : undefined;
+    return [
+      { id: playerId(a!), key: b!, name, room: room!, left },
+      { id: playerId(b!), key: a!, name, room: room!, left },
+    ].filter(({ id }) => (!only || id === only) && roomOf(id)?.id !== room);
+  });
+  const names = await named(away.map(({ key }) => key));
+  for (const { id, key, name, room, left } of away) {
+    tellMatch(id, { name, room, against: names.get(playerId(key))!, left });
   }
+}
+
+// a match opened while its player's game was closed, or that they left since
+whenBack((id, key) => {
+  const { state, a, b } = t.tournament_matches;
+  return call(and(inArray(state, ["open", "live"]), or(eq(a, key), eq(b, key))), id);
 });
+
+// one just opened told its players already
+const remind = () => {
+  const { state, opened } = t.tournament_matches;
+  call(and(eq(state, "open"), lt(opened, Date.now() - MINUTE / 2))).catch((error) =>
+    log.error("tournaments.remind.failed", { error }),
+  );
+};
 
 const keyIn = (l: Loaded, id: string) => l.players.find((each) => each.id === id)!.player;
 
@@ -360,7 +402,11 @@ function follow(tournament: string, room: string, then: (l: Loaded, m: Match) =>
     const l = await load(tournament);
     const m = l?.matches.find((each) => each.room === room && each.state !== "done");
     if (l && m) await then(l, m);
-  }).catch((error) => log.error("tournament.failed", { tournament, room, error }));
+  }).catch((error) => {
+    log.error("tournament.failed", { tournament, room, error });
+    // the room may close meanwhile, and its result with it: only `then` still has it
+    setTimeout(() => follow(tournament, room, then), MINUTE);
+  });
 }
 
 whenBracket({
@@ -391,6 +437,16 @@ function reopen(l: Loaded, m: Match) {
     if (each.room) closeBracketRoom(each.room);
     Object.assign(each, { ...BLANK, a: null, b: null });
   }
+}
+
+async function cancel(l: Loaded) {
+  Object.assign(l.row, { state: "cancelled", ended: Date.now() });
+  for (const match of l.matches) {
+    if (match.state === "done") continue;
+    if (match.room) closeBracketRoom(match.room);
+    Object.assign(match, BLANK);
+  }
+  await save(l);
 }
 
 // what the requests do -------------------------------------------------------------------------------------------------
@@ -450,6 +506,9 @@ const slow = (id: string, kind: "create" | "join" | "change") => {
   if (limited(id, kind)) throw refuse(429, "slow");
 };
 
+// says who the player is: their game may know them by an older name
+const answer = async (id: string, me: string) => ({ ...(await tournamentView(id, drawn)), me });
+
 export async function create(event: H3Event) {
   const { key, body, found } = await signedRival(event);
   slow(found.id, "create");
@@ -469,7 +528,7 @@ export async function create(event: H3Event) {
     if (await db.$count(t.tournaments, hosting)) throw refuse(409, "hosting");
     await db.insert(t.tournaments).values(row);
     log.info("tournament.create", { tournament: row.id, player: found.id });
-    return tournamentView(row.id, drawn);
+    return answer(row.id, found.id);
   });
 }
 
@@ -484,17 +543,22 @@ export async function join(event: H3Event) {
       .where(eq(t.tournaments.code, code.trim().toUpperCase()));
     const l = row && (await load(row.id));
     if (!l) throw refuse(404, "unknown");
+    if (l.row.removed.includes(found.id)) throw refuse(403, "out");
     if (l.row.state !== "open") throw refuse(409, "closed");
-    const mine = l.players.find((each) => each.id === found.id);
-    if (!mine && l.players.length >= l.row.cap) throw refuse(409, "full");
+    const joined = l.players.some((each) => each.id === found.id);
+    if (!joined && l.players.length >= l.row.cap) throw refuse(409, "full");
     const pool = pooled(IN, AT);
     const player = { tournament: row!.id, player: key, joined: Date.now(), seed: null, rks: 0 };
-    if (mine) mine.pool = pool;
-    else l.players.push({ ...player, id: found.id, pool });
+    if (!joined) l.players.push({ ...player, id: found.id });
     await rank(l);
+    const { tournament_players: players } = t;
+    await db
+      .insert(players)
+      .values({ ...player, pool })
+      .onConflictDoUpdate({ target: [players.tournament, players.player], set: { pool } });
     await save(l);
     log.info("tournament.join", { tournament: row!.id, player: found.id });
-    return tournamentView(row!.id, drawn);
+    return answer(row!.id, found.id);
   });
 }
 
@@ -521,7 +585,7 @@ export async function change(event: H3Event, id: string) {
     log.info("tournament.change", { tournament: id, player: found.id, change: m.t });
   });
   // a match decided is followed in the turn after this one
-  return turn(() => tournamentView(id, drawn));
+  return turn(() => answer(id, found.id));
 }
 
 async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
@@ -552,7 +616,7 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
     }
     case "code":
       need(host, "open", "seeded");
-      row.code = code();
+      Object.assign(row, { code: code(), removed: [] });
       return save(l);
     case "close":
       need(host, "open");
@@ -585,36 +649,22 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
       return advance(l);
     case "cancel":
       need(host, "open", "seeded", "running");
-      Object.assign(row, { state: "cancelled", ended: Date.now() });
-      for (const each of l.players) each.pool = null;
-      for (const match of l.matches) {
-        if (match.state === "done") continue;
-        if (match.room) closeBracketRoom(match.room);
-        Object.assign(match, BLANK);
-      }
-      return save(l);
+      return cancel(l);
     case "staff": {
       need(host);
       const helper = await keyFor(m.player);
       const id = helper && playerId(helper);
       const joined = l.players.some((each) => each.id === id);
       if (!helper || id === who.id || (m.on && !joined)) throw refuse(404, "unknown");
-      const { tournament_staff: staff } = t;
-      if (m.on)
-        await db.insert(staff).values({ tournament: row.id, player: helper }).onConflictDoNothing();
-      else
-        await db.delete(staff).where(and(eq(staff.tournament, row.id), eq(staff.player, helper)));
-      return announce(topics.tournament(row.id));
+      return setStaff(l, helper, m.on);
     }
     case "leave":
     case "remove": {
       const id = m.t === "remove" ? m.player : who.id;
       const gone = l.players.find((each) => each.id === id);
-      if (m.t === "leave" && !gone && l.staff.includes(who.id)) {
-        const { tournament_staff: staff } = t;
-        await db.delete(staff).where(and(eq(staff.tournament, row.id), eq(staff.player, key)));
-        return announce(topics.tournament(row.id));
-      }
+      // a player can't leave once it's running, then it's the staff they leave
+      if (m.t === "leave" && l.staff.includes(who.id) && (!gone || row.state === "running"))
+        return setStaff(l, key, false);
       need(m.t === "leave" || helps, "open", "seeded");
       if (!gone) throw refuse(404, "unknown");
       l.players.splice(l.players.indexOf(gone), 1);
@@ -626,7 +676,10 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
         for (const each of l.players) if (each.seed! > gone.seed!) each.seed!--;
         build(l);
       }
-      if (m.t === "remove") await noted(l, key, "remove", 0, 0, gone.player);
+      if (m.t === "remove") {
+        row.removed = [...row.removed, gone.id];
+        await noted(l, key, "remove", 0, 0, gone.player);
+      }
       return save(l);
     }
     case "lose":
@@ -637,6 +690,8 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
       const own = m.t === "lose" && plays && m.player === who.id && match.state !== "done";
       need(own || (helps && !plays), "running", "done");
       if (m.t === "lose") {
+        const lost = match.winner && match.winner !== m.player;
+        if (lost && (m.player === match.a || m.player === match.b)) return;
         await lose(l, match, m.player, own);
         if (!own) await noted(l, key, "lose", m.round, m.slot, keyIn(l, m.player));
       } else {
@@ -673,6 +728,18 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
   }
 }
 
+async function setStaff(l: Loaded, player: Uint8Array, on: boolean) {
+  const { tournament_staff: staff } = t;
+  const tournament = l.row.id;
+  if (on) await db.insert(staff).values({ tournament, player }).onConflictDoNothing();
+  else
+    await db.delete(staff).where(and(eq(staff.tournament, tournament), eq(staff.player, player)));
+  const others = l.staff.filter((id) => id !== playerId(player));
+  l.staff = on ? [...others, playerId(player)] : others;
+  tellStaff(l);
+  return announce(topics.tournament(tournament));
+}
+
 async function lose(l: Loaded, match: Match, player: string, own: boolean) {
   const { a, b, state, room } = match;
   if (!a || !b) throw refuse(409, "state");
@@ -696,7 +763,7 @@ async function replay(l: Loaded, match: Match, what: "song" | "match") {
   }
   if (!a || !b || (state !== "live" && state !== "done")) throw refuse(409, "state");
   if (state === "live") {
-    if (!decide(room!, { t: "match" })) throw refuse(409, "state");
+    if (!decide(room!, { t: "match" })) throw refuse(409, "now");
     match.state = "open";
     if (l.row.paused) hold(match);
     return save(l);
@@ -730,9 +797,17 @@ const noted = (
 async function drawn(id: string): Promise<TournamentView | undefined> {
   const l = await load(id);
   if (!l) return undefined;
-  const { code, host, ...row } = l.row;
-  const { tournament_decisions: decisions, tournament_staff: staff } = t;
-  const [helping, decided] = await Promise.all([
+  const { code, host, removed, changed, ...row } = l.row;
+  const {
+    tournament_decisions: decisions,
+    tournament_staff: staff,
+    tournament_players: players,
+  } = t;
+  const [pools, helping, decided] = await Promise.all([
+    db
+      .select({ key: players.player, pool: players.pool })
+      .from(players)
+      .where(eq(players.tournament, id)),
     db.select({ key: staff.player }).from(staff).where(eq(staff.tournament, id)),
     db.select().from(decisions).where(eq(decisions.tournament, id)).orderBy(decisions.id),
   ]);
@@ -743,6 +818,7 @@ async function drawn(id: string): Promise<TournamentView | undefined> {
     ...decided.flatMap((each) => (each.player ? [each.by, each.player] : [each.by])),
   ]);
   const nameOf = (key: Uint8Array) => names.get(playerId(key))!;
+  const poolOf = new Map(pools.map(({ key, pool }) => [playerId(key), pool]));
   const ranges = Object.entries(l.row.rounds).map(
     ([size, { range }]) => [size, range] as [string, typeof range],
   );
@@ -752,11 +828,11 @@ async function drawn(id: string): Promise<TournamentView | undefined> {
     staff: helping.map((each) => nameOf(each.key)),
     players: l.players
       .toSorted((a, b) => (a.seed ?? 0) - (b.seed ?? 0))
-      .map(({ player, seed, rks, pool }) => ({
+      .map(({ id, player, seed, rks }) => ({
         player: nameOf(player),
         seed,
         rks,
-        charts: countsIn(pool ?? [], ranges),
+        charts: countsIn(poolOf.get(id) ?? [], ranges),
       })),
     matches: l.matches,
     decisions: decided.map(({ id: _, tournament, by, player, ...each }) => ({
@@ -767,8 +843,9 @@ async function drawn(id: string): Promise<TournamentView | undefined> {
   };
 }
 
-// games read the one they show every few seconds, and names change without a word
-const kept = cached(drawn, { ttl: MINUTE });
+// games read the one they show every few seconds, and names change without a word. each write is in this process, whose
+// `announce` drops the answer without the broker
+const kept = cached(drawn, { ttl: MINUTE, always: true });
 whenChanged(topics.tournament(""), (id) => kept.drop((each) => each === id));
 
 /** `read` is `drawn` right after a change, whose word may still be on its way */
@@ -888,17 +965,31 @@ await turn(async () => {
       (m) => (m.state === "open" || m.state === "live") && !bracketLive(m.room!),
     );
     for (const m of gone) await open(l, m);
+    tellStaff(l);
     await advance(l);
   }
 });
 
-// one that never started leaves nothing to read once it's out of the game's list
-const forget = () => {
-  const { state, started, ended } = t.tournaments;
-  const over = and(eq(state, "cancelled"), isNull(started), lt(ended, Date.now() - SHOWN));
-  db.delete(t.tournaments)
-    .where(over)
-    .catch((error) => log.error("tournaments.forget.failed", { error }));
-};
-forget();
+setInterval(remind, MINUTE);
+
+// one that never starts is canceled for its host to make another, unless a round has a time to come. then it leaves
+// nothing to read once it's out of the game's list
+const forget = () =>
+  turn(async () => {
+    const { id, state, started, ended, created, changed } = t.tournaments;
+    const now = Date.now();
+    const old = lt(sql`coalesce(${changed}, ${created})`, now - UNSTARTED);
+    const rows = await db
+      .select({ id })
+      .from(t.tournaments)
+      .where(and(isNull(started), isNull(ended), old));
+    for (const row of rows) {
+      const l = (await load(row.id))!;
+      if (!Object.values(l.row.rounds).some((round) => round.at && round.at > now)) await cancel(l);
+    }
+    await db
+      .delete(t.tournaments)
+      .where(and(eq(state, "cancelled"), isNull(started), lt(ended, now - SHOWN)));
+  }).catch((error) => log.error("tournaments.forget.failed", { error }));
+void forget();
 setInterval(forget, DAY);

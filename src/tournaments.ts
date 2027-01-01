@@ -38,8 +38,8 @@ export interface TournamentMatch {
   opened: number | null;
   ended: number | null;
   result: MatchResult | null;
-  // of an open or live match, as its room is. `here` is who is in it
-  live?: { phase: DuelPhase; here: string[]; left?: number };
+  // of an open or live match, as its room is. `here` is who is in it, `stuck` when they share too few songs to start
+  live?: { phase: DuelPhase; here: string[]; left?: number; stuck?: true };
 }
 
 export interface Entrant {

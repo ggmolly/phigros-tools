@@ -63,6 +63,8 @@ export interface RoomPlayer {
   downloading?: boolean;
   // their connection is down, their place waits for them
   away?: boolean;
+  // ms it still waits for, a 1v1's match is lost after
+  back?: number;
   // spectators don't play nor count among the room's players
   watching: boolean;
   playing: boolean;
@@ -166,6 +168,8 @@ export interface DuelView {
   winner?: string;
   why?: DuelWhy;
   bracket?: DuelBracket;
+  // the ids of who removes the spectators of a bracket's room
+  staff?: string[];
 }
 
 // the site only sees rooms without a password

@@ -266,7 +266,11 @@ export function Decisions({ size, decisions }: TournamentView) {
           <li key={`${at} ${round} ${slot}`}>
             {decided[what](by.name, player?.name ?? "")}{" "}
             <span className="meta">
-              {round > 0 && `${roundOf(t, { size: sizeOf({ size }, { round }) })} · `}
+              {round > 0 &&
+                `${roundOf(t, {
+                  size: sizeOf({ size }, { round }),
+                  third: (round === Math.log2(size) && slot === 1) || undefined,
+                })} · `}
               <Time at={at} />
             </span>
           </li>

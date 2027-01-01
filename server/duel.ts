@@ -287,7 +287,7 @@ export function forfeit(duel: Duel, side: Side, why: "left" | "staff") {
 export function view(
   duel: Duel,
   now: number,
-): Omit<DuelView, "told" | "common" | "needs" | "bracket"> {
+): Omit<DuelView, "told" | "common" | "needs" | "bracket" | "staff"> {
   const { range, songs, phase, deadline, players, cards, turn, round, asked, winner, why } = duel;
   const byId = <T>(of: (side: Side) => T | null) =>
     Object.fromEntries(

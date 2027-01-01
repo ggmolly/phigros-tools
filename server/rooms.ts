@@ -51,7 +51,7 @@ const ROOM_QUEUE = 20;
 const ROOM_QUEUE_EACH = 3;
 const ROOM_SPECTATORS = 8;
 const BRACKET_SPECTATORS = 64;
-const LISTED = 5; // of those, the ones everyone sees: nobody can remove them, and a room's screen has 8 rows
+const LISTED = 5; // of those, the ones everyone sees: a room's screen has 8 rows
 const ROOM_WATCHERS = 512;
 const ROOM_CHAT = 200;
 
@@ -82,6 +82,8 @@ interface Seat {
   // undefined while the connection is down, then `away` removes the seat
   peer?: Peer;
   away?: Timer;
+  // when `away` runs
+  leaves?: number;
   // gives up the song of a 1v1 whose frames stopped
   quiet?: Timer;
   ready: boolean;
@@ -125,6 +127,8 @@ interface Room {
   last: Match | null;
   playing: boolean;
   results: { player: PlayerName; key: Uint8Array; result: Omit<MatchPlay, "player" | "rank"> }[];
+  // the match's, which tells it from the others
+  seed?: number;
   // by player id, kept for late followers and for the worker to judge
   streams: Map<string, Stream>;
   watchers: Set<Watcher>;
@@ -138,11 +142,14 @@ interface Room {
   // runs at `armed`, the duel's deadline
   clock?: Timer;
   armed?: number | null;
-  // a tournament's match: its two players' ids, when one who isn't there loses, and how it ended
+  // a tournament's match: its two players' ids, its staff's, when one who isn't there loses, who got more time to
+  // come back, and how it ended
   bracket?: DuelBracket & {
     players: [string, string];
+    staff: string[];
     wait: number;
     until: number;
+    spared?: string[];
     done?: Outcome;
   };
 }
@@ -171,7 +178,7 @@ function drawable(room: Room) {
 
 function bracketOf(room: Room): DuelBracket | undefined {
   if (!room.bracket) return undefined;
-  const { players, wait, until, done, ...shown } = room.bracket;
+  const { players, staff, wait, until, spared, done, ...shown } = room.bracket;
   return shown;
 }
 
@@ -181,6 +188,7 @@ const duelView = (room: Room, duel: rules.Duel) => ({
   common: duel.phase === "waiting" ? rules.titles(drawable(room)) : 0,
   needs: rules.needs(duel.songs),
   bracket: bracketOf(room),
+  staff: room.bracket?.staff,
 });
 
 const shownSeat = (seat: Seat): RoomPlayer => ({
@@ -191,6 +199,7 @@ const shownSeat = (seat: Seat): RoomPlayer => ({
   able: seat.able,
   downloading: seat.downloading,
   away: !seat.peer || undefined,
+  back: seat.peer ? undefined : Math.max(0, seat.leaves! - Date.now()),
   watching: seat.watching,
   playing: seat.playing,
   score: seat.score,
@@ -198,9 +207,12 @@ const shownSeat = (seat: Seat): RoomPlayer => ({
   combo: seat.combo,
 });
 
+// who chatted last is always listed, so the staff can remove them
 function listed(room: Room) {
   if (!room.bracket) return room.seats;
-  return [...playersOf(room), ...room.seats.filter((seat) => seat.watching).slice(0, LISTED)];
+  const spectators = room.seats.filter((seat) => seat.watching);
+  const shown = spectators.toSorted((a, b) => b.chatted - a.chatted).slice(0, LISTED);
+  return [...playersOf(room), ...spectators.filter((seat) => shown.includes(seat))];
 }
 
 function view(room: Room): RoomView {
@@ -268,7 +280,9 @@ const awayFor = (seat: Seat) => (sideOf(seat) === undefined ? AWAY : rules.LIMIT
 
 function expect(seat: Seat) {
   clearTimeout(seat.away);
-  seat.away = setTimeout(() => leave(seat), awayFor(seat));
+  const wait = awayFor(seat);
+  seat.leaves = Date.now() + wait;
+  seat.away = setTimeout(() => leave(seat), wait);
 }
 
 const bothTold = (room: Room) => playersOf(room).filter((seat) => seat.pool).length === 2;
@@ -412,7 +426,8 @@ function countOf(room: Room, player: string, streams: Room["streams"]): rules.Pl
     const { song, level, mods } = room.chart!;
     const { judged, broken } = judgeMatch({ song, level, mods, result, chunks });
     if (broken) return refused(broken);
-    const { perfect, good, bad, miss, score } = judged?.result.replayed ?? result;
+    if (!judged) return refused("no chart");
+    const { perfect, good, bad, miss, score } = judged.result.replayed;
     return { perfect, good, bad, miss, score };
   } catch (error) {
     return refused(error); // chunks that aren't a replay
@@ -521,6 +536,15 @@ function listen(seat: Seat) {
   }, QUIET);
 }
 
+// who leaves a tournament's match before its songs are drawn may come back to it once, even if its time is up
+function spare({ room: { bracket, duel }, player, watching }: Seat) {
+  const until = Date.now() + rules.LIMITS.away;
+  if (!bracket || bracket.done || watching || duel!.phase !== "waiting") return;
+  if (bracket.until >= until || bracket.spared?.includes(player.id)) return;
+  bracket.spared = [...(bracket.spared ?? []), player.id];
+  bracket.until = until;
+}
+
 function leave(seat: Seat) {
   const room = seat.room;
   const side = sideOf(seat);
@@ -534,7 +558,7 @@ function leave(seat: Seat) {
   if (side !== undefined) {
     rules.forfeit(room.duel!, side, "left");
     ended(room, room.duel!);
-  }
+  } else spare(seat);
   settle(room);
 }
 
@@ -640,8 +664,13 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   if (!who) return;
   const found = who.player;
   session.who = { ...who, protocol: m.protocol };
-  send(peer, { t: "welcome", player: found });
   const seat = seated.get(found.id);
+  // what was on its way as the connection dropped is lost: the game sends its play again from the part missing here
+  const play = seat?.playing && {
+    seed: seat.room.seed,
+    parts: seat.room.streams.get(found.id)?.chunks.length ?? 0,
+  };
+  send(peer, { t: "welcome", player: found, play: play || undefined });
   // tell a reconnecting game whether it still has a room
   if (!seat) return send(peer, { t: "room", room: null });
   // same player on another connection: the old one is told and loses the seat
@@ -708,7 +737,7 @@ async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>
 
 /** a tournament's match gets a room without a host, which waits for its players until `wait` ms from now */
 export async function openBracketRoom(
-  bracket: DuelBracket & { players: [string, string]; wait: number },
+  bracket: DuelBracket & { players: [string, string]; staff: string[]; wait: number },
   { range, songs }: RoundSettings,
 ) {
   const id = await freeId();
@@ -717,6 +746,14 @@ export async function openBracketRoom(
   const duel = rules.newDuel(range, songs);
   push(make({ id, name, password: "", host: "", duel, bracket: { ...bracket, until } }, "bracket"));
   return id;
+}
+
+/** who may remove the spectators of a tournament's match, its host included */
+export function bracketStaff(id: string, staff: string[]) {
+  const room = rooms.get(id);
+  if (!room?.bracket) return;
+  room.bracket.staff = staff;
+  push(room);
 }
 
 /** `why` is what its players are told, when they didn't ask for it */
@@ -728,7 +765,8 @@ export function closeBracketRoom(id: string, why?: string) {
     clearTimeout(seat.quiet);
     seated.delete(seat.player.id);
     moved(seat.player.id);
-    if (why && seat.peer) fail(seat.peer, why);
+    // older games don't know these codes
+    if (why && seat.peer && seat.protocol >= DUEL_PROTOCOL) fail(seat.peer, why);
     send(seat.peer, { t: "room", room: null });
   }
   close(room);
@@ -739,7 +777,8 @@ export function bracketLive(id: string): TournamentMatch["live"] {
   if (!room?.duel) return undefined;
   const here = playersOf(room).flatMap((seat) => (seat.peer ? [seat.player.id] : []));
   const { phase, left } = rules.view(room.duel, Date.now());
-  return { phase, here, left };
+  const stuck = phase === "waiting" && !room.bracket?.done && bothTold(room) && left === undefined;
+  return { phase, here, left, stuck: stuck || undefined };
 }
 
 /** how a match ended, while its room is open */
@@ -764,6 +803,7 @@ export function decide(
   } else if (what.t === "song") {
     if (!rules.replay(duel, Date.now())) return false;
   } else {
+    if (room.playing) return false;
     room.duel = rules.newDuel(duel.range, duel.songs);
     bracket.until = Date.now() + bracket.wait;
     room.duel.deadline = bracket.until;
@@ -914,7 +954,8 @@ function launch(room: Room, player: string) {
     player,
     ...played(room, room.chart!),
   });
-  const started = JSON.stringify({ t: "start", seed: randomInt(1, 2 ** 32) });
+  room.seed = randomInt(1, 2 ** 32);
+  const started = JSON.stringify({ t: "start", seed: room.seed });
   for (const seat of room.seats) if (seat.playing) seat.peer!.send(started);
 }
 
@@ -1034,10 +1075,12 @@ function act(seat: Seat, m: Message) {
       const line = clean(m.text, ROOM_CHAT);
       const now = Date.now();
       if (!line || now - seat.chatted < CHAT_PAUSE) return;
+      const shown = listed(room).includes(seat);
       seat.chatted = now;
       const { id, name } = seat.player;
       const told = JSON.stringify({ t: "chat", player: id, name, text: line });
       for (const each of room.seats) each.peer?.send(told);
+      if (!shown) push(room);
       return;
     }
     case "spectate": {
@@ -1100,7 +1143,13 @@ function act(seat: Seat, m: Message) {
     case "host":
     case "kick": {
       const target = room.seats.find((each) => each.player.id === m.player);
-      if (!host || !target || target === seat) return;
+      const staff = room.bracket?.staff ?? [];
+      const removes =
+        m.t === "kick" &&
+        staff.includes(seat.player.id) &&
+        target?.watching &&
+        !staff.includes(m.player);
+      if (!(host || removes) || !target || target === seat) return;
       if (m.t === "host") {
         room.host = m.player;
         return push(room);
@@ -1282,6 +1331,10 @@ for (const { seats, banned, invited, results, streams, ...kept } of handed) {
   }
   if (room.playing) limit(room);
   if (room.duel) {
+    // its players couldn't do anything meanwhile
+    const soonest = Date.now() + BACK;
+    if (room.duel.deadline !== null) room.duel.deadline = Math.max(room.duel.deadline, soonest);
+    if (room.bracket) room.bracket.until = Math.max(room.bracket.until, soonest);
     stage(room, room.duel);
     wind(room, room.duel);
   }

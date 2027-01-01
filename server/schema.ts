@@ -658,7 +658,8 @@ export const event_days = pgTable("event_days", {
   bot_views: integer().notNull(),
 });
 // a bracket of 1v1 matches (server/tournaments.ts). `code` is what players join with, `rounds` is by how many players
-// a round has, `wait` in minutes
+// a round has, `wait` in minutes. `removed` are the ids of the players removed since `code` was made, who can't join with
+// it, `changed` is when it was last saved
 export const tournaments = pgTable(
   "tournaments",
   {
@@ -677,6 +678,8 @@ export const tournaments = pgTable(
     created: ms().notNull(),
     started: ms(),
     ended: ms(),
+    removed: json<string[]>().notNull().default([]),
+    changed: ms(),
   },
   (t) => [index().on(t.host)],
 );
@@ -720,7 +723,13 @@ export const tournament_matches = pgTable(
     ended: ms(),
     result: json<MatchResult>(),
   },
-  (t) => [primaryKey({ columns: [t.tournament, t.round, t.slot] })],
+  (t) => [
+    primaryKey({ columns: [t.tournament, t.round, t.slot] }),
+    index().on(t.room),
+    index().on(t.a),
+    index().on(t.b),
+    index().on(t.state),
+  ],
 );
 // what the host and the staff decided of a match, or who they removed (round 0)
 export const tournament_decisions = pgTable(

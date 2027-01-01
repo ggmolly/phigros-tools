@@ -479,8 +479,11 @@ export function punished(id: string) {
 let back: ((id: string, key: Uint8Array) => Promise<void>) | undefined;
 export const whenBack = (does: typeof back) => (back = does);
 
-// a match of a tournament waits for a player in a room
-export function tellMatch(id: string, m: { name: string; room: string; against: PlayerName }) {
+// a match of a tournament waits for a player in a room, `left` ms more
+export function tellMatch(
+  id: string,
+  m: { name: string; room: string; against: PlayerName; left?: number },
+) {
   const p = online.get(id);
   if (p?.peer && p.protocol >= 5) send(p.peer, { t: "match", ...m });
 }
