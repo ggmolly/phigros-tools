@@ -315,7 +315,7 @@ export interface SkillScore {
 }
 
 // how much better than their usual accuracy at that constant a player does on charts heavy in each skill.
-// `weight` is how heavy a chart is in it, 0 to 1; the 1.5 shrinks scores built on few charts towards zero
+// `weight` is how heavy a chart is in it, 0 to 1; the 1.5 shrinks scores built on few charts toward zero
 export function skillProfile(
   charts: readonly ChartMetric[],
   weight: (chart: ChartMetric, skill: Skill) => number | undefined,
@@ -367,7 +367,7 @@ interface Prediction {
 }
 
 // baseline from constantModel, then corrected by how the player did against it on charts built like this one
-// (a weighted mean of those residuals, shrunk towards zero)
+// (a weighted mean of those residuals, shrunk toward zero)
 function skillModel(
   charts: readonly ChartMetric[],
   similarity?: SimilarityFn,

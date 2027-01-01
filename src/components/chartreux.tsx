@@ -190,7 +190,7 @@ const SLICES = 160;
 const NOTES = 30;
 const REPLAY = 9000;
 
-// the metrics of a part side by side as the game's chapters, one of them open. the judgement line stands where the
+// the metrics of a part side by side as the game's chapters, one of them open. the judgment line stands where the
 // live run is, or at the last step, follows the pointer, or replays the training from its start
 export function Metrics({
   runs,

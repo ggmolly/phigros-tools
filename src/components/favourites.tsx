@@ -52,7 +52,7 @@ const Star = () => (
   </svg>
 );
 
-const SHOWN = 12; // a profile shows the last starred, its favourites page all of them
+const SHOWN = 12; // a profile shows the last starred, its favorites page all of them
 
 export function FavouritesPanel({
   player,

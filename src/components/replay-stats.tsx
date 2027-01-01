@@ -20,7 +20,7 @@ const NAMES: [Judgement, string][] = [
   ["bad", "Bad"],
   ["miss", "Miss"],
 ];
-// the judgements a hit with an offset can have
+// the judgments a hit with an offset can have
 const TIMED = ["perfect", "good", "bad"] as const;
 
 const judgementAt = (ms: number, [perfect, good]: Play["windows"]) =>

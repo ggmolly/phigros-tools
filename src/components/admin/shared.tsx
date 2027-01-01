@@ -152,7 +152,7 @@ export function Failed({ error }: { error?: string }) {
 }
 
 export const when = (time: string | number) =>
-  time ? new Date(time).toLocaleString("en-GB", { hour12: false }) : "never";
+  time ? new Date(time).toLocaleString("en-US", { hourCycle: "h23" }) : "never";
 export function ago(time: string | number) {
   const passed = Date.now() - new Date(time).getTime();
   if (passed < 3_600_000) return `${Math.max(1, Math.round(passed / 60_000))} min ago`;
@@ -165,13 +165,13 @@ export const size = (bytes: number) =>
 export const tag = (player: { name: string; number: number }) =>
   `${player.name}#${tagNumber(player.number)}`;
 export const dated = (day: string | number) =>
-  new Date(day).toLocaleDateString("en-GB", { month: "short", day: "numeric", timeZone: "UTC" });
+  new Date(day).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 export const clocked = (range: Range, time: number) =>
   new Date(time).toLocaleString(
-    "en-GB",
+    "en-US",
     span(range) > 86_400_000
-      ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }
-      : { hour: "2-digit", minute: "2-digit" },
+      ? { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }
+      : { hour: "2-digit", minute: "2-digit", hourCycle: "h23" },
   );
 export const chartName = (song: string, level: string) =>
   `${catalogSong(song)?.title ?? song} ${level}`;

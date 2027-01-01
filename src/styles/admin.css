@@ -1,6 +1,6 @@
 /* ---------- /admin: only its own route links this sheet ---------- */
 /* the inks of its plots (components/plots.tsx) beside white, and what says good, careful and bad. --at-seen is the
- * AT level's grey, lightened to show on the panels' glass */
+ * AT level's gray, lightened to show on the panels' glass */
 .admin {
   --c1: #4aa3e6;
   --c2: #c4951a;
@@ -233,7 +233,7 @@ td .spark {
 .rks-tip b {
   font-weight: 500;
 }
-/* a series' colour before its name, slanted like everything small here */
+/* a series' color before its name, slanted like everything small here */
 .plot-key {
   display: inline-block;
   width: 0.625rem;
@@ -291,7 +291,7 @@ td .spark {
   border-radius: 3px 3px 0 0;
 }
 
-/* the steps of a way: a name, a centred strip narrowing step after step, how many, and what the step above kept */
+/* the steps of a way: a name, a centered strip narrowing step after step, how many, and what the step above kept */
 .steps {
   display: grid;
   grid-template-columns: minmax(0, max-content) minmax(5rem, 1fr) max-content max-content;

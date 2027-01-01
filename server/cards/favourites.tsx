@@ -103,7 +103,7 @@ const renderFavouritesCard = cached(async (input: FavouritesInput) => {
   );
 }, drawn);
 
-// coloured by the last starred song unless the viewer's /settings say otherwise, the same for the bot and previews
+// colored by the last starred song unless the viewer's /settings say otherwise, the same for the bot and previews
 export function favouritesCard(profile: PlayerProfile, settings: DiscordSettings = {}) {
   const all = profile.favourites!;
   const songs = all.slice(0, ROWS * COLUMNS);

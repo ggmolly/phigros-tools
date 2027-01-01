@@ -42,7 +42,7 @@ const owner = () =>
 
 // `number` is unique per `fold`, the name with case and unicode variants folded
 // `rks_at` is when RKS last changed, so the first player to reach it ranks first
-// `hide_favourites` keeps their favourites off their page and the bot
+// `hide_favourites` keeps their favorites off their page and the bot
 export const players = pgTable(
   "players",
   {

@@ -11,7 +11,7 @@ const text = v.fallback(v.optional(v.string()), undefined);
 const listed = v.fallback(v.optional(v.picklist(Object.values(TABS).flat())), undefined);
 
 // the training runs of chartreux, on their own host (src/router.tsx) and in English only
-// `runs` are the ones ticked: a run keeps its place in the list, so its colour, until it's unticked
+// `runs` are the ones ticked: a run keeps its place in the list, so its color, until it's unticked
 export const Route = createFileRoute("/chartreux")({
   validateSearch: v.object({ runs: text, part: listed, open: text }),
   loader: () => getRuns(),

@@ -42,7 +42,7 @@ interface Table {
   title: string;
   note?: string;
   columns: Column[];
-  // `edge` outlines a row in that colour
+  // `edge` outlines a row in that color
   rows: { song?: string; avatar?: string; edge?: string; cells: Cell[] }[];
   theme: Theme;
   seed: string;

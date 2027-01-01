@@ -541,7 +541,7 @@
   color: rgb(0 0 0 / 0.6);
 }
 
-/* the sheets' parts: a label beside its control, a row of buttons, a switch, a disclosure, a colour */
+/* the sheets' parts: a label beside its control, a row of buttons, a switch, a disclosure, a color */
 .editor-inline {
   display: flex;
   align-items: center;

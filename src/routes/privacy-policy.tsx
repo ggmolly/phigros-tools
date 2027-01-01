@@ -182,7 +182,7 @@ const PARTS: Part[] = [
         "Playing it again to check the score",
       ],
       [
-        "The chart, score, judgements and timing",
+        "The chart, score, judgments and timing",
         "Rrharil.TeamGrimoire [IN], 8 early, 3 late",
         "Checking it against what the touches give",
       ],
@@ -207,14 +207,14 @@ const PARTS: Part[] = [
         "Knowing whether a mod could change how the play was judged",
       ],
       [
-        "The mods changing how your game looks or sounds (note skins, hit effects, line colours, hitsounds) and their versions",
+        "The mods changing how your game looks or sounds (note skins, hit effects, line colors, hitsounds) and their versions",
         "someone/neon-notes@v1.2.0: note, effect",
         "Showing the site's admins which skin a play was made with",
       ],
     ],
   },
   {
-    title: "Friends, rooms and favourites",
+    title: "Friends, rooms and favorites",
     text: [
       "Once you have a profile, Phigros++ tells the server whether you're online and which song you're playing, so your friends see it. If you chose to appear invisible, the server keeps it from everyone. While a friend watches you, your touches go through the server to them and are never kept.",
       "In a room, the matches of a room without a password are kept with each player's result and shown on the site. Chat lines and passwords are passed on to the room's players only and never kept.",
@@ -248,7 +248,7 @@ const PARTS: Part[] = [
       [
         "The songs you star",
         "Rrharil.TeamGrimoire",
-        "Your favourites on every device, your profile page and the Discord bot's /favorites",
+        "Your favorites on every device, your profile page and the Discord bot's /favorites",
       ],
     ],
   },
@@ -340,7 +340,7 @@ const NEVER = [
 
 const PUBLIC = [
   "Your name, self-introduction, avatar, background, RKS, records, recent plays and activity show on your profile page, and your best plays on each chart's leaderboard. An unlisted profile is left out of the rankings.",
-  "Your favourites show on your profile page and with the Discord bot's /favorites, unless you hide them.",
+  "Your favorites show on your profile page and with the Discord bot's /favorites, unless you hide them.",
   "Uploaded replays can be downloaded by anyone, without your device model, system or mods (see Replays).",
   "A new top 10 place on a chart is posted with your name on the site's Discord server, unless your profile is unlisted.",
   "A ban shows on your profile page and on the Punishments page, with its reason and dates.",
@@ -365,7 +365,7 @@ const CONTROL = [
   "Turn off Sync, or any of its uploads, in Phigros++'s settings at any time.",
   "Remove a device from Devices, or sign out of the site, which forgets its key and cookie.",
   "Make your profile unlisted to leave the rankings.",
-  'Hide your favourites with "Show on my profile" under Favourites, on your Overview.',
+  'Hide your favorites with "Show on my profile" under Favorites, on your Overview.',
   "Unlink Discord with /unlink, or from the Link page of the site.",
 ];
 

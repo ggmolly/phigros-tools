@@ -25,8 +25,8 @@ in the Phigros++ tab turns it off, and Discord's own activity settings still dec
 
 ## Replays
 
-The eye button of the replay player (or Judgement colours in replays in the Phigros++ tab) draws the notes a replay
-doesn't hit perfect in the colours of the seek bar, blue for a good and red for a bad or a miss, from the moment they
+The eye button of the replay player (or Judgment colors in replays in the Phigros++ tab) draws the notes a replay
+doesn't hit perfect in the colors of the seek bar, blue for a good and red for a bad or a miss, from the moment they
 show.
 
 ## Points

@@ -147,7 +147,7 @@ export function parseChart(raw: RawChart, fan = false): Chart {
   const segments = (list: RawSegment[]) =>
     Float64Array.from(list.flatMap((ev) => [ev.startTime, ev.endTime, ev.start, ev.end]));
   const track = (list: RawSegment[]) => own(tracks.track(segments(list)));
-  // one track per number of a list's values (a colour, a shader's vector)
+  // one track per number of a list's values (a color, a shader's vector)
   const tracksOf = (list: RawShift[]) =>
     Uint32Array.from(listOf(list[0]?.start ?? []), (_, k) =>
       own(

@@ -43,7 +43,7 @@ Charts made for Phira say a lot more than the game's own format. 1.5.0 plays alm
 - **Chart effects**, a new switch in the Phigros++ tab of the settings (on by default), turns the shaders off.
 - **Videos** play behind the lines, and the chart's own **dim** and **play area** apply (black bars on a wider
   screen).
-- **Lines** can be drawn as an image, a GIF, a text, a colour or a size, and a line can carry a **part of the
+- **Lines** can be drawn as an image, a GIF, a text, a color or a size, and a line can carry a **part of the
   screen** (the score, the combo, the pause button...), which starts where the game put it and moves with the last
   line naming it, as in Phira. Scaled lines are as long as Phira draws them and as thick as the game's.
 - **Phira's brush** (`paintEvents`) is drawn: a trail of discs left where the line goes.
@@ -56,7 +56,7 @@ Charts made for Phira say a lot more than the game's own format. 1.5.0 plays alm
   file.
 - A chart whose `extra.json` can't be read, or names a shader Phira doesn't have, is refused, as Phira refuses it.
 - Still left out: a play area wider than 16:9, and Phira's `unlockVideo`.
-- The HUD's accuracy, grade and judgement counts follow the score and combo when a chart moves them.
+- The HUD's accuracy, grade and judgment counts follow the score and combo when a chart moves them.
 
 The conversion holds the game for up to a few seconds on the largest charts, so the download says "Converting the
 chart" first.
@@ -86,7 +86,7 @@ release need it anyway: updating gives them the file's fingerprint their leaderb
 ## Fan charts with friends and in rooms
 
 - Fan charts can be queued in [Rooms](/rooms), show to your friends while you play them and can be watched, sent as
-  challenges and starred as favourites, like the game's own charts.
+  challenges and starred as favorites, like the game's own charts.
 - A fan chart is named by its exact file. A game that doesn't have it offers to download it from its site first, or
   says the site doesn't have that chart any more or can't be reached: two players only ever play, watch or challenge
   each other on the same file.
@@ -190,14 +190,14 @@ package grows from 2.65 MB to 14.8 MB: nearly all of it is what translates shade
 - The [Roadmap](/roadmap) follows the suggestions and bug reports of the Discord server, each with its stage. Signed
   in, you can upvote ideas and post one with **Post a suggestion** or **Report a bug**, which the bot posts on the
   forum under your name.
-- Pages update by themselves: friends coming online, challenges, favourites, votes and the rest are pushed to the
+- Pages update by themselves: friends coming online, challenges, favorites, votes and the rest are pushed to the
   page instead of fetched again.
 - The player remembers its offset, **Kept for every chart** or **Only this chart**.
 - Turning sync on in the game, or rebuilding a save on the site, first asks whether you already have a profile, so
   you sign in to it instead of making a second one.
 - Saves with Legacy chart records are read whole again, and a save past chapter 9's ending plays its legacy charts.
 - A [privacy policy](/privacy-policy), linked as **Privacy** in the footer, says what the site keeps and why.
-- The player draws notes above every line and its image and colours judge lines by the replay's judgements.
+- The player draws notes above every line and its image and colors judge lines by the replay's judgments.
 - Phones get a pass over layouts, focus, contrast and empty states, the signed-in tab strip fits, a next target says
   why it was picked on hover, and older browsers and WebViews load the site.
 
@@ -207,7 +207,7 @@ package grows from 2.65 MB to 14.8 MB: nearly all of it is what translates shade
   one** goes on as before.
 - **Play in game** links take the songs of custom chapters.
 - Charts with more lines than the game's own get room for all of them.
-- A cancelled fan chart download no longer deletes the next one's, the game stays on the Fan charts song list after a
+- A canceled fan chart download no longer deletes the next one's, the game stays on the Fan charts song list after a
   download from it, and folders made by hand in the Files app are skipped.
 - A friend's best and a challenge sent from the result screen name the right chart.
 - Importing the game's save on a rooted device finds the app again.

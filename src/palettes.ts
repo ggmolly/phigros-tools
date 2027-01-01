@@ -1,4 +1,4 @@
-// Spasmodic's cover colours, copied by hand so pages don't ship palettes.json: copy them again from
+// Spasmodic's cover colors, copied by hand so pages don't ship palettes.json: copy them again from
 // palettes.json["Spasmodic.姜米條颶風元力上人"] if scripts/build-palettes.ts changes
 export const DEFAULT_PALETTE = [
   "#414250",

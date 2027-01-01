@@ -187,7 +187,7 @@
   line-height: 1.5;
   tab-size: 2;
 }
-/* lua in the site's colours (components/code.tsx), in docs and READMEs: what's around the coloured parts is the text's white */
+/* lua in the site's colors (components/code.tsx), in docs and READMEs: what's around the colored parts is the text's white */
 .readme pre:has(> span) {
   color: var(--text);
 }

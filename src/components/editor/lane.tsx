@@ -200,7 +200,7 @@ export function Lane() {
     Math.max(0, free ? tickOf(marks, sec) : snap(tickOf(marks, sec), view.divisor));
   const xAt = (x: number, free: boolean) =>
     free ? Math.round(x * 100) / 100 : snapX(x, view.xGrid);
-  // a note's centre, head and top (a hold's end cap) in device pixels
+  // a note's center, head and top (a hold's end cap) in device pixels
   const shape = (n: At, a: Axis, s: Scale) => {
     const y = a.y(secOf(marks, n.beat));
     return {

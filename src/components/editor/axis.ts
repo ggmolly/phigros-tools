@@ -3,7 +3,7 @@ import { ACCENT, type View } from "./context";
 
 /** where the playhead stays, from the top */
 const PLAYHEAD = 0.85;
-/** a tick's colour by the coarsest beat division it sits on */
+/** a tick's color by the coarsest beat division it sits on */
 const GRID: Record<number, string> = {
   1: "#fff",
   2: "#e2453c",

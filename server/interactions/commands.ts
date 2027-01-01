@@ -68,7 +68,7 @@ export const TREE = {
       pick("theme", THEMES),
       found("background"),
       pick("badge", BADGES),
-      pick("badge_colour", BADGE_COLOURS),
+      pick("badge_color", BADGE_COLOURS),
       pick("rank_scope", RANK_SCOPES),
       pick("rank_show", RANK_SHOWS),
       flag("analysis"),

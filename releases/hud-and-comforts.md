@@ -5,7 +5,7 @@ phigrospp: 0.3.0-beta.5
 # Restart a song without loading
 
 Restarting a song no longer goes through a loading screen: it starts again where you are. The HUD also counts your
-judgements under the combo.
+judgments under the combo.
 
 ![](cover.svg)
 

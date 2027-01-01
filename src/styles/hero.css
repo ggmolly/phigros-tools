@@ -97,7 +97,7 @@
   line-height: 1;
   letter-spacing: 0.02em;
 }
-/* Challenge Mode level in its tier colour, the game's badge beside the RKS. */
+/* Challenge Mode level in its tier color, the game's badge beside the RKS. */
 .challenge-badge {
   display: grid;
   place-items: center;

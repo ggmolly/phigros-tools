@@ -32,7 +32,7 @@
   font-weight: 600;
   line-height: 1.3125rem;
 }
-/* a level's colour, for whatever shows one: its chip, its filter, its card, its tab in the player */
+/* a level's color, for whatever shows one: its chip, its filter, its card, its tab in the player */
 .level-ez {
   --level: var(--ez);
 }
@@ -56,7 +56,7 @@
   --level: #fff;
   color: #000;
 }
-/* the official custom chapters: the old charts faded like an old photo, the removed songs greyed out, the April Fools
+/* the official custom chapters: the old charts faded like an old photo, the removed songs grayed out, the April Fools
    charts in party pink */
 .level-nostalgia {
   --level: #c9b48a;
@@ -149,7 +149,7 @@
   background: rgb(255 255 255 / 0.22);
 }
 
-/* The modifiers a score was played with: a plate each in its kind's colour, the glyph cut dark into it. */
+/* The modifiers a score was played with: a plate each in its kind's color, the glyph cut dark into it. */
 .modifiers {
   display: inline-flex;
   gap: 0.1875rem;

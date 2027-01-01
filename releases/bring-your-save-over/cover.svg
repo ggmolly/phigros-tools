@@ -32,7 +32,7 @@
 <text x="263.5" y="626.0" font-size="40" font-weight="400" fill="#fff" text-anchor="start" >Timing bar</text>
 <text x="261.5" y="662.0" font-size="25" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">How early or late each of your taps is</text>
 <polygon points="1124.5,592.0 1236.5,592.0 1225.5,636.0 1113.5,636.0" fill="#000" opacity=".55"/><polygon points="1180.5,592.0 1236.5,592.0 1225.5,636.0 1169.5,636.0" fill="#fff"/><polyline points="1135.5,615 1144.5,623 1159.5,606" fill="none" stroke="#fff" stroke-width="3"/>
-<text x="236.5" y="734.0" font-size="40" font-weight="400" fill="#fff" text-anchor="start" >Judgement counts</text>
+<text x="236.5" y="734.0" font-size="40" font-weight="400" fill="#fff" text-anchor="start" >Judgment counts</text>
 <text x="234.5" y="770.0" font-size="25" font-weight="400" fill="#fff" text-anchor="start" fill-opacity=".6">How many Perfect, Good, Bad and Miss</text>
 <polygon points="1097.5,700.0 1209.5,700.0 1198.5,744.0 1086.5,744.0" fill="#000" opacity=".55"/><polygon points="1097.5,700.0 1153.5,700.0 1142.5,744.0 1086.5,744.0" fill="#fff"/>
 </svg>

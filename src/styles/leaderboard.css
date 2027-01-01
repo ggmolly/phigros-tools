@@ -109,7 +109,7 @@ main > .seg {
   }
 }
 
-/* the first three players, the first in the middle and a step higher: slanted cards under their place's colour */
+/* the first three players, the first in the middle and a step higher: slanted cards under their place's color */
 .podium {
   display: grid;
   grid-template-columns: 1fr 1.12fr 1fr;

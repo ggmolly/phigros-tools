@@ -13,13 +13,13 @@ the most accuracy. Rooms also keep your place when your connection drops.
 
 ![](result.webp)
 
-Under the judgements, a strip now shows how early or late your hits were, their mean and your timing accuracy. It's on
+Under the judgments, a strip now shows how early or late your hits were, their mean and your timing accuracy. It's on
 every result screen, a replay's too, and the **Stats** button next to retry opens the rest:
 
 ![](stats.webp)
 
-- **Where notes were hit** places every note on the screen, in the colour of its judgement.
-- **Offsets** shows how early or late you hit, over the judgement windows of the play, Hard Rock's and Easy's
+- **Where notes were hit** places every note on the screen, in the color of its judgment.
+- **Offsets** shows how early or late you hit, over the judgment windows of the play, Hard Rock's and Easy's
   included.
 - Under them is the whole song: each hit at its time, a tick for each miss, and the 10 seconds that cost the most
   accuracy lit up.
@@ -28,11 +28,11 @@ every result screen, a replay's too, and the **Stats** button next to retry open
 - When your hits are 8 ms or more off on average, the page says how far to move the game's **Chart Offset**. On a fan
   chart, a button moves the offset of that chart alone.
 
-## Practise button on the result screen
+## Practice button on the result screen
 
 ![](practise.webp)
 
-- With the [Practice](/mods/ggmolly/phigrospp-practice) mod, the result screen has a **Practise** button. It starts the
+- With the [Practice](/mods/ggmolly/phigrospp-practice) mod, the result screen has a **Practice** button. It starts the
   song again on the 10 seconds that cost the most, paused and in a loop, with your mistakes on the timeline.
 - **Watch replay** opens the play you just made at once. An older replay prepares once, behind a bar that shows how far
   it is, and going back in it no longer moves its mistakes.
@@ -138,8 +138,8 @@ pictures. The Phigros++ tab has a **What's new** row too.
 - `ui.againButton` adds a button to the result screen that plays the same chart another way.
 - `{ "needs": "1.14.0" }` in `mod.json` says the oldest Phigros++ your mod works on. An older game keeps the version it
   has and tells the player why.
-- `phigrospp.replay.marks()` also gives the mistakes of the play going on or just ended, and `ui.colours` has the colours
-  of the judgements.
+- `phigrospp.replay.marks()` also gives the mistakes of the play going on or just ended, and `ui.colours` has the colors
+  of the judgments.
 - `ui.tappable` and `ui.clone` play the game's own sounds, and `ui.player` cuts a name to the width you give it.
 
 The [Mod API](/docs/mod-api) has the details of each.

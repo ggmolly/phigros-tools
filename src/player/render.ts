@@ -74,7 +74,7 @@ export interface Stage {
 // keeps our 0.3 in the box at Phira's usual dim of 0.6
 export const BACKGROUND = 0.75;
 
-/** the box a chart is drawn in on a W by H canvas, as Phira's play area (resource.rs): its shape, centred, no wider
+/** the box a chart is drawn in on a W by H canvas, as Phira's play area (resource.rs): its shape, centered, no wider
  * than the canvas unless forced */
 export function boxOf({ aspect = 16 / 9, forceAspect }: Chart, W: number, H: number) {
   const shape = forceAspect ? aspect : Math.min(aspect, W / H);
@@ -89,9 +89,9 @@ const NOTE_ART = {
   4: ["flick", "flick-hl"],
 } as Record<number, readonly [(typeof NOTES)[number], (typeof NOTES)[number]]>;
 
-// a replay's judgement, without one every note is drawn as hit on time
+// a replay's judgment, without one every note is drawn as hit on time
 export interface Play {
-  // hit: when it was hit (a hold's head, even when dropped later), end: when its judgement came
+  // hit: when it was hit (a hold's head, even when dropped later), end: when its judgment came
   judged: Map<Note, { judgement: Judgement; hit?: number; end: number }>;
   state: (t: number) => {
     combo: number;
@@ -168,7 +168,7 @@ function pose(line: Line, t: number, W: number, H: number, x0: number, y0: numbe
   return { ...at, x: at.x * W + x0, y: at.y * H + y0 };
 }
 
-// how a drawn line shows at `at`, its line's ticks: its alpha, its colour when the chart gives one, and its size
+// how a drawn line shows at `at`, its line's ticks: its alpha, its color when the chart gives one, and its size
 const rgb = new Float64Array(3);
 function look(drawn: Drawn, at: number) {
   if (drawn.color) tracks.valuesAt(drawn.color, at, rgb);
@@ -189,7 +189,7 @@ function frameAt({ delays, total }: Frames, p: number) {
 }
 
 // Phira's brush, by its drawn line: a canvas as large as the player's, where it stamps a disc of its radius in the
-// line's colour each frame it's above 0, at the line's alpha times 2.55. a radius of 0 or below wipes it
+// line's color each frame it's above 0, at the line's alpha times 2.55. a radius of 0 or below wipes it
 const trails = new WeakMap<Drawn, { canvas: HTMLCanvasElement; at: number; painted: boolean }>();
 
 function brush(
@@ -467,7 +467,7 @@ function drawHit(
   }
 }
 
-// a sprite times a note's colour, made once per colour: a canvas has no vertex colour
+// a sprite times a note's color, made once per color: a canvas has no vertex color
 const tinted = new Map<string, HTMLCanvasElement>();
 function sprite(art: Art, name: keyof Art, tint?: number[]): Texture {
   if (!tint) return art[name];
@@ -489,7 +489,7 @@ function sprite(art: Art, name: keyof Art, tint?: number[]): Texture {
   return made;
 }
 
-// a note drawn after glow() casts its shape blurred in the mark's colour, drawn twice to be as strong as the game's
+// a note drawn after glow() casts its shape blurred in the mark's color, drawn twice to be as strong as the game's
 function glow(ctx: CanvasRenderingContext2D, mark: string, k: number) {
   ctx.shadowColor = mark;
   ctx.shadowBlur = GLOW * k;
@@ -509,7 +509,7 @@ export function drawScene(
   H: number,
   play?: Play,
   stage?: Stage,
-  // notes a replay doesn't hit perfect are drawn in their judgement's colour from the start
+  // notes a replay doesn't hit perfect are drawn in their judgment's color from the start
   marked = false,
 ) {
   const x0 = stage?.x ?? 0;
@@ -771,7 +771,7 @@ export function drawHud(
   const px = H / 1080;
   const right = W / px;
   const state = play?.state(t);
-  // a part of the HUD a line stands for moves, turns, scales and fades with it, and takes its colour but the bar
+  // a part of the HUD a line stands for moves, turns, scales and fades with it, and takes its color but the bar
   const part = (name: UiPart, [l, top, r, bottom]: Box, draw: () => void) => {
     const line = chart.ui![name]!;
     const at = linePose(line, t);

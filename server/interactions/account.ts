@@ -12,7 +12,7 @@ const SETTINGS = {
   theme: "theme",
   background: "background",
   badge: "badge",
-  badge_colour: "badgeColour",
+  badge_color: "badgeColour",
   rank_scope: "rankScope",
   rank_show: "rankShow",
   analysis: "analysis",

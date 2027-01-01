@@ -179,7 +179,7 @@ export function Tracks() {
         const jumps = new Path2D();
         const picked = new Path2D();
         if (track === "color" || track === "text") {
-          // a colour as its gradient, a text as its words, at the event's start
+          // a color as its gradient, a text as its words, at the event's start
           for (const e of events) {
             const top = atY(e.end);
             const bottom = atY(e.start);

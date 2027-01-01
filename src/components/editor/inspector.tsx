@@ -107,7 +107,7 @@ export function Field({
   );
 }
 
-/** a labelled switch, committed at once */
+/** a labeled switch, committed at once */
 export function Toggle({
   label,
   checked,
@@ -130,7 +130,7 @@ export function Toggle({
   );
 }
 
-/** a labelled select, committed at once */
+/** a labeled select, committed at once */
 export function Choice({
   label,
   value,
@@ -161,7 +161,7 @@ export function Choice({
   );
 }
 
-/** a colour, previewed while picked and committed once the picker closes */
+/** a color, previewed while picked and committed once the picker closes */
 export function Colour({
   label,
   value,
@@ -446,7 +446,7 @@ function Events({ events }: { events: { e: Ev; track: Track }[] }) {
   );
 }
 
-// the favourite eases first, every other one in a disclosure, the curve of the selection with its crop and, for a
+// the favorite eases first, every other one in a disclosure, the curve of the selection with its crop and, for a
 // bezier, its two handles to drag
 function Eases({ events }: { events: Ev[] }) {
   const t = useEditorT();

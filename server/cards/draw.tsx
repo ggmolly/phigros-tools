@@ -93,10 +93,10 @@ const fade = (colour: string) => {
   }).join(", ");
 };
 
-// same colours and layout as the page's `.backdrop`
+// same colors and layout as the page's `.backdrop`
 function fog(palette: string[]): Style {
   const base = rgb(palette[4]!).map((value) => Math.round(value * 0.72));
-  // css paints the first gradient on top: the centre, then edges, then corners
+  // css paints the first gradient on top: the center, then edges, then corners
   const glows = [4, 1, 7, 3, 5, 0, 2, 6, 8].map((index) => {
     const [x, y, rx, ry] = FOG_LAYOUT[index]!;
     return `radial-gradient(${rx * 100}% ${ry * 100}% at ${x * 100}% ${y * 100}%, ${fade(palette[index]!)})`;
@@ -158,7 +158,7 @@ function Header({ date }: { date: Date }) {
     <div style={{ ...row, height: 96 }}>
       <Para
         fill="#000"
-        // the slant hides the first 60px, so the brand is centred on what shows
+        // the slant hides the first 60px, so the brand is centered on what shows
         style={{
           width: 360,
           height: "100%",
@@ -311,7 +311,7 @@ export function Ribbon({
   size?: number;
   struck?: boolean;
 }) {
-  const slant = (RIBBON * TAN) / 2; // how far the top and bottom edges sit off the centre line
+  const slant = (RIBBON * TAN) / 2; // how far the top and bottom edges sit off the center line
   return (
     <Para fill="#000" style={{ width, height: RIBBON }}>
       {avatar && (
@@ -443,7 +443,7 @@ export function Level({
   );
 }
 
-// the game's Challenge Mode badge: the level on its tier's colour, as the site's .challenge-badge
+// the game's Challenge Mode badge: the level on its tier's color, as the site's .challenge-badge
 const TIERS: Record<string, [fill: string, ink: string]> = {
   White: ["#fff", "#000"],
   Green: [LEVEL_COLORS.EZ!, "#fff"],

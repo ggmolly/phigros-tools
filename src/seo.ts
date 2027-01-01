@@ -110,7 +110,7 @@ interface PageMeta {
 }
 
 // child routes' tags replace the root's by name, so each page passes all of them. og:title has no site name,
-// previews already show og:site_name. the default theme colour is bright enough for a Discord embed's stripe
+// previews already show og:site_name. the default theme color is bright enough for a Discord embed's stripe
 export function pageMeta({
   title,
   description,

@@ -254,7 +254,7 @@ function GalleryInfo({ song }: { song: Song }) {
   );
 }
 
-// up to `limit` songs of `songs` matching, starting after `song` so neighbouring pages link to different songs
+// up to `limit` songs of `songs` matching, starting after `song` so neighboring pages link to different songs
 export function related(song: Song, songs: Song[], match: (other: Song) => boolean, limit = 8) {
   const start = songs.indexOf(song);
   return [...songs.slice(start + 1), ...songs.slice(0, start)].filter(match).slice(0, limit);

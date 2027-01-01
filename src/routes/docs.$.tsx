@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound, useLoaderData } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect, useLoaderData } from "@tanstack/react-router";
 import { Arrow } from "../components/arrow";
 import { SiteHeader } from "../components/chrome";
 import { DocsNav } from "../components/docs";
@@ -7,6 +7,9 @@ import { docsHead, getDoc } from "../docs";
 
 export const Route = createFileRoute("/docs/$")({
   loader: async ({ params }) => {
+    // the page's address before its name was spelled as the rest of the site
+    if (params._splat === "favourites")
+      throw redirect({ to: "/docs/$", params: { _splat: "favorites" }, statusCode: 301 });
     const page = await getDoc({ data: params._splat ?? "" });
     if (!page) throw notFound();
     return page;

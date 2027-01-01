@@ -1,5 +1,5 @@
-/* ---------- Fog backdrop: the selected song's cover colours, blurred like the game's menus ---------- */
-/* Nine registered colours (a 3×3 grid, see src/palettes.ts) so switching songs crossfades smoothly. The
+/* ---------- Fog backdrop: the selected song's cover colors, blurred like the game's menus ---------- */
+/* Nine registered colors (a 3×3 grid, see src/palettes.ts) so switching songs crossfades smoothly. The
  * real default is Spasmodic's palette, set inline on <html> (DEFAULT_PALETTE); these initial
  * values are only the fallback the syntax requires. */
 @property --fog-0 {

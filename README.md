@@ -28,7 +28,7 @@
 
 - **[Profiles](https://phigros.tools)** show the save Phigros++ syncs: RKS, the Best 27 + 3 with an accuracy simulator, every record.
 - **[Leaderboards](https://phigros.tools/leaderboard)** rank players by RKS and every chart by its plays, with replays judged again on the server.
-- **Replays** play back in the browser with the player's fingers and their real judgements.
+- **Replays** play back in the browser with the player's fingers and their real judgments.
 - **[Charts](https://phigros.tools/charts)** lists every chart with its constant and stats, each playable in the browser.
 - **[Fan charts](https://phigros.tools/leaderboard?fan=true)** from PhiZone and Phira get leaderboards of their own.
 - **[Rooms](https://phigros.tools/rooms)** shows the multiplayer rooms of Phigros++ live, with every match played.

@@ -153,7 +153,7 @@ function ReplayCard({ info, avatar }: { info: ReplayInfo; avatar?: string }) {
   );
 }
 
-// left to right: the place, the height and the colour of `.podium` in leaderboard.css
+// left to right: the place, the height and the color of `.podium` in leaderboard.css
 const PODIUM = [
   [1, 190, "#d3dbe6"],
   [0, 220, "#f5f25b"],

@@ -184,12 +184,12 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T | null
   return response.ok ? response.json() : null;
 }
 
-// a song's cover colour (scripts/build-accents.ts), the stripe of its link previews like on the chart pages
+// a song's cover color (scripts/build-accents.ts), the stripe of its link previews like on the chart pages
 const accentOf = (song: string | undefined): string | undefined => song && game().accents![song];
 
 export const profilePath = (id: string) => `/api/players/${encodeURIComponent(id)}`;
 
-// red while banned, else coloured by their illustration, else by their top chart
+// red while banned, else colored by their illustration, else by their top chart
 export const getProfile = createServerFn({ method: "GET" })
   .validator((id: string) => id)
   .handler(async ({ data: id }) => {

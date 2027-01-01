@@ -38,7 +38,7 @@ export const getSongDetails = createServerFn({ method: "GET" })
     const id = canonicalSongId(songId);
     return {
       stats: game().chartStats![id] ?? null,
-      themeColor: game().accents![id], // the cover's dominant colour, see scripts/build-accents.ts
+      themeColor: game().accents![id], // the cover's dominant color, see scripts/build-accents.ts
     };
   });
 

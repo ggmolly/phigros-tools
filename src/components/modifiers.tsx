@@ -13,7 +13,7 @@ export const MOD_PATHS: Record<ModId, string> = {
   PF: "M6 12a6 6 0 1 0 12 0a6 6 0 1 0-12 0M12 3v18",
   RD: "M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3",
 };
-// osu!'s colours for easier, harder and neutral
+// osu!'s colors for easier, harder and neutral
 export const MOD_COLORS = ["#b2ff66", "#ff6666", "#8c66ff"];
 
 export const multiplierLabel = (mods: number) => `×${multiplierOf(mods).toFixed(2)}`;

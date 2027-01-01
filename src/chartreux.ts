@@ -52,7 +52,7 @@ export const TABS: Record<string, string[]> = {
   Training: ["gradient", "learning rate", "speed", "loss gained with another song"],
 };
 
-// the game's note colours come first: tap, flick, then drag
+// the game's note colors come first: tap, flick, then drag
 export const INKS = [
   "#3ecbff",
   "#ff5f81",

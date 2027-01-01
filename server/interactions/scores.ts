@@ -469,7 +469,7 @@ export const SCORES: Answers<
               : songCover(catalogSong(play.song)!, "full"),
         };
       });
-      // every play counts towards the sources, not only those shown
+      // every play counts toward the sources, not only those shown
       const sources = new Map<string, number>([[t.card.official, 0]]);
       paid.forEach((play, place) => {
         const source = tagOfPlay(play);

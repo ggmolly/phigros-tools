@@ -8,7 +8,7 @@ import { db } from "./db";
 import { announce } from "./queue";
 import * as t from "./schema";
 
-// requests and changes: see the wiki's Favourites.md. a song the site doesn't know yet (a newer game)
+// requests and changes: see the wiki's Favorites.md. a song the site doesn't know yet (a newer game)
 // is kept all the same, the site just doesn't show it
 
 const MAX = 1000; // more than the game has songs
@@ -59,14 +59,14 @@ export async function change(event: H3Event) {
       .select({ count: sql<number>`count(*)::int` })
       .from(t.favourites)
       .where(eq(t.favourites.player, key));
-    if (count > MAX) throw HTTPError.status(400, "Too many favourites");
+    if (count > MAX) throw HTTPError.status(400, "Too many favorites");
   });
   // the player's page shows them too
   await Promise.all([announce(topics.favourites(found.id)), announce(topics.player(found.id))]);
   return favourites(key);
 }
 
-// { hidden } in: hidden favourites show neither on the player's page nor with the bot
+// { hidden } in: hidden favorites show neither on the player's page nor with the bot
 export async function hide(event: H3Event) {
   const { key, body, found } = await signedPlayer(event);
   const { hidden } = signedJson(v.object({ hidden: v.boolean() }), body);

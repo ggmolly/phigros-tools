@@ -164,7 +164,7 @@ Mods you installed before stay installed, with their settings.
 - Two mods with the same name, from different authors, no longer share their settings. Yours are carried over.
 - A mod's setting that can't be shown is left out, and the others still show.
 - When one of Phigros++'s own parts has failed 10 times, it tries again after 5 seconds instead of staying off.
-- Cancelling or finishing a download closes its own dialog, never another one opened over it.
+- Canceling or finishing a download closes its own dialog, never another one opened over it.
 - A custom song with a very short id no longer keeps some of the game's own songs from being saved, and one named with
   the id of a game's song no longer hides it.
 - Lua files left in `phigros++/core/`, or replacing one of Phigros++'s own mods, no longer run on players' devices:

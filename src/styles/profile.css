@@ -13,7 +13,7 @@
   filter: brightness(0.4);
   mask-image: linear-gradient(to bottom, #000 30%, transparent);
 }
-/* a banned player's page: the ban's reason above, their card greyed out and their name struck */
+/* a banned player's page: the ban's reason above, their card grayed out and their name struck */
 .punished-banner {
   display: flex;
   flex-wrap: wrap;

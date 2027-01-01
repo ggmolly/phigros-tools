@@ -1,5 +1,5 @@
 /* ---------- Roadmap ---------- */
-/* a stage wears one colour wherever it shows: its chip, its slab, its step. the game's own inks, a bug's New in red */
+/* a stage wears one color wherever it shows: its chip, its slab, its step. the game's own inks, a bug's New in red */
 .stage-new {
   --stage: rgb(255 255 255 / 0.16);
   --stage-ink: #fff;

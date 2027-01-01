@@ -47,7 +47,7 @@ const OFFSET_STEP = 5;
 const JUMP_LEAD = 1;
 /** a phone held sideways, which has room for the chart alone */
 const SIDEWAYS = "(orientation: landscape) and (max-height: 30em)";
-// seconds behind a live play's frames: drawn MARGIN behind so notes in their judgement windows don't fade as missed,
+// seconds behind a live play's frames: drawn MARGIN behind so notes in their judgment windows don't fade as missed,
 // started DELAY behind, and waits RESUME once they're late
 const LIVE_MARGIN = 0.3;
 const LIVE_DELAY = 2;

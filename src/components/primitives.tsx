@@ -164,7 +164,7 @@ export function Stat({
 
 const CHALLENGE_COLOURS = ["White", "Green", "Blue", "Red", "Gold", "Rainbow"] as const;
 
-// saves store the colour as hundreds and the level as the rest (548 is Rainbow 48)
+// saves store the color as hundreds and the level as the rest (548 is Rainbow 48)
 export function challengeRank(value: number) {
   const colour = CHALLENGE_COLOURS[Math.floor(value / 100)];
   const level = value % 100;

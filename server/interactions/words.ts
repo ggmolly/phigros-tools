@@ -46,9 +46,9 @@ export const WORDS = {
     page: "The page",
     forget: "Also forget your settings",
     theme: "The look of your cards",
-    background: "The song whose colours your cards take",
+    background: "The song whose colors your cards take",
     badge: "What each chart of /b30 is compared with",
-    badge_colour: "The colour of that comparison",
+    badge_color: "The color of that comparison",
     rank_scope: "Rank among everyone, players of your RKS, or both",
     rank_show: "Show the rank as a place or a percentage",
     analysis: "Show the spread of your best charts",
@@ -92,8 +92,8 @@ export const WORDS = {
     noRooms: "No room is open right now.",
     noReplay: "No verified replay yet. Phigros++ records every play.",
     noPlays: "Nothing to show yet.",
-    noFavourites: "No favourite yet: the star on a song's cover in Phigros++ adds one.",
-    hiddenFavourites: "This player keeps their favourites to themselves.",
+    noFavourites: "No favorite yet: the star on a song's cover in Phigros++ adds one.",
+    hiddenFavourites: "This player keeps their favorites to themselves.",
     serverOnly: "Use this in a server.",
     noTips: "No tip yet.",
     help: "[phigros.tools](<https://phigros.tools>) on Discord: your Phigros scores, replays and rankings, kept by Phigros++.\n/link ties your profile to Discord, then /b30, /profile, /suggest and /heatmap are about you. Every command also takes a player's name.",
@@ -174,7 +174,7 @@ export const WORDS = {
     wins: "Wins",
     recent: "Recent plays",
     topPlays: "Top plays",
-    favourites: "Favourites",
+    favourites: "Favorites",
     favouriteCount: (shown: number, total: number) =>
       shown < total
         ? `The last ${shown} starred of ${total}`

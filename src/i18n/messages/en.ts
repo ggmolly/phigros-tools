@@ -244,13 +244,13 @@ export const en = {
       "Phigros players ranked by RKS and by points, and the best plays on each chart, from players who sync their plays with Phigros++.",
   },
   favourites: {
-    star: "Favourite",
-    starred: "Favourited",
-    filter: "Favourites",
-    empty: "No favourite yet. Star a song on its page here, or on the song list in Phigros++.",
+    star: "Favorite",
+    starred: "Favorited",
+    filter: "Favorites",
+    empty: "No favorite yet. Star a song on its page here, or on the song list in Phigros++.",
     show: "Show on my profile",
-    all: "All favourites",
-    title: (tag: string) => `${tag}'s favourites`,
+    all: "All favorites",
+    title: (tag: string) => `${tag}'s favorites`,
   },
   friends: {
     add: "Add a friend",
@@ -351,7 +351,7 @@ export const en = {
       running: "Running",
       paused: "Paused",
       done: "Over",
-      cancelled: "Cancelled",
+      cancelled: "Canceled",
     },
     bracket: "Bracket",
     final: "Final",
@@ -480,7 +480,7 @@ export const en = {
       notesPerLine:
         "Average notes per judge line: low means choreography is spread across many lines, high means it's concentrated on a few.",
       scrollSpeed:
-        "How fast notes fall towards the judge line, as a multiplier. Higher means less reaction time.",
+        "How fast notes fall toward the judge line, as a multiplier. Higher means less reaction time.",
       speedChanges: "How many times the scroll speed changes during the chart.",
       judgeLines:
         "The independent moving/rotating lines the chart's notes are attached to. More lines usually means more visual choreography.",
@@ -523,7 +523,7 @@ export const en = {
     speed: "Speed",
     musicVolume: "Music Volume",
     hitsound: "Hitsound",
-    judgements: "Judgement colours",
+    judgements: "Judgment colors",
     offset: "Offset",
     earlier: "Notes earlier",
     later: "Notes later",

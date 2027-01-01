@@ -56,18 +56,18 @@ they did it.
 
 ![](friend-room.webp)
 
-## Favourites and two new mods
+## Favorites and two new mods
 
 ![](favourites-star.webp)
 
-- On the song list, a small star sits at the top right of the cover. Tapping it adds the song to your favourites, or
-  takes it away, and a toast says which. A song is one favourite whatever its level.
-- **Favourites**, in the song list's bar left of **Random**, opens a page with your starred songs, the last one
+- On the song list, a small star sits at the top right of the cover. Tapping it adds the song to your favorites, or
+  takes it away, and a toast says which. A song is one favorite whatever its level.
+- **Favorites**, in the song list's bar left of **Random**, opens a page with your starred songs, the last one
   starred first. Picking one shows its levels and your record on each. Tapping a level picks it, and **Play** starts
   it from any chapter, with the modifiers you picked on the song list.
-- Your favourites belong to your profile, so they're the same on every device signed in to it. A star given while
+- Your favorites belong to your profile, so they're the same on every device signed in to it. A star given while
   phigros.tools can't be reached is kept and sent the next time the song list opens.
-- On phigros.tools, a chart's page has a star too, and the [chart list](/charts) a **Favourites** switch that keeps
+- On phigros.tools, a chart's page has a star too, and the [chart list](/charts) a **Favorites** switch that keeps
   only your starred songs.
 - Songs of custom chapters and of PhiZone have no star.
 

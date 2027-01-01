@@ -60,7 +60,7 @@
   transform: skewX(var(--skew));
 }
 
-/* links to a page's neighbours, at the end of its heading */
+/* links to a page's neighbors, at the end of its heading */
 .page-links {
   display: flex;
   flex-wrap: wrap;

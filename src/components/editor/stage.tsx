@@ -77,7 +77,7 @@ export function Stage({
         ctx.setTransform(pose.cos, pose.sin, -pose.sin, pose.cos, x, y);
         ctx.fillStyle = ACCENT;
         ctx.globalAlpha = 0.6;
-        // above and below the line, which keeps its own colour or image
+        // above and below the line, which keeps its own color or image
         ctx.fillRect(-W * 3, -5 * dpr, W * 6, dpr);
         ctx.fillRect(-W * 3, 4 * dpr, W * 6, dpr);
         ctx.globalAlpha = 1;

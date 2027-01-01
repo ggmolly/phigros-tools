@@ -188,7 +188,7 @@ type Top = Pick<PlayerProfile["top"][number], "song" | "level" | "score" | "accu
 const BAND = 132;
 const BANNED_RED = "#e5484d"; // BANNED of src/punishments.ts
 
-// drawn in colour over a banned player's grey card, where its footer was
+// drawn in color over a banned player's gray card, where its footer was
 function BannedBand({ ban, width }: { ban: Ban; width: number }) {
   const until = permanent(ban)
     ? "Permanently"
@@ -242,7 +242,7 @@ export const renderPlayerCard = (profile: PlayerProfile) =>
     today(),
   );
 
-// a banned player's is grey with their name struck, as their page, under a band saying so
+// a banned player's is gray with their name struck, as their page, under a band saying so
 const playerCard = cached(
   async (player: PlayerName, background: string, top: Top[], ban: Ban | null, _day: string) => {
     const songs = songsOf(top);

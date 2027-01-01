@@ -164,6 +164,6 @@ export function fit(canvas: HTMLCanvasElement | null) {
   return { ctx, W, H, dpr };
 }
 
-/** a colour 0xRRGGBB as #rrggbb, and back */
+/** a color 0xRRGGBB as #rrggbb, and back */
 export const hex = (c: number) => `#${c.toString(16).padStart(6, "0")}`;
 export const colourOf = (text: string) => Number.parseInt(text.slice(1), 16);

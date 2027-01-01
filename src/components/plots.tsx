@@ -6,7 +6,7 @@ import { type CSSProperties, type ReactNode, useState } from "react";
 type Series = { name: string; values: number[]; ink?: string };
 export type Part = { name: string; value: number; ink?: string };
 
-// checked together on the dark panels for colour blind readers
+// checked together on the dark panels for color blind readers
 const INKS = ["#fff", "#4aa3e6", "#c4951a", "#e5649f", "#9478ee", "#3fae64"];
 const inkOf = (of: { ink?: string }, at: number) => of.ink ?? INKS[at % INKS.length]!;
 const share = (value: number, high: number) => ({ "--share": value / high }) as CSSProperties;
