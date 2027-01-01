@@ -393,9 +393,9 @@
    "anchor": "view"
   },
   {
-   "name": "View.show(screen)",
+   "name": "View.show(screen, still?)",
    "page": "mod-api/screens",
-   "anchor": "view-show-screen"
+   "anchor": "view-show-screen-still"
   },
   {
    "name": "View.hide()",
@@ -486,6 +486,36 @@
    "name": "ui.slide(start, seconds?)",
    "page": "mod-api/screens",
    "anchor": "ui-slide-start-seconds"
+  },
+  {
+   "name": "Pose",
+   "page": "mod-api/screens",
+   "anchor": "pose"
+  },
+  {
+   "name": "AnimateOptions",
+   "page": "mod-api/screens",
+   "anchor": "animateoptions"
+  },
+  {
+   "name": "ui.animate(piece, options)",
+   "page": "mod-api/screens",
+   "anchor": "ui-animate-piece-options"
+  },
+  {
+   "name": "SparksOptions",
+   "page": "mod-api/screens",
+   "anchor": "sparksoptions"
+  },
+  {
+   "name": "ui.sparks(parent, pos, options?)",
+   "page": "mod-api/screens",
+   "anchor": "ui-sparks-parent-pos-options"
+  },
+  {
+   "name": "ui.sound(name)",
+   "page": "mod-api/screens",
+   "anchor": "ui-sound-name"
   },
   {
    "name": "ui.icon(name)",
@@ -756,6 +786,16 @@
    "name": "ui.segments(parent, name, font, pos, size, options)",
    "page": "mod-api/screens",
    "anchor": "ui-segments-parent-name-font-pos-size-options"
+  },
+  {
+   "name": "MomentOptions",
+   "page": "mod-api/screens",
+   "anchor": "momentoptions"
+  },
+  {
+   "name": "ui.moment(parent, name, font, pos, width, options)",
+   "page": "mod-api/screens",
+   "anchor": "ui-moment-parent-name-font-pos-width-options"
   },
   {
    "name": "phigrospp.texture(bytes)",
@@ -6755,7 +6795,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Once both are ready a coin says who goes first. In a match of 3 the first player picks a chart, the second picks one then bans one, the first bans one, and the chart left is the decider. In a match of 5 the picks go first, second, second, first before the two bans. A turn lasts 30 seconds, then a chart is taken at random."
+       "text": "Once both are ready a coin is tossed on everyone's screen for 5 seconds, and says who goes first. In a match of 3 the first player picks a chart, the second picks one then bans one, the first bans one, and the chart left is the decider. In a match of 5 the picks go first, second, second, first before the two bans. A turn lasts 30 seconds, then a chart is taken at random."
       }
      ]
     },
@@ -6763,7 +6803,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The songs picked are played in that order, both players at the same time after a 3 seconds countdown. A song starts once both are ready, or after a minute. The highest total accuracy over the songs wins, counted from the notes, then the highest total score, then up to 2 more songs as a tiebreak, then it's a draw. \"Rematch\" draws other songs."
+       "text": "The songs picked are played in that order, both players at the same time after a 3 seconds countdown. A song starts once both are ready, or after a minute. The highest total accuracy over the songs wins, counted from the notes, then the highest total score, then up to 2 more songs as a tiebreak, then it's a draw. The room then adds the songs up one by one to the winner ("
+      },
+      {
+       "code": true,
+       "text": "mods/multiplayer/stage.lua"
+      },
+      {
+       "text": ", a tap skips it as it does the coin). \"Rematch\" draws other songs."
       }
      ]
     },
@@ -6810,7 +6857,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Spectate, next to Invite, turns a player into a spectator: their name shows grayed, they don't play the matches nor count among the 8 players, and they still chat. Tapping it again makes them a player, when a place is free. One who joins a room full of players joins it as a spectator. The host can spectate too, and still starts the matches."
+       "text": "Spectate, next to Invite, turns a player into a spectator: their name shows grayed, they don't play the matches nor count among the 8 players, and they still chat. Tapping it again makes them a player, when a place is free. One who joins a room full of players joins it as a spectator. The host can spectate too, and still starts the matches. A room takes 8 spectators in the game, and 64 when it's of a "
+      },
+      {
+       "link": "https://docs.phigros.tools/tournaments",
+       "text": "Tournaments"
+      },
+      {
+       "text": " bracket: everyone sees the first 5 there and how many more watch."
       }
      ]
     },
@@ -6840,7 +6894,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Anyone can watch a room from its page on phigros.tools without signing in, with its password when it has one: the page then shows the room as its players see it (not its chat), and the play of the player picked under the chart player, judged as it comes by the same judge as uploaded replays. The players only see how many watch. A room takes one password a second, so it can't be guessed by trying them all."
+       "text": "Anyone can watch a room from its page on phigros.tools without signing in, with its password when it has one: the page then shows the room as its players see it (not its chat), and the play of the player picked under the chart player, judged as it comes by the same judge as uploaded replays. The players only see how many watch, 512 at most. A room takes one password a second, so it can't be guessed by trying them all."
       }
      ]
     },
@@ -7613,11 +7667,18 @@
          "text": "why"
         },
         {
-         "text": ", and the tournament's match it's for ("
+         "text": ", the tournament's match it's for ("
         },
         {
          "code": true,
          "text": "bracket"
+        },
+        {
+         "text": "), and the ms the coin still shows for ("
+        },
+        {
+         "code": true,
+         "text": "flip"
         },
         {
          "text": ")"
@@ -7657,7 +7718,14 @@
          "text": "player"
         },
         {
-         "text": " id and their "
+         "text": " id, their "
+        },
+        {
+         "code": true,
+         "text": "name"
+        },
+        {
+         "text": " and "
         },
         {
          "code": true,
@@ -7744,6 +7812,13 @@
         },
         {
          "text": " (it's full), "
+        },
+        {
+         "code": true,
+         "text": "held"
+        },
+        {
+         "text": " (the tournament's match was put off), "
         },
         {
          "code": true,
@@ -7876,7 +7951,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round (the semifinals and the final start at 5 songs). A player hosts one tournament at a time, and may play in it."
+       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round (the semifinals and the final start at 5 songs). A round may also have a time, before which its matches don't open. A player hosts one tournament at a time, and may play in it."
       }
      ]
     },
@@ -7912,6 +7987,14 @@
      ]
     },
     {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "They move a match to another time by tapping it, or a whole round by tapping its name in the bracket. Pause, in Manage, opens no match until Resume. Both only touch the matches whose songs aren't drawn: one already open closes, its players are told it was put off, and it opens again later. Those being played go on. Everyone reads the times in their own time zone."
+      }
+     ]
+    },
+    {
      "kind": "heading",
      "level": 2,
      "spans": [
@@ -7924,7 +8007,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A match opens as soon as both its players are known, in a room only they play in and anyone watches. Both get a toast in the game that joins it, and the tournament's page has \"Join your match\". Songs are drawn once both are ready, or a minute after both came. The match goes to the player who came when the other doesn't in time, and to nobody when neither does. When the two share too few songs in the round's range, it widens by 0.1 at each end until they share enough, and a match level to the last note is played again. \"Give up\" leaves the match to the opponent."
+       "text": "A match opens as soon as both its players are known, or at its time when it has one, in a room only they play in and anyone watches. Both get a toast in the game that joins it, and the tournament's page has \"Join your match\". Songs are drawn once both are ready, or a minute after both came. The match goes to the player who came when the other doesn't in time, and to nobody when neither does. When the two share too few songs in the round's range, it widens by 0.1 at each end until they share enough, and a match level to the last note is played again. \"Give up\" leaves the match to the opponent."
       }
      ]
     },
@@ -8049,11 +8132,21 @@
          "text": "range"
         },
         {
-         "text": " and "
+         "text": ", "
         },
         {
          "code": true,
          "text": "songs"
+        },
+        {
+         "text": " and the time they open "
+        },
+        {
+         "code": true,
+         "text": "at"
+        },
+        {
+         "text": " (in ms, left out for right away)"
         }
        ]
       ],
@@ -8073,7 +8166,21 @@
          "text": "next"
         },
         {
-         "text": "), and its "
+         "text": ", without a "
+        },
+        {
+         "code": true,
+         "text": "room"
+        },
+        {
+         "text": " until it opens, "
+        },
+        {
+         "code": true,
+         "text": "at"
+        },
+        {
+         "text": " a time), and its "
         },
         {
          "code": true,
@@ -8398,6 +8505,60 @@
          "text": " again"
         }
        ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "time"
+        }
+       ],
+       [
+        {
+         "text": "The host's and staff's: the matches of a "
+        },
+        {
+         "code": true,
+         "text": "round"
+        },
+        {
+         "text": ", or only the one of a "
+        },
+        {
+         "code": true,
+         "text": "slot"
+        },
+        {
+         "text": ", open "
+        },
+        {
+         "code": true,
+         "text": "at"
+        },
+        {
+         "text": " a time, or right away without it"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pause"
+        }
+       ],
+       [
+        {
+         "text": "The host's and staff's: whether no match opens ("
+        },
+        {
+         "code": true,
+         "text": "on"
+        },
+        {
+         "text": ")"
+        }
+       ]
       ]
      ]
     },
@@ -8473,6 +8634,13 @@
       {
        "code": true,
        "text": "state"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "began"
       },
       {
        "text": ", "
@@ -16453,7 +16621,7 @@
      "spans": [
       {
        "code": true,
-       "text": "View.show(screen)"
+       "text": "View.show(screen, still?)"
       }
      ]
     },
@@ -16461,7 +16629,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Slides a panel in, another one's out."
+       "text": "Slides a panel in, another one's out. With "
+      },
+      {
+       "code": true,
+       "text": "still"
+      },
+      {
+       "text": " nothing slides: the panel shown is emptied and drawn again as this one."
       }
      ]
     },
@@ -16497,6 +16672,21 @@
         {
          "code": true,
          "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "still?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
         }
        ],
        []
@@ -18403,6 +18593,664 @@
        "code": true,
        "text": "number"
       }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "Pose"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "How a piece is at one end of a move."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "x?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "units right of its place"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "y?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "units over its place"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "scale?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "1 is its size"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "angle?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "degrees it's turned by, to the left"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "alpha?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "from 0 to 1, what's in it fades with it"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "AnimateOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "from?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Pose"
+        }
+       ],
+       [
+        {
+         "text": "how it starts, to end as it is now: it's put there at once, even with a "
+        },
+        {
+         "code": true,
+         "text": "delay"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "to?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Pose"
+        }
+       ],
+       [
+        {
+         "text": "how it ends, from how it is once the "
+        },
+        {
+         "code": true,
+         "text": "delay"
+        },
+        {
+         "text": " is over"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seconds?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "0.4 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "delay?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "seconds before it starts"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "ease?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "\"out\"|\"in\"|\"both\"|\"back\"|\"linear\""
+        }
+       ],
+       [
+        {
+         "text": "slows down (when left out), speeds up, both, goes a little too far then comes back, or none"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "draw?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(f: number)"
+        }
+       ],
+       [
+        {
+         "text": "runs every frame of it with how far it went, from 0 to 1 (a little over with "
+        },
+        {
+         "code": true,
+         "text": "\"back\""
+        },
+        {
+         "text": ")"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "done?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun()"
+        }
+       ],
+       [
+        {
+         "text": "runs once it ended, not when the piece is destroyed before"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.animate(piece, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Moves, scales, turns or fades a piece: a graphic, or a transform ("
+      },
+      {
+       "code": true,
+       "text": "ui.group"
+      },
+      {
+       "text": "...) with all it holds. It scales and turns around its middle. What a pose leaves out stays as it is, and a piece takes several moves one after the other."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "for i, card in ipairs(cards) do -- they come in from the right, one after the other\n  ui.animate(card, { from = { x = 120, alpha = 0 }, delay = i * 0.06 })\nend\nui.animate(title, { to = { y = 40, alpha = 0 }, delay = 2, done = function() print(\"gone\") end })\nui.animate(total, { seconds = 1, draw = function(f) total.text = (\"%d\"):format(f * 1000000) end }) -- counts up",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "piece"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "AnimateOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "SparksOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "count?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "12 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "reach?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "how far they go, 300 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "seconds?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       [
+        {
+         "text": "how long they last, 0.5 when left out as the game's"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "colour?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Colour"
+        }
+       ],
+       [
+        {
+         "text": "a Perfect's when left out"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.sparks(parent, pos, options?)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Throws the squares a note hit Perfect does, from "
+      },
+      {
+       "code": true,
+       "text": "pos"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "ui.sparks(root, { 960, 540 }, { count = 30, reach = 900 })\nui.sound(\"hit\")",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number[]"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "SparksOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "RectTransform"
+      },
+      {
+       "text": " (group): what holds them, "
+      },
+      {
+       "code": true,
+       "text": "group:SetAsFirstSibling()"
+      },
+      {
+       "text": " puts them behind the rest"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.sound(name)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Plays a sound of the game: a button's, the one of leaving, a song going by in the list, or a note hit. None plays during a song."
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "\"tap\"|\"back\"|\"tick\"|\"hit\""
+        }
+       ],
+       []
+      ]
      ]
     },
     {
@@ -24785,6 +25633,258 @@
       },
       {
        "text": " (pick)"
+      }
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "MomentOptions"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Field"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "value?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "the time picked at first, in seconds as "
+        },
+        {
+         "code": true,
+         "text": "os.time"
+        },
+        {
+         "text": " gives it: the soonest when left out or gone"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "days?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "integer"
+        }
+       ],
+       [
+        {
+         "text": "how many days ahead it goes, 365 when left out"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "change"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "fun(time: integer)"
+        }
+       ],
+       [
+        {
+         "text": "gets the time as it changes, and at once the one picked at first"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "heading",
+     "level": 3,
+     "spans": [
+      {
+       "code": true,
+       "text": "ui.moment(parent, name, font, pos, width, options)"
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A calendar to pick a day and a time in, to the quarter of an hour, in the device's time zone and never in the past, in a screen or a popup's "
+      },
+      {
+       "code": true,
+       "text": "body"
+      },
+      {
+       "text": ". "
+      },
+      {
+       "code": true,
+       "text": "pos"
+      },
+      {
+       "text": " is its bottom left corner. Returns how high it is."
+      }
+     ]
+    },
+    {
+     "kind": "code",
+     "text": "local time\nlocal ok = ui.confirm({ title = \"When?\", yes = \"OK\", body = function(root, font, width)\n  return ui.moment(root, \"my-time\", font, { 0, 0 }, width, { change = function(value) time = value end })\nend })\nif ok then toast(os.date(\"See you on %d %b at %H:%M\", time)) end",
+     "lang": "lua"
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Parameter"
+        }
+       ],
+       [
+        {
+         "text": "Type"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "parent"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "name"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "font"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Unity"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "pos"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "Vector"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "width"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "number"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "options"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "MomentOptions"
+        }
+       ],
+       []
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Returns "
+      },
+      {
+       "code": true,
+       "text": "number"
+      },
+      {
+       "text": " (height)"
       }
      ]
     }
