@@ -520,6 +520,18 @@ function il2cpp(unity: Bytes, { segments }: Macho, metadata: Bytes) {
   };
 }
 
+// named in the sources as if they were hooked, never are: a stub each would take room others need. they're the Stats,
+// Resume and Color labels, a class typeof() takes, and android's own Process
+const NAMESAKES = new Set([
+  "Setting$$Stats",
+  "E7.Native.NativeSource$$Resume",
+  "UnityEngine.Transform$$.ctor",
+  "UnityEngine.EventSystems.StandaloneInputModule$$Process",
+  "UnityEngine.GL$$Color",
+  "UnityEngine.Color$$.ctor",
+  "UnityEngine.Color$$op_Implicit",
+]);
+
 const WORD = "\\p{L}\\p{N}_";
 // a coroutine or lambda class (Outer.<Start>d__4) counts as its outer class, which a pattern finds by that name alone
 const OUTER = new RegExp(`^(?:[${WORD}.]*\\.)?([${WORD}]+)\\.<`, "u");
@@ -541,7 +553,8 @@ function hooked(
     const known = outer
       ? names.has(outer[1])
       : !type.includes("<") && type.split(".").every((part) => names.has(part));
-    if (known && strings.has(name) && !found.has(at)) found.set(at, method);
+    if (known && strings.has(name) && !NAMESAKES.has(method) && !found.has(at))
+      found.set(at, method);
   }
   return { count, found: [...found].sort(([a], [b]) => a - b) };
 }
@@ -633,9 +646,16 @@ export async function hookable(ipa: Blob, packed: Bytes) {
   const entries = await directory(ipa);
   const file = (name: string) => read(ipa, entries.find((entry) => entry.name === name)!);
   const unity = await file(UNITY);
-  const { methods } = il2cpp(unity, macho(unity), await file(METADATA));
+  const binary = macho(unity);
+  loadLibrary(unity, binary);
+  const { methods } = il2cpp(unity, binary, await file(METADATA));
   const { found } = hooked(methods(), JSON.parse(text.decode(unpack(packed).files.get("hooks"))));
-  return found.map(([, name]) => name);
+  const { stubs, slots } = prepatch(unity, binary, found);
+  const room = stubs.reduce((sum, [, used, end]) => sum + Math.floor((end - used) / 24), 0);
+  return {
+    methods: found.map(([, name]) => name),
+    left: Math.min(room, Math.floor((slots[2] - slots[1]) / 8)),
+  };
 }
 
 // TapTap's sdk makes the urls it comes back with from "tt%@" and "tt%@://login...": they start with pp instead
