@@ -1478,11 +1478,6 @@
    "anchor": "phigrospp-app"
   },
   {
-   "name": "phigrospp.native",
-   "page": "mod-api/helpers",
-   "anchor": "phigrospp-native"
-  },
-  {
    "name": "phigrospp.game",
    "page": "mod-api/helpers",
    "anchor": "phigrospp-game"
@@ -4960,14 +4955,28 @@
        "text": "UnityFramework"
       },
       {
-       "text": " beforehand: every method the core and "
+       "text": " beforehand: every method of the game's own code ("
+      },
+      {
+       "code": true,
+       "text": "Assembly-CSharp.dll"
+      },
+      {
+       "text": ") and of Unity's UI, and those of the rest of Unity the core and "
       },
       {
        "code": true,
        "text": "mods/"
       },
       {
-       "text": " may hook (its name is a string or a table key in them, its class a name in them) jumps to a stub that runs Phigros++'s hook once it's set, the method itself until then. It finds the methods as Il2CppDumper does, from the game's "
+       "text": " may hook (its name is a string or a table key in them, its class a name in them), jumps to a stub that runs Phigros++'s hook once it's set, the method itself until then. The stubs are in a segment of their own ("
+      },
+      {
+       "code": true,
+       "text": "__PHIGROSPP"
+      },
+      {
+       "text": "), so there's room for all of them. It finds the methods as Il2CppDumper does, from the game's "
       },
       {
        "code": true,
@@ -4988,7 +4997,7 @@
        "text": "script.json"
       },
       {
-       "text": " does. A mod hooking another method needs it in "
+       "text": " does. A mod hooking another method of Unity needs it in "
       },
       {
        "code": true,
@@ -5260,7 +5269,7 @@
       },
       {
        "code": true,
-       "text": "phigros++ <native> <version> <platform>:<game>... hooks:<version>"
+       "text": "phigros++ <native> <version> <platform>:<game>... hooks:<version> patch:<platform>:<version>..."
       },
       {
        "text": " line followed by the size of its files and their raw deflate: every core file in load order, "
@@ -5316,26 +5325,6 @@
        [
         {
          "code": true,
-         "text": "phigrospp/NATIVE"
-        }
-       ],
-       [
-        {
-         "text": "Bumped when the native code ("
-        },
-        {
-         "code": true,
-         "text": "phigrospp/"
-        },
-        {
-         "text": "'s Zig and coo) changes anything the Lua sees: a bundle runs only on the native code it lists"
-        }
-       ]
-      ],
-      [
-       [
-        {
-         "code": true,
          "text": "phigrospp/GAMES"
         }
        ],
@@ -5363,23 +5352,30 @@
        [
         {
          "code": true,
-         "text": "phigrospp/HOOKS"
+         "text": "phigrospp/PATCH"
         }
        ],
        [
         {
-         "text": "The oldest release whose iOS patch hooks every method this one does: a release hooking a method no older patch can is that release itself ("
+         "text": "The oldest release a game may be patched with to run this one, "
         },
         {
          "code": true,
-         "text": "make release"
+         "text": "android:1.13.0"
         },
         {
-         "text": " checks it against that release's "
+         "text": " or "
         },
         {
          "code": true,
-         "text": "phigrospp.ios"
+         "text": "ios:1.13.0"
+        },
+        {
+         "text": " per line (see "
+        },
+        {
+         "link": "https://docs.phigros.tools/#patching-again",
+         "text": "Patching again"
         },
         {
          "text": ")"
@@ -5491,7 +5487,7 @@
        "text": "ggmolly/PhigrosPlusPlus"
       },
       {
-       "text": "), its bundle's first line. A newer bundle for this app and game is offered in a toast on the chapter screen, which waits on nobody: tapped, it opens a popup whose Update downloads the bundle under a progress bar, then the game reloads into it. A release that needs a newer app (another native, or a newer game) is offered the same way and opens the release page. Skip keeps that version out of the toasts, the Phigros++ tab still offers it. When the check fails, a row of that tab says so and tries again."
+       "text": "), its bundle's first line. A newer bundle for this app and game is offered in a toast on the chapter screen, which waits on nobody: tapped, it opens a popup whose Update downloads the bundle under a progress bar, then the game reloads into it. A release that needs a newer app (a newer patch, or a newer game) is offered the same way and opens the release page. Skip keeps that version out of the toasts, the Phigros++ tab still offers it. When the check fails, a row of that tab says so and tries again."
       }
      ]
     },
@@ -5565,7 +5561,7 @@
        "text": "phigros++/bundle"
       },
       {
-       "text": ", its Ed25519 signature first. The native side runs it only when the signature is the release key's, its native and game match the app's and it's newer than the one built in, else the built-in one runs. The signature protects the download: a tampered release file, a hijacked mirror or someone who can upload release files but has no key can't run code on players' devices. The Lua a developer sends ("
+       "text": ", its Ed25519 signature first. The native side runs it only when the signature is the release key's, it runs on the app's patch and game and it's newer than the one built in, else the built-in one runs. The signature protects the download: a tampered release file, a hijacked mirror or someone who can upload release files but has no key can't run code on players' devices. The Lua a developer sends ("
       },
       {
        "code": true,
@@ -5684,31 +5680,142 @@
      ]
     },
     {
+     "kind": "heading",
+     "level": 2,
+     "spans": [
+      {
+       "text": "Patching again"
+      }
+     ]
+    },
+    {
      "kind": "text",
      "spans": [
       {
-       "text": "On iOS, a game can only hook the methods its patch made room for (the names in the sources when it was patched). The version line ends with "
+       "text": "Patching the game again is the one update players do by hand, so a release asks for it only when it can't do without. A bundle runs on any app patched with the release "
       },
       {
        "code": true,
-       "text": "hooks:<version>"
+       "text": "phigrospp/PATCH"
       },
       {
-       "text": ", from "
+       "text": " names for its platform or a later one, whatever its native code: raising the line of one platform asks nothing of the other's players."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "A native function added since that release is optional: the Lua checks for it ("
       },
       {
        "code": true,
-       "text": "phigrospp/HOOKS"
+       "text": "if phigrospp.opened then"
       },
       {
-       "text": ": a game patched with an older release is sent to patch the game again on phigros.tools instead of downloading the bundle. One that downloads it anyway (its updater predates this) steps back to its built-in bundle before anything hooks ("
+       "text": ") and hides what needs it from the apps without it. "
       },
       {
        "code": true,
-       "text": "ios.lua"
+       "text": "make release"
       },
       {
-       "text": ")."
+       "text": " lists those functions."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "A line is raised to the version being released when the Lua can't run without a native change. Changes like this are best grouped in one release."
+      }
+     ]
+    },
+    {
+     "kind": "item",
+     "mark": "•",
+     "depth": 0,
+     "spans": [
+      {
+       "text": "On iOS, a game can only hook the methods its patch prepared: every one of the game's own code and of Unity's UI, and those of the rest of Unity the sources named (only these before 1.15.0). "
+      },
+      {
+       "code": true,
+       "text": "make release"
+      },
+      {
+       "text": " compares them with the "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.ios"
+      },
+      {
+       "text": " of the release "
+      },
+      {
+       "code": true,
+       "text": "PATCH"
+      },
+      {
+       "text": " names, and refuses a release hooking another one until the line is raised."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A new version of the game always means patching again."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Apps from before 1.15.0 don't know "
+      },
+      {
+       "code": true,
+       "text": "patch:"
+      },
+      {
+       "text": ". They take a bundle only when "
+      },
+      {
+       "code": true,
+       "text": "<native>"
+      },
+      {
+       "text": " is the number they were built with, 24 since 1.13.0, and on iOS when they're no older than "
+      },
+      {
+       "code": true,
+       "text": "hooks:"
+      },
+      {
+       "text": ". "
+      },
+      {
+       "code": true,
+       "text": "bundle.sh"
+      },
+      {
+       "text": " writes 24 as long as both lines of "
+      },
+      {
+       "code": true,
+       "text": "PATCH"
+      },
+      {
+       "text": " are 1.13.0, then a number made from the newest one, which sends those apps to the patch. The installers compare that number too, to offer an update."
       }
      ]
     },
@@ -37149,33 +37256,6 @@
      "spans": [
       {
        "text": "The Phigros++ the app came with."
-      }
-     ]
-    },
-    {
-     "kind": "heading",
-     "level": 3,
-     "spans": [
-      {
-       "code": true,
-       "text": "phigrospp.native"
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "code": true,
-       "text": "integer"
-      }
-     ]
-    },
-    {
-     "kind": "text",
-     "spans": [
-      {
-       "text": "The native version the app was built for."
       }
      ]
     },
