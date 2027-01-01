@@ -3,7 +3,6 @@
 @source "../dist";
 
 @theme {
-  --color-*: initial;
   --color-clear: transparent;
   --color-black: #000;
   --color-white: #fff;

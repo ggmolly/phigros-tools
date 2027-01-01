@@ -46,8 +46,8 @@ export function Carousel({
         open(drag.current.index + by);
       }}
       onDragStart={(event) => event.preventDefault()}
-      // letting go of a drag isn't a click on the card under it
-      onClickCapture={(event) => drag.current.moved && event.stopPropagation()}
+      // letting go of a drag isn't a click on the card under it, a click of the keyboard has no detail
+      onClickCapture={(event) => event.detail && drag.current.moved && event.stopPropagation()}
     >
       <ul
         ref={list}

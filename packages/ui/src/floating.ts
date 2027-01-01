@@ -10,7 +10,7 @@ export function useFloating() {
   return {
     id,
     // a button may have a menu and a tooltip, so it keeps the names it has
-    anchored: (style?: CSSProperties) => ({
+    anchored: (style?: CSSProperties): CSSProperties => ({
       ...style,
       anchorName: [style?.anchorName, name].filter(Boolean).join(", "),
     }),
