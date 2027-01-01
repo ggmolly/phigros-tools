@@ -15,6 +15,8 @@ export function getRouter() {
     context: { i18n },
     defaultErrorComponent: PageError,
     defaultPreload: "intent",
+    // the pointer crossing a list doesn't load the page of each row it passes over
+    defaultPreloadDelay: 150,
     scrollRestoration: true,
     // columns two pages have in common would keep the scroll of the page left. a selector alone finds only the first,
     // and a chart page has six

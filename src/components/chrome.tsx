@@ -207,7 +207,8 @@ export function SiteHeader() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new page moves the strip or closes the menu, not every render.
   useLayoutEffect(() => {
     const nav = tabs.current!;
-    nav.hidePopover?.();
+    // browsers from before mid 2023 throw when it's already closed
+    if (nav.hidePopover && nav.matches(":popover-open")) nav.hidePopover();
     const tab = nav.querySelector<HTMLElement>("[aria-current]");
     if (tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
   }, [pathname]);
@@ -314,19 +315,23 @@ export function Page({ className, children }: { className?: string; children: Re
   );
 }
 
+// without the header: when that's what broke, showing it again would break forever
 export function PageError({ error }: { error: unknown }) {
   const t = useT();
   useEffect(() => report("render", error), [error]);
   return (
-    <Page>
+    <main id="main" className="app-shell">
       <section className="panel">
         <h1 className="panel-title">{t.crashed.title}</h1>
         <p className="meta">{t.crashed.body}</p>
         <button type="button" className="btn" onClick={() => location.reload()}>
           {t.crashed.reload}
-        </button>
+        </button>{" "}
+        <Link to="/" reloadDocument className="btn btn-ghost">
+          {t.tabs.home}
+        </Link>
       </section>
-    </Page>
+    </main>
   );
 }
 

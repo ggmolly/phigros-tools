@@ -15,16 +15,20 @@ const ZONE_COOKIE = "tz";
 const LocaleContext = createContext<Locale>("en");
 const ZoneContext = createContext("UTC");
 
-/** The reader's time zone as their browser last told it (I18nProvider), UTC until it has. */
-export const getTimeZone = createServerFn({ method: "GET" }).handler(() => {
-  const zone = getCookie(ZONE_COOKIE) ?? "UTC";
+// some browsers say "Etc/Unknown", which no date can be written in
+function knownZone(zone = "UTC") {
   try {
     new Intl.DateTimeFormat("en", { timeZone: zone });
     return zone;
   } catch {
     return "UTC";
   }
-});
+}
+
+/** The reader's time zone as their browser last told it (I18nProvider), UTC until it has. */
+export const getTimeZone = createServerFn({ method: "GET" }).handler(() =>
+  knownZone(getCookie(ZONE_COOKIE)),
+);
 
 // dates are written in the zone the server was given, so the page hydrates as it was rendered, then in the
 // browser's own zone, which the next page's request carries
@@ -39,7 +43,7 @@ export function I18nProvider({
 }) {
   const [zone, setZone] = useState(timeZone);
   useLayoutEffect(() => {
-    const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const local = knownZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
     document.cookie = `${ZONE_COOKIE}=${local}; path=/; max-age=31536000; samesite=lax`;
     setZone(local);
   }, []);

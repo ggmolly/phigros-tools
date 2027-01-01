@@ -6,7 +6,8 @@ const told = new Set<string>();
 
 type Kind = "error" | "promise" | "render";
 
-export function report(kind: Kind, error: unknown) {
+// `components` is where React was in the page, which the error's own stack doesn't say
+export function report(kind: Kind, error: unknown, components = "") {
   if (!(error instanceof Error) || error instanceof AppError || error.name === "AbortError") return;
   const stack = error.stack ?? "";
   // skips extension scripts, dropped requests and transitions skipped in hidden tabs, the site can't fix them
@@ -21,7 +22,12 @@ export function report(kind: Kind, error: unknown) {
     method: "POST",
     headers: { "content-type": "application/json" },
     keepalive: true,
-    body: JSON.stringify({ kind, message: error.message, stack, path: location.pathname }),
+    body: JSON.stringify({
+      kind,
+      message: error.message,
+      stack: (stack + components).slice(0, 4000),
+      path: location.pathname,
+    }),
   }).catch(() => undefined);
 }
 

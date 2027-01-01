@@ -357,8 +357,9 @@ await channel.consume(RELEASES_QUEUE, (message) => {
   clearTimeout(later);
   later = setTimeout(release, 65_000);
 });
-// what was published while the site was down, GitHub doesn't send it again
+// what was published while the site was down, GitHub doesn't send it again. hourly for a webhook that got lost
 release();
+setInterval(release, HOUR);
 await channel.consume(MATCH_QUEUE, (message) => {
   if (!message) return;
   const play = JSON.parse(message.content.toString()) as MatchPlayed;
@@ -430,13 +431,22 @@ const redrain = (taken: Parameters<typeof deadLetters>[0]) =>
   deadLetters(taken)
     .then(drain)
     .catch((error) => log.error("drain.failed", { error }));
+// a replay that can't be read is left as it is, the others still count
+async function eachReplay<T extends { sha256: string }>(
+  rows: T[],
+  run: (row: T) => Promise<unknown>,
+) {
+  for (const row of rows)
+    await run(row).catch((error) => log.error("rerate.failed", { sha256: row.sha256, error }));
+}
+
 // the modded bests whose factor a migration cleared get it again from their replay
 async function refactor() {
   const rows = await db
     .select({ sha256: modded.sha256, song: modded.song, level: modded.level })
     .from(modded)
     .where(isNull(modded.factor));
-  for (const { sha256, song, level } of rows) {
+  await eachReplay(rows, async ({ sha256, song, level }) => {
     const { header } = read(sha256);
     const chart = chartFile(song, level, header);
     if (existsSync(chart))
@@ -444,12 +454,12 @@ async function refactor() {
         .update(modded)
         .set({ factor: factorOn(chart, header) })
         .where(eq(modded.sha256, sha256));
-  }
+  });
   const fans = await db
     .select({ sha256: fan_modded.sha256 })
     .from(fan_modded)
     .where(isNull(fan_modded.factor));
-  for (const { sha256 } of fans) {
+  await eachReplay(fans, async ({ sha256 }) => {
     const { header } = read(sha256);
     const chart = fanPath(header.hash);
     if (existsSync(chart))
@@ -457,7 +467,7 @@ async function refactor() {
         .update(fan_modded)
         .set({ factor: factorOn(chart, header) })
         .where(eq(fan_modded.sha256, sha256));
-  }
+  });
 }
 
 // the modded bests kept before Sudden Death and Perfect stopped counting as modifiers count again without them
@@ -473,12 +483,13 @@ async function rerank() {
     })
     .from(modded)
     .where(and(unranked(modded.mods), isNotNull(modded.factor)));
-  for (const row of rows)
-    await db.transaction(async (tx) => {
+  await eachReplay(rows, (row) =>
+    db.transaction(async (tx) => {
       await lock(tx, row.key);
       await tx.delete(modded).where(eq(modded.sha256, row.sha256));
       await countReplay(tx, row, read(row.sha256).header, row.factor!);
-    });
+    }),
+  );
   const fans = await db
     .select({
       sha256: fan_modded.sha256,
@@ -488,15 +499,16 @@ async function rerank() {
     })
     .from(fan_modded)
     .where(and(unranked(fan_modded.mods), isNotNull(fan_modded.factor)));
-  for (const row of fans)
-    await db.transaction(async (tx) => {
+  await eachReplay(fans, (row) =>
+    db.transaction(async (tx) => {
       await lock(tx, row.key);
       await tx.delete(fan_modded).where(eq(fan_modded.sha256, row.sha256));
       const { header } = read(row.sha256);
       if (rankedMods(header.mods)) await countFanModded(tx, row, row.board, header, row.factor!);
       else await countFan(tx, row, row.board, header);
       await updatePoints(tx, row.key);
-    });
+    }),
+  );
   if (rows.length + fans.length) log.info("modded.reranked", { count: rows.length + fans.length });
 }
 

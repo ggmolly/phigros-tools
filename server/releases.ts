@@ -5,7 +5,7 @@ import { topics } from "../src/topics";
 import { cached, whenChanged } from "./cache";
 import { IOS_DIR } from "./ios";
 
-// release notes: see the README's Release notes section
+// the release notes are written in releases/ and built by scripts/build-releases.ts
 // a Phigros++ version is read from the header of the file the worker keeps (server/ios.ts)
 async function kept(folder: string) {
   const file = Bun.file(`${folder}/phigrospp.ios`);
@@ -20,10 +20,12 @@ whenChanged(topics.releases, () => latest.clear());
 
 export const isBeta = (note: Note) => note.phigrospp?.includes("-beta.") === true;
 
-// a note written ahead for a Phigros++ release waits for that release, on the Beta channel for a beta's
+// a note written ahead for a Phigros++ release waits for that release on either channel, as the file of one may be
+// kept before the other's
 export async function notes() {
-  const version = await latestBeta();
+  const versions = (await Promise.all([latest(), latestBeta()])).filter((kept) => kept !== null);
+  const newest = versions.length ? Math.max(...versions.map(versionNumber)) : Infinity;
   return (built as Note[]).filter(
-    ({ phigrospp }) => !phigrospp || !version || versionNumber(phigrospp) <= versionNumber(version),
+    ({ phigrospp }) => !phigrospp || versionNumber(phigrospp) <= newest,
   );
 }
