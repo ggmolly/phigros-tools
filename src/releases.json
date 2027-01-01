@@ -3,7 +3,7 @@
   "slug": "tournaments",
   "title": "Tournaments of 1v1 matches",
   "date": "2027-01-01",
-  "phigrospp": "1.15.0-beta.5",
+  "phigrospp": "1.15.0",
   "summary": "You can now host a tournament for up to 128 players. Its matches are a new kind of room, where two players pick and ban the charts they play against each other. srxomoiden designed both.",
   "shown": {
    "poster": "d312aefb1047.jpg",
@@ -158,6 +158,16 @@
     ]
    },
    {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A player who loses their connection has 2 minutes to come back, and the room counts them down. If they were playing, the song goes on without it and the room gets what it missed once they're back."
+     }
+    ]
+   },
+   {
     "poster": "d874c54a8e1c.jpg",
     "small": "d874c54a8e1c-704.jpg",
     "width": 1280,
@@ -213,8 +223,8 @@
     ]
    },
    {
-    "poster": "d3a3df6af289.jpg",
-    "small": "d3a3df6af289-704.jpg",
+    "poster": "264d9e67d4e0.jpg",
+    "small": "264d9e67d4e0-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -242,14 +252,21 @@
       "text": "Friends"
      },
      {
-      "text": ". It needs a phigros.tools profile, so turn on "
+      "text": ". It needs a phigros.tools profile: if you don't have one, turn on "
      },
      {
       "bold": true,
-      "text": "Sync"
+      "text": "Sync to phigros.tools"
      },
      {
-      "text": " in the settings if you don't have one."
+      "text": " in the settings' "
+     },
+     {
+      "bold": true,
+      "text": "Profile"
+     },
+     {
+      "text": " tab."
      }
     ]
    },
@@ -304,7 +321,64 @@
     "depth": 0,
     "spans": [
      {
-      "text": "When a match is ready, its two players get a toast, and a tap takes them to its room. A player who doesn't show up in time loses it."
+      "text": "A removed player can't enter again with the same code. Make a new one to let them back in."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Reminder of your match"
+     }
+    ]
+   },
+   {
+    "poster": "af5346304e82.jpg",
+    "small": "af5346304e82-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "reminder.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "When your match is ready, a toast gives you your opponent and the time you have left. Tap it to go to the room. It comes back every minute until you're there, and a player who doesn't show up in time loses the match."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Running it with your staff"
+     }
+    ]
+   },
+   {
+    "poster": "7d5a4b5ccacd.jpg",
+    "small": "7d5a4b5ccacd-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "manage.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "You can make other players staff to help you. "
+     },
+     {
+      "bold": true,
+      "text": "Manage"
+     },
+     {
+      "text": " lists the matches being played, and says first who is missing and for how long the room still waits."
      }
     ]
    },
@@ -314,7 +388,59 @@
     "depth": 0,
     "spans": [
      {
-      "text": "You can make other players staff. They can replay a song or a match, or decide who loses it, but never in a match they play. Staff who don't want to play can leave the bracket and keep their role. The page of the tournament shows each decision and who made it."
+      "text": "Tap a match to replay a song or all of it, or to decide who loses it. Nobody can do that in a match they play, and a match can't be replayed during one of its songs."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A match whose players don't have enough songs in common is flagged in "
+     },
+     {
+      "bold": true,
+      "text": "Manage"
+     },
+     {
+      "text": " and in the bracket. Make one of them lose to go on."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "In a match's room, tap a spectator to remove them."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Staff can leave the bracket and keep their role, or give it up with "
+     },
+     {
+      "bold": true,
+      "text": "Leave the staff"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The page of the tournament shows each decision and who made it."
      }
     ]
    },
@@ -339,7 +465,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "Tap a match of the bracket to see its songs, with the accuracy and the score of both players on each. A match being played fills in as they play."
+      "text": "Tap a match of the bracket to see its songs, with the accuracy and the score of both players on each. The room of a match being played shows the same songs, and fills them in as they play."
      }
     ]
    },
@@ -440,7 +566,7 @@
       "text": "Share"
      },
      {
-      "text": " the tournament's page to follow it from a browser: the bracket moves as matches end, and you can watch the ones being played."
+      "text": ", at the top of the bracket, sends the link of the tournament's page. The bracket moves there as matches end, and you can watch the ones being played without an account."
      }
     ]
    },
@@ -502,13 +628,6 @@
       "text": "Update"
      },
      {
-      "text": ", "
-     },
-     {
-      "bold": true,
-      "text": "Edit a copy"
-     },
-     {
       "text": " and "
      },
      {
@@ -516,7 +635,14 @@
       "text": "Delete"
      },
      {
-      "text": " are there, and a swipe goes to the next chart."
+      "text": " are there, with "
+     },
+     {
+      "bold": true,
+      "text": "Edit a copy"
+     },
+     {
+      "text": " for the charts of Phira, and a swipe goes to the next chart."
      }
     ]
    },
@@ -542,6 +668,34 @@
     "level": 2,
     "spans": [
      {
+      "text": "The constants of every chart"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "bold": true,
+      "text": "Full difficulty constants"
+     },
+     {
+      "text": " is a new mod that shows 13.2 instead of 13 wherever the game writes a level: the song lists, Challenge Mode, during a song and on the result screen. Install it from the "
+     },
+     {
+      "bold": true,
+      "text": "Mods"
+     },
+     {
+      "text": " tab. It's the mod of zmijaNC, rewritten so long lists don't lag."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
       "text": "Updating"
      }
     ]
@@ -550,35 +704,14 @@
     "kind": "text",
     "spans": [
      {
-      "text": "1.15.0 is in beta. To try it, set "
-     },
-     {
-      "bold": true,
-      "text": "Updates channel"
-     },
-     {
-      "text": " to "
-     },
-     {
-      "bold": true,
-      "text": "Beta"
-     },
-     {
-      "text": " in the settings' "
-     },
-     {
-      "bold": true,
-      "text": "Phigros++"
-     },
-     {
-      "text": " tab, tap the toast on the chapter screen, then "
+      "text": "1.15.0 comes as an in-game update when you have 1.13 or later, on Android and iOS: tap the toast on the chapter screen, then "
      },
      {
       "bold": true,
       "text": "Update"
      },
      {
-      "text": ". It comes as an in-game update when you have 1.13 or later, on Android and iOS. An older version can only spectate 1v1 rooms."
+      "text": ". An older version can only spectate 1v1 rooms."
      }
     ]
    },
@@ -611,7 +744,14 @@
       "text": "Restart the game"
      },
      {
-      "text": ", in the settings, closes and opens the game again on Android."
+      "text": ", in the settings' "
+     },
+     {
+      "bold": true,
+      "text": "Phigros++"
+     },
+     {
+      "text": " tab, closes and opens the game again on Android."
      }
     ]
    },
@@ -621,7 +761,17 @@
     "depth": 0,
     "spans": [
      {
-      "text": "In a room, a long name is cut before the level and the modifiers instead of running under them."
+      "text": "In a room, your play still counts when your connection drops during the song and comes back."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A long name is cut before the level and the modifiers of a room instead of running under them."
      }
     ]
    },
@@ -651,7 +801,64 @@
     "depth": 0,
     "spans": [
      {
+      "text": "On mobile data, the page of a fan chart keeps the small illustration instead of downloading the large one."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When PhiZone and Phira can't be reached, the list of fan charts has a "
+     },
+     {
+      "bold": true,
+      "text": "Try again"
+     },
+     {
+      "text": " button."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A folder that isn't a downloaded chart no longer breaks the Fan charts chapter."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
       "text": "A link to a fan chart no longer asks to install a mod that doesn't exist."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Signing in to TapTap tells you when TapTap can't be reached instead of stopping there."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On phigros.tools, browsers that haven't been updated for a while can sign in and save changes again."
      }
     ]
    },
@@ -681,11 +888,25 @@
     "spans": [
      {
       "code": true,
-      "text": "ui.carousel"
+      "text": "phigrospp.levels"
      },
      {
-      "text": " goes through pictures with a swipe, "
+      "text": " writes the level of every chart your way, and "
      },
+     {
+      "code": true,
+      "text": "phigrospp.level"
+     },
+     {
+      "text": " gives one as the game shows it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
      {
       "code": true,
       "text": "ui.rows"
@@ -698,7 +919,21 @@
       "text": "columns"
      },
      {
-      "text": " to make a wall of cards, and "
+      "text": " to make a wall of cards, and an "
+     },
+     {
+      "code": true,
+      "text": "icon"
+     },
+     {
+      "text": " and an "
+     },
+     {
+      "code": true,
+      "text": "action"
+     },
+     {
+      "text": " to show when the list is empty. "
      },
      {
       "code": true,
@@ -719,7 +954,42 @@
       "text": "ui.backdrop"
      },
      {
-      "text": " takes a texture too."
+      "text": " puts a song's blurred illustration behind a panel, and "
+     },
+     {
+      "code": true,
+      "text": "view.backdrop"
+     },
+     {
+      "text": " behind a screen."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "view.show(screen, true)"
+     },
+     {
+      "text": " draws the screen again without sliding it in."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "phigrospp.webp"
+     },
+     {
+      "text": " takes the width to scale a wider image down to, on Android."
      }
     ]
    },
@@ -846,6 +1116,30 @@
      },
      {
       "text": " does. The number goes first, then the name is cut."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Put "
+     },
+     {
+      "code": true,
+      "text": "{ \"needs\": \"1.15.0\" }"
+     },
+     {
+      "text": " in your "
+     },
+     {
+      "code": true,
+      "text": "mod.json"
+     },
+     {
+      "text": " when you use any of these."
      }
     ]
    },
