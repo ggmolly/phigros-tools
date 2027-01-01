@@ -8,13 +8,15 @@ export interface Section {
   offset: number;
 }
 export interface Segment {
+  /** Where its load command is. */
+  at: number;
   name: string;
   vmaddr: number;
   vmsize: number;
   fileoff: number;
   filesize: number;
   sections: Section[];
-  // the format of its chained pointers and how many pages have some, when it has any
+  /** The format of its chained pointers and how many pages have some, when it has any. */
   format?: number;
   pages?: number;
 }
@@ -23,13 +25,16 @@ export interface Module {
   at: number;
   methods: number;
 }
-// stub and slot are 0 when the first instruction can't move: only JIT can hook it then
+/** A method ready to be hooked. Its stub and slot are 0 when its first instruction can't move: only JIT hooks it. */
 export interface Hook {
   name: string;
+  /** Whether the sources may hook it, the others being there for the releases and the mods to come. */
+  named: boolean;
   at: number;
   stub: number;
   slot: number;
 }
+/** What patching found, told as it goes. */
 export interface Report {
   version: string;
   games: string[];
@@ -37,6 +42,7 @@ export interface Report {
   game: string;
   cryptid: number;
   segments: Segment[];
+  /** Where the load command of the library went. */
   load: number;
   metadata: number;
   types: number;
@@ -45,13 +51,14 @@ export interface Report {
   modules: Module[];
   methods: number;
   hooks: Hook[];
-  // stubs have two free areas, one after __TEXT and one after the load commands
-  stubs: [start: number, used: number, end: number][];
-  slots: [start: number, used: number, end: number];
+  /** Where the stubs and the slots are. */
+  stubs: [start: number, end: number];
+  slots: [start: number, end: number];
   dropped: string[];
   size: number;
 }
 export type Tell = (line: string, facts?: Partial<Report>) => void | Promise<void>;
+/** The store's artwork as a square PNG of that size, with the ++ tab. */
 export type Icon = (artwork: Bytes, size: number) => Promise<Bytes>;
 type Plist = boolean | bigint | string | Plist[] | { [key: string]: Plist };
 type Macho = ReturnType<typeof macho>;
@@ -77,8 +84,8 @@ const DROPPED = [
   "iTunesArtwork",
   `${APP}embedded.mobileprovision`,
 ];
-// drawn from the store's 600 px artwork. the game's own icon is in Assets.car, a compiled catalog, so
-// CFBundleIconName is removed and iOS uses these files instead
+// the home screen icon, drawn from the store's 600 px artwork with the ++ tab at every size ios asks for. the game's
+// own comes from Assets.car, a compiled catalog, so CFBundleIconName goes and ios uses these files instead
 const ICONS = {
   "AppIcon60x60@2x.png": 120,
   "AppIcon60x60@3x.png": 180,
@@ -119,7 +126,7 @@ function pack(format: string, ...values: number[]): Bytes {
   return new Uint8Array(out.buffer);
 }
 
-// what scripts/build-ios.ts packed: "hooks" and a library per game version
+/** The files scripts/build-ios.ts packed: "hooks" and a library for each game, named by its version. */
 export function unpack(packed: Bytes) {
   let at = 0;
   const line = () => {
@@ -144,7 +151,7 @@ export function unpack(packed: Bytes) {
     version,
     games: [...files.keys()].filter((name) => name !== "hooks" && name !== "discord"),
     files,
-    // the sha256 of the Discord SDK this pack goes with, which comes next to it
+    /** The sha256 of the Discord SDK this pack goes with, which comes next to it. */
     discord: discord && text.decode(discord),
   };
 }
@@ -193,6 +200,7 @@ async function directory(ipa: Blob): Promise<Entry[]> {
   return entries;
 }
 
+/** An entry's bytes as they are in the IPA, after its local header. */
 async function stored(ipa: Blob, entry: Entry): Promise<Blob> {
   const header = view(await bytes(ipa.slice(entry.offset + 26, entry.offset + 30)));
   const start = entry.offset + 30 + header.getUint16(0, true) + header.getUint16(2, true);
@@ -206,6 +214,7 @@ async function read(ipa: Blob, entry: Entry): Promise<Bytes> {
   );
 }
 
+/** A new entry, deflated. The mode is its unix permissions. */
 async function added(name: string, data: Bytes, mode: number): Promise<[Entry, Bytes]> {
   // gzip is the deflate stream a zip entry holds, between a 10 byte header and the crc32 and size the entry needs
   const gzip = await bytes(
@@ -228,7 +237,7 @@ async function added(name: string, data: Bytes, mode: number): Promise<[Entry, B
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
-// each match is a tag (closing, its name, empty) then the text up to the next one
+/** The game's Info.plist, which is XML: a tag (closing, its name, empty) then the text up to the next one. */
 function readPlist(source: string): Plist {
   const tags = [...source.matchAll(/<(\/?)(\w+)[^>]*?(\/?)>([^<]*)/g)];
   let at = 1; // after <plist>
@@ -251,7 +260,7 @@ function readPlist(source: string): Plist {
   return value();
 }
 
-// writes like Python's plistlib: keys sorted, a scalar once per value, containers as many times as they appear
+/** As Python's plistlib writes it: keys sorted, a scalar once per value, containers as many times as they are. */
 function writePlist(root: Plist): Bytes {
   const list: Plist[] = [];
   const refs = new Map<unknown, number>();
@@ -318,7 +327,7 @@ function macho(data: Bytes) {
       const [addr, size] = [u64(d, section + 32), u64(d, section + 40)];
       return { name: name(section), addr, size, offset: d.getUint32(section + 48, true) };
     });
-    segments.push({ name: name(at + 8), vmaddr, vmsize, fileoff, filesize, sections });
+    segments.push({ at, name: name(at + 8), vmaddr, vmsize, fileoff, filesize, sections });
   }
   // a dyld_chained_starts_in_segment for each segment that has pointers, 0 for the others
   const starts = fixups + d.getUint32(fixups + 4, true);
@@ -328,25 +337,100 @@ function macho(data: Bytes) {
     segment.format = d.getUint16(starts + start + 6, true);
     segment.pages = d.getUint16(starts + start + 20, true);
   }
-  return { segments, cryptid, symbols, end: 32 + d.getUint32(20, true) };
+  return { segments, cryptid, symbols, fixups, end: 32 + d.getUint32(20, true) };
 }
 
-// a LC_LOAD_DYLIB of the library after the last load command, in the free space before the first section
-function loadLibrary(data: Bytes, { segments, end }: Macho) {
+// counts one more load command of that size, which goes in the free space before the first section
+function addCommand(data: Bytes, { segments, end }: Macho, size: number) {
   const d = view(data);
   const offsets = segments.flatMap(({ sections }) => sections.map(({ offset }) => offset));
-  const path = encoded(`@executable_path/${LIB}`);
-  const size = 24 + path.length + 1 + (-(path.length + 1) & 7);
   if (
     end + size > Math.min(...offsets.filter(Boolean)) ||
     data.subarray(end, end + size).some(Boolean)
   )
     throw new Error("no room for a load command");
-  data.set(pack("IIIIII", 0xc, size, 24, 2, 0, 0), end); // name offset, timestamp, versions
-  data.set(path, end + 24);
   d.setUint32(16, d.getUint32(16, true) + 1, true);
   d.setUint32(20, end + size - 32, true);
 }
+
+// a LC_LOAD_DYLIB of the library after the last load command
+function loadLibrary(data: Bytes, binary: Macho) {
+  const path = encoded(`@executable_path/${LIB}`);
+  const size = 24 + path.length + 1 + (-(path.length + 1) & 7);
+  addCommand(data, binary, size);
+  data.set(pack("IIIIII", 0xc, size, 24, 2, 0, 0), binary.end); // name offset, timestamp, versions
+  data.set(path, binary.end + 24);
+}
+
+const STUB = 28; // the largest, see relocated()
+const SEGMENT = 72 + 80; // a LC_SEGMENT_64 and its only section
+// where the load commands pointing in __LINKEDIT do: LC_SYMTAB, LC_DYSYMTAB, then those of a single table
+// (LC_CODE_SIGNATURE, SEGMENT_SPLIT_INFO, FUNCTION_STARTS, DATA_IN_CODE, DYLD_EXPORTS_TRIE, DYLD_CHAINED_FIXUPS)
+const LINKEDIT: Record<number, number[]> = {
+  2: [8, 16],
+  11: [32, 40, 48, 56, 64, 72],
+  ...Object.fromEntries([0x1d, 0x1e, 0x26, 0x29, 0x80000033, 0x80000034].map((of) => [of, [8]])),
+};
+
+/** A copy with room for hooks: a segment of stubs before __LINKEDIT, which moves, and slots at the end of __DATA. */
+function grow(data: Bytes, hooks: number): Bytes {
+  const binary = macho(data);
+  const paged = (n: number) => Math.ceil(n / 0x4000) * 0x4000;
+  const [rw, link] = binary.segments.slice(-2);
+  if (rw.name !== "__DATA" || link.name !== "__LINKEDIT")
+    throw new Error("UnityFramework doesn't end with __DATA and __LINKEDIT");
+  const vmsize = paged(slotsOf(rw) + 8 * hooks - rw.vmaddr);
+  const size = paged(STUB * hooks);
+  const at = rw.vmaddr + vmsize;
+  if (at + size > 0x8000000) throw new Error("the stubs are too far for a branch to reach");
+  const out = new Uint8Array(data.length + size);
+  out.set(data.subarray(0, link.fileoff));
+  out.set(data.subarray(link.fileoff), link.fileoff + size);
+
+  const d = view(out);
+  const set = (field: number, n: number) => d.setBigUint64(field, BigInt(n), true);
+  addCommand(out, binary, SEGMENT);
+  out.copyWithin(link.at + SEGMENT, link.at, binary.end);
+  out.fill(0, link.at, link.at + SEGMENT);
+  const section = link.at + 72;
+  out.set(pack("II", 0x19, SEGMENT), link.at);
+  for (const named of [link.at + 8, section + 16]) out.set(encoded("__PHIGROSPP"), named);
+  out.set(encoded("__stubs"), section);
+  for (const [i, n] of [at, size, link.fileoff, size].entries()) set(link.at + 24 + 8 * i, n);
+  out.set(pack("IIII", 5, 5, 1, 0), link.at + 56); // read and execute, a section, no flags
+  set(section + 32, at);
+  set(section + 40, size);
+  out.set(pack("IIIII", link.fileoff, 4, 0, 0, 0x80000400), section + 48); // aligned on 16, only instructions
+
+  set(rw.at + 32, vmsize);
+  set(link.at + SEGMENT + 24, at + size);
+  set(link.at + SEGMENT + 40, link.fileoff + size);
+  for (let i = 0, command = 32; i < d.getUint32(16, true); i++) {
+    for (const field of LINKEDIT[d.getUint32(command, true)] ?? [])
+      if (d.getUint32(command + field, true))
+        d.setUint32(command + field, d.getUint32(command + field, true) + size, true);
+    command += d.getUint32(command + 4, true);
+  }
+
+  // dyld refuses a table of chained fixups counting fewer segments than there are. __LINKEDIT's entry, 0 as it has none,
+  // becomes the stubs', and the next one is in the padding before the first segment's starts
+  const starts = binary.fixups + size + d.getUint32(binary.fixups + size + 4, true);
+  const count = binary.segments.length;
+  const entries = Array.from({ length: count }, (_, i) => d.getUint32(starts + 4 + 4 * i, true));
+  if (
+    d.getUint32(starts, true) !== count ||
+    entries[count - 1] ||
+    Math.min(...entries.filter(Boolean)) < 4 + 4 * (count + 1)
+  )
+    throw new Error("no room for a segment in UnityFramework's chained fixups");
+  d.setUint32(starts, count + 1, true);
+  d.setUint32(starts + 4 + 4 * count, 0, true);
+  return out;
+}
+
+// the free end of __DATA, after its sections
+const slotsOf = ({ sections }: Segment) =>
+  Math.ceil(Math.max(...sections.map(({ addr, size }) => addr + size)) / 8) * 8;
 
 // il2cppdumper's names of the kinds of type that aren't classes, by their number
 const PRIMITIVES: Record<number, string> = {
@@ -357,7 +441,10 @@ const PRIMITIVES: Record<number, string> = {
   28: "object",
 };
 
-// method addresses named Namespace.Class$$Method like il2cppdumper's script.json, generic instances included
+/**
+ * Where the game's methods are, each named Namespace.Class$$Method as il2cppdumper's script.json names them, the
+ * instances of generic ones too.
+ */
 function il2cpp(unity: Bytes, { segments }: Macho, metadata: Bytes) {
   const d = view(unity);
   const m = view(metadata);
@@ -488,7 +575,7 @@ function il2cpp(unity: Bytes, { segments }: Macho, metadata: Bytes) {
   }
   const genericCode = pointer(codeRegistration + 24);
 
-  function* methods(): Generator<[name: string, at: number]> {
+  function* methods(): Generator<[name: string, at: number, image: string]> {
     for (const image of images) {
       const pointers = pointer(modules.get(image.name)!.at + 16);
       for (let type = image.start; type < image.start + image.count; type++) {
@@ -498,14 +585,15 @@ function il2cpp(unity: Bytes, { segments }: Macho, metadata: Bytes) {
           const method = table(5) + 36 * index;
           const named = string(m.getUint32(method, true));
           const at = pointer(pointers + 8 * ((m.getUint32(method + 24, true) & 0xffffff) - 1));
-          if (at > 0) yield [`${defName(def, true)}$$${named}`, at];
+          if (at > 0) yield [`${defName(def, true)}$$${named}`, at, image.name];
           for (const entry of instances.get(index) ?? []) {
             const code = pointer(genericCode + 8 * int(entry + 4));
             const [of, own] = [1, 2].map((field) => int(specs + 12 * int(entry) + 4 * field));
             const args = [of, own].map((inst) =>
               inst < 0 ? "" : instance(pointer(insts + 8 * inst)),
             );
-            if (code > 0) yield [`${defName(def, false)}${args[0]}$$${named}${args[1]}`, code];
+            if (code > 0)
+              yield [`${defName(def, false)}${args[0]}$$${named}${args[1]}`, code, image.name];
           }
         }
       }
@@ -520,32 +608,24 @@ function il2cpp(unity: Bytes, { segments }: Macho, metadata: Bytes) {
   };
 }
 
-// named in the sources as if they were hooked, never are: a stub each would take room others need. they're the Stats,
-// Resume and Color labels, a class typeof() takes, and android's own Process
-const NAMESAKES = new Set([
-  "Setting$$Stats",
-  "E7.Native.NativeSource$$Resume",
-  "UnityEngine.Transform$$.ctor",
-  "UnityEngine.EventSystems.StandaloneInputModule$$Process",
-  "UnityEngine.GL$$Color",
-  "UnityEngine.Color$$.ctor",
-  "UnityEngine.Color$$op_Implicit",
-]);
-
+const GAME = "Assembly-CSharp.dll"; // the game's own code
 const WORD = "\\p{L}\\p{N}_";
 // a coroutine or lambda class (Outer.<Start>d__4) counts as its outer class, which a pattern finds by that name alone
 const OUTER = new RegExp(`^(?:[${WORD}.]*\\.)?([${WORD}]+)\\.<`, "u");
 
-// a method counts when its name is one of the sources' strings and its class is made of their names
-// a generic class is never named, others are named with their namespace
+/**
+ * The methods to prepare, by address: every one of the assemblies the pack wants whole, and those of the game and Unity
+ * its sources may hook. They name a method when it's one of their strings and its class is made of their names. A generic
+ * class isn't named at all, another one is with its namespace.
+ */
 function hooked(
-  methods: Iterable<[string, number]>,
-  hooks: { strings: string[]; names: string[] },
+  methods: Iterable<[string, number, string]>,
+  hooks: { whole?: string[]; strings: string[]; names: string[] },
 ) {
   const [strings, names] = [new Set(hooks.strings), new Set(hooks.names)];
-  const found = new Map<number, string>();
+  const found = new Map<number, { name: string; named: boolean }>();
   let count = 0;
-  for (const [method, at] of methods) {
+  for (const [method, at, image] of methods) {
     count++;
     const split = method.lastIndexOf("$$");
     const [type, name] = [method.slice(0, split), method.slice(split + 2)];
@@ -553,8 +633,13 @@ function hooked(
     const known = outer
       ? names.has(outer[1])
       : !type.includes("<") && type.split(".").every((part) => names.has(part));
-    if (known && strings.has(name) && !NAMESAKES.has(method) && !found.has(at))
-      found.set(at, method);
+    const named =
+      known &&
+      strings.has(name) &&
+      (image === GAME ||
+        (type.startsWith("UnityEngine.") && name !== ".ctor" && name !== "MoveNext"));
+    if ((named || hooks.whole?.includes(image)) && !found.get(at)?.named)
+      found.set(at, { name: method, named });
   }
   return { count, found: [...found].sort(([a], [b]) => a - b) };
 }
@@ -566,95 +651,89 @@ function adrp(register: number, at: number, to: number) {
   return 0x90000000 | ((page & 3) << 29) | ((page >> 2) << 5) | register;
 }
 
-// undefined when the instruction can't move (a short pc relative one)
+const branch = (at: number, to: number) => B | (((to - at) >> 2) & 0x3ffffff);
+
+/**
+ * What runs the instruction at `at` from `to` then goes back after it, undefined when it can't move (a load of a near
+ * constant).
+ */
 function relocated(insn: number, at: number, to: number) {
   const is = (mask: number, value: number) => (insn & mask) >>> 0 === value;
+  const back = branch(to + 4, at + 4);
   if (is(0x7c000000, B)) {
     // b, bl
     const target = at + ((insn & 0x3ffffff) ^ 0x2000000) * 4 - 0x8000000;
-    return (insn & 0xfc000000) | (((target - to) >> 2) & 0x3ffffff);
+    return [(insn & 0xfc000000) | (((target - to) >> 2) & 0x3ffffff), back];
   }
   if (is(0x9f000000, 0x90000000)) {
     // adrp
     const page = (((insn >>> 29) & 3) | (((insn >>> 5) & 0x7ffff) << 2)) ^ 0x100000;
-    return adrp(insn & 31, to, at - (at % 4096) + (page - 0x100000) * 4096);
+    return [adrp(insn & 31, to, at - (at % 4096) + (page - 0x100000) * 4096), back];
   }
-  // adr, literal loads, cbz/tbz, b.cond
-  if (
-    is(0x9f000000, 0x10000000) ||
-    is(0x3b000000, 0x18000000) ||
-    is(0x7c000000, 0x34000000) ||
-    is(0xff000010, 0x54000000)
-  )
-    return undefined;
-  return insn;
+  if (is(0x7c000000, 0x34000000) || is(0xff000010, 0x54000000)) {
+    // cbz, tbz (14 bits of distance, 19 for the others) and b.cond don't reach far: they skip the way back instead
+    const bits = is(0x7e000000, 0x36000000) ? 14 : 19;
+    const far = (insn << (27 - bits)) >> (32 - bits);
+    const near = (insn & ~(((1 << bits) - 1) << 5)) | (2 << 5);
+    return [near, back, branch(to + 8, at + far * 4)];
+  }
+  // adr, literal loads
+  if (is(0x9f000000, 0x10000000) || is(0x3b000000, 0x18000000)) return undefined;
+  return [insn, back];
 }
 
-function prepatch(data: Bytes, { segments, symbols }: Macho, methods: [number, string][]) {
+/** UnityFramework with each method jumping to its stub, which runs what its slot holds or, while it's 0, the method. */
+function prepatch(unity: Bytes, methods: [at: number, { name: string; named: boolean }][]) {
+  const data = grow(unity, methods.length + 1);
   const d = view(data);
-  const [code, rw] = ["__TEXT", "__DATA"].map((name) => {
-    const segment = segments.find((segment) => segment.name === name)!;
-    const end = Math.max(...segment.sections.map(({ addr, size }) => addr + size));
-    return { ...segment, used: end, end: segment.vmaddr + segment.vmsize };
-  });
+  const { segments, symbols } = macho(data);
+  const [code] = segments;
   if (code.vmaddr || code.fileoff) throw new Error("__TEXT doesn't start the file");
-  // stubs go in the zeros at the end of __TEXT, then in those after the load commands, past room for the ones a
-  // signing tool may add. slots go in the free end of __DATA, zeros in memory
-  const first = Math.min(...code.sections.map(({ addr }) => addr));
-  const stubs = [
-    [code.used, code.end],
-    [32 + d.getUint32(20, true) + 1024, first],
-  ].map(([start, end]) => [Math.ceil(start / 16) * 16, Math.ceil(start / 16) * 16, end]);
-  for (const [start, , end] of stubs)
-    if (data.subarray(start, end).some(Boolean))
-      throw new Error(`${hex(start)} to ${hex(end)} isn't free`);
-  let slot = Math.ceil(rw.used / 8) * 8;
-  const slots = slot;
+  const [rw, { vmaddr: stubs, fileoff }] = segments.slice(-3);
+  const slots = slotsOf(rw);
+  let [stub, slot] = [stubs, slots];
   const [symoff, nsyms, stroff] = [8, 12, 16].map((field) => d.getUint32(symbols + field, true));
   const init = Array.from({ length: nsyms }, (_, i) => symoff + 16 * i).find(
     (symbol) => cstring(data, stroff + d.getUint32(symbol, true)) === "_il2cpp_init",
   )!;
   const hooks: Hook[] = [];
-  for (const [at, name] of [[u64(d, init + 8), "il2cpp_init"] as const, ...methods]) {
-    if (at >= code.used) throw new Error(`${hex(at)} isn't code`);
-    const free = stubs.find(([, used, end]) => used + 24 <= end);
-    if (!free || slot + 8 > rw.end)
-      throw new Error("no room for more hooks in UnityFramework (about 900)");
-    const stub = free[1];
+  const start = [u64(d, init + 8), { name: "il2cpp_init", named: true }] as const;
+  for (const [at, method] of [start, ...methods]) {
+    if (at >= code.vmsize) throw new Error(`${hex(at)} isn't code`);
     const moved = relocated(d.getUint32(at, true), at, stub + 16);
     if (moved === undefined) {
-      hooks.push({ name, at, stub: 0, slot: 0 });
+      hooks.push({ ...method, at, stub: 0, slot: 0 });
       continue;
     }
     // adrp x16, slot / ldr x16, [x16, slot] / cbz x16, +8 / br x16 / the method's first instruction / b back
     const load = 0xf9400210 | (((slot & 0xfff) >> 3) << 10);
-    const back = B | (((at + 4 - stub - 20) >> 2) & 0x3ffffff);
-    data.set(pack("IIIIII", adrp(16, stub, slot), load, 0xb4000050, 0xd61f0200, moved, back), stub);
-    d.setUint32(at, B | (((stub - at) >> 2) & 0x3ffffff), true);
-    hooks.push({ name, at, stub, slot });
-    free[1] += 24;
+    const words = [adrp(16, stub, slot), load, 0xb4000050, 0xd61f0200, ...moved];
+    data.set(pack("I".repeat(words.length), ...words), stub - stubs + fileoff);
+    d.setUint32(at, branch(at, stub), true);
+    hooks.push({ ...method, at, stub, slot });
+    stub += 4 * words.length;
     slot += 8;
   }
-  return {
+  const report: Pick<Report, "hooks" | "segments" | "stubs" | "slots"> = {
     hooks,
-    stubs: stubs as Report["stubs"],
-    slots: [slots, slot, rw.end] as Report["slots"],
+    segments,
+    stubs: [stubs, stub],
+    slots: [slots, slot],
   };
+  return { data, report };
 }
 
+/** The methods (Class$$Method) an IPA patched with a pack can hook, and those of them its sources may. */
 export async function hookable(ipa: Blob, packed: Bytes) {
   const entries = await directory(ipa);
   const file = (name: string) => read(ipa, entries.find((entry) => entry.name === name)!);
   const unity = await file(UNITY);
-  const binary = macho(unity);
-  loadLibrary(unity, binary);
-  const { methods } = il2cpp(unity, binary, await file(METADATA));
-  const { found } = hooked(methods(), JSON.parse(text.decode(unpack(packed).files.get("hooks"))));
-  const { stubs, slots } = prepatch(unity, binary, found);
-  const room = stubs.reduce((sum, [, used, end]) => sum + Math.floor((end - used) / 24), 0);
+  const { methods } = il2cpp(unity, macho(unity), await file(METADATA));
+  const hooks = JSON.parse(text.decode(unpack(packed).files.get("hooks")));
+  const found = hooked(methods(), hooks).found.map(([, method]) => method);
   return {
-    methods: found.map(([, name]) => name),
-    left: Math.min(room, Math.floor((slots[2] - slots[1]) / 8)),
+    prepared: found.map(({ name }) => name),
+    named: found.flatMap(({ name, named }) => (named ? [name] : [])),
   };
 }
 
@@ -683,13 +762,14 @@ function rebound(sdk: Bytes): Bytes {
   return out;
 }
 
-// what's new plus slices of the original IPA, to make a Blob of
+/** The parts of the patched IPA, to make a Blob of: what's new, and slices of the IPA for the rest. */
 export async function patch(
   ipa: Blob,
   packed: Bytes,
   icon: Icon,
   tell: Tell,
   sdk?: Bytes,
+  dev = false,
 ): Promise<BlobPart[]> {
   const { version, games, files, discord } = unpack(packed);
   if (discord) {
@@ -711,7 +791,7 @@ export async function patch(
   if (!games.includes(game))
     throw new Error(`Phigros ${game} isn't supported, only ${games.join(", ")}`);
 
-  const unity = await read(ipa, entry(UNITY));
+  let unity = await read(ipa, entry(UNITY));
   const binary = macho(unity);
   const { cryptid, segments } = binary;
   await tell(`UnityFramework: ${unity.length} bytes, cryptid ${cryptid}`, { cryptid, segments });
@@ -726,10 +806,11 @@ export async function patch(
     { metadata: 31, ...registered },
   );
   const { count, found } = hooked(methods(), JSON.parse(text.decode(files.get("hooks"))));
-  const prepared = prepatch(unity, binary, found);
+  const { data, report } = prepatch(unity, found);
+  unity = data;
   await tell(
-    `${prepared.hooks.filter(({ stub }) => stub).length} of ${count} methods hookable without JIT`,
-    { methods: count, ...prepared },
+    `${report.hooks.filter(({ stub }) => stub).length} of ${count} methods hookable without JIT`,
+    { methods: count, ...report },
   );
 
   // without the store's artwork the game keeps its own icon
@@ -742,6 +823,7 @@ export async function patch(
       (artwork && Object.hasOwn(ICONS, name.slice(APP.length))),
   );
   Object.assign(info, INFO);
+  if (dev) info.PhigrosppDev = true; // developing() in phigrospp/ios.zig
   delete info.UISupportedDevices;
   info.CFBundleURLTypes = [
     {

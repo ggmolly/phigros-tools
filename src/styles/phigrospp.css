@@ -412,26 +412,6 @@
 .patcher-scroll :is(th, td) {
   padding: 0.25rem 0.75rem;
 }
-/* a cell for each stub that fits at the end of __TEXT, lit one after the other for those written */
-.patcher-stubs {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 0.5rem);
-  gap: 3px;
-}
-.patcher-stubs i {
-  height: 0.5rem;
-  background: rgb(255 255 255 / 0.14);
-  transform: skewX(var(--skew));
-}
-.patcher-stubs [data-used] {
-  background: var(--added);
-  animation: pop 0.3s var(--ease) backwards;
-}
-@supports (animation-delay: calc(sibling-index() * 1ms)) {
-  .patcher-stubs [data-used] {
-    animation-delay: calc(sibling-index() * 2ms);
-  }
-}
 /* in a narrow box the names go above what they name, the log's lines under their times and the buttons in a column */
 @container (width < 34rem) {
   .patcher-found dl {

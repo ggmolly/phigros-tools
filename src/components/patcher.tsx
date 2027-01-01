@@ -97,14 +97,11 @@ function Table({ name, rows }: { name: string; rows: (string | number)[][] }) {
 function Found({ run: { file, log, report: r } }: { run: Run }) {
   const { number } = useFormat();
   const stubbed = r.hooks?.filter(({ stub }) => stub) ?? [];
-  const fit =
-    r.stubs?.reduce((sum, [start, , end]) => sum + Math.floor((end - start) / 24), 0) ?? 0;
+  const named = r.hooks?.filter(({ named }) => named) ?? [];
   // what Phigros++ adds to a segment, at its start and its end
   const added: Record<string, [start?: string | false, end?: string | false]> = {
-    __TEXT: [
-      r.load !== undefined && `LC_LOAD_DYLIB at ${hex(r.load)}`,
-      r.stubs && `stubs from ${hex(r.stubs[0][0])}`,
-    ],
+    __TEXT: [r.load !== undefined && `LC_LOAD_DYLIB at ${hex(r.load)}`],
+    __PHIGROSPP: [r.stubs && `stubs from ${hex(r.stubs[0])}`],
     __DATA: [false, r.slots && `slots from ${hex(r.slots[0])}`],
   };
   return (
@@ -238,31 +235,16 @@ function Found({ run: { file, log, report: r } }: { run: Run }) {
                 r.hooks.length > stubbed.length &&
                   `${r.hooks.length - stubbed.length}, whose first instruction can't move`,
               ],
-              [
-                "stubs",
-                `${r.stubs
-                  .filter(([start, used]) => used > start)
-                  .map(([start, used]) => `${hex(start)} to ${hex(used)}`)
-                  .join(" and ")}, ${stubbed.length} of the ${fit} that fit`,
-              ],
+              ["used today", `${named.length}, listed below, the others are for updates and mods`],
+              ["stubs", `${hex(r.stubs[0])} to ${hex(r.stubs[1])}`],
               ["slots", `${hex(r.slots[0])} to ${hex(r.slots[1])}`],
             ]}
           />
-          <div className="patcher-stubs" aria-hidden="true">
-            {Array.from({ length: fit }, (_, i) => (
-              <i
-                // biome-ignore lint/suspicious/noArrayIndexKey: a stub is its slot
-                key={i}
-                data-used={i < stubbed.length || undefined}
-                title={stubbed[i] && `${hex(stubbed[i].stub)} ${stubbed[i].name}`}
-              />
-            ))}
-          </div>
           <Table
             name="hooks"
             rows={[
               ["at", "stub", "slot", "method"],
-              ...r.hooks.map(({ name, at, stub, slot }) => [
+              ...named.map(({ name, at, stub, slot }) => [
                 hex(at),
                 stub ? hex(stub) : "JIT only",
                 stub ? hex(slot) : "",
