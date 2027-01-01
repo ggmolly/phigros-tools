@@ -93,7 +93,7 @@ export function HeaderTitle({
   ...props
 }: ComponentProps<"h2"> & { level?: Level }) {
   const Heading = `h${level}` as const;
-  return <Heading {...props} className={cx("base:min-w-0 base:text-2xl", className)} />;
+  return <Heading {...props} className={cx("base:wrap-break-word base:text-2xl", className)} />;
 }
 
 export function HeaderLine({ className, ...props }: ComponentProps<"span">) {

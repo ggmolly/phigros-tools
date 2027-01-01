@@ -28,7 +28,7 @@ export function WithTextBesideIt() {
       <button
         type="button"
         onClick={() => setSort(sort === "Level" ? "Name" : "Level")}
-        className="min-w-28 cursor-pointer px-4 text-start hover:text-glow focus-visible:outline-2 focus-visible:outline-glow"
+        className="min-w-20 cursor-pointer px-4 text-start hover:text-glow focus-visible:outline-2 focus-visible:outline-glow"
       >
         <span className="block text-xs">Sort by</span>
         {sort}

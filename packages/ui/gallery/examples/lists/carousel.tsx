@@ -33,7 +33,7 @@ export function WithItsSong() {
           </CarouselCard>
         ))}
       </Carousel>
-      <div className="flex items-center justify-center gap-6">
+      <div className="flex items-center justify-center gap-4">
         <StepButton
           aria-label="Previous"
           disabled={index === 0}
@@ -41,7 +41,7 @@ export function WithItsSong() {
         >
           <ChevronLeft />
         </StepButton>
-        <p className="min-w-40 text-center">
+        <p className="w-40 text-center">
           <span className="block text-xl">{song?.name}</span>
           <span className="text-dim">{song?.composer}</span>
         </p>

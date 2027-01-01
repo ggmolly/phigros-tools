@@ -42,7 +42,10 @@ export function DocumentQuote({ className, ...props }: ComponentProps<"blockquot
 /** Lines of code on a plate, which scroll when they're too long. */
 export function DocumentPre({ className, children, ...props }: ComponentProps<"pre">) {
   return (
-    <pre {...props} className={cx("plate base:plate-fill base:px-5 base:py-2.5", className)}>
+    <pre
+      {...props}
+      className={cx("plate base:plate-fill min-w-0 base:px-5 base:py-2.5", className)}
+    >
       <code className="block overflow-x-auto font-sans text-perfect text-sm">{children}</code>
     </pre>
   );

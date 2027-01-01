@@ -74,7 +74,7 @@ export function Toolbar({ className, ...props }: ComponentProps<"div">) {
       role="toolbar"
       {...props}
       className={cx(
-        "plate base:plate-glass inline-flex base:min-h-14 base:items-stretch base:divide-x base:divide-line base:px-4 base:py-2",
+        "plate base:plate-glass inline-flex max-w-full flex-wrap base:gap-y-2 base:min-h-14 base:items-stretch base:divide-x base:divide-line base:px-4 base:py-2",
         className,
       )}
     />

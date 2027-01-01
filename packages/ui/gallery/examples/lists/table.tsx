@@ -11,7 +11,7 @@ export function Sandbox({ composer }: Values<typeof controls>) {
   const [down, setDown] = useState(true);
   const songs = [...SONGS].sort((a, b) => (down ? b.level - a.level : a.level - b.level));
   return (
-    <div className="px-6">
+    <div className="overflow-x-auto px-6">
       <Table>
         <thead>
           <TableRow>
@@ -48,7 +48,7 @@ export function SortedByAnyColumn() {
     by === "name" ? a.name.localeCompare(b.name) : a.level - b.level,
   );
   return (
-    <div className="px-6">
+    <div className="overflow-x-auto px-6">
       <Table>
         <thead>
           <TableRow>
@@ -75,7 +75,7 @@ export function SortedByAnyColumn() {
 
 export function OneRowStandingOut() {
   return (
-    <div className="px-6">
+    <div className="overflow-x-auto px-6">
       <Table>
         <thead>
           <TableRow>

@@ -29,7 +29,7 @@ export function Panel({ className, ...props }: ComponentProps<"div">) {
 }
 
 const HEAD =
-  "plate base:plate-fill flex base:min-h-12 base:items-center base:gap-4 base:px-6 base:py-1 base:wrap-anywhere base:text-lg";
+  "plate base:plate-fill flex base:min-h-12 base:items-center base:gap-x-3 base:ps-6 base:pe-4 base:py-1 base:wrap-break-word base:text-lg";
 
 /** The title of a panel that's always open. */
 export function PanelHead({ className, ...props }: ComponentProps<"div">) {

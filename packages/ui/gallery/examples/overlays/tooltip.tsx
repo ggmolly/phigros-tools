@@ -61,7 +61,7 @@ export function InAList() {
   return (
     <List className="mx-8">
       {SONGS.map(({ name, composer, level }) => (
-        <ListItem key={name} className="flex items-center justify-between gap-4 px-6 py-2">
+        <ListItem key={name} className="flex items-center justify-between gap-4 px-4 py-2 sm:px-6">
           <span className="upright text-lg">{name}</span>
           <Tooltip text={`${name} by ${composer}, chart constant ${level}`}>
             <ButtonLink href="https://phigros.tools" look="glass" className="upright shrink-0">

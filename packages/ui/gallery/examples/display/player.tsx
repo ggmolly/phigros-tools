@@ -53,9 +53,11 @@ export function Friends() {
         <ListItem key={name}>
           <ListButton>
             <Avatar src={AVATAR} className="size-8" />
-            <span className="flex-1">{name}</span>
-            <span className={index ? "text-dim" : "text-green"}>
-              {index ? "Offline" : "Online"}
+            <span className="flex flex-1 flex-wrap justify-between gap-x-4">
+              {name}
+              <span className={index ? "text-dim" : "text-green"}>
+                {index ? "Offline" : "Online"}
+              </span>
             </span>
           </ListButton>
         </ListItem>

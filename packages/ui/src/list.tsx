@@ -7,7 +7,7 @@ export function List({ className, ...props }: ComponentProps<"ul">) {
   return (
     <ul
       {...props}
-      className={cx("slanted grid auto-rows-max base:gap-2 overflow-y-auto", className)}
+      className={cx("slanted grid auto-rows-max grid-cols-1 base:gap-2 overflow-y-auto", className)}
     />
   );
 }

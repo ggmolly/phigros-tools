@@ -83,7 +83,7 @@ export function Playing() {
     return () => clearInterval(timer);
   }, [playing]);
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-4">
       <Button onClick={() => setPlaying(!playing)} className="min-w-24">
         {playing ? "Pause" : "Play"}
       </Button>

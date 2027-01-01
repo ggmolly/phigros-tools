@@ -35,11 +35,13 @@ export function Songs() {
       {SONGS.map(({ name, composer, cover }) => (
         <ListItem key={name}>
           <ListButton aria-current={name === open} onClick={() => setOpen(name)}>
-            <Cover className="-ms-6 h-12 w-22">
+            <Cover className="-ms-6 h-12 w-16 sm:w-22">
               <img src={cover} alt="" />
             </Cover>
-            <span className="flex-1 text-lg">{name}</span>
-            <span className="text-dim">{composer}</span>
+            <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-4">
+              <span className="text-lg">{name}</span>
+              <span className="text-dim">{composer}</span>
+            </span>
           </ListButton>
         </ListItem>
       ))}

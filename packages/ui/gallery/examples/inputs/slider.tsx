@@ -50,11 +50,11 @@ export function ARange() {
 export function WithSteps() {
   const [speed, setSpeed] = useState(100);
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-2 sm:gap-4">
       <StepButton aria-label="Slower" disabled={speed === 50} onClick={() => setSpeed(speed - 5)}>
         <Minus />
       </StepButton>
-      <Slider min={50} max={200} step={5}>
+      <Slider min={50} max={200} step={5} className="min-w-20">
         <SliderFill to={speed} />
         <SliderThumb
           aria-label="Speed"
@@ -66,7 +66,7 @@ export function WithSteps() {
       <StepButton aria-label="Faster" disabled={speed === 200} onClick={() => setSpeed(speed + 5)}>
         <Plus />
       </StepButton>
-      <output className="min-w-12 text-end tabular-nums">{speed}%</output>
+      <output className="ms-auto min-w-12 text-end tabular-nums">{speed}%</output>
     </div>
   );
 }
