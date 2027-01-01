@@ -195,7 +195,7 @@ function RoomPage() {
           frames={watching.frames}
         />
       )}
-      {shown?.duel && <DuelBoard duel={shown.duel} />}
+      {shown?.duel && <DuelBoard duel={shown.duel} seats={shown.players} />}
       {shown && (
         <Lobby
           room={shown}

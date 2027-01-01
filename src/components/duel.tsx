@@ -1,10 +1,12 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { catalogSong } from "../catalog";
+import { catalogSong, constantOf } from "../catalog";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
-import { type DuelCard, type DuelView, rangeText } from "../rooms";
-import { Difficulty } from "./primitives";
-import { Num, Table } from "./rooms";
+import type { PlayerName } from "../plays";
+import { type DuelPlay, type DuelView, type RoomPlayer, rangeText } from "../rooms";
+import { PlayerTag } from "./plays";
+import { Difficulty, score7 } from "./primitives";
 
 // the seconds left of a phase, counted from when the room said so
 function Left({ duel }: { duel: DuelView }) {
@@ -26,11 +28,103 @@ function Left({ duel }: { duel: DuelView }) {
   );
 }
 
-const titleOf = ({ song }: DuelCard) => catalogSong(song)?.title ?? song;
-
 export const percent = (accuracy: number) => `${accuracy.toFixed(2)}%`;
 
-export function DuelBoard({ duel }: { duel: DuelView }) {
+// `note` goes under the song's title, `now` is the song being played or the next one
+interface Round {
+  song: string;
+  level: string;
+  plays: Record<string, DuelPlay>;
+  note?: string | false;
+  now?: boolean;
+}
+
+function Song({ song, level, note }: Round) {
+  const known = catalogSong(song);
+  const constant = known && constantOf(known, level);
+  return (
+    <th scope="row">
+      <span className="versus-cover">
+        <img src={gameFile(`/covers/${song}.avif`)} alt="" />
+        <span className="versus-level">
+          <span>
+            <Difficulty level={level} /> {constant?.toFixed(1)}
+          </span>
+        </span>
+      </span>
+      <Link to="/charts/$id" params={{ id: song }} className="versus-song">
+        {known?.title ?? song}
+      </Link>
+      {note && <span className="meta">{note}</span>}
+    </th>
+  );
+}
+
+function Result({ play, best }: { play?: DuelPlay; best: number }) {
+  const t = useT();
+  return (
+    <td data-best={best > 0 && play?.accuracy === best}>
+      {!play ? (
+        "-"
+      ) : play.zero ? (
+        <span className="meta">{t.rooms.duel.left}</span>
+      ) : (
+        <>
+          <strong>{percent(play.accuracy)}</strong>
+          <span className="meta">{score7(play.score)}</span>
+        </>
+      )}
+    </td>
+  );
+}
+
+/** what both players of a match did on each of its songs, as the game shows it */
+export function Scores({
+  sides,
+  totals,
+  rounds,
+  winner,
+}: {
+  sides: PlayerName[];
+  totals: Record<string, number>;
+  rounds: Round[];
+  winner?: string | null;
+}) {
+  const t = useT();
+  const [a, b] = sides.map((player) => (
+    <th key={player.id} scope="col" data-won={player.id === winner}>
+      <PlayerTag player={player} />
+      <span className="versus-total">{percent(totals[player.id] ?? 0)}</span>
+    </th>
+  ));
+  return (
+    <table className="versus" aria-label={t.rooms.duel.name}>
+      <thead>
+        <tr>
+          {a}
+          <td />
+          {b}
+        </tr>
+      </thead>
+      <tbody>
+        {rounds.map((round) => {
+          const [left, right] = sides.map(({ id }) => round.plays[id]);
+          const best = Math.max(left?.accuracy ?? 0, right?.accuracy ?? 0);
+          return (
+            <tr key={`${round.song} ${round.level}`} data-now={round.now}>
+              <Result play={left} best={best} />
+              <Song {...round} />
+              <Result play={right} best={best} />
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+/** `seats` have the scores of the song being played */
+export function DuelBoard({ duel, seats }: { duel: DuelView; seats: RoomPlayer[] }) {
   const t = useT();
   const d = t.rooms.duel;
   const { phase, players, cards, rounds, winner, why } = duel;
@@ -45,8 +139,27 @@ export function DuelBoard({ duel }: { duel: DuelView }) {
     playing: `${playing} · ${t.rooms.playing}`,
     settling: d.settling(nameOf(duel.asked)),
   }[phase];
+  // the songs picked become rows of scores once all are known, which leaves the banned ones as tiles
+  const drawing = duel.turn < duel.steps.length;
+  const tiles = drawing ? cards : cards.filter((card) => card.state === "ban");
+  const live = Object.fromEntries(
+    seats
+      .filter((seat) => phase === "playing" && (seat.playing || seat.score > 0))
+      .map(({ player, accuracy, score }) => [player.id, { accuracy, score }]),
+  );
+  const rows = rounds.map(({ entry, tiebreak, plays }, index) => {
+    const { song, level, state, by } = cards.find((card) => card.entry === entry)!;
+    const now = !winner && index === duel.round;
+    const note =
+      now && phase === "playing"
+        ? t.rooms.playing
+        : tiebreak
+          ? d.tiebreak
+          : state !== "open" && `${d[state]} ${nameOf(by)}`;
+    return { song, level, now, note, plays: now ? { ...live, ...plays } : plays };
+  });
   return (
-    <section className="panel duel">
+    <section className="panel">
       <div className="panel-head">
         <h2 className="panel-title">{d.name}</h2>
         <span className="panel-count">
@@ -63,12 +176,15 @@ export function DuelBoard({ duel }: { duel: DuelView }) {
         {first && `${d.flip(first)} · `}
         {status} <Left duel={duel} />
       </p>
-      {cards.length > 0 && (
+      {players && !drawing && (
+        <Scores sides={players} totals={duel.totals} rounds={rows} winner={winner} />
+      )}
+      {tiles.length > 0 && (
         <ul className="duel-cards">
-          {cards.map((card) => (
+          {tiles.map((card) => (
             <li key={card.entry} className="duel-card" data-state={card.state}>
               <img src={gameFile(`/covers/${card.song}.thumb.avif`)} alt="" />
-              <strong>{titleOf(card)}</strong>
+              <strong>{catalogSong(card.song)?.title ?? card.song}</strong>
               <span className="meta">
                 <Difficulty level={card.level} /> {(card.constant / 10).toFixed(1)}
               </span>
@@ -80,46 +196,6 @@ export function DuelBoard({ duel }: { duel: DuelView }) {
             </li>
           ))}
         </ul>
-      )}
-      {players && rounds.length > 0 && (
-        <Table label={d.name}>
-          <thead>
-            <tr>
-              <th scope="col" className="room-player">
-                {t.charts.song}
-              </th>
-              {players.map((player) => (
-                <th key={player.id} scope="col" className="end">
-                  {player.name}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rounds.map((round) => (
-              <tr key={round.entry}>
-                <td className="room-player">
-                  {titleOf(cards.find((card) => card.entry === round.entry)!)}{" "}
-                  {round.tiebreak && <span className="meta">{d.tiebreak}</span>}
-                </td>
-                {players.map(({ id }) => {
-                  const play = round.plays[id];
-                  return (
-                    <Num key={id} title={play?.zero && d.left}>
-                      {play ? percent(play.accuracy) : "-"}
-                    </Num>
-                  );
-                })}
-              </tr>
-            ))}
-            <tr>
-              <td className="room-player">{t.rooms.total}</td>
-              {players.map(({ id }) => (
-                <Num key={id}>{percent(duel.totals[id] ?? 0)}</Num>
-              ))}
-            </tr>
-          </tbody>
-        </Table>
       )}
     </section>
   );

@@ -206,13 +206,6 @@
 .duel-card[data-state="decider"] .duel-tag {
   color: var(--phi);
 }
-/* a long title goes to the next line, so both players' accuracies fit on a phone */
-.room-page .duel table {
-  min-width: 0;
-}
-.duel .room-player {
-  white-space: normal;
-}
 
 /* takes a Watch link's room in a match without replays, so every match's columns line up */
 .room-no-watch {
@@ -377,12 +370,21 @@
 }
 
 /* a match's songs, each between what both players did on it */
-.versus {
+.versus-dialog {
   width: min(56rem, calc(100% - 2rem));
 }
-.versus table {
+.versus {
   min-width: 0;
+  max-width: 56rem;
+  margin: 1.125rem auto;
   table-layout: fixed;
+}
+/* the song being played, or the next one */
+.versus tr[data-now="true"] .versus-cover {
+  box-shadow: 0 0 0 2px var(--glow);
+}
+.versus tr[data-now="true"] th > .meta {
+  color: var(--glow);
 }
 .room-page .versus :is(th, td) {
   position: static;
@@ -392,6 +394,7 @@
   background: none;
   font-size: 1rem;
   text-align: center;
+  white-space: normal;
 }
 .room-page .versus :is(thead td, tbody th) {
   width: 36%;
@@ -408,7 +411,7 @@
   position: absolute;
   inset: 0 0.75rem;
   z-index: -1;
-  background: #241b24;
+  background: rgb(255 255 255 / 0.08);
   transform: skewX(var(--skew));
 }
 .versus thead th[data-won="true"]::before {
@@ -466,14 +469,13 @@
   margin-top: 0.25rem;
   color: var(--text);
   overflow-wrap: anywhere;
-  white-space: normal;
 }
 .versus-song:hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 @media (width < 40rem) {
-  .versus {
+  .versus-dialog {
     padding-inline: 0.875rem;
   }
   .room-page .versus :is(thead td, tbody th) {

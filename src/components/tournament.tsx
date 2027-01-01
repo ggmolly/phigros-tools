@@ -1,11 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
-import { catalogSong, constantOf } from "../catalog";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Messages } from "../i18n/messages";
 import type { PlayerName } from "../plays";
-import type { DuelPlay } from "../rooms";
 import {
   championOf,
   type MatchResult,
@@ -15,9 +13,9 @@ import {
   timeOf,
 } from "../tournaments";
 import { Arrow } from "./arrow";
-import { percent } from "./duel";
+import { percent, Scores } from "./duel";
 import { PlayerTag } from "./plays";
-import { Avatar, DATE_TIME, DialogHead, Difficulty, score7 } from "./primitives";
+import { Avatar, DATE_TIME, DialogHead } from "./primitives";
 import { Num, Table } from "./rooms";
 
 /** a round's name, by how many players it has */
@@ -142,48 +140,6 @@ function Match({ match, names, at, onOpen }: MatchProps) {
   );
 }
 
-type Round = MatchResult["rounds"][number];
-
-function Song({ song, level, tiebreak }: Round) {
-  const t = useT();
-  const known = catalogSong(song);
-  const constant = known && constantOf(known, level);
-  return (
-    <th scope="row">
-      <span className="versus-cover">
-        <img src={gameFile(`/covers/${song}.avif`)} alt="" />
-        <span className="versus-level">
-          <span>
-            <Difficulty level={level} /> {constant?.toFixed(1)}
-          </span>
-        </span>
-      </span>
-      <Link to="/charts/$id" params={{ id: song }} className="versus-song">
-        {known?.title ?? song}
-      </Link>
-      {tiebreak && <span className="meta">{t.rooms.duel.tiebreak}</span>}
-    </th>
-  );
-}
-
-function Result({ play, best }: { play?: DuelPlay; best: boolean }) {
-  const t = useT();
-  return (
-    <td data-best={best}>
-      {!play ? (
-        "-"
-      ) : play.zero ? (
-        <span className="meta">{t.rooms.duel.left}</span>
-      ) : (
-        <>
-          <strong>{percent(play.accuracy)}</strong>
-          <span className="meta">{score7(play.score)}</span>
-        </>
-      )}
-    </td>
-  );
-}
-
 // what both players of a match did on each of its songs, as the game shows it
 function Versus({
   match,
@@ -203,16 +159,10 @@ function Versus({
   const { winner, why, room, result } = match;
   const d = t.rooms.duel;
   const sides = [names.get(match.a!)!, names.get(match.b!)!];
-  const cells = sides.map((player) => (
-    <th key={player.id} scope="col" data-won={player.id === winner}>
-      <PlayerTag player={player} />
-      <span className="versus-total">{percent(result.totals[player.id] ?? 0)}</span>
-    </th>
-  ));
   return (
     <dialog
       ref={dialog}
-      className="versus"
+      className="versus-dialog"
       closedby="any"
       aria-labelledby={heading}
       onClose={onClose}
@@ -226,28 +176,12 @@ function Versus({
         {round}
         {why && why !== "bye" && why !== "absent" && `, ${d.why[why]}`}
       </p>
-      <table>
-        <thead>
-          <tr>
-            {cells[0]}
-            <td />
-            {cells[1]}
-          </tr>
-        </thead>
-        <tbody>
-          {result.rounds.map((each) => {
-            const [a, b] = sides.map(({ id }) => each.plays[id]);
-            const best = Math.max(a?.accuracy ?? 0, b?.accuracy ?? 0);
-            return (
-              <tr key={`${each.song} ${each.level}`}>
-                <Result play={a} best={a?.accuracy === best} />
-                <Song {...each} />
-                <Result play={b} best={b?.accuracy === best} />
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <Scores
+        sides={sides}
+        totals={result.totals}
+        rounds={result.rounds.map((each) => ({ ...each, note: each.tiebreak && d.tiebreak }))}
+        winner={winner}
+      />
       {room && (
         <div className="dialog-actions">
           <Link to="/rooms/$id" params={{ id: room }} className="btn">
