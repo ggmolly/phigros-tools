@@ -11,6 +11,8 @@ export type Seeding = "rks" | "random";
 export interface RoundSettings {
   range: DuelRange;
   songs: DuelSongs;
+  // when its matches open, as soon as their players are known without it
+  at?: number;
 }
 
 // `plays` and `totals` are by player id
@@ -28,6 +30,8 @@ export interface TournamentMatch {
   a: string | null;
   b: string | null;
   state: MatchState;
+  // when it opens instead of at its round's time, 0 for right away
+  at: number | null;
   winner: string | null;
   why: MatchWhy | null;
   room: string | null;
@@ -46,12 +50,13 @@ export interface Entrant {
   charts: Record<string, number>;
 }
 
+// "time" moves a match and "round" a whole round, what isn't about either has round 0
 export interface Decision {
   round: number;
   slot: number;
   by: PlayerName;
   at: number;
-  what: "lose" | "song" | "match" | "remove";
+  what: "lose" | "song" | "match" | "remove" | "time" | "round" | "pause" | "resume";
   player?: PlayerName;
 }
 
@@ -61,6 +66,8 @@ export interface TournamentView {
   host: PlayerName;
   staff: PlayerName[];
   state: TournamentState;
+  // opens no match until it's resumed
+  paused: boolean;
   cap: number;
   seeding: Seeding;
   // minutes for a missing player
@@ -87,8 +94,9 @@ export interface TournamentSummary {
   role: "host" | "staff" | "player";
   // for its host and staff
   code?: string;
-  // the match waiting for the player
-  next?: { room: string; against: PlayerName; size: number; third?: true };
+  paused?: true;
+  // the match waiting for the player, without a room until it opens, `at` a time or once the tournament goes on
+  next?: { room?: string; at?: number; against: PlayerName; size: number; third?: true };
   winner?: PlayerName;
 }
 
@@ -101,6 +109,17 @@ export function roundSizes(players: number) {
   while (sizes.at(-1)! < players) sizes.push(sizes.at(-1)! * 2);
   return sizes;
 }
+
+type Timed = { size: number; rounds: Record<string, RoundSettings> };
+
+export const sizeOf = (
+  { size }: Pick<Timed, "size">,
+  { round, third }: Pick<TournamentMatch, "round" | "third">,
+) => (third ? 2 : size / 2 ** (round - 1));
+
+/** when a match opens, 0 for right away */
+export const timeOf = (row: Timed, match: Pick<TournamentMatch, "round" | "third" | "at">) =>
+  match.at ?? row.rounds[sizeOf(row, match)]?.at ?? 0;
 
 export const tournamentPath = (id: string) => `/api/tournaments/${encodeURIComponent(id)}`;
 export const tournamentLink = (id: string, code?: string) =>

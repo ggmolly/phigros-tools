@@ -15,6 +15,7 @@ import {
   type MatchPlay,
   type RoomChart,
   type RoomPage,
+  type RoomPlayer,
   type RoomSummary,
   type RoomView,
   roomSize,
@@ -44,7 +45,9 @@ const ROOM_NAME = 24;
 const ROOM_QUEUE = 20;
 const ROOM_QUEUE_EACH = 3;
 const ROOM_SPECTATORS = 8;
-const ROOM_WATCHERS = 64;
+const BRACKET_SPECTATORS = 64;
+const LISTED = 5; // of those, the ones everyone sees: nobody can remove them, and a room's screen has 8 rows
+const ROOM_WATCHERS = 512;
 const ROOM_CHAT = 200;
 
 const DOMAIN = "phigros.tools rooms v1\0"; // the same key signs requests and replays
@@ -175,7 +178,28 @@ const duelView = (room: Room, duel: rules.Duel) => ({
   bracket: bracketOf(room),
 });
 
+const shownSeat = (seat: Seat): RoomPlayer => ({
+  player: seat.player,
+  ready: seat.ready,
+  level: seat.level,
+  mods: seat.mods,
+  able: seat.able,
+  downloading: seat.downloading,
+  away: !seat.peer || undefined,
+  watching: seat.watching,
+  playing: seat.playing,
+  score: seat.score,
+  accuracy: seat.accuracy,
+  combo: seat.combo,
+});
+
+function listed(room: Room) {
+  if (!room.bracket) return room.seats;
+  return [...playersOf(room), ...room.seats.filter((seat) => seat.watching).slice(0, LISTED)];
+}
+
 function view(room: Room): RoomView {
+  const seats = listed(room);
   return {
     id: room.id,
     name: room.name,
@@ -184,24 +208,17 @@ function view(room: Room): RoomView {
     playing: room.playing,
     chart: room.chart,
     queue: room.queue,
-    players: room.seats.map((seat) => ({
-      player: seat.player,
-      ready: seat.ready,
-      level: seat.level,
-      mods: seat.mods,
-      able: seat.able,
-      downloading: seat.downloading,
-      away: !seat.peer || undefined,
-      watching: seat.watching,
-      playing: seat.playing,
-      score: seat.score,
-      accuracy: seat.accuracy,
-      combo: seat.combo,
-    })),
-    watchers: room.watchers.size,
+    players: seats.map(shownSeat),
+    watchers: room.watchers.size + room.seats.length - seats.length,
     last: room.last,
     duel: room.duel && duelView(room, room.duel),
   };
+}
+
+// the room as a seat's game hears it: one always finds its own player in it
+function viewFor(seat: Seat, shown = view(seat.room)): RoomView {
+  if (shown.players.some(({ player }) => player.id === seat.player.id)) return shown;
+  return { ...shown, players: [...shown.players, shownSeat(seat)] };
 }
 
 const players = (room: Room) => playersOf(room).length;
@@ -306,7 +323,11 @@ function push(room: Room) {
   }
   const shown = view(room);
   const text = JSON.stringify({ t: "room", room: shown });
-  for (const each of [...room.seats, ...room.watchers]) each.peer?.send(text);
+  for (const { peer } of room.watchers) peer.send(text);
+  for (const seat of room.seats) {
+    const own = viewFor(seat, shown);
+    seat.peer?.send(own === shown ? text : JSON.stringify({ t: "room", room: own }));
+  }
   publish(room, shown);
 }
 
@@ -627,7 +648,7 @@ async function auth(peer: Peer, session: Session, m: Extract<Message, { t: "auth
   seat.protocol = m.protocol;
   if (seat.room.duel) {
     // a game opened again knows no room yet, which `start` needs
-    send(peer, { t: "room", room: view(seat.room) });
+    send(peer, { t: "room", room: viewFor(seat) });
     begin(seat.room, seat.room.duel);
   }
   push(seat.room);
@@ -693,7 +714,8 @@ export async function openBracketRoom(
   return id;
 }
 
-export function closeBracketRoom(id: string) {
+/** `why` is what its players are told, when they didn't ask for it */
+export function closeBracketRoom(id: string, why?: string) {
   const room = rooms.get(id);
   if (!room) return;
   for (const seat of room.seats) {
@@ -701,6 +723,7 @@ export function closeBracketRoom(id: string) {
     clearTimeout(seat.quiet);
     seated.delete(seat.player.id);
     moved(seat.player.id);
+    if (why && seat.peer) fail(seat.peer, why);
     send(seat.peer, { t: "room", room: null });
   }
   close(room);
@@ -773,13 +796,14 @@ function join(peer: Peer, who: Who, m: Extract<Message, { t: "join" }>) {
   const room = rooms.get(m.room.toUpperCase());
   if (!room) return refuse(peer, "join", "gone", room, id);
   const current = seated.get(id);
-  if (current?.room === room) return send(peer, { t: "room", room: view(room) });
+  if (current?.room === room) return send(peer, { t: "room", room: viewFor(current) });
   if (room.banned.has(id)) return refuse(peer, "join", "kicked", room, id);
   if (!room.invited.has(id) && !admits(room, peer, m.password))
     return refuse(peer, "join", "password", room, id);
   // a room full of players still takes spectators
   const spectating = !seats(room, who);
-  if (spectating && room.seats.length - players(room) >= ROOM_SPECTATORS)
+  const most = room.bracket ? BRACKET_SPECTATORS : ROOM_SPECTATORS;
+  if (spectating && room.seats.length - players(room) >= most)
     return refuse(peer, "join", "full", room, id);
   if (current) leave(current);
   log.info("room.join", { room: room.id, player: id, spectating });
@@ -1006,7 +1030,8 @@ function act(seat: Seat, m: Message) {
       const now = Date.now();
       if (!line || now - seat.chatted < CHAT_PAUSE) return;
       seat.chatted = now;
-      const told = JSON.stringify({ t: "chat", player: seat.player.id, text: line });
+      const { id, name } = seat.player;
+      const told = JSON.stringify({ t: "chat", player: id, name, text: line });
       for (const each of room.seats) each.peer?.send(told);
       return;
     }

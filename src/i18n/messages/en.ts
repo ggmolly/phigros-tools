@@ -320,6 +320,7 @@ export const en = {
       waiting: "Waiting for both players to be ready",
       common: (n: number, needs: number) =>
         `${n} ${n === 1 ? "song" : "songs"} in common, ${needs} needed`,
+      flip: (name: string) => `${name} won the coin flip`,
       picking: (name: string) => `${name} is picking`,
       banning: (name: string) => `${name} is banning`,
       random: "at random",
@@ -346,6 +347,7 @@ export const en = {
       open: "Entries open",
       seeded: "Bracket drawn",
       running: "Running",
+      paused: "Paused",
       done: "Over",
       cancelled: "Cancelled",
     },
@@ -363,6 +365,10 @@ export const en = {
       song: (by: string) => `${by} had a song replayed`,
       match: (by: string) => `${by} had the match replayed`,
       remove: (by: string, player: string) => `${by} removed ${player}`,
+      time: (by: string) => `${by} moved the match to another time`,
+      round: (by: string) => `${by} moved the round to another time`,
+      pause: (by: string) => `${by} paused the tournament`,
+      resume: (by: string) => `${by} resumed the tournament`,
     },
   },
   song: {

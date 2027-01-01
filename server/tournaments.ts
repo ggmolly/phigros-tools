@@ -10,9 +10,11 @@ import {
   type MatchResult,
   roundSizes,
   type Seeding,
+  sizeOf,
   type TournamentMatch,
   type TournamentSummary,
   type TournamentView,
+  timeOf,
   WAIT,
 } from "../src/tournaments";
 import { signedJson, signedRival } from "./auth";
@@ -154,6 +156,7 @@ function build(l: Loaded) {
   l.matches = rounds.flatMap((_, at) =>
     Array.from({ length: row.size / 2 ** (at + 1) }, (_, slot) => ({
       ...BLANK,
+      at: null,
       round: at + 1,
       slot,
       a: at ? null : places[2 * slot]!,
@@ -161,7 +164,15 @@ function build(l: Loaded) {
     })),
   );
   if (row.third && rounds.length > 1)
-    l.matches.push({ ...BLANK, round: rounds.length, slot: 1, third: true, a: null, b: null });
+    l.matches.push({
+      ...BLANK,
+      at: null,
+      round: rounds.length,
+      slot: 1,
+      third: true,
+      a: null,
+      b: null,
+    });
 }
 
 function seed(l: Loaded, how: Seeding) {
@@ -180,9 +191,6 @@ const feeders = (l: Loaded, { round, slot, third }: Match) =>
   round === 1 ? [] : [0, 1].map((i) => find(l, round - 1, third ? i : 2 * slot + i)!);
 
 const nexts = (l: Loaded, m: Match) => l.matches.filter((each) => feeders(l, each).includes(m));
-
-const sizeOf = ({ size }: Pick<Row, "size">, { round, third }: Match) =>
-  third ? 2 : size / 2 ** (round - 1);
 
 async function open(l: Loaded, m: Match) {
   const { row } = l;
@@ -206,9 +214,42 @@ async function open(l: Loaded, m: Match) {
   m.opened = Date.now();
 }
 
-/** opens the matches whose players are known, and passes on those of matches that end by themselves */
+// open, without its songs drawn yet: its room knows before `state` does
+const waiting = (m: Match) => m.state === "open" && bracketLive(m.room!)?.phase === "waiting";
+
+function hold(m: Match) {
+  closeBracketRoom(m.room!, "held");
+  Object.assign(m, BLANK);
+}
+
+const waking = new Map<string, ReturnType<typeof setTimeout>>();
+
+function wake(id: string, ms: number) {
+  clearTimeout(waking.get(id));
+  const go = async () => {
+    waking.delete(id);
+    const l = await load(id);
+    if (l?.row.state !== "running") return;
+    await catchUp(l);
+    await advance(l);
+  };
+  const again = (error: unknown) => {
+    log.error("tournament.failed", { tournament: id, error });
+    wake(id, MINUTE);
+  };
+  // setTimeout only takes 24 days: a time further away is looked at again meanwhile
+  waking.set(
+    id,
+    setTimeout(() => turn(go).catch(again), Math.min(ms, DAY)),
+  );
+}
+
+/** opens the matches whose players are known and whose time came, and passes on those of matches that end by themselves */
 async function advance(l: Loaded) {
+  const { row } = l;
   const opened: Match[] = [];
+  const now = Date.now();
+  let next = Infinity;
   // by round: a match only waits for those before it
   for (const m of l.matches) {
     const from = feeders(l, m);
@@ -222,6 +263,12 @@ async function advance(l: Loaded) {
     }
     if (from.some((each) => each.state !== "done")) continue;
     if (m.a && m.b) {
+      if (row.paused) continue;
+      const time = timeOf(row, m);
+      if (time > now) {
+        next = Math.min(next, time);
+        continue;
+      }
       await open(l, m);
       opened.push(m);
     } else {
@@ -235,9 +282,10 @@ async function advance(l: Loaded) {
     }
   }
   const over = l.matches.every((m) => m.state === "done");
-  Object.assign(l.row, { state: over ? "done" : "running", ended: over ? Date.now() : null });
+  Object.assign(row, { state: over ? "done" : "running", ended: over ? Date.now() : null });
   if (over) for (const each of l.players) each.pool = null;
   await save(l);
+  if (next < Infinity) wake(row.id, next - now);
   await tellOpened(l, opened);
 }
 
@@ -346,6 +394,12 @@ function reopen(l: Loaded, m: Match) {
 
 const between = ([low, high]: readonly [number, number]) =>
   v.pipe(v.number(), v.integer(), v.minValue(low), v.maxValue(high));
+const Time = v.pipe(
+  v.number(),
+  v.integer(),
+  v.minValue(0),
+  v.check((time) => time < Date.now() + 366 * DAY),
+);
 const Settings = v.object({
   name: text(256),
   cap: between(CAP),
@@ -354,7 +408,7 @@ const Settings = v.object({
   third: v.boolean(),
   rounds: v.record(
     v.picklist(roundSizes(CAP[1]).map(String)),
-    v.object({ range: Range, songs: Songs }),
+    v.object({ range: Range, songs: Songs, at: v.optional(Time) }),
   ),
 });
 type Settings = v.InferOutput<typeof Settings>;
@@ -369,6 +423,14 @@ const Change = v.variant("t", [
   v.object({ t: v.literal("remove"), player: text(16) }),
   v.object({ t: v.literal("lose"), ...at, player: text(16) }),
   v.object({ t: v.literal("replay"), ...at, what: v.picklist(["song", "match"]) }),
+  v.object({ t: v.literal("pause"), on: v.boolean() }),
+  // a whole round without a slot, right away without a time
+  v.object({
+    t: v.literal("time"),
+    round: at.round,
+    slot: v.optional(at.slot),
+    at: v.optional(Time),
+  }),
 ]);
 type Change = v.InferOutput<typeof Change>;
 
@@ -483,7 +545,7 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
       row.rounds = roundsFor(row.cap, { ...row.rounds, ...rounds });
       if (row.state === "seeded" && (rest.third !== undefined || rest.seeding !== undefined))
         rest.seeding ? seed(l, rest.seeding) : build(l);
-      return save(l);
+      return row.state === "running" ? advance(l) : save(l);
     }
     case "code":
       need(host, "open", "seeded");
@@ -580,20 +642,46 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
       }
       return announce(topics.tournament(row.id));
     }
+    case "pause":
+      need(helps, "running");
+      if (row.paused === m.on) return;
+      row.paused = m.on;
+      if (m.on) l.matches.filter(waiting).forEach(hold);
+      await noted(l, key, m.on ? "pause" : "resume", 0, 0);
+      return advance(l);
+    case "time": {
+      const { round, slot, at: time } = m;
+      const moved = l.matches.filter(
+        (each) => each.round === round && (slot === undefined || each.slot === slot),
+      );
+      const plays = slot !== undefined && moved.some(({ a, b }) => a === who.id || b === who.id);
+      need(helps && !plays, "running");
+      if (!moved.length) throw refuse(404, "unknown");
+      const still = moved.filter((each) => each.state === "pending" || waiting(each));
+      if (!still.length) throw refuse(409, "began");
+      if (slot === undefined) row.rounds[row.size / 2 ** (round - 1)]!.at = time;
+      for (const each of still) {
+        each.at = slot === undefined ? null : (time ?? 0);
+        if (each.state === "open" && timeOf(row, each) > Date.now()) hold(each);
+      }
+      await noted(l, key, slot === undefined ? "round" : "time", round, slot ?? 0);
+      return advance(l);
+    }
   }
 }
 
 async function lose(l: Loaded, match: Match, player: string, own: boolean) {
   const { a, b, state, room } = match;
-  if (!a || !b || state === "pending") throw refuse(409, "state");
+  if (!a || !b) throw refuse(409, "state");
   if (player !== a && player !== b) throw refuse(404, "unknown");
-  if (state !== "done") {
-    if (!decide(room!, { t: "lose", player, why: own ? "left" : "staff" }))
-      throw refuse(409, "state");
+  const why = own ? "left" : "staff";
+  if (state === "open" || state === "live") {
+    if (!decide(room!, { t: "lose", player, why })) throw refuse(409, "state");
     return;
   }
-  reopen(l, match);
-  Object.assign(match, { winner: player === a ? b : a, why: "staff" });
+  if (state === "done") reopen(l, match);
+  else Object.assign(match, { state: "done", ended: Date.now() });
+  Object.assign(match, { winner: player === a ? b : a, why });
   await advance(l);
 }
 
@@ -607,6 +695,7 @@ async function replay(l: Loaded, match: Match, what: "song" | "match") {
   if (state === "live") {
     if (!decide(room!, { t: "match" })) throw refuse(409, "state");
     match.state = "open";
+    if (l.row.paused) hold(match);
     return save(l);
   }
   reopen(l, match);
@@ -717,13 +806,14 @@ export async function mine(event: H3Event): Promise<TournamentSummary[]> {
   return Promise.all(
     recent.map(async ({ id, code }) => {
       const view = (await kept(id))!;
-      const { name, state, cap, size, matches } = view;
+      const { name, state, paused, cap, size, matches } = view;
       const nameOf = (id: string) => view.players.find(({ player }) => player.id === id)!.player;
-      const m = matches.find(
-        (each) =>
-          (each.state === "open" || each.state === "live") &&
-          (each.a === found.id || each.b === found.id),
+      const own = matches.filter(
+        ({ a, b }) => state === "running" && a && b && (a === found.id || b === found.id),
       );
+      const m =
+        own.find((each) => each.room && each.state !== "done") ??
+        own.find((each) => each.state === "pending");
       const against = m && (m.a === found.id ? m.b : m.a);
       const last = Math.log2(size);
       const won =
@@ -734,12 +824,14 @@ export async function mine(event: H3Event): Promise<TournamentSummary[]> {
         id,
         name,
         state,
+        paused: paused || undefined,
         cap,
         players: view.players.length,
         role: role ? "host" : helps ? "staff" : "player",
         code: role || helps ? code : undefined,
         next: m && {
-          room: m.room!,
+          room: m.room ?? undefined,
+          at: m.room ? undefined : timeOf(view, m) || undefined,
           against: nameOf(against!),
           size: sizeOf(view, m),
           third: m.third,
@@ -750,22 +842,21 @@ export async function mine(event: H3Event): Promise<TournamentSummary[]> {
   );
 }
 
-// a crash loses the rooms, which a deploy hands over: their matches start again in new ones
+// a crash loses the rooms, which a deploy hands over: their matches start again in new ones. those with a time wait for
+// it again, or open when it came meanwhile
 await turn(async () => {
-  const { tournament_matches: matches } = t;
-  const lost = await db
-    .selectDistinct({ id: matches.tournament })
-    .from(matches)
-    .innerJoin(t.tournaments, eq(t.tournaments.id, matches.tournament))
-    .where(and(inArray(matches.state, ["open", "live"]), eq(t.tournaments.state, "running")));
-  for (const { id } of lost) {
+  const running = await db
+    .select({ id: t.tournaments.id })
+    .from(t.tournaments)
+    .where(eq(t.tournaments.state, "running"));
+  for (const { id } of running) {
     const l = (await load(id))!;
     await catchUp(l);
     const gone = l.matches.filter(
       (m) => (m.state === "open" || m.state === "live") && !bracketLive(m.room!),
     );
     for (const m of gone) await open(l, m);
-    if (gone.length) await save(l);
+    await advance(l);
   }
 });
 

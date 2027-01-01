@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useFormat, useT } from "../i18n";
 import type { Messages } from "../i18n/messages";
 import type { PlayerName } from "../plays";
-import type { TournamentMatch, TournamentView } from "../tournaments";
+import { sizeOf, type TournamentMatch, type TournamentView, timeOf } from "../tournaments";
 import { percent } from "./duel";
 import { PlayerTag } from "./plays";
 import { DATE_TIME } from "./primitives";
@@ -43,12 +43,22 @@ export function Entrants({ players }: Pick<TournamentView, "players">) {
   );
 }
 
-function Match({ match, names }: { match: TournamentMatch; names: Map<string, PlayerName> }) {
+function Time({ at }: { at: number }) {
+  const format = useFormat();
+  return <time dateTime={new Date(at).toISOString()}>{format.date(at, DATE_TIME)}</time>;
+}
+
+type MatchProps = { match: TournamentMatch; names: Map<string, PlayerName>; at: number };
+function Match({ match, names, at }: MatchProps) {
   const t = useT();
   const { state, winner, why, room, result } = match;
   const live = state === "open" || state === "live";
   const quiet = why === "bye" || why === "absent" || why === "acc";
-  const note = live ? t.rooms.playing : why && !quiet && t.rooms.duel.why[why];
+  const note = live
+    ? t.rooms.playing
+    : state === "pending"
+      ? at > 0 && <Time at={at} />
+      : why && !quiet && t.rooms.duel.why[why];
   const aside = (id: string | null) => {
     if (why === "bye") return t.tournaments.bye;
     if (why === "absent") return id !== winner && t.tournaments.absent;
@@ -75,7 +85,8 @@ function Match({ match, names }: { match: TournamentMatch; names: Map<string, Pl
   );
 }
 
-export function Bracket({ size, players, matches }: TournamentView) {
+export function Bracket(tournament: TournamentView) {
+  const { size, players, matches } = tournament;
   const t = useT();
   const names = new Map(players.map(({ player }) => [player.id, player]));
   const rounds = Array.from({ length: Math.log2(size) }, (_, at) => at + 1);
@@ -93,7 +104,7 @@ export function Bracket({ size, players, matches }: TournamentView) {
                 .filter((match) => match.round === round && !match.third)
                 .map((match) => (
                   <li key={match.slot}>
-                    <Match match={match} names={names} />
+                    <Match match={match} names={names} at={timeOf(tournament, match)} />
                   </li>
                 ))}
             </ol>
@@ -103,7 +114,7 @@ export function Bracket({ size, players, matches }: TournamentView) {
       {third && (
         <div className="bracket-third">
           <h3>{t.tournaments.third}</h3>
-          <Match match={third} names={names} />
+          <Match match={third} names={names} at={timeOf(tournament, third)} />
         </div>
       )}
     </section>
@@ -112,7 +123,6 @@ export function Bracket({ size, players, matches }: TournamentView) {
 
 export function Decisions({ size, decisions }: TournamentView) {
   const t = useT();
-  const format = useFormat();
   const { decided, decisions: title } = t.tournaments;
   return (
     <section className="panel">
@@ -122,8 +132,8 @@ export function Decisions({ size, decisions }: TournamentView) {
           <li key={`${at} ${round} ${slot}`}>
             {decided[what](by.name, player?.name ?? "")}{" "}
             <span className="meta">
-              {round > 0 && `${roundOf(t.tournaments, size / 2 ** (round - 1))} · `}
-              <time dateTime={new Date(at).toISOString()}>{format.date(at, DATE_TIME)}</time>
+              {round > 0 && `${roundOf(t.tournaments, sizeOf({ size }, { round }))} · `}
+              <Time at={at} />
             </span>
           </li>
         ))}

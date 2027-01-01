@@ -324,6 +324,7 @@ export const es = {
       waiting: "Esperando a que ambos jugadores estén listos",
       common: (n: number, needs: number) =>
         `${n} ${n === 1 ? "canción" : "canciones"} en común, se necesitan ${needs}`,
+      flip: (name: string) => `${name} ganó el lanzamiento de moneda`,
       picking: (name: string) => `${name} está eligiendo un pick`,
       banning: (name: string) => `${name} está eligiendo un ban`,
       random: "al azar",
@@ -350,6 +351,7 @@ export const es = {
       open: "Inscripciones abiertas",
       seeded: "Cuadro sorteado",
       running: "En curso",
+      paused: "En pausa",
       done: "Terminado",
       cancelled: "Cancelado",
     },
@@ -367,6 +369,10 @@ export const es = {
       song: (by: string) => `${by} hizo repetir una canción`,
       match: (by: string) => `${by} hizo repetir la partida`,
       remove: (by: string, player: string) => `${by} retiró a ${player}`,
+      time: (by: string) => `${by} cambió la hora de la partida`,
+      round: (by: string) => `${by} cambió la hora de la ronda`,
+      pause: (by: string) => `${by} pausó el torneo`,
+      resume: (by: string) => `${by} reanudó el torneo`,
     },
   },
   song: {

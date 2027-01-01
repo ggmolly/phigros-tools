@@ -36,6 +36,7 @@ export function DuelBoard({ duel }: { duel: DuelView }) {
   const { phase, players, cards, rounds, winner, why } = duel;
   const nameOf = (id?: string) => players?.find((player) => player.id === id)?.name ?? "";
   const step = duel.steps[duel.turn];
+  const first = phase === "choosing" && duel.turn === 0 && players?.[0].name;
   const playing = rounds[duel.round]?.tiebreak ? d.tiebreak : d.song(duel.round + 1, duel.songs);
   const status = {
     waiting: duel.told.length === 2 ? d.common(duel.common, duel.needs) : d.waiting,
@@ -59,6 +60,7 @@ export function DuelBoard({ duel }: { duel: DuelView }) {
         </p>
       )}
       <p className="meta">
+        {first && `${d.flip(first)} · `}
         {status} <Left duel={duel} />
       </p>
       {cards.length > 0 && (

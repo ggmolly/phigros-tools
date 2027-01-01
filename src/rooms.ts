@@ -144,6 +144,8 @@ export interface DuelView {
   phase: DuelPhase;
   // ms before the phase's time is up
   left?: number;
+  // ms before the coin telling who goes first has landed, when the first turn begins
+  flip?: number;
   // whose unlocked charts the server has
   told: string[];
   // while waiting, how many songs both have in the range, and how many a match draws
@@ -174,7 +176,9 @@ export interface RoomView {
   playing: boolean;
   chart: RoomChart | null;
   queue: RoomChart[];
+  // a tournament's match only lists its first spectators, and a game itself
   players: RoomPlayer[];
+  // the browsers watching, and the spectators not listed
   watchers: number;
   last: Match | null;
   duel?: DuelView;

@@ -14,8 +14,15 @@ import type {
 // the rules of a 1v1: picks and bans of charts drawn at random, then the highest total accuracy wins. ported from
 // srxomoiden's phigros-tournament-mod (github.com/srxomoiden/phigros-tournament-mod, server/src/rules.ts)
 
-/** in ms: to pick or ban, before a song starts by itself, to say what a song the other left counts for, to come back */
-export const LIMITS = { turn: 30_000, autostart: 60_000, ask: 30_000, away: 120_000 };
+/** in ms: to see who won the coin flip, to pick or ban, before a song starts by itself, to say what a song the other left
+ * counts for, to come back */
+export const LIMITS = {
+  flip: 5000,
+  turn: 30_000,
+  autostart: 60_000,
+  ask: 30_000,
+  away: 120_000,
+};
 
 export type Side = 0 | 1;
 type Chart = Pick<DuelCard, "song" | "id" | "level" | "constant">;
@@ -133,7 +140,7 @@ export function draw(
   Object.assign(duel, {
     ...newDuel(duel.range, duel.songs),
     phase: "choosing",
-    deadline: now + LIMITS.turn,
+    deadline: now + LIMITS.flip + LIMITS.turn,
     players: randomInt(2) ? [b, a] : [a, b],
     cards: [...drawn.values()].map((chart) => ({ ...chart, entry: entry(), state: "open" })),
   });
@@ -289,11 +296,14 @@ export function view(
         return value === null ? [] : [[id, value]];
       }),
     );
+  const left = deadline === null ? undefined : Math.max(0, deadline - now);
+  const flip = phase === "choosing" && turn === 0 ? left! - LIMITS.turn : 0;
   return {
     range,
     songs,
     phase,
-    left: deadline === null ? undefined : Math.max(0, deadline - now),
+    left,
+    flip: flip > 0 ? flip : undefined,
     players: players ?? undefined,
     steps: players ? STEPS[songs].map(({ by, kind }) => ({ by: players[by].id, kind })) : [],
     turn,

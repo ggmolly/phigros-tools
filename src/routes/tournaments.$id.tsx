@@ -54,7 +54,13 @@ function TournamentPage() {
         <div className="chart-player-heading">
           <h1 className="panel-title">{page.name}</h1>
           <p className="meta mod-facts">
-            <span>{t.tournaments.states[page.state]}</span>
+            <span>
+              {
+                t.tournaments.states[
+                  page.state === "running" && page.paused ? "paused" : page.state
+                ]
+              }
+            </span>
             <span>{t.rooms.players(page.players.length, page.cap)}</span>
             <span>{t.tournaments.hosted(page.host.name)}</span>
           </p>
