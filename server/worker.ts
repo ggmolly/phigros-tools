@@ -348,10 +348,14 @@ await channel.consume(CATALOG_QUEUE, (message) => {
   channel.ack(message);
   ask();
 });
+// GitHub may answer a list from before the release for a minute, so it's read once more after that
+let later: ReturnType<typeof setTimeout> | undefined;
 await channel.consume(RELEASES_QUEUE, (message) => {
   if (!message) return;
   channel.ack(message);
   release();
+  clearTimeout(later);
+  later = setTimeout(release, 65_000);
 });
 // what was published while the site was down, GitHub doesn't send it again
 release();
