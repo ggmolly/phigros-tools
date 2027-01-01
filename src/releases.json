@@ -688,13 +688,6 @@
      },
      {
       "code": true,
-      "text": "view.tiles"
-     },
-     {
-      "text": " is a wall of them, and "
-     },
-     {
-      "code": true,
       "text": "ui.rows"
      },
      {
@@ -705,7 +698,14 @@
       "text": "columns"
      },
      {
-      "text": "."
+      "text": " to make a wall of cards, and "
+     },
+     {
+      "code": true,
+      "text": "view.tiles"
+     },
+     {
+      "text": " is a row of values, each over its label."
      }
     ]
    },

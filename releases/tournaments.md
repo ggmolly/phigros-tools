@@ -117,7 +117,8 @@ older version can only spectate 1v1 rooms.
 
 ## For mod authors
 
-- `ui.carousel` goes through pictures with a swipe, `view.tiles` is a wall of them, and `ui.rows` takes `columns`.
+- `ui.carousel` goes through pictures with a swipe, `ui.rows` takes `columns` to make a wall of cards, and `view.tiles` is
+  a row of values, each over its label.
 - `ui.backdrop` takes a texture too.
 - `was`, an option of `setting`, is the label a setting had before you renamed it, so players keep their value.
 - `ui.slider` picks a value or a range, and `ui.segments` one of a few choices.
