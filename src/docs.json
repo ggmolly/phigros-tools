@@ -4962,7 +4962,21 @@
        "text": "Assembly-CSharp.dll"
       },
       {
-       "text": ") and of Unity's UI, and those of the rest of Unity the core and "
+       "text": "), its libraries and the parts of Unity it uses ("
+      },
+      {
+       "code": true,
+       "text": "WHOLE"
+      },
+      {
+       "text": " in "
+      },
+      {
+       "code": true,
+       "text": "scripts/build-ios.ts"
+      },
+      {
+       "text": "), and those of the rest of Unity the core and "
       },
       {
        "code": true,
@@ -4997,7 +5011,7 @@
        "text": "script.json"
       },
       {
-       "text": " does. A mod hooking another method of Unity needs it in "
+       "text": " does. A mod hooking another method needs it in "
       },
       {
        "code": true,
@@ -5097,6 +5111,63 @@
       },
       {
        "text": " can let the game go on alone: hooks set after that in code nothing hooked before wait for the next launch (the log says so)."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The core calls the system's own functions from Lua, so most of what iOS or Android offers needs no new native code, and no new patch. "
+      },
+      {
+       "code": true,
+       "text": "phigrospp/native.zig"
+      },
+      {
+       "text": " only fills the registers, "
+      },
+      {
+       "code": true,
+       "text": "ffi.lua"
+      },
+      {
+       "text": " knows C's types ("
+      },
+      {
+       "code": true,
+       "text": "ffi.fn(\"powf\", \"fff\")(3, 2)"
+      },
+      {
+       "text": ") and "
+      },
+      {
+       "code": true,
+       "text": "objc.lua"
+      },
+      {
+       "text": " Objective-C's classes, delegates and blocks ("
+      },
+      {
+       "code": true,
+       "text": "objc.UIScreen:mainScreen():nativeScale()"
+      },
+      {
+       "text": "), as the share sheet and the file picker of "
+      },
+      {
+       "code": true,
+       "text": "ios.lua"
+      },
+      {
+       "text": " do. Mods never reach any of them: a call can read and run anything. Apps patched before 1.15.0 have no "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.native"
+      },
+      {
+       "text": ", so what uses it needs something else to do there."
       }
      ]
     },
@@ -27021,7 +27092,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Android's share sheet for a text, the clipboard on iOS."
+       "text": "The system's share sheet for a text."
       }
      ]
     },
@@ -27077,7 +27148,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Android's file picker for mime types, from a button's function or a coroutine: waits and returns the file's bytes (32 MB at most) and name, nothing when the player backs out, nil and why when it can't be read."
+       "text": "The system's file picker for mime types, from a button's function or a coroutine: waits and returns the file's bytes (32 MB at most) and name, nothing when the player backs out, nil and why when it can't be read."
       }
      ]
     },

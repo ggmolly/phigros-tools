@@ -102,6 +102,8 @@ const INFO = {
   UIFileSharingEnabled: true, // Documents/phigros++ in the Files app, to add mods and charts
   LSSupportsOpeningDocumentsInPlace: true,
   CADisableMinimumFrameDurationOnPhone: true, // 120 Hz on iphones that have it
+  // without it, ios ends an app whose share sheet saves a picture
+  NSPhotoLibraryAddUsageDescription: "Phigros++ saves the pictures you share to your photos.",
 };
 
 const text = new TextDecoder();
