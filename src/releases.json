@@ -2,8 +2,8 @@
  {
   "slug": "tournaments",
   "title": "Tournaments of 1v1 matches",
-  "date": "2026-12-31",
-  "phigrospp": "1.15.0-beta.1",
+  "date": "2027-01-01",
+  "phigrospp": "1.15.0-beta.3",
   "summary": "You can now host a tournament for up to 128 players. Its matches are a new kind of room, where two players pick and ban the charts they play against each other. srxomoiden designed both.",
   "shown": {
    "poster": "d312aefb1047.jpg",
@@ -102,7 +102,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "A coin decides who starts. You each pick charts to play and ban one, with 30 seconds per turn."
+      "text": "A coin is tossed on everyone's screen to decide who starts. You each pick charts to play and ban one, with 30 seconds per turn."
      }
     ]
    },
@@ -169,7 +169,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "The highest accuracy over all the songs wins. If it's the same, the total score decides, then a banned chart is played as a tiebreak. "
+      "text": "The highest accuracy over all the songs wins. If it's the same, the total score decides, then a banned chart is played as a tiebreak. Once it's over, the room adds up the songs one by one to show who won, and a tap skips it. "
      },
      {
       "bold": true,
@@ -184,7 +184,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "Up to 8 more players can spectate in the game, and anyone can watch on the room's page at "
+      "text": "Up to 8 more players can spectate in the game, or 64 in a tournament's match, and anyone can watch on the room's page at "
      },
      {
       "link": "https://phigros.tools/rooms",
@@ -307,6 +307,78 @@
     "spans": [
      {
       "text": "You can make other players staff. They can replay a song or a match, or decide who loses it, but never in a match they play. Staff who don't want to play can leave the bracket and keep their role. The page of the tournament shows each decision and who made it."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
+      "text": "Match times and pause"
+     }
+    ]
+   },
+   {
+    "poster": "deb42b040028.jpg",
+    "small": "deb42b040028-704.jpg",
+    "width": 1280,
+    "height": 576,
+    "kind": "media",
+    "src": "calendar.webp"
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Each round can open at a day and time you choose, up to a year ahead. Everyone sees it in their own time zone."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Once the tournament runs, tap a match and "
+     },
+     {
+      "bold": true,
+      "text": "Move"
+     },
+     {
+      "text": " to change its time, or tap a round's name to move all its matches."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Pause"
+     },
+     {
+      "text": ", in "
+     },
+     {
+      "bold": true,
+      "text": "Manage"
+     },
+     {
+      "text": ", stops new matches from opening until you tap "
+     },
+     {
+      "bold": true,
+      "text": "Resume"
+     },
+     {
+      "text": ". Those being played go on."
      }
     ]
    },
@@ -487,6 +559,48 @@
      },
      {
       "text": " one of a few choices."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.moment"
+     },
+     {
+      "text": " is a calendar to pick a day and a time."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.animate"
+     },
+     {
+      "text": " moves, scales, turns or fades a piece, "
+     },
+     {
+      "code": true,
+      "text": "ui.sparks"
+     },
+     {
+      "text": " throws the squares of a Perfect, and "
+     },
+     {
+      "code": true,
+      "text": "ui.sound"
+     },
+     {
+      "text": " plays a sound of the game's menus."
      }
     ]
    },

@@ -1,6 +1,6 @@
 ---
-date: 2026-12-31
-phigrospp: 1.15.0-beta.1
+date: 2027-01-01
+phigrospp: 1.15.0-beta.3
 ---
 # Tournaments of 1v1 matches
 
@@ -21,7 +21,8 @@ the IN and AT you both have unlocked.
 
 ![](ban.webp)
 
-- A coin decides who starts. You each pick charts to play and ban one, with 30 seconds per turn.
+- A coin is tossed on everyone's screen to decide who starts. You each pick charts to play and ban one, with 30 seconds
+  per turn.
 - The last chart left is the **Decider**, played after your picks.
 - You both play each song at the same time, without modifiers. The next one starts when you're both ready, or after a
   minute.
@@ -31,9 +32,11 @@ the IN and AT you both have unlocked.
 ![](result.webp)
 
 The highest accuracy over all the songs wins. If it's the same, the total score decides, then a banned chart is played as
-a tiebreak. **Rematch** draws new charts.
+a tiebreak. Once it's over, the room adds up the songs one by one to show who won, and a tap skips it. **Rematch** draws
+new charts.
 
-Up to 8 more players can spectate in the game, and anyone can watch on the room's page at [phigros.tools](/rooms).
+Up to 8 more players can spectate in the game, or 64 in a tournament's match, and anyone can watch on the room's page at
+[phigros.tools](/rooms).
 
 ## Tournaments
 
@@ -52,6 +55,14 @@ the settings if you don't have one.
 - You can make other players staff. They can replay a song or a match, or decide who loses it, but never in a match they
   play. Staff who don't want to play can leave the bracket and keep their role. The page of the tournament shows each
   decision and who made it.
+
+### Match times and pause
+
+![](calendar.webp)
+
+- Each round can open at a day and time you choose, up to a year ahead. Everyone sees it in their own time zone.
+- Once the tournament runs, tap a match and **Move** to change its time, or tap a round's name to move all its matches.
+- **Pause**, in **Manage**, stops new matches from opening until you tap **Resume**. Those being played go on.
 
 ### Live bracket on phigros.tools
 
@@ -83,6 +94,9 @@ older version can only spectate 1v1 rooms.
 ## For mod authors
 
 - `ui.slider` picks a value or a range, and `ui.segments` one of a few choices.
+- `ui.moment` is a calendar to pick a day and a time.
+- `ui.animate` moves, scales, turns or fades a piece, `ui.sparks` throws the squares of a Perfect, and `ui.sound` plays a
+  sound of the game's menus.
 - `ui.confirm` takes a `body`, a function that draws your own controls between the message and the buttons.
 - `view.player` takes the width a player must fit in, as `ui.player` does. The number goes first, then the name is cut.
 
