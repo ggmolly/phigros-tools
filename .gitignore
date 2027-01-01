@@ -29,3 +29,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# copied from here when the package is made
+packages/ui/LICENSE

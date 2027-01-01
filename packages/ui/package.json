@@ -1,0 +1,44 @@
+{
+  "name": "judgeline",
+  "version": "1.0.0",
+  "description": "React components in the look of the game Phigros",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ggmolly/phigros-tools.git",
+    "directory": "packages/ui"
+  },
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist",
+    "src/style.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./style.css": "./src/style.css"
+  },
+  "scripts": {
+    "build": "tsc",
+    "prepack": "cp ../../LICENSE . && tsc",
+    "compare": "vite --config compare/vite.config.ts",
+    "gallery": "vite --config gallery/vite.config.ts",
+    "gallery:build": "vite build --config gallery/vite.config.ts",
+    "gallery:deploy": "bun run gallery:build && rsync -az --delete gallery/dist/ illustrious:/srv/phigros-tools/ui/"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "tailwindcss": "^4.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "sucrase": "^3.35.1",
+    "tailwindcss": "^4.3.5",
+    "wasmoon": "1.16.0"
+  }
+}

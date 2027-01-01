@@ -1,0 +1,146 @@
+/* The game's look for Tailwind 4: an app imports this after "tailwindcss". */
+@source "./";
+@source "../dist";
+
+@theme {
+  --color-*: initial;
+  --color-clear: transparent;
+  --color-black: #000;
+  --color-white: #fff;
+  --color-ink: #05212b; /* on white */
+  --color-dim: rgb(255 255 255 / 0.66);
+  --color-line: rgb(255 255 255 / 0.25);
+  --color-fill: rgb(255 255 255 / 0.08);
+  --color-glass: rgb(6 3 8 / 0.78);
+  --color-panel: rgb(16 10 16 / 0.96);
+  --color-ez: #388538;
+  --color-hd: #3a78c0;
+  --color-in: #c43a33;
+  --color-at: #61616f;
+  --color-gold: #ffd14d;
+  --color-green: #99eb8c;
+  --color-red: #ff8080;
+  --color-perfect: #ffeca0;
+  --color-glow: #8fdcff;
+  --font-sans: Saira, "Segoe UI", sans-serif;
+  --shadow-glow: 0 0 1rem rgb(255 255 255 / 0.5);
+  --background-image-checker: repeating-conic-gradient(#777 0 25%, #aaa 0 50%);
+
+  --animate-spark: spark 0.5s ease-out both;
+  --animate-expire: expire linear forwards;
+  --animate-leave: leave 0.2s ease-in forwards;
+  @keyframes spark {
+    from {
+      scale: 0.5;
+    }
+    to {
+      translate: var(--x) var(--y);
+      opacity: 0;
+    }
+  }
+  @keyframes leave {
+    to {
+      translate: var(--away, -100%);
+      opacity: 0;
+    }
+  }
+  @keyframes expire {
+    to {
+      scale: 0 1;
+    }
+  }
+}
+
+/* what a component has unless its className says otherwise: it weighs nothing, so any other class wins */
+@custom-variant base (:where(&));
+@custom-variant picker (&::picker(select));
+@custom-variant current (&[aria-current]:not([aria-current="false"]));
+
+/* the one angle of everything slanted. what a slanted box holds is put upright again: rows do so one by one, which steps
+   them along the slant as in the game */
+@utility slanted {
+  transform: skewX(-14deg);
+}
+@utility upright {
+  transform: skewX(14deg);
+}
+
+/* a slanted plate behind upright content, in the color of plate-* */
+@utility plate {
+  isolation: isolate;
+  :where(&) {
+    position: relative;
+  }
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--plate);
+    transform: skewX(-14deg);
+    transition: background-color 0.15s;
+  }
+  &:is(:focus-visible, :has(> :focus-visible)) {
+    outline: none;
+    &::before {
+      outline: 2px solid var(--color-glow);
+      outline-offset: 2px;
+    }
+  }
+  @media (forced-colors: active) {
+    &::before {
+      border: 1px solid;
+    }
+  }
+}
+@utility plate-* {
+  --plate: --value(--color-*, [color]);
+}
+
+/* a popover beside its anchor (useFloating), on its other side where there's no room, or in the middle of the page in
+   browsers that can't place it */
+@utility floating {
+  opacity: 0;
+  translate: 0.25rem -0.75rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  transition:
+    opacity 0.15s ease-out,
+    translate 0.15s ease-out,
+    display 0.15s,
+    overlay 0.15s;
+  &:popover-open {
+    opacity: 1;
+    translate: 0 0;
+    @starting-style {
+      opacity: 0;
+      translate: 0.25rem -0.75rem;
+    }
+  }
+  @supports (overlay: auto) {
+    transition-behavior: allow-discrete;
+  }
+  @supports (position-area: block-end) {
+    inset: auto;
+    :where(&) {
+      margin: 0.25rem 0;
+      max-width: calc(100vw - 1rem);
+      position-area: self-block-end span-self-inline-end;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        self-block-end,
+        self-block-start;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &:popover-open {
+      translate: none;
+      @starting-style {
+        translate: none;
+      }
+    }
+  }
+}

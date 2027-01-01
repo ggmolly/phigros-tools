@@ -1,0 +1,14 @@
+@import "tailwindcss" source(none);
+@import "../src/style.css";
+@source "./";
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scrollbar-color: var(--color-line) transparent;
+  }
+  body {
+    background: #1d151a;
+    color: var(--color-white);
+  }
+}

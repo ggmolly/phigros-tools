@@ -11,5 +11,13 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["src", "server", "coo/ts", "vite.config.ts", "drizzle.config.ts"]
+  "include": [
+    "src",
+    "server",
+    "coo/ts",
+    "packages/ui/compare",
+    "packages/ui/gallery",
+    "vite.config.ts",
+    "drizzle.config.ts"
+  ]
 }

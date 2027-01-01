@@ -3,6 +3,9 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "coo": "cd coo && zig build wasm",
     "dev": "bun run coo && bun --bun vite",
@@ -20,6 +23,7 @@
   },
   "dependencies": {
     "@noble/ed25519": "^3.3.0",
+    "judgeline": "workspace:*",
     "@takumi-rs/core": "2.22.1",
     "@takumi-rs/helpers": "2.22.1",
     "@tanstack/react-pacer": "^0.24.1",
