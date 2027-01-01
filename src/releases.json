@@ -3,7 +3,7 @@
   "slug": "tournaments",
   "title": "Tournaments of 1v1 matches",
   "date": "2027-01-01",
-  "phigrospp": "1.15.0-beta.3",
+  "phigrospp": "1.15.0-beta.5",
   "summary": "You can now host a tournament for up to 128 players. Its matches are a new kind of room, where two players pick and ban the charts they play against each other. srxomoiden designed both.",
   "shown": {
    "poster": "d312aefb1047.jpg",
@@ -158,8 +158,8 @@
     ]
    },
    {
-    "poster": "4c33e73475d5.jpg",
-    "small": "4c33e73475d5-704.jpg",
+    "poster": "d874c54a8e1c.jpg",
+    "small": "d874c54a8e1c-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -177,6 +177,14 @@
      },
      {
       "text": " draws new charts."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The room shows the songs of the match with their illustrations. Swipe through them to see what each player got on each one, also while the match is going on."
      }
     ]
    },
@@ -205,8 +213,8 @@
     ]
    },
    {
-    "poster": "9ccfa01c7b78.jpg",
-    "small": "9ccfa01c7b78-704.jpg",
+    "poster": "d3a3df6af289.jpg",
+    "small": "d3a3df6af289-704.jpg",
     "width": 1280,
     "height": 854,
     "kind": "media",
@@ -315,15 +323,40 @@
     "level": 3,
     "spans": [
      {
+      "text": "The songs of a match"
+     }
+    ]
+   },
+   {
+    "poster": "a50cad771a5e.jpg",
+    "small": "a50cad771a5e-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "match.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Tap a match of the bracket to see its songs, with the accuracy and the score of both players on each. A match being played fills in as they play."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 3,
+    "spans": [
+     {
       "text": "Match times and pause"
      }
     ]
    },
    {
-    "poster": "deb42b040028.jpg",
-    "small": "deb42b040028-704.jpg",
+    "poster": "a85c510eff5f.jpg",
+    "small": "a85c510eff5f-704.jpg",
     "width": 1280,
-    "height": 576,
+    "height": 854,
     "kind": "media",
     "src": "calendar.webp"
    },
@@ -416,6 +449,82 @@
     "level": 2,
     "spans": [
      {
+      "text": "Fan charts shown by their illustration"
+     }
+    ]
+   },
+   {
+    "poster": "7f1e16a74771.jpg",
+    "small": "7f1e16a74771-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "fan-charts.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The list of fan charts is now a wall of illustrations, with the level, the title and the charter on each."
+     }
+    ]
+   },
+   {
+    "poster": "f91c2fda8e06.jpg",
+    "small": "f91c2fda8e06-704.jpg",
+    "width": 1280,
+    "height": 854,
+    "kind": "media",
+    "src": "fan-chart.webp"
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Tap one to open its page, with its charter, illustrator, rating, date and description. "
+     },
+     {
+      "bold": true,
+      "text": "Download"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Play"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Update"
+     },
+     {
+      "text": ", "
+     },
+     {
+      "bold": true,
+      "text": "Edit a copy"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "bold": true,
+      "text": "Delete"
+     },
+     {
+      "text": " are there, and a swipe goes to the next chart."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
       "text": "Fan charts' points"
      }
     ]
@@ -488,6 +597,30 @@
     "depth": 0,
     "spans": [
      {
+      "text": "The screens of Phigros++ now have a blurred illustration behind them, and their buttons and lists look more like the game's."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "bold": true,
+      "text": "Restart the game"
+     },
+     {
+      "text": ", in the settings, closes and opens the game again on Android."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
       "text": "In a room, a long name is cut before the level and the modifiers instead of running under them."
      }
     ]
@@ -538,6 +671,76 @@
     "spans": [
      {
       "text": "For mod authors"
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.carousel"
+     },
+     {
+      "text": " goes through pictures with a swipe, "
+     },
+     {
+      "code": true,
+      "text": "view.tiles"
+     },
+     {
+      "text": " is a wall of them, and "
+     },
+     {
+      "code": true,
+      "text": "ui.rows"
+     },
+     {
+      "text": " takes "
+     },
+     {
+      "code": true,
+      "text": "columns"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "ui.backdrop"
+     },
+     {
+      "text": " takes a texture too."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "was"
+     },
+     {
+      "text": ", an option of "
+     },
+     {
+      "code": true,
+      "text": "setting"
+     },
+     {
+      "text": ", is the label a setting had before you renamed it, so players keep their value."
      }
     ]
    },
@@ -670,8 +873,8 @@
   "phigrospp": "1.14.0",
   "summary": "The result screen now has a Stats page: where you hit each note, how early or late, and the 10 seconds that cost you the most accuracy. Rooms also keep your place when your connection drops.",
   "shown": {
-   "poster": "20f7f660305d.jpg",
-   "small": "20f7f660305d-704.jpg",
+   "poster": "e74d1d641763.jpg",
+   "small": "e74d1d641763-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -694,8 +897,8 @@
     ]
    },
    {
-    "poster": "20f7f660305d.jpg",
-    "small": "20f7f660305d-704.jpg",
+    "poster": "e74d1d641763.jpg",
+    "small": "e74d1d641763-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -722,7 +925,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "Under the judgements, a strip now shows how early or late your hits were, their mean and your timing accuracy. It's on every result screen, a replay's too, and the "
+      "text": "Under the judgments, a strip now shows how early or late your hits were, their mean and your timing accuracy. It's on every result screen, a replay's too, and the "
      },
      {
       "bold": true,
@@ -751,7 +954,7 @@
       "text": "Where notes were hit"
      },
      {
-      "text": " places every note on the screen, in the colour of its judgement."
+      "text": " places every note on the screen, in the color of its judgment."
      }
     ]
    },
@@ -765,7 +968,7 @@
       "text": "Offsets"
      },
      {
-      "text": " shows how early or late you hit, over the judgement windows of the play, Hard Rock's and Easy's included."
+      "text": " shows how early or late you hit, over the judgment windows of the play, Hard Rock's and Easy's included."
      }
     ]
    },
@@ -811,7 +1014,7 @@
     "level": 2,
     "spans": [
      {
-      "text": "Practise button on the result screen"
+      "text": "Practice button on the result screen"
      }
     ]
    },
@@ -840,7 +1043,7 @@
      },
      {
       "bold": true,
-      "text": "Practise"
+      "text": "Practice"
      },
      {
       "text": " button. It starts the song again on the 10 seconds that cost the most, paused and in a loop, with your mistakes on the timeline."
@@ -1558,7 +1761,7 @@
       "text": "ui.colours"
      },
      {
-      "text": " has the colours of the judgements."
+      "text": " has the colors of the judgments."
      }
     ]
    },
@@ -2649,7 +2852,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "Cancelling or finishing a download closes its own dialog, never another one opened over it."
+      "text": "Canceling or finishing a download closes its own dialog, never another one opened over it."
      }
     ]
    },
@@ -3567,8 +3770,8 @@
   "phigrospp": "1.12.1",
   "summary": "Phigros++ 1.12.1 and phigros.tools guide you through bringing your Phigros save over, in fewer steps and with less to type. The settings are also grouped by when you need them.",
   "shown": {
-   "poster": "086dcfaa2223.jpg",
-   "small": "086dcfaa2223-704.jpg",
+   "poster": "8848358a8443.jpg",
+   "small": "8848358a8443-704.jpg",
    "width": 1280,
    "height": 720,
    "kind": "media",
@@ -3584,8 +3787,8 @@
     ]
    },
    {
-    "poster": "086dcfaa2223.jpg",
-    "small": "086dcfaa2223-704.jpg",
+    "poster": "8848358a8443.jpg",
+    "small": "8848358a8443-704.jpg",
     "width": 1280,
     "height": 720,
     "kind": "media",
@@ -4506,7 +4709,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "The eye button of the replay player (or Judgement colours in replays in the Phigros++ tab) draws the notes a replay doesn't hit perfect in the colours of the seek bar, blue for a good and red for a bad or a miss, from the moment they show."
+      "text": "The eye button of the replay player (or Judgment colors in replays in the Phigros++ tab) draws the notes a replay doesn't hit perfect in the colors of the seek bar, blue for a good and red for a bad or a miss, from the moment they show."
      }
     ]
    },
@@ -5388,7 +5591,7 @@
       "text": "Lines"
      },
      {
-      "text": " can be drawn as an image, a GIF, a text, a colour or a size, and a line can carry a "
+      "text": " can be drawn as an image, a GIF, a text, a color or a size, and a line can carry a "
      },
      {
       "bold": true,
@@ -5543,7 +5746,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "The HUD's accuracy, grade and judgement counts follow the score and combo when a chart moves them."
+      "text": "The HUD's accuracy, grade and judgment counts follow the score and combo when a chart moves them."
      }
     ]
    },
@@ -5724,7 +5927,7 @@
       "text": "Rooms"
      },
      {
-      "text": ", show to your friends while you play them and can be watched, sent as challenges and starred as favourites, like the game's own charts."
+      "text": ", show to your friends while you play them and can be watched, sent as challenges and starred as favorites, like the game's own charts."
      }
     ]
    },
@@ -6357,7 +6560,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "Pages update by themselves: friends coming online, challenges, favourites, votes and the rest are pushed to the page instead of fetched again."
+      "text": "Pages update by themselves: friends coming online, challenges, favorites, votes and the rest are pushed to the page instead of fetched again."
      }
     ]
    },
@@ -6435,7 +6638,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "The player draws notes above every line and its image and colours judge lines by the replay's judgements."
+      "text": "The player draws notes above every line and its image and colors judge lines by the replay's judgments."
      }
     ]
    },
@@ -6512,7 +6715,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "A cancelled fan chart download no longer deletes the next one's, the game stays on the Fan charts song list after a download from it, and folders made by hand in the Files app are skipped."
+      "text": "A canceled fan chart download no longer deletes the next one's, the game stays on the Fan charts song list after a download from it, and folders made by hand in the Files app are skipped."
      }
     ]
    },
@@ -7074,7 +7277,7 @@
     "level": 2,
     "spans": [
      {
-      "text": "Favourites and two new mods"
+      "text": "Favorites and two new mods"
      }
     ]
    },
@@ -7092,7 +7295,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "On the song list, a small star sits at the top right of the cover. Tapping it adds the song to your favourites, or takes it away, and a toast says which. A song is one favourite whatever its level."
+      "text": "On the song list, a small star sits at the top right of the cover. Tapping it adds the song to your favorites, or takes it away, and a toast says which. A song is one favorite whatever its level."
      }
     ]
    },
@@ -7103,7 +7306,7 @@
     "spans": [
      {
       "bold": true,
-      "text": "Favourites"
+      "text": "Favorites"
      },
      {
       "text": ", in the song list's bar left of "
@@ -7130,7 +7333,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "Your favourites belong to your profile, so they're the same on every device signed in to it. A star given while phigros.tools can't be reached is kept and sent the next time the song list opens."
+      "text": "Your favorites belong to your profile, so they're the same on every device signed in to it. A star given while phigros.tools can't be reached is kept and sent the next time the song list opens."
      }
     ]
    },
@@ -7151,7 +7354,7 @@
      },
      {
       "bold": true,
-      "text": "Favourites"
+      "text": "Favorites"
      },
      {
       "text": " switch that keeps only your starred songs."
@@ -9782,7 +9985,7 @@
   "title": "Restart a song without loading",
   "date": "2026-11-21",
   "phigrospp": "0.3.0-beta.5",
-  "summary": "Restarting a song no longer goes through a loading screen: it starts again where you are. The HUD also counts your judgements under the combo.",
+  "summary": "Restarting a song no longer goes through a loading screen: it starts again where you are. The HUD also counts your judgments under the combo.",
   "shown": {
    "poster": "9ca6099ff156.jpg",
    "small": "9ca6099ff156-704.jpg",
@@ -9796,7 +9999,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "Restarting a song no longer goes through a loading screen: it starts again where you are. The HUD also counts your judgements under the combo."
+      "text": "Restarting a song no longer goes through a loading screen: it starts again where you are. The HUD also counts your judgments under the combo."
      }
     ]
    },

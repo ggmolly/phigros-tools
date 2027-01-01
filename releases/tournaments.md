@@ -1,6 +1,6 @@
 ---
 date: 2027-01-01
-phigrospp: 1.15.0-beta.3
+phigrospp: 1.15.0-beta.5
 ---
 # Tournaments of 1v1 matches
 
@@ -35,6 +35,9 @@ The highest accuracy over all the songs wins. If it's the same, the total score 
 a tiebreak. Once it's over, the room adds up the songs one by one to show who won, and a tap skips it. **Rematch** draws
 new charts.
 
+The room shows the songs of the match with their illustrations. Swipe through them to see what each player got on each
+one, also while the match is going on.
+
 Up to 8 more players can spectate in the game, or 64 in a tournament's match, and anyone can watch on the room's page at
 [phigros.tools](/rooms).
 
@@ -56,6 +59,13 @@ the settings if you don't have one.
   play. Staff who don't want to play can leave the bracket and keep their role. The page of the tournament shows each
   decision and who made it.
 
+### The songs of a match
+
+![](match.webp)
+
+Tap a match of the bracket to see its songs, with the accuracy and the score of both players on each. A match being
+played fills in as they play.
+
 ### Match times and pause
 
 ![](calendar.webp)
@@ -71,6 +81,17 @@ the settings if you don't have one.
 **Share** the tournament's page to follow it from a browser: the bracket moves as matches end, and you can watch the ones
 being played.
 
+## Fan charts shown by their illustration
+
+![](fan-charts.webp)
+
+The list of fan charts is now a wall of illustrations, with the level, the title and the charter on each.
+
+![](fan-chart.webp)
+
+Tap one to open its page, with its charter, illustrator, rating, date and description. **Download**, **Play**, **Update**,
+**Edit a copy** and **Delete** are there, and a swipe goes to the next chart.
+
 ## Fan charts' points
 
 What each fan chart is worth was computed again. Drags no longer count, and the hardest charts are no longer overrated:
@@ -85,6 +106,9 @@ older version can only spectate 1v1 rooms.
 
 ## Smaller changes and fixes
 
+- The screens of Phigros++ now have a blurred illustration behind them, and their buttons and lists look more like the
+  game's.
+- **Restart the game**, in the settings, closes and opens the game again on Android.
 - In a room, a long name is cut before the level and the modifiers instead of running under them.
 - The message telling you a level is locked in a room now fits on the screen.
 - Spectators of a room are told when they can't watch a player because they don't have the chart.
@@ -93,6 +117,9 @@ older version can only spectate 1v1 rooms.
 
 ## For mod authors
 
+- `ui.carousel` goes through pictures with a swipe, `view.tiles` is a wall of them, and `ui.rows` takes `columns`.
+- `ui.backdrop` takes a texture too.
+- `was`, an option of `setting`, is the label a setting had before you renamed it, so players keep their value.
 - `ui.slider` picks a value or a range, and `ui.segments` one of a few choices.
 - `ui.moment` is a calendar to pick a day and a time.
 - `ui.animate` moves, scales, turns or fades a piece, `ui.sparks` throws the squares of a Perfect, and `ui.sound` plays a
