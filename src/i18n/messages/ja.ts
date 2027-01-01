@@ -344,6 +344,8 @@ export const ja = {
   tournaments: {
     description:
       "Phigros++ で行われる 1v1 ピック＆バンのトーナメント。対戦表とすべての結果が見られます。",
+    title: "トーナメント",
+    replays: "リプレイを見る",
     hosted: (name: string) => `主催：${name}`,
     states: {
       open: "参加受付中",

@@ -25,6 +25,7 @@ export const LIVE_PATH = new RegExp(
     "rooms",
     `rooms/past${QUERY}`,
     `rooms/${SEGMENT}`,
+    "tournaments",
     `tournaments/${SEGMENT}`,
     `replays/${SEGMENT}/info`,
     "ideas\\?kind=[a-z]+",

@@ -100,6 +100,18 @@ export interface TournamentSummary {
   winner?: PlayerName;
 }
 
+// one anyone finds on the site. `size` is how many players the round being played has
+export interface StartedTournament {
+  id: string;
+  name: string;
+  host: PlayerName;
+  state: TournamentState;
+  paused: boolean;
+  players: number;
+  size: number;
+  winner?: PlayerName;
+}
+
 export const CAP = [4, 128] as const;
 export const WAIT = [5, 30] as const;
 
@@ -121,7 +133,14 @@ export const sizeOf = (
 export const timeOf = (row: Timed, match: Pick<TournamentMatch, "round" | "third" | "at">) =>
   match.at ?? row.rounds[sizeOf(row, match)]?.at ?? 0;
 
-export const tournamentPath = (id: string) => `/api/tournaments/${encodeURIComponent(id)}`;
+/** who won the final */
+export const championOf = ({ size, players, matches }: TournamentView) => {
+  const final = matches.find((match) => match.round === Math.log2(size) && !match.third);
+  return players.find(({ player }) => player.id === final?.winner)?.player;
+};
+
+export const TOURNAMENTS_PATH = "/api/tournaments";
+export const tournamentPath = (id: string) => `${TOURNAMENTS_PATH}/${encodeURIComponent(id)}`;
 export const tournamentLink = (id: string, code?: string) =>
   `phigrospp://tournament/${id}${code ? `/${code}` : ""}`;
 

@@ -4,6 +4,7 @@ import { multiplierOf } from "./coo";
 import { game } from "./game";
 import { chartRks } from "./metrics";
 import { api, type Page, type PlayerName } from "./plays";
+import { type StartedTournament, TOURNAMENTS_PATH } from "./tournaments";
 
 export const ROOM_PLAYERS = 8;
 export const DUEL_PLAYERS = 2;
@@ -202,7 +203,7 @@ export interface Standing {
   total: number;
 }
 
-// `open` while players are in it, `room` only without a password
+// `open` while players are in it, `room` only without a password, `bracket` of a tournament's match, over too
 export interface RoomPage {
   id: string;
   name: string;
@@ -210,6 +211,7 @@ export interface RoomPage {
   room: RoomView | null;
   matches: Match[];
   standings: Standing[];
+  bracket?: DuelBracket;
 }
 
 export interface PlayedRoom {
@@ -241,11 +243,16 @@ export const fetchPlayedRooms = (offset: number): Promise<Page<PlayedRoom>> =>
   fetch(`${PLAYED_ROOMS_PATH}?offset=${offset}`).then((response) => response.json());
 
 export const getRooms = createServerFn({ method: "GET" }).handler(async () => {
-  const [open, played] = await Promise.all([
+  const [open, played, tournaments] = await Promise.all([
     api<RoomSummary[]>(ROOMS_PATH),
     api<Page<PlayedRoom>>(PLAYED_ROOMS_PATH),
+    api<StartedTournament[]>(TOURNAMENTS_PATH),
   ]);
-  return { open: open ?? [], played: played ?? { items: [], more: false } };
+  return {
+    open: open ?? [],
+    played: played ?? { items: [], more: false },
+    tournaments: tournaments ?? [],
+  };
 });
 
 export const getRoom = createServerFn({ method: "GET" })

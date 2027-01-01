@@ -5479,6 +5479,14 @@
      "kind": "text",
      "spans": [
       {
+       "text": "Nothing needs a restart after an update: reloaded on the chapter screen, the game opens that screen again on the same chapter, since the cards of the added chapters are made as it starts. On Android, the tab's Restart the game row closes the app and opens it again, once the save is written."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
        "text": "The popup says what the update brings, and its What's new opens the release notes of phigros.tools with their pictures ("
       },
       {
@@ -8022,7 +8030,14 @@
        "text": "phigros.tools/tournaments/<id>"
       },
       {
-       "text": " too, live, each match leading to its room's page with its songs."
+       "text": " too, live: a match being played leads to its room, one that is over opens what both players did on each song, and its room's page leads back to the bracket. "
+      },
+      {
+       "code": true,
+       "text": "phigros.tools/rooms"
+      },
+      {
+       "text": " lists the tournaments that started, until a week after they end. One still taking entries only shows to who has its link."
       }
      ]
     },
@@ -8222,6 +8237,19 @@
         },
         {
          "text": "), kept until it ends"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "GET /api/tournaments"
+        }
+       ],
+       [
+        {
+         "text": "The tournaments that started, those running first, until a week after they end"
         }
        ]
       ],

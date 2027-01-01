@@ -336,6 +336,8 @@ export const zhHant = {
   },
   tournaments: {
     description: "在 Phigros++ 中進行的 1v1 選譜與禁譜錦標賽，包含對戰表和全部結果。",
+    title: "錦標賽",
+    replays: "查看回放",
     hosted: (name: string) => `主辦：${name}`,
     states: {
       open: "報名中",

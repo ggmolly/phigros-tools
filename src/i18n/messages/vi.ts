@@ -343,6 +343,8 @@ export const vi = {
   },
   tournaments: {
     description: "Giải đấu 1v1 pick và ban chơi trong Phigros++, với nhánh đấu và mọi kết quả.",
+    title: "Giải đấu",
+    replays: "Xem replay",
     hosted: (name: string) => `Tổ chức bởi ${name}`,
     states: {
       open: "Đang nhận đăng ký",

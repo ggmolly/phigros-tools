@@ -1,4 +1,4 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
 import { Arrow, BackLink } from "../components/arrow";
@@ -8,6 +8,7 @@ import { GameLink } from "../components/game-link";
 import { Share, score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
 import { Lobby, Matches, RoomName, Standings } from "../components/rooms";
+import { roundOf } from "../components/tournament";
 import { useT } from "../i18n";
 import { useLive, useLiveData } from "../live";
 import { CARDS, type PlayerName, tagOf } from "../plays";
@@ -142,6 +143,7 @@ function RoomPage() {
             <span>
               {page.open ? t.rooms.players(players ?? 0, roomSize(page.open)) : t.rooms.closed}
             </span>
+            {page.bracket && <span>{roundOf(t, page.bracket)}</span>}
             {playing && <span>{t.rooms.playing}</span>}
             {!!shown?.watchers && <span>{t.rooms.watchers(shown.watchers)}</span>}
           </p>
@@ -160,6 +162,15 @@ function RoomPage() {
             >
               {t.rooms.watch}
             </button>
+          )}
+          {page.bracket && (
+            <Link
+              to="/tournaments/$id"
+              params={{ id: page.bracket.tournament }}
+              className="btn btn-ghost"
+            >
+              {t.tournaments.bracket}
+            </Link>
           )}
           <Share />
         </span>

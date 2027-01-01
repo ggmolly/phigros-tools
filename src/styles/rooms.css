@@ -57,6 +57,10 @@
   min-width: 0;
   white-space: nowrap;
 }
+/* without a cover, its texts start the row */
+.room:not(:has(> .room-cover)) > :is(.room-name, .room-on) {
+  grid-column: 1 / 3;
+}
 .rooms-played {
   display: grid;
   gap: 1.125rem;
@@ -215,22 +219,26 @@
   visibility: hidden;
 }
 
-/* a tournament's bracket: rows as high as each other keep each match in the middle of the two it comes from */
+/* a tournament's bracket: rows as high as each other keep each match in the middle of the two it comes from. a match
+ * is slanted whole, its texts set upright again, so it's wider than its column at the top right and the bottom left */
 .bracket {
-  --link: 0.875rem;
-  --line: 2px solid rgb(255 255 255 / 0.35);
+  --link: 1.5rem;
+  --lean: 1.125rem;
+  --line: rgb(255 255 255 / 0.3);
   display: flex;
   gap: calc(2 * var(--link));
   margin-top: 1.125rem;
+  padding: 0 var(--lean) 0.375rem;
   overflow-x: auto;
 }
 .bracket-round {
   display: flex;
-  flex: 1 0 13rem;
+  flex: 1 0 16rem;
   flex-direction: column;
 }
 .bracket h3 {
   margin-bottom: 0.375rem;
+  color: var(--dim);
 }
 .bracket-round ol {
   display: grid;
@@ -241,76 +249,261 @@
   position: relative;
   display: flex;
   align-items: center;
-  padding-block: 0.375rem;
+  padding-block: 0.625rem;
 }
-/* the lines from two matches to the one their winners play */
+/* the lines from two matches to the one their winners play, the champion's way through lit */
+.bracket-round li::before,
+.bracket-round li::after {
+  position: absolute;
+  width: var(--link);
+  border: 0 solid var(--line);
+}
+.bracket-round li[data-champion="true"] {
+  --line: var(--phi);
+}
 .bracket-round:not(:last-child) li::after {
   content: "";
-  position: absolute;
   left: 100%;
-  width: var(--link);
-  height: 50%;
-  border-right: var(--line);
+  height: calc(50% + 1px);
+  border-right-width: 2px;
 }
 .bracket-round:not(:last-child) li:nth-child(odd)::after {
-  top: 50%;
-  border-top: var(--line);
+  top: calc(50% - 1px);
+  border-top-width: 2px;
 }
 .bracket-round:not(:last-child) li:nth-child(even)::after {
-  bottom: 50%;
-  border-bottom: var(--line);
+  bottom: calc(50% - 1px);
+  border-bottom-width: 2px;
 }
 .bracket-round + .bracket-round li::before {
   content: "";
-  position: absolute;
   top: calc(50% - 1px);
   right: 100%;
-  width: var(--link);
-  border-top: var(--line);
+  border-top-width: 2px;
 }
 .bracket-match {
   display: block;
   width: 100%;
   min-width: 0;
   background: #1a131a;
-  border: 1px solid rgb(255 255 255 / 0.2);
+  text-align: start;
+  transform: skewX(var(--skew));
+  transition: box-shadow 0.15s ease;
 }
-a.bracket-match:is(:hover, :focus-visible) {
-  border-color: var(--white);
+:is(a, button).bracket-match:hover {
+  box-shadow: 0 0 1rem rgb(255 255 255 / 0.3);
 }
-.bracket-player,
-.bracket-note {
+:is(a, button).bracket-match:active {
+  background: #2a212a;
+}
+.bracket-player {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
   gap: 0.75rem;
-  padding: 0.375rem 0.875rem;
-  color: rgb(255 255 255 / 0.8);
+  height: 2.625rem;
+  padding-inline-end: 1rem;
+}
+.bracket-player + .bracket-player {
+  border-top: 1px solid rgb(0 0 0 / 0.6);
 }
 .bracket-player[data-won="true"] {
-  background: rgb(255 255 255 / 0.14);
-  color: var(--text);
-  font-weight: 600;
+  background: #4b454d;
 }
-.bracket-player > :first-child {
+.bracket-player[data-lost="true"] > * {
+  opacity: 0.66;
+}
+.bracket-avatar {
+  flex: none;
+  width: 2.625rem;
+  height: 100%;
+  object-fit: cover;
+}
+.bracket-player > span,
+.bracket-note > span {
+  transform: skewX(calc(-1 * var(--skew)));
+}
+.bracket-name {
+  flex: 1;
   overflow: hidden;
+  font-size: 1.0625rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.bracket-player > .num {
+.bracket-name:first-child {
+  padding-inline-start: 1rem;
+}
+.bracket-total {
   flex: none;
+  font-size: 1.0625rem;
+}
+.bracket-player[data-won="true"] > .bracket-total {
+  color: var(--phi);
+}
+.bracket-songs {
+  display: flex;
+  gap: 0.1875rem;
+  height: 1.625rem;
+  padding-top: 0.1875rem;
+}
+.bracket-songs img {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.7;
+  transition: opacity 0.15s ease;
+}
+.bracket-match:is(:hover, :focus-visible) .bracket-songs img {
+  opacity: 1;
 }
 .bracket-note {
-  border-top: 1px solid rgb(255 255 255 / 0.2);
+  display: flex;
+  padding: 0.25rem 1rem;
+  color: var(--dim);
   font-size: 0.9375rem;
 }
 .bracket-live {
-  color: var(--phi);
+  color: var(--glow);
 }
 .bracket-third {
   display: grid;
-  gap: 0.375rem;
-  max-width: 24rem;
+  gap: 0.625rem;
+  max-width: 20rem;
   margin-top: 1.375rem;
+  padding-inline: 1.125rem;
+}
+.bracket-third h3 {
+  color: var(--dim);
+}
+
+/* a match's songs, each between what both players did on it */
+.versus {
+  width: min(56rem, calc(100% - 2rem));
+}
+.versus table {
+  min-width: 0;
+  table-layout: fixed;
+}
+.room-page .versus :is(th, td) {
+  position: static;
+  width: 32%;
+  padding: 0.5rem 0;
+  border-bottom: 0;
+  background: none;
+  font-size: 1rem;
+  text-align: center;
+}
+.room-page .versus :is(thead td, tbody th) {
+  width: 36%;
+}
+.room-page .versus thead th {
+  position: relative;
+  isolation: isolate;
+}
+.versus tbody tr:hover {
+  background: none;
+}
+.versus thead th::before {
+  content: "";
+  position: absolute;
+  inset: 0 0.75rem;
+  z-index: -1;
+  background: #241b24;
+  transform: skewX(var(--skew));
+}
+.versus thead th[data-won="true"]::before {
+  background: #4b454d;
+}
+.versus .leaderboard-player {
+  max-width: calc(100% - 3.5rem);
+  color: var(--text);
+}
+.versus thead .meta {
+  display: none;
+}
+.versus-total {
+  display: block;
+  font-size: 1.375rem;
+}
+.versus thead th[data-won="true"] .versus-total,
+.versus td[data-best="true"] strong {
+  color: var(--phi);
+}
+.versus td strong {
+  display: block;
+  font-size: 1.875rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+.versus-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  margin-inline: 0.75rem;
+  transform: skewX(var(--skew));
+}
+/* upright in its slanted frame, and wide enough to still reach its corners */
+.versus-cover img {
+  width: 100%;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  transform: skewX(calc(-1 * var(--skew))) scale(1.12);
+}
+.versus-level {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  padding-inline: 0.625rem;
+  background: rgb(0 0 0 / 0.7);
+  font-size: 0.9375rem;
+}
+.versus-level > span {
+  display: block;
+  transform: skewX(calc(-1 * var(--skew)));
+}
+.versus-song {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.versus-song:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+@media (width < 40rem) {
+  .versus {
+    padding-inline: 0.875rem;
+  }
+  .room-page .versus :is(thead td, tbody th) {
+    width: 38%;
+  }
+  .versus td strong {
+    font-size: 1.25rem;
+  }
+  .versus-total {
+    font-size: 1.0625rem;
+  }
+  .versus-cover img {
+    aspect-ratio: 3 / 2;
+  }
+  .versus-song {
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+  .versus thead th::before {
+    inset-inline: 0.5rem;
+  }
+  .versus thead .leaderboard-player {
+    flex-direction: column;
+    gap: 0.125rem;
+    max-width: calc(100% - 1rem);
+    font-size: 0.875rem;
+  }
+  .versus thead :is(.role-tags, .button-arrow) {
+    display: none;
+  }
 }
 .bracket-decisions {
   display: grid;

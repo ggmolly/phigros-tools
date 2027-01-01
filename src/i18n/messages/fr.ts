@@ -349,6 +349,8 @@ export const fr = {
   tournaments: {
     description:
       "Un tournoi 1v1 en picks et bans joué dans Phigros++, avec son arbre et tous ses résultats.",
+    title: "Tournois",
+    replays: "Voir les replays",
     hosted: (name: string) => `Organisé par ${name}`,
     states: {
       open: "Inscriptions ouvertes",

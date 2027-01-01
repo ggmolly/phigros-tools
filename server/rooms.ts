@@ -22,7 +22,12 @@ import {
   validRange,
 } from "../src/rooms";
 import { topics } from "../src/topics";
-import type { MatchWhy, RoundSettings, TournamentMatch } from "../src/tournaments";
+import {
+  type MatchWhy,
+  type RoundSettings,
+  sizeOf,
+  type TournamentMatch,
+} from "../src/tournaments";
 import { type socketPlayer, socketRival } from "./auth";
 import { peerAddress } from "./client";
 import { db } from "./db";
@@ -1162,9 +1167,32 @@ export const roomOf = (player: string) => seated.get(player)?.room;
 export const openRooms = (): RoomSummary[] =>
   [...rooms.values()].map(summary).sort((a, b) => b.players - a.players);
 
+// the tournament's match a closed room was for
+async function pastBracket(id: string): Promise<DuelBracket | undefined> {
+  const { tournaments, tournament_matches: matches } = t;
+  const [row] = await db
+    .select({
+      tournament: tournaments.id,
+      name: tournaments.name,
+      round: matches.round,
+      slot: matches.slot,
+      of: tournaments.size,
+    })
+    .from(matches)
+    .innerJoin(tournaments, eq(tournaments.id, matches.tournament))
+    .where(eq(matches.room, id));
+  if (!row) return undefined;
+  const { of, ...match } = row;
+  const third = match.round === Math.log2(of) && match.slot === 1 ? true : undefined;
+  return { ...match, third, size: sizeOf({ size: of }, { round: match.round, third }) };
+}
+
 export async function roomPage(id: string): Promise<RoomPage | undefined> {
   const room = rooms.get(id);
-  const kept = await matchesOf(id);
+  const [kept, bracket] = await Promise.all([
+    matchesOf(id),
+    room ? bracketOf(room) : pastBracket(id),
+  ]);
   const name = room?.name ?? kept.name;
   if (name === undefined) return undefined;
   return {
@@ -1174,6 +1202,7 @@ export async function roomPage(id: string): Promise<RoomPage | undefined> {
     room: room && !room.password ? view(room) : null,
     matches: kept.matches,
     standings: kept.standings,
+    bracket,
   };
 }
 

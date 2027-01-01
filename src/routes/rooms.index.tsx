@@ -6,6 +6,7 @@ import { Page } from "../components/chrome";
 import { ShowMore, usePages } from "../components/player";
 import { DATE_TIME } from "../components/primitives";
 import { RoomChartLabel, RoomName } from "../components/rooms";
+import { roundOf } from "../components/tournament";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
@@ -19,6 +20,7 @@ import {
 } from "../rooms";
 import { headT, pageHead } from "../seo";
 import { topics } from "../topics";
+import { TOURNAMENTS_PATH } from "../tournaments";
 
 export const Route = createFileRoute("/rooms/")({
   loader: () => getRooms(),
@@ -42,6 +44,10 @@ function RoomsPage() {
   const first = useLiveData(
     { path: PLAYED_ROOMS_PATH, topics: [topics.rooms, "room:*"] },
     loaded.played,
+  );
+  const tournaments = useLiveData(
+    { path: TOURNAMENTS_PATH, topics: [topics.tournament("*")] },
+    loaded.tournaments,
   );
   const played = usePages(first, fetchPlayedRooms, (room) => room.id);
   return (
@@ -69,6 +75,7 @@ function RoomsPage() {
               <RoomName name={room.name} locked={room.locked} />
             </h2>
             <p className="meta room-on">
+              {room.duel?.bracket && `${roundOf(t, room.duel.bracket)} · `}
               {room.locked ? (
                 t.rooms.password
               ) : room.chart ? (
@@ -86,6 +93,44 @@ function RoomsPage() {
           </Row>
         ))}
       </ul>
+      {tournaments.length > 0 && (
+        <section className="rooms-played" aria-labelledby="tournaments">
+          <h2 id="tournaments" className="panel-title">
+            {t.tournaments.title}
+          </h2>
+          <ul className="rooms">
+            {tournaments.map(({ id, name, host, state, paused, players, size, winner }) => (
+              <li key={id}>
+                <Link
+                  to="/tournaments/$id"
+                  params={{ id }}
+                  search={{ code: undefined }}
+                  className="panel room arrow-link"
+                >
+                  <h3 className="room-name">{name}</h3>
+                  <p className="meta room-on">
+                    {state === "done"
+                      ? winner && t.rooms.duel.wins(winner.name)
+                      : roundOf(t, { size })}
+                  </p>
+                  <p className="meta room-on">{t.tournaments.hosted(host.name)}</p>
+                  <p className="room-count">
+                    <span
+                      className={
+                        state === "running" && !paused ? "status status-verified" : "status"
+                      }
+                    >
+                      {t.tournaments.states[paused ? "paused" : state]}
+                    </span>
+                    {`${players} ${t.leaderboard.players}`}
+                  </p>
+                  <Arrow />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {played.shown.items.length > 0 && (
         <section className="rooms-played" aria-labelledby="rooms-played">
           <h2 id="rooms-played" className="panel-title">

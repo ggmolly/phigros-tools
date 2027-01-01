@@ -1,15 +1,17 @@
 import { randomInt } from "node:crypto";
-import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, ne, or } from "drizzle-orm";
 import { type H3Event, HTTPError } from "nitro/h3";
 import * as v from "valibot";
 import type { PlayerName } from "../src/plays";
 import { topics } from "../src/topics";
 import {
   CAP,
+  championOf,
   type Decision,
   type MatchResult,
   roundSizes,
   type Seeding,
+  type StartedTournament,
   sizeOf,
   type TournamentMatch,
   type TournamentSummary,
@@ -48,7 +50,8 @@ import { count, limiter, MINUTE, text } from "./socket";
 // Tournaments.md. designed by srxomoiden (the brief of github.com/srxomoiden/phigros-tournament-mod)
 
 const NAME_LENGTH = 32;
-const SHOWN = 7 * DAY; // how long a tournament that ended stays in the game's list
+const SHOWN = 7 * DAY; // how long a tournament that ended stays in the game's list and the site's
+const LISTED = 10;
 
 const turn = serial();
 /** once what's being written is */
@@ -782,6 +785,38 @@ export async function tournamentView(id: string, read: typeof drawn = kept) {
   );
 }
 
+/** those the site lists, the ones running first. one that didn't start is only known to who got its link */
+export async function startedTournaments(): Promise<StartedTournament[]> {
+  const { id, state, started, ended } = t.tournaments;
+  const rows = await db
+    .select({ id })
+    .from(t.tournaments)
+    .where(
+      and(
+        isNotNull(started),
+        ne(state, "cancelled"),
+        or(isNull(ended), gt(ended, Date.now() - SHOWN)),
+      ),
+    )
+    .orderBy(desc(isNull(ended)), desc(started))
+    .limit(LISTED);
+  const views = await Promise.all(rows.map((row) => kept(row.id)));
+  return views.map((view) => {
+    const { id, name, host, state, paused, players, matches } = view!;
+    const playing = matches.find((each) => each.state !== "done");
+    return {
+      id,
+      name,
+      host,
+      state,
+      paused,
+      players: players.length,
+      size: playing ? sizeOf(view!, playing) : 2,
+      winner: championOf(view!),
+    };
+  });
+}
+
 /** the tournaments a player hosts, helps with or plays in, the newest first */
 export async function mine(event: H3Event): Promise<TournamentSummary[]> {
   const { key, found } = await signedRival(event);
@@ -806,7 +841,7 @@ export async function mine(event: H3Event): Promise<TournamentSummary[]> {
   return Promise.all(
     recent.map(async ({ id, code }) => {
       const view = (await kept(id))!;
-      const { name, state, paused, cap, size, matches } = view;
+      const { name, state, paused, cap, matches } = view;
       const nameOf = (id: string) => view.players.find(({ player }) => player.id === id)!.player;
       const own = matches.filter(
         ({ a, b }) => state === "running" && a && b && (a === found.id || b === found.id),
@@ -815,9 +850,6 @@ export async function mine(event: H3Event): Promise<TournamentSummary[]> {
         own.find((each) => each.room && each.state !== "done") ??
         own.find((each) => each.state === "pending");
       const against = m && (m.a === found.id ? m.b : m.a);
-      const last = Math.log2(size);
-      const won =
-        state === "done" && matches.find((each) => each.round === last && !each.third)?.winner;
       const role = view.host.id === found.id;
       const helps = view.staff.some((each) => each.id === found.id);
       return {
@@ -836,7 +868,7 @@ export async function mine(event: H3Event): Promise<TournamentSummary[]> {
           size: sizeOf(view, m),
           third: m.third,
         },
-        winner: won ? nameOf(won) : undefined,
+        winner: state === "done" ? championOf(view) : undefined,
       } satisfies TournamentSummary;
     }),
   );

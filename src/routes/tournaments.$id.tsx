@@ -9,7 +9,13 @@ import { useT } from "../i18n";
 import { useLiveData } from "../live";
 import { headT, pageMeta } from "../seo";
 import { topics } from "../topics";
-import { getTournament, type TournamentView, tournamentLink, tournamentPath } from "../tournaments";
+import {
+  championOf,
+  getTournament,
+  type TournamentView,
+  tournamentLink,
+  tournamentPath,
+} from "../tournaments";
 
 // `code` is what its host invites with: the page then joins it in the game
 export const Route = createFileRoute("/tournaments/$id")({
@@ -47,6 +53,7 @@ function TournamentPage() {
   const t = useT();
   const joins = page.state === "open" && code;
   const drawn = page.matches.length > 0;
+  const champion = championOf(page);
   return (
     <Page className="room-page">
       <div className="chart-player-bar">
@@ -61,6 +68,7 @@ function TournamentPage() {
                 ]
               }
             </span>
+            {champion && <span>{t.rooms.duel.wins(champion.name)}</span>}
             <span>{t.rooms.players(page.players.length, page.cap)}</span>
             <span>{t.tournaments.hosted(page.host.name)}</span>
           </p>

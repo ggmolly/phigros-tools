@@ -345,6 +345,8 @@ export const id = {
   },
   tournaments: {
     description: "Turnamen 1v1 pick dan ban di Phigros++, dengan bagan dan semua hasilnya.",
+    title: "Turnamen",
+    replays: "Lihat replay",
     hosted: (name: string) => `Diadakan oleh ${name}`,
     states: {
       open: "Pendaftaran dibuka",
