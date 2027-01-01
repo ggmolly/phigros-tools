@@ -5499,7 +5499,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Nothing needs a restart after an update: reloaded on the chapter screen, the game opens that screen again on the same chapter, since the cards of the added chapters are made as it starts. On Android, the tab's Restart the game row closes the app and opens it again, once the save is written."
+       "text": "Nothing needs a restart after an update: reloaded on the chapter screen, the game opens that screen again on the same chapter, since the cards of the added chapters are made as it starts. On Android, the tab's Restart the game row asks first, then closes the app and opens it again, once the save and the settings are written."
       }
      ]
     },
@@ -6759,7 +6759,7 @@
        "text": "phigrospp.pausing(false)"
       },
       {
-       "text": "): Retry and Instant restart do nothing, and Perfect ends the song at anything but a perfect, as Sudden Death does. The game still pauses when the app goes to the background, and its menu then resumes or quits. A player who leaves the song before its end gave up. The match is over once nobody plays any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows. The room then goes to the next chart of its queue, and stays on the one it played when nothing is queued: the next chart added takes its place."
+       "text": "): Retry and Instant restart do nothing, and Perfect ends the song at anything but a perfect, as Sudden Death does. The game still pauses when the app goes to the background, and its menu then resumes or quits. A player who leaves the song before its end gave up, and so did one whose song didn't load in 20 seconds, which a toast says. The match is over once nobody plays any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows. The room then goes to the next chart of its queue, and stays on the one it played when nothing is queued: the next chart added takes its place."
       }
      ]
     },
@@ -6854,7 +6854,15 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A player who leaves a song, or stays out of the app or on its pause menu for more than 30 seconds during one, gives it up: the other says whether it's played again or counts as 0% for them, and without an answer in 30 seconds it's played again, as it is when both left. The server gives up for a game that sends nothing of its song for 40 seconds. One who leaves the room, or whose connection is gone for 2 minutes, loses the match."
+       "text": "A player who leaves a song, or stays out of the app or on its pause menu for more than 30 seconds during one, gives it up: the other says whether it's played again or counts as 0% for them, and without an answer in 30 seconds it's played again, as it is when both left. The server gives up for a game that sends nothing of its song for 40 seconds. One who leaves the room, or whose connection is gone for 2 minutes, loses the match: the room counts that time down while it waits for them. A game opened again during a match still has its player's place, and asks before another room is made or joined from it."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A song counts for what the server finds judging its stream again. A play it has no whole stream of, or whose chart it doesn't have, counts as left."
       }
      ]
     },
@@ -6876,7 +6884,7 @@
        "text": "Tournaments"
       },
       {
-       "text": " bracket are played in rooms of this mode that the server opens."
+       "text": " bracket are played in rooms of this mode that the server opens, without a host. A player who leaves one before its songs are drawn, when its time to wait is almost up or over, has 2 minutes to come back, once."
       }
      ]
     },
@@ -6900,7 +6908,7 @@
        "text": "Tournaments"
       },
       {
-       "text": " bracket: everyone sees the first 5 there and how many more watch."
+       "text": " bracket: everyone sees 5 of them there, the ones who chatted last when there are more, and how many more watch. The tournament's host and staff can remove a spectator from such a room by tapping their row, but not a player nor each other."
       }
      ]
     },
@@ -6997,7 +7005,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A connection that drops is made again every 3 seconds for about two minutes, the room's title saying \"Reconnecting...\", and the server keeps the player's place for 30: what the game had to say meanwhile, its frames and result included, goes once it's back. The others see the player \"Away\" until then, and a match starts without them. Once the place is gone the game joins the room again by itself, with the password it was entered with (kept in memory only), and a toast says it's back, or a dialog that the room closed. A spectator back from a dropped connection asks for the stream from the part it missed, the server keeps the match's streams until it ends."
+       "text": "A connection that drops is made again every 3 seconds for about two minutes, the room's title saying \"Reconnecting...\", and the server keeps the player's place for 30 seconds (2 minutes in the match of a 1v1): what the game had to say meanwhile goes once it's back. The server then says how many parts of the play's stream it has, and the game sends the next ones again with the result, so what was on its way as the connection dropped isn't lost. The others see the player \"Away\" until then, and a match starts without them. Once the place is gone the game joins the room again by itself, with the password it was entered with (kept in memory only), and a toast says it's back, or a dialog that the room closed. A spectator back from a dropped connection asks for the stream from the part it missed, the server keeps the match's streams until it ends."
       }
      ]
     },
@@ -7278,7 +7286,14 @@
          "text": "player"
         },
         {
-         "text": " id"
+         "text": " id. A tournament's staff may "
+        },
+        {
+         "code": true,
+         "text": "kick"
+        },
+        {
+         "text": " the spectators of its matches"
         }
        ]
       ],
@@ -7564,7 +7579,49 @@
        ],
        [
         {
-         "text": "The nonce to sign, then the player the key is"
+         "text": "The nonce to sign, then the "
+        },
+        {
+         "code": true,
+         "text": "player"
+        },
+        {
+         "text": " the key is. To one whose play goes on, "
+        },
+        {
+         "code": true,
+         "text": "play"
+        },
+        {
+         "text": ": the "
+        },
+        {
+         "code": true,
+         "text": "seed"
+        },
+        {
+         "text": " of its "
+        },
+        {
+         "code": true,
+         "text": "start"
+        },
+        {
+         "text": " and how many "
+        },
+        {
+         "code": true,
+         "text": "parts"
+        },
+        {
+         "text": " ("
+        },
+        {
+         "code": true,
+         "text": "frames"
+        },
+        {
+         "text": ") the server has of it"
         }
        ]
       ],
@@ -7591,7 +7648,14 @@
          "text": "away"
         },
         {
-         "text": ", one getting the chart "
+         "text": " and the ms their place is kept for ("
+        },
+        {
+         "code": true,
+         "text": "back"
+        },
+        {
+         "text": "), one getting the chart "
         },
         {
          "code": true,
@@ -7710,7 +7774,14 @@
          "text": "bracket"
         },
         {
-         "text": "), and the ms the coin still shows for ("
+         "text": ") with the ids of its "
+        },
+        {
+         "code": true,
+         "text": "staff"
+        },
+        {
+         "text": ", and the ms the coin still shows for ("
         },
         {
          "code": true,
@@ -7987,7 +8058,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round (the semifinals and the final start at 5 songs). A round may also have a time, before which its matches don't open. A player hosts one tournament at a time, and may play in it."
+       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round (the semifinals and the final start at 5 songs). A round may also have a time, before which its matches don't open. A player hosts one tournament at a time, and may play in it. One that never started is canceled after 30 days without a change, unless a round has a time still to come."
       }
      ]
     },
@@ -8002,7 +8073,7 @@
        "text": "phigros.tools/tournaments/<id>?code=<code>"
       },
       {
-       "text": ", whose \"Join in Phigros++\" opens the game in it, or makes a new code when the old one went too far. A player who enters sees how many songs of each round's range they have unlocked, and the host sees in red who has too few."
+       "text": ", whose \"Join in Phigros++\" opens the game in it, or makes a new code when the old one went too far. The staff can share it too. A player who enters sees how many songs of each round's range they have unlocked, and the host sees in red who has too few. A removed player can't enter again with the same code: to let them back in, the host makes a new one and gives it to them."
       }
      ]
     },
@@ -8010,7 +8081,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Close entries draws the bracket: the seeds are placed so the best ones meet last, and the first seeds have no opponent in the first round when the players don't fill it. The host may then swap two players, draw it again, remove someone or reopen the entries. Start opens the first matches, and nothing of the bracket moves by hand any more."
+       "text": "Close entries draws the bracket: the seeds are placed so the best ones meet last, and the first seeds have no opponent in the first round when the players don't fill it. The host may then swap two players, draw it again, remove someone or reopen the entries. Start opens the first matches, and nothing of the bracket moves by hand any more. Once the bracket is drawn, everyone who sees it can share the link of its page."
       }
      ]
     },
@@ -8018,7 +8089,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The host makes a player staff by tapping them, before it starts. One who leaves the tournament stays its staff, to run it without playing, until they leave again or the host takes the role back. The host and the staff settle what goes wrong: they make a player lose, have a song or a whole match played again, but never in a match they play themselves. Manage lists the matches being played, those waiting for someone first. A match already over can be changed until the one its players go to draws its songs, and the matches after it then get their new players. Each decision shows on the tournament's page with who took it."
+       "text": "The host makes a player staff by tapping them, before it starts. One who leaves the tournament stays its staff, to run it without playing, until they leave again or the host takes the role back. While it runs, \"Leave the staff\" in Manage gives the role up, even for those who play. The host and the staff settle what goes wrong: they make a player lose, have a song or a whole match played again, but never in a match they play themselves. A match can't be played again during one of its songs. Manage lists the matches being played, those waiting for someone first. One whose players share too few songs even in the widest range is flagged there and in the bracket: it waits until the staff makes one of them lose, as moving or replaying it changes nothing. A match already over can be changed until the one its players go to draws its songs, and the matches after it then get their new players. Each decision shows on the tournament's page with who took it."
       }
      ]
     },
@@ -8043,7 +8114,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A match opens as soon as both its players are known, or at its time when it has one, in a room only they play in and anyone watches. Both get a toast in the game that joins it, and the tournament's page has \"Join your match\". Songs are drawn once both are ready, or a minute after both came. The match goes to the player who came when the other doesn't in time, and to nobody when neither does. When the two share too few songs in the round's range, it widens by 0.1 at each end until they share enough, and a match level to the last note is played again. \"Give up\" leaves the match to the opponent."
+       "text": "A match opens as soon as both its players are known, or at its time when it has one, in a room only they play in and anyone watches. Both get a toast in the game that joins it, told again every minute with the time left until they're in the room, and the tournament's page has \"Join your match\". Songs are drawn once both are ready, or a minute after both came. The match goes to the player who came when the other doesn't in time, and to nobody when neither does. When the two share too few songs in the round's range, it widens by 0.1 at each end until they share enough, and a match level to the last note is played again. \"Give up\" leaves the match to the opponent."
       }
      ]
     },
@@ -8073,7 +8144,7 @@
        "text": "phigros.tools/rooms"
       },
       {
-       "text": " lists the tournaments that started, until a week after they end. One still taking entries only shows to who has its link."
+       "text": " lists the last 10 tournaments that started, until a week after they end. One that didn't start only shows to who has its link."
       }
      ]
     },
@@ -8097,7 +8168,14 @@
        "text": "phigros.tools"
       },
       {
-       "text": ")."
+       "text": "). Creating, entering and changing one answer with the tournament, and the player's id in "
+      },
+      {
+       "code": true,
+       "text": "me"
+      },
+      {
+       "text": "."
       }
      ]
     },
@@ -8285,7 +8363,7 @@
        ],
        [
         {
-         "text": "The tournaments that started, those running first, until a week after they end"
+         "text": "The last 10 tournaments that started, those running first, until a week after they end"
         }
        ]
       ],
@@ -8358,7 +8436,7 @@
        ],
        [
         {
-         "text": "The host's: a new code"
+         "text": "The host's: a new code, which the players removed before can enter with"
         }
        ]
       ],
@@ -8484,7 +8562,7 @@
          "text": "player"
         },
         {
-         "text": " out before it starts, by its host or staff, or oneself. Staff who don't play leave their role"
+         "text": " out before it starts, by its host or staff, or oneself. Staff leave their role when they don't play, or once it runs"
         }
        ]
       ],
@@ -8714,7 +8792,14 @@
        "text": "role"
       },
       {
-       "text": " or "
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "out"
+      },
+      {
+       "text": " (removed from it) or "
       },
       {
        "code": true,
@@ -9994,14 +10079,21 @@
          "text": "room"
         },
         {
-         "text": " it's played in and who it's "
+         "text": " it's played in, who it's "
         },
         {
          "code": true,
          "text": "against"
         },
         {
-         "text": ", to a game of "
+         "text": " and, until both are there, the ms "
+        },
+        {
+         "code": true,
+         "text": "left"
+        },
+        {
+         "text": " to show up. Told again each minute to a player who isn't in the room, to a game of "
         },
         {
          "code": true,
@@ -11563,7 +11655,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen and in its song list, opens the browser: a wall of illustrations with each chart's song, charter and level, newest first. Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by date, rating or difficulty, show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Division picks one of Phira's: Regular, Troll, Plain or Visual, any but Regular listing Phira alone. Tapping a chart opens its page, with its illustration in large, what its site says of it, and the buttons to download it, then to play, update or delete it. Swiping the illustration goes to the next chart of the wall."
+       "text": "The chapter's card shows even before anything is downloaded: tapping it, or the search button on the chapter screen and in its song list, opens the browser: a wall of illustrations with each chart's song, charter and level, newest first. Filters narrow them by title, charter, difficulty, level and ranked charts, sort them by date, rating or difficulty, show only what is downloaded or not, and pick the Source: Both, PhiZone or Phira. Division picks one of Phira's: Regular, Troll, Plain or Visual, any but Regular listing Phira alone. Tapping a chart opens its page, with its illustration in large, what its site says of it, and the buttons to download it, then to play, update or delete it. Swiping the illustration goes to the next chart of the wall. On mobile data, a chart that isn't downloaded keeps the wall's small illustration."
       }
      ]
     },
@@ -11579,7 +11671,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "With Both, the two sites are asked at the same time and their charts merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast and the other one still lists. Phira's charts are the ones its own app lists first: reviewed charts of the division picked whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level or a difficulty, so those two filters are applied on the device, a few pages at a time. Easiest and Hardest go straight to the first page in the range of difficulty and end after its last. When 600 of Phira's charts in a row had nothing to show, the list ends with a row saying how many charts were read, and tapping it keeps searching. Phira's search looks for one text: the title, or the charter when there is no title, the device then checking the charter of what it found. Most played and Most liked sort PhiZone alone, Phira counts neither."
+       "text": "With Both, the two sites are asked at the same time and their charts merged in the order of the sort. A chart both sites have (the same title, charter and level) shows once, as PhiZone's. A site that can't be reached is said in a toast and the other one still lists, and a wall left empty by it offers to try again. Phira's charts are the ones its own app lists first: reviewed charts of the division picked whose rating is at least 0.3 of 1, and its ranked ones with Ranked only. Phira can't be asked for a level or a difficulty, so those two filters are applied on the device, a few pages at a time. Easiest and Hardest go straight to the first page in the range of difficulty and end after its last. When 600 of Phira's charts in a row had nothing to show, the list ends with a row saying how many charts were read, and tapping it keeps searching. Phira's search looks for one text: the title, or the charter when there is no title, the device then checking the charter of what it found. Most played and Most liked sort PhiZone alone, Phira counts neither."
       }
      ]
     },
@@ -19539,7 +19631,7 @@
        "text": "RectTransform"
       },
       {
-       "text": " (group): what holds them, "
+       "text": " (group): what holds them until they're gone, "
       },
       {
        "code": true,
