@@ -1,3 +1,4 @@
+import { Empty, Play } from "judgeline";
 import { useState } from "react";
 import { catalogCompatible, catalogSong, unknownSongIds } from "../../catalog";
 import { byKey } from "../../chartSimilarity";
@@ -119,7 +120,12 @@ export function Overview({
           </div>
         </div>
       ) : (
-        <Section className="text-dim">{t.profile.nothingPlayed}</Section>
+        <Section>
+          <Empty>
+            <Play />
+            {t.profile.nothingPlayed}
+          </Empty>
+        </Section>
       )}
     </div>
   );

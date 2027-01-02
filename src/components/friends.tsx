@@ -1,4 +1,4 @@
-import { ArrowRight, Bar, Button, Input, Plate } from "judgeline";
+import { ArrowRight, Bar, Button, Empty, Input, Plate, Users } from "judgeline";
 import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { catalogSong } from "../catalog";
 import { totalOf } from "../coo";
@@ -150,7 +150,12 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
       >
         {me && <p className="text-dim">{t.friends.yours(tagOf(me))}</p>}
         {!friends && <Loading className="mt-3" />}
-        {friends?.length === 0 && <p className="text-dim">{t.friends.empty}</p>}
+        {friends?.length === 0 && (
+          <Empty>
+            <Users />
+            {t.friends.empty}
+          </Empty>
+        )}
         {!!friends?.length && (
           <ul className="mt-4 grid grid-cols-1 gap-2 px-2">
             {friends

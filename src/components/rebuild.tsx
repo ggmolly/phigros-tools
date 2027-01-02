@@ -5,6 +5,7 @@ import {
   Button,
   Checkbox,
   Cover,
+  Empty,
   Field,
   FieldHint,
   FieldLabel,
@@ -15,6 +16,7 @@ import {
   PanelBody,
   PanelFold,
   PanelToggle,
+  Search,
   Select,
   Setting,
   Stat,
@@ -392,7 +394,10 @@ export function Rebuild() {
             })}
           </ul>
         ) : (
-          <p className="text-dim">{t.charts.empty}</p>
+          <Empty>
+            <Search />
+            {t.charts.empty}
+          </Empty>
         )}
         {charts.length > shown && (
           <Button look="glass" className="mx-1 mt-4" onClick={() => setShown(shown + PAGE)}>

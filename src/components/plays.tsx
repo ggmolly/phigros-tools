@@ -4,8 +4,10 @@ import {
   Cover,
   Cross,
   cx,
+  Empty,
   LongTable,
   Plate,
+  Play as PlayIcon,
   TableCell,
   TableHeader,
   TableRow,
@@ -352,10 +354,13 @@ export function TopPlays({
   if (!tops.some(({ plays }) => plays.length))
     return (
       <Section title={t.tabs.leaderboard}>
-        <Note>{t.song.noPlays}</Note>
-        <Note>
-          <PlaysFrom />
-        </Note>
+        <Empty>
+          <PlayIcon />
+          {t.song.noPlays}
+          <Note>
+            <PlaysFrom />
+          </Note>
+        </Empty>
       </Section>
     );
   return (
