@@ -35,7 +35,8 @@ export function clean(name: string, length = NAME_LENGTH): string {
     .trim();
   return [...cleaned].slice(0, length).join("");
 }
-export const fold = (name: string) => name.normalize("NFKC").toLowerCase();
+// Postgres refuses a text with a null character, which a search can have
+export const fold = (name: string) => name.normalize("NFKC").toLowerCase().replaceAll("\0", "");
 
 // line breaks stay (at most two in a row), the other unicode "other" characters go
 function cleanIntro(intro: string): string {

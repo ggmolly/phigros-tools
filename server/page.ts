@@ -1,8 +1,9 @@
 import { getQuery, type H3Event, HTTPError } from "nitro/h3";
+import { LAST_PAGE } from "../src/plays";
 
 export function pageOffset(event: H3Event, size: number): number {
   const page = Math.max(1, Math.floor(Number(getQuery(event).page)) || 1);
-  if (page > 100_000) throw HTTPError.status(400, "Page too far");
+  if (page > LAST_PAGE) throw HTTPError.status(400, "Page too far");
   return (page - 1) * size;
 }
 

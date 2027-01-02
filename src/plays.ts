@@ -173,6 +173,7 @@ export interface PlayerProfile {
 }
 
 export const PLAYS_PAGE = 50;
+export const LAST_PAGE = 100_000; // the furthest page of a ranking one can ask for
 
 // link preview sizes (server/cards/), a chart ranking's is like a replay's
 export const CARDS = { player: { width: 1600, height: 900 }, replay: { width: 1200, height: 630 } };

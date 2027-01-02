@@ -20,7 +20,7 @@ import { FAN_SITES, type FanChart, fanThumb } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Board, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
-import { tagNumber } from "../plays";
+import { LAST_PAGE, tagNumber } from "../plays";
 import { ToBack, ToButton, ToMore, ToTab, ToText } from "./links";
 import { Modifiers } from "./modifiers";
 import {
@@ -440,7 +440,14 @@ export function Pager({
 export const RankingSearch = v.object({
   page: v.fallback(
     v.optional(
-      v.pipe(v.unknown(), v.transform(Number), v.finite(), v.minValue(1), v.transform(Math.floor)),
+      v.pipe(
+        v.unknown(),
+        v.transform(Number),
+        v.finite(),
+        v.minValue(1),
+        v.maxValue(LAST_PAGE),
+        v.transform(Math.floor),
+      ),
     ),
     undefined,
   ),
