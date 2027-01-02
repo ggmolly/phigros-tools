@@ -10,6 +10,7 @@ import { LEVEL_COLORS, LEVELS } from "../../src/modules";
 import type { PlayedChart, PlayerName, PlayerProfile } from "../../src/plays";
 import type { LevelStats, Ranked } from "../interactions/data";
 import { WORDS } from "../interactions/words";
+import { render } from "./art";
 import {
   column,
   coverOf,
@@ -24,7 +25,6 @@ import {
   Para,
   RankGlyph,
   Ribbon,
-  render,
   row,
   Slanted,
 } from "./draw";

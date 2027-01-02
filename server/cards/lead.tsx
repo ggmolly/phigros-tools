@@ -6,6 +6,7 @@ import { releaseTag } from "../../src/release";
 import type { Release } from "../../src/releases";
 import { type Idea, stageInk } from "../../src/roadmap";
 import { today } from "../cache";
+import { render } from "./art";
 import {
   blurred,
   Chip,
@@ -24,7 +25,6 @@ import {
   POSTER_H,
   POSTER_W,
   RH,
-  render,
   row,
   Slanted,
   TAN,

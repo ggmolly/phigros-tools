@@ -3,7 +3,8 @@
 import { WINDOWS } from "../../src/coo";
 import { BINS, FROM, GX, GY, heatOf, STEP } from "../../src/touches";
 import { WORDS } from "../interactions/words";
-import { column, DIM, drawn, ellipsis, FAINT, PANEL, render, row } from "./draw";
+import { render } from "./art";
+import { column, DIM, drawn, ellipsis, FAINT, PANEL, row } from "./draw";
 import { type Theme, Themed } from "./theme";
 
 const CELL = 23; // a 736×414 screen

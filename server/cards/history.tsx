@@ -5,6 +5,7 @@ import { chartRks } from "../../src/metrics";
 import { LEVELS } from "../../src/modules";
 import type { PlayerName } from "../../src/plays";
 import { WORDS } from "../interactions/words";
+import { render } from "./art";
 import {
   column,
   coverOf,
@@ -17,7 +18,6 @@ import {
   PANEL,
   Para,
   Ribbon,
-  render,
   row,
   Slanted,
 } from "./draw";

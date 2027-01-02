@@ -3,6 +3,7 @@
 import { score7 } from "../../src/components/primitives";
 import type { PlayerName } from "../../src/plays";
 import { WORDS } from "../interactions/words";
+import { render } from "./art";
 import {
   column,
   DIM,
@@ -18,7 +19,6 @@ import {
   RankGlyph,
   Ribbon,
   Rks,
-  render,
   row,
   Slanted,
 } from "./draw";

@@ -9,6 +9,7 @@ import { CARDS, type PlayerName, type PlayerProfile } from "../../src/plays";
 import { type Ban, permanent } from "../../src/punishments";
 import { songPalette } from "../../src/song-palettes";
 import { today } from "../cache";
+import { render } from "./art";
 import {
   baseline,
   column,
@@ -22,7 +23,6 @@ import {
   type Picture,
   RankGlyph,
   Ribbon,
-  render,
   row,
   Stat,
   TEXT,

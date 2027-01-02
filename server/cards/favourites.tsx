@@ -5,6 +5,7 @@ import type { DiscordSettings } from "../../src/discord";
 import { LEVELS } from "../../src/modules";
 import { CARDS, type PlayerName, type PlayerProfile } from "../../src/plays";
 import { WORDS } from "../interactions/words";
+import { render } from "./art";
 import {
   column,
   coverOf,
@@ -16,7 +17,6 @@ import {
   PANEL,
   Para,
   Ribbon,
-  render,
   row,
   Slanted,
 } from "./draw";

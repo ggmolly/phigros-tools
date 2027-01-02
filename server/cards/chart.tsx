@@ -14,6 +14,7 @@ import { today } from "../cache";
 import { addressOf } from "../client";
 import { pngResponse } from "../page";
 import { limiter } from "../socket";
+import { render } from "./art";
 import {
   baseline,
   blurred,
@@ -40,7 +41,6 @@ import {
   RH,
   Ribbon,
   RW,
-  render,
   row,
   Slanted,
   Stat,

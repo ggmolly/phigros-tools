@@ -12,6 +12,7 @@ const FILES = [_][:0]const u8{
 };
 const MONO = 4;
 const FALLBACKS = 5;
+const REGULAR = 6; // the fallbacks from there have no bold, which is made from them
 const KEPT = 8 << 20; // bytes of glyphs kept from a card to the next
 
 pub const Glyph = struct {
@@ -21,6 +22,7 @@ pub const Glyph = struct {
     y: f32 = 0,
     advance: f32,
     at: u32, // the byte of the text it comes from
+    bold: bool = false,
 };
 pub const Line = struct { glyphs: []const Glyph, width: f32 };
 pub const Bitmap = struct { left: i32, top: i32, width: usize, pixels: []const u8 };
@@ -36,7 +38,7 @@ const Face = struct {
 };
 
 // `step` is the quarter of a pixel the glyph starts at
-const Key = packed struct(u64) { id: u32, size: u24, face: u6, step: u2 };
+const Key = packed struct(u64) { id: u31, bold: bool, size: u24, face: u6, step: u2 };
 
 fn check(err: c_int) error{FreeType}!void {
     if (err != 0) return error.FreeType;
@@ -131,6 +133,7 @@ pub const Fonts = struct {
             .y = -float(place.y_offset) * scale,
             .advance = float(place.x_advance) * scale + written.spacing,
             .at = info.cluster,
+            .bold = written.weight >= 600 and face >= REGULAR,
         });
     }
 
@@ -146,7 +149,7 @@ pub const Fonts = struct {
     /// a glyph's coverage starting `step` quarters of a pixel after a whole one
     pub fn bitmap(fonts: *Fonts, glyph: Glyph, size: f32, step: u2) !Bitmap {
         const units: u24 = @intFromFloat(@round(size * 64));
-        const key: Key = .{ .id = glyph.id, .size = units, .face = @intCast(glyph.face), .step = step };
+        const key: Key = .{ .id = @intCast(glyph.id), .bold = glyph.bold, .size = units, .face = @intCast(glyph.face), .step = step };
         if (fonts.glyphs.get(key)) |known| return known;
         if (fonts.kept > KEPT) {
             var all = fonts.glyphs.valueIterator();
@@ -158,7 +161,10 @@ pub const Fonts = struct {
         try check(c.FT_Set_Char_Size(face, 0, units, 72, 72));
         try check(c.FT_Load_Glyph(face, glyph.id, c.FT_LOAD_NO_HINTING | c.FT_LOAD_NO_BITMAP));
         const slot = face.*.glyph;
-        c.FT_Outline_Translate(&slot.*.outline, @as(c_long, step) * 16, 0);
+        // it grows to the right and up, moved back by half to stay in its place
+        const thicker: c_long = if (glyph.bold) units / 24 else 0;
+        try check(c.FT_Outline_Embolden(&slot.*.outline, thicker));
+        c.FT_Outline_Translate(&slot.*.outline, @as(c_long, step) * 16 - @divTrunc(thicker, 2), -@divTrunc(thicker, 2));
         try check(c.FT_Render_Glyph(slot, c.FT_RENDER_MODE_NORMAL));
         const drawn = slot.*.bitmap;
         const made: Bitmap = .{

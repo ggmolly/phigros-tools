@@ -2,6 +2,7 @@
 
 import { luaParts } from "../../src/components/code";
 import { today } from "../cache";
+import { render } from "./art";
 import {
   blurred,
   Chip,
@@ -15,7 +16,6 @@ import {
   PANEL,
   Panel,
   Para,
-  render,
   row,
   Slanted,
   slanted,

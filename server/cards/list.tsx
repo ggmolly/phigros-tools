@@ -17,6 +17,7 @@ import type { PlayerName, PlayerProfile } from "../../src/plays";
 import { today } from "../cache";
 import { declaredOf, notesOf, type Peer, rankingOfProfile } from "../interactions/data";
 import { WORDS } from "../interactions/words";
+import { render } from "./art";
 import {
   Challenge,
   column,
@@ -31,7 +32,6 @@ import {
   RankGlyph,
   Ribbon,
   Rks,
-  render,
   row,
   Slanted,
   Stat,

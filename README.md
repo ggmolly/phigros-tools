@@ -39,13 +39,14 @@
 
 ## Quick start
 
-You need [Bun](https://bun.sh) and Docker.
+You need [Bun](https://bun.sh), [Zig](https://ziglang.org) 0.17 and Docker.
 
 ```sh
 bun install
 bun run db       # PostgreSQL in Docker, kept in data/pg
 bun run queue    # RabbitMQ in Docker
 bun run dev      # the site, on http://localhost:5173
+bun run art      # draws the cards: link previews and the Discord bot's images
 bun run worker   # judges uploaded replays
 bun run seed     # made-up players with records and replays
 ```

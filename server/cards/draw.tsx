@@ -1,9 +1,7 @@
-// takumi calls the cards' components as plain functions outside React, so the React Compiler must not add hooks
+// art.ts calls the cards' components as plain functions outside React, so the React Compiler must not add hooks
 "use no memo";
 
-import { mkdirSync, readFileSync } from "node:fs";
-import { Renderer } from "@takumi-rs/core";
-import { fromJsx } from "@takumi-rs/helpers/jsx";
+import { mkdirSync } from "node:fs";
 import { RedisClient } from "bun";
 import sharp, { type Sharp } from "sharp";
 import { canonicalSongId } from "../../src/catalog";
@@ -17,7 +15,7 @@ import { cached, DAY } from "../cache";
 import { siteFile } from "../files";
 import { WORDS } from "../interactions/words";
 import { build, log } from "../log";
-import { askArt } from "./art";
+import { render } from "./art";
 
 export const { width: RW, height: RH } = CARDS.replay;
 export const TAN = 0.25; // same slope as --skew in style.css
@@ -43,10 +41,8 @@ export const ellipsis: Style = {
   textOverflow: "ellipsis",
 };
 
-export const FONT_FAMILY =
-  "Saira, Phi, DejaVu Sans, Noto Sans SC, Noto Sans KR, Noto Sans Armenian";
-export const MONO = "JetBrains Mono";
-export const TEXT: Style = { color: "#fff", fontFamily: FONT_FAMILY, fontWeight: 400 };
+export const MONO = "JetBrains Mono"; // the code's, any other text is in Saira (art/src/text.zig)
+export const TEXT: Style = { color: "#fff", fontWeight: 400 };
 
 // a box as wide and high as given with its sides following the skew
 export const slanted = (width: number, height: number) =>
@@ -163,7 +159,7 @@ const BOKEH = [
   [0.62, 0.95, 22],
 ] as const;
 
-// an image file's bytes, which takumi takes as they are: it would copy a data url many times in a render
+// an image file's bytes, which art.ts hands over as they are
 export type Picture = Uint8Array;
 
 export const Img = ({
@@ -612,48 +608,6 @@ export const picture = cached(
   // every song's tile fits, a missing file counts as a byte
   { always: true, ttl: 0, max: 2048, bytes: 128 << 20, size: (image) => image?.length ?? 1 },
 );
-
-const FONT_FILES = [
-  ["Saira", 300, "Saira-300.ttf"],
-  ["Saira", 400, "Saira-400.ttf"],
-  ["Saira", 500, "Saira-500.ttf"],
-  ["Saira", 600, "Saira-600.ttf"],
-  [MONO, 400, "JetBrainsMono.ttf"],
-  ["Phi", 600, "DejaVuSans-Bold-phi.ttf"], // just φ, curly like the site's
-  // what Saira lacks, each character in one of them (scripts/build-card-fonts.ts)
-  ["DejaVu Sans", 400, "DejaVuSans.ttf"],
-  ["Noto Sans SC", 400, "NotoSansSC.ttf"],
-  ["Noto Sans KR", 400, "NotoSansKR.ttf"],
-  ["Noto Sans Armenian", 400, "NotoSansArmenian.ttf"],
-] as const;
-
-// made again with each game, whose data holds the fallback fonts
-const renderer = cached(
-  async () => {
-    const renderer = new Renderer();
-    for (const [name, weight, file] of FONT_FILES)
-      await renderer.registerFont({
-        name,
-        weight,
-        data: readFileSync(siteFile(`/fonts/card/${file}`)!),
-      });
-    return renderer;
-  },
-  { always: true, ttl: 0 },
-);
-
-// what drew the cards before art, and still does when it can't
-async function takumi(card: React.ReactElement, size: Size) {
-  const { node, css } = await fromJsx(card);
-  const raw = await (await renderer()).render(node, { ...size, format: "raw", css });
-  return sharp(raw, { raw: { ...size, channels: 4 } })
-    .png()
-    .toBuffer();
-}
-
-/** the card as a PNG */
-export const render = async (card: React.ReactElement, size: Size = CARDS.replay) =>
-  (await askArt(card, size)) ?? takumi(card, size);
 
 // the finished cards, in a Dragonfly of their own which drops the least asked ones when it's full: another release or
 // game draws them again. a command fails at once while it's away instead of waiting for it

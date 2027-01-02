@@ -3,13 +3,15 @@ import { readdir, rename, stat, unlink, utimes } from "node:fs/promises";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { Fragment } from "react";
 import sharp from "sharp";
+import { CARDS } from "../../src/plays";
 import { DAY, HOUR } from "../cache";
 import { log } from "../log";
 import type { Size } from "./draw";
 
 // art draws the cards (art/src/main.zig): this turns their elements into the tree it reads
-const URL = process.env.ART_URL;
+const URL = process.env.ART_URL ?? "http://localhost:8099";
 const IMAGES = process.env.ART_IMAGES ?? "./data/art";
+mkdirSync(IMAGES, { recursive: true });
 
 interface Node {
   style?: CSSProperties;
@@ -50,11 +52,8 @@ async function forgetImages() {
     if ((await stat(file)).mtimeMs < Date.now() - DAY) await unlink(file);
   }
 }
-if (URL) {
-  mkdirSync(IMAGES, { recursive: true });
-  const forget = () => forgetImages().catch((error) => log.error("art.failed", { error }));
-  setInterval(forget, HOUR).unref();
-}
+const forget = () => forgetImages().catch((error) => log.error("art.failed", { error }));
+setInterval(forget, HOUR).unref();
 
 // what an element shows once its components are called: elements of tags, and the texts between them
 async function flat(node: ReactNode): Promise<(ReactElement<Props> | string)[]> {
@@ -116,7 +115,8 @@ async function treeOf(part: ReactElement<Props> | string): Promise<Node> {
   return { style, children: await Promise.all(inside.map(treeOf)) };
 }
 
-async function ask(card: ReactElement, size: Size) {
+/** the card as a PNG */
+export async function render(card: ReactElement, size: Size = CARDS.replay) {
   const body = JSON.stringify({ ...size, card: await treeOf((await flat(card))[0]!) });
   const response = await fetch(`${URL}/draw`, {
     method: "POST",
@@ -126,12 +126,3 @@ async function ask(card: ReactElement, size: Size) {
   if (!response.ok) throw new Error(`art answered ${response.status}: ${await response.text()}`);
   return Buffer.from(await response.arrayBuffer());
 }
-
-/** the card as a PNG, undefined when art isn't there or couldn't draw it */
-export const askArt = async (card: ReactElement, size: Size) =>
-  URL
-    ? ask(card, size).catch((error) => {
-        log.error("art.failed", { error });
-        return undefined;
-      })
-    : undefined;
