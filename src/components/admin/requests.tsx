@@ -117,6 +117,8 @@ export function RequestsTab() {
     <>
       <Filters>
         <Choice options={RANGES} chosen={range} name="range" label="Time" />
+      </Filters>
+      <Filters>
         <Pick
           name="route"
           label="Route"

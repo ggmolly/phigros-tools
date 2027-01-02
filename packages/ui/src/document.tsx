@@ -11,7 +11,7 @@ export function DocumentLink({ className, ...props }: ComponentProps<"a">) {
     <a
       {...props}
       className={cx(
-        "base:text-glow underline underline-offset-2 hover:text-white focus-visible:outline-2 focus-visible:outline-glow",
+        "base:text-white underline underline-offset-2 hover:text-glow focus-visible:outline-2 focus-visible:outline-glow",
         className,
       )}
     />

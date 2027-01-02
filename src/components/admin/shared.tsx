@@ -223,10 +223,10 @@ export function Beside({ className, children }: { className?: string; children: 
 /** What is in common at the side of what was found. */
 export const ASIDE = "grid grid-cols-1 items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]";
 
-/** What narrows a tab, in one row over everything it narrows. */
+/** What narrows a tab, over everything it narrows. */
 export function Filters({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 *:[form]:min-w-72 *:[form]:flex-1">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 has-[select]:items-end *:[form]:min-w-72 *:[form]:flex-1">
       {children}
     </div>
   );
@@ -360,7 +360,8 @@ export function Pick({
   return (
     <Select
       label={label}
-      className="max-w-full *:last:max-w-60"
+      look="box"
+      className="grid max-w-full gap-1 *:last:w-44"
       value={chosen}
       onChange={(event) =>
         void navigate({

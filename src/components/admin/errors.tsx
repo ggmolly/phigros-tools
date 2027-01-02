@@ -214,6 +214,8 @@ export function ErrorsTab() {
     <>
       <Filters>
         <Choice options={RANGES} chosen={range} name="range" label="Time" />
+      </Filters>
+      <Filters>
         <Pick
           name="source"
           label="From"

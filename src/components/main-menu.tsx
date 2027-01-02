@@ -117,7 +117,7 @@ export function MainMenu({ songs }: { songs: string[] }) {
         </Link>
       </div>
       <p className="mt-3.5 px-2.5 md:text-end">
-        <ToText to="/phigrospp" search={{ step: "save" }} className="text-white hover:text-glow">
+        <ToText to="/phigrospp" search={{ step: "save" }}>
           {t.start.cta}
         </ToText>
       </p>
