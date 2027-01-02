@@ -51,6 +51,8 @@ export interface Duel extends DuelSettings {
   asked: Side | null;
   winner: Side | "draw" | null;
   why: DuelWhy | null;
+  // the settings the songs were drawn with, which the host may have changed since
+  drawn?: Pick<DuelSettings, "songs" | "random">;
 }
 
 type Step = { by: Side; kind: "pick" | "ban" };
@@ -140,6 +142,7 @@ export function draw(
     if (drawn.size < needs(duel.songs) && !drawn.has(chart.song)) drawn.set(chart.song, chart);
   Object.assign(duel, {
     ...newDuel(duel),
+    drawn: { songs: duel.songs, random: duel.random },
     players: randomInt(2) ? [b, a] : [a, b],
     cards: [...drawn.values()].map((chart) => ({ ...chart, entry: entry(), state: "open" })),
   });
@@ -295,6 +298,8 @@ export function view(
   now: number,
 ): Omit<DuelView, "told" | "common" | "needs" | "bracket" | "staff"> {
   const { range, songs, random, phase, deadline, players, turn, round, asked, winner, why } = duel;
+  const drawn = duel.drawn ?? duel;
+  const dealt = new Set(duel.rounds.map(({ entry }) => entry));
   const byId = <T>(of: (side: Side) => T | null) =>
     Object.fromEntries(
       (players ?? []).flatMap(({ id }, side) => {
@@ -313,10 +318,12 @@ export function view(
     flip: flip > 0 ? flip : undefined,
     players: players ?? undefined,
     steps:
-      players && !random ? STEPS[songs].map(({ by, kind }) => ({ by: players[by].id, kind })) : [],
+      players && !drawn.random
+        ? STEPS[drawn.songs].map(({ by, kind }) => ({ by: players[by].id, kind }))
+        : [],
     turn,
     // the songs kept for a tiebreak stay unknown until they're played
-    cards: random ? duel.cards.filter((card) => card.state !== "open") : duel.cards,
+    cards: drawn.random ? duel.cards.filter(({ entry }) => dealt.has(entry)) : duel.cards,
     rounds: duel.rounds.map(
       ({ entry, tiebreak, plays }): DuelRound => ({
         entry,

@@ -608,7 +608,12 @@ async function act(l: Loaded, who: PlayerName, key: Uint8Array, m: Change) {
       }
       if (rest.cap !== undefined && rest.cap < l.players.length) throw refuse(409, "cap");
       Object.assign(row, rest, name !== undefined && { name: nameOf(name, who) });
-      row.rounds = roundsFor(row.cap, { ...row.rounds, ...rounds });
+      // games older than random songs leave it out
+      const sent = Object.entries(rounds ?? {}).map(([size, round]) => [
+        size,
+        { random: row.rounds[size]?.random, ...round },
+      ]);
+      row.rounds = roundsFor(row.cap, { ...row.rounds, ...Object.fromEntries(sent) });
       if (row.state === "seeded" && (rest.third !== undefined || rest.seeding !== undefined))
         rest.seeding ? seed(l, rest.seeding) : build(l);
       return row.state === "running" ? advance(l) : save(l);
