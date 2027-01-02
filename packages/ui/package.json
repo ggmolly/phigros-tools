@@ -25,10 +25,9 @@
   },
   "scripts": {
     "build": "tsc",
-    "prepack": "cp ../../LICENSE . && tsc",
+    "prepack": "rm -rf dist && cp ../../LICENSE . && tsc",
     "gallery": "vite --config gallery/vite.config.ts",
-    "gallery:build": "vite build --config gallery/vite.config.ts",
-    "gallery:deploy": "bun run gallery:build && rsync -az --delete gallery/dist/ illustrious:/srv/phigros-tools/ui/"
+    "gallery:build": "vite build --config gallery/vite.config.ts"
   },
   "peerDependencies": {
     "react": "^19.0.0",
