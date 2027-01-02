@@ -616,9 +616,9 @@ const WORD = "\\p{L}\\p{N}_";
 const OUTER = new RegExp(`^(?:[${WORD}.]*\\.)?([${WORD}]+)\\.<`, "u");
 
 /**
- * The methods to prepare, by address: every one of the assemblies the pack wants whole, and those of the game and Unity
- * its sources may hook. They name a method when it's one of their strings and its class is made of their names. A generic
- * class isn't named at all, another one is with its namespace.
+ * The methods to prepare, by address: those of the game and Unity the pack's sources may hook. They name a method when
+ * it's one of their strings and its class is made of their names. A generic class isn't named at all, another one is with
+ * its namespace.
  */
 function hooked(
   methods: Iterable<[string, number, string]>,
@@ -640,8 +640,9 @@ function hooked(
       strings.has(name) &&
       (image === GAME ||
         (type.startsWith("UnityEngine.") && name !== ".ctor" && name !== "MoveNext"));
-    if ((named || hooks.whole?.includes(image)) && !found.get(at)?.named)
-      found.set(at, { name: method, named });
+    // off for now, a stub on every method of the assemblies the pack wants whole may make old ipads lag:
+    // if ((named || hooks.whole?.includes(image)) && !found.get(at)?.named)
+    if (named && !found.get(at)?.named) found.set(at, { name: method, named });
   }
   return { count, found: [...found].sort(([a], [b]) => a - b) };
 }

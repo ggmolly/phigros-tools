@@ -5032,7 +5032,21 @@
        "text": "Assembly-CSharp.dll"
       },
       {
-       "text": "), its libraries and the parts of Unity it uses ("
+       "text": ") and Unity the core and "
+      },
+      {
+       "code": true,
+       "text": "mods/"
+      },
+      {
+       "text": " may hook (its name is a string or a table key in them, its class a name in them) jumps to a stub that runs Phigros++'s hook once it's set, the method itself until then. The stubs are in a segment of their own ("
+      },
+      {
+       "code": true,
+       "text": "__PHIGROSPP"
+      },
+      {
+       "text": "), with room for every method of the game, its libraries and the parts of Unity it uses ("
       },
       {
        "code": true,
@@ -5046,21 +5060,7 @@
        "text": "scripts/build-ios.ts"
       },
       {
-       "text": "), and those of the rest of Unity the core and "
-      },
-      {
-       "code": true,
-       "text": "mods/"
-      },
-      {
-       "text": " may hook (its name is a string or a table key in them, its class a name in them), jumps to a stub that runs Phigros++'s hook once it's set, the method itself until then. The stubs are in a segment of their own ("
-      },
-      {
-       "code": true,
-       "text": "__PHIGROSPP"
-      },
-      {
-       "text": "), so there's room for all of them. It finds the methods as Il2CppDumper does, from the game's "
+       "text": "): preparing those too is off for now, as it may make old iPads lag. It finds the methods as Il2CppDumper does, from the game's "
       },
       {
        "code": true,
