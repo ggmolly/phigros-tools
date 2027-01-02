@@ -2,7 +2,7 @@
  {
   "slug": "tournaments",
   "title": "Tournaments of 1v1 matches",
-  "date": "2027-01-01",
+  "date": "2027-01-02",
   "phigrospp": "1.15.0",
   "summary": "You can now host a tournament for up to 128 players. Its matches are a new kind of room, where two players pick and ban the charts they play against each other. srxomoiden designed both.",
   "shown": {
@@ -102,7 +102,7 @@
     "depth": 0,
     "spans": [
      {
-      "text": "A coin is tossed on everyone's screen to decide who starts. You each pick charts to play and ban one, with 30 seconds per turn."
+      "text": "A coin is tossed on everyone's screen to decide who starts. You each pick one chart to play, or two in a match of 5 songs, and ban one. A turn lasts 30 seconds, then a chart is taken at random."
      }
     ]
    },
@@ -153,7 +153,17 @@
       "text": "0% for them"
      },
      {
-      "text": ". Leaving the room loses the match."
+      "text": ", and it's played again if they don't choose within 30 seconds. Leaving the room loses the match."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Staying out of the app or in the pause menu for more than 30 seconds during a song counts as leaving it."
      }
     ]
    },
@@ -209,7 +219,7 @@
       "text": "phigros.tools"
      },
      {
-      "text": "."
+      "text": ", with the password if the room has one."
      }
     ]
    },
@@ -326,6 +336,23 @@
     ]
    },
    {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A player who can't play taps their match in the bracket and chooses "
+     },
+     {
+      "bold": true,
+      "text": "Give up"
+     },
+     {
+      "text": ", which makes their opponent win it."
+     }
+    ]
+   },
+   {
     "kind": "heading",
     "level": 3,
     "spans": [
@@ -371,7 +398,14 @@
     "kind": "text",
     "spans": [
      {
-      "text": "You can make other players staff to help you. "
+      "text": "Before the tournament starts, tap a player who entered and choose "
+     },
+     {
+      "bold": true,
+      "text": "Make staff"
+     },
+     {
+      "text": " so they can help you run it. Once it runs, "
      },
      {
       "bold": true,
@@ -398,14 +432,24 @@
     "depth": 0,
     "spans": [
      {
-      "text": "A match whose players don't have enough songs in common is flagged in "
+      "text": "A match that is over can still be replayed or given to the other player, until the next match of its players draws its charts."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "When two players have too few songs in common, the range of their match widens by itself until they have enough. A match that still can't start is flagged in "
      },
      {
       "bold": true,
       "text": "Manage"
      },
      {
-      "text": " and in the bracket. Make one of them lose to go on."
+      "text": " and in the bracket: make one of them lose to go on."
      }
     ]
    },
@@ -465,7 +509,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "Tap a match of the bracket to see its songs, with the accuracy and the score of both players on each. The room of a match being played shows the same songs, and fills them in as they play."
+      "text": "Once a match is over, tap it in the bracket to see its songs, with the accuracy and the score of both players on each. The room of a match being played shows the same songs, and fills them in as they play."
      }
     ]
    },
@@ -537,7 +581,7 @@
       "text": "Resume"
      },
      {
-      "text": ". Those being played go on."
+      "text": ". Those being played go on, and the rooms still waiting for their players close until then."
      }
     ]
    },
@@ -551,10 +595,10 @@
     ]
    },
    {
-    "poster": "746329186e0f.jpg",
-    "small": "746329186e0f-704.jpg",
+    "poster": "475651ad4b95.jpg",
+    "small": "475651ad4b95-704.jpg",
     "width": 1280,
-    "height": 860,
+    "height": 760,
     "kind": "media",
     "src": "site.webp"
    },
@@ -566,7 +610,22 @@
       "text": "Share"
      },
      {
-      "text": ", at the top of the bracket, sends the link of the tournament's page. The bracket moves there as matches end, and you can watch the ones being played without an account."
+      "text": ", at the top of the bracket, sends the link of the tournament's page. The bracket moves there as matches end. Open a match to see both players' results on each song, or one being played to watch it without an account."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "The "
+     },
+     {
+      "link": "https://phigros.tools/rooms",
+      "text": "Rooms"
+     },
+     {
+      "text": " page lists the tournaments being played, and those that ended in the last 7 days."
      }
     ]
    },
@@ -642,7 +701,7 @@
       "text": "Edit a copy"
      },
      {
-      "text": " for the charts of Phira, and a swipe goes to the next chart."
+      "text": " for the charts of Phira, and a swipe goes to the next chart. On mobile data, the page keeps the small illustration of a chart you haven't downloaded."
      }
     ]
    },
@@ -659,7 +718,7 @@
     "kind": "text",
     "spans": [
      {
-      "text": "What each fan chart is worth was computed again. Drags no longer count, and the hardest charts are no longer overrated: one shown at 18 is now at 17.6. Your points moved with it, by a few percent at most for nearly everyone. The points of plays with Nightcore, Half Time or Random follow the same change, and RKS doesn't move."
+      "text": "What each fan chart is worth was computed again. Drags no longer count, and the hardest charts are no longer overrated: most of those that were at 18 went down, while many below 15 are worth a little more. Your points moved with it, by a few percent at most for nearly everyone. The points of plays with Nightcore, Half Time or Random follow the same change, and RKS doesn't move."
      }
     ]
    },
@@ -696,6 +755,57 @@
     "level": 2,
     "spans": [
      {
+      "text": "New look of phigros.tools"
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "Every page of "
+     },
+     {
+      "link": "https://phigros.tools/",
+      "text": "phigros.tools"
+     },
+     {
+      "text": " was drawn again, the docs and the chart editor included. Buttons, lists, sliders and dialogs now look the same everywhere, with the slanted shapes of the game."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The page of a song shows the other songs of its chapter and artist by their covers, and the page of a chapter shows the other chapters the same way."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "In "
+     },
+     {
+      "link": "https://phigros.tools/charts",
+      "text": "Charts"
+     },
+     {
+      "text": ", the filters are in a row of boxes, and the star shows only your favorites."
+     }
+    ]
+   },
+   {
+    "kind": "heading",
+    "level": 2,
+    "spans": [
+     {
       "text": "Updating"
      }
     ]
@@ -711,7 +821,43 @@
       "text": "Update"
      },
      {
-      "text": ". An older version can only spectate 1v1 rooms."
+      "text": ". From an older version, update with the "
+     },
+     {
+      "link": "https://github.com/ggmolly/PhigrosPlusPlus-Installer/releases/latest",
+      "text": "Phigros++ Installer"
+     },
+     {
+      "text": " on Android, or patch the game again on "
+     },
+     {
+      "link": "https://phigros.tools/phigrospp?device=ios",
+      "text": "phigros.tools"
+     },
+     {
+      "text": " on iPhone and iPad. Before 1.15.0, you can only spectate 1v1 rooms."
+     }
+    ]
+   },
+   {
+    "kind": "text",
+    "spans": [
+     {
+      "text": "On iPhone and iPad, patching the game again is optional. It makes the "
+     },
+     {
+      "bold": true,
+      "text": "Share"
+     },
+     {
+      "text": " buttons open the share sheet of iOS, where they otherwise copy to the clipboard, and lets you pick a chart's "
+     },
+     {
+      "bold": true,
+      "text": "Cover"
+     },
+     {
+      "text": " from your files in the editor."
      }
     ]
    },
@@ -761,7 +907,109 @@
     "depth": 0,
     "spans": [
      {
-      "text": "In a room, your play still counts when your connection drops during the song and comes back."
+      "text": "The Fan charts chapter and the other added chapters stay on the chapter screen after you update Phigros++ or turn a mod on or off there."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The first three players of a leaderboard are in gold, silver and bronze."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "An empty list has a button for what to do next, such as "
+     },
+     {
+      "bold": true,
+      "text": "New chart"
+     },
+     {
+      "text": " in the editor or "
+     },
+     {
+      "bold": true,
+      "text": "Add a friend"
+     },
+     {
+      "text": "."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Phigros++ is now written in US English: "
+     },
+     {
+      "bold": true,
+      "text": "Favourites"
+     },
+     {
+      "text": " is "
+     },
+     {
+      "bold": true,
+      "text": "Favorites"
+     },
+     {
+      "text": ", and "
+     },
+     {
+      "bold": true,
+      "text": "Judgement counts"
+     },
+     {
+      "text": " is "
+     },
+     {
+      "bold": true,
+      "text": "Judgment counts"
+     },
+     {
+      "text": ". Your settings keep their value."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On a rooted Android device, copying your save from Phigros closes and opens the game again, as going back to the title screen could freeze it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "In a room, your play still counts when your connection drops during the song and comes back within 30 seconds."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "A room tells you when your song took too long to load and counts as left."
      }
     ]
    },
@@ -792,16 +1040,6 @@
     "spans": [
      {
       "text": "Spectators of a room are told when they can't watch a player because they don't have the chart."
-     }
-    ]
-   },
-   {
-    "kind": "item",
-    "mark": "•",
-    "depth": 0,
-    "spans": [
-     {
-      "text": "On mobile data, the page of a fan chart keeps the small illustration instead of downloading the large one."
      }
     ]
    },
@@ -858,7 +1096,14 @@
     "depth": 0,
     "spans": [
      {
-      "text": "On phigros.tools, browsers that haven't been updated for a while can sign in and save changes again."
+      "text": "The "
+     },
+     {
+      "bold": true,
+      "text": "Mods"
+     },
+     {
+      "text": " tab names the original author of a mod made from another one."
      }
     ]
    },
@@ -868,7 +1113,24 @@
     "depth": 0,
     "spans": [
      {
-      "text": "On Discord, a release now pings the members who picked the Stable or Beta role instead of everyone."
+      "text": "The Phigros++ Installer for Android says why an install failed, such as how much storage is missing. If you close Android's confirmation without answering, "
+     },
+     {
+      "bold": true,
+      "text": "Accept the install"
+     },
+     {
+      "text": " opens it again."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On Discord, a release now pings the members who picked the Stable or Beta role instead of everyone. Betas are posted there too and ping the Beta role only."
      }
     ]
    },
@@ -888,17 +1150,107 @@
     "spans": [
      {
       "code": true,
+      "text": "phigrospp.native"
+     },
+     {
+      "text": " is gone. "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.app"
+     },
+     {
+      "text": " tells which release the game was patched with."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "On iOS, mods can hook any method of the game's own classes that Samuelle allows, and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.pick"
+     },
+     {
+      "text": " and "
+     },
+     {
+      "code": true,
+      "text": "phigrospp.share"
+     },
+     {
+      "text": " open the system's file picker and share sheet. The game has to be patched with 1.15.0 or later for these: an in-game update isn't enough."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
       "text": "phigrospp.levels"
      },
      {
-      "text": " writes the level of every chart your way, and "
+      "text": " writes the level of every chart but the SP ones your way, and "
      },
      {
       "code": true,
       "text": "phigrospp.level"
      },
      {
-      "text": " gives one as the game shows it."
+      "text": " gives one as the game shows it. The "
+     },
+     {
+      "code": true,
+      "text": "level"
+     },
+     {
+      "text": " that "
+     },
+     {
+      "code": true,
+      "text": "on(\"song\")"
+     },
+     {
+      "text": " gives is written that way too: use the "
+     },
+     {
+      "code": true,
+      "text": "constant"
+     },
+     {
+      "text": " of "
+     },
+     {
+      "code": true,
+      "text": "song(id).charts"
+     },
+     {
+      "text": " to calculate with it."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "Screens made with "
+     },
+     {
+      "code": true,
+      "text": "ui.view"
+     },
+     {
+      "text": " get the new look without a change: a blurred illustration behind them, and several titles shown as tabs."
      }
     ]
    },
@@ -940,7 +1292,14 @@
       "text": "view.tiles"
      },
      {
-      "text": " is a row of values, each over its label."
+      "text": " is a row of values, each over its label, and "
+     },
+     {
+      "code": true,
+      "text": "view.badge"
+     },
+     {
+      "text": " puts an icon where a row's cover would be."
      }
     ]
    },
@@ -961,7 +1320,7 @@
       "text": "view.backdrop"
      },
      {
-      "text": " behind a screen."
+      "text": " changes the one behind a screen."
      }
     ]
    },
@@ -975,7 +1334,7 @@
       "text": "view.show(screen, true)"
      },
      {
-      "text": " draws the screen again without sliding it in."
+      "text": " changes the screen shown without sliding."
      }
     ]
    },
@@ -1073,7 +1432,7 @@
       "text": "ui.sound"
      },
      {
-      "text": " plays a sound of the game's menus."
+      "text": " plays a sound of the game's menus or of a note hit."
      }
     ]
    },
@@ -1116,6 +1475,37 @@
      },
      {
       "text": " does. The number goes first, then the name is cut."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "code": true,
+      "text": "node mod.mjs eval"
+     },
+     {
+      "text": " no longer misses the game's answer, and says so when none comes within 30 seconds."
+     }
+    ]
+   },
+   {
+    "kind": "item",
+    "mark": "•",
+    "depth": 0,
+    "spans": [
+     {
+      "text": "The components of phigros.tools are shown at "
+     },
+     {
+      "link": "https://ui.phigros.tools/",
+      "text": "ui.phigros.tools"
+     },
+     {
+      "text": ", for React sites in the look of Phigros."
      }
     ]
    },
