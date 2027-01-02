@@ -10,8 +10,6 @@ import {
   songLevels,
 } from "../../src/catalog";
 import { score7 } from "../../src/components/primitives";
-import type { Docs } from "../../src/docs";
-import built from "../../src/docs.json";
 import { messagesOf } from "../../src/i18n/messages";
 import { LEVEL_COLORS } from "../../src/modules";
 import { CARD_PLACES, PLAYS_PAGE, type PlayerProfile, tagOf } from "../../src/plays";
@@ -22,6 +20,7 @@ import { renderPlaysCard, renderRoomCard } from "../cards/chart";
 import { renderModCard, renderModsCard } from "../cards/lead";
 import { config } from "../config";
 import { db } from "../db";
+import { docs } from "../docs";
 import { fanCharts, fanPlays } from "../fancharts";
 import { GAME_DIR } from "../game";
 import { build } from "../log";
@@ -75,7 +74,6 @@ export const songOf = (asked: Asked): CatalogSong | undefined => {
   return catalogSong(typed) ?? catalogSong(songs(typed)[0]?.value ?? "");
 };
 
-const docs = built as Docs;
 const matching = (q: string, ...fields: string[]) => searchFold(...fields).includes(searchFold(q));
 
 // what each option suggests as it's typed

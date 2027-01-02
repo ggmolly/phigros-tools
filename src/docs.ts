@@ -44,6 +44,10 @@ export function docsHead(title: string, description: string, path: string) {
             ? { ...entry, content: url }
             : entry,
     ),
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      { rel: "describedby", type: "text/plain", href: `${DOCS}/llms.txt` },
+      ...(path ? [{ rel: "alternate", type: "text/markdown", href: `${url}.md` }] : []),
+    ],
   };
 }

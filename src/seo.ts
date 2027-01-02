@@ -5,6 +5,8 @@ import { SITE } from "./site";
 export { SITE };
 // the app's /docs pages on their own host (router.tsx)
 export const DOCS = "https://docs.phigros.tools";
+export const DOCS_ABOUT =
+  "Make mods for Phigros++ in Lua, from a first mod on your device to one players install from the game, with every function of the API.";
 export const DISCORD = "https://discord.gg/SY377cGuAn";
 export const SITE_NAME = "Phigros Tools";
 

@@ -4,12 +4,10 @@ import { Page, PageHead } from "../components/chrome";
 import { DocsSearch } from "../components/docs";
 import { ToButton, ToCard } from "../components/links";
 import { docsHead } from "../docs";
-
-const DESCRIPTION =
-  "Make mods for Phigros++ in Lua, from a first mod on your device to one players install from the game, with every function of the API.";
+import { DOCS_ABOUT } from "../seo";
 
 export const Route = createFileRoute("/docs/")({
-  head: () => docsHead("Phigros++ docs", DESCRIPTION, ""),
+  head: () => docsHead("Phigros++ docs", DOCS_ABOUT, ""),
   component: DocsHome,
 });
 
@@ -17,7 +15,7 @@ function DocsHome() {
   const docs = useLoaderData({ from: "/docs" });
   return (
     <Page>
-      <PageHead title="Phigros++ docs" intro={DESCRIPTION}>
+      <PageHead title="Phigros++ docs" intro={DOCS_ABOUT}>
         <ToButton to="/docs/$" params={{ _splat: "your-first-mod" }}>
           Your first mod
           <ArrowRight className="size-5" />
