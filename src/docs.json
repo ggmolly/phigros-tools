@@ -978,9 +978,9 @@
    "anchor": "phigrospp-replay-chunk-from"
   },
   {
-   "name": "phigrospp.replay.follow(tag?)",
+   "name": "phigrospp.replay.follow(tag?, id?)",
    "page": "mod-api/replays",
-   "anchor": "phigrospp-replay-follow-tag"
+   "anchor": "phigrospp-replay-follow-tag-id"
   },
   {
    "name": "phigrospp.replay.feed(data?)",
@@ -27898,7 +27898,7 @@
        "text": "phigrospp.discordAccount"
       },
       {
-       "text": "), nil clears it. Discord takes 5 every 20 seconds. Times are Unix seconds: from "
+       "text": "), nil clears it. Discord takes 2 every 20 seconds and drops the others. Times are Unix seconds: from "
       },
       {
        "code": true,
@@ -29855,7 +29855,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.replay.follow(tag?)"
+       "text": "phigrospp.replay.follow(tag?, id?)"
       }
      ]
     },
@@ -29904,6 +29904,25 @@
        [
         {
          "text": "\"name#0042\""
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "id?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "string"
+        }
+       ],
+       [
+        {
+         "text": "the player's on phigros.tools, so that the Discord status names them"
         }
        ]
       ]
