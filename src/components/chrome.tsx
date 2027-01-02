@@ -220,8 +220,9 @@ export function SiteHeader() {
   // the strip scrolls when it's too long for the window: bring the current tab to its middle
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new page moves the strip or closes the menu, not every render.
   useLayoutEffect(() => {
-    // browsers from before mid 2023 have none
-    menu.current!.hidePopover?.();
+    // browsers from before mid 2023 throw when it's already closed
+    if ("hidePopover" in menu.current! && menu.current!.matches(":popover-open"))
+      menu.current!.hidePopover();
     const box = strip.current!;
     const tab = box.querySelector<HTMLElement>("[aria-current]");
     if (tab) box.scrollLeft = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2;
