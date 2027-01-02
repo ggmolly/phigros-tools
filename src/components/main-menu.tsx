@@ -134,7 +134,7 @@ export function LatestFirsts({ firsts, rooms }: Firsts) {
   if (!firsts.length && !rooms) return null;
   return (
     <Section className="mt-9">
-      <List className="transform-none!">
+      <List>
         {firsts.map((first) => (
           <ListItem key={`${first.date}:${first.player.id}`} className={FIRST}>
             <PlayerTag player={first.player} />

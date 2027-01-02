@@ -74,7 +74,7 @@ export function NextTarget({
       {!valid ? (
         <p className="text-dim">{t.overview.targetRange}</p>
       ) : candidates.length ? (
-        <List className="scroll-thin max-h-75 max-md:transform-none md:mx-6 max-md:[&_.upright]:transform-none">
+        <List className="scroll-thin max-h-75">
           {candidates.map((candidate) => (
             <ListItem key={candidate.key} className="animate-slide-in stagger">
               <ListButton

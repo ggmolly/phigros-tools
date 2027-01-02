@@ -298,7 +298,7 @@ export function Select({
   label,
   className,
   ...props
-}: { label: string } & ComponentProps<"select">) {
+}: { label: string } & ComponentProps<typeof KitSelect>) {
   return (
     <Setting className={className}>
       <FieldLabel className="text-dim text-sm">{label}</FieldLabel>

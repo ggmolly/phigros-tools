@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Field, FieldHint, FieldLabel, Select, Setting, Settings } from "../../../src";
+import { Field, FieldHint, FieldLabel, Input, Select, Setting, Settings } from "../../../src";
 import type { Values } from "../../controls";
 
 export const about = "One of many choices, in the browser's own list.";
@@ -29,6 +29,19 @@ export function InASetting() {
         <FieldHint className="w-full">How the bar looks</FieldHint>
       </Setting>
     </Settings>
+  );
+}
+
+export function BesideAnInput() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Input type="search" aria-label="Search" placeholder="Search" className="w-56" />
+      <Select look="box" aria-label="Chapter" className="w-48">
+        <option>All chapters</option>
+        <option>Legacy</option>
+        <option>Chapter EX-Rising Sun Traxx</option>
+      </Select>
+    </div>
   );
 }
 

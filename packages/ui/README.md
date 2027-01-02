@@ -45,7 +45,7 @@ import { Button, Field, FieldError, FieldLabel, Input, Toaster, toast } from "ju
 - `plate` puts a slanted plate behind something, and `plate-in`, `plate-gold` or `plate-[#d62f85]` is its color.
 - `picked-in` or `picked-[#d62f85]` is the color of a `Choice`, a `Segment`, a `Tab` or a `ToggleButton` once picked, which is
   white otherwise.
-- `slanted` leans a box and `upright` straightens what it holds. `List`, `Table` and `Settings` lean as a whole, and Firefox
+- `slanted` leans a box and `upright` straightens what it holds. `Table` and `Settings` lean as a whole, and Firefox
   places a `Menu`, a `Tooltip` or an `OverlayPanel` in them a little aside of its button.
 
 ## Development

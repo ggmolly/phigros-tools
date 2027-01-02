@@ -6,10 +6,10 @@ type ListProps =
   | ({ ordered?: false } & ComponentProps<"ul">)
   | ({ ordered: true } & ComponentProps<"ol">);
 
-/** Rows going down the slant. It scrolls along it once className gives it a height, which a long one needs. `ordered` is
+/** Rows under each other. It scrolls once className gives it a height, which a long one needs. `ordered` is
  * for a ranking, or steps: a screen reader then says the place of each. */
 export function List({ className, ...list }: ListProps) {
-  const look = cx("slanted grid auto-rows-max grid-cols-1 base:gap-2 overflow-y-auto", className);
+  const look = cx("grid auto-rows-max grid-cols-1 base:gap-2 overflow-y-auto", className);
   if (list.ordered) {
     const { ordered, ...props } = list;
     return <ol {...props} className={look} />;
@@ -27,7 +27,7 @@ export function ListItem({ className, ...props }: ComponentProps<"li">) {
   );
 }
 
-const ROW = "upright flex base:min-h-12 base:items-center base:gap-4 base:px-6";
+const ROW = "flex base:min-h-12 base:items-center base:gap-4 base:px-6";
 const PRESS =
   "block w-full cursor-pointer text-start hover:bg-fill focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-glow";
 

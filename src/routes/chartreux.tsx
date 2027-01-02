@@ -106,7 +106,7 @@ function Chartreux() {
             <small className="text-dim text-sm lg:upright">Best val loss</small>
           </button>
           {/* wider than its rows, as the edge it cuts at has no antialiasing */}
-          <List className="min-h-0 flex-1 transform-none! gap-1 px-6 pt-4 pb-24 [scrollbar-width:none] max-lg:overflow-visible! lg:-mx-8 lg:px-8">
+          <List className="min-h-0 flex-1 gap-1 px-6 pt-4 pb-24 [scrollbar-width:none] max-lg:overflow-visible! lg:-mx-8 lg:px-8">
             {(byLoss
               ? runs.toSorted((a, b) => (a.best ?? Infinity) - (b.best ?? Infinity))
               : runs

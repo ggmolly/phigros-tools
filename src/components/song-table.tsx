@@ -59,10 +59,10 @@ export function SongName({
   target: ReturnType<typeof songTarget>;
 }) {
   return (
-    <span className="grid max-w-80 justify-items-start py-1 leading-tight max-md:grid-cols-1">
+    <span className="grid max-w-80 grid-cols-1 md:min-w-56 justify-items-start py-1 leading-tight xl:max-w-128">
       <Link
         {...target}
-        title={hint}
+        title={hint ?? title}
         className="leads flex max-w-full items-center gap-2 text-lg/6 hover:text-glow"
       >
         <span className="truncate">{title}</span>

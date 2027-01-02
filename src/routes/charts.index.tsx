@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Empty, FieldLabel, Input, Search, Select, Setting, Star, Switch } from "judgeline";
+import { Empty, Input, Search, Select, Star, ToggleButton } from "judgeline";
 import { useDeferredValue, useState } from "react";
 import * as v from "valibot";
 import {
@@ -164,9 +164,9 @@ function ChartsPage() {
           </nav>
         }
       >
-        <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
           <Input
-            className="sm:w-72"
+            className="sm:min-w-64 sm:flex-1"
             type="search"
             placeholder={t.charts.searchPlaceholder}
             aria-label={t.charts.searchLabel}
@@ -174,6 +174,8 @@ function ChartsPage() {
             onChange={(e) => setFilter("q", e.target.value)}
           />
           <Select
+            look="box"
+            className="w-64 max-sm:flex-1"
             aria-label={t.charts.chapter}
             value={chapter}
             onChange={(e) => setFilter("chapter", e.target.value)}
@@ -185,8 +187,9 @@ function ChartsPage() {
               </option>
             ))}
           </Select>
-          <DifficultyFilter value={difficulty} onChange={setDifficulty} />
           <Select
+            look="box"
+            className="w-48 max-sm:flex-1"
             aria-label={t.records.sortBy}
             value={sort}
             onChange={(e) => setFilter("sort", e.target.value)}
@@ -196,14 +199,17 @@ function ChartsPage() {
             <option value="artist">{t.charts.sortArtist}</option>
             <option value="hardest">{t.charts.sortHardest}</option>
           </Select>
+          <DifficultyFilter value={difficulty} onChange={setDifficulty} />
           {favourites && (
-            <Setting>
-              <FieldLabel className="text-dim text-sm">{t.favourites.filter}</FieldLabel>
-              <Switch
-                checked={onlyFavourites}
-                onChange={(e) => setOnlyFavourites(e.target.checked)}
-              />
-            </Setting>
+            <ToggleButton
+              pressed={onlyFavourites}
+              aria-label={t.favourites.filter}
+              title={t.favourites.filter}
+              className="min-h-10 min-w-14 text-white"
+              onClick={() => setOnlyFavourites(!onlyFavourites)}
+            >
+              <Star className={onlyFavourites ? "size-5 fill-current" : "size-5"} />
+            </ToggleButton>
           )}
           <ViewToggle
             gallery={view === "gallery"}

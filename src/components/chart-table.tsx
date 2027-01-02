@@ -95,7 +95,7 @@ export function ChartTable({ records }: { records: Records }) {
       title={t.records.title}
       note={(all.length === 1 ? t.records.countOne : t.records.countMany)(all.length)}
     >
-      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-3">
         <Input
           className="sm:w-72"
           type="search"
@@ -105,13 +105,25 @@ export function ChartTable({ records }: { records: Records }) {
           onChange={(e) => setSearch(e.target.value)}
         />
         <DifficultyFilter value={difficulty} onChange={setDifficulty} />
-        <Select label={t.records.status} value={status} onChange={(e) => setStatus(e.target.value)}>
+        <Select
+          look="box"
+          className="*:last:w-44"
+          label={t.records.status}
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <option value="">{t.records.any}</option>
           <option value="no-fc">{t.records.notFc}</option>
           <option value="fc">{t.records.fcNotPhi}</option>
           <option value="phi">{t.records.phi}</option>
         </Select>
-        <Select label={t.records.sortBy} value={sort} onChange={(e) => setSort(e.target.value)}>
+        <Select
+          look="box"
+          className="*:last:w-44"
+          label={t.records.sortBy}
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+        >
           <option value="title">{t.records.sortTitle}</option>
           <option value="accuracy">{t.records.sortAccuracy}</option>
           <option value="score">{t.records.sortScore}</option>

@@ -12,7 +12,7 @@ import {
 import type { Values } from "../../controls";
 import { SONGS } from "../../data";
 
-export const about = "Rows going down the slant. Give a long one a height, it scrolls along it.";
+export const about = "Rows under each other. Give a long one a height, it scrolls.";
 
 export const controls = { rows: { min: 1, max: 30, value: 12 } } as const;
 
