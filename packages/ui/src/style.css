@@ -157,6 +157,17 @@
       translate: 0.25rem -0.75rem;
     }
   }
+  /* browsers from before mid 2023 have no popovers: an Autocomplete's list still opens, under its input */
+  @supports not selector(:popover-open) {
+    display: none;
+    position: absolute;
+    z-index: 50;
+    opacity: 1;
+    translate: none;
+    [aria-expanded="true"] + & {
+      display: block;
+    }
+  }
   @supports (overlay: auto) {
     transition-behavior: allow-discrete;
   }

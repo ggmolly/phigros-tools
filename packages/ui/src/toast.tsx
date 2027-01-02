@@ -100,8 +100,9 @@ export function Toaster({
   // what opens last is on top: it opens again at each toast to be over a dialog opened since
   useEffect(() => {
     if (last === undefined) return;
-    list.current?.hidePopover();
-    list.current?.showPopover();
+    // browsers from before mid 2023 have no popovers, the list shows in its corner anyway
+    list.current?.hidePopover?.();
+    list.current?.showPopover?.();
   }, [last]);
   return (
     <Toasts

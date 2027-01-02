@@ -54,7 +54,7 @@ export function Autocomplete({
   const [said, say] = useState("");
   const shown = open && Children.toArray(children).length > 0;
   useEffect(() => {
-    list.current?.togglePopover(shown);
+    list.current?.togglePopover?.(shown);
   }, [shown]);
 
   const close = () => {

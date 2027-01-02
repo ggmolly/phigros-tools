@@ -84,10 +84,10 @@ export function Tooltip({
       clearTimeout(timer.current);
       setShown(false);
     };
-    tip?.showPopover();
+    tip?.showPopover?.();
     document.addEventListener("keydown", onKeyDown);
     return () => {
-      tip?.hidePopover();
+      tip?.hidePopover?.();
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [shown, id]);
