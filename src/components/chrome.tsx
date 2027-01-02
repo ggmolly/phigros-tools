@@ -126,7 +126,8 @@ function LanguageSwitch() {
   const locale = useLocale();
   return (
     <Select
-      className="[&_select]:text-sm"
+      look="box"
+      className="w-44 [&_select]:text-sm"
       aria-label={t.header.language}
       value={locale}
       onChange={(event) => isLocale(event.target.value) && setLocale(event.target.value)}
