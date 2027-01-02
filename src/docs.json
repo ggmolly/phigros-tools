@@ -161,7 +161,12 @@
     {
      "slug": "fan-charts",
      "title": "Fan charts",
-     "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their"
+     "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their leaderboards"
+    },
+    {
+     "slug": "phigros-tools",
+     "title": "phigros.tools",
+     "summary": "sync, the player's key and what's uploaded"
     }
    ]
   }
@@ -5445,7 +5450,7 @@
          "text": " per line (see "
         },
         {
-         "link": "https://docs.phigros.tools/#patching-again",
+         "link": "https://docs.phigros.tools/updates#patching-again",
          "text": "Patching again"
         },
         {
@@ -6080,8 +6085,8 @@
        "text": "), which starts the chart with the replay's modifiers and seed for the player to play. A chart's page has the same Play in game for each level, without modifiers. On a chart the player hasn't unlocked, either link only says so in a toast: neither unlocks anything, and a watched replay never counts. A replay of a "
       },
       {
-       "link": "https://docs.phigros.tools/fan-chart",
-       "text": "Fan charts"
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "fan chart"
       },
       {
        "text": " is watched on the very file it was played on: when the device lacks it or has another version, the game offers to download it first. A play link asks for a file the same way with "
@@ -6442,7 +6447,7 @@
        "text": "It counts in the player's points too (see "
       },
       {
-       "link": "https://docs.phigros.tools/Fan-charts",
+       "link": "https://docs.phigros.tools/fan-charts",
        "text": "Fan charts"
       },
       {
@@ -11794,7 +11799,7 @@
   },
   "fan-charts": {
    "title": "Fan charts",
-   "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their",
+   "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their leaderboards",
    "blocks": [
     {
      "kind": "text",
@@ -12363,7 +12368,7 @@
        "text": "A fan chart's plays show on its leaderboard and, with their charter and site under the title, in the recent plays and activity of the player's page, never in their RKS or in their stats. They count in the player's points, the second ranking of phigros.tools: every best on the game's charts and on fan charts, with "
       },
       {
-       "link": "https://docs.phigros.tools/Modifiers#what-a-play-with-modifiers-counts-for",
+       "link": "https://docs.phigros.tools/modifiers#what-a-play-with-modifiers-counts-for",
        "text": "modifiers"
       },
       {
@@ -12456,6 +12461,582 @@
       },
       {
        "text": "), then says so when the site has moved on to another version: two players only play, watch or challenge each other on the same file. phigros.tools passes these on without the chart: a room's page there shows the scores of a fan chart's match, not its plays, and its matches aren't kept."
+      }
+     ]
+    }
+   ]
+  },
+  "phigros-tools": {
+   "title": "phigros.tools",
+   "summary": "sync, the player's key and what's uploaded",
+   "blocks": [
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "While the save has no RKS and the player no profile, the first chapter screen of each launch welcomes them with the ways to bring a save over: TapTap's cloud (with a Chinese account from taptap.cn, the cloud of global accounts closed), a copy of the save of Phigros on a rooted Android or jailbroken iOS device, signing in to a profile, or rebuilding the save on "
+      },
+      {
+       "link": "https://phigros.tools/rebuild",
+       "text": "phigros.tools"
+      },
+      {
+       "text": ". \"Bring my save over\", on the game settings' Profile page, shows the same ways at any time, without signing in once there's a profile. Logging in with TapTap, there or with the game's own button on that page, opens TapTap's website: the player approves the login on it and comes back to the game."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The Rebuild page also fills itself from TapTap's cloud, with a code to scan, or from the scores exported by PhiBot's website (CSV or JSON) or PSL's "
+      },
+      {
+       "code": true,
+       "text": "/records export"
+      },
+      {
+       "text": " (CSV). Its scores are Declared, wherever they come from: those of a save synced with TapTap in Phigros++ count on the leaderboards right away."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Sync is off until the player turns on \"Sync to phigros.tools\", on the game settings' Profile page, above its TapTap login. It first asks whether the player already has a profile (made on phigros.tools or another device): Sign in opens Sign in to my profile, so a player doesn't end up with two. Otherwise Phigros++ draws 16 random bytes: the player's key on phigros.tools. They are hashed (SHA-512) into an Ed25519 key and shown in a dialog as 16 words of "
+      },
+      {
+       "link": "https://github.com/ggmolly/PhigrosPlusPlus/blob/main/phigrospp/words.txt",
+       "code": true,
+       "text": "phigrospp/words.txt"
+      },
+      {
+       "text": ", one per byte: they are the password that brings the profile to another device. Once the player says they saved them, the key is registered and kept in the app's private folder ("
+      },
+      {
+       "code": true,
+       "text": "phigros++.identity"
+      },
+      {
+       "text": "), which no other app can read. The site reads the same word list."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The key is registered under the name the player has in Phigros (their TapTap nickname, or the name set on the profile screen), and the server gives it a number: "
+      },
+      {
+       "code": true,
+       "text": "name#0042"
+      },
+      {
+       "text": ", unique per name and never chosen by the game. The first 12 hex characters of the key are the player's ID, and their page is "
+      },
+      {
+       "code": true,
+       "text": "phigros.tools/players/<id>"
+      },
+      {
+       "text": ". Their self-introduction (none when they kept the game's placeholder), avatar and background go along, and any change in the game follows on phigros.tools, a rename keeping the number when it's free. A name or self-introduction changed on phigros.tools or another device shows in the game in turn, at its next launch ("
+      },
+      {
+       "code": true,
+       "text": "POST /api/me"
+      },
+      {
+       "text": ") or right away through a socket, unless the player changed it in the game since it was last sent."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Another device joins the profile two ways, both from \"Sign in to my profile\", shown on a device without a profile (\"Sign out\", in red, forgets this device's key and removes it from the profile when it joined with a code). The 16 words bring the profile's own key back: only their first 4 letters count, and the key is checked with the server before it replaces the device's. Or \"Sign in another device\" on a signed-in device (or Devices on phigros.tools) shows an 8 character code, valid once for 10 minutes: the new device types it and joins with a key of its own, named after its model, which the profile's Devices list can remove. Such a device has no recovery phrase to show. A browser signs in the same way, and \"Open in browser\" opens phigros.tools with the code already in."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "While sync is on, the profile card shows the number after the name, a Share button next to the profile's Edit opens Android's share sheet with the profile's link, and the page also shows \"Force sync\" (sends the profile, every record the game has, marked imported on the site since only replays prove a score, any kept replay of a record's exact score, the save if it's uploaded, and what waits in the outbox), the recovery phrase, and what goes to phigros.tools:"
+      }
+     ]
+    },
+    {
+     "kind": "table",
+     "rows": [
+      [
+       [
+        {
+         "text": "Toggle"
+        }
+       ],
+       [
+        {
+         "text": "Default"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "text": "Upload my save"
+        }
+       ],
+       [
+        {
+         "text": "on"
+        }
+       ],
+       [
+        {
+         "text": "The whole save, as the game's cloud save makes it, after each song: phigros.tools reads it like a TapTap one"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "Upload replays"
+        }
+       ],
+       [
+        {
+         "text": "on"
+        }
+       ],
+       [
+        {
+         "text": "The replay of each play beating the chart's record"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "Upload play stats"
+        }
+       ],
+       [
+        {
+         "text": "on"
+        }
+       ],
+       [
+        {
+         "text": "A summary of every finished song (chart, score, judgments, length), for the player's stats on the site"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "Upload over mobile data"
+        }
+       ],
+       [
+        {
+         "text": "on"
+        }
+       ],
+       [
+        {
+         "text": "Off, uploads wait for Wi-Fi. Only on devices with a mobile network"
+        }
+       ]
+      ],
+      [
+       [
+        {
+         "text": "Unlisted profile"
+        }
+       ],
+       [
+        {
+         "text": "off"
+        }
+       ],
+       [
+        {
+         "text": "Left out of the leaderboards, the profile's link still opens"
+        }
+       ]
+      ]
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A play while Lua that neither the release key nor the registry signed runs (a file of "
+      },
+      {
+       "code": true,
+       "text": "phigros++/mods/"
+      },
+      {
+       "text": " or "
+      },
+      {
+       "code": true,
+       "text": "phigros++/core/"
+      },
+      {
+       "text": ", an installed mod its author's key in the registry didn't sign, or an eval) is unranked: its score is kept in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/unranked"
+      },
+      {
+       "text": " and the save's record of that exact score is never sent, only its replay counts once the site verified it. So is a play on Android while a tool reads or changes the game from inside it ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp.tool()"
+      },
+      {
+       "text": ": a process tracing it, or Frida, Xposed, LSPosed or Substrate in its memory), which the game tells phigros.tools once ("
+      },
+      {
+       "code": true,
+       "text": "POST /api/tools"
+      },
+      {
+       "text": ") for its admins to see next to the device."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The profile is kept in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/profile.lua"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A save syncs with one profile only, kept in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/save-owner"
+      },
+      {
+       "text": ": the profile that signed up or first signed in with it, or loaded its own into it. Signing out keeps it and drops what waited to be sent. Another profile signing in must bring its own save over, or it's signed out again, and a device holding a profile's save can't sign up a new one. A replay counts for the player who sent it first: the server refuses the same play signed by another key."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Requests go through the game's "
+      },
+      {
+       "code": true,
+       "text": "UnityWebRequest"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp/lua/net.lua"
+      },
+      {
+       "text": "). This Unity has no "
+      },
+      {
+       "code": true,
+       "text": "SetRequestHeader"
+      },
+      {
+       "text": ", so a signed request is its body behind the public key, an Ed25519 signature of "
+      },
+      {
+       "code": true,
+       "text": "<METHOD> <path>\\n<time><body>"
+      },
+      {
+       "text": " and the time in ms, which the server checks in "
+      },
+      {
+       "code": true,
+       "text": "web/server/auth.ts"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The sockets of phigros.tools (rooms, friends, the editor) sign in with an "
+      },
+      {
+       "code": true,
+       "text": "auth"
+      },
+      {
+       "text": " carrying the game's "
+      },
+      {
+       "code": true,
+       "text": "protocol"
+      },
+      {
+       "text": ", the messages it understands beyond the first ones, so the server never sends a game what it can't read: "
+      },
+      {
+       "code": true,
+       "text": "1"
+      },
+      {
+       "text": " adds "
+      },
+      {
+       "code": true,
+       "text": "profile"
+      },
+      {
+       "text": ", the profile as "
+      },
+      {
+       "code": true,
+       "text": "/api/me"
+      },
+      {
+       "text": " gives it, which the core follows on any socket. A game that doesn't say is "
+      },
+      {
+       "code": true,
+       "text": "0"
+      },
+      {
+       "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "With sync on, a play that beats the chart's record sends its replay to "
+      },
+      {
+       "code": true,
+       "text": "POST /api/replays"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "phigrospp/lua/sync.lua"
+      },
+      {
+       "text": "). Every play is still kept on the device, unsigned, and a replay is signed with the player's key when it's sent. A replay the server didn't get waits in "
+      },
+      {
+       "code": true,
+       "text": "phigros++/outbox"
+      },
+      {
+       "text": " and goes again at every scene change. "
+      },
+      {
+       "code": true,
+       "text": "POST /api/replays/mine"
+      },
+      {
+       "text": ", signed, gives back every replay the player sent of a chart: "
+      },
+      {
+       "code": true,
+       "text": "{ id, level }"
+      },
+      {
+       "text": ", or "
+      },
+      {
+       "code": true,
+       "text": "{ file }"
+      },
+      {
+       "text": " with the SHA-512 of a fan chart's file."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The trophy next to the chapter screen's settings shows the leaderboard without sync ("
+      },
+      {
+       "code": true,
+       "text": "GET /api/players"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "phigrospp/lua/leaderboard.lua"
+      },
+      {
+       "text": "): the players by RKS 50 at a time, counting every record or verified replays only, and a player's row opens their page."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A player's roles show as tags next to their name, on the leaderboard, in the friends, the rooms and the replays, and over their own profile in the settings. "
+      },
+      {
+       "code": true,
+       "text": "GET /api/roles"
+      },
+      {
+       "text": ", asked once when the game starts, says how each looks and in which order: "
+      },
+      {
+       "code": true,
+       "text": "[{ role, label, colour }]"
+      },
+      {
+       "text": ", so the site can add one without an update of the game."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "A play of a fan chart goes the same way to a leaderboard of its own, "
+      },
+      {
+       "code": true,
+       "text": "GET /api/fancharts"
+      },
+      {
+       "text": " listing them and "
+      },
+      {
+       "code": true,
+       "text": "GET /api/fancharts/<the chart file's sha-512, or the leaderboard's id>"
+      },
+      {
+       "text": " its plays. The player's page lists it among its recent plays and activity, and no RKS counts it ("
+      },
+      {
+       "link": "https://docs.phigros.tools/fan-charts",
+       "text": "Fan charts"
+      },
+      {
+       "text": ")."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The tab next to it lists the rooms players play charts together in ("
+      },
+      {
+       "link": "https://docs.phigros.tools/rooms",
+       "text": "Rooms"
+      },
+      {
+       "text": "), which take a profile."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Mods run in "
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": ", a sandbox which keeps the key, the save and the internet away from them."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The official custom charts are served from "
+      },
+      {
+       "code": true,
+       "text": "phigros.tools/chapters/<code>/"
+      },
+      {
+       "text": " ("
+      },
+      {
+       "code": true,
+       "text": "web/server/routes/chapters/"
+      },
+      {
+       "text": "): a signed manifest, the Opus music, the covers and the "
+      },
+      {
+       "code": true,
+       "text": ".phc"
+      },
+      {
+       "text": " charts, published by "
+      },
+      {
+       "code": true,
+       "text": "web/scripts/publish-charts.ts"
+      },
+      {
+       "text": " into the server's "
+      },
+      {
+       "code": true,
+       "text": "data/chapters/"
+      },
+      {
+       "text": " without a deploy ("
+      },
+      {
+       "link": "https://docs.phigros.tools/custom-charts",
+       "text": "Custom charts"
+      },
+      {
+       "text": "). The site's chart list shows their songs too, tagged Custom, each with a page like the game's songs (credits, chart stats, the player) but no records or leaderboards, and they never count in RKS."
       }
      ]
     }
