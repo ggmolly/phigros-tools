@@ -1,10 +1,21 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  ButtonLink,
+  Card,
+  CardBody,
+  CardMedia,
+  Cards,
+  Empty,
+  HeaderTitle,
+  Input,
+} from "judgeline";
 import * as v from "valibot";
 import { compareText, searchFold } from "../catalog";
-import { Arrow } from "../components/arrow";
-import { Page } from "../components/chrome";
+import { Page, PageHead } from "../components/chrome";
+import { ToCard } from "../components/links";
 import { ModFacts, ModLinks, ModMedia } from "../components/mods";
-import { Select } from "../components/primitives";
+import { Note, Section, Select } from "../components/primitives";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
 import { everyMod, getMods, MODS_PATH, type Mod, modImage, modsSource } from "../mods";
@@ -60,24 +71,17 @@ function ModsPage() {
   );
   if (sort) shown.sort(ORDERS[sort]);
   return (
-    <Page className="mods-page">
-      <div className="leaderboard-head">
-        <div>
-          <h1>{t.tabs.mods}</h1>
-          <p className="ppp-cta">{p.description}</p>
-        </div>
-        <a className="btn btn-ghost" href={PUBLISH} target="_blank" rel="noopener noreferrer">
-          {p.publish} <Arrow />
-        </a>
-      </div>
-      {mods.length === 0 ? (
-        <section className="panel">
-          <p className="meta">{p.empty}</p>
-        </section>
-      ) : (
-        <div className="filters">
-          <input
-            className="field search-field"
+    <Page>
+      <PageHead title={t.tabs.mods} intro={p.description}>
+        <ButtonLink look="glass" href={PUBLISH} target="_blank" rel="noopener noreferrer">
+          {p.publish}
+          <ArrowRight className="size-5" />
+        </ButtonLink>
+      </PageHead>
+      {mods.length > 0 && (
+        <div className="mb-4.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <Input
+            className="sm:w-72"
             type="search"
             placeholder={p.searchPlaceholder}
             aria-label={p.searchLabel}
@@ -86,7 +90,6 @@ function ModsPage() {
           />
           <Select
             label={t.records.sortBy}
-            aria-label={p.sortLabel}
             value={sort}
             onChange={(e) => setFilter("sort", e.target.value)}
           >
@@ -96,31 +99,35 @@ function ModsPage() {
           </Select>
         </div>
       )}
-      {mods.length > 0 && shown.length === 0 && (
-        <section className="panel">
-          <p className="meta">{p.noMatch}</p>
-        </section>
+      {shown.length === 0 && (
+        <Section>
+          <Empty>{mods.length ? p.noMatch : p.empty}</Empty>
+        </Section>
       )}
-      <ul className="mods">
+      <Cards>
         {shown.map((mod) => (
           <li key={mod.repo}>
-            <article className="panel mod">
+            <Card className="animate-rise">
               {mod.poster && (
-                <ModMedia poster={mod.poster} clip={mod.clip} width={640} height={360} slanted />
+                <CardMedia>
+                  <ModMedia poster={mod.poster} clip={mod.clip} width={640} height={360} slanted />
+                </CardMedia>
               )}
-              <h2 className="mod-name">
-                <Link className="card-link" to="/mods/$owner/$name" params={ownerAndName(mod.repo)}>
-                  {mod.name}
-                </Link>
-              </h2>
-              <ModFacts mod={mod} />
-              <p className="mod-text">{mod.description}</p>
-              <ModLinks mod={mod} />
-            </article>
+              <CardBody>
+                <HeaderTitle className="text-3xl">
+                  <ToCard to="/mods/$owner/$name" params={ownerAndName(mod.repo)}>
+                    {mod.name}
+                  </ToCard>
+                </HeaderTitle>
+                <ModFacts mod={mod} />
+                <p className="line-clamp-3">{mod.description}</p>
+                <ModLinks mod={mod} />
+              </CardBody>
+            </Card>
           </li>
         ))}
-      </ul>
-      <p className="footnote">{t.pppPage.installNote}</p>
+      </Cards>
+      <Note className="mt-4.5">{t.pppPage.installNote}</Note>
     </Page>
   );
 }

@@ -1,4 +1,13 @@
-import { Link } from "@tanstack/react-router";
+import { Link, linkOptions } from "@tanstack/react-router";
+import {
+  Breadcrumb,
+  BreadcrumbPage,
+  cx,
+  HeaderTitle,
+  LongTable,
+  TableHeader,
+  Tooltip,
+} from "judgeline";
 import type { ReactNode } from "react";
 import {
   type CatalogSong,
@@ -32,8 +41,9 @@ import {
 } from "../seo";
 import { Page } from "./chrome";
 import { GameLink } from "./game-link";
-import { Difficulty, EMPTY } from "./primitives";
-import { ChapterLink, SongChapter } from "./song-table";
+import { ToBreadcrumb, ToButton, ToText } from "./links";
+import { Difficulty, EMPTY, levelPlate, Note, Scroll, Section } from "./primitives";
+import { chapterTarget, QUIET_LINK, SongChapter } from "./song-table";
 
 // the head of a song's page, `details` from getSongDetails
 export function songHead(
@@ -117,23 +127,53 @@ export function SongNotFound() {
   const t = useT();
   return (
     <Page>
-      <section className="panel">
-        <h1 className="panel-title">{t.seo.songNotFound}</h1>
-        <p className="meta">
-          {t.song.notFoundBody} <Link to="/charts">{t.song.backToList}</Link>
+      <Section level={1} title={t.seo.songNotFound}>
+        <p className="text-dim">
+          {t.song.notFoundBody} <ToText to="/charts">{t.song.backToList}</ToText>
         </p>
-      </section>
+      </Section>
     </Page>
   );
 }
 
-export function SongBreadcrumb({ song }: { song: CatalogSong | CustomSong }) {
+/** Where a page of /charts is: under the list, and its `chapter` for a song's. */
+export function ChartsBreadcrumb({ chapter, title }: { chapter?: string; title: string }) {
   const t = useT();
   return (
-    <p className="meta breadcrumb">
-      <Link to="/charts">{t.tabs.charts}</Link> / <ChapterLink chapter={song.chapter} /> /{" "}
-      {song.title}
-    </p>
+    <Breadcrumb aria-label={t.tabs.charts} className="mb-2 text-base">
+      <ToBreadcrumb to="/charts">{t.tabs.charts}</ToBreadcrumb>
+      {chapter && <ToBreadcrumb {...chapterTarget(chapter)}>{chapter}</ToBreadcrumb>}
+      <BreadcrumbPage>{title}</BreadcrumbPage>
+    </Breadcrumb>
+  );
+}
+
+const COLUMN =
+  "scroll-thin flex min-w-0 flex-col gap-4.5 columns:min-h-0 columns:overflow-y-auto columns:overscroll-contain";
+
+/** A song's page: the song on one side, its charts on the other, `end` staying in sight under them. */
+export function SongColumns({
+  song,
+  children,
+  end,
+}: {
+  song: ReactNode;
+  children: ReactNode;
+  end: ReactNode;
+}) {
+  const t = useT();
+  return (
+    <div className="grid grid-cols-1 gap-4.5 columns:h-[calc(100svh-var(--topbar)-5.25rem)] columns:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+      <div data-column className={COLUMN}>
+        {song}
+      </div>
+      <div className="flex min-h-0 min-w-0 flex-col gap-3">
+        <section data-column className={cx(COLUMN, "flex-1")} aria-label={t.song.scrollLabel}>
+          {children}
+        </section>
+        {end}
+      </div>
+    </div>
   );
 }
 
@@ -147,33 +187,34 @@ export function SongHero({
 }) {
   const t = useT();
   return (
-    <section className="panel song-detail">
-      <div className="song-detail-media">
-        <img
-          src={songCover(song, "full")}
-          width={1024}
-          height={540}
-          alt={
-            song.illustrator
-              ? t.seo.coverAltBy(song.title, song.illustrator)
-              : t.seo.coverAlt(song.title)
-          }
-          decoding="async"
-          fetchPriority="high"
-        />
-      </div>
-      <div className="song-detail-body">
-        <h1 className="panel-title">{song.title}</h1>
-        <p className="meta">
-          <Link to="/charts" search={{ q: song.artist }} className="artist-link">
+    <Section className="grid shrink-0 items-start gap-x-6 gap-y-4 px-4 py-4 sm:px-7 sm:py-5 md:max-lg:grid-cols-2">
+      <img
+        className="w-full animate-uncover"
+        src={songCover(song, "full")}
+        width={1024}
+        height={540}
+        alt={
+          song.illustrator
+            ? t.seo.coverAltBy(song.title, song.illustrator)
+            : t.seo.coverAlt(song.title)
+        }
+        decoding="async"
+        fetchPriority="high"
+      />
+      <div className="grid min-w-0 justify-items-start gap-2">
+        <HeaderTitle level={1} className="text-3xl leading-tight">
+          {song.title}
+        </HeaderTitle>
+        <p className="text-dim">
+          <Link to="/charts" search={{ q: song.artist }} className={QUIET_LINK}>
             {song.artist}
           </Link>{" "}
-          · <SongChapter song={song} className="chapter-link" />
+          · <SongChapter song={song} className={cx(QUIET_LINK, "underline")} />
         </p>
-        {song.illustrator && <p className="meta">{t.song.illustratedBy(song.illustrator)}</p>}
+        {song.illustrator && <Note>{t.song.illustratedBy(song.illustrator)}</Note>}
         {children}
       </div>
-    </section>
+    </Section>
   );
 }
 
@@ -292,33 +333,22 @@ export function songSentences(song: CatalogSong | CustomSong, charts: Chart[], l
   );
 }
 
-// to a chart's player
-export function PlayLink({
-  song,
-  level,
-  ...props
-}: {
-  song: CatalogSong | CustomSong;
-  level: string;
-  search?: { t?: number };
-  className: string;
-  "aria-current"?: "page";
-  children: ReactNode;
-}) {
-  return isCustom(song) ? (
-    <Link
-      to="/charts/custom/$chapter/$song/play/$level"
-      params={{ ...customParams(song), level }}
-      {...props}
-    />
-  ) : (
-    <Link
-      to="/charts/$id/play/$level"
-      params={{ id: song.id, level: level as LevelName }}
-      {...props}
-    />
-  );
-}
+/** A chart's player. */
+export const playerTarget = (song: CatalogSong | CustomSong, level: string, at?: number) =>
+  isCustom(song)
+    ? linkOptions({
+        to: "/charts/custom/$chapter/$song/play/$level",
+        params: { ...customParams(song), level },
+        search: { t: at },
+      })
+    : linkOptions({
+        to: "/charts/$id/play/$level",
+        params: { id: song.id, level: level as LevelName },
+        search: { t: at },
+      });
+
+const CARD_LINK = "text-dim underline underline-offset-3 hover:text-glow pointer-coarse:py-2.5";
+const CARD_BUTTON = "min-h-9 flex-1 px-3 text-sm pointer-coarse:min-h-11";
 
 // a custom song is only previewed: the game's links play its own songs, and only those have leaderboards
 export function ChartGlance({
@@ -334,70 +364,81 @@ export function ChartGlance({
   const format = useFormat();
   const custom = isCustom(song);
   return (
-    <section className="chart-glance" aria-label={t.tabs.charts}>
+    <section
+      className="grid shrink-0 grid-cols-[repeat(auto-fit,minmax(10rem,1fr))] gap-3 sm:gap-4.5"
+      aria-label={t.tabs.charts}
+    >
       {charts.map(({ level, constant, charter, stats }) => {
         const trait = stats && character(stats);
         const curve = curves?.[level];
         return (
-          <div key={level} className={`panel glance-card level-${level.toLowerCase()}`}>
-            <span className="glance-head">
+          <Section
+            key={level}
+            className={cx(
+              "flex flex-col gap-1 border-(--plate) border-t-3 bg-black/45 px-4 py-4 text-white!",
+              levelPlate(level),
+            )}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <Difficulty level={level} />
               {!custom && (
-                <GameLink href={playLink(song.id, level)} className="link-button">
+                <GameLink href={playLink(song.id, level)} className={cx(CARD_LINK, "text-sm")}>
                   {t.song.playInGame}
                 </GameLink>
               )}
-            </span>
-            <span className="glance-constant">{constant}</span>
-            <span className="meta">{custom ? t.song.chartLevel : t.song.chartConstant}</span>
+            </div>
+            <span className="font-bold text-4xl">{constant}</span>
+            <Note>{custom ? t.song.chartLevel : t.song.chartConstant}</Note>
             {trait && (
-              <strong>
+              <span className="mt-2 font-semibold">
                 {trait.type === "mixed" ? t.song.mixed : t.song.heavy[trait.type](trait.percent)}
-              </strong>
+              </span>
             )}
-            {charter && <span>{charter}</span>}
+            {charter && <span className="wrap-anywhere">{charter}</span>}
             {stats && (
-              <span className="meta">
+              <Note>
                 {t.song.notesLine(
                   format.number(stats.notes),
                   format.number(stats.avgNps, { maximumFractionDigits: 1 }),
                 )}
-              </span>
+              </Note>
             )}
             {curve && (
-              <PlayLink
-                song={song}
-                level={level}
+              <Link
                 // a second before it, 0 being the start
-                search={{ t: Math.max(0, Math.floor(curve.peak) - 1) || undefined }}
-                className="glance-curve"
+                {...playerTarget(song, level, Math.max(0, Math.floor(curve.peak) - 1) || undefined)}
+                className="group mt-2 block"
               >
                 <svg
                   viewBox={`0 0 ${curve.bars.length * 10} 100`}
                   preserveAspectRatio="none"
                   aria-hidden="true"
+                  className="h-9 w-full fill-white/28"
                 >
                   <path d={barsPath(curve.bars)} />
-                  <path d={barsPath(curve.bars.map(Math.floor))} />
+                  <path d={barsPath(curve.bars.map(Math.floor))} className="fill-white" />
                 </svg>
-                <span className="link-button">{t.song.hardestAt(mmss(curve.peak))}</span>
-              </PlayLink>
+                <span className="text-dim text-sm underline underline-offset-3 group-hover:text-glow">
+                  {t.song.hardestAt(mmss(curve.peak))}
+                </span>
+              </Link>
             )}
-            <span className="chart-links">
-              <PlayLink song={song} level={level} className="link-button">
+            <div className="mt-auto flex flex-wrap gap-1.5 px-1 pt-3">
+              <ToButton {...playerTarget(song, level)} look="glass" className={CARD_BUTTON}>
                 {t.song.preview}
-              </PlayLink>
+              </ToButton>
               {!custom && (
-                <Link
+                <ToButton
                   to="/charts/$id/plays/$level"
                   params={{ id: song.id, level: level as LevelName }}
-                  className="link-button"
+                  look="glass"
+                  className={CARD_BUTTON}
                 >
                   {t.tabs.leaderboard}
-                </Link>
+                </ToButton>
               )}
-            </span>
-          </div>
+            </div>
+          </Section>
         );
       })}
     </section>
@@ -445,48 +486,50 @@ export function ChartStatsPanel({ charts }: { charts: Chart[] }) {
   const t = useT();
   if (!charts.some((chart) => chart.stats)) return null;
   return (
-    <section className="panel chart-stats">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.song.chartStats}</h2>
-      </div>
-      <div className="chart-stats-scroll">
-        <table className="song-diff-table">
+    <Section title={t.song.chartStats} className="shrink-0">
+      <Scroll aria-label={t.song.chartStats}>
+        <LongTable className="whitespace-nowrap min-w-max max-sm:[&_:is(td,th)]:px-2.5">
           <thead>
             <tr>
-              <th scope="col">
+              <TableHeader>
                 <span className="sr-only">{t.song.metric}</span>
-              </th>
+              </TableHeader>
               {charts.map(({ level }) => (
-                <th key={level} scope="col">
+                <TableHeader key={level}>
                   <Difficulty level={level} />
-                </th>
+                </TableHeader>
               ))}
             </tr>
           </thead>
           <tbody>
             {STAT_ROWS.map(([key, format, help]) => (
-              <tr key={key} className={GROUP_STARTS.has(key) ? "row-group" : undefined}>
-                <td className="meta">
+              <tr
+                key={key}
+                className={
+                  GROUP_STARTS.has(key) ? "*:[td]:border-white/40 *:[td]:border-t" : undefined
+                }
+              >
+                <td className="text-dim">
                   {t.song.stats[key]}
                   {help && (
-                    <abbr
-                      className="stat-help"
-                      title={t.song.help[key as keyof Messages["song"]["help"]]}
-                    >
-                      ?
-                    </abbr>
+                    <Tooltip text={t.song.help[key as keyof Messages["song"]["help"]]}>
+                      <button
+                        type="button"
+                        className="ms-2 size-4.5 cursor-help rounded-full bg-white/15 text-xs hover:text-white"
+                      >
+                        ?
+                      </button>
+                    </Tooltip>
                   )}
                 </td>
                 {charts.map(({ level, stats }) => (
-                  <td key={level} className="num">
-                    {stats ? format(stats, t) : EMPTY}
-                  </td>
+                  <td key={level}>{stats ? format(stats, t) : EMPTY}</td>
                 ))}
               </tr>
             ))}
           </tbody>
-        </table>
-      </div>
-    </section>
+        </LongTable>
+      </Scroll>
+    </Section>
   );
 }

@@ -1,5 +1,17 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useState } from "react";
+import {
+  ArrowRight,
+  cx,
+  Dialog,
+  DialogActions,
+  DialogClose,
+  DialogHead,
+  DialogText,
+  DialogTitle,
+  TableCell,
+  TableRow,
+} from "judgeline";
+import { useState } from "react";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Messages } from "../i18n/messages";
@@ -12,11 +24,10 @@ import {
   type TournamentView,
   timeOf,
 } from "../tournaments";
-import { Arrow } from "./arrow";
 import { percent, Scores } from "./duel";
-import { PlayerTag } from "./plays";
-import { Avatar, DATE_TIME, DialogHead } from "./primitives";
-import { Num, Table } from "./rooms";
+import { ToButton } from "./links";
+import { Avatar, DATE_TIME, Scroll, Section } from "./primitives";
+import { Headings, Num, Player, Table } from "./rooms";
 
 /** a round's name, by how many players it has */
 export function roundOf(
@@ -36,32 +47,20 @@ export function roundOf(
 export function Entrants({ players }: Pick<TournamentView, "players">) {
   const t = useT();
   return (
-    <section className="panel">
+    <Section>
       <Table label={t.song.player}>
-        <thead>
-          <tr>
-            <th scope="col">#</th>
-            <th scope="col" className="room-player">
-              {t.song.player}
-            </th>
-            <th scope="col" className="end">
-              RKS
-            </th>
-          </tr>
-        </thead>
+        <Headings names={["#", t.song.player, "RKS"]} />
         <tbody>
           {players.map(({ player, seed, rks }) => (
-            <tr key={player.id}>
-              <td className="num">{seed ?? "-"}</td>
-              <td className="room-player">
-                <PlayerTag player={player} />
-              </td>
+            <TableRow key={player.id}>
+              <TableCell className="px-4">{seed ?? "-"}</TableCell>
+              <Player player={player} />
               <Num>{rks.toFixed(2)}</Num>
-            </tr>
+            </TableRow>
           ))}
         </tbody>
       </Table>
-    </section>
+    </Section>
   );
 }
 
@@ -69,6 +68,10 @@ function Time({ at }: { at: number }) {
   const format = useFormat();
   return <time dateTime={new Date(at).toISOString()}>{format.date(at, DATE_TIME)}</time>;
 }
+
+// slanted whole, its texts set upright again
+const BOX = "slanted block w-full min-w-0 bg-panel text-start";
+const OPENS = "group transition-shadow hover:shadow-glow active:bg-black";
 
 type Names = Map<string, PlayerName>;
 type MatchProps = { match: TournamentMatch; names: Names; at: number; onOpen: () => void };
@@ -92,34 +95,54 @@ function Match({ match, names, at, onOpen }: MatchProps) {
     <>
       {(why === "bye" ? [winner] : [match.a, match.b]).map((id, index) => {
         const player = id && names.get(id);
+        const won = id !== null && id === winner;
+        const lost = winner !== null && id !== winner && "opacity-66";
         return (
           <span
             key={id ?? index}
-            className="bracket-player"
-            data-won={id !== null && id === winner}
-            data-lost={winner !== null && id !== winner}
+            className={cx(
+              "flex h-10.5 items-center gap-3 pe-4 not-first:border-black/60 not-first:border-t",
+              won && "bg-line",
+            )}
           >
-            {player && <Avatar name={player.avatar} className="bracket-avatar" />}
-            <span className="bracket-name">{player ? player.name : "-"}</span>
-            <span className={played ? "bracket-total num" : "meta"}>{aside(id)}</span>
+            {player && (
+              <span className={cx("h-full w-10.5 shrink-0 overflow-hidden", lost)}>
+                <Avatar name={player.avatar} className="upright size-full scale-125" />
+              </span>
+            )}
+            <span className={cx("upright flex-1 truncate text-lg first:ps-4", lost)}>
+              {player ? player.name : "-"}
+            </span>
+            <span
+              className={cx(
+                "upright",
+                played ? "text-lg" : "text-dim",
+                played && won && "text-phi",
+                lost,
+              )}
+            >
+              {aside(id)}
+            </span>
           </span>
         );
       })}
       {played && (
-        <span className="bracket-songs">
+        <span className="flex h-6.5 gap-0.75 pt-0.75">
           {played.rounds.map(({ song, level }) => (
-            <img
-              key={`${song} ${level}`}
-              src={gameFile(`/covers/${song}.thumb.avif`)}
-              alt=""
-              loading="lazy"
-            />
+            <span key={`${song} ${level}`} className="min-w-0 flex-1 overflow-hidden">
+              <img
+                src={gameFile(`/covers/${song}.thumb.avif`)}
+                alt=""
+                loading="lazy"
+                className="upright size-full scale-115 object-cover opacity-70 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+              />
+            </span>
           ))}
         </span>
       )}
       {note && (
-        <span className={live ? "bracket-note bracket-live" : "bracket-note"}>
-          <span>{note}</span>
+        <span className={cx("flex px-4 py-1 text-sm", live ? "text-glow" : "text-dim")}>
+          <span className="upright">{note}</span>
         </span>
       )}
     </>
@@ -127,16 +150,16 @@ function Match({ match, names, at, onOpen }: MatchProps) {
   // a match being played is followed in its room
   if (room && live)
     return (
-      <Link to="/rooms/$id" params={{ id: room }} className="bracket-match">
+      <Link to="/rooms/$id" params={{ id: room }} className={`${BOX} ${OPENS}`}>
         {box}
       </Link>
     );
   return played ? (
-    <button type="button" className="bracket-match" aria-haspopup="dialog" onClick={onOpen}>
+    <button type="button" className={`${BOX} ${OPENS}`} aria-haspopup="dialog" onClick={onOpen}>
       {box}
     </button>
   ) : (
-    <div className="bracket-match">{box}</div>
+    <div className={BOX}>{box}</div>
   );
 }
 
@@ -153,29 +176,19 @@ function Versus({
   onClose: () => void;
 }) {
   const t = useT();
-  const heading = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => dialog.current!.showModal(), []);
   const { winner, why, room, result } = match;
   const d = t.rooms.duel;
   const sides = [names.get(match.a!)!, names.get(match.b!)!];
   return (
-    <dialog
-      ref={dialog}
-      className="versus-dialog"
-      closedby="any"
-      aria-labelledby={heading}
-      onClose={onClose}
-    >
-      <DialogHead
-        id={heading}
-        title={winner ? d.wins(names.get(winner)!.name) : d.name}
-        close={t.ppp.close}
-      />
-      <p className="meta">
+    <Dialog modal closedby="any" className="w-4xl px-4 py-6 sm:px-7" onClose={onClose}>
+      <DialogHead>
+        <DialogTitle>{winner ? d.wins(names.get(winner)!.name) : d.name}</DialogTitle>
+        <DialogClose aria-label={t.ppp.close} />
+      </DialogHead>
+      <DialogText>
         {round}
         {why && why !== "bye" && why !== "absent" && `, ${d.why[why]}`}
-      </p>
+      </DialogText>
       <Scores
         sides={sides}
         totals={result.totals}
@@ -183,13 +196,33 @@ function Versus({
         winner={winner}
       />
       {room && (
-        <div className="dialog-actions">
-          <Link to="/rooms/$id" params={{ id: room }} className="btn">
-            {t.tournaments.replays} <Arrow />
-          </Link>
-        </div>
+        <DialogActions>
+          <ToButton to="/rooms/$id" params={{ id: room }}>
+            {t.tournaments.replays} <ArrowRight className="size-5" />
+          </ToButton>
+        </DialogActions>
       )}
-    </dialog>
+    </Dialog>
+  );
+}
+
+// half of what links two matches to the one their winners play. rows as high as each other keep each match in the middle
+// of the two it comes from
+function Lines({ lit, from, to }: { lit: boolean; from: boolean; to: false | "up" | "down" }) {
+  const line = cx("absolute w-6", lit ? "border-phi" : "border-white/30");
+  return (
+    <>
+      {from && <span className={cx(line, "end-full top-[calc(50%-1px)] border-t-2")} />}
+      {to && (
+        <span
+          className={cx(
+            line,
+            "start-full h-[calc(50%+1px)] border-e-2",
+            to === "up" ? "bottom-[calc(50%-1px)] border-b-2" : "top-[calc(50%-1px)] border-t-2",
+          )}
+        />
+      )}
+    </>
   );
 }
 
@@ -214,31 +247,34 @@ export function Bracket(tournament: TournamentView) {
     />
   );
   return (
-    <section className="panel">
-      <h2 className="panel-title">{t.tournaments.bracket}</h2>
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls must take focus to be scrolled by keys */}
-      <section className="bracket" tabIndex={0} aria-label={t.tournaments.bracket}>
+    <Section title={t.tournaments.bracket}>
+      <Scroll
+        aria-label={t.tournaments.bracket}
+        className="flex gap-12 overflow-x-auto px-5 pb-1.5"
+      >
         {rounds.map((round) => (
-          <div key={round} className="bracket-round">
-            <h3>{roundOf(t, { size: size / 2 ** (round - 1) })}</h3>
-            <ol>
+          <div key={round} className="flex shrink-0 grow basis-64 flex-col">
+            <h3 className="mb-1.5 text-dim">{roundOf(t, { size: size / 2 ** (round - 1) })}</h3>
+            <ol className="grid flex-1 auto-rows-fr">
               {matches
                 .filter((match) => match.round === round && !match.third)
-                .map((match) => (
-                  <li
-                    key={match.slot}
-                    data-champion={champion !== undefined && match.winner === champion}
-                  >
+                .map((match, index) => (
+                  <li key={match.slot} className="relative flex items-center py-2.5">
+                    <Lines
+                      lit={champion !== undefined && match.winner === champion}
+                      from={round > 1}
+                      to={round < rounds.length && (index % 2 ? "up" : "down")}
+                    />
                     {draw(match)}
                   </li>
                 ))}
             </ol>
           </div>
         ))}
-      </section>
+      </Scroll>
       {third && (
-        <div className="bracket-third">
-          <h3>{t.tournaments.third}</h3>
+        <div className="mt-5 grid max-w-80 gap-2.5 px-5">
+          <h3 className="text-dim">{t.tournaments.third}</h3>
           {draw(third)}
         </div>
       )}
@@ -251,7 +287,7 @@ export function Bracket(tournament: TournamentView) {
           onClose={() => setOpened(undefined)}
         />
       )}
-    </section>
+    </Section>
   );
 }
 
@@ -259,13 +295,12 @@ export function Decisions({ size, decisions }: TournamentView) {
   const t = useT();
   const { decided, decisions: title } = t.tournaments;
   return (
-    <section className="panel">
-      <h2 className="panel-title">{title}</h2>
-      <ul className="bracket-decisions">
+    <Section title={title}>
+      <ul className="grid gap-2">
         {decisions.map(({ round, slot, by, at, what, player }) => (
           <li key={`${at} ${round} ${slot}`}>
             {decided[what](by.name, player?.name ?? "")}{" "}
-            <span className="meta">
+            <span className="text-dim">
               {round > 0 &&
                 `${roundOf(t, {
                   size: sizeOf({ size }, { round }),
@@ -276,6 +311,6 @@ export function Decisions({ size, decisions }: TournamentView) {
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }

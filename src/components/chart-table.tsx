@@ -1,11 +1,10 @@
-import { Link } from "@tanstack/react-router";
+import { cx, Empty, Input, LongTable, Search } from "judgeline";
 import { useState } from "react";
 import { catalogSong, compareText, searchFold } from "../catalog";
 import { useFormat, useT } from "../i18n";
 import { calculateRanking, chartRks, projectAccuracy } from "../metrics";
 import { LEVELS } from "../modules";
 import type { Records } from "../save-context";
-import { Arrow } from "./arrow";
 import {
   Difficulty,
   DifficultyFilter,
@@ -13,10 +12,12 @@ import {
   PhiSlot,
   Rank,
   Scroll,
+  Section,
   Select,
   score7,
   TableHead,
 } from "./primitives";
+import { SongName, songTarget, TALL } from "./song-table";
 
 function rowsFor(records: Records) {
   return records.songs.flatMap((song) =>
@@ -88,18 +89,15 @@ export function ChartTable({ records }: { records: Records }) {
       : (a, b) => Number(value(b) ?? -1) - Number(value(a) ?? -1) || compareText(a.title, b.title),
   );
   return (
-    <section id="charts" className="panel records min-w-0" aria-labelledby="records-heading">
-      <div className="panel-head">
-        <h2 id="records-heading" className="panel-title">
-          {t.records.title}
-        </h2>
-        <span className="panel-count">
-          {(all.length === 1 ? t.records.countOne : t.records.countMany)(all.length)}
-        </span>
-      </div>
-      <div className="filters">
-        <input
-          className="field search-field"
+    <Section
+      id="charts"
+      aria-label={t.records.title}
+      title={t.records.title}
+      note={(all.length === 1 ? t.records.countOne : t.records.countMany)(all.length)}
+    >
+      <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <Input
+          className="sm:w-72"
           type="search"
           placeholder={t.records.searchPlaceholder}
           aria-label={t.records.searchLabel}
@@ -107,23 +105,13 @@ export function ChartTable({ records }: { records: Records }) {
           onChange={(e) => setSearch(e.target.value)}
         />
         <DifficultyFilter value={difficulty} onChange={setDifficulty} />
-        <Select
-          label={t.records.status}
-          aria-label={t.records.statusLabel}
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
+        <Select label={t.records.status} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">{t.records.any}</option>
           <option value="no-fc">{t.records.notFc}</option>
           <option value="fc">{t.records.fcNotPhi}</option>
           <option value="phi">{t.records.phi}</option>
         </Select>
-        <Select
-          label={t.records.sortBy}
-          aria-label={t.records.sortLabel}
-          value={sort}
-          onChange={(e) => setSort(e.target.value)}
-        >
+        <Select label={t.records.sortBy} value={sort} onChange={(e) => setSort(e.target.value)}>
           <option value="title">{t.records.sortTitle}</option>
           <option value="accuracy">{t.records.sortAccuracy}</option>
           <option value="score">{t.records.sortScore}</option>
@@ -132,86 +120,75 @@ export function ChartTable({ records }: { records: Records }) {
           <option value="gain">{t.records.sortGain}</option>
         </Select>
       </div>
-      <Scroll label={t.records.scrollRegion}>
-        <table>
-          <caption className="sr-only">
-            {t.records.caption(format.number(rows.length), format.number(all.length))}
-          </caption>
-          <TableHead
-            names={[
-              "#",
-              t.records.colSong,
-              t.records.colDiff,
-              t.records.colConst,
-              t.records.colScore,
-              t.records.colAcc,
-              t.records.colRank,
-              "RKS",
-            ]}
-          />
-          <tbody>
-            {rows.map((record, index) => {
-              const key = `${record.songId}:${LEVELS[record.levelIndex]}`;
-              return (
-                <tr
-                  key={key}
-                  className={
-                    [
-                      inBest.has(key) ? "in-best" : "",
-                      unfiltered && index === ranking.best.length ? "b27-edge" : "",
-                    ]
-                      .join(" ")
-                      .trim() || undefined
-                  }
-                >
-                  <td className="record-index">{index + 1}</td>
-                  <td>
-                    <div className="record-song">
-                      <Link
-                        to="/charts/$id"
-                        params={{ id: record.songId }}
-                        className="record-title record-pick arrow-link"
-                        title={t.common.viewChart}
-                      >
-                        <span className="record-name">{record.title}</span>
-                        <Arrow />
-                      </Link>
-                      <span className="record-artist">{record.artist}</span>
-                    </div>
-                  </td>
-                  <td>
-                    <Difficulty level={LEVELS[record.levelIndex]!} />
-                  </td>
-                  <td className="num">{record.constant?.toFixed(1) ?? "?"}</td>
-                  <td className="num record-score">{score7(record.score)}</td>
-                  <td className="num">{record.accuracy.toFixed(2)}%</td>
-                  <td>
-                    <span className="record-rank">
+      {rows.length === 0 ? (
+        <Empty>
+          <Search />
+          {t.records.empty}
+        </Empty>
+      ) : (
+        <Scroll aria-label={t.records.scrollRegion} className={TALL}>
+          <LongTable className="whitespace-nowrap min-w-190">
+            <caption className="sr-only">
+              {t.records.caption(format.number(rows.length), format.number(all.length))}
+            </caption>
+            <TableHead
+              names={[
+                "#",
+                t.records.colSong,
+                t.records.colDiff,
+                t.records.colConst,
+                t.records.colScore,
+                t.records.colAcc,
+                t.records.colRank,
+                "RKS",
+              ]}
+            />
+            <tbody>
+              {rows.map((record, index) => {
+                const key = `${record.songId}:${LEVELS[record.levelIndex]}`;
+                return (
+                  <tr
+                    key={key}
+                    className={cx(
+                      unfiltered &&
+                        index === ranking.best.length &&
+                        "*:[td]:border-white/55 *:[td]:border-t *:[td]:border-dashed",
+                    )}
+                  >
+                    <td className={cx("text-sm", !inBest.has(key) && "text-dim")}>{index + 1}</td>
+                    <td>
+                      <SongName
+                        target={songTarget({ id: record.songId })}
+                        title={record.title}
+                        artist={record.artist}
+                        hint={t.common.viewChart}
+                      />
+                    </td>
+                    <td>
+                      <Difficulty level={LEVELS[record.levelIndex]!} />
+                    </td>
+                    <td>{record.constant?.toFixed(1) ?? "?"}</td>
+                    <td className="tracking-wider">{score7(record.score)}</td>
+                    <td>{record.accuracy.toFixed(2)}%</td>
+                    <td className="text-xl">
                       <Rank score={record.score} fc={record.fc} />
                       {phiSlot.has(key) && <PhiSlot index={phiSlot.get(key)!} />}
-                    </span>
-                  </td>
-                  <td className="num record-rks">
-                    {record.rks?.toFixed(4) ?? EMPTY}
-                    {sort === "gain" && (
-                      <span className="record-gain" title={t.records.gainTitle}>
-                        +{(gain.get(key) ?? 0).toFixed(4)}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-            {rows.length === 0 && (
-              <tr>
-                <td colSpan={8} className="meta empty-row">
-                  {t.records.empty}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </Scroll>
-    </section>
+                    </td>
+                    <td className="text-lg">
+                      {record.rks?.toFixed(4) ?? EMPTY}
+                      {sort === "gain" && (
+                        <span className="block text-glow text-sm" title={t.records.gainTitle}>
+                          +{(gain.get(key) ?? 0).toFixed(4)}
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </LongTable>
+        </Scroll>
+      )}
+    </Section>
   );
 }

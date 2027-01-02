@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
+import { toast } from "judgeline";
 import { createContext, type RefObject, use, useEffect, useRef, useState } from "react";
 import type { SaveDocumentV1 } from "./document";
 import { getHome, HOME_PATH, type Home } from "./home";
@@ -21,7 +22,6 @@ interface SaveContextValue {
   chartKey: string;
   setChartKey: (value: string) => void;
   credential?: Credential;
-  log: string;
   storageReady: boolean;
   // from the page's cookie until storage is read, then from the key
   account?: string;
@@ -29,7 +29,6 @@ interface SaveContextValue {
   home: Home | null;
   // set by <SignInDialog>
   openSignIn: RefObject<(() => void) | undefined>;
-  say: (text: string) => void;
   fail: (error: unknown) => void;
   signIn: (how: { code: string } | { phrase: string }) => Promise<void>;
   signOut: () => Promise<void>;
@@ -67,14 +66,12 @@ export function SaveProvider({
   const { id: pageSong } = useParams({ strict: false });
   const accentSong = pageSong ?? chartKey.slice(0, chartKey.lastIndexOf(":"));
   const [credential, setCredential] = useState<Credential>();
-  const [log, setLog] = useState("");
   const [storageReady, setStorageReady] = useState(false);
   const account = storageReady ? credential?.playerId : read?.id;
   const home = read?.id === account ? read : null;
   const openSignIn = useRef<() => void>(undefined);
-  const say = (text: string) => setLog(text);
-  const fail = (error: unknown) => say(`✗ ${errorText(error)}`);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only effect; say isn't wrapped in useCallback (the project relies on the React Compiler instead), so listing it would re-run this every render.
+  const fail = (error: unknown) => void toast(errorText(error));
+  // biome-ignore lint/correctness/useExhaustiveDependencies: mount-only effect
   useEffect(() => {
     // a Phigros++ player signed in before the cookie existed gets it, a cookie whose key this browser no longer has
     // is forgotten
@@ -88,7 +85,7 @@ export function SaveProvider({
         }
         if (signedIn && rendered?.id !== signedIn.playerId) await startSession(signedIn);
       })
-      .catch((error) => say(`✗ ${t.save.storageUnavailable(errorText(error))}`))
+      .catch((error) => toast(t.save.storageUnavailable(errorText(error))))
       .finally(() => setStorageReady(true));
   }, []);
   useEffect(() => {
@@ -175,12 +172,10 @@ export function SaveProvider({
     chartKey,
     setChartKey,
     credential,
-    log,
     storageReady,
     account,
     home,
     openSignIn,
-    say,
     fail,
     signIn,
     signOut,

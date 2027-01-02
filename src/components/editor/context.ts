@@ -27,7 +27,7 @@ export function EditorText({ children }: { children: ReactNode }) {
   }, [locale]);
   return messages
     ? createElement(Text.Provider, { value: messages }, children)
-    : createElement(Loading, { className: "panel editor-missing meta" });
+    : createElement(Loading, { className: "mx-auto my-16 block!" });
 }
 
 export const useEditorT = () => useContext(Text)!;
@@ -148,7 +148,7 @@ export function hold(
 
 export const typing = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+  (target.isContentEditable || target.matches("input:not([type=checkbox]), textarea, select"));
 
 export const inDialog = (target: EventTarget | null) =>
   target instanceof Element && !!target.closest("dialog[open], :popover-open");

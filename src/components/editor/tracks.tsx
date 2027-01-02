@@ -388,9 +388,10 @@ export function Tracks() {
   };
 
   return (
-    <div className="editor-lane-part">
+    <div className="relative min-h-0 bg-glass">
       <canvas
         ref={canvas}
+        className="absolute inset-0 size-full touch-none"
         aria-label={view.tracks === "effects" ? t.effects.label : t.tracks.label}
         onPointerDown={down}
         onPointerMove={(event) => {

@@ -1,3 +1,4 @@
+import { Button, cx, InputTextarea } from "judgeline";
 import { useEffect, useState } from "react";
 import {
   addEffect,
@@ -20,9 +21,11 @@ import {
   type Video,
 } from "../../coo";
 import { FILE, loadFile } from "../../editor/projects";
+import { Note } from "../primitives";
 import { useEditor, useEditorT } from "./context";
+import { FIELDS, Labeled, Pick, ROW, SMALL } from "./controls";
 import { storeFile } from "./files";
-import { Choice, Field, filesOf, numeric, Toggle } from "./inspector";
+import { Choice, Field, filesOf, numeric, SHEET, Toggle } from "./inspector";
 
 // a custom shader starts as a working one with a uniform to try
 const TEMPLATE = `#version 100
@@ -44,6 +47,8 @@ const VIDEO_VARS: Uniform[] = [
   { name: "dim", default: [0], min: 0, max: 1 },
 ];
 const SCALES = ["crop", "inside", "fit"] as const;
+
+const LIST = "grid content-start gap-1.5";
 
 const valuesOf = (v: number | number[]) => (typeof v === "number" ? [v] : v);
 const isText = (mime: string) => mime.startsWith("text/") || mime === "application/octet-stream";
@@ -92,68 +97,60 @@ export function Effects() {
     add({ ops: [...put, ...effect.ops], id: effect.id });
   };
   return (
-    <div className="editor-effects">
-      <section className="editor-effects-list" aria-label={t.effects}>
-        <h3 className="field-label">{t.effects}</h3>
-        {doc.effects.length === 0 && <p className="meta">{t.noEffects}</p>}
-        <ul className="editor-lines">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(14rem,1fr))] gap-4 px-1">
+      <section className={LIST} aria-label={t.effects}>
+        <h3>{t.effects}</h3>
+        {doc.effects.length === 0 && <Note>{t.noEffects}</Note>}
+        <ul className="grid gap-1">
           {doc.effects.map((e) => (
-            <li key={e.id} className="editor-line">
-              <button
-                type="button"
-                className="editor-pick"
-                aria-pressed={selection.has(e.id)}
+            <li key={e.id}>
+              <Pick
+                aside={t.span(+(e.start / TPB).toFixed(3), +(e.end / TPB).toFixed(3))}
+                pressed={selection.has(e.id)}
                 onClick={() => session.select([e.id])}
               >
-                <span>{e.shader}</span>
-                <span className="meta num">
-                  {t.span(+(e.start / TPB).toFixed(3), +(e.end / TPB).toFixed(3))}
-                </span>
-              </button>
+                {e.shader}
+              </Pick>
             </li>
           ))}
         </ul>
-        <div className="editor-row">
-          <button
-            type="button"
-            className="btn btn-ghost"
+        <div className={ROW}>
+          <Button
+            look="glass"
+            className={SMALL}
             onClick={() => add(addEffect(doc, at, at + TPB * doc.meta.bar, shaders()[0]!))}
           >
             {t.add}
-          </button>
-          <button type="button" className="btn btn-ghost" onClick={() => void custom()}>
+          </Button>
+          <Button look="glass" className={SMALL} onClick={() => void custom()}>
             {t.custom}
-          </button>
+          </Button>
         </div>
       </section>
-      <section className="editor-effects-list" aria-label={t.videos}>
-        <h3 className="field-label">{t.videos}</h3>
-        {doc.videos.length === 0 && (
-          <p className="meta">{videos.length ? t.noVideos : t.noVideoFiles}</p>
-        )}
-        <ul className="editor-lines">
+      <section className={LIST} aria-label={t.videos}>
+        <h3>{t.videos}</h3>
+        {doc.videos.length === 0 && <Note>{videos.length ? t.noVideos : t.noVideoFiles}</Note>}
+        <ul className="grid gap-1">
           {doc.videos.map((v) => (
-            <li key={v.id} className="editor-line">
-              <button
-                type="button"
-                className="editor-pick"
-                aria-pressed={selection.has(v.id)}
+            <li key={v.id}>
+              <Pick
+                aside={t.from(+(v.beat / TPB).toFixed(3))}
+                pressed={selection.has(v.id)}
                 onClick={() => session.select([v.id])}
               >
-                <span>{v.file}</span>
-                <span className="meta num">{t.from(+(v.beat / TPB).toFixed(3))}</span>
-              </button>
+                {v.file}
+              </Pick>
             </li>
           ))}
         </ul>
         {videos.length > 0 && (
-          <button
-            type="button"
-            className="btn btn-ghost editor-add"
+          <Button
+            look="glass"
+            className={cx(SMALL, "justify-self-start")}
             onClick={() => add(addVideo(doc, at, videos[0]!))}
           >
             {t.addVideo}
-          </button>
+          </Button>
         )}
       </section>
       {doc.effects
@@ -181,8 +178,8 @@ function EffectSheet({ effect }: { effect: Effect }) {
   const edge = (k: "start" | "end") =>
     numeric((base, v) => setFields(base, ids, k, round(v * TPB)));
   return (
-    <div className="editor-inspector editor-effect-sheet">
-      <div className="editor-inspector-fields">
+    <div className={cx(SHEET, "col-span-full")}>
+      <div className={FIELDS}>
         <Choice
           label={t.shader}
           value={effect.shader}
@@ -208,13 +205,9 @@ function EffectSheet({ effect }: { effect: Effect }) {
         <VarRow key={u.name} of={effect.id} uniform={u} />
       ))}
       {!preset && text !== undefined && <ShaderText name={effect.shader} text={text} />}
-      <button
-        type="button"
-        className="btn btn-ghost btn-danger"
-        onClick={() => session.commit(remove(doc, ids))}
-      >
+      <Button look="danger" className={SMALL} onClick={() => session.commit(remove(doc, ids))}>
         {t.remove}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -225,8 +218,8 @@ function VideoSheet({ video }: { video: Video }) {
   const { doc } = state;
   const ids = [video.id];
   return (
-    <div className="editor-inspector editor-effect-sheet">
-      <div className="editor-inspector-fields">
+    <div className={cx(SHEET, "col-span-full")}>
+      <div className={FIELDS}>
         <Choice
           label={t.file}
           value={video.file}
@@ -248,13 +241,9 @@ function VideoSheet({ video }: { video: Video }) {
       {VIDEO_VARS.map((u) => (
         <VarRow key={u.name} of={video.id} uniform={u} />
       ))}
-      <button
-        type="button"
-        className="btn btn-ghost btn-danger"
-        onClick={() => session.commit(remove(doc, ids))}
-      >
+      <Button look="danger" className={SMALL} onClick={() => session.commit(remove(doc, ids))}>
         {t.remove}
-      </button>
+      </Button>
     </div>
   );
 }
@@ -278,8 +267,8 @@ function VarRow({ of, uniform }: { of: Id; uniform: Uniform }) {
         ? ` (${uniform.min} – ${uniform.max})`
         : "";
   return (
-    <fieldset className="editor-var">
-      <legend className="field-label">
+    <fieldset className="flex min-w-0 basis-full flex-wrap items-end gap-x-4 gap-y-2 border border-line px-3 pt-1 pb-3">
+      <legend className="px-1 text-sm">
         {uniform.name}
         {range}
       </legend>
@@ -314,10 +303,10 @@ function VarRow({ of, uniform }: { of: Id; uniform: Uniform }) {
           />
         </>
       )}
-      <div className="editor-row">
-        <button
-          type="button"
-          className="btn btn-ghost"
+      <div className={ROW}>
+        <Button
+          look="glass"
+          className={SMALL}
           aria-pressed={moving}
           onClick={() => {
             if (moving) session.commit(setVar(doc, of, uniform.name, from, from, ease));
@@ -325,18 +314,18 @@ function VarRow({ of, uniform }: { of: Id; uniform: Uniform }) {
           }}
         >
           {moving ? t.hold : t.animate}
-        </button>
+        </Button>
         {v && (
-          <button
-            type="button"
-            className="btn btn-ghost"
+          <Button
+            look="glass"
+            className={SMALL}
             onClick={() => {
               session.commit(clearVar(doc, of, uniform.name));
               setMoving(false);
             }}
           >
             {t.reset}
-          </button>
+          </Button>
         )}
       </div>
     </fieldset>
@@ -358,13 +347,11 @@ function ShaderText({ name, text }: { name: string; text: string }) {
     };
   }, [draft]);
   return (
-    <label className="editor-field editor-shader">
-      <span className="field-label">{t.glsl(name)}</span>
-      <textarea
-        className="field editor-code"
+    <Labeled label={t.glsl(name)} className="basis-full">
+      <InputTextarea
+        className="max-h-120 min-h-48 px-2.5 font-mono text-[0.8125rem] [tab-size:2]"
         spellCheck={false}
         value={draft}
-        rows={14}
         onChange={(event) => setDraft(event.target.value)}
         onBlur={async () => {
           if (draft === text) return;
@@ -373,12 +360,15 @@ function ShaderText({ name, text }: { name: string; text: string }) {
         }}
       />
       {log ? (
-        <pre className="warning editor-log" role="status">
+        <pre
+          className="scroll-thin max-h-32 overflow-auto whitespace-pre-wrap text-perfect text-xs"
+          role="status"
+        >
           {log}
         </pre>
       ) : (
-        <span className="meta">{t.compiles}</span>
+        <Note>{t.compiles}</Note>
       )}
-    </label>
+    </Labeled>
   );
 }

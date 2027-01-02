@@ -1,6 +1,23 @@
 import {
-  type CSSProperties,
+  Button,
+  cx,
+  FieldHint,
+  FieldLabel,
+  Icon,
+  Minus,
+  PlaySolid,
+  Plus,
+  Segment,
+  Segments,
+  Setting,
+  Sliders,
+  StepButton,
+  Switch,
+  toast,
+} from "judgeline";
+import {
   type KeyboardEvent as KeyPress,
+  type ReactNode,
   type Ref,
   useEffect,
   useImperativeHandle,
@@ -26,8 +43,8 @@ import {
 import { useEffects, useStage } from "../player/stage";
 import { barsPath, strainBars } from "../player/strain";
 import { mistakesOf } from "../replay-play";
-import { COPIED_NOTE, shareLink } from "../share";
-import { Slider, Switch } from "./primitives";
+import { shareLink } from "../share";
+import { Slider } from "./primitives";
 
 const SPEEDS = [0.1, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 /** the seek bar's difficulty curve, in bars */
@@ -47,6 +64,30 @@ const OFFSET_STEP = 5;
 const JUMP_LEAD = 1;
 /** a phone held sideways, which has room for the chart alone */
 const SIDEWAYS = "(orientation: landscape) and (max-height: 30em)";
+
+/** as wide as its height in the window lets it be, `--head` being what the page has over it */
+const PLACE =
+  "relative mx-auto w-[min(100%,var(--tall)*16/9)] scroll-mt-(--topbar) shadow-2xl [--tall:calc(100svh-var(--topbar)-var(--head,6.5rem))] [@media(max-height:30em)]:landscape:[--tall:100svh]";
+// over the whole page on an iPhone, which has no full screen for a page's elements and can't lock its screen
+// sideways: the player is turned in it
+const FULL =
+  "fixed inset-0 z-40 grid place-items-center bg-black [--tall:100svh] [--wide:100vw] max-sm:portrait:inset-[50%_auto_auto_50%] max-sm:portrait:h-(--tall) max-sm:portrait:w-(--wide) max-sm:portrait:-translate-1/2 max-sm:portrait:rotate-90 max-sm:portrait:[--tall:100vw] max-sm:portrait:[--wide:100dvh]";
+const STAGE = "relative aspect-video overflow-hidden bg-black";
+/** the controls, over the chart until it rests */
+const BAR =
+  "absolute inset-x-0 bottom-0 flex flex-col gap-2 bg-black/85 px-5 pt-2.5 pb-3.5 transition-opacity duration-300 group-data-idle/player:not-has-focus-visible:pointer-events-none group-data-idle/player:not-has-focus-visible:opacity-0 [@media(max-height:30em)]:landscape:gap-1 [@media(max-height:30em)]:landscape:px-4 [@media(max-height:30em)]:landscape:py-1.5";
+/** on an upright phone they sit under the chart and never fade, and the settings are a sheet */
+const BAR_UNDER =
+  "max-sm:pointer-events-auto! max-sm:static max-sm:px-3 max-sm:py-2.5 max-sm:opacity-100!";
+const SHEET =
+  "max-sm:fixed max-sm:inset-[auto_0_0] max-sm:z-10 max-sm:max-h-[85svh] max-sm:w-auto max-sm:pb-7 max-sm:shadow-[0_0_0_100vmax_rgb(0_0_0/0.55)]";
+/** the bar's other buttons, next to the white one that plays */
+const CONTROL =
+  "min-h-10 shrink-0 plate-clear px-2.5 leading-tight aria-expanded:plate-white aria-expanded:text-ink max-[26rem]:px-1.5";
+const ICON = `${CONTROL} w-11 px-0 max-[26rem]:w-10 max-[26rem]:px-0`;
+/** the phone's fingers need taller controls in the settings */
+const TALL = "max-sm:h-11 max-sm:min-h-11";
+const CURVE = "absolute bottom-0 h-7 w-full";
 // seconds behind a live play's frames: drawn MARGIN behind so notes in their judgment windows don't fade as missed,
 // started DELAY behind, and waits RESUME once they're late
 const LIVE_MARGIN = 0.3;
@@ -115,16 +156,84 @@ export function clockTime(seconds: number) {
 export function PlayerWaiting({ error, retry }: { error?: string; retry: () => void }) {
   const t = useT();
   return (
-    <div className="chart-player">
-      <div className="chart-player-stage" role="status">
-        <p className="meta">{error ?? t.player.loading}</p>
-        {error && (
-          <button type="button" className="btn" onClick={retry}>
-            {t.common.retry}
-          </button>
-        )}
+    <div className={PLACE}>
+      <div
+        className={`${STAGE} grid place-content-center justify-items-center gap-4 p-4 text-center`}
+        role="status"
+      >
+        <p className="text-dim">{error ?? t.player.loading}</p>
+        {error && <Button onClick={retry}>{t.common.retry}</Button>}
       </div>
     </div>
+  );
+}
+
+/** what the page of a player says over it: where it comes from, its song, then its levels or its result */
+export function PlayerHead({
+  back,
+  title,
+  children,
+  end,
+}: {
+  back: ReactNode;
+  title: ReactNode;
+  children: ReactNode;
+  end: ReactNode;
+}) {
+  return (
+    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2.5 px-2.5">
+      {back}
+      <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3.5 gap-y-0.5 sm:basis-96">
+        <h1 className="wrap-break-word min-w-0 text-2xl leading-tight">{title}</h1>
+        {children}
+      </div>
+      {end}
+    </div>
+  );
+}
+
+/** a setting over what changes it, its value said at its end */
+function Value({
+  label,
+  value,
+  className,
+  children,
+}: {
+  label: string;
+  value: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={cx("base:grid gap-2", className)}>
+      <div className="flex items-baseline justify-between gap-3 text-lg">
+        <span>{label}</span>
+        <span className="text-base text-dim">{value}</span>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function Toggle({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  checked: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <Setting className="flex-nowrap justify-between max-sm:min-h-11">
+      <div className="min-w-0">
+        <FieldLabel>{label}</FieldLabel>
+        {hint && <FieldHint>{hint}</FieldHint>}
+      </div>
+      <Switch checked={checked} onChange={(event) => onChange(event.target.checked)} />
+    </Setting>
   );
 }
 
@@ -209,9 +318,6 @@ export function ChartPlayer({
   useEffect(() => {
     clock.lead = lead;
   }, [clock, lead]);
-  // when the last link was copied (0 hides the note), it keys the note so each copy replays its animation
-  const [copied, setCopied] = useState(0);
-  const copiedTimer = useRef(0);
   const duration = Math.max(chart.duration, audioDuration - lead);
   const start = Math.min(0, -lead);
   const offsetRange = Math.max(1000, Math.ceil(Math.abs(offset) / 1000) * 1000);
@@ -255,7 +361,6 @@ export function ChartPlayer({
   useEffect(
     () => () => {
       hitSounds.close();
-      window.clearTimeout(copiedTimer.current);
       window.clearTimeout(idleTimer.current);
     },
     [hitSounds],
@@ -273,6 +378,13 @@ export function ChartPlayer({
       sideways.removeEventListener("change", turn);
     };
   }, []);
+
+  // the page doesn't scroll behind it
+  useEffect(() => {
+    if (!fullscreen) return;
+    document.documentElement.classList.add("overflow-hidden");
+    return () => document.documentElement.classList.remove("overflow-hidden");
+  }, [fullscreen]);
 
   // an iPhone's full screen is only styles, so Escape leaves it here
   useEffect(() => {
@@ -452,12 +564,10 @@ export function ChartPlayer({
     const url = new URL(window.location.href);
     url.search = "";
     url.searchParams.set("t", String(Math.max(0, Math.floor(clock.now()))));
-    void shareLink(url.toString()).then((wasCopied) => {
-      if (!wasCopied) return;
-      setCopied(performance.now());
-      window.clearTimeout(copiedTimer.current);
-      copiedTimer.current = window.setTimeout(() => setCopied(0), COPIED_NOTE);
-    });
+    // it lies over the controls of a full screen, so it doesn't stay long
+    void shareLink(url.toString()).then(
+      (done) => done && toast(t.player.linkCopied, { seconds: 2 }),
+    );
   };
 
   const toggleFullscreen = () => {
@@ -486,31 +596,39 @@ export function ChartPlayer({
   const running = playing && !muted;
   const toggleSettings = () => setSettings(!settings);
   const time = <span ref={elapsed}>0:00</span>;
+  const volumeSlider = (className: string) => (
+    <Slider
+      className={className}
+      value={volume}
+      min={0}
+      max={1}
+      step={0.01}
+      label={t.player.musicVolume}
+      onChange={changeVolume}
+    />
+  );
   return (
     <div
       ref={root}
-      className="chart-player"
-      data-full={fullscreen ? "" : undefined}
+      className={`group/player ${fullscreen ? FULL : PLACE}`}
       data-idle={idle && running && !settings ? "" : undefined}
       onPointerMove={wake}
       onPointerDown={wake}
     >
-      <div className="chart-player-stage">
+      <div className={cx(STAGE, fullscreen && "w-[min(var(--wide),var(--tall)*16/9)]")}>
         {/* Flashlight plays in the dark. a chart's box is dimmed on the canvas, its effects draw the background there */}
         {!(mods & Mod.FL) && !effects && (
           <img
             src={background}
             alt=""
-            style={
-              chart.dim === undefined
-                ? undefined
-                : ({ "--brightness": BACKGROUND } as CSSProperties)
-            }
+            className="absolute inset-0 size-full scale-105 object-cover blur-[0.625rem] brightness-(--brightness)"
+            style={{ "--brightness": chart.dim === undefined ? 0.3 : BACKGROUND }}
           />
         )}
         {/* biome-ignore lint/a11y/useSemanticElements: a canvas can't be a button */}
         <canvas
           ref={canvas}
+          className="absolute inset-0 size-full cursor-pointer group-data-idle/player:cursor-none"
           tabIndex={0}
           role="button"
           aria-label={running ? t.player.pause : t.player.play}
@@ -523,20 +641,26 @@ export function ChartPlayer({
           onClick={() => tapWakes.current || toggle()}
         />
       </div>
-      <div ref={bar} className="player-bar">
-        <div ref={timeline} className="player-timeline">
+      <div ref={bar} className={cx(BAR, !fullscreen && BAR_UNDER)}>
+        <div
+          ref={timeline}
+          className="relative h-10 outline-offset-3 has-focus-visible:outline-2 has-focus-visible:outline-glow"
+        >
           {marks && (
             <svg
-              className="player-marks"
+              className="absolute top-0 h-2 w-full stroke-2 *:[vector-effect:non-scaling-stroke]"
               viewBox="0 0 1000 10"
               preserveAspectRatio="none"
               aria-hidden="true"
             >
-              <path className="player-mark-good" d={marks[1]} />
-              <path d={marks[0]} />
+              <path className="stroke-[rgb(160_225_255)]" d={marks[1]} />
+              <path className="stroke-[#ff5b5b]" d={marks[0]} />
             </svg>
           )}
-          {["player-curve", "player-curve player-played"].map((className) => (
+          {[
+            `${CURVE} fill-white/30`,
+            `${CURVE} fill-white [clip-path:inset(0_calc(100%-var(--p,0)*100%)_0_0)]`,
+          ].map((className) => (
             <svg
               key={className}
               className={className}
@@ -547,9 +671,18 @@ export function ChartPlayer({
               <path d={curve} />
             </svg>
           ))}
+          <span
+            className="slanted pointer-events-none absolute -top-1 bottom-0 left-[calc(var(--p,0)*100%)] -ml-0.5 w-1 bg-white"
+            aria-hidden="true"
+          />
+          {/* a hairline thumb, so a press lands on the time under it. turned, it keeps the finger that would scroll the page */}
           <input
             ref={scrub}
             type="range"
+            className={cx(
+              "absolute inset-0 z-1 size-full cursor-pointer appearance-none opacity-0 [&::-moz-range-thumb]:h-10 [&::-moz-range-thumb]:w-px [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:h-10 [&::-webkit-slider-thumb]:w-px [&::-webkit-slider-thumb]:appearance-none",
+              fullscreen && "touch-none",
+            )}
             min={start}
             max={duration}
             step="any"
@@ -562,88 +695,76 @@ export function ChartPlayer({
             }}
           />
         </div>
-        <div className="player-controls">
-          <button
-            type="button"
-            className="btn player-play"
+        <div className="flex items-center gap-3.5 max-sm:gap-1">
+          <Button
+            className="w-15 shrink-0 px-0 max-[26rem]:w-12"
             aria-label={running ? t.player.pause : t.player.play}
             onClick={toggle}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={running ? "M8 5v14M16 5v14" : "M7 4.5v15l12-7.5z"} />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="player-text"
+            {running ? (
+              <Icon strokeWidth={3} className="size-5">
+                <path d="M8 5v14M16 5v14" />
+              </Icon>
+            ) : (
+              <PlaySolid className="size-4" />
+            )}
+          </Button>
+          <Button
+            look="glass"
+            className={`${CONTROL} shrink`}
             onClick={mistakes.length ? jumpToNextMistake : jumpToFirstNote}
           >
             {mistakes.length ? t.player.nextMistake : t.player.firstNote}
-          </button>
-          <span className="num player-clock">
+          </Button>
+          <span className="me-auto whitespace-nowrap text-dim max-sm:ps-1">
             {live ? (
               time
             ) : (
               <button
                 type="button"
-                className="chart-player-share"
+                className="px-0.5 py-2 underline decoration-white/45 decoration-dotted underline-offset-4 hover:text-white"
                 title={t.player.share}
                 onClick={copyLink}
               >
                 {time}
-                <span className="chart-player-copied" role="status">
-                  {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
-                </span>
               </button>
             )}{" "}
             / {clockTime(duration)}
           </span>
           {/* a live play keeps to its player's speed */}
           {!live && (
-            <button
-              type="button"
-              className="num player-text player-speed"
+            <Button
+              look="glass"
+              className={`${CONTROL} max-sm:hidden`}
               aria-label={`${t.player.speed} ${rate.toFixed(2)}×`}
               aria-expanded={settings}
               onClick={toggleSettings}
             >
               {rate.toFixed(2)}×
-            </button>
+            </Button>
           )}
-          <span className="player-volume">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+          <span className="flex items-center gap-2.5 px-2 max-sm:hidden [@media(max-height:30em)]:hidden">
+            <Icon strokeWidth={2} className="size-5">
               <path d="M4 10v4h4l5 4V6l-5 4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" />
-            </svg>
-            <Slider
-              className="slider-mini"
-              value={volume}
-              min={0}
-              max={1}
-              step={0.01}
-              label={t.player.musicVolume}
-              onChange={changeVolume}
-            />
+            </Icon>
+            {volumeSlider("h-6 w-32 min-w-0 flex-none px-1 *:bg-white/10! *:[--thumb:1rem]!")}
           </span>
-          <button
-            type="button"
-            className="player-icon"
+          <Button
+            look="glass"
+            className={ICON}
             aria-label={t.player.settings}
             aria-expanded={settings}
             onClick={toggleSettings}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-              <circle cx="16" cy="7" r="2" />
-              <circle cx="10" cy="17" r="2" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            className="player-icon"
+            <Sliders className="size-5" />
+          </Button>
+          <Button
+            look="glass"
+            className={ICON}
             aria-label={fullscreen ? t.player.exitFullscreen : t.player.fullscreen}
             onClick={toggleFullscreen}
           >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
+            <Icon strokeWidth={2} className="size-5">
               <path
                 d={
                   fullscreen
@@ -651,64 +772,53 @@ export function ChartPlayer({
                     : "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"
                 }
               />
-            </svg>
-          </button>
+            </Icon>
+          </Button>
         </div>
+        {/* not a popover, which an iPhone's full screen wouldn't turn with the rest */}
         {settings && (
-          <section className="player-settings" aria-label={t.player.settings}>
+          <section
+            className={cx(
+              "scroll-thin absolute end-5 bottom-[calc(100%+0.75rem)] flex max-h-[calc(var(--tall)-8rem)] w-[min(24rem,100%-2.5rem)] flex-col gap-4 overflow-y-auto overscroll-contain bg-panel px-5 py-4.5 shadow-2xl",
+              !fullscreen && SHEET,
+            )}
+            aria-label={t.player.settings}
+          >
             {!live && (
-              <div className="player-setting">
-                <div className="player-setting-head">
-                  <span>{t.player.speed}</span>
-                  <span className="num">{rate.toFixed(2)}×</span>
-                </div>
-                <div className="seg">
+              <Value label={t.player.speed} value={`${rate.toFixed(2)}×`}>
+                <Segments aria-label={t.player.speed} className="flex-nowrap">
                   {SPEEDS.map((speed) => (
-                    <button
+                    <Segment
                       key={speed}
-                      type="button"
-                      className="num seg-option"
-                      aria-pressed={rate === speed}
-                      onClick={() => changeRate(speed)}
+                      className={`min-w-0 plate-fill px-0 text-sm ${TALL}`}
+                      checked={rate === speed}
+                      onChange={() => changeRate(speed)}
                     >
                       {speed}
-                    </button>
+                    </Segment>
                   ))}
-                </div>
-              </div>
+                </Segments>
+              </Value>
             )}
-            {/* on a phone the volume leaves the controls for here */}
-            <div className="player-setting player-setting-volume">
-              <div className="player-setting-head">
-                <span>{t.player.musicVolume}</span>
-                <span className="num">{Math.round(volume * 100)}%</span>
-              </div>
-              <div className="slider-caps">
-                <Slider
-                  value={volume}
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  label={t.player.musicVolume}
-                  onChange={changeVolume}
-                />
-              </div>
-            </div>
-            <div className="player-setting">
-              <div className="player-setting-head">
-                <span>{t.player.offset}</span>
-                <span className="num">{msLabel(offset)}</span>
-              </div>
-              <div className="stepper">
-                <button
-                  type="button"
-                  className="step"
+            {/* where there's no room for it in the controls */}
+            <Value
+              label={t.player.musicVolume}
+              value={`${Math.round(volume * 100)}%`}
+              className="hidden max-sm:grid [@media(max-height:30em)]:grid"
+            >
+              {volumeSlider(`mx-1.5 ${TALL}`)}
+            </Value>
+            <Value label={t.player.offset} value={msLabel(offset)}>
+              <div className="flex gap-3 px-1">
+                <StepButton
+                  className={`w-11 ${TALL}`}
                   aria-label={t.player.earlier}
                   onClick={() => changeOffset(offset - OFFSET_STEP)}
                 >
-                  −
-                </button>
+                  <Minus />
+                </StepButton>
                 <Slider
+                  className={TALL}
                   value={offset}
                   min={-offsetRange}
                   max={offsetRange}
@@ -716,57 +826,47 @@ export function ChartPlayer({
                   label={t.player.offset}
                   onChange={(ms) => changeOffset(Math.round(ms))}
                 />
-                <button
-                  type="button"
-                  className="step"
+                <StepButton
+                  className={`w-11 ${TALL}`}
                   aria-label={t.player.later}
                   onClick={() => changeOffset(offset + OFFSET_STEP)}
                 >
-                  +
-                </button>
+                  <Plus />
+                </StepButton>
               </div>
-              <div className="player-setting-switch player-offset-pin">
-                <span>
-                  {t.player.thisChartOnly}
-                  <small className="meta">
-                    {pinned ? t.player.otherCharts(msLabel(shared)) : t.player.everyChart}
-                  </small>
-                </span>
-                <Switch checked={pinned} label={t.player.thisChartOnly} onChange={pin} />
-              </div>
+              <Toggle
+                label={t.player.thisChartOnly}
+                hint={pinned ? t.player.otherCharts(msLabel(shared)) : t.player.everyChart}
+                checked={pinned}
+                onChange={pin}
+              />
               {offset !== 0 && (
-                <button
-                  type="button"
-                  className="btn btn-ghost player-reset"
+                <Button
+                  look="glass"
+                  className="mx-1 justify-self-start"
                   onClick={() => changeOffset(0)}
                 >
                   {t.player.reset}
-                </button>
+                </Button>
               )}
-            </div>
-            <div className="player-setting player-setting-switch">
-              <span>{t.player.hitsound}</span>
-              <Switch
-                checked={hitSoundsOn}
-                label={t.player.hitsound}
+            </Value>
+            <Toggle
+              label={t.player.hitsound}
+              checked={hitSoundsOn}
+              onChange={(on) => {
+                hitSounds.enabled = on;
+                setHitSoundsOn(on);
+              }}
+            />
+            {play && (
+              <Toggle
+                label={t.player.judgements}
+                checked={marked}
                 onChange={(on) => {
-                  hitSounds.enabled = on;
-                  setHitSoundsOn(on);
+                  setMarked(on);
+                  localStorage.setItem(MARKED_KEY, String(on));
                 }}
               />
-            </div>
-            {play && (
-              <div className="player-setting player-setting-switch">
-                <span>{t.player.judgements}</span>
-                <Switch
-                  checked={marked}
-                  label={t.player.judgements}
-                  onChange={(on) => {
-                    setMarked(on);
-                    localStorage.setItem(MARKED_KEY, String(on));
-                  }}
-                />
-              </div>
             )}
           </section>
         )}

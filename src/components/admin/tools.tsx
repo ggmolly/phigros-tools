@@ -1,21 +1,41 @@
-import { Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import {
+  Alert,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogClose,
+  DialogHead,
+  DialogTitle,
+  DocumentLink,
+  DocumentText,
+  FieldLabel,
+  HeaderTitle,
+  Input,
+  Segment,
+  Segments,
+  Setting,
+  Switch,
+} from "judgeline";
+import { useState } from "react";
 import type { Asked } from "../../admin";
 import { FAN_SITES, fanSource, fanWorth } from "../../fancharts";
 import { DAY, type PunishmentKind, permanent } from "../../punishments";
 import { ROLES } from "../../roles";
 import { SITE } from "../../site";
-import { DialogHead, Group, RoleTags, Switch } from "../primitives";
+import { ToText } from "../links";
+import { Note, RoleTags, Section } from "../primitives";
 import { REPLAYS, STATUSES } from "./game";
 import { FoundReplay } from "./replay";
 import {
   Act,
+  Acts,
   Ask,
   ago,
+  Beside,
   type Column,
   Failed,
+  Filters,
   Listing,
-  Panel,
   Pick,
   Player,
   route,
@@ -26,47 +46,47 @@ import {
   Tiles,
   tag,
   useAdmin,
+  Written,
   when,
 } from "./shared";
+
+const FOUND = "mt-3.5 grid grid-cols-1 gap-3 border-fill border-t pt-3.5";
 
 function FoundPlayers({ typed }: { typed: string }) {
   const { data, error, again } = useAdmin("player", `q=${encodeURIComponent(typed)}`);
   return (
     <>
       <Failed error={error} />
-      {data?.length === 0 && <p className="meta">No player has this name or id.</p>}
+      {data?.length === 0 && <Note>No player has this name or id.</Note>}
       {data?.map((player) => (
-        <div key={player.id} className="admin-found">
-          <div className="admin-found-head">
-            <h3>
-              {tag(player)}
-              <RoleTags roles={player.roles} />
-              <Listing
-                of={{
-                  unlisted: player.unlisted,
-                  punished:
-                    player.punishments.find(({ state }) => state === "active")?.kind ?? null,
-                }}
-              />
-            </h3>
-          </div>
-          <p className="admin-acts">
-            <Link to="/players/$id" params={{ id: player.id }}>
+        <div key={player.id} className={FOUND}>
+          <HeaderTitle level={3} className="flex flex-wrap items-center gap-2 text-xl">
+            {tag(player)}
+            <RoleTags roles={player.roles} />
+            <Listing
+              of={{
+                unlisted: player.unlisted,
+                punished: player.punishments.find(({ state }) => state === "active")?.kind ?? null,
+              }}
+            />
+          </HeaderTitle>
+          <Acts>
+            <ToText to="/players/$id" params={{ id: player.id }}>
               Page
-            </Link>
-            <Link to="/admin" search={searching(`player:=${player.id}`)}>
+            </ToText>
+            <ToText to="/admin" search={searching(`player:=${player.id}`)}>
               Logs
-            </Link>
-            <Link to="/admin" search={{ tab: "tools", player: player.id }}>
+            </ToText>
+            <ToText to="/admin" search={{ tab: "tools", player: player.id }}>
               Replays
-            </Link>
-            <span className="admin-ids">
+            </ToText>
+            <span className="flex min-w-0 gap-4.5 text-sm md:ms-auto">
               <span>id {player.id}</span>
-              <span className="admin-key" title={player.key}>
+              <span className="max-w-[18ch] truncate" title={player.key}>
                 key {player.key}
               </span>
             </span>
-          </p>
+          </Acts>
           <Tiles>
             <Tile label="RKS" value={player.rks.toFixed(2)} />
             <Tile label="Songs played" value={player.counts.plays} />
@@ -78,6 +98,7 @@ function FoundPlayers({ typed }: { typed: string }) {
             <Tile label="Save" value={player.save ? size(player.save.size) : "none"} />
           </Tiles>
           <Table
+            label={`What ${tag(player)} did`}
             first={8}
             columns={[
               { name: "What", of: ([what]) => what },
@@ -93,7 +114,7 @@ function FoundPlayers({ typed }: { typed: string }) {
               ]),
             ]}
           />
-          <p className="admin-acts">
+          <Acts>
             <span>Roles</span>
             {ROLES.map((role) => {
               const held = player.roles.includes(role);
@@ -110,7 +131,7 @@ function FoundPlayers({ typed }: { typed: string }) {
                 </Act>
               );
             })}
-          </p>
+          </Acts>
           <Punish player={player} then={again} />
         </div>
       ))}
@@ -122,15 +143,13 @@ function DeadLetters() {
   const { data, error, again } = useAdmin("dead");
   const letters = data ?? [];
   return (
-    <Panel
-      title="Dead Letters"
-      side={<span className="panel-count">{letters.length} replays</span>}
-    >
-      <p className="meta">
+    <Section title="Dead Letters" note={<>{letters.length} replays</>}>
+      <Note className="mb-3">
         Replays the worker couldn’t judge wait here. A game update judges them again on its own.
-      </p>
+      </Note>
       <Failed error={error} />
       <Table
+        label="Dead letters"
         rows={letters}
         first={15}
         id={(letter) => letter.sha256}
@@ -140,10 +159,10 @@ function DeadLetters() {
           { name: "Put aside", of: (letter) => letter.at, show: (letter) => when(letter.at) },
         ]}
         more={(letter) => (
-          <p className="admin-acts">
-            <Link to="/replays/$id" params={{ id: letter.sha256 }}>
+          <Acts>
+            <ToText to="/replays/$id" params={{ id: letter.sha256 }}>
               Watch
-            </Link>
+            </ToText>
             <Act what="retryDead" text={letter.sha256} then={again}>
               Judge it again
             </Act>
@@ -156,12 +175,12 @@ function DeadLetters() {
             >
               Drop it
             </Act>
-          </p>
+          </Acts>
         )}
         empty="No replay waits here."
       />
       {letters.length > 0 && (
-        <p className="admin-acts">
+        <Acts className="mt-3">
           <Act what="retryDead" sure={`Judge the ${letters.length} replays again?`} then={again}>
             Judge all again
           </Act>
@@ -173,9 +192,9 @@ function DeadLetters() {
           >
             Drop all
           </Act>
-        </p>
+        </Acts>
       )}
-    </Panel>
+    </Section>
   );
 }
 
@@ -183,12 +202,13 @@ function FanCharts() {
   const { data, error, again } = useAdmin("fans");
   const charts = data ?? [];
   return (
-    <Panel title="Fan Charts" side={<span className="panel-count">{charts.length} charts</span>}>
-      <p className="meta">
+    <Section title="Fan Charts" note={<>{charts.length} charts</>}>
+      <Note className="mb-3">
         A hidden chart’s leaderboard is neither listed nor shown. Its replays are still judged.
-      </p>
+      </Note>
       <Failed error={error} />
       <Table
+        label="Fan charts"
         rows={charts}
         first={15}
         id={(chart) => chart.board}
@@ -202,24 +222,24 @@ function FanCharts() {
         more={(chart) => {
           const source = fanSource(chart);
           return (
-            <p className="admin-acts">
-              <Link to="/leaderboard/fan/$id" params={{ id: chart.board }}>
+            <Acts>
+              <ToText to="/leaderboard/fan/$id" params={{ id: chart.board }}>
                 Leaderboard
-              </Link>
+              </ToText>
               {source && (
-                <a href={source} rel="noreferrer" target="_blank">
+                <DocumentLink href={source} rel="noreferrer" target="_blank">
                   On its site
-                </a>
+                </DocumentLink>
               )}
               <Act what={chart.hidden ? "showFan" : "hideFan"} text={chart.board} then={again}>
                 {chart.hidden ? "Show it" : "Hide it"}
               </Act>
-            </p>
+            </Acts>
           );
         }}
         empty="No fan chart has a replay yet."
       />
-    </Panel>
+    </Section>
   );
 }
 
@@ -238,21 +258,21 @@ function Tokens() {
     again();
   };
   return (
-    <Panel title="Agent Tokens" side={<span className="panel-count">{tokens.length} tokens</span>}>
-      <p className="meta">
+    <Section title="Agent Tokens" note={<>{tokens.length} tokens</>}>
+      <Note className="mb-3">
         A token lets an agent read the roadmap, the errors and the logs, move an idea’s stage and
         mark errors through the MCP server at {SITE}/api/mcp, as the admin who made it, and opens
         nothing else.
-      </p>
+      </Note>
       <form
-        className="admin-search"
+        className="my-3 flex flex-wrap gap-3"
         onSubmit={(event) => {
           event.preventDefault();
           void make(event.currentTarget).catch((error: Error) => setSaid(error.message));
         }}
       >
-        <input
-          className="field"
+        <Input
+          className="w-auto flex-[1_1_14rem]"
           name="name"
           required
           maxLength={32}
@@ -260,20 +280,19 @@ function Tokens() {
           placeholder="What it’s for, as Claude Code on the laptop"
           autoComplete="off"
         />
-        <button type="submit" className="btn">
-          Make a token
-        </button>
+        <Button type="submit">Make a token</Button>
       </form>
       <Failed error={error ?? said} />
       {made && (
-        <div className="admin-found">
-          <p className="warning">
+        <div className="mb-3 grid grid-cols-1 gap-3">
+          <Alert>
             This token is shown this once. The agent sends it with each request as this header.
-          </p>
-          <pre>Authorization: Bearer {made}</pre>
+          </Alert>
+          <Written>Authorization: Bearer {made}</Written>
         </div>
       )}
       <Table
+        label="Agent tokens"
         rows={tokens}
         first={15}
         id={(token) => token.id}
@@ -288,15 +307,15 @@ function Tokens() {
           { name: "Last used", of: (token) => token.used, show: (token) => when(token.used) },
         ]}
         more={(token) => (
-          <p className="admin-acts">
+          <Acts>
             <Act what="dropToken" text={token.id} sure="Revoke this token?" then={again} ghost>
               Revoke it
             </Act>
-          </p>
+          </Acts>
         )}
         empty="No token was made yet."
       />
-    </Panel>
+    </Section>
   );
 }
 
@@ -335,27 +354,35 @@ const PUNISHMENT: Column<Punishment>[] = [
 ];
 
 function Punish({ player, then }: { player: Found; then: () => void }) {
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const running = player.punishments.find(({ state }) => state === "active");
   return (
-    <section className="admin-punish">
-      <div className="admin-punish-head">
-        <h4>Punishment</h4>
-        <button type="button" className="btn btn-ghost" onClick={() => dialog.current?.showModal()}>
+    <section className={FOUND}>
+      <div className="flex items-center justify-between gap-4">
+        <HeaderTitle level={4} className="text-lg">
+          Punishment
+        </HeaderTitle>
+        <Button look="glass" onClick={() => setOpen(true)}>
           {running ? "Punish again" : "Punish"}
-        </button>
+        </Button>
       </div>
-      <PunishDialog dialog={dialog} player={player} running={!!running} then={then} />
+      <PunishDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        player={player}
+        running={!!running}
+        then={then}
+      />
       {running && (
-        <div className="admin-running">
-          <p>
-            <strong>
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-banned border-s-3 bg-banned/12 px-4 py-3">
+          <p className="flex-[1_1_20rem]">
+            <strong className="font-medium">
               {KINDS[running.kind]}{" "}
               {permanent(running) ? "permanently" : `until ${when(running.expires)}`}
             </strong>
-            {running.by && <span className="meta"> by {tag(running.by)}</span>}
+            {running.by && <span className="text-dim text-sm"> by {tag(running.by)}</span>}
             <br />
-            {running.message || <span className="meta">No reason given</span>}
+            {running.message || <span className="text-dim text-sm">No reason given</span>}
           </p>
           <Act
             what="lift"
@@ -369,15 +396,20 @@ function Punish({ player, then }: { player: Found; then: () => void }) {
         </div>
       )}
       {player.punishments.length > 0 && (
-        <Table first={5} rows={player.punishments} columns={PUNISHMENT} />
+        <Table
+          label={`Punishments of ${tag(player)}`}
+          first={5}
+          rows={player.punishments}
+          columns={PUNISHMENT}
+        />
       )}
       {player.hardware.map((device) => (
-        <p key={device.id} className="admin-acts">
+        <Acts key={device.id}>
           <span>
             Device {device.id.slice(0, 8)}, seen {ago(device.seen)}
           </span>
           {device.tool && (
-            <span className="warning">
+            <span className="text-perfect">
               ran {device.tool} {ago(device.tooled!)}
             </span>
           )}
@@ -387,19 +419,21 @@ function Punish({ player, then }: { player: Found; then: () => void }) {
               {tag(other)}
             </Player>
           ))}
-        </p>
+        </Acts>
       ))}
     </section>
   );
 }
 
 function PunishDialog({
-  dialog,
+  open,
+  onClose,
   player,
   running,
   then,
 }: {
-  dialog: React.RefObject<HTMLDialogElement | null>;
+  open: boolean;
+  onClose: () => void;
   player: Found;
   running: boolean;
   then: () => void;
@@ -426,49 +460,38 @@ function PunishDialog({
     });
     if (!response.ok) return setSaid(`Refused with ${response.status}`);
     setSaid("");
-    dialog.current?.close();
+    onClose();
     then();
   };
-  const heading = `punish-${player.id}`;
   return (
-    <dialog ref={dialog} closedby="any" aria-labelledby={heading} className="admin-punish-dialog">
-      <DialogHead id={heading} title={`Punish ${tag(player)}`} close="Close" />
+    <Dialog modal={open} onClose={onClose} closedby="any" className="w-176">
+      <DialogHead>
+        <DialogTitle>Punish {tag(player)}</DialogTitle>
+        <DialogClose aria-label="Close" />
+      </DialogHead>
       <form
-        className="admin-punish-form"
+        className="grid gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           void punish().catch((error: Error) => setSaid(error.message));
         }}
       >
-        <Group label="Kind">
+        <Segments aria-label="Kind" className="*:flex-none">
           {(["ban", "shadow"] as const).map((each) => (
-            <button
-              key={each}
-              type="button"
-              className="seg-option"
-              aria-pressed={kind === each}
-              onClick={() => setKind(each)}
-            >
+            <Segment key={each} checked={kind === each} onChange={() => setKind(each)}>
               {each === "ban" ? "Ban" : "Shadow ban"}
-            </button>
+            </Segment>
           ))}
-        </Group>
-        <Group label="Ends">
+        </Segments>
+        <Segments aria-label="Ends" className="gap-y-1.5 *:flex-none">
           {ENDS.map(([label, value]) => (
-            <button
-              key={value}
-              type="button"
-              className="seg-option"
-              aria-pressed={end === value}
-              onClick={() => setEnd(value)}
-            >
+            <Segment key={value} checked={end === value} onChange={() => setEnd(value)}>
               {label}
-            </button>
+            </Segment>
           ))}
-        </Group>
+        </Segments>
         {end === "date" && (
-          <input
-            className="field"
+          <Input
             type="datetime-local"
             required
             min={new Date(Date.now() - new Date().getTimezoneOffset() * 60_000)
@@ -479,42 +502,38 @@ function PunishDialog({
             aria-label="Ends on"
           />
         )}
-        <input
-          className="field"
+        <Input
           maxLength={500}
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           aria-label="Reason"
           placeholder="Reason, shown to the player and on a ban's public page"
         />
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is a button, a label passes its clicks to it */}
-        <label className="switch-field">
-          Stop their sync
-          <Switch checked={noSync} label="Stop their sync" onChange={setNoSync} />
-        </label>
-        {/* biome-ignore lint/a11y/noLabelWithoutControl: as above */}
-        <label className="switch-field">
-          Block their devices
-          <Switch checked={devices} label="Block their devices" onChange={setDevices} />
-        </label>
-        {running && <p className="meta">It replaces the punishment running now.</p>}
+        <Setting>
+          <FieldLabel>Stop their sync</FieldLabel>
+          <Switch checked={noSync} onChange={() => setNoSync(!noSync)} />
+        </Setting>
+        <Setting>
+          <FieldLabel>Block their devices</FieldLabel>
+          <Switch checked={devices} onChange={() => setDevices(!devices)} />
+        </Setting>
+        {running && <Note>It replaces the punishment running now.</Note>}
         <Failed error={said} />
-        <div className="dialog-actions">
-          <button type="submit" className="btn">
-            {verb}
-          </button>
-        </div>
+        <DialogActions>
+          <Button type="submit">{verb}</Button>
+        </DialogActions>
       </form>
-    </dialog>
+    </Dialog>
   );
 }
 
 function Punishments() {
   const { data = [], error, again } = useAdmin("punishments");
   return (
-    <Panel title="Punishments">
+    <Section title="Punishments">
       <Failed error={error} />
       <Table
+        label="Punishments"
         rows={data}
         first={15}
         id={(p) => String(p.id)}
@@ -533,7 +552,7 @@ function Punishments() {
         ]}
         more={(p) =>
           p.state === "active" && (
-            <p className="admin-acts">
+            <Acts>
               <Act
                 what="lift"
                 text={String(p.id)}
@@ -543,12 +562,12 @@ function Punishments() {
               >
                 Lift it
               </Act>
-            </p>
+            </Acts>
           )
         }
         empty="Nobody was punished."
       />
-    </Panel>
+    </Section>
   );
 }
 
@@ -558,19 +577,18 @@ function Times() {
   const time = /^\d+$/.test(typed.trim()) ? Number(typed) : Date.parse(typed);
   return (
     <>
-      <input
-        className="field admin-time"
+      <Input
         value={typed}
         onChange={(event) => setTyped(event.target.value)}
         aria-label="A time in ms or as a date"
         placeholder="1795469207808 or 2026-11-28T10:00Z"
       />
       {!Number.isNaN(time) && typed && (
-        <p className="admin-acts">
+        <Acts className="mt-3">
           <span>{time} ms</span>
           <span>{new Date(time).toISOString()}</span>
           <span>{when(time)} here</span>
-        </p>
+        </Acts>
       )}
     </>
   );
@@ -587,49 +605,52 @@ export function ToolsTab() {
   const unverified = (offered.data?.games ?? []).filter((each) => each.unverified > 0);
   return (
     <>
-      <Panel title="Find a Player">
+      <Section title="Find a Player">
         <Ask name="find" label="Player" placeholder="Name, Name#0042 or id" offers={tags} />
         {find && <FoundPlayers typed={find} />}
-      </Panel>
-      <Panel title="Replays">
-        <div className="admin-filters">
-          <Pick name="status" label="Judged" options={Object.keys(STATUSES)} />
-          <Pick
-            name="game"
-            label="Game version"
-            options={(offered.data?.games ?? []).map((each) => String(each.game))}
-          />
-          <Ask
-            name="player"
-            label="Player"
-            placeholder="Anyone, or a name, Name#0042 or id"
-            offers={tags}
-          />
+      </Section>
+      <Section title="Replays">
+        <div className="mb-3">
+          <Filters>
+            <Pick name="status" label="Judged" options={Object.keys(STATUSES)} />
+            <Pick
+              name="game"
+              label="Game version"
+              options={(offered.data?.games ?? []).map((each) => String(each.game))}
+            />
+            <Ask
+              name="player"
+              label="Player"
+              placeholder="Anyone, or a name, Name#0042 or id"
+              offers={tags}
+            />
+          </Filters>
         </div>
         <Failed error={replays.error} />
         <Table
+          label="Replays"
           rows={replays.data ?? []}
           first={15}
           columns={REPLAYS}
           empty="No replay like this."
         />
-      </Panel>
+      </Section>
       <DeadLetters />
       <FanCharts />
       <Tokens />
       <Punishments />
-      <Panel title="Find a Replay">
+      <Section title="Find a Replay">
         <Ask name="replay" label="Replay" placeholder="sha256 or its page’s address" />
         {replay && <FoundReplay typed={replay} />}
-      </Panel>
-      <div className="admin-cols">
-        <Panel title="Judge Again">
-          <p className="meta">
+      </Section>
+      <Beside>
+        <Section title="Judge Again">
+          <DocumentText className="mb-3">
             After a fix of the judge, the worker judges every unverified replay of a game version
             again. Verified ones already count and aren’t touched.
-          </p>
-          {unverified.length === 0 && <p className="meta">No replay is unverified.</p>}
-          <p className="admin-acts">
+          </DocumentText>
+          {unverified.length === 0 && <Note>No replay is unverified.</Note>}
+          <Acts>
             {unverified.map((each) => (
               <Act
                 key={each.game}
@@ -644,19 +665,19 @@ export function ToolsTab() {
                 {`The ${each.unverified} of version ${each.game}`}
               </Act>
             ))}
-          </p>
-        </Panel>
-        <Panel title="Mod Catalog">
-          <p className="meta">
+          </Acts>
+        </Section>
+        <Section title="Mod Catalog">
+          <DocumentText className="mb-3">
             The worker reads every listed mod’s repository again, as it does each quarter of an
             hour.
-          </p>
+          </DocumentText>
           <Act what="catalog">Read it again now</Act>
-        </Panel>
-        <Panel title="Times">
+        </Section>
+        <Section title="Times">
           <Times />
-        </Panel>
-      </div>
+        </Section>
+      </Beside>
     </>
   );
 }

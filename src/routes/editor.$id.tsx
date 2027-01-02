@@ -1,10 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "../components/chrome";
+import { SiteHeader } from "../components/chrome";
 import { Editor } from "../components/editor";
 import { headT, pageMeta } from "../seo";
-import styles from "../styles/editor.css?url";
 
 export const Route = createFileRoute("/editor/$id")({
+  staticData: { footer: "min-[56em]:hidden" },
   head: ({ match, params }) => {
     const { locale, t } = headT(match);
     return {
@@ -17,7 +17,6 @@ export const Route = createFileRoute("/editor/$id")({
         }),
         { name: "robots", content: "noindex" },
       ],
-      links: [{ rel: "stylesheet", href: styles }],
     };
   },
   component: EditorPage,
@@ -27,8 +26,14 @@ export const Route = createFileRoute("/editor/$id")({
 function EditorPage() {
   const { id } = Route.useParams();
   return (
-    <Page className="editor-page">
-      <Editor id={id} />
-    </Page>
+    <>
+      <SiteHeader />
+      <main
+        id="main"
+        className="mx-auto flex w-[calc(100%-1.5rem)] flex-col py-3 min-[56em]:h-[calc(100dvh-var(--topbar))] min-[56em]:w-[calc(100%-2rem)]"
+      >
+        <Editor id={id} />
+      </main>
+    </>
   );
 }

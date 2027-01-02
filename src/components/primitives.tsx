@@ -1,16 +1,30 @@
 import {
-  type ComponentProps,
-  type CSSProperties,
-  type ReactNode,
-  useEffect,
-  useState,
-} from "react";
+  Button,
+  cx,
+  FieldLabel,
+  Avatar as KitAvatar,
+  Section as KitSection,
+  Select as KitSelect,
+  Slider as KitSlider,
+  Plate,
+  ScrollArea,
+  Segment,
+  Segments,
+  Setting,
+  SliderFill,
+  SliderThumb,
+  Spinner,
+  TableHeader,
+  TableRow,
+  toast,
+} from "judgeline";
+import type { ComponentProps, ReactNode } from "react";
 import { game, gameFile } from "../game";
-import { useFormat, useT } from "../i18n";
+import { useT } from "../i18n";
 import { LEVELS } from "../modules";
 import type { Author } from "../roadmap";
 import { ROLE_TAGS, ROLES, type Role } from "../roles";
-import { COPIED_NOTE, shareLink } from "../share";
+import { shareLink } from "../share";
 import { DISCORD_MARK } from "../site";
 
 // toLocaleDateString rejects timeStyle, so the time is asked for field by field
@@ -45,13 +59,35 @@ export function rankOf(score: number, fc: boolean) {
   return RANKS.find(([min]) => score >= min)?.[1] ?? "F";
 }
 
-export function Rank({ score, fc }: { score: number; fc: boolean }) {
+// the light of an All Perfect and of a Full Combo
+export const GLOW = {
+  phi: "text-phi text-shadow-[0_0_0.3125rem_rgb(245_242_91/0.85),0_0_1rem_rgb(245_242_91/0.5)]",
+  fc: "text-fc text-shadow-[0_0_0.625rem_rgb(79_141_245/0.65)]",
+};
+
+export function Rank({
+  score,
+  fc,
+  className = "text-2xl",
+}: {
+  score: number;
+  fc: boolean;
+  className?: string;
+}) {
   const rank = rankOf(score, fc);
   const t = useT();
-  const kind = rank === "φ" ? "phi" : fc ? "fc" : "plain";
   const label = rank === "φ" ? "All Perfect" : fc ? t.menu.fullCombo : t.common.rank(rank);
   return (
-    <span className={`rank rank-${kind}`} role="img" aria-label={label} title={label}>
+    <span
+      className={cx(
+        "inline-grid min-w-[1.15em] place-items-center font-semibold leading-none",
+        rank === "φ" ? GLOW.phi : fc && GLOW.fc,
+        className,
+      )}
+      role="img"
+      aria-label={label}
+      title={label}
+    >
       {rank}
     </span>
   );
@@ -61,16 +97,59 @@ export function Rank({ score, fc }: { score: number; fc: boolean }) {
 export function PhiSlot({ index }: { index: number }) {
   const label = useT().common.phiSlot(index + 1);
   return (
-    <sup className="phi-slot" title={label}>
+    <sup className={cx("ms-px text-[0.6em] leading-none", GLOW.phi)} title={label}>
       <span className="sr-only">{label}</span>
       <span aria-hidden="true">{index + 1}</span>
     </sup>
   );
 }
 
-export function Difficulty({ level }: { level: string }) {
-  return <span className={`difficulty level-${level.toLowerCase()}`}>{level}</span>;
+// a level's color, and those of what is shown in the place of a level: a fan chart, a song of a custom chapter
+const LEVEL_PLATES: Record<string, string> = {
+  ez: "plate-ez",
+  hd: "plate-hd",
+  in: "plate-in",
+  at: "plate-at",
+  sp: "plate-at",
+  fan: "plate-white text-ink",
+  custom: "plate-white text-ink",
+  nostalgia: "plate-nostalgia text-black",
+  removed: "plate-removed text-black",
+  fools: "plate-fools text-black",
+};
+export const levelPlate = (level: string) => LEVEL_PLATES[level.toLowerCase()];
+
+export function Difficulty({
+  level,
+  kind = level,
+  className,
+}: {
+  level: string;
+  /** what gives it its color when that isn't its name */
+  kind?: string;
+  className?: string;
+}) {
+  return (
+    <Plate
+      className={cx(
+        "min-w-10 px-2.5 font-semibold text-xs base:text-white",
+        levelPlate(kind),
+        className,
+      )}
+    >
+      {level}
+    </Plate>
+  );
 }
+
+/** The color of a level, for the tab or the Segment that picks it. */
+export const PICKED: Record<string, string> = {
+  EZ: "picked-ez",
+  HD: "picked-hd",
+  IN: "picked-in",
+  AT: "picked-at",
+  SP: "picked-at",
+};
 
 export function DifficultyFilter({
   value,
@@ -81,86 +160,38 @@ export function DifficultyFilter({
 }) {
   const t = useT();
   return (
-    <Group label={t.common.difficulty}>
-      {[
-        ["", "all", t.common.all],
-        ...LEVELS.map((level, index) => [String(index), level, level]),
-      ].map(([optionValue, kind, label]) => (
-        <button
-          key={kind}
-          type="button"
-          className={`seg-option level-${kind!.toLowerCase()}`}
-          aria-pressed={value === optionValue}
-          onClick={() => onChange(optionValue!)}
+    <Segments aria-label={t.common.difficulty}>
+      <Segment checked={value === ""} onChange={() => onChange("")}>
+        {t.common.all}
+      </Segment>
+      {LEVELS.map((level, index) => (
+        <Segment
+          key={level}
+          checked={value === String(index)}
+          onChange={() => onChange(String(index))}
+          className={PICKED[level]}
         >
-          {label}
-        </button>
+          {level}
+        </Segment>
       ))}
-    </Group>
+    </Segments>
   );
 }
 
-export function Group({
-  label,
-  className = "seg",
-  children,
-}: {
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset's default styling would need a reset
-    <div className={className} role="group" aria-label={label}>
-      {children}
-    </div>
-  );
+/** The kit's, which comes up as its page opens. */
+export const Section = ({ className, ...props }: ComponentProps<typeof KitSection>) => (
+  <KitSection {...props} className={cx("animate-rise stagger", className)} />
+);
+
+/** Small print under something. */
+export function Note({ className, ...props }: ComponentProps<"p">) {
+  return <p {...props} className={cx("base:text-dim base:text-sm", className)} />;
 }
 
-export function Scroll({
-  label,
-  className = "table-scroll",
-  children,
-}: {
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    // biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls must take focus to be scrolled by keys
-    <section className={className} tabIndex={0} aria-label={label}>
-      {children}
-    </section>
-  );
-}
-
-export function Stat({
-  label,
-  value,
-  total,
-  className,
-}: {
-  label: string;
-  value: ReactNode;
-  total?: ReactNode;
-  className?: string;
-}) {
-  const format = useFormat();
-  const shown = (part: ReactNode) => (typeof part === "number" ? format.number(part) : part);
-  return (
-    <div className={className ? `stat ${className}` : "stat"}>
-      <p>
-        <span className="stat-value">{shown(value)}</span>
-        {total !== undefined && (
-          <span className="stat-total">
-            {typeof total === "number" ? `/${shown(total)}` : total}
-          </span>
-        )}
-      </p>
-      <span className="stat-label">{label}</span>
-    </div>
-  );
-}
+/** The kit's, which the router puts back where it was. */
+export const Scroll = (props: ComponentProps<typeof ScrollArea>) => (
+  <ScrollArea data-column {...props} />
+);
 
 const CHALLENGE_COLOURS = ["White", "Green", "Blue", "Red", "Gold", "Rainbow"] as const;
 
@@ -198,15 +229,15 @@ export function avatarUrl(name: string) {
 export function RoleTags({ roles }: { roles?: Role[] }) {
   if (!roles?.length) return null;
   return (
-    <span className="role-tags">
+    <span className="inline-flex flex-wrap gap-1">
       {ROLES.filter((role) => roles.includes(role)).map((role) => (
-        <span
+        <Plate
           key={role}
-          className="role-tag"
-          style={{ "--role": ROLE_TAGS[role].colour } as CSSProperties}
+          className="font-semibold text-white text-xs"
+          style={{ "--plate": ROLE_TAGS[role].colour }}
         >
           {ROLE_TAGS[role].label}
-        </span>
+        </Plate>
       ))}
     </span>
   );
@@ -214,10 +245,9 @@ export function RoleTags({ roles }: { roles?: Role[] }) {
 
 export function Avatar({ name, className }: { name: string; className?: string }) {
   return (
-    <img
+    <KitAvatar
       className={className}
       src={avatarUrl(name)}
-      alt=""
       width={128}
       height={128}
       onError={(event) => {
@@ -227,6 +257,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
   );
 }
 
+/** One value on a scale. */
 export function Slider({
   value,
   min,
@@ -234,7 +265,7 @@ export function Slider({
   step,
   label,
   onChange,
-  className = "",
+  className,
 }: {
   value: number;
   min: number;
@@ -245,79 +276,47 @@ export function Slider({
   className?: string;
 }) {
   return (
-    <div
-      className={`slider ${className}`}
-      style={{ "--p": (value - min) / (max - min) } as CSSProperties}
-    >
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        aria-label={label}
-        onChange={(event) => onChange(Number(event.currentTarget.value))}
-      />
-      <span className="slider-fill" aria-hidden="true" />
-      <span className="slider-thumb" aria-hidden="true" />
-    </div>
+    <KitSlider min={min} max={max} step={step} className={className}>
+      <SliderFill to={value} />
+      <SliderThumb aria-label={label} value={value} onValueChange={onChange} />
+    </KitSlider>
   );
 }
 
-export function Loading({ className = "meta" }: { className?: string }) {
+export function Loading({ className }: { className?: string }) {
   const t = useT();
-  return (
-    <p className={className} role="status">
-      {t.player.loading}
-    </p>
-  );
+  return <Spinner className={className}>{t.player.loading}</Spinner>;
 }
 
-export function Switch({
-  checked,
+/** How many a tab or a filter holds, after its name. */
+export const Count = ({ children }: { children: ReactNode }) => (
+  <small className="ms-2 text-sm opacity-60">{children}</small>
+);
+
+/** A Select after its label. */
+export function Select({
   label,
-  onChange,
-}: {
-  checked: boolean;
-  label: string;
-  onChange: (checked: boolean) => void;
-}) {
+  className,
+  ...props
+}: { label: string } & ComponentProps<"select">) {
   return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      className="switch"
-      onClick={() => onChange(!checked)}
-    >
-      <svg className="switch-check" viewBox="0 0 40 27" aria-hidden="true">
-        <path d="M2 11.5 15.5 25 38 2" />
-      </svg>
-      <span className="switch-thumb" aria-hidden="true" />
-    </button>
-  );
-}
-
-export function Select({ label, ...props }: { label: string } & ComponentProps<"select">) {
-  return (
-    <label className="select">
-      <span className="select-label">{label}</span>
-      <select className="select-field" {...props} />
-    </label>
+    <Setting className={className}>
+      <FieldLabel className="text-dim text-sm">{label}</FieldLabel>
+      <KitSelect {...props} />
+    </Setting>
   );
 }
 
 // a Discord user wears Discord's mark, a profile of the site nothing
 export function By({ by }: { by: Author }) {
   return (
-    <span className="road-by">
+    <span className="inline-flex min-w-0 items-center gap-1.5">
       {!by.player && (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="size-4 shrink-0 fill-current">
           <path d={DISCORD_MARK} />
         </svg>
       )}
-      <span>{by.name}</span>
+      <span className="truncate">{by.name}</span>
     </span>
   );
 }
@@ -325,51 +324,38 @@ export function By({ by }: { by: Author }) {
 export function TableHead({ names }: { names: string[] }) {
   return (
     <thead>
-      <tr>
+      <TableRow>
         {names.map((name) => (
-          <th key={name} scope="col">
-            {name}
-          </th>
+          <TableHeader key={name}>{name}</TableHeader>
         ))}
-      </tr>
+      </TableRow>
     </thead>
-  );
-}
-
-export function DialogHead({ id, title, close }: { id: string; title: string; close: string }) {
-  return (
-    <form method="dialog" className="dialog-head">
-      <h2 id={id}>{title}</h2>
-      {/* biome-ignore lint/a11y/useButtonType: the default submit type closes the method="dialog" form. */}
-      <button className="dialog-close" aria-label={close}>
-        ×
-      </button>
-    </form>
   );
 }
 
 export function Share({ path = "" }: { path?: string }) {
   const t = useT();
-  const [copied, setCopied] = useState(0);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(0), COPIED_NOTE);
-    return () => clearTimeout(timer);
-  }, [copied]);
   return (
-    <button
-      type="button"
-      className="btn btn-ghost"
+    <Button
+      look="glass"
       onClick={() =>
         void shareLink(new URL(path, location.href).href).then(
-          (done) => done && setCopied(performance.now()),
+          (done) => done && toast(t.player.linkCopied),
         )
       }
     >
       {t.common.share}
-      <span className="chart-player-copied" role="status">
-        {copied > 0 && <span key={copied}>{t.player.linkCopied}</span>}
-      </span>
-    </button>
+    </Button>
+  );
+}
+
+/** Takes something away. A list has one per row, so it's red only once it's pointed at. */
+export function RemoveButton({ className, ...props }: ComponentProps<"button">) {
+  return (
+    <Button
+      look="glass"
+      {...props}
+      className={cx("hover:plate-in! hover:text-white!", className)}
+    />
   );
 }

@@ -1,8 +1,16 @@
 import { useDebouncedCallback } from "@tanstack/react-pacer/debouncer";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Arrow } from "../components/arrow";
-import { Pager, Place, PlayerTag, Unlisted } from "../components/plays";
-import { Avatar, Group, RoleTags, TableHead } from "../components/primitives";
+import { Cover, cx, Empty, Input, TableCell, TableRow } from "judgeline";
+import {
+  BoardTable,
+  Pager,
+  PLACE_COLORS,
+  Place,
+  PlayerTag,
+  SearchTabs,
+  Unlisted,
+} from "../components/plays";
+import { Avatar, RoleTags, Section } from "../components/primitives";
 import { useFormat, useT } from "../i18n";
 import { getPlayerRanking, playerRankingPath } from "../leaderboard";
 import { useLiveData } from "../live";
@@ -18,6 +26,9 @@ export const Route = createFileRoute("/leaderboard/")({
   loader: ({ deps }) => getPlayerRanking({ data: deps }),
   component: Players,
 });
+
+// the first stands in the middle, a step higher
+const STEPS: Record<number, string> = { 1: "md:order-2", 2: "md:order-1", 3: "md:order-3" };
 
 function Players() {
   const { page, q, points } = Route.useLoaderDeps();
@@ -43,81 +54,86 @@ function Players() {
   const podium = page === 1 && !q ? ranking.players.filter((player) => player.rank <= 3) : [];
   const rest = ranking.players.slice(podium.length);
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.leaderboard.players}</h2>
-        <Group label={t.leaderboard.players}>
-          {[t.leaderboard.vanilla, "Phigros++"].map((label, option) => (
-            <Link
-              key={label}
-              to="."
-              search={(search) => ({
-                ...search,
-                by: option === 1 ? ("points" as const) : undefined,
-                page: undefined,
-              })}
-              className="seg-option"
-              activeOptions={{ exact: true }}
-              aria-current={points === (option === 1) || undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </Group>
-        {/* uncontrolled, the search only changes once its page loaded and would undo what's being typed */}
-        <input
-          className="field search-field"
-          type="search"
-          placeholder={t.leaderboard.searchPlayers}
-          aria-label={t.leaderboard.searchPlayers}
-          defaultValue={q}
-          onChange={(event) => searchFor(event.target.value)}
-        />
-      </div>
+    <Section
+      title={t.leaderboard.players}
+      end={
+        <>
+          <SearchTabs
+            label={t.leaderboard.players}
+            tabs={[t.leaderboard.vanilla, "Phigros++"].map((name, option) => ({
+              name,
+              current: points === (option === 1),
+              search: { by: option === 1 ? "points" : undefined, page: undefined },
+            }))}
+          />
+          {/* uncontrolled, the search only changes once its page loaded and would undo what's being typed */}
+          <Input
+            className="sm:w-64 lg:max-xl:w-full"
+            type="search"
+            placeholder={t.leaderboard.searchPlayers}
+            aria-label={t.leaderboard.searchPlayers}
+            defaultValue={q}
+            onChange={(event) => searchFor(event.target.value)}
+          />
+        </>
+      }
+    >
       {podium.length > 0 && (
-        <ol className="podium">
+        <ol className="mb-5 grid gap-2 px-3 md:grid-cols-[1fr_1.12fr_1fr] md:items-end md:gap-4 md:px-7">
           {podium.map(({ rank, player, unlisted, ...scores }) => (
-            <li key={player.id} className={`place-${rank}`}>
-              <Link to="/players/$id" params={{ id: player.id }} className="podium-card arrow-link">
-                <span className="podium-place">
-                  <b>{rank}</b>
+            <li key={player.id} className={cx(STEPS[rank], PLACE_COLORS[rank])}>
+              <Link
+                to="/players/$id"
+                params={{ id: player.id }}
+                className="group plate plate-fill flex items-center gap-3 px-4 py-2.5 before:border-current before:border-t-3 hover:plate-line md:grid md:justify-items-center md:gap-1.5 md:px-5 md:pt-14 md:pb-5 md:text-center"
+              >
+                <b className="min-w-5 font-semibold text-3xl leading-none md:absolute md:start-10 md:top-4 md:text-4xl">
+                  {rank}
+                </b>
+                <Cover
+                  className={cx(
+                    "h-11 w-14 md:mb-1.5",
+                    rank === 1 ? "md:h-28 md:w-34" : "md:h-21 md:w-26",
+                  )}
+                >
+                  <Avatar name={player.avatar} />
+                </Cover>
+                <span className="grid min-w-0 flex-1 justify-items-start gap-0.5 text-white md:w-full md:justify-items-center md:gap-1">
+                  <span className="max-w-full truncate text-lg group-hover:text-glow md:text-xl">
+                    {player.name}
+                    <span className="text-dim max-xl:block max-xl:text-sm max-xl:leading-tight">
+                      #{tagNumber(player.number)}
+                    </span>
+                  </span>
+                  <RoleTags roles={player.roles} />
+                  {unlisted && <Unlisted />}
                 </span>
-                <Avatar name={player.avatar} className="podium-avatar" />
-                <span className="podium-name">
-                  {player.name}
-                  <span className="meta">#{tagNumber(player.number)}</span>
+                <span className="text-2xl text-white leading-tight md:text-4xl">
+                  {score(scores)}
                 </span>
-                <RoleTags roles={player.roles} />
-                {unlisted && <Unlisted />}
-                <span className="podium-rks">{score(scores)}</span>
-                <Arrow />
               </Link>
             </li>
           ))}
         </ol>
       )}
       {rest.length > 0 && (
-        <div className="chart-stats-scroll">
-          <table className="song-diff-table">
-            <TableHead names={["#", t.song.player, points ? t.leaderboard.points : "RKS"]} />
-            <tbody>
-              {rest.map((player) => (
-                <tr key={player.player.id}>
-                  <Place rank={player.rank} />
-                  <td>
-                    <PlayerTag player={player.player}>{player.unlisted && <Unlisted />}</PlayerTag>
-                  </td>
-                  <td className="num">{score(player)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <BoardTable
+          names={["#", t.song.player, points ? t.leaderboard.points : "RKS"]}
+          className="[&_th:first-child]:w-16 max-sm:[&_th:first-child]:w-12"
+        >
+          {rest.map((player) => (
+            <TableRow key={player.player.id} className="animate-slide-in stagger">
+              <Place rank={player.rank} />
+              <TableCell>
+                <PlayerTag player={player.player}>{player.unlisted && <Unlisted />}</PlayerTag>
+              </TableCell>
+              <TableCell className="text-lg">{score(player)}</TableCell>
+            </TableRow>
+          ))}
+        </BoardTable>
       )}
-      {!ranking.count && (
-        <p className="meta">{q ? t.leaderboard.noPlayers : t.leaderboard.noRanked}</p>
-      )}
+      {!ranking.count && <Empty>{q ? t.leaderboard.noPlayers : t.leaderboard.noRanked}</Empty>}
       <Pager page={page} pages={Math.ceil(ranking.count / PLAYS_PAGE)} />
-    </section>
+    </Section>
   );
 }

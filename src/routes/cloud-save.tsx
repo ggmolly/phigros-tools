@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Arrow } from "../components/arrow";
+import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "../components/chrome";
 import { OtherDevice } from "../components/onboarding";
-import { Outcome } from "../components/question";
+import { Section } from "../components/primitives";
+import { Go, Outcome } from "../components/question";
 import { Rich, useT } from "../i18n";
 import { headT, pageHead } from "../seo";
 
@@ -19,71 +19,61 @@ export const Route = createFileRoute("/cloud-save")({
   component: CloudSavePage,
 });
 
+const TEXT = "max-w-3xl text-dim";
+
 // the save step of /phigrospp written out for every case, for players searching why Sync stopped
 function CloudSavePage() {
   const t = useT();
   const s = t.start;
   const c = t.cloudSave;
-  const install = (
-    <Link to="/phigrospp" className="btn start-go">
-      {s.install} <Arrow />
-    </Link>
-  );
+  const install = <Go to="/phigrospp">{s.install}</Go>;
   return (
-    <Page className="ppp-page">
-      <section className="panel start">
-        <h1 className="panel-title">{c.title}</h1>
-        <div className="start-question">
-          <p className="meta">
-            <Rich text={c.lost} />
-          </p>
-          <p className="meta">{c.kept}</p>
+    <Page className="flex flex-col gap-4.5">
+      <Section level={1} title={c.title}>
+        <p className={TEXT}>
+          <Rich text={c.lost} />
+        </p>
+        <p className={`mt-2.5 ${TEXT}`}>{c.kept}</p>
+        <div className="mt-4 flex justify-end">
+          <Go to="/phigrospp" search={{ step: "save" }}>
+            {s.cta}
+          </Go>
         </div>
-        <div className="start-next">
-          <span />
-          <Link to="/phigrospp" search={{ step: "save" }} className="btn start-go">
-            {s.cta} <Arrow />
-          </Link>
-        </div>
-      </section>
-      <section className="panel start">
+      </Section>
+      <Section>
         <Outcome
           title={s.taptapTitle}
           steps={[s.taptap1, s.taptap2, s.root3, s.root4]}
           note={s.fallback}
           next={install}
         >
-          <p className="meta">{s.taptapText}</p>
+          <p>{s.taptapText}</p>
         </Outcome>
-      </section>
-      <section className="panel start">
+      </Section>
+      <Section>
         <Outcome
           title={c.rooted}
           steps={[s.root1, s.root2, s.root3, s.root4]}
           note={s.fallback}
           next={install}
         >
-          <p className="meta">{s.rootText}</p>
+          <p>{s.rootText}</p>
         </Outcome>
-      </section>
-      <section className="panel start">
+      </Section>
+      <Section>
         <Outcome
           title={s.rebuildTitle}
           steps={[s.rebuild1, s.rebuild2, s.rebuild3]}
           note={s.declared}
-          next={
-            <Link to="/rebuild" className="btn start-go">
-              {s.rebuild} <Arrow />
-            </Link>
-          }
+          next={<Go to="/rebuild">{s.rebuild}</Go>}
         >
           {(["android", "gone"] as const).map((device) => (
-            <p key={device} className="meta">
-              <strong>{s[device]}.</strong> {s[`${device}Text`]}
+            <p key={device}>
+              <strong className="font-medium">{s[device]}.</strong> {s[`${device}Text`]}
             </p>
           ))}
         </Outcome>
-      </section>
+      </Section>
       <OtherDevice />
     </Page>
   );

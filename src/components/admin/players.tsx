@@ -1,19 +1,21 @@
+import { Input } from "judgeline";
 import { useState } from "react";
 import type { Asked } from "../../admin";
 import { topics } from "../../topics";
 import { Columns, Steps, Trend } from "../plots";
-import { RoleTags } from "../primitives";
+import { Note, RoleTags, Section } from "../primitives";
 import {
   ago,
+  Beside,
   Chip,
   Choice,
   chartName,
   DAYS,
   dated,
   Failed,
+  Filters,
   halves,
   Listing,
-  Panel,
   Player,
   route,
   Table,
@@ -64,9 +66,9 @@ export function PlayersTab() {
   );
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={DAYS} chosen={days} name="days" label="Days" />
-      </div>
+      </Filters>
       <Tiles>
         <Tile
           label="Registered"
@@ -88,15 +90,15 @@ export function PlayersTab() {
         <Tile label="Devices signed in" value={totals.devices} />
         <Tile label="Friendships" value={totals.friendships} />
       </Tiles>
-      <div className="admin-cols">
-        <Panel title="Registered Players">
+      <Beside>
+        <Section title="Registered Players">
           <Trend
             series={[{ name: "registered", values: registered }]}
             at={(index) => dated(shown[index]!.day)}
             label={`Registered players over ${days} days`}
           />
-        </Panel>
-        <Panel title="Players a Day">
+        </Section>
+        <Section title="Players a Day">
           <Trend
             series={[
               { name: "Played", values: active.trend },
@@ -105,10 +107,10 @@ export function PlayersTab() {
             at={(index) => dated(shown[index]!.day)}
             label={`Players who played and profiles made a day over ${days} days`}
           />
-        </Panel>
-      </div>
-      <div className="admin-cols">
-        <Panel title="After Making a Profile">
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="After Making a Profile">
           <Steps
             unit={`profiles made in ${days} days`}
             steps={[
@@ -119,56 +121,59 @@ export function PlayersTab() {
               { name: "Played on another day", value: after.again },
             ]}
           />
-          <p className="meta">
+          <Note className="mt-3.5">
             {after.kept} of the {after.old} made a week ago or more still played a week after they
             were made.
-          </p>
-        </Panel>
-        <Panel title="Players by RKS">
+          </Note>
+        </Section>
+        <Section title="Players by RKS">
           <Columns
             series={[
               { name: "Seen this week", values: bins.map((bin) => bin.recent) },
               {
                 name: "Not seen this week",
                 values: bins.map((bin) => bin.rest),
-                ink: "rgb(255 255 255 / 0.28)",
+                ink: "plate-line",
               },
             ]}
             at={(index) => `RKS ${bins[index]!.rks.toFixed(1)}`}
             label="How many players have each half of an RKS"
           />
           {marks.marks && (
-            <Tiles>
-              <Tile label="Half are under" value={marks.marks[0]!.toFixed(2)} />
-              <Tile label="A tenth are over" value={marks.marks[1]!.toFixed(2)} />
-              <Tile label="One in 100 is over" value={marks.marks[2]!.toFixed(2)} />
-              <Tile label="Highest" value={marks.top!.toFixed(2)} />
-            </Tiles>
+            <div className="mt-4">
+              <Tiles>
+                <Tile label="Half are under" value={marks.marks[0]!.toFixed(2)} />
+                <Tile label="A tenth are over" value={marks.marks[1]!.toFixed(2)} />
+                <Tile label="One in 100 is over" value={marks.marks[2]!.toFixed(2)} />
+                <Tile label="Highest" value={marks.top!.toFixed(2)} />
+              </Tiles>
+            </div>
           )}
-        </Panel>
-      </div>
-      <Panel
+        </Section>
+      </Beside>
+      <Section
         title="Players"
-        side={
+        note={
           <>
-            <span className="panel-count">
-              {data.list.filter((player) => player.online).length} online
-              {totals.unlisted > 0 && `, ${totals.unlisted} unlisted`}
-              {totals.shadowed > 0 && `, ${totals.shadowed} shadow banned`}
-              {totals.banned > 0 && `, ${totals.banned} banned`}
-              {totals.asked > 0 && `, ${totals.asked} friend requests waiting`}
-            </span>
-            <input
-              className="field admin-narrow"
-              value={typed}
-              onChange={(event) => setTyped(event.target.value)}
-              aria-label="Only the players whose name or id has this"
-              placeholder="Name or id"
-            />
+            {data.list.filter((player) => player.online).length} online
+            {totals.unlisted > 0 && `, ${totals.unlisted} unlisted`}
+            {totals.shadowed > 0 && `, ${totals.shadowed} shadow banned`}
+            {totals.banned > 0 && `, ${totals.banned} banned`}
+            {totals.asked > 0 && `, ${totals.asked} friend requests waiting`}
           </>
+        }
+        end={
+          <Input
+            className="w-48 max-sm:w-full"
+            value={typed}
+            onChange={(event) => setTyped(event.target.value)}
+            aria-label="Only the players whose name or id has this"
+            placeholder="Name or id"
+          />
         }
       >
         <Table
+          label="Players"
           rows={listed}
           empty="No player has this in their name or id."
           columns={[
@@ -212,7 +217,7 @@ export function PlayersTab() {
             { name: "Replays", of: (player) => player.replays },
           ]}
         />
-      </Panel>
+      </Section>
     </>
   );
 }

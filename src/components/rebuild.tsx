@@ -1,20 +1,48 @@
-import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import {
+  Accordion,
+  Alert,
+  ArrowRight,
+  Button,
+  Checkbox,
+  Cover,
+  Field,
+  FieldHint,
+  FieldLabel,
+  Input,
+  InputNumber,
+  ListItem,
+  Panel,
+  PanelBody,
+  PanelFold,
+  PanelToggle,
+  Select,
+  Setting,
+  Stat,
+  StatLabel,
+  Stats,
+  StatValue,
+  Switch,
+  ToggleButton,
+} from "judgeline";
+import { type ReactNode, useEffect, useState } from "react";
 import { type CatalogSong, catalogSong, catalogSongs, searchFold } from "../catalog";
 import { blankDocument, parseJsonDocument, type SaveDocumentV1 } from "../document";
 import { onGame } from "../game";
-import { Rich, useFormat, useT } from "../i18n";
+import { Rich, useFormat, useLocale, useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import { calculateRanking, chartRks } from "../metrics";
 import { blankSong, LEVELS, type LevelRecord, mergeSongs, type SongRecord } from "../modules";
 import { useSave } from "../save-context";
 import { hasKey, KEYS, lockedChapters, setKey, unlock } from "../unlocks";
-import { Arrow } from "./arrow";
 import { Bring } from "./bring";
-import { avatarUrl, Difficulty, DifficultyFilter, Select, Stat, Switch } from "./primitives";
+import { PageHead } from "./chrome";
+import { ToButton } from "./links";
+import { Avatar, Difficulty, DifficultyFilter, Note, Section } from "./primitives";
 
 const DRAFT = "rebuild";
 const PAGE = 40;
+const INVALID = "user-invalid:border-red! user-invalid:ring-red!";
+const ACTIONS = "flex flex-wrap items-center gap-x-5 gap-y-3 px-1";
 const COLOURS = ["white", "green", "blue", "red", "gold", "rainbow"] as const;
 
 interface Chart {
@@ -70,17 +98,17 @@ function ChartRow({
     onChange(value);
   }
   return (
-    <li className="rebuild-row">
-      <span className="rebuild-song">
-        {chart.song.title}
-        <span className="meta small">{chart.song.artist}</span>
+    <ListItem className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto_2.75rem] items-center gap-x-2 gap-y-2 px-3 py-2 md:gap-x-3 md:grid-cols-[minmax(0,1fr)_6.5rem_7.5rem_6.5rem_auto_3rem] md:px-4 md:py-1.5">
+      <span className="col-span-2 min-w-0 md:col-span-1">
+        <span className="block truncate">{chart.song.title}</span>
+        <span className="block truncate text-dim text-sm">{chart.song.artist}</span>
       </span>
-      <span className="rebuild-level">
+      <span className="col-span-2 flex items-center gap-2 justify-self-end md:col-span-1 md:justify-self-start">
         <Difficulty level={LEVELS[chart.level]!} />
-        <span className="meta num">{chart.constant.toFixed(1)}</span>
+        <span className="text-dim">{chart.constant.toFixed(1)}</span>
       </span>
-      <input
-        className="field num"
+      <Input
+        className={`px-2.5 ${INVALID}`}
         inputMode="numeric"
         pattern="\d{1,7}"
         maxLength={7}
@@ -89,8 +117,8 @@ function ChartRow({
         defaultValue={record?.score}
         onBlur={(e) => commit(e.currentTarget.parentElement!)}
       />
-      <input
-        className="field num"
+      <Input
+        className={`px-2.5 ${INVALID}`}
         inputMode="decimal"
         pattern="\d{1,3}([.,]\d{1,4})?"
         maxLength={8}
@@ -100,20 +128,19 @@ function ChartRow({
         required={!!record}
         onBlur={(e) => commit(e.currentTarget.parentElement!)}
       />
-      <button
-        type="button"
-        className="seg-option"
-        aria-pressed={fc}
+      <ToggleButton
+        className="mx-1 min-h-10 min-w-14 text-white disabled:opacity-40"
+        pressed={fc}
         aria-label={r.fcOf(name)}
         disabled={!record}
         onClick={(e) => commit(e.currentTarget.parentElement!, !fc)}
       >
         FC
-      </button>
-      <span className="meta num">
+      </ToggleButton>
+      <span className="text-end text-dim">
         {record ? chartRks(record.accuracy, chart.constant).toFixed(2) : ""}
       </span>
-    </li>
+    </ListItem>
   );
 }
 
@@ -132,36 +159,55 @@ function Keys({
   const names = Object.keys(KEYS[kind]!);
   const picked = names.filter((name) => hasKey(draft.gameKey, kind, name));
   return (
-    <details className="rebuild-keys" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary>
-        {r.kinds[kind]}
-        <span className="meta num">{r.picked(picked.length, names.length)}</span>
-      </summary>
-      <div className="rebuild-actions">
-        <button type="button" className="btn btn-ghost" onClick={() => onChange(names, true)}>
-          {r.all}
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => onChange(names, false)}>
-          {r.clear}
-        </button>
-      </div>
-      {open && kind !== 1 && (
-        <ul className="rebuild-key-list">
-          {names.map((name) => (
-            <li key={name}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={picked.includes(name)}
-                  onChange={(e) => onChange([name], e.currentTarget.checked)}
-                />
-                {name}
-              </label>
-            </li>
-          ))}
-        </ul>
-      )}
-    </details>
+    <Panel>
+      <PanelFold onToggle={(e) => setOpen(e.currentTarget.open)}>
+        <PanelToggle>
+          {r.kinds[kind]}
+          <span className="ms-auto text-base text-dim">
+            {r.picked(picked.length, names.length)}
+          </span>
+        </PanelToggle>
+        <PanelBody>
+          <div className={ACTIONS}>
+            <Button look="glass" onClick={() => onChange(names, true)}>
+              {r.all}
+            </Button>
+            <Button look="glass" onClick={() => onChange(names, false)}>
+              {r.clear}
+            </Button>
+          </div>
+          {open && kind !== 1 && (
+            <ul className="mt-4 grid grid-cols-[repeat(auto-fill,minmax(min(15rem,100%),1fr))] gap-x-4">
+              {names.map((name) => (
+                <li key={name}>
+                  <Checkbox
+                    className="min-h-9 text-base wrap-anywhere"
+                    checked={picked.includes(name)}
+                    onChange={(e) => onChange([name], e.currentTarget.checked)}
+                  >
+                    {name}
+                  </Checkbox>
+                </li>
+              ))}
+            </ul>
+          )}
+        </PanelBody>
+      </PanelFold>
+    </Panel>
+  );
+}
+
+const WARNING = "bg-black/45 px-4 py-2";
+
+function Total({ label, value, of }: { label: string; value: ReactNode; of?: number }) {
+  return (
+    <Stat className="min-w-0 px-2">
+      <StatLabel>{label}</StatLabel>
+      <StatValue className="text-2xl sm:text-3xl">
+        {value}
+        {of && <span className="text-dim text-sm">/{of}</span>}
+      </StatValue>
+    </Stat>
   );
 }
 
@@ -169,6 +215,7 @@ export function Rebuild() {
   const { credential: profile, home, storageReady, publish, openSignIn } = useSave();
   const t = useT();
   const format = useFormat();
+  const locale = useLocale();
   const r = t.rebuild;
   const [draft, setDraft] = useState(blankDocument);
   // row fields read the draft only when mounted, so a draft loaded from elsewhere remounts them
@@ -270,12 +317,11 @@ export function Rebuild() {
   const sent = profile && !phrase;
   if (done)
     return (
-      <section className="panel" role="status">
-        <h1 className="panel-title">{sent ? r.sent : r.done}</h1>
+      <Section level={1} title={sent ? r.sent : r.done} role="status">
         {sent ? (
-          <p className="meta">{r.sentText}</p>
+          <p className="text-dim">{r.sentText}</p>
         ) : (
-          <ol className="guide-steps">
+          <ol className="grid list-decimal gap-2.5 ps-6">
             {[r.done1, r.done2, r.done3].map((step) => (
               <li key={step}>
                 <Rich text={step} />
@@ -283,42 +329,39 @@ export function Rebuild() {
             ))}
           </ol>
         )}
-        <div className="rebuild-actions">
-          <Link to="/" className="btn">
-            {r.open} <Arrow />
-          </Link>
+        <div className={`mt-5 ${ACTIONS}`}>
+          <ToButton to="/">
+            {r.open} <ArrowRight className="size-5" />
+          </ToButton>
           {!sent && (
-            <Link to="/phigrospp" className="btn btn-ghost">
+            <ToButton to="/phigrospp" look="glass">
               {t.ppp.get}
-            </Link>
+            </ToButton>
           )}
         </div>
-      </section>
+      </Section>
     );
   return (
     <>
-      <section className="panel">
-        <h1 className="panel-title">{r.title}</h1>
-        <p className="meta rebuild-lead">{r.description}</p>
-        {profile && <p className="warning">{r.editing}</p>}
-      </section>
+      <PageHead title={r.title} intro={r.description} />
+      {profile && <Alert className={WARNING}>{r.editing}</Alert>}
       <Bring
         onScores={bring}
         // a save this site reads only in part gives its scores alone
         onSave={(save) => bring(save.songs, save.warnings ? undefined : save)}
       />
-      <section className="panel rebuild-records">
-        <div className="rebuild-stats">
-          <Stat label="RKS" value={ranking.rankingScore.toFixed(2)} />
-          <Stat label={r.charts} value={ranking.charts.length} />
-          <Stat label={r.best} value={ranking.best.length} total={27} />
-          <Stat label={r.phi} value={ranking.phi.length} total={3} />
-        </div>
-        <h2 className="panel-title">{r.records}</h2>
-        <search className="filters">
-          <input
+      <Section title={r.records}>
+        {/* the RKS stays in sight while scores are typed, to compare with the game's */}
+        <Stats className="sticky top-0 z-2 -mx-4 mb-4 flex-nowrap bg-[#150f17] px-6 py-2 sm:-mx-7 sm:px-9 md:top-(--topbar)">
+          <Total label="RKS" value={ranking.rankingScore.toFixed(2)} />
+          <Total label={r.charts} value={ranking.charts.length} />
+          <Total label={r.best} value={ranking.best.length} of={27} />
+          <Total label={r.phi} value={ranking.phi.length} of={3} />
+        </Stats>
+        <search className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Input
             type="search"
-            className="field search-field"
+            className="sm:w-72"
             placeholder={t.charts.searchLabel}
             aria-label={t.charts.searchLabel}
             value={query}
@@ -328,13 +371,13 @@ export function Rebuild() {
             }}
           />
           <DifficultyFilter value={level} onChange={setLevel} />
-          <span className="switch-field">
-            {r.typed}
-            <Switch checked={typedOnly} label={r.typed} onChange={setTypedOnly} />
-          </span>
+          <Setting>
+            <FieldLabel className="text-base">{r.typed}</FieldLabel>
+            <Switch checked={typedOnly} onChange={(e) => setTypedOnly(e.currentTarget.checked)} />
+          </Setting>
         </search>
         {charts.length ? (
-          <ul className="rebuild-rows">
+          <ul className="grid gap-1.5">
             {charts.slice(0, shown).map((chart) => {
               const song = songs.get(chart.song.id);
               return (
@@ -349,173 +392,183 @@ export function Rebuild() {
             })}
           </ul>
         ) : (
-          <p className="meta">{t.charts.empty}</p>
+          <p className="text-dim">{t.charts.empty}</p>
         )}
         {charts.length > shown && (
-          <button type="button" className="btn btn-ghost" onClick={() => setShown(shown + PAGE)}>
+          <Button look="glass" className="mx-1 mt-4" onClick={() => setShown(shown + PAGE)}>
             {r.more(Math.min(PAGE, charts.length - shown))}
-          </button>
+          </Button>
         )}
-      </section>
-      <section className="panel">
-        <h2 className="panel-title">{r.profile}</h2>
-        <div className="rebuild-profile">
-          <img src={avatarUrl(userProfile.avatar)} alt="" width="64" height="64" />
-          <Select
-            label={r.avatar}
-            value={userProfile.avatar}
-            onChange={(e) => setProfile({ avatar: e.currentTarget.value })}
-          >
-            <option value="">{r.none}</option>
-            {Object.keys(KEYS[3]!).map((name) => (
-              <option key={name}>{name}</option>
-            ))}
-          </Select>
-          <Select
-            label={r.background}
-            value={userProfile.background}
-            onChange={(e) => setProfile({ background: e.currentTarget.value })}
-          >
-            <option value="">{r.none}</option>
-            {/* a save names its background by the song's id */}
-            {catalogSongs.map((song) => (
-              <option key={song.id} value={`${song.id}.0`}>
-                {song.title}
-              </option>
-            ))}
-            {userProfile.background &&
-              !catalogSongs.some((song) => `${song.id}.0` === userProfile.background) && (
-                <option>{userProfile.background}</option>
-              )}
-          </Select>
-          <Select
-            label={r.challenge}
-            value={rank ? Math.floor(rank / 100) : ""}
-            onChange={(e) =>
-              setRank(
-                e.currentTarget.value ? Number(e.currentTarget.value) * 100 + (rank % 100 || 3) : 0,
-              )
-            }
-          >
-            <option value="">{r.challengeNone}</option>
-            {COLOURS.map((colour, index) => (
-              <option key={colour} value={index}>
-                {t.common.challenge[colour]}
-              </option>
-            ))}
-          </Select>
+      </Section>
+      <Section title={r.profile}>
+        <div className="grid max-w-3xl gap-3">
+          <Field>
+            <FieldLabel>{r.avatar}</FieldLabel>
+            <div className="flex items-center gap-4 ps-2">
+              <Cover className="h-16 w-18">
+                <Avatar key={userProfile.avatar} name={userProfile.avatar} />
+              </Cover>
+              <Select
+                className="min-w-0 flex-1"
+                value={userProfile.avatar}
+                onChange={(e) => setProfile({ avatar: e.currentTarget.value })}
+              >
+                <option value="">{r.none}</option>
+                {Object.keys(KEYS[3]!).map((name) => (
+                  <option key={name}>{name}</option>
+                ))}
+              </Select>
+            </div>
+          </Field>
+          <Field>
+            <FieldLabel>{r.background}</FieldLabel>
+            <Select
+              value={userProfile.background}
+              onChange={(e) => setProfile({ background: e.currentTarget.value })}
+            >
+              <option value="">{r.none}</option>
+              {/* a save names its background by the song's id */}
+              {catalogSongs.map((song) => (
+                <option key={song.id} value={`${song.id}.0`}>
+                  {song.title}
+                </option>
+              ))}
+              {userProfile.background &&
+                !catalogSongs.some((song) => `${song.id}.0` === userProfile.background) && (
+                  <option>{userProfile.background}</option>
+                )}
+            </Select>
+          </Field>
+          <Field>
+            <FieldLabel>{r.challenge}</FieldLabel>
+            <Select
+              value={rank ? Math.floor(rank / 100) : ""}
+              onChange={(e) =>
+                setRank(
+                  e.currentTarget.value
+                    ? Number(e.currentTarget.value) * 100 + (rank % 100 || 3)
+                    : 0,
+                )
+              }
+            >
+              <option value="">{r.challengeNone}</option>
+              {COLOURS.map((colour, index) => (
+                <option key={colour} value={index}>
+                  {t.common.challenge[colour]}
+                </option>
+              ))}
+            </Select>
+          </Field>
           {rank > 0 && (
-            <label className="select">
-              <span className="select-label">{r.level}</span>
-              <input
-                key={version}
-                className="field num rebuild-level-field"
-                inputMode="numeric"
-                pattern="\d{1,2}"
-                maxLength={2}
-                defaultValue={rank % 100}
-                onBlur={(e) =>
-                  setRank(
-                    Math.floor(rank / 100) * 100 +
-                      Math.max(1, Number.parseInt(e.currentTarget.value, 10) || 1),
-                  )
-                }
+            <Field>
+              <FieldLabel>{r.level}</FieldLabel>
+              <InputNumber
+                className="text-start"
+                value={rank % 100}
+                onValueChange={(value = 1) => setRank(Math.floor(rank / 100) * 100 + value)}
+                min={1}
+                max={99}
+                locale={locale}
               />
-            </label>
+            </Field>
           )}
-          <label className="select rebuild-intro">
-            <span className="select-label">{r.intro}</span>
-            <input
+          <Field>
+            <FieldLabel>{r.intro}</FieldLabel>
+            <Input
               key={version}
-              className="field"
               maxLength={100}
               defaultValue={userProfile.intro}
               onBlur={(e) => setProfile({ intro: e.currentTarget.value })}
             />
-          </label>
+          </Field>
         </div>
-      </section>
-      <section className="panel">
-        <h2 className="panel-title">{r.unlocks}</h2>
-        <p className="meta rebuild-lead">{r.unlocksText}</p>
-        {r.kinds.map((kind, index) => (
-          <Keys
-            key={kind}
-            kind={index}
-            draft={draft}
-            onChange={(names, on) => setKeys(index, names, on)}
-          />
-        ))}
-      </section>
-      <form
-        className="panel rebuild-finish"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void submit(e.currentTarget);
-        }}
-      >
-        <h2 className="panel-title">{profile ? r.send : r.finish}</h2>
-        {!profile && !phrase && (
-          <>
-            <p className="warning">{r.existing}</p>
-            <button type="button" className="btn" onClick={() => openSignIn.current?.()}>
-              {t.ppp.signIn} <Arrow />
-            </button>
-          </>
-        )}
-        {!profile && (
-          <label className="select">
-            <span className="select-label">{r.name}</span>
-            <input
-              name="name"
-              className="field"
-              required
-              maxLength={32}
-              autoComplete="nickname"
-              aria-describedby="rebuild-name-help"
-              readOnly={!!phrase}
+      </Section>
+      <Section title={r.unlocks}>
+        <p className="mb-4 max-w-3xl text-dim">{r.unlocksText}</p>
+        <Accordion>
+          {r.kinds.map((kind, index) => (
+            <Keys
+              key={kind}
+              kind={index}
+              draft={draft}
+              onChange={(names, on) => setKeys(index, names, on)}
             />
-            <span id="rebuild-name-help" className="meta small">
-              {r.nameHelp}
-            </span>
-          </label>
-        )}
-        {phrase && (
-          <div className="rebuild-phrase">
-            <h3>{r.words}</h3>
-            <p className="meta">{r.wordsText}</p>
-            <ol className="ppp-words">
-              {phrase.words.map((word, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a phrase's words never move, and may repeat
-                <li key={index}>{word}</li>
-              ))}
-            </ol>
-          </div>
-        )}
-        {lockedChapters(draft.songs).map(({ song, gate, score, have }) => (
-          <p key={song} className="warning">
-            {typeof gate === "number"
-              ? r.lockedLegacy(catalogSong(song)!.chapter, gate, have, format.number(score))
-              : r.locked(
-                  catalogSong(song)!.chapter,
-                  catalogSong(gate)!.title,
-                  format.number(score),
-                )}
+          ))}
+        </Accordion>
+      </Section>
+      <Section title={profile ? r.send : r.finish}>
+        <form
+          className="grid justify-items-start gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit(e.currentTarget);
+          }}
+        >
+          {!profile && !phrase && (
+            <>
+              <Alert className={WARNING}>{r.existing}</Alert>
+              <Button className="mx-1" onClick={() => openSignIn.current?.()}>
+                {t.ppp.signIn} <ArrowRight className="size-5" />
+              </Button>
+            </>
+          )}
+          {!profile && (
+            <Field className="w-full max-w-3xl">
+              <FieldLabel>{r.name}</FieldLabel>
+              <Input
+                name="name"
+                className={INVALID}
+                required
+                maxLength={32}
+                autoComplete="nickname"
+                readOnly={!!phrase}
+              />
+              <FieldHint>{r.nameHelp}</FieldHint>
+            </Field>
+          )}
+          {phrase && (
+            <div className="w-full max-w-3xl">
+              <h3 className="text-xl">{r.words}</h3>
+              <p className="mt-1 text-dim">{r.wordsText}</p>
+              <ol className="mt-3.5 grid grid-cols-2 gap-2 px-1 sm:grid-cols-4">
+                {phrase.words.map((word, index) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a phrase's words never move, and may repeat
+                  <li key={index} className="plate plate-fill px-4 py-1">
+                    <span aria-hidden="true" className="me-2 select-none text-dim text-xs">
+                      {index + 1}
+                    </span>
+                    {word}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          {lockedChapters(draft.songs).map(({ song, gate, score, have }) => (
+            <Alert key={song} className={WARNING}>
+              {typeof gate === "number"
+                ? r.lockedLegacy(catalogSong(song)!.chapter, gate, have, format.number(score))
+                : r.locked(
+                    catalogSong(song)!.chapter,
+                    catalogSong(gate)!.title,
+                    format.number(score),
+                  )}
+            </Alert>
+          ))}
+          <Note>{t.start.declared}</Note>
+          <p role="status" className="text-red" hidden={!error}>
+            {error}
           </p>
-        ))}
-        <p className="meta">{t.start.declared}</p>
-        <p role="status" className="negative" hidden={!error}>
-          {error}
-        </p>
-        <div className="rebuild-actions">
-          <button type="submit" className="btn" disabled={busy}>
-            {busy ? r.working : profile ? r.send : phrase ? r.saved : r.create} <Arrow />
-          </button>
-          <button type="button" className="text-link" onClick={reset}>
-            {r.reset}
-          </button>
-        </div>
-      </form>
+          <div className={ACTIONS}>
+            <Button type="submit" disabled={busy}>
+              {busy ? r.working : profile ? r.send : phrase ? r.saved : r.create}{" "}
+              <ArrowRight className="size-5" />
+            </Button>
+            <Button look="glass" onClick={reset}>
+              {r.reset}
+            </Button>
+          </div>
+        </form>
+      </Section>
     </>
   );
 }

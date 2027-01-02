@@ -1,3 +1,4 @@
+import { Button, Cross, cx, Segments } from "judgeline";
 import { useState } from "react";
 import {
   addBpm,
@@ -11,12 +12,14 @@ import {
   tapBpm,
   tickOf,
 } from "../../coo";
-import { Group } from "../primitives";
+import { Note } from "../primitives";
 import { useEditor, useEditorT, useFrame } from "./context";
+import { ICON, Press, ROW, SMALL } from "./controls";
 import { Field, numeric } from "./inspector";
 
 const NUDGES = [-5, -1, 1, 5];
 const KEEPS: Keep[] = ["beat", "time"];
+const PART = "grid justify-items-start gap-2";
 
 /** a tick as bar:beat, both counted from 1 */
 function barBeat(tick: number, bar: number) {
@@ -60,21 +63,20 @@ export function Timing() {
     `${Math.floor(sec / 60)}:${(sec % 60).toFixed(3).padStart(6, "0")}`;
 
   return (
-    <div className="editor-timing">
-      <section>
-        <h3 className="field-label">{t.points}</h3>
-        <ol className="editor-bpms">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,17rem),1fr))] items-start gap-4 px-1">
+      <section className={PART}>
+        <h3>{t.points}</h3>
+        <ol className="grid gap-1">
           {doc.bpm.map((b, i) => (
-            <li key={b.id} className="editor-bpm">
-              <button
-                type="button"
-                className="editor-pick editor-bpm-pick num"
-                aria-pressed={i === at}
+            <li key={b.id} className="flex items-center gap-2">
+              <Press
+                className="min-w-24 shrink-0"
+                pressed={i === at}
                 aria-label={t.goTo}
                 onClick={() => seek(marks[i]!.sec, true)}
               >
                 {stamp(marks[i]!.sec)}
-              </button>
+              </Press>
               <Field
                 bare
                 label={t.bar}
@@ -91,100 +93,81 @@ export function Timing() {
                 value={String(+b.bpm.toFixed(3))}
                 ops={numeric((base, bpm) => (bpm > 0 ? setBpm(base, b.id, bpm, keep) : []))}
               />
-              <button
-                type="button"
-                className="editor-icon"
+              <Press
+                className={ICON}
                 aria-label={t.delete}
                 disabled={i === 0}
                 onClick={() => session.commit(removeBpm(doc, b.id, keep))}
               >
-                ×
-              </button>
+                <Cross className="size-4" />
+              </Press>
             </li>
           ))}
         </ol>
-        <button
-          type="button"
-          className="btn editor-add"
+        <Button
+          className={cx(SMALL, "ms-1")}
           disabled={!free}
           onClick={() => session.commit(addBpm(doc, tickOf(marks, clock.now()), current.bpm, keep))}
         >
           {t.add}
-        </button>
-        <p className="meta">{t.stays}</p>
+        </Button>
+        <Note>{t.stays}</Note>
       </section>
 
-      <section>
-        <h3 className="field-label">{t.keep}</h3>
-        <Group label={t.keep}>
+      <section className={PART}>
+        <h3>{t.keep}</h3>
+        <Segments aria-label={t.keep}>
           {KEEPS.map((k) => (
-            <button
-              key={k}
-              type="button"
-              className="seg-option"
-              aria-pressed={keep === k}
-              onClick={() => setKeep(k)}
-            >
+            <Press key={k} className="px-5" pressed={keep === k} onClick={() => setKeep(k)}>
               {k === "beat" ? t.keepBeat : t.keepTime}
-            </button>
+            </Press>
           ))}
-        </Group>
-        <p className="meta">{keep === "beat" ? t.keepBeatNote : t.keepTimeNote}</p>
+        </Segments>
+        <Note>{keep === "beat" ? t.keepBeatNote : t.keepTimeNote}</Note>
       </section>
 
-      <section>
-        <h3 className="field-label">{t.tap}</h3>
-        <button
-          type="button"
-          className="btn editor-tap"
+      <section className={PART}>
+        <h3>{t.tap}</h3>
+        <Button
+          className="mx-2 min-h-14 min-w-48 text-xl"
           onPointerDown={(event) => tap(event.timeStamp)}
         >
           {t.tap}
-        </button>
-        <p className="meta">{t.tapNote}</p>
+        </Button>
+        <Note>{t.tapNote}</Note>
         {rounded !== undefined && (
-          <div className="editor-tapped">
-            <span className="num">{t.tapBpm(rounded.toFixed(2))}</span>
-            <button
-              type="button"
-              className="btn"
+          <div className={ROW}>
+            <span className="text-2xl">{t.tapBpm(rounded.toFixed(2))}</span>
+            <Button
+              className={SMALL}
               onClick={() => {
                 session.commit(setBpm(doc, current.id, rounded, keep));
                 tap();
               }}
             >
               {t.tapUse}
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => tap()}>
+            </Button>
+            <Button look="glass" className={SMALL} onClick={() => tap()}>
               {t.tapReset}
-            </button>
+            </Button>
           </div>
         )}
       </section>
 
-      <section className="editor-offset">
-        <div className="editor-field">
-          <span className="field-label">{t.offset}</span>
-          <div className="stepper">
-            {NUDGES.slice(0, 2).map((ms) => (
-              <button key={ms} type="button" className="step" onClick={() => nudge(ms)}>
-                {t.nudge(ms)}
-              </button>
-            ))}
-            <Field
-              bare
-              label={t.offset}
-              value={String(+(doc.offset * 1000).toFixed(3))}
-              ops={numeric((base, ms) => setOffset(base, ms / 1000))}
-            />
-            {NUDGES.slice(2).map((ms) => (
-              <button key={ms} type="button" className="step" onClick={() => nudge(ms)}>
-                {t.nudge(ms)}
-              </button>
-            ))}
-          </div>
+      <section className={PART}>
+        <Field
+          label={t.offset}
+          value={String(+(doc.offset * 1000).toFixed(3))}
+          ops={numeric((base, ms) => setOffset(base, ms / 1000))}
+        />
+        <div className={ROW}>
+          {NUDGES.map((ms) => (
+            <Button key={ms} className={SMALL} onClick={() => nudge(ms)}>
+              {t.nudge(ms)}
+            </Button>
+          ))}
         </div>
-        <p className="meta">{t.offsetNote}</p>
+        <Note>{t.offsetNote}</Note>
         <Field
           label={t.barBeats}
           value={String(bar)}

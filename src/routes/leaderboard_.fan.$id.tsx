@@ -1,8 +1,17 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { DocumentLink, Empty } from "judgeline";
 import { customOfChart, customParams } from "../catalog";
-import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
-import { Pager, PlaysFrom, PlaysTable, RankingSearch, ScopeSwitch } from "../components/plays";
+import { ToBack } from "../components/links";
+import {
+  ChartHead,
+  Pager,
+  PlaysFrom,
+  PlaysTable,
+  RankingSearch,
+  ScopeSwitch,
+} from "../components/plays";
+import { Note, Section } from "../components/primitives";
 import {
   FAN_SITES,
   type FanPlays,
@@ -61,47 +70,43 @@ function FanPage() {
   const source = fanSource(chart);
   return (
     <Page>
-      <div className="chart-player-bar">
-        {song ? (
-          <BackLink to="/charts/custom/$chapter/$song" params={customParams(song)}>
-            {song.title}
-          </BackLink>
-        ) : (
-          <BackLink to="/leaderboard" search={{ fan: true }}>
-            {t.tabs.leaderboard}
-          </BackLink>
-        )}
-        <div className="chart-player-heading song-heading">
-          <h1 className="panel-title">
-            <span className="song-link">
-              <img src={fanThumb(chart)} alt="" referrerPolicy="no-referrer" />
-              {chart.title}
-            </span>
-          </h1>
-          <p className="meta">
+      <ChartHead
+        back={
+          song ? (
+            <ToBack to="/charts/custom/$chapter/$song" params={customParams(song)}>
+              {song.title}
+            </ToBack>
+          ) : (
+            <ToBack to="/leaderboard" search={{ fan: true }}>
+              {t.tabs.leaderboard}
+            </ToBack>
+          )
+        }
+        image={fanThumb(chart)}
+        title={chart.title}
+        note={
+          <>
             {chart.composer} · {chart.level} {fanDifficulty(chart.difficulty)} ·{" "}
             {t.leaderboard.worth} {fanWorth(chart.worth)} · {t.player.chartedBy(chart.charter)}
             {!song && source && (
               <>
                 {" · "}
-                <a href={source} className="text-link" rel="noreferrer" target="_blank">
+                <DocumentLink href={source} rel="noreferrer" target="_blank">
                   {t.leaderboard.fanOn(site)}
-                </a>
+                </DocumentLink>
               </>
             )}
-          </p>
-        </div>
-      </div>
-      <section className="panel">
-        <div className="panel-head">
-          <h2 className="panel-title">{t.song.plays}</h2>
-          <ScopeSwitch board={modded ? 2 : 0} boards={[0, 2]} />
-        </div>
-        <PlaysFrom />
+          </>
+        }
+      />
+      <Section title={t.song.plays} end={<ScopeSwitch board={modded ? 2 : 0} boards={[0, 2]} />}>
+        <Note className="mb-3">
+          <PlaysFrom />
+        </Note>
         <PlaysTable plays={plays} />
-        {!count && <p className="meta">{t.song.noPlays}</p>}
+        {!count && <Empty>{t.song.noPlays}</Empty>}
         <Pager page={page} pages={Math.ceil(count / PLAYS_PAGE)} />
-      </section>
+      </Section>
     </Page>
   );
 }

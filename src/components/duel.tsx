@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { Cover, cx, Gallery } from "judgeline";
 import { useEffect, useState } from "react";
 import { catalogSong, constantOf } from "../catalog";
 import { gameFile } from "../game";
 import { useT } from "../i18n";
 import type { PlayerName } from "../plays";
 import { type DuelPlay, type DuelView, type RoomPlayer, rangeText } from "../rooms";
-import { PlayerTag } from "./plays";
-import { Difficulty, score7 } from "./primitives";
+import { Avatar, Difficulty, RoleTags, Section, score7 } from "./primitives";
 
 // the seconds left of a phase, counted from when the room said so
 function Left({ duel }: { duel: DuelView }) {
@@ -22,7 +22,7 @@ function Left({ duel }: { duel: DuelView }) {
   if (duel.left === undefined) return null;
   const seconds = Math.ceil(shown / 1000);
   return (
-    <span className="duel-left">
+    <span className="text-white tabular-nums">
       {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
     </span>
   );
@@ -39,23 +39,27 @@ interface Round {
   now?: boolean;
 }
 
-function Song({ song, level, note }: Round) {
+function Song({ song, level, note, now }: Round) {
   const known = catalogSong(song);
   const constant = known && constantOf(known, level);
   return (
-    <th scope="row">
-      <span className="versus-cover">
-        <img src={gameFile(`/covers/${song}.avif`)} alt="" />
-        <span className="versus-level">
-          <span>
-            <Difficulty level={level} /> {constant?.toFixed(1)}
-          </span>
+    <th scope="row" className="py-2 font-normal">
+      <span className="relative mx-3 block">
+        <Cover className={cx("aspect-3/2 sm:aspect-3/1", now && "ring-2 ring-glow")}>
+          <img src={gameFile(`/covers/${song}.avif`)} alt="" />
+        </Cover>
+        <span className="plate plate-glass absolute -start-2 bottom-0 flex items-center gap-2 pe-3 text-sm">
+          <Difficulty level={level} /> {constant?.toFixed(1)}
         </span>
       </span>
-      <Link to="/charts/$id" params={{ id: song }} className="versus-song">
+      <Link
+        to="/charts/$id"
+        params={{ id: song }}
+        className="wrap-anywhere mt-1 block underline-offset-3 hover:underline max-sm:text-sm"
+      >
         {known?.title ?? song}
       </Link>
-      {note && <span className="meta">{note}</span>}
+      {note && <span className={cx("text-sm", now ? "text-glow" : "text-dim")}>{note}</span>}
     </th>
   );
 }
@@ -63,15 +67,22 @@ function Song({ song, level, note }: Round) {
 function Result({ play, best }: { play?: DuelPlay; best: number }) {
   const t = useT();
   return (
-    <td data-best={best > 0 && play?.accuracy === best}>
+    <td className="py-2">
       {!play ? (
         "-"
       ) : play.zero ? (
-        <span className="meta">{t.rooms.duel.left}</span>
+        <span className="text-dim">{t.rooms.duel.left}</span>
       ) : (
         <>
-          <strong>{percent(play.accuracy)}</strong>
-          <span className="meta">{score7(play.score)}</span>
+          <span
+            className={cx(
+              "block text-xl leading-tight sm:text-3xl",
+              best > 0 && play.accuracy === best && "text-phi",
+            )}
+          >
+            {percent(play.accuracy)}
+          </span>
+          <span className="text-dim max-sm:text-sm">{score7(play.score)}</span>
         </>
       )}
     </td>
@@ -91,14 +102,39 @@ export function Scores({
   winner?: string | null;
 }) {
   const t = useT();
-  const [a, b] = sides.map((player) => (
-    <th key={player.id} scope="col" data-won={player.id === winner}>
-      <PlayerTag player={player} />
-      <span className="versus-total">{percent(totals[player.id] ?? 0)}</span>
-    </th>
-  ));
+  const [a, b] = sides.map((player) => {
+    const won = player.id === winner;
+    return (
+      <th key={player.id} scope="col" className="w-[31%] pb-2 font-normal sm:w-[32%]">
+        <span
+          className={cx(
+            "plate mx-2 grid grid-cols-1 justify-items-center px-2 py-2",
+            won ? "plate-line" : "plate-fill",
+          )}
+        >
+          <Link
+            to="/players/$id"
+            params={{ id: player.id }}
+            className="flex max-w-full items-center gap-x-2.5 hover:text-glow max-sm:flex-col max-sm:text-sm"
+          >
+            <Avatar name={player.avatar} className="size-8" />
+            <span className="max-w-full truncate">{player.name}</span>
+            <span className="contents max-sm:hidden">
+              <RoleTags roles={player.roles} />
+            </span>
+          </Link>
+          <span className={cx("sm:text-xl", won && "text-phi")}>
+            {percent(totals[player.id] ?? 0)}
+          </span>
+        </span>
+      </th>
+    );
+  });
   return (
-    <table className="versus" aria-label={t.rooms.duel.name}>
+    <table
+      className="mx-auto w-full max-w-4xl table-fixed text-center"
+      aria-label={t.rooms.duel.name}
+    >
       <thead>
         <tr>
           {a}
@@ -111,7 +147,7 @@ export function Scores({
           const [left, right] = sides.map(({ id }) => round.plays[id]);
           const best = Math.max(left?.accuracy ?? 0, right?.accuracy ?? 0);
           return (
-            <tr key={`${round.song} ${round.level}`} data-now={round.now}>
+            <tr key={`${round.song} ${round.level}`}>
               <Result play={left} best={best} />
               <Song {...round} />
               <Result play={right} best={best} />
@@ -159,20 +195,14 @@ export function DuelBoard({ duel, seats }: { duel: DuelView; seats: RoomPlayer[]
     return { song, level, now, note, plays: now ? { ...live, ...plays } : plays };
   });
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{d.name}</h2>
-        <span className="panel-count">
-          {rangeText(duel.range)} · {d.songs(duel.songs)}
-        </span>
-      </div>
+    <Section title={d.name} note={`${rangeText(duel.range)} · ${d.songs(duel.songs)}`}>
       {winner && (
-        <p className="duel-winner">
+        <p className="text-2xl">
           {winner === "draw" ? d.draw : d.wins(nameOf(winner))}{" "}
-          {why && <span className="meta">{d.why[why]}</span>}
+          {why && <span className="text-base text-dim">{d.why[why]}</span>}
         </p>
       )}
-      <p className="meta">
+      <p className="mb-4 text-dim">
         {first && `${d.flip(first)} · `}
         {status} <Left duel={duel} />
       </p>
@@ -180,23 +210,35 @@ export function DuelBoard({ duel, seats }: { duel: DuelView; seats: RoomPlayer[]
         <Scores sides={players} totals={duel.totals} rounds={rows} winner={winner} />
       )}
       {tiles.length > 0 && (
-        <ul className="duel-cards">
+        <Gallery className="mt-4 grid-cols-[repeat(auto-fill,minmax(min(11rem,40%),1fr))] gap-x-4 gap-y-3">
           {tiles.map((card) => (
-            <li key={card.entry} className="duel-card" data-state={card.state}>
-              <img src={gameFile(`/covers/${card.song}.thumb.avif`)} alt="" />
-              <strong>{catalogSong(card.song)?.title ?? card.song}</strong>
-              <span className="meta">
+            <li
+              key={card.entry}
+              className={cx(
+                "grid min-w-0 content-start gap-1",
+                card.state === "ban" && "opacity-45",
+              )}
+            >
+              <img
+                src={gameFile(`/covers/${card.song}.thumb.avif`)}
+                alt=""
+                className="aspect-video w-full object-cover"
+              />
+              <strong className="truncate font-medium">
+                {catalogSong(card.song)?.title ?? card.song}
+              </strong>
+              <span className="text-dim">
                 <Difficulty level={card.level} /> {(card.constant / 10).toFixed(1)}
               </span>
               {card.state !== "open" && (
-                <span className="duel-tag">
+                <span className={cx("text-sm", card.state === "decider" && "text-phi")}>
                   {d[card.state]} {nameOf(card.by)} {card.random && `(${d.random})`}
                 </span>
               )}
             </li>
           ))}
-        </ul>
+        </Gallery>
       )}
-    </section>
+    </Section>
   );
 }

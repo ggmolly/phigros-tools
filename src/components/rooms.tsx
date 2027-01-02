@@ -1,13 +1,16 @@
-import { useLayoutEffect, useRef } from "react";
+import { Button, cx, Icon, LongTable, Plate, TableCell, TableHeader, TableRow } from "judgeline";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { catalogSong } from "../catalog";
 import { totalOf } from "../coo";
 import { useFormat, useT } from "../i18n";
 import type { PlayerName } from "../plays";
 import { byRank, type Match, type RoomChart, type RoomView, type Standing } from "../rooms";
+import { PageHead } from "./chrome";
+import { ToBack } from "./links";
 import { Modifiers } from "./modifiers";
 import { ChartName, Watch } from "./player";
 import { Place, PlayerTag, PlayStatusLabel } from "./plays";
-import { DATE_TIME, Difficulty, Rank, Scroll, score7 } from "./primitives";
+import { DATE_TIME, Difficulty, Rank, Scroll, Section, Share, score7 } from "./primitives";
 
 type Chart = { level: string; mods: number };
 
@@ -17,12 +20,53 @@ const LOCK =
 const CROWN =
   "M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294zM5 21h14";
 
-function Icon({ d, label, className = "" }: { d: string; label: string; className?: string }) {
+function Mark({ d, label, className }: { d: string; label: string; className: string }) {
   return (
-    <svg className={`mod-icon ${className}`} viewBox="0 0 24 24" role="img" aria-label={label}>
+    <Icon role="img" aria-hidden={undefined} aria-label={label} className={className}>
       <title>{label}</title>
       <path d={d} />
-    </svg>
+    </Icon>
+  );
+}
+
+/** What a room or a tournament is, before what can be done with it. */
+export function RoomHead({
+  title,
+  facts,
+  children,
+}: {
+  title: ReactNode;
+  facts: (string | false | undefined)[];
+  children: ReactNode;
+}) {
+  const t = useT();
+  return (
+    <>
+      <ToBack to="/rooms" className="ms-1">
+        {t.tabs.rooms}
+      </ToBack>
+      <PageHead
+        title={title}
+        intro={
+          <span className="flex flex-wrap gap-x-4">
+            {facts.map((fact) => fact && <span key={fact}>{fact}</span>)}
+          </span>
+        }
+      >
+        {children}
+        <Share />
+      </PageHead>
+    </>
+  );
+}
+
+export function Status({ live, children }: { live?: boolean; children: ReactNode }) {
+  return (
+    <Plate
+      className={cx("font-medium text-xs", live ? "plate-glow text-ink" : "plate-fill text-dim")}
+    >
+      {children}
+    </Plate>
   );
 }
 
@@ -31,16 +75,22 @@ export function RoomName({ name, locked }: { name: string; locked: boolean }) {
   return (
     <>
       {name}
-      {locked && <Icon d={LOCK} label={t.rooms.password} className="room-lock" />}
+      {locked && (
+        <Mark
+          d={LOCK}
+          label={t.rooms.password}
+          className="ms-1.5 inline size-[0.8em] align-[-0.05em] text-dim"
+        />
+      )}
     </>
   );
 }
 
 export function RoomChartLabel({ chart }: { chart: RoomChart }) {
   return (
-    <span className="profile-chart">
+    <span className="inline-flex max-w-full items-center gap-3 align-middle">
       <Difficulty level={chart.level} />
-      <span className="record-title">
+      <span className="truncate">
         {catalogSong(chart.song)?.title ?? chart.title ?? chart.song}
       </span>
       <Modifiers mods={chart.mods} />
@@ -48,53 +98,71 @@ export function RoomChartLabel({ chart }: { chart: RoomChart }) {
   );
 }
 
+// the player's column takes the width the others leave
+const NARROW = "w-px whitespace-nowrap";
+const END = `${NARROW} text-end`;
+
 // the first `text` headings are over text (the last of them over players), the rest over numbers
-function Headings({ names, text = 2 }: { names: string[]; text?: number }) {
+export function Headings({ names, text = 2 }: { names: string[]; text?: number }) {
   return (
     <thead>
-      <tr>
+      <TableRow>
         {names.map((name, index) => (
-          <th
+          <TableHeader
             key={name}
-            scope="col"
-            className={index < text - 1 ? undefined : index < text ? "room-player" : "end"}
+            className={index < text - 1 ? NARROW : index < text ? undefined : END}
           >
             {name}
-          </th>
+          </TableHeader>
         ))}
-      </tr>
+      </TableRow>
     </thead>
   );
 }
 
-export function Num({ children, title }: { children: React.ReactNode; title?: string }) {
+export function Num({ children, title }: { children: ReactNode; title?: string }) {
   return (
-    <td className="num end" title={title}>
+    <TableCell className={`${END} px-4 text-lg`} title={title}>
       {children}
-    </td>
+    </TableCell>
   );
 }
 
-export function Table({ label, children }: { label: string; children: React.ReactNode }) {
+export function Table({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <Scroll label={label} className="chart-stats-scroll">
-      <table className="song-diff-table">{children}</table>
+    <Scroll aria-label={label}>
+      <LongTable>{children}</LongTable>
     </Scroll>
   );
 }
 
-function Player({ player, host }: { player: PlayerName; host?: boolean }) {
+export function Player({
+  player,
+  host,
+  cut,
+}: {
+  player: PlayerName;
+  host?: boolean;
+  /** cuts a long name instead of scrolling the table */
+  cut?: boolean;
+}) {
   const t = useT();
   return (
-    <td className="room-player">
+    <TableCell className={cx("whitespace-nowrap px-4", cut && "max-w-0")}>
       <PlayerTag player={player}>
-        {host && <Icon d={CROWN} label={t.rooms.host} className="room-crown" />}
+        {host && (
+          <Mark
+            d={CROWN}
+            label={t.rooms.host}
+            className="size-5 fill-phi text-phi drop-shadow-[0_0_0.25rem_rgb(245_242_91/0.5)]"
+          />
+        )}
       </PlayerTag>
-    </td>
+    </TableCell>
   );
 }
 
-const SLIDE = { duration: 500, easing: "cubic-bezier(0.85, 0, 0.15, 1)" }; // --circ of motion.css
+const SLIDE = { duration: 500, easing: "cubic-bezier(0.85, 0, 0.15, 1)" }; // --ease-wipe of theme.css
 
 // rows slide to their new place when `order` changes, found by data-key, and rows moving up glow
 function useSlide(order: string) {
@@ -132,23 +200,22 @@ export function Lobby({
     room.playing && room.chart ? room.players.toSorted(byRank(room.chart.song)) : room.players;
   const rows = useSlide(players.map((seat) => seat.player.id).join());
   return (
-    <section className="panel room-live">
-      <div className="panel-head">
-        <h2 className="panel-title">
-          {room.chart ? (
-            catalogSong(room.chart.song) ? (
-              <ChartName chart={room.chart} />
-            ) : (
-              <RoomChartLabel chart={room.chart} />
-            )
-          ) : room.duel ? (
-            t.leaderboard.players
+    <Section
+      title={
+        room.chart ? (
+          catalogSong(room.chart.song) ? (
+            <ChartName chart={room.chart} />
           ) : (
-            t.rooms.picking
-          )}
-        </h2>
-        {room.playing && <span className="status status-verified">{t.rooms.playing}</span>}
-      </div>
+            <RoomChartLabel chart={room.chart} />
+          )
+        ) : room.duel ? (
+          t.leaderboard.players
+        ) : (
+          t.rooms.picking
+        )
+      }
+      end={room.playing && <Status live>{t.rooms.playing}</Status>}
+    >
       <Table label={t.leaderboard.players}>
         {room.playing ? (
           <Headings
@@ -172,9 +239,9 @@ export function Lobby({
                     ? t.rooms.waiting
                     : t.rooms.missing;
             return (
-              <tr key={seat.player.id} data-key={seat.player.id}>
+              <TableRow key={seat.player.id} data-key={seat.player.id}>
                 {room.playing && <Place rank={index + 1} />}
-                <Player player={seat.player} host={host} />
+                <Player player={seat.player} host={host} cut={!room.playing} />
                 {room.playing ? (
                   scored ? (
                     <>
@@ -182,49 +249,48 @@ export function Lobby({
                       <Num>{seat.accuracy.toFixed(2)}%</Num>
                     </>
                   ) : (
-                    <td className="meta end" colSpan={2}>
+                    <TableCell className={`${END} px-4 text-dim`} colSpan={2}>
                       {out}
-                    </td>
+                    </TableCell>
                   )
                 ) : (
-                  <td className="meta end">
+                  <TableCell className={`${END} px-4 text-dim`}>
                     {room.chart && !seat.watching && <Picked play={seat} chart={room.chart} />}{" "}
                     {seat.able && !seat.watching && !seat.away
                       ? (!host || room.duel) && (
-                          <span className={seat.ready ? "status status-verified" : "status"}>
+                          <Status live={seat.ready}>
                             {seat.ready ? t.rooms.ready : t.rooms.notReady}
-                          </span>
+                          </Status>
                         )
                       : out}
-                  </td>
+                  </TableCell>
                 )}
                 {picks && (
-                  <td className="end">
+                  <TableCell className={`${END} px-4`}>
                     {seat.playing && (
-                      <button
-                        type="button"
-                        className={seat.player.id === following ? "btn" : "btn btn-ghost"}
+                      <Button
+                        look={seat.player.id === following ? "white" : "glass"}
                         aria-pressed={seat.player.id === following}
                         onClick={() => onFollow(seat.player.id)}
                       >
                         {t.rooms.watch}
-                      </button>
+                      </Button>
                     )}
-                  </td>
+                  </TableCell>
                 )}
-              </tr>
+              </TableRow>
             );
           })}
         </tbody>
       </Table>
-    </section>
+    </Section>
   );
 }
 
 function Picked({ play, chart }: { play: Chart; chart: Chart }) {
   if (play.level === chart.level && play.mods === chart.mods) return null;
   return (
-    <span className="profile-chart">
+    <span className="inline-flex items-center gap-2 align-middle">
       <Difficulty level={play.level} />
       <Modifiers mods={play.mods} />
     </span>
@@ -235,25 +301,22 @@ export function Standings({ standings }: { standings: Standing[] }) {
   const t = useT();
   const format = useFormat();
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.rooms.standings}</h2>
-      </div>
+    <Section title={t.rooms.standings}>
       <Table label={t.rooms.standings}>
         <Headings names={["#", t.song.player, t.rooms.wins, t.rooms.matches, t.rooms.total]} />
         <tbody>
           {standings.map((standing, index) => (
-            <tr key={standing.player.id}>
+            <TableRow key={standing.player.id}>
               <Place rank={index + 1} />
               <Player player={standing.player} />
               <Num>{format.number(standing.wins)}</Num>
               <Num>{format.number(standing.matches)}</Num>
               <Num>{format.number(standing.total)}</Num>
-            </tr>
+            </TableRow>
           ))}
         </tbody>
       </Table>
-    </section>
+    </Section>
   );
 }
 
@@ -274,18 +337,14 @@ export function Matches({ matches }: { matches: Match[] }) {
     "",
   ];
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.rooms.matches}</h2>
-        <span className="panel-count">{format.number(matches.length)}</span>
-      </div>
+    <Section title={t.rooms.matches} note={format.number(matches.length)}>
       {matches.map((match) => (
-        <article key={match.id} className="match">
-          <header>
-            <h3>
+        <article key={match.id} className="not-last:mb-6">
+          <header className="mb-1 flex flex-wrap items-center justify-between gap-x-5 gap-y-1">
+            <h3 className="min-w-0 text-lg">
               <ChartName chart={match} />
             </h3>
-            <time className="meta" dateTime={new Date(match.date).toISOString()}>
+            <time className="text-dim" dateTime={new Date(match.date).toISOString()}>
               {format.date(match.date, DATE_TIME)}
             </time>
           </header>
@@ -293,7 +352,7 @@ export function Matches({ matches }: { matches: Match[] }) {
             <Headings names={headings} />
             <tbody>
               {match.plays.map((play) => (
-                <tr key={play.player.id}>
+                <TableRow key={play.player.id}>
                   <Place rank={play.rank} />
                   <Player player={play.player} />
                   <Num title={play.mods ? score7(play.score) : undefined}>
@@ -305,27 +364,22 @@ export function Matches({ matches }: { matches: Match[] }) {
                   <Num>{play.good}</Num>
                   <Num>{play.bad}</Num>
                   <Num>{play.miss}</Num>
-                  <td className="end">
+                  <TableCell className={`${END} px-4`}>
                     <Rank score={play.score} fc={play.bad + play.miss === 0} />{" "}
                     {play.verified != null && (
                       <PlayStatusLabel status={play.verified ? "verified" : "unverified"} />
                     )}
-                  </td>
-                  <td className="end">
-                    {play.replay ? (
-                      <Watch replay={play.replay} />
-                    ) : (
-                      <span className="link-button room-no-watch" aria-hidden="true">
-                        {t.song.watch}
-                      </span>
-                    )}
-                  </td>
-                </tr>
+                  </TableCell>
+                  {/* wide without a replay too, so every match's columns line up */}
+                  <TableCell className={`${END} min-w-24 px-4`}>
+                    {play.replay && <Watch replay={play.replay} />}
+                  </TableCell>
+                </TableRow>
               ))}
             </tbody>
           </Table>
         </article>
       ))}
-    </section>
+    </Section>
   );
 }

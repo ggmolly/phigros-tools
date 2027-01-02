@@ -1,12 +1,14 @@
 import type { Asked } from "../../admin";
 import { Ring, Shares, Trend } from "../plots";
+import { Note, Section } from "../primitives";
 import {
+  Beside,
   Choice,
   DAYS,
   dated,
   Failed,
+  Filters,
   halves,
-  Panel,
   percent,
   route,
   Table,
@@ -76,10 +78,10 @@ export function DiscordTab() {
   const unlinked = data.outcomes.find((row) => row.name === "needLink")?.n ?? 0;
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={DAYS} chosen={days} name="days" label="Days" />
-        {days > 90 && <p className="meta">Commands are kept 90 days.</p>}
-      </div>
+        {days > 90 && <Note>Commands are kept 90 days.</Note>}
+      </Filters>
       <Tiles>
         <Tile label="Commands" of={uses} better="more" />
         <Tile label="People, a day each" of={users} better="more" />
@@ -89,7 +91,7 @@ export function DiscordTab() {
         <Tile label="Stopped for not being linked" value={percent(unlinked, total)} />
         <Tile label="Failed" of={failed} better="less" />
       </Tiles>
-      <Panel title="Commands and People a Day">
+      <Section title="Commands and People a Day">
         <Trend
           series={[
             { name: "Commands", values: shown.map((day) => day.uses) },
@@ -98,12 +100,12 @@ export function DiscordTab() {
           at={(index) => dated(shown[index]!.day)}
           label={`Commands and people a day over ${days} days`}
         />
-      </Panel>
-      <div className="admin-cols tops">
-        <Panel title="Commands">
-          <Table columns={COMMANDS} rows={data.commands} first={15} />
-        </Panel>
-        <Panel title="What the Bot Answered">
+      </Section>
+      <Beside>
+        <Section title="Commands">
+          <Table label="Commands" columns={COMMANDS} rows={data.commands} first={15} />
+        </Section>
+        <Section title="What the Bot Answered">
           <Shares
             whole={total}
             rows={data.outcomes.map((row): [string, number] => [
@@ -111,31 +113,31 @@ export function DiscordTab() {
               row.n,
             ])}
           />
-        </Panel>
-      </div>
-      <div className="admin-cols">
-        <Panel title="Where">
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="Where">
           <Ring
             parts={ring(data.places, PLACES)}
             label="Commands by where they were used"
             unit="commands"
           />
-        </Panel>
-        <Panel title="Installed By">
+        </Section>
+        <Section title="Installed By">
           <Ring
             parts={ring(data.installs, INSTALLS)}
             label="Commands by who installed the bot"
             unit="commands"
           />
-        </Panel>
-        <Panel title="Linked">
+        </Section>
+        <Section title="Linked">
           <Ring
             parts={ring(data.linked, LINKED)}
             label="Commands by whether the asker was linked"
             unit="commands"
           />
-        </Panel>
-      </div>
+        </Section>
+      </Beside>
     </>
   );
 }

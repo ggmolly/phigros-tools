@@ -1,4 +1,5 @@
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
+import { Sparkline } from "judgeline";
 import { useState } from "react";
 import {
   COUNTS,
@@ -11,18 +12,25 @@ import {
   type Source,
   type State,
 } from "../../errors";
-import { Columns, Shares, Spark } from "../plots";
+import { ToText } from "../links";
+import { Columns, INKS, Shares } from "../plots";
+import { Note, Section } from "../primitives";
 import {
   Act,
+  Acts,
+  ASIDE,
   Ask,
   ago,
   buckets,
   Chip,
   Choice,
   Common,
+  Cut,
   clocked,
+  Done,
   Failed,
-  Panel,
+  Filters,
+  type Kind,
   Pick,
   perStep,
   RANGES,
@@ -34,6 +42,7 @@ import {
   Tiles,
   useAdmin,
   useLogs,
+  Written,
   when,
 } from "./shared";
 
@@ -61,7 +70,7 @@ const COMMON = [
   ["song", "Song"],
 ] as const;
 const STATES: Record<State, string> = { new: "New", back: "Back", read: "Read", fixed: "Fixed" };
-const KINDS: Record<State, string> = { new: "new", back: "bad", read: "", fixed: "good" };
+const KINDS: Record<State, Kind> = { new: "new", back: "bad", read: "plain", fixed: "good" };
 
 const markOf = (issue: Issue, state: string, version: string) =>
   JSON.stringify({ source: issue.source, message: issue.message, state, version });
@@ -86,9 +95,9 @@ function Opened({
   const say = (state: string) => markOf(issue, state, version);
   const [line] = last.data ?? [];
   return (
-    <div className="admin-opened">
-      <p className="admin-message">{issue.message}</p>
-      <p className="admin-acts">
+    <div className="grid grid-cols-1 gap-3">
+      <p className="text-lg wrap-anywhere">{issue.message}</p>
+      <Acts>
         {issue.state !== "read" && (
           <Act what="mark" text={say("read")} then={marked} ghost>
             Mark as read
@@ -104,29 +113,31 @@ function Opened({
             Mark as new again
           </Act>
         )}
-        <Link
+        <ToText
           to="/admin"
           search={(search) => ({ ...searching(linesOf(issue, narrowed)), range: search.range })}
         >
           Its lines
-        </Link>
-      </p>
+        </ToText>
+      </Acts>
       {issue.mark && (
-        <p className="meta">
+        <Note>
           {issue.mark.state === "read" ? "Read" : `Said fixed after ${issue.mark.version}`} by{" "}
           {issue.mark.by} on {when(issue.mark.at)}
           {issue.state === "back" && ", and seen since in a later version"}.
-        </p>
+        </Note>
       )}
       <Failed error={last.error ?? counts.error} />
-      {line?.stack && <pre>{line.stack}</pre>}
-      <div className="admin-counted">
+      {line?.stack && <Written>{line.stack}</Written>}
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(16rem,100%),1fr))] gap-x-6 gap-y-4">
         {[...where, ...counted].map((field) => {
           const rows = (counts.data ?? []).filter((row) => row.field_name === field);
           return (
             rows.length > 0 && (
               <div key={field}>
-                <h3>{LABELS[field] ?? field}</h3>
+                <h3 className="mb-1 text-dim text-sm first-letter:uppercase">
+                  {LABELS[field] ?? field}
+                </h3>
                 <Shares rows={rows.map((row) => [row.field_value, Number(row.hits)])} />
               </div>
             )
@@ -150,16 +161,13 @@ function MarkAll({ marks, then }: { marks: string[]; then: () => void }) {
     then();
   };
   return (
-    <span className="admin-act">
-      <button
-        type="button"
-        className="btn btn-ghost"
-        onClick={() => void markAll().catch((error: Error) => setSaid(error.message))}
-      >
-        Mark all as read
-      </button>
-      {said && <span className="meta">{said}</span>}
-    </span>
+    <Done
+      said={said}
+      look="glass"
+      onClick={() => void markAll().catch((error: Error) => setSaid(error.message))}
+    >
+      Mark all as read
+    </Done>
   );
 }
 
@@ -204,7 +212,7 @@ export function ErrorsTab() {
   const unread = shown.filter((issue) => issue.state !== "read");
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={RANGES} chosen={range} name="range" label="Time" />
         <Pick
           name="source"
@@ -232,7 +240,7 @@ export function ErrorsTab() {
             )}
           />
         ))}
-      </div>
+      </Filters>
       <Ask
         name="q"
         label="LogsQL query"
@@ -255,38 +263,37 @@ export function ErrorsTab() {
           trend={times.map((_, at) => sum(listed.map((issue) => issue.trend[at]!)))}
         />
       </Tiles>
-      <Panel title="Errors Over Time">
+      <Section title="Errors Over Time">
         <Columns
           series={NAMES.map((from, n) => ({
             name: SOURCES[from].name,
             values: times.map((_, at) =>
               sum(listed.filter((issue) => issue.source === from).map((issue) => issue.trend[at]!)),
             ),
-            ink: ["var(--c1)", "var(--c2)", "var(--c3)"][n],
+            ink: INKS[n + 1],
           }))}
           at={(index) => clocked(range, times[index]!)}
           label={`Errors over ${range} by where they come from`}
         />
-      </Panel>
-      <div className="admin-logs">
-        <Panel title="In Common">
+      </Section>
+      <div className={ASIDE}>
+        <Section title="In Common">
           <Common fields={COMMON} rows={common.data} />
-        </Panel>
-        <Panel
+        </Section>
+        <Section
           title="Errors"
-          side={
-            <span className="panel-count">
-              {unread.length > 0 && (
-                <MarkAll
-                  marks={unread.map((issue) => markOf(issue, "read", versionOf(issue)))}
-                  then={marks.again}
-                />
-              )}{" "}
-              {shown.length} kinds of error
-            </span>
+          note={<>{shown.length} kinds of error</>}
+          end={
+            unread.length > 0 && (
+              <MarkAll
+                marks={unread.map((issue) => markOf(issue, "read", versionOf(issue)))}
+                then={marks.again}
+              />
+            )
           }
         >
           <Table
+            label="Errors"
             rows={shown}
             by={[5, true]}
             first={40}
@@ -317,12 +324,12 @@ export function ErrorsTab() {
               {
                 name: "Error",
                 of: (issue) => issue.message,
-                show: (issue) => <span className="admin-cut">{issue.message}</span>,
+                show: (issue) => <Cut>{issue.message}</Cut>,
               },
               {
                 name: "Over time",
                 of: (issue) => sum(issue.trend.slice(-Math.ceil(issue.trend.length / 4))),
-                show: (issue) => <Spark values={issue.trend} />,
+                show: (issue) => <Sparkline values={issue.trend} className="text-white/70" />,
               },
               { name: "Times", of: (issue) => issue.n },
               {
@@ -347,7 +354,7 @@ export function ErrorsTab() {
               },
             ]}
           />
-        </Panel>
+        </Section>
       </div>
     </>
   );

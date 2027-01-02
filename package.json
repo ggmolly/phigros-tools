@@ -8,8 +8,9 @@
   ],
   "scripts": {
     "coo": "cd coo && zig build wasm",
-    "dev": "bun run coo && bun --bun vite",
-    "build": "bun run coo && vite build && tsc --noEmit && bun build server/worker.ts --target=bun --outfile=.output/worker.mjs && bun build bot/bot.ts --target=bun --outfile=.output/bot/bot.mjs && cp -r drizzle coo/zig-out/bin/coo.wasm .output/ && git describe --always --dirty | tee .output/build > .output/bot/build",
+    "ui": "bun run --cwd packages/ui build",
+    "dev": "bun run coo && bun run ui && bun --bun vite",
+    "build": "bun run coo && bun run ui && vite build && tsc --noEmit && bun build server/worker.ts --target=bun --outfile=.output/worker.mjs && bun build bot/bot.ts --target=bun --outfile=.output/bot/bot.mjs && cp -r drizzle coo/zig-out/bin/coo.wasm .output/ && git describe --always --dirty | tee .output/build > .output/bot/build",
     "generate": "drizzle-kit generate",
     "db": "mkdir -p data/pg && docker run --rm --name phigros-postgres --user $(id -u):$(id -g) -p 127.0.0.1:5432:5432 -e POSTGRES_USER=phigros -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_INITDB_ARGS=--locale=C -v ./data/pg:/var/lib/postgresql postgres:18",
     "queue": "docker run --rm --name phigros-rabbitmq -p 127.0.0.1:5672:5672 rabbitmq:4",
@@ -49,6 +50,7 @@
     "@playwright/test": "^1.65.1",
     "@resvg/resvg-wasm": "^2.6.2",
     "@rolldown/plugin-babel": "^0.3.2",
+    "@tailwindcss/vite": "^4.3.5",
     "@types/bun": "1.4.5",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
@@ -61,6 +63,7 @@
     "nitro": "^3.0.261103-rc",
     "pinyin-pro": "^3.29.5",
     "subset-font": "^2.9.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "wanakana": "^5.3.1"

@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { catalogCompatible, catalogSong, unknownSongIds } from "../../catalog";
 import { byKey } from "../../chartSimilarity";
@@ -9,8 +8,9 @@ import { countLevels, LEVELS, type LevelName } from "../../modules";
 import type { PlayerProfile } from "../../plays";
 import { type Records, useSave } from "../../save-context";
 import { OwnFavourites } from "../favourites";
+import { ToButton } from "../links";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../player";
-import { Share } from "../primitives";
+import { Section, Share } from "../primitives";
 import { B30Image } from "./b30-image";
 import { BestList } from "./best-list";
 import { ChartDetail } from "./chart-detail";
@@ -61,17 +61,17 @@ export function Overview({
   }
 
   return (
-    <>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4.5">
       {!catalogCompatible(records.summary?.gameVersion) && (
-        <p className="warning">{t.overview.catalogDiffers}</p>
+        <Section className="text-perfect">{t.overview.catalogDiffers}</Section>
       )}
       {unknown.length > 0 && (
-        <p className="warning">
+        <Section className="text-perfect">
           {(unknown.length === 1 ? t.overview.unknownIdOne : t.overview.unknownIdMany)(
             unknown.length,
             unknown.join(", "),
           )}
-        </p>
+        </Section>
       )}
 
       <Card
@@ -79,35 +79,33 @@ export function Overview({
         money={document?.gameProgress.money}
         synced={document?.source.cloudUpdatedAt}
       >
-        <Link
+        <ToButton
+          look="glass"
           to="/players/$id"
           params={{ id: profile.player.id }}
           search={{ public: true }}
-          className="link-button"
         >
           {t.profile.asVisitors}
-        </Link>
+        </ToButton>
         <B30Image profile={profile} />
         <Share path={`/players/${profile.player.id}`} />
       </Card>
-      <div className="profile-latest">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,30rem),1fr))] items-start gap-4.5 empty:hidden">
         <RecentPlays profile={profile} />
-        <div>
-          <RecentActivity profile={profile} />
-        </div>
+        <RecentActivity profile={profile} />
       </div>
       <TopPlays profile={profile} />
       <OwnFavourites profile={profile} />
 
       {chart ? (
-        <div className="select-screen">
+        <div className="grid items-start gap-4.5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:gap-7">
           <BestList
             ranking={ranking}
             selectedKey={chart.key}
             onPick={pick}
             verified={(key) => ["verified", "outdated"].includes(bestOf(key)?.status ?? "")}
           />
-          <div className="detail-column">
+          <div className="grid min-w-0 gap-4.5">
             <ChartDetail
               ranking={ranking}
               chart={chart}
@@ -121,8 +119,8 @@ export function Overview({
           </div>
         </div>
       ) : (
-        <p className="panel meta">{t.profile.nothingPlayed}</p>
+        <Section className="text-dim">{t.profile.nothingPlayed}</Section>
       )}
-    </>
+    </div>
   );
 }

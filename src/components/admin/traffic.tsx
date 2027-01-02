@@ -1,13 +1,15 @@
 import type { Asked } from "../../admin";
 import { Columns, Fan, Heat, Parts, Steps, Trend } from "../plots";
+import { Note, Section } from "../primitives";
 import {
+  Beside,
   Choice,
   type Column,
   DAYS,
   dated,
   Failed,
+  Filters,
   halves,
-  Panel,
   percent,
   route,
   Table,
@@ -51,12 +53,10 @@ export function TrafficTab() {
   };
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={DAYS} chosen={days} name="days" label="Days" />
-        {days > 90 && (
-          <p className="meta">Pages are kept 90 days: only the days’ totals go further back.</p>
-        )}
-      </div>
+        {days > 90 && <Note>Pages are kept 90 days: only the days’ totals go further back.</Note>}
+      </Filters>
       <Tiles>
         <Tile label="Visitors, a day each" of={visitors} better="more" />
         <Tile label="Pages seen" of={views} better="more" />
@@ -64,7 +64,7 @@ export function TrafficTab() {
         <Tile label="Visits of one page" value={percent(alone, visits)} />
         <Tile label="Seen by bots" of={bots} />
       </Tiles>
-      <Panel title="Visitors and Pages a Day">
+      <Section title="Visitors and Pages a Day">
         <Trend
           series={[
             { name: "Visitors", values: shown.map((day) => day.visitors) },
@@ -73,39 +73,39 @@ export function TrafficTab() {
           at={(index) => dated(shown[index]!.day)}
           label={`Visitors and pages seen a day over ${days} days`}
         />
-      </Panel>
-      <div className="admin-cols">
-        <Panel title="On the Way to Phigros++">
+      </Section>
+      <Beside>
+        <Section title="On the Way to Phigros++">
           <Steps steps={data.ways.phigrospp} unit="visitors" />
           {data.downloads != null && (
-            <p className="meta">
+            <Note className="mt-3.5">
               The installer was downloaded {data.downloads.toLocaleString("en")} times since its
               first release.
-            </p>
+            </Note>
           )}
-        </Panel>
-        <Panel title="Bringing a Save Over">
+        </Section>
+        <Section title="Bringing a Save Over">
           <Steps steps={data.ways.save} unit="visitors" />
-        </Panel>
-      </div>
-      <div className="admin-cols wide-first">
-        <Panel title="When Pages Are Seen">
+        </Section>
+      </Beside>
+      <Beside className="xl:grid-cols-[2fr_1fr]">
+        <Section title="When Pages Are Seen">
           <Heat count={seenAt} unit="pages" />
-        </Panel>
-        <Panel title="Pages a Visit">
+        </Section>
+        <Section title="Pages a Visit">
           <Columns
             series={[{ name: "visits", values: data.depth.map((row) => row.visits) }]}
             at={(index) => (data.depth[index]!.pages < 10 ? `${data.depth[index]!.pages}` : "10+")}
             label="How many visits saw each number of pages"
             names
           />
-        </Panel>
-      </div>
-      <div className="admin-cols tops">
-        <Panel title="Pages">
-          <Table columns={seen("Page")} rows={data.pages} first={12} />
-        </Panel>
-        <Panel title="After the Home Page">
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="Pages">
+          <Table label="Pages" columns={seen("Page")} rows={data.pages} first={12} fit />
+        </Section>
+        <Section title="After the Home Page">
           <Fan
             from="Home page"
             label="Where visitors went after the home page"
@@ -115,11 +115,13 @@ export function TrafficTab() {
               faint: !row.name,
             }))}
           />
-        </Panel>
-      </div>
-      <div className="admin-cols tops">
-        <Panel title="Entry Pages">
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="Entry Pages">
           <Table
+            label="Entry pages"
+            fit
             columns={[
               { name: "Page", of: (row) => row.name },
               { name: "Visits", of: (row) => row.visits },
@@ -132,29 +134,31 @@ export function TrafficTab() {
             rows={data.entries}
             first={10}
           />
-        </Panel>
-        <Panel title="Referrers">
-          <Table columns={seen("From")} rows={data.referrers} first={10} />
-        </Panel>
-        <Panel title="Countries">
+        </Section>
+        <Section title="Referrers">
+          <Table label="Referrers" columns={seen("From")} rows={data.referrers} first={10} fit />
+        </Section>
+        <Section title="Countries">
           <Table
+            label="Countries"
+            fit
             columns={seen("Country", (row) => country(row.name))}
             rows={data.countries}
             first={10}
           />
-        </Panel>
-      </div>
-      <div className="admin-cols tops">
-        <Panel title="Browsers">
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="Browsers">
           <Parts parts={most(data.browsers)} label="Pages seen by browser" />
-        </Panel>
-        <Panel title="Devices">
+        </Section>
+        <Section title="Devices">
           <Parts parts={most(data.devices)} label="Pages seen by device" />
-        </Panel>
-        <Panel title="Bots">
-          <Table columns={seen("Bot")} rows={data.bots} first={8} />
-        </Panel>
-      </div>
+        </Section>
+        <Section title="Bots">
+          <Table label="Bots" columns={seen("Bot")} rows={data.bots} first={8} fit />
+        </Section>
+      </Beside>
     </>
   );
 }

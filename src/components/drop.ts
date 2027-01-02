@@ -13,8 +13,10 @@ export function useDrop(take: (file?: File) => void) {
       if (!event.currentTarget.contains(event.relatedTarget as Node)) setOver(false);
     },
     onDrop(event: DragEvent) {
-      event.preventDefault();
       setOver(false);
+      // a FileUpload inside has taken it
+      if (event.defaultPrevented) return;
+      event.preventDefault();
       take(event.dataTransfer.files[0]);
     },
   };

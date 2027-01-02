@@ -66,7 +66,7 @@ export function Overview() {
   return (
     <canvas
       ref={canvas}
-      className="editor-overview"
+      className="h-12 w-full cursor-pointer touch-none bg-glass max-[56em]:order-1 min-[56em]:col-span-full"
       aria-label={t.overview}
       onPointerDown={(event) => {
         // dragging pauses the song, which plays again once let go

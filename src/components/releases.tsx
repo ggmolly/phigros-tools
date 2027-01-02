@@ -1,26 +1,27 @@
 import { useLoaderData } from "@tanstack/react-router";
+import { Plate } from "judgeline";
 import { useEffect, useState } from "react";
 import { useFormat } from "../i18n";
 import type { Span } from "../mods";
 import { releaseTag } from "../release";
 import type { Release } from "../releases";
-import { anchorOf } from "./mods";
+import { anchorOf, Facts } from "./mods";
 
 export function ReleaseFacts({ release }: { release: Release }) {
   const format = useFormat();
   const { phigrospp: latest } = useLoaderData({ from: "__root__" });
   const kind = !release.phigrospp
-    ? ""
+    ? "plate-line"
     : release.phigrospp === latest
-      ? " status-latest"
-      : " status-verified";
+      ? "plate-gold text-ink"
+      : "plate-glow text-ink";
   return (
-    <p className="mod-facts">
-      <span className={`status${kind}`}>{releaseTag(release)}</span>
+    <Facts>
+      <Plate className={`mx-1 ${kind}`}>{releaseTag(release)}</Plate>
       <time dateTime={release.date}>
         {format.date(release.date, { dateStyle: "long", timeZone: "UTC" })}
       </time>
-    </p>
+    </Facts>
   );
 }
 
@@ -42,14 +43,23 @@ export function ReleaseContents({ sections, label }: { sections: Span[][]; label
     };
     follow();
     addEventListener("scroll", follow, { passive: true });
-    return () => removeEventListener("scroll", follow);
+    document.documentElement.classList.add("scroll-smooth");
+    return () => {
+      removeEventListener("scroll", follow);
+      document.documentElement.classList.remove("scroll-smooth");
+    };
   }, [ids.join()]);
   return (
-    <nav className="release-toc" aria-label={label}>
-      <ul>
+    <nav aria-label={label}>
+      <ul className="grid border-line border-s">
         {sections.map((spans, index) => (
-          <li key={ids[index]}>
-            <a href={`#${ids[index]}`} aria-current={index === read || undefined}>
+          // biome-ignore lint/suspicious/noArrayIndexKey: the sections never reorder, and two can have one name.
+          <li key={index}>
+            <a
+              href={`#${ids[index]}`}
+              aria-current={index === read || undefined}
+              className="-ms-px block truncate border-transparent border-s-2 py-1 ps-3.5 text-dim transition-colors hover:text-glow current:border-glow current:text-white pointer-coarse:py-2"
+            >
               {spans.map((span) => span.text).join("")}
             </a>
           </li>

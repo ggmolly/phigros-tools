@@ -1,17 +1,20 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import { catalogSongs, customLevels, customSong, customSongs } from "../catalog";
 import { getCurves, getSongDetails } from "../chartStats";
 import {
   ChartGlance,
   ChartStatsPanel,
+  ChartsBreadcrumb,
   chartsOf,
-  SongBreadcrumb,
+  SongColumns,
   SongHero,
   SongNotFound,
   songHead,
 } from "../components/chart-overview";
 import { Page } from "../components/chrome";
+import { ToText } from "../components/links";
 import { TopPlays } from "../components/plays";
+import { Note, Section } from "../components/primitives";
 import { related, SongLinks, SongPager } from "../components/song-table";
 import { fanPlaysPath } from "../fancharts";
 import { useT } from "../i18n";
@@ -65,50 +68,42 @@ function CustomSongPage() {
   });
   return (
     <Page>
-      <SongBreadcrumb song={song} />
-      <div className="song-layout">
-        <div className="song-main">
-          <SongHero song={song} />
-          <SongLinks
-            heading={t.song.moreFrom(song.chapter)}
-            songs={related(song, customSongs, (other) => other.chapter === song.chapter)}
-          />
-          <SongLinks
-            heading={t.song.moreBy(song.artist)}
-            songs={related(
-              song,
-              [...catalogSongs, ...customSongs],
-              (other) => other.artist === song.artist,
-            )}
-          />
-        </div>
-        <div className="song-side">
-          <section className="song-scroll" aria-label={t.song.scrollLabel}>
-            <section className="panel records-cta">
-              <div>
-                <h2 className="panel-title">{t.song.yourRecords}</h2>
-                <p className="meta">{t.song.customRecords}</p>
-              </div>
-            </section>
-            <ChartGlance song={song} charts={charts} curves={curves} />
-            <ChartStatsPanel charts={charts} />
-            <TopPlays
-              tops={tops}
-              link={(level, children, className) => (
-                <Link
-                  to="/leaderboard/fan/$id"
-                  params={{ id: song.boards[level]! }}
-                  className={className}
-                >
-                  {children}
-                </Link>
+      <ChartsBreadcrumb chapter={song.chapter} title={song.title} />
+      <SongColumns
+        song={
+          <>
+            <SongHero song={song} />
+            <SongLinks
+              heading={t.song.moreFrom(song.chapter)}
+              songs={related(song, customSongs, (other) => other.chapter === song.chapter)}
+            />
+            <SongLinks
+              heading={t.song.moreBy(song.artist)}
+              songs={related(
+                song,
+                [...catalogSongs, ...customSongs],
+                (other) => other.artist === song.artist,
               )}
             />
-          </section>
-          {/* outside the scroll area so it stays in place from one song to the next */}
-          <SongPager song={song} songs={customSongs} />
-        </div>
-      </div>
+          </>
+        }
+        // outside the scroll area so it stays in place from one song to the next
+        end={<SongPager song={song} songs={customSongs} />}
+      >
+        <Section title={t.song.yourRecords} className="shrink-0">
+          <Note>{t.song.customRecords}</Note>
+        </Section>
+        <ChartGlance song={song} charts={charts} curves={curves} />
+        <ChartStatsPanel charts={charts} />
+        <TopPlays
+          tops={tops}
+          link={(level, children) => (
+            <ToText to="/leaderboard/fan/$id" params={{ id: song.boards[level]! }}>
+              {children}
+            </ToText>
+          )}
+        />
+      </SongColumns>
     </Page>
   );
 }

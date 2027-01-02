@@ -1,10 +1,12 @@
 import { createFileRoute, notFound, redirect, useNavigate } from "@tanstack/react-router";
+import { Empty } from "judgeline";
 import { useEffect } from "react";
 import { Page } from "../components/chrome";
 import { FavouritesPanel } from "../components/favourites";
 import { FriendBar } from "../components/friends";
 import { B30Image } from "../components/overview/b30-image";
 import { Card, RecentActivity, RecentPlays, TopPlays } from "../components/player";
+import { Section } from "../components/primitives";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
 import { CARDS, getProfile, type PlayerProfile, profilePath, tagOf } from "../plays";
@@ -88,7 +90,7 @@ function PlayerPage() {
     if (mine && !asVisitor) void navigate({ to: "/", replace: true });
   }, [mine, asVisitor, navigate]);
   return (
-    <Page>
+    <Page className="flex flex-col gap-4.5">
       <Card profile={profile}>
         <B30Image profile={profile} />
       </Card>
@@ -100,7 +102,9 @@ function PlayerPage() {
           <RecentPlays profile={profile} />
         </>
       ) : (
-        <p className="panel meta">{t.profile.neverPlayed}</p>
+        <Section>
+          <Empty>{t.profile.neverPlayed}</Empty>
+        </Section>
       )}
       {!!profile.favourites?.length && (
         <FavouritesPanel player={profile.player.id} songs={profile.favourites} />

@@ -1,3 +1,4 @@
+import { Segments } from "judgeline";
 import { useEffect, useRef, useState } from "react";
 import {
   endOf,
@@ -29,10 +30,11 @@ import {
   NOTE_W,
   UNIT_X,
 } from "../../player/render";
-import { Group } from "../primitives";
+import { Select } from "../primitives";
 import { type Axis, axis, drawGrid } from "./axis";
 import { TOOLS, titled } from "./commands";
 import { ACCENT, fit, hold, REACH, useEditor, useEditorT, useFrame } from "./context";
+import { Press } from "./controls";
 
 /** the lane shows x from -SPAN to SPAN line units, the playfield's edges a bit inside */
 const SPAN = 10.5;
@@ -432,90 +434,77 @@ export function Lane() {
   const keyOf = (id: string) => commands.find((c) => c.id === id)!;
   return (
     <>
-      <div className="editor-lane-tools">
-        <Group label={t.lane.tools}>
+      <div className="scroll-strip col-span-full flex gap-x-3 gap-y-1.5 bg-glass p-1.5 *:shrink-0 *:flex-nowrap min-[56em]:flex-wrap">
+        <Segments aria-label={t.lane.tools}>
           {TOOLS.map((tool) => (
-            <button
+            <Press
               key={tool}
-              type="button"
-              className="seg-option"
-              aria-pressed={view.tool === tool}
+              pressed={view.tool === tool}
               title={titled(t.commands[tool], keyOf(tool))}
               onClick={() => setView({ tool })}
             >
               {t.lane[tool]}
-            </button>
+            </Press>
           ))}
-        </Group>
-        <Group label={t.lane.side}>
+        </Segments>
+        <Segments aria-label={t.lane.side}>
           {[true, false].map((above) => (
-            <button
+            <Press
               key={String(above)}
-              type="button"
-              className="seg-option"
-              aria-pressed={view.above === above}
+              pressed={view.above === above}
               title={titled(t.commands.side, keyOf("side"))}
               onClick={() => setView({ above })}
             >
               {above ? t.lane.above : t.lane.below}
-            </button>
+            </Press>
           ))}
-        </Group>
-        <label className="editor-inline">
-          <span className="meta">{t.lane.xGrid}</span>
-          <select
-            className="field"
-            value={view.xGrid}
-            onChange={(event) => setView({ xGrid: Number(event.target.value) })}
-          >
-            {X_GRIDS.map((grid) => (
-              <option key={grid} value={grid}>
-                {gridName(grid)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <div className="seg">
-          <button
-            type="button"
-            className="seg-option"
-            aria-pressed={view.ghosts}
-            title={titled(t.commands.ghosts, keyOf("ghosts"))}
-            onClick={() => setView({ ghosts: !view.ghosts })}
-          >
-            {t.lane.ghosts}
-          </button>
-        </div>
-        <Group label={t.lane.tracks}>
+        </Segments>
+        <Select
+          label={t.lane.xGrid}
+          className="[&_select]:text-base"
+          value={view.xGrid}
+          onChange={(event) => setView({ xGrid: Number(event.target.value) })}
+        >
+          {X_GRIDS.map((grid) => (
+            <option key={grid} value={grid}>
+              {gridName(grid)}
+            </option>
+          ))}
+        </Select>
+        <Press
+          pressed={view.ghosts}
+          title={titled(t.commands.ghosts, keyOf("ghosts"))}
+          onClick={() => setView({ ghosts: !view.ghosts })}
+        >
+          {t.lane.ghosts}
+        </Press>
+        <Segments aria-label={t.lane.tracks}>
           {LAYER_LIST.map((layer) => (
-            <button
+            <Press
               key={layer}
-              type="button"
-              className="seg-option"
-              aria-pressed={view.tracks === "motion" && view.layer === layer}
+              pressed={view.tracks === "motion" && view.layer === layer}
               aria-label={t.lane.layer(layer)}
               title={t.lane.layer(layer)}
               onClick={() => setView({ tracks: "motion", layer })}
             >
               {layer}
-            </button>
+            </Press>
           ))}
           {(["looks", "effects"] as const).map((tracks) => (
-            <button
+            <Press
               key={tracks}
-              type="button"
-              className="seg-option"
-              aria-pressed={view.tracks === tracks}
+              pressed={view.tracks === tracks}
               onClick={() => setView({ tracks })}
             >
               {t.lane[tracks]}
-            </button>
+            </Press>
           ))}
-        </Group>
+        </Segments>
       </div>
-      <div className="editor-lane-part">
+      <div className="relative min-h-0 bg-glass">
         <canvas
           ref={canvas}
+          className="absolute inset-0 size-full touch-none"
           aria-label={t.lane.label}
           style={{ cursor: view.tool === "select" ? "default" : "crosshair" }}
           onPointerDown={down}

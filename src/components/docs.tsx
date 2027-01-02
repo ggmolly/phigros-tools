@@ -1,7 +1,10 @@
-import { Link, useLoaderData } from "@tanstack/react-router";
+import { Link, useLoaderData, useNavigate } from "@tanstack/react-router";
+import { Autocomplete, AutocompleteNote, AutocompleteOption } from "judgeline";
 import { useEffect, useRef, useState } from "react";
 import type { Docs } from "../docs";
 import type { Span } from "../mods";
+import { ToTab } from "./links";
+import { Section } from "./primitives";
 import { ReleaseContents } from "./releases";
 
 const SHOWN = 40;
@@ -9,6 +12,7 @@ const SHOWN = 40;
 // exact-case prefix matches first, then any-case prefix, then the rest
 function search(docs: Docs, query: string) {
   const typed = query.trim();
+  if (!typed) return [];
   const q = typed.toLowerCase();
   const rank = (name: string) =>
     name.startsWith(typed) ? 0 : name.toLowerCase().startsWith(q) ? 1 : 2;
@@ -18,8 +22,9 @@ function search(docs: Docs, query: string) {
     .slice(0, SHOWN);
 }
 
-export function DocsSearch({ onPick }: { onPick?: () => void }) {
+export function DocsSearch({ className }: { className?: string }) {
   const docs = useLoaderData({ from: "/docs" });
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const box = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -35,65 +40,64 @@ export function DocsSearch({ onPick }: { onPick?: () => void }) {
     docs.groups.flatMap((group) => group.pages.map((page) => [page.slug, page.title])),
   );
   return (
-    <div className="docs-search">
-      <input
-        ref={box}
-        className="field"
-        type="search"
-        placeholder="Search the API"
-        aria-label="Search the API"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
-      {query.trim() && (
-        <ul className="docs-results">
-          {search(docs, query).map((symbol) => (
-            <li key={`${symbol.page}#${symbol.anchor}`}>
-              <Link
-                to="/docs/$"
-                params={{ _splat: symbol.page }}
-                hash={symbol.anchor}
-                onClick={() => {
-                  setQuery("");
-                  onPick?.();
-                }}
-              >
-                <code>{symbol.name}</code>
-                <span>{titles.get(symbol.page)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    <Autocomplete
+      ref={box}
+      type="search"
+      className={className}
+      placeholder="Search the API"
+      aria-label="Search the API"
+      value={query}
+      onValueChange={setQuery}
+      onPick={(picked) => {
+        setQuery("");
+        const [page, hash] = picked.split("#");
+        void navigate({ to: "/docs/$", params: { _splat: page }, hash });
+      }}
+    >
+      {search(docs, query).map(({ page, anchor, name }) => (
+        <AutocompleteOption key={`${name} ${page}`} value={`${page}#${anchor}`}>
+          <code className="wrap-anywhere font-mono text-sm">{name}</code>
+          <AutocompleteNote>{titles.get(page)}</AutocompleteNote>
+        </AutocompleteOption>
+      ))}
+    </Autocomplete>
   );
 }
 
 export function DocsNav({ path, sections }: { path: string; sections: Span[][] }) {
   const docs = useLoaderData({ from: "/docs" });
   return (
-    <nav className="panel docs-nav" aria-label="Docs">
-      <Link to="/docs" className="docs-title">
-        Phigros++ docs
-      </Link>
-      <DocsSearch />
-      {docs.groups.map((group) => (
-        <section key={group.title}>
-          <h2>{group.title}</h2>
-          <ul>
-            {group.pages.map((page) => (
-              <li key={page.slug}>
-                <Link to="/docs/$" params={{ _splat: page.slug }} activeOptions={{ exact: true }}>
-                  {page.title}
-                </Link>
-                {page.slug === path && sections.length > 1 && (
-                  <ReleaseContents sections={sections} label={`${page.title}, its sections`} />
-                )}
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
-    </nav>
+    <Section>
+      <nav aria-label="Docs" className="grid grid-cols-[minmax(0,1fr)] gap-4">
+        <Link to="/docs" className="text-2xl hover:text-glow">
+          Phigros++ docs
+        </Link>
+        <DocsSearch />
+        {docs.groups.map((group) => (
+          <section key={group.title}>
+            <h2 className="mb-1 text-dim">{group.title}</h2>
+            <ul>
+              {group.pages.map((page) => (
+                <li key={page.slug}>
+                  <ToTab
+                    to="/docs/$"
+                    params={{ _splat: page.slug }}
+                    activeOptions={{ exact: true }}
+                    className="mx-1 my-0 min-h-8 justify-items-start whitespace-normal px-3 text-base current:text-base! pointer-coarse:min-h-10"
+                  >
+                    {page.title}
+                  </ToTab>
+                  {page.slug === path && sections.length > 1 && (
+                    <div className="ms-4 mt-1.5 mb-2 text-sm">
+                      <ReleaseContents sections={sections} label={`${page.title}, its sections`} />
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </nav>
+    </Section>
   );
 }

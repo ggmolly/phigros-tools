@@ -63,6 +63,6 @@ const INK: Record<Exclude<Stage, "new">, [fill: string, ink: string]> = {
   fixed: ["#5fc45f", "#06240a"],
   abandoned: ["#4a4a52", "#ffffff"],
 };
-// a stage's color and the ink on it for the link card and the bot's embed, as styles/roadmap.css paints them
+// a stage's color and the ink on it, on the roadmap, its link card and the bot's embed
 export const stageInk = (kind: Kind, stage: Stage): [fill: string, ink: string] =>
   stage !== "new" ? INK[stage] : kind === "bugs" ? ["#c43a33", "#ffffff"] : ["#e6e6ea", "#000000"];

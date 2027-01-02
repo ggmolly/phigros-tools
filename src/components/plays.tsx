@@ -1,4 +1,16 @@
 import { Link } from "@tanstack/react-router";
+import {
+  Check,
+  Cover,
+  Cross,
+  cx,
+  LongTable,
+  Plate,
+  TableCell,
+  TableHeader,
+  TableRow,
+  Tabs,
+} from "judgeline";
 import type { ReactNode } from "react";
 import * as v from "valibot";
 import { catalogSong } from "../catalog";
@@ -7,38 +19,60 @@ import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Board, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
 import { tagNumber } from "../plays";
-import { Arrow } from "./arrow";
+import { ToBack, ToButton, ToMore, ToTab, ToText } from "./links";
 import { Modifiers } from "./modifiers";
-import { Avatar, Difficulty, Group, Rank, RoleTags, score7 } from "./primitives";
+import {
+  Avatar,
+  Difficulty,
+  Note,
+  Rank,
+  RoleTags,
+  Scroll,
+  Section,
+  score7,
+  TableHead,
+} from "./primitives";
 
 export function PlayerTag({ player, children }: { player: PlayerName; children?: ReactNode }) {
   return (
-    <Link to="/players/$id" params={{ id: player.id }} className="leaderboard-player arrow-link">
-      <Avatar name={player.avatar} className="leaderboard-avatar" />
-      <span>
+    <Link
+      to="/players/$id"
+      params={{ id: player.id }}
+      className="inline-flex max-w-full items-center gap-2.5 align-middle hover:text-glow"
+    >
+      <Avatar name={player.avatar} className="size-7" />
+      <span className="truncate">
         {player.name}
-        <span className="meta">#{tagNumber(player.number)}</span>
+        <span className="text-dim">#{tagNumber(player.number)}</span>
       </span>
       <RoleTags roles={player.roles} />
       {children}
-      <Arrow />
     </Link>
+  );
+}
+
+const CHART = "inline-flex max-w-full items-center gap-3 align-middle hover:text-glow";
+
+function Thumb({ src }: { src: string }) {
+  return (
+    <Cover className="h-7 w-13">
+      {/* its site's own picture: Phira answers nothing to a request that says where it's from */}
+      <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" />
+    </Cover>
   );
 }
 
 // a fan chart is told from the game's by its charter and its site, under its title
 export function FanLink({ chart }: { chart: FanChart }) {
   return (
-    <Link to="/leaderboard/fan/$id" params={{ id: chart.board }} className="chart-link arrow-link">
-      {/* its site's own picture: Phira answers nothing to a request that says where it's from */}
-      <img src={fanThumb(chart)} alt="" loading="lazy" referrerPolicy="no-referrer" />
-      <span className="record-title">
-        {chart.title}
-        <span className="meta">
+    <Link to="/leaderboard/fan/$id" params={{ id: chart.board }} className={CHART}>
+      <Thumb src={fanThumb(chart)} />
+      <span className="grid min-w-0 py-1 leading-tight">
+        <span className="truncate">{chart.title}</span>
+        <span className="truncate text-dim text-sm">
           {chart.charter} · {FAN_SITES[chart.site]}
         </span>
       </span>
-      <Arrow />
     </Link>
   );
 }
@@ -57,146 +91,158 @@ export function ChartLink({
       to="/charts/$id/plays/$level"
       params={{ id: song, level }}
       search={{ verified: verified || undefined }}
-      className="chart-link arrow-link"
+      className={CHART}
     >
-      <img src={gameFile(`/covers/${song}.thumb.avif`)} alt="" loading="lazy" />
-      <span className="record-title">{catalogSong(song)?.title ?? song}</span>
-      <Arrow />
+      <Thumb src={gameFile(`/covers/${song}.thumb.avif`)} />
+      <span className="truncate">{catalogSong(song)?.title ?? song}</span>
     </Link>
   );
 }
 
-export function SongHeading({
-  song,
+/** The top of a chart's leaderboard: the way back, its picture and title, a line about it and what is at its end. */
+export function ChartHead({
+  back,
+  image,
+  title,
+  note,
   children,
 }: {
-  song: { id: string; title: string };
-  children: ReactNode;
+  back: ReactNode;
+  image: string;
+  title: ReactNode;
+  note: ReactNode;
+  children?: ReactNode;
 }) {
   return (
-    <div className="chart-player-heading song-heading">
-      <h1 className="panel-title">
-        <Link to="/charts/$id" params={{ id: song.id }} className="song-link">
-          <img src={gameFile(`/covers/${song.id}.thumb.avif`)} alt="" />
-          {song.title}
-          <Arrow />
-        </Link>
-      </h1>
+    <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 px-2">
+      {back}
+      <div className="flex min-w-0 flex-1 basis-72 items-center gap-4">
+        <Cover className="h-14 w-26">
+          <img src={image} alt="" referrerPolicy="no-referrer" />
+        </Cover>
+        <div className="min-w-0">
+          <h1 className="wrap-break-word text-2xl leading-tight">{title}</h1>
+          <p className="text-dim text-sm">{note}</p>
+        </div>
+      </div>
       {children}
     </div>
   );
 }
 
+// the game's phi yellow, silver and bronze
+export const PLACE_COLORS: Record<number, string> = {
+  1: "text-phi",
+  2: "text-[#d3dbe6]",
+  3: "text-[#e2a877]",
+};
+
 export function Place({ rank }: { rank: number }) {
-  return <td className={rank <= 3 ? `num place place-${rank}` : "num meta"}>{rank}</td>;
+  const color = PLACE_COLORS[rank];
+  return (
+    <TableCell
+      className={cx("max-md:min-w-6", color ? cx("font-semibold text-xl", color) : "text-dim")}
+    >
+      {rank}
+    </TableCell>
+  );
 }
 
-const STATUS_ICONS: Partial<Record<PlayStatus | ReplayInfo["status"], string>> = {
-  verified: "M4 12.5l5.5 5.5L20 6.5",
-  cheated: "M6 6l12 12M18 6L6 18",
+const STATUS_PLATES: Record<PlayStatus | ReplayInfo["status"], string> = {
+  verified: "plate-glow text-ink",
+  imported: "plate-fill text-dim",
+  declared: "plate-fill text-dim",
+  pending: "plate-fill text-dim",
+  unverified: "plate-fill text-red",
+  cheated: "plate-banned text-black",
+  outdated: "plate-line",
 };
 
 export function PlayStatusLabel({ status }: { status: PlayStatus | ReplayInfo["status"] }) {
   const t = useT();
-  const icon = STATUS_ICONS[status];
+  const Icon = { verified: Check, cheated: Cross }[status as string];
   return (
-    <span className={`status status-${status}`} title={t.song.replayStatusHelp[status]}>
-      {icon && (
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d={icon} />
-        </svg>
-      )}
+    <Plate
+      className={cx("cursor-help grid-flow-col gap-1 whitespace-nowrap", STATUS_PLATES[status])}
+      title={t.song.replayStatusHelp[status]}
+    >
+      {Icon && <Icon className="size-3.5" />}
       {t.song.replayStatus[status]}
-    </span>
+    </Plate>
   );
 }
 
 export function Unlisted() {
   const t = useT();
-  return <span className="status">{t.profile.unlisted}</span>;
+  return <Plate className="plate-fill text-dim">{t.profile.unlisted}</Plate>;
 }
 
 export function Timing({ timing }: { timing: number | null }) {
   const t = useT();
-  if (timing === null) return <span className="meta">-</span>;
+  if (timing === null) return <span className="text-dim">-</span>;
   return (
-    <span className="timing" title={t.song.timingHelp}>
+    <span className="cursor-help" title={t.song.timingHelp}>
       {timing.toFixed(2)}%
     </span>
   );
 }
 
-// on phones a .plays-table row folds in two lines with its labels (styles/leaderboard.css)
-export function PlayCells({ play }: { play: Play }) {
+// on phones a play folds in two lines: who, the score and its grade, then the rest with their labels
+const SECOND_LINE = "max-md:order-2 max-md:text-sm";
+const LABELLED = `${SECOND_LINE} max-md:before:me-1 max-md:before:text-dim max-md:before:content-[attr(data-label)]`;
+
+function PlayRow({ rank, children }: { rank?: number; children: ReactNode }) {
+  return (
+    <TableRow
+      className={cx(
+        "max-md:flex max-md:flex-wrap max-md:items-center max-md:gap-x-3 max-md:gap-y-1.5 max-md:bg-fill max-md:px-3 max-md:py-2.5 max-md:*:h-auto max-md:*:bg-clear! max-md:*:p-0 max-md:after:order-1 max-md:after:basis-full",
+        rank !== undefined && rank <= 3 && "max-md:bg-white/16 md:*:bg-white/16!",
+      )}
+    >
+      {children}
+    </TableRow>
+  );
+}
+
+function PlayCells({ play }: { play: Play }) {
   const t = useT();
   return (
     <>
       <Place rank={play.rank} />
-      <td className="play-player">
+      <TableCell className="max-md:min-w-0 max-md:flex-1">
         <PlayerTag player={play.player} />
-      </td>
-      <td className="num record-score">
-        <span className="score" title={play.mods ? score7(play.score) : undefined}>
+      </TableCell>
+      <TableCell className="whitespace-nowrap font-hud text-lg">
+        <span title={play.mods ? score7(play.score) : undefined}>
           {score7(play.total)}
           <Modifiers mods={play.mods} />
         </span>
-      </td>
-      <td className="num play-detail" data-label={t.song.acc}>
+      </TableCell>
+      <TableCell className={LABELLED} data-label={t.song.acc}>
         {play.accuracy.toFixed(2)}%
-      </td>
-      <td className="num" data-label={t.song.timing}>
+      </TableCell>
+      <TableCell className={LABELLED} data-label={t.song.timing}>
         <Timing timing={play.timing} />
-      </td>
-      <td className="play-rank">
+      </TableCell>
+      <TableCell>
         <Rank score={play.score} fc={play.fc} />
-      </td>
-      <td className="meta">
+      </TableCell>
+      <TableCell className={SECOND_LINE}>
         <PlayStatusLabel status={play.status} />
-      </td>
+      </TableCell>
     </>
   );
 }
 
-export function PlaysTable({ plays }: { plays: Play[] }) {
-  const t = useT();
-  const format = useFormat();
-  return (
-    <div className="chart-stats-scroll">
-      <table className="song-diff-table plays-table">
-        <PlayHeadings after={[t.song.played, ""]} />
-        <tbody>
-          {plays.map((play) => (
-            <tr key={play.id}>
-              <PlayCells play={play} />
-              <td className="meta">{play.date ? format.date(play.date) : "-"}</td>
-              <td className="play-watch">
-                {play.replay && (
-                  <Link to="/replays/$id" params={{ id: play.replay }} className="link-button">
-                    {t.song.watch}
-                  </Link>
-                )}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-export function PlaysFrom() {
-  const t = useT();
-  return (
-    <p className="ppp-cta">
-      {t.ppp.leaderboardCta}{" "}
-      <Link to="/phigrospp" className="text-link">
-        {t.ppp.leaderboardJoin}
-      </Link>
-    </p>
-  );
-}
-
-export function PlayHeadings({ before = [], after = [] }: { before?: string[]; after?: string[] }) {
+function PlayTable({
+  before = [],
+  after = [],
+  children,
+}: {
+  before?: string[];
+  after?: string[];
+  children: ReactNode;
+}) {
   const t = useT();
   const names = [
     ...before,
@@ -210,15 +256,86 @@ export function PlayHeadings({ before = [], after = [] }: { before?: string[]; a
     ...after,
   ];
   return (
-    <thead>
-      <tr>
-        {names.map((name) => (
-          <th key={name} scope="col" title={name === t.song.timing ? t.song.timingHelp : undefined}>
-            {name}
-          </th>
-        ))}
-      </tr>
-    </thead>
+    <Scroll aria-label={t.song.plays}>
+      <LongTable className="max-md:block">
+        <thead className="max-md:hidden">
+          <TableRow>
+            {names.map((name) => (
+              <TableHeader
+                key={name}
+                title={name === t.song.timing ? t.song.timingHelp : undefined}
+              >
+                {name}
+              </TableHeader>
+            ))}
+          </TableRow>
+        </thead>
+        <tbody className="max-md:grid max-md:gap-1.5">{children}</tbody>
+      </LongTable>
+    </Scroll>
+  );
+}
+
+export function PlaysTable({ plays }: { plays: Play[] }) {
+  const t = useT();
+  const format = useFormat();
+  return (
+    <PlayTable after={[t.song.played, ""]}>
+      {plays.map((play) => (
+        <PlayRow key={play.id} rank={play.rank}>
+          <PlayCells play={play} />
+          <TableCell className={cx("text-dim", SECOND_LINE, !play.date && "max-md:hidden")}>
+            {play.date ? format.date(play.date) : "-"}
+          </TableCell>
+          <TableCell
+            className={cx("max-md:order-2 max-md:ms-auto", !play.replay && "max-md:hidden")}
+          >
+            {play.replay && (
+              <ToButton
+                to="/replays/$id"
+                params={{ id: play.replay }}
+                look="glass"
+                className="min-h-8 px-4 text-sm"
+              >
+                {t.song.watch}
+              </ToButton>
+            )}
+          </TableCell>
+        </PlayRow>
+      ))}
+    </PlayTable>
+  );
+}
+
+/** A ranking whose columns share the width instead of growing past it: long names and titles end in "…". */
+export function BoardTable({
+  names,
+  className,
+  children,
+}: {
+  names: string[];
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <LongTable
+      className={cx(
+        "table-fixed [&_th]:overflow-hidden [&_:is(th,td):last-child]:text-end [&_th:last-child]:w-24 max-sm:[&_th:last-child]:w-20 max-sm:[&_:is(th,td)]:px-2",
+        className,
+      )}
+    >
+      <TableHead names={names} />
+      <tbody>{children}</tbody>
+    </LongTable>
+  );
+}
+
+export function PlaysFrom() {
+  const t = useT();
+  return (
+    <>
+      {t.ppp.leaderboardCta} <ToText to="/phigrospp">{t.ppp.leaderboardJoin}</ToText>
+    </>
   );
 }
 
@@ -228,49 +345,46 @@ export function TopPlays({
   link,
 }: {
   tops: { level: string; plays: Play[] }[];
-  link: (level: string, children: ReactNode, className?: string) => ReactNode;
+  link: (level: string, children: ReactNode) => ReactNode;
 }) {
   const t = useT();
   // a song nobody played yet says so, with the way to be its first
   if (!tops.some(({ plays }) => plays.length))
     return (
-      <section className="panel">
-        <h2 className="panel-title">{t.tabs.leaderboard}</h2>
-        <p className="meta">{t.song.noPlays}</p>
-        <PlaysFrom />
-      </section>
+      <Section title={t.tabs.leaderboard}>
+        <Note>{t.song.noPlays}</Note>
+        <Note>
+          <PlaysFrom />
+        </Note>
+      </Section>
     );
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.song.topPlays}</h2>
-      </div>
-      <p className="meta">
+    <Section title={t.song.topPlays}>
+      <Note>
         {t.song.fullLeaderboards}{" "}
         {tops.map(({ level }, index) => (
           <span key={level}>
             {index > 0 && " · "}
-            {link(level, level, "text-link")}
+            {link(level, level)}
           </span>
         ))}
-      </p>
-      <PlaysFrom />
-      <div className="chart-stats-scroll">
-        <table className="song-diff-table">
-          <PlayHeadings before={[t.song.difficulty]} />
-          <tbody>
-            {tops.flatMap(({ level, plays }) =>
-              plays.map((play) => (
-                <tr key={play.id + level}>
-                  <td>{link(level, <Difficulty level={level} />)}</td>
-                  <PlayCells play={play} />
-                </tr>
-              )),
-            )}
-          </tbody>
-        </table>
-      </div>
-    </section>
+      </Note>
+      <Note className="mb-3">
+        <PlaysFrom />
+      </Note>
+      <PlayTable before={[t.song.difficulty]}>
+        {tops.flatMap(({ level, plays }) =>
+          plays.map((play) => (
+            <PlayRow key={play.id + level}>
+              <TableCell className="max-md:order-2">
+                {link(level, <Difficulty level={level} />)}
+              </TableCell>
+              <PlayCells play={play} />
+            </PlayRow>
+          )),
+        )}
+      </PlayTable>
+    </Section>
   );
 }
 
@@ -290,35 +404,29 @@ export function Pager({
   const t = useT();
   const format = useFormat();
   if (pages <= 1) return null;
+  const at = t.song.pageOf(format.number(page), format.number(pages));
   return (
-    <nav
-      className="plays-pager"
-      aria-label={t.song.pageOf(format.number(page), format.number(pages))}
-    >
-      {page > 1 ? (
-        <Link
+    <nav className="mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-1" aria-label={at}>
+      {page > 1 && (
+        <ToBack
           to="."
           search={(search) => ({ ...search, [name]: page - 1 })}
           hash={hash}
-          className="link-button"
+          className="justify-self-start max-sm:px-4"
         >
           {t.song.previous}
-        </Link>
-      ) : (
-        <span />
+        </ToBack>
       )}
-      <span className="meta">{t.song.pageOf(format.number(page), format.number(pages))}</span>
-      {page < pages ? (
-        <Link
+      <span className="col-start-2 text-dim">{at}</span>
+      {page < pages && (
+        <ToMore
           to="."
           search={(search) => ({ ...search, [name]: page + 1 })}
           hash={hash}
-          className="link-button"
+          className="justify-self-end max-sm:px-4"
         >
           {t.song.next}
-        </Link>
-      ) : (
-        <span />
+        </ToMore>
       )}
     </nav>
   );
@@ -335,30 +443,47 @@ export const RankingSearch = v.object({
   mods: v.fallback(v.optional(v.boolean()), undefined),
 });
 
-export function ScopeSwitch({ board, boards = [0, 1] }: { board: Board; boards?: Board[] }) {
-  const t = useT();
-  const labels = [t.common.all, t.song.replayStatus.verified, t.song.modifiers];
+/** Choices that each change the page's search, and nothing of where it's scrolled to. */
+export function SearchTabs({
+  label,
+  tabs,
+}: {
+  label: string;
+  tabs: { name: string; current: boolean; search: object }[];
+}) {
   return (
-    <Group label={t.song.status}>
-      {boards.map((option) => (
-        <Link
-          key={option}
+    <Tabs aria-label={label} className="my-0 min-h-9 flex-nowrap px-0">
+      {tabs.map(({ name, current, search }) => (
+        <ToTab
+          key={name}
           to="."
           resetScroll={false}
-          search={(search) => ({
-            ...search,
-            verified: option === 1 || undefined,
-            mods: option === 2 || undefined,
-            page: undefined,
-          })}
-          className="seg-option"
-          // the router would also mark "All" as the current page on the other boards, whose search holds more
-          activeOptions={{ exact: true }}
-          aria-current={board === option || undefined}
+          search={(before) => ({ ...before, ...search })}
+          current={current}
+          className="-my-0.5 min-h-10 px-3 text-base sm:px-4 current:text-base!"
         >
-          {labels[option]}
-        </Link>
+          {name}
+        </ToTab>
       ))}
-    </Group>
+    </Tabs>
+  );
+}
+
+export function ScopeSwitch({ board, boards = [0, 1] }: { board: Board; boards?: Board[] }) {
+  const t = useT();
+  const names = [t.common.all, t.song.replayStatus.verified, t.song.modifiers];
+  return (
+    <SearchTabs
+      label={t.song.status}
+      tabs={boards.map((option) => ({
+        name: names[option]!,
+        current: board === option,
+        search: {
+          verified: option === 1 || undefined,
+          mods: option === 2 || undefined,
+          page: undefined,
+        },
+      }))}
+    />
   );
 }

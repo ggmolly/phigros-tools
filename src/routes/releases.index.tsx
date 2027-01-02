@@ -1,6 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Arrow } from "../components/arrow";
-import { Page } from "../components/chrome";
+import { createFileRoute } from "@tanstack/react-router";
+import { Card, CardBody, CardMedia, Cards, HeaderTitle } from "judgeline";
+import { Page, PageHead } from "../components/chrome";
+import { ToCard, ToMore } from "../components/links";
 import { ModMedia } from "../components/mods";
 import { ReleaseFacts } from "../components/releases";
 import { useT } from "../i18n";
@@ -25,34 +26,33 @@ function ReleasesPage() {
   const { notes } = Route.useLoaderData();
   const t = useT();
   return (
-    <Page className="mods-page">
-      <div className="leaderboard-head">
-        <div>
-          <h1>{t.releasesPage.title}</h1>
-          <p className="ppp-cta">{t.releasesPage.description}</p>
-        </div>
-        <Link to="/phigrospp" className="btn btn-ghost">
-          {t.ppp.get} <Arrow />
-        </Link>
-      </div>
-      <ul className="mods releases">
+    <Page>
+      <PageHead title={t.releasesPage.title} intro={t.releasesPage.description}>
+        <ToMore to="/phigrospp">{t.ppp.get}</ToMore>
+      </PageHead>
+      {/* the newest note leads across the width */}
+      <Cards className="*:first:col-span-full">
         {notes.map((note, index) => (
           <li key={note.slug}>
-            <article className="panel mod release">
+            <Card className="animate-rise">
               {note.shown && (
-                <ModMedia {...note.shown} folder="/releases/" slanted eager={index === 0} />
+                <CardMedia>
+                  <ModMedia {...note.shown} folder="/releases/" slanted eager={index === 0} />
+                </CardMedia>
               )}
-              <h2 className="mod-name">
-                <Link className="card-link" to="/releases/$slug" params={{ slug: note.slug }}>
-                  {note.title}
-                </Link>
-              </h2>
-              <ReleaseFacts release={note} />
-              <p className="mod-text">{note.summary}</p>
-            </article>
+              <CardBody>
+                <HeaderTitle className={index === 0 ? "text-3xl lg:text-5xl" : "text-3xl"}>
+                  <ToCard to="/releases/$slug" params={{ slug: note.slug }}>
+                    {note.title}
+                  </ToCard>
+                </HeaderTitle>
+                <ReleaseFacts release={note} />
+                <p className={index === 0 ? "max-w-208 text-lg" : "line-clamp-3"}>{note.summary}</p>
+              </CardBody>
+            </Card>
           </li>
         ))}
-      </ul>
+      </Cards>
     </Page>
   );
 }

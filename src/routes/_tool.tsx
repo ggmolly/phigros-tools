@@ -1,7 +1,8 @@
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { SiteHeader, type TabId, toolTabs } from "../components/chrome";
+import { PAGE, SiteHeader, type TabId, toolTabs } from "../components/chrome";
 import { SignInDialog } from "../components/phigrospp";
+import { Section } from "../components/primitives";
 import { Rich, useT } from "../i18n";
 import type { Messages } from "../i18n/messages";
 import { useSave } from "../save-context";
@@ -21,7 +22,7 @@ function said(warning: string, t: Messages) {
 }
 
 function ToolLayout() {
-  const { account, home, log, storageReady } = useSave();
+  const { account, home, storageReady } = useSave();
   const t = useT();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname as TabId });
@@ -39,25 +40,19 @@ function ToolLayout() {
   return (
     <>
       <SiteHeader />
-      <main id="main" className="app-shell">
+      <main id="main" className={PAGE}>
         <SignInDialog />
-        <div id="results">
-          {warnings?.length ? (
-            <div className="panel" role="status">
-              <p className="warning">{warnings.map((warning) => said(warning, t)).join(" ")}</p>
-            </div>
-          ) : undefined}
-          {home && !home.document && ["/", "/records"].includes(pathname) && (
-            <p className="panel meta no-save">
-              <Rich text={t.tool.noSave} />
-            </p>
-          )}
-          <Outlet />
-        </div>
-
-        <div id="log" role="status" aria-live="polite" hidden={!log.startsWith("✗")}>
-          {log}
-        </div>
+        {warnings?.length ? (
+          <Section role="status" className="mb-4 text-perfect">
+            {warnings.map((warning) => said(warning, t)).join(" ")}
+          </Section>
+        ) : undefined}
+        {home && !home.document && ["/", "/records"].includes(pathname) && (
+          <Section className="mb-4 text-dim">
+            <Rich text={t.tool.noSave} />
+          </Section>
+        )}
+        <Outlet />
       </main>
     </>
   );

@@ -1,8 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { Empty, LongTable, Plate, TableCell, TableRow, Tabs } from "judgeline";
 import * as v from "valibot";
-import { Page } from "../components/chrome";
+import { Page, PageHead } from "../components/chrome";
+import { ToTab } from "../components/links";
 import { PlayerTag } from "../components/plays";
-import { By, TableHead } from "../components/primitives";
+import { By, Count, Scroll, Section, TableHead } from "../components/primitives";
 import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
 import { getPunishments, PLACES, PUNISHMENTS_PATH, permanent } from "../punishments";
@@ -38,36 +40,39 @@ function Punishments() {
   const names = { game: t.punishments.game, discord: "Discord" };
   return (
     <Page>
-      <div className="leaderboard-head">
-        <div>
-          <h1>{t.punishments.title}</h1>
-          {on !== "discord" && <p className="ppp-cta">{t.punishments.intro}</p>}
-          {on !== "game" && <p className="ppp-cta">{t.punishments.discordIntro}</p>}
-        </div>
-      </div>
-      <nav className="seg" aria-label={t.punishments.title}>
+      <PageHead
+        title={t.punishments.title}
+        intro={
+          <>
+            {on !== "discord" && <span className="block">{t.punishments.intro}</span>}
+            {on !== "game" && <span className="block">{t.punishments.discordIntro}</span>}
+          </>
+        }
+      />
+      <Tabs aria-label={t.punishments.title} className="mx-2 mb-5 w-fit">
         {[undefined, ...PLACES].map((place) => (
-          <Link
+          <ToTab
             key={place ?? "all"}
             to="/punishments"
             search={{ on: place }}
             replace
             resetScroll={false}
-            className="seg-option"
-            activeOptions={{ exact: true }}
-            aria-current={place === on ? "page" : undefined}
+            current={place === on}
+            className="max-sm:px-4"
           >
-            {place ? names[place] : t.common.all}
-            <small>
-              {place ? all.filter((punishment) => punishment.on === place).length : all.length}
-            </small>
-          </Link>
+            <span>
+              {place ? names[place] : t.common.all}
+              <Count>
+                {place ? all.filter((punishment) => punishment.on === place).length : all.length}
+              </Count>
+            </span>
+          </ToTab>
         ))}
-      </nav>
-      <section className="panel">
+      </Tabs>
+      <Section>
         {shown.length ? (
-          <div className="chart-stats-scroll">
-            <table className="song-diff-table">
+          <Scroll aria-label={t.punishments.title}>
+            <LongTable className="min-w-3xl">
               <TableHead
                 names={[
                   t.punishments.user,
@@ -80,36 +85,48 @@ function Punishments() {
               />
               <tbody>
                 {shown.map((punishment) => (
-                  <tr key={`${punishment.on} ${punishment.id}`}>
-                    <td className={punishment.state === "active" ? "punished" : undefined}>
+                  <TableRow key={`${punishment.on} ${punishment.id}`}>
+                    <TableCell
+                      className={
+                        punishment.state === "active"
+                          ? "[&_a]:line-through [&_img]:grayscale"
+                          : undefined
+                      }
+                    >
                       {punishment.on === "game" ? (
                         <PlayerTag player={punishment.player} />
                       ) : (
                         <By by={punishment} />
                       )}
-                    </td>
-                    <td>{punishment.kind === "ban" ? t.punishments.ban : t.punishments.timeout}</td>
-                    <td>{punishment.message || t.punishments.noReason}</td>
-                    <td>{format.date(punishment.created)}</td>
-                    <td>
+                    </TableCell>
+                    <TableCell>
+                      {punishment.kind === "ban" ? t.punishments.ban : t.punishments.timeout}
+                    </TableCell>
+                    <TableCell className="min-w-72 py-2">
+                      {punishment.message || t.punishments.noReason}
+                    </TableCell>
+                    <TableCell>{format.date(punishment.created)}</TableCell>
+                    <TableCell>
                       {permanent(punishment)
                         ? t.punishments.permanent
                         : format.date(punishment.expires)}
-                    </td>
-                    <td>
-                      <span className={`status punishment-${punishment.state}`}>
+                    </TableCell>
+                    <TableCell>
+                      <Plate
+                        className={punishment.state === "active" ? "plate-banned" : "plate-line"}
+                      >
                         {t.punishments.state[punishment.state]}
-                      </span>
-                    </td>
-                  </tr>
+                      </Plate>
+                    </TableCell>
+                  </TableRow>
                 ))}
               </tbody>
-            </table>
-          </div>
+            </LongTable>
+          </Scroll>
         ) : (
-          <p className="meta">{t.punishments.empty}</p>
+          <Empty>{t.punishments.empty}</Empty>
         )}
-      </section>
+      </Section>
     </Page>
   );
 }

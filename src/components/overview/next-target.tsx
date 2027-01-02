@@ -1,10 +1,19 @@
+import {
+  ArrowPlate,
+  ArrowRight,
+  cx,
+  FieldLabel,
+  Input,
+  List,
+  ListButton,
+  ListItem,
+} from "judgeline";
 import { useState } from "react";
 import { useChartSimilarity } from "../../chartSimilarity";
 import { useT } from "../../i18n";
 import type { Messages } from "../../i18n/messages";
 import { type RankingResult, type TargetSuggestion, targetSuggestions } from "../../metrics";
-import { Arrow } from "../arrow";
-import { Difficulty } from "../primitives";
+import { Difficulty, Section } from "../primitives";
 
 const recommended = (suggestion: TargetSuggestion) =>
   suggestion.reach === "likely" && suggestion.similarTo !== undefined;
@@ -40,16 +49,16 @@ export function NextTarget({
   const similarity = useChartSimilarity();
   const candidates = valid ? targetSuggestions(ranking, Number(target), { similarity }) : [];
   return (
-    <section className="panel target" aria-labelledby="target-heading">
-      <div className="panel-head">
-        <h2 id="target-heading" className="panel-title">
-          {t.overview.nextTarget}
-        </h2>
-        <label className="target-input" htmlFor="target-rks">
-          <span>{t.overview.targetRks}</span>
-          <input
+    <Section
+      aria-label={t.overview.nextTarget}
+      title={t.overview.nextTarget}
+      end={
+        <span className="flex items-center gap-3.5">
+          <FieldLabel htmlFor="target-rks" className="text-dim text-sm">
+            {t.overview.targetRks}
+          </FieldLabel>
+          <Input
             id="target-rks"
-            className="field-white"
             aria-label={t.overview.targetRksLabel}
             type="number"
             min="0"
@@ -57,48 +66,51 @@ export function NextTarget({
             step="0.01"
             value={target}
             onChange={(e) => setTyped(e.target.value)}
+            className="w-24"
           />
-        </label>
-      </div>
+        </span>
+      }
+    >
       {!valid ? (
-        <p className="meta">{t.overview.targetRange}</p>
+        <p className="text-dim">{t.overview.targetRange}</p>
       ) : candidates.length ? (
-        <ul className="target-list">
-          {candidates.map((candidate) => {
-            const why = expectation(t, candidate);
-            return (
-              <li key={candidate.key}>
-                <button
-                  type="button"
-                  className="arrow-row target-item"
-                  title={why}
-                  onClick={() => onPick(candidate.key, candidate.targetAccuracy.toFixed(2))}
+        <List className="scroll-thin max-h-75 max-md:transform-none md:mx-6 max-md:[&_.upright]:transform-none">
+          {candidates.map((candidate) => (
+            <ListItem key={candidate.key} className="animate-slide-in stagger">
+              <ListButton
+                title={expectation(t, candidate)}
+                onClick={() => onPick(candidate.key, candidate.targetAccuracy.toFixed(2))}
+                className="gap-3 max-md:px-3"
+              >
+                <span
+                  className={cx(
+                    "min-w-0 flex-1 truncate",
+                    // gold, like the game's highlighted notes
+                    recommended(candidate) &&
+                      "text-shadow-[0_0_0.625rem_rgb(255_238_110/0.7),0_0_3px_rgb(255_238_110/0.45)]",
+                  )}
                 >
-                  <span
-                    className={recommended(candidate) ? "target-song recommended" : "target-song"}
-                  >
-                    {candidate.title}
-                  </span>
-                  <Difficulty level={candidate.level} />
-                  <span className="target-accuracy">
-                    <span className="target-from">
-                      {candidate.isNew ? t.overview.new : `${candidate.accuracy.toFixed(2)}%`}
-                    </span>{" "}
-                    – {candidate.targetAccuracy.toFixed(2)}%
-                  </span>
-                  <span className="arrow-chip">
-                    <Arrow />
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                  {candidate.title}
+                </span>
+                <Difficulty level={candidate.level} />
+                <span className="whitespace-nowrap text-end max-md:text-sm md:w-38">
+                  <span className="text-dim max-md:hidden">
+                    {candidate.isNew ? t.overview.new : `${candidate.accuracy.toFixed(2)}%`}
+                  </span>{" "}
+                  – {candidate.targetAccuracy.toFixed(2)}%
+                </span>
+                <ArrowPlate>
+                  <ArrowRight className="size-5" />
+                </ArrowPlate>
+              </ListButton>
+            </ListItem>
+          ))}
+        </List>
       ) : (
-        <p className="meta">
+        <p className="text-dim">
           {Number(target) <= ranking.rankingScore ? t.overview.reached : t.overview.noImprovement}
         </p>
       )}
-    </section>
+    </Section>
   );
 }

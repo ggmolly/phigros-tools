@@ -1,9 +1,9 @@
 import { createFileRoute, notFound, useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
 import { catalogSong } from "../catalog";
-import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { FavouritesPanel } from "../components/favourites";
+import { ToBack } from "../components/links";
 import { ViewToggle } from "../components/song-table";
 import { useLiveData } from "../live";
 import { CARDS, getProfile, type PlayerProfile, profilePath, tagOf } from "../plays";
@@ -58,11 +58,9 @@ function FavouritesPage() {
   );
   return (
     <Page>
-      <div className="chart-player-bar">
-        <BackLink to="/players/$id" params={{ id }}>
-          {tagOf(profile.player)}
-        </BackLink>
-      </div>
+      <ToBack to="/players/$id" params={{ id }} className="mx-2 mb-4">
+        {tagOf(profile.player)}
+      </ToBack>
       <FavouritesPanel player={id} songs={profile.favourites ?? []} all table={!view}>
         <ViewToggle
           gallery={!!view}

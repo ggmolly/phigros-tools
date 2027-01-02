@@ -1,8 +1,15 @@
-import { Link } from "@tanstack/react-router";
-import { useEffect, useId, useRef } from "react";
+import {
+  ButtonLink,
+  Dialog,
+  DialogActions,
+  DialogClose,
+  DialogHead,
+  DialogText,
+  DialogTitle,
+} from "judgeline";
 import { useLocale, useT } from "../i18n";
 import { localeUrl } from "../seo";
-import { DialogHead } from "./primitives";
+import { ToButton } from "./links";
 import { QrCode } from "./qr";
 
 export default function GameDialog({
@@ -16,24 +23,25 @@ export default function GameDialog({
 }) {
   const t = useT();
   const locale = useLocale();
-  const heading = useId();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => dialog.current!.showModal(), []);
   return (
-    <dialog ref={dialog} closedby="any" aria-labelledby={heading} onClose={onClose}>
-      <DialogHead id={heading} title={t.gameLink.title} close={t.ppp.close} />
-      <div className="game-scan">
-        <QrCode text={page ? localeUrl(page, locale) : location.href} />
-        <p className="meta">{t.gameLink.scan}</p>
+    <Dialog modal closedby="any" onClose={onClose}>
+      <DialogHead>
+        <DialogTitle>{t.gameLink.title}</DialogTitle>
+        <DialogClose aria-label={t.ppp.close} />
+      </DialogHead>
+      <div className="flex items-center gap-5">
+        <QrCode
+          text={page ? localeUrl(page, locale) : location.href}
+          className="w-44 shrink-0 max-sm:w-32"
+        />
+        <DialogText>{t.gameLink.scan}</DialogText>
       </div>
-      <div className="dialog-actions">
-        <Link to="/phigrospp" className="btn btn-ghost">
+      <DialogActions>
+        <ToButton to="/phigrospp" look="glass">
           {t.ppp.get}
-        </Link>
-        <a href={href} className="btn">
-          {t.gameLink.here}
-        </a>
-      </div>
-    </dialog>
+        </ToButton>
+        <ButtonLink href={href}>{t.gameLink.here}</ButtonLink>
+      </DialogActions>
+    </Dialog>
   );
 }

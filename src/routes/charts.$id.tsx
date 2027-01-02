@@ -1,4 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Table, TableCell, TableRow } from "judgeline";
 import {
   type CatalogSong,
   canonicalSongId,
@@ -10,16 +11,18 @@ import { getCurves, getSongDetails } from "../chartStats";
 import {
   ChartGlance,
   ChartStatsPanel,
+  ChartsBreadcrumb,
   chartsOf,
-  SongBreadcrumb,
+  SongColumns,
   SongHero,
   SongNotFound,
   songHead,
 } from "../components/chart-overview";
 import { Page } from "../components/chrome";
 import { FavouriteStar } from "../components/favourites";
+import { ToButton, ToText } from "../components/links";
 import { TopPlays } from "../components/plays";
-import { Difficulty, Rank, score7, TableHead } from "../components/primitives";
+import { Difficulty, Rank, Scroll, Section, score7, TableHead } from "../components/primitives";
 import { related, SongLinks, SongPager } from "../components/song-table";
 import { useT } from "../i18n";
 import { getChartPlays } from "../leaderboard";
@@ -65,15 +68,14 @@ function YourRecords({ song }: { song: CatalogSong }) {
   const t = useT();
   if (!played)
     return (
-      <section className="panel records-cta">
-        <div>
-          <h2 className="panel-title">{t.song.yourRecords}</h2>
-          <p className="meta">{t.song.recordsCta}</p>
+      <Section title={t.song.yourRecords} className="shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <p className="max-w-3xl flex-1 basis-80 text-dim">{t.song.recordsCta}</p>
+          <ToButton to="/phigrospp" className="mx-1">
+            {t.ppp.get}
+          </ToButton>
         </div>
-        <Link to="/phigrospp" className="btn">
-          {t.ppp.get}
-        </Link>
-      </section>
+      </Section>
     );
   const ranking = calculateRanking(played);
   const bestIndex = new Map(ranking.best.map((chart, index) => [chart.key, index + 1]));
@@ -87,12 +89,9 @@ function YourRecords({ song }: { song: CatalogSong }) {
     "RKS",
   ];
   return (
-    <section className="panel your-records">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.song.yourRecords}</h2>
-      </div>
-      <div className="chart-stats-scroll">
-        <table className="song-diff-table">
+    <Section title={t.song.yourRecords} className="shrink-0">
+      <Scroll aria-label={t.song.yourRecords} className="overflow-auto px-6">
+        <Table className="min-w-max">
           <TableHead names={columns} />
           <tbody>
             {LEVELS.map((level, levelIndex) => {
@@ -100,35 +99,35 @@ function YourRecords({ song }: { song: CatalogSong }) {
               const record = records.find((chart) => chart.levelIndex === levelIndex);
               const best = record && bestIndex.get(record.key);
               return (
-                <tr key={level}>
-                  <td>
+                <TableRow key={level}>
+                  <TableCell>
                     <Difficulty level={level} />
-                  </td>
-                  <td className="num">{song.constants[levelIndex]!.toFixed(1)}</td>
+                  </TableCell>
+                  <TableCell>{song.constants[levelIndex]!.toFixed(1)}</TableCell>
                   {record ? (
                     <>
-                      <td className="num record-score">{score7(record.score)}</td>
-                      <td className="num">{record.accuracy.toFixed(2)}%</td>
-                      <td>
+                      <TableCell className="tracking-wider">{score7(record.score)}</TableCell>
+                      <TableCell>{record.accuracy.toFixed(2)}%</TableCell>
+                      <TableCell>
                         <Rank score={record.score} fc={record.fc} />
-                      </td>
-                      <td className="num">
+                      </TableCell>
+                      <TableCell>
                         {record.rks.toFixed(2)}
-                        {best && <span className="meta"> · {t.song.best(best)}</span>}
-                      </td>
+                        {best && <span className="text-dim"> · {t.song.best(best)}</span>}
+                      </TableCell>
                     </>
                   ) : (
-                    <td className="meta" colSpan={4}>
+                    <TableCell className="text-dim" colSpan={4}>
                       {t.song.notPlayed}
-                    </td>
+                    </TableCell>
                   )}
-                </tr>
+                </TableRow>
               );
             })}
           </tbody>
-        </table>
-      </div>
-    </section>
+        </Table>
+      </Scroll>
+    </Section>
   );
 }
 
@@ -144,10 +143,10 @@ function SongTops({ song, tops }: { song: CatalogSong; tops: Tops }) {
   return (
     <TopPlays
       tops={live}
-      link={(level, children, className) => (
-        <Link to="/charts/$id/plays/$level" params={{ id: song.id, level }} className={className}>
+      link={(level, children) => (
+        <ToText to="/charts/$id/plays/$level" params={{ id: song.id, level }}>
           {children}
-        </Link>
+        </ToText>
       )}
     />
   );
@@ -162,33 +161,32 @@ function SongPage() {
   const t = useT();
   return (
     <Page>
-      <SongBreadcrumb song={song} />
-      <div className="song-layout">
-        <div className="song-main">
-          <SongHero song={song}>
-            {account && <FavouriteStar key={account} song={song.id} />}
-          </SongHero>
-          <SongLinks
-            heading={t.song.moreFrom(song.chapter)}
-            songs={related(song, catalogSongs, (other) => other.chapter === song.chapter)}
-          />
-          <SongLinks
-            heading={t.song.moreBy(song.artist)}
-            songs={related(song, catalogSongs, (other) => other.artist === song.artist)}
-          />
-        </div>
-        <div className="song-side">
-          <section className="song-scroll" aria-label={t.song.scrollLabel}>
-            {records && <YourRecords song={song} />}
-            <ChartGlance song={song} charts={charts} curves={curves} />
-            <ChartStatsPanel charts={charts} />
-            <SongTops song={song} tops={tops} />
-            {!records && <YourRecords song={song} />}
-          </section>
-          {/* outside the scroll area so it stays in place from one song to the next */}
-          <SongPager song={song} songs={catalogSongs} />
-        </div>
-      </div>
+      <ChartsBreadcrumb chapter={song.chapter} title={song.title} />
+      <SongColumns
+        song={
+          <>
+            <SongHero song={song}>
+              {account && <FavouriteStar key={account} song={song.id} />}
+            </SongHero>
+            <SongLinks
+              heading={t.song.moreFrom(song.chapter)}
+              songs={related(song, catalogSongs, (other) => other.chapter === song.chapter)}
+            />
+            <SongLinks
+              heading={t.song.moreBy(song.artist)}
+              songs={related(song, catalogSongs, (other) => other.artist === song.artist)}
+            />
+          </>
+        }
+        // outside the scroll area so it stays in place from one song to the next
+        end={<SongPager song={song} songs={catalogSongs} />}
+      >
+        {records && <YourRecords song={song} />}
+        <ChartGlance song={song} charts={charts} curves={curves} />
+        <ChartStatsPanel charts={charts} />
+        <SongTops song={song} tops={tops} />
+        {!records && <YourRecords song={song} />}
+      </SongColumns>
     </Page>
   );
 }

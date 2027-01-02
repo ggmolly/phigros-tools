@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { Section } from "../components/primitives";
 import { useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import { useSave } from "../save-context";
@@ -28,8 +29,8 @@ function SignInLink() {
     );
   }, [storageReady]);
   return (
-    <section className="panel" role="status">
-      <p className={error ? "negative" : "meta"}>{error || t.ppp.signingInFromLink}</p>
-    </section>
+    <Section role="status" className={error ? "text-red" : "text-dim"}>
+      {error || t.ppp.signingInFromLink}
+    </Section>
   );
 }

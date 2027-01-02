@@ -1,11 +1,20 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import { LongTable, TableHeader } from "judgeline";
 import { useDeferredValue, useState } from "react";
 import { type CatalogSong, catalogSongs, catalogTotal, compareText } from "../catalog";
 import { type ChartRow, getChartRows } from "../chartStats";
-import { Arrow } from "../components/arrow";
-import { mmss } from "../components/chart-overview";
+import { ChartsBreadcrumb, mmss } from "../components/chart-overview";
 import { Page } from "../components/chrome";
-import { Difficulty, DifficultyFilter, EMPTY, Scroll, TableHead } from "../components/primitives";
+import { ToMore } from "../components/links";
+import {
+  Difficulty,
+  DifficultyFilter,
+  EMPTY,
+  Scroll,
+  Section,
+  TableHead,
+} from "../components/primitives";
+import { SongName, songTarget, TALL } from "../components/song-table";
 import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import {
@@ -110,69 +119,58 @@ function ConstantsPage() {
   ];
   return (
     <Page>
-      <p className="meta breadcrumb">
-        <Link to="/charts">{t.tabs.charts}</Link> / {t.constants.title}
-      </p>
-      <section className="panel min-w-0">
-        <div className="panel-head">
-          <h1 className="panel-title">{t.constants.title}</h1>
-          <span className="panel-count">{count}</span>
-          <nav className="page-links">
-            <Link to="/rks" className="btn btn-ghost">
-              {t.rks.title} <Arrow />
-            </Link>
-            <Link
-              to="/leaderboard"
-              search={{ fan: true, fsort: "worth" }}
-              className="btn btn-ghost"
-            >
-              {t.leaderboard.fanCharts} <Arrow />
-            </Link>
-          </nav>
-        </div>
-        <p className="meta page-intro">{t.constants.intro}</p>
-        <div className="filters">
+      <ChartsBreadcrumb title={t.constants.title} />
+      <Section
+        level={1}
+        title={t.constants.title}
+        note={count}
+        end={
+          <div className="flex flex-wrap gap-2 px-1">
+            <ToMore to="/rks">{t.rks.title}</ToMore>
+            <ToMore to="/leaderboard" search={{ fan: true, fsort: "worth" }}>
+              {t.leaderboard.fanCharts}
+            </ToMore>
+          </div>
+        }
+      >
+        <p className="mb-4 max-w-3xl text-dim">{t.constants.intro}</p>
+        <div className="mb-3 flex">
           <DifficultyFilter value={difficulty} onChange={setDifficulty} />
         </div>
-        <Scroll label={t.charts.scrollable}>
-          <table>
+        <Scroll aria-label={t.charts.scrollable} className={TALL}>
+          <LongTable className="whitespace-nowrap min-w-190">
             <caption className="sr-only">{count}</caption>
             <TableHead names={columns} />
             {[...groups].map(([whole, group]) => (
               <tbody key={whole}>
-                <tr className="constant-group">
-                  <th scope="rowgroup" colSpan={columns.length}>
+                <tr>
+                  <TableHeader
+                    scope="rowgroup"
+                    colSpan={columns.length}
+                    className="pt-4 pb-1 text-base text-white"
+                  >
                     {whole}.0 – {whole}.9
-                  </th>
+                  </TableHeader>
                 </tr>
                 {group.map(({ song, level, constant, stats }) => (
                   <tr key={`${song.id}:${level}`}>
-                    <td className="num">{constant.toFixed(1)}</td>
+                    <td className="text-lg">{constant.toFixed(1)}</td>
                     <td>
-                      <div className="record-song">
-                        <Link
-                          to="/charts/$id"
-                          params={{ id: song.id }}
-                          className="record-title record-pick arrow-link"
-                        >
-                          <span className="record-name">{song.title}</span>
-                          <Difficulty level={LEVELS[level]!} />
-                          <Arrow />
-                        </Link>
-                        <span className="record-artist">{song.artist}</span>
-                      </div>
+                      <SongName target={songTarget(song)} title={song.title} artist={song.artist}>
+                        <Difficulty level={LEVELS[level]!} />
+                      </SongName>
                     </td>
-                    <td className="num">{stats?.notes ?? EMPTY}</td>
-                    <td className="num">{stats ? `${stats.avgNps.toFixed(1)}/s` : EMPTY}</td>
-                    <td className="num">{stats ? `${stats.peakNps}/s` : EMPTY}</td>
-                    <td className="num">{stats ? mmss(stats.lengthSec) : EMPTY}</td>
+                    <td>{stats?.notes ?? EMPTY}</td>
+                    <td>{stats ? `${stats.avgNps.toFixed(1)}/s` : EMPTY}</td>
+                    <td>{stats ? `${stats.peakNps}/s` : EMPTY}</td>
+                    <td>{stats ? mmss(stats.lengthSec) : EMPTY}</td>
                   </tr>
                 ))}
               </tbody>
             ))}
-          </table>
+          </LongTable>
         </Scroll>
-      </section>
+      </Section>
     </Page>
   );
 }

@@ -1,0 +1,94 @@
+/* What the site adds to Judgeline's tokens (packages/ui/src/style.css). */
+@theme {
+  --color-phi: #f5f25b;
+  --color-fc: #4f8df5;
+  --color-banned: #e5484d;
+  --color-nostalgia: #c9b48a;
+  --color-removed: #8a8a8a;
+  --color-fools: #ff8fc8;
+  --font-mono: ui-monospace, "Cascadia Mono", Menlo, monospace;
+  --font-hud: "Saira HUD", Saira, sans-serif;
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-wipe: cubic-bezier(0.85, 0, 0.15, 1);
+
+  /* boxes come up, rows come in from the right, a tag lands, a picture or a curve is uncovered */
+  --animate-rise: rise 0.7s var(--ease-enter) backwards;
+  --animate-slide-in: slide-in 0.55s var(--ease-enter) backwards;
+  --animate-pop: pop 0.6s var(--ease-enter) 0.3s backwards;
+  --animate-uncover: uncover 0.9s var(--ease-wipe) 0.1s backwards;
+}
+
+/* a window with room for columns sized to it, each scrolling by itself */
+@custom-variant columns (@media (min-width: 68.8125em) and (min-height: 35em));
+
+/* what follows its neighbors comes in after them, where the browser can count them */
+@utility stagger {
+  @supports (order: sibling-index()) {
+    animation-delay: calc(min(sibling-index() - 1, 16) * 30ms);
+  }
+}
+
+/* an arrow after a link, which a mouse sees once over it. drawn here: an icon in each row doubles a page of hundreds */
+@utility leads {
+  &::after {
+    content: "";
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background: var(--color-dim);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 5 7 7-7 7M5 12h14'/%3E%3C/svg%3E");
+    transition: opacity 0.15s;
+  }
+  &:hover::after {
+    background: var(--color-glow);
+  }
+  @media (pointer: fine) {
+    &:not(:hover)::after {
+      opacity: 0;
+    }
+  }
+}
+
+/* a strip that scrolls sideways fades out on the sides that have more to scroll to */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes fade-edges {
+  from {
+    --fade-end: 3rem;
+  }
+  10%,
+  90% {
+    --fade-start: 3rem;
+    --fade-end: 3rem;
+  }
+  to {
+    --fade-start: 3rem;
+  }
+}
+@utility scroll-strip {
+  overflow-x: auto;
+  scrollbar-width: none;
+  @supports (animation-timeline: scroll()) {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--fade-start),
+      #000 calc(100% - var(--fade-end)),
+      transparent
+    );
+    animation: fade-edges linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.35) transparent;
+}

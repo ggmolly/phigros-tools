@@ -1,35 +1,13 @@
-/* One file per part of the site. The order is the cascade: later files win over earlier ones.
- * Lengths are in rem (em in media queries) so the page follows the reader's text size; only lines up to 3px stay px. */
+/* Judgeline's look (packages/ui) over Tailwind, then what only the site has.
+ * Lengths are in rem so the page follows the reader's text size; only lines up to 3px stay px. */
+@import "tailwindcss" source(none);
+@import "judgeline/style.css";
 @import "./styles/fonts.css";
+@import "./styles/theme.css";
 @import "./styles/base.css";
 @import "./styles/fog.css";
-@import "./styles/shapes.css";
-@import "./styles/inputs.css";
-@import "./styles/topbar.css";
-@import "./styles/panels.css";
-@import "./styles/song.css";
-@import "./styles/import.css";
-@import "./styles/menu.css";
-@import "./styles/hero.css";
-@import "./styles/ranks.css";
-@import "./styles/overview.css";
-@import "./styles/records.css";
-@import "./styles/rks.css";
-@import "./styles/dialogs.css";
-@import "./styles/palette.css";
-@import "./styles/footer.css";
-@import "./styles/responsive.css";
-@import "./styles/gallery.css";
-@import "./styles/phone.css";
-@import "./styles/reduced-motion.css";
-@import "./styles/player.css";
-@import "./styles/leaderboard.css";
-@import "./styles/profile.css";
-@import "./styles/phigrospp.css";
-@import "./styles/mods.css";
-@import "./styles/releases.css";
-@import "./styles/roadmap.css";
-@import "./styles/docs.css";
-@import "./styles/rooms.css";
-@import "./styles/start.css";
 @import "./styles/motion.css";
+@import "./styles/reduced-motion.css";
+@source "./components";
+@source "./i18n";
+@source "./routes";

@@ -1,7 +1,8 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
-import { ModFacts, ModLinks, ModMedia, Readme } from "../components/mods";
+import { ToBack } from "../components/links";
+import { ModFacts, ModLinks, ModMedia, Reading, Readme } from "../components/mods";
+import { Section } from "../components/primitives";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
 import {
@@ -50,22 +51,25 @@ function ModPage() {
   const t = useT();
   const shown = blocks.find((block): block is Media => block.kind === "media");
   return (
-    <Page className="mods-page mod-page">
-      <div className="chart-player-bar">
-        <BackLink to="/mods">{t.tabs.mods}</BackLink>
-      </div>
-      <div className="mod-side">
-        <section className="panel mod mod-hero">
-          {shown && <ModMedia {...shown} slanted />}
-          <h1 className="mod-name">{mod.name}</h1>
-          <ModFacts mod={mod} dated />
-          <p className="mod-text meta">{t.pppPage.installNote}</p>
-          <ModLinks mod={mod} />
-        </section>
-      </div>
-      <section className="panel">
-        <Readme blocks={blocks} shown={shown} />
-      </section>
+    <Page>
+      <ToBack to="/mods" className="mx-1 mb-4">
+        {t.tabs.mods}
+      </ToBack>
+      <Reading
+        side={
+          <Section className="grid gap-2.5">
+            {shown && <ModMedia {...shown} slanted />}
+            <h1 className="wrap-anywhere mt-1 text-4xl">{mod.name}</h1>
+            <ModFacts mod={mod} dated />
+            <p className="text-dim">{t.pppPage.installNote}</p>
+            <ModLinks mod={mod} />
+          </Section>
+        }
+      >
+        <Section>
+          <Readme blocks={blocks} shown={shown} />
+        </Section>
+      </Reading>
     </Page>
   );
 }

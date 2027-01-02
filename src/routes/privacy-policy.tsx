@@ -1,6 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Page } from "../components/chrome";
-import { TableHead } from "../components/primitives";
+import {
+  DocumentCode,
+  DocumentLink,
+  DocumentList,
+  DocumentText,
+  LongTable,
+  TableCell,
+  TableRow,
+} from "judgeline";
+import { Legal, Part } from "../components/legal";
+import { Scroll, TableHead } from "../components/primitives";
 import { DISCORD, englishOnlyMeta, headT, pageLinks, pageMeta } from "../seo";
 
 const PATH = "/privacy-policy";
@@ -10,13 +19,13 @@ const DESCRIPTION =
 
 // what is kept, an example of it and why
 type Row = [string, string, string];
-interface Part {
+interface Kept {
   title: string;
   text: string[];
   rows?: Row[];
 }
 
-const PARTS: Part[] = [
+const PARTS: Kept[] = [
   {
     title: "Your profile is a key, not an identity",
     text: [
@@ -384,75 +393,75 @@ export const Route = createFileRoute("/privacy-policy")({
 });
 
 const List = ({ items }: { items: string[] }) => (
-  <ul>
+  <DocumentList className="grid max-w-208 gap-1.5 ps-5">
     {items.map((item) => (
       <li key={item}>{item}</li>
     ))}
-  </ul>
+  </DocumentList>
 );
+
+const CELL = "py-2 align-top";
 
 function PrivacyPage() {
   return (
-    <Page>
-      <section className="panel privacy-page">
-        <h1 className="panel-title">{TITLE}</h1>
-        <p>
-          This is everything phigros.tools and Phigros++ keep about you, with an example of each
-          value and why it's kept. Most of it serves diagnostics, finding out what breaks and fixing
-          it, and all of it is tied to a pseudonymous key rather than to you. Last changed on 27
-          December 2026.
-        </p>
+    <Legal title={TITLE}>
+      <DocumentText className="max-w-208">
+        This is everything phigros.tools and Phigros++ keep about you, with an example of each value
+        and why it's kept. Most of it serves diagnostics, finding out what breaks and fixing it, and
+        all of it is tied to a pseudonymous key rather than to you. Last changed on 27 December
+        2026.
+      </DocumentText>
 
-        <h2>What we never collect</h2>
+      <Part title="What we never collect">
         <List items={NEVER} />
+      </Part>
 
-        {PARTS.map(({ title, text, rows }) => (
-          <div key={title} className="privacy-part">
-            <h2>{title}</h2>
-            {text.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-            {rows && (
-              <div className="chart-stats-scroll">
-                <table>
-                  <TableHead names={["What", "Example", "Why"]} />
-                  <tbody>
-                    {rows.map(([what, example, why]) => (
-                      <tr key={what}>
-                        <td>{what}</td>
-                        <td>
-                          <code>{example}</code>
-                        </td>
-                        <td>{why}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </div>
-        ))}
+      {PARTS.map(({ title, text, rows }) => (
+        <Part key={title} title={title} text={text}>
+          {rows && (
+            <Scroll aria-label={title} className="mt-4">
+              <LongTable className="min-w-xl">
+                <TableHead names={["What", "Example", "Why"]} />
+                <tbody>
+                  {rows.map(([what, example, why]) => (
+                    <TableRow key={what}>
+                      <TableCell className={CELL}>{what}</TableCell>
+                      <TableCell className={CELL}>
+                        <DocumentCode className="wrap-anywhere">{example}</DocumentCode>
+                      </TableCell>
+                      <TableCell className={CELL}>{why}</TableCell>
+                    </TableRow>
+                  ))}
+                </tbody>
+              </LongTable>
+            </Scroll>
+          )}
+        </Part>
+      ))}
 
-        <h2>What others can see</h2>
+      <Part title="What others can see">
         <List items={PUBLIC} />
+      </Part>
 
-        <h2>Other services</h2>
+      <Part title="Other services">
         <List items={OTHERS} />
+      </Part>
 
-        <h2>On your device</h2>
+      <Part title="On your device">
         <List items={DEVICE} />
+      </Part>
 
-        <h2>What you can do</h2>
+      <Part title="What you can do">
         <List items={CONTROL} />
-        <p>
-          To delete your profile and everything kept with it, or for any question about this page,
-          ask on the{" "}
-          <a href={DISCORD} target="_blank" rel="noopener noreferrer">
-            Discord server
-          </a>
-          : deleting is done by hand.
-        </p>
-      </section>
-    </Page>
+      </Part>
+      <DocumentText className="mt-3 max-w-208">
+        To delete your profile and everything kept with it, or for any question about this page, ask
+        on the{" "}
+        <DocumentLink href={DISCORD} target="_blank" rel="noopener noreferrer">
+          Discord server
+        </DocumentLink>
+        : deleting is done by hand.
+      </DocumentText>
+    </Legal>
   );
 }

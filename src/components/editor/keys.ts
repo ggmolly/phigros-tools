@@ -26,6 +26,8 @@ export function useKeys(
   useEffect(() => {
     const byKey = new Map(list.flatMap((c) => c.keys.map((k) => [k, c] as const)));
     const keys = (event: KeyboardEvent) => {
+      // a control that took the key (a menu opening with an arrow) keeps it
+      if (event.defaultPrevented) return;
       if (typing(event.target) || live.current.readOnly || inDialog(event.target)) return;
       const from = live.current.test;
       if (from !== undefined) {
@@ -52,7 +54,7 @@ export function useKeys(
     };
     // the panels scroll as pages do, the rest of the editor moves through the song
     const wheel = (event: WheelEvent) => {
-      if ((event.target as Element).closest(".editor-panels")) return;
+      if (inDialog(event.target) || (event.target as Element).closest("[data-scrolls]")) return;
       event.preventDefault();
       if (event.ctrlKey || event.metaKey)
         setView({

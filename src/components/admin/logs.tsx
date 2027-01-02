@@ -1,22 +1,27 @@
-import { Link } from "@tanstack/react-router";
+import { Button, cx, FieldLabel, Setting, Switch } from "judgeline";
 import { useState } from "react";
 import { topics } from "../../topics";
-import { Columns } from "../plots";
+import { ToText } from "../links";
+import { BAD, Columns, WARN } from "../plots";
+import { Note, Section } from "../primitives";
 import {
+  Acts,
+  ASIDE,
   Ask,
   Choice,
   Common,
   clocked,
   Failed,
+  Filters,
   type Line,
   Narrow,
-  Panel,
   perStep,
   RANGES,
   route,
   Table,
   timed,
   useLogs,
+  Written,
   when,
 } from "./shared";
 
@@ -47,7 +52,8 @@ const COUNTED = [
   ["player", "Player"],
   ["build", "Build"],
 ] as const;
-const LEVELS = { info: "rgb(255 255 255 / 0.5)", warn: "var(--warn)", error: "var(--bad)" };
+const LEVELS = { info: "plate-dim", warn: WARN, error: BAD };
+const TEXTS: Record<string, string> = { warn: "text-perfect", error: "text-red" };
 const PAGE = 200;
 // VictoriaLogs internal fields, useless to filter by
 const OWN = ["_stream", "_stream_id"];
@@ -56,40 +62,43 @@ function Found({ line }: { line: Line }) {
   const time = Date.parse(line._time!);
   const around = [time - 30_000, time + 30_000].map((at) => new Date(at).toISOString());
   return (
-    <details className="admin-line">
-      <summary>
-        <span className="meta">{when(line._time!)}</span>
-        <b className={`admin-${line.level}`}>{line._msg}</b>
+    <details className="border-fill border-t open:pb-3">
+      <summary className="flex flex-wrap gap-x-3.5 gap-y-0.5 py-1.5 wrap-anywhere hover:text-glow">
+        <span className="text-dim text-sm">{when(line._time!)}</span>
+        <b className={cx("font-normal", TEXTS[line.level!])}>{line._msg}</b>
         {line.player && <span>{line.player}</span>}
         {SHOWN.map((field) => line[field] && <span key={field}>{line[field]}</span>)}
       </summary>
-      <p className="admin-acts">
+      <Acts>
         {line.rid && (
-          <Link to="/admin" search={(search) => ({ ...search, q: `rid:=${line.rid}` })}>
+          <ToText to="/admin" search={(search) => ({ ...search, q: `rid:=${line.rid}` })}>
             Its request
-          </Link>
+          </ToText>
         )}
         {line.player && (
-          <Link to="/admin" search={(search) => ({ ...search, q: `player:=${line.player}` })}>
+          <ToText to="/admin" search={(search) => ({ ...search, q: `player:=${line.player}` })}>
             This player’s lines
-          </Link>
+          </ToText>
         )}
-        <Link
+        <ToText
           to="/admin"
           search={(search) => ({ ...search, q: `_time:[${around[0]}, ${around[1]}]` })}
         >
           The minute around it
-        </Link>
-      </p>
-      <dl>
+        </ToText>
+      </Acts>
+      <dl className="my-2">
         {Object.entries(line)
           .filter(([field]) => !OWN.includes(field) && field !== "stack")
           .map(([field, value]) => (
-            <div key={field}>
-              <dt>{field}</dt>
+            <div
+              key={field}
+              className="grid grid-cols-[6rem_minmax(0,1fr)_max-content] gap-3 px-2 py-0.5 wrap-anywhere hover:bg-fill sm:grid-cols-[8rem_minmax(0,1fr)_max-content]"
+            >
+              <dt className="text-dim">{field}</dt>
               <dd>{value}</dd>
               {field !== "_time" && (
-                <span>
+                <span className="flex items-start gap-1.5">
                   <Narrow field={field} value={value} />
                   <Narrow field={field} value={value} away />
                 </span>
@@ -97,7 +106,7 @@ function Found({ line }: { line: Line }) {
             </div>
           ))}
       </dl>
-      {line.stack && <pre>{line.stack}</pre>}
+      {line.stack && <Written>{line.stack}</Written>}
     </details>
   );
 }
@@ -138,18 +147,14 @@ export function LogsTab() {
   const fields = [...new Set(lines.flatMap((line) => Object.keys(line)))];
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={RANGES} chosen={range} name="range" label="Time" />
-        <button
-          type="button"
-          className="seg-option"
-          aria-pressed={follow}
-          onClick={() => setFollow(!follow)}
-        >
-          Follow
-        </button>
-      </div>
-      <Panel title="Logs">
+        <Setting>
+          <FieldLabel className="text-dim text-sm">Follow</FieldLabel>
+          <Switch checked={follow} onChange={() => setFollow(!follow)} />
+        </Setting>
+      </Filters>
+      <Section title="Logs">
         <Ask
           name="q"
           label="LogsQL query"
@@ -159,13 +164,13 @@ export function LogsTab() {
             ...COUNTED.map(([field]) => `${field}:=`),
           ]}
         />
-        <p className="admin-acts">
+        <Acts className="my-3">
           {SHORTCUTS.map(([name, query]) => (
-            <Link key={name} to="/admin" search={(search) => ({ ...search, q: query })}>
+            <ToText key={name} to="/admin" search={(search) => ({ ...search, q: query })}>
               {name}
-            </Link>
+            </ToText>
           ))}
-        </p>
+        </Acts>
         <Failed error={found.error ?? over.error} />
         <Columns
           series={Object.entries(LEVELS).map(([level, ink]) => ({
@@ -176,23 +181,26 @@ export function LogsTab() {
           at={(index) => clocked(range, points[index]!.time)}
           label={`Lines found over ${range} by level`}
         />
-      </Panel>
-      <div className="admin-logs">
-        <Panel title="In Common">
+      </Section>
+      <div className={ASIDE}>
+        <Section title="In Common">
           <Common fields={COUNTED} rows={common.data} />
-        </Panel>
-        <Panel
+        </Section>
+        <Section
           title={counts ? "Counted" : "Lines"}
-          side={
-            !counts && (
-              <span className="panel-count">
-                {before ? `Before ${when(before)}` : follow ? "Following the newest" : "The newest"}
-              </span>
-            )
+          note={
+            counts
+              ? undefined
+              : before
+                ? `Before ${when(before)}`
+                : follow
+                  ? "Following the newest"
+                  : "The newest"
           }
         >
           {counts ? (
             <Table<Line>
+              label="Counted"
               rows={lines}
               first={100}
               empty="The query counted nothing."
@@ -214,30 +222,22 @@ export function LogsTab() {
                   line={line}
                 />
               ))}
-              {found.data?.length === 0 && <p className="meta">No line matches.</p>}
-              <p className="admin-acts">
+              {found.data?.length === 0 && <Note>No line matches.</Note>}
+              <Acts className="mt-3 empty:hidden">
                 {lines.length === PAGE && (
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => setBefore(lines.at(-1)!._time)}
-                  >
+                  <Button look="glass" onClick={() => setBefore(lines.at(-1)!._time)}>
                     Older lines
-                  </button>
+                  </Button>
                 )}
                 {before && (
-                  <button
-                    type="button"
-                    className="btn btn-ghost"
-                    onClick={() => setBefore(undefined)}
-                  >
+                  <Button look="glass" onClick={() => setBefore(undefined)}>
                     Back to the newest
-                  </button>
+                  </Button>
                 )}
-              </p>
+              </Acts>
             </>
           )}
-        </Panel>
+        </Section>
       </div>
     </>
   );

@@ -19,7 +19,7 @@ export const Route = createFileRoute("/rebuild")({
     };
   },
   component: () => (
-    <Page className="ppp-page">
+    <Page className="flex flex-col gap-4.5">
       <Rebuild />
       <SignInDialog />
     </Page>

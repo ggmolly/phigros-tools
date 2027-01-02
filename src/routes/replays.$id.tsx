@@ -1,13 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { DocumentLink } from "judgeline";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
-import { BackLink } from "../components/arrow";
-import { ChartPlayer, PlayerWaiting, type Watch } from "../components/chart-player";
+import { ChartPlayer, PlayerHead, PlayerWaiting, type Watch } from "../components/chart-player";
 import { Page } from "../components/chrome";
 import { GameLink } from "../components/game-link";
+import { ToBack } from "../components/links";
 import { Modifiers, multiplierLabel } from "../components/modifiers";
 import { PlayerTag, PlayStatusLabel, Timing } from "../components/plays";
-import { Difficulty, Rank, score7 } from "../components/primitives";
+import { Difficulty, Note, Rank, score7 } from "../components/primitives";
 import { ReplayStats } from "../components/replay-stats";
 import { activeMods, type Judged, judge, modChart, type RawChart, strainsOf } from "../coo";
 import {
@@ -177,82 +178,91 @@ function ReplayPage() {
   );
 
   return (
-    <Page>
-      <div className="player-head">
-        {fan ? (
-          <BackLink
-            to="/leaderboard/fan/$id"
-            params={{ id: fan.board }}
-            aria-label={t.tabs.leaderboard}
-          ></BackLink>
-        ) : (
-          <BackLink
-            to="/charts/$id/plays/$level"
-            params={{ id: info.song, level }}
-            aria-label={t.tabs.leaderboard}
-          ></BackLink>
-        )}
-        <div className="player-heading">
-          <h1>
-            {fan ? (
-              <span className="song-link">{on.title}</span>
-            ) : (
-              <Link to="/charts/$id" params={{ id: info.song }} className="song-link">
-                {on.title}
-              </Link>
+    // its head has up to three lines, the player's controls still end above the fold
+    <Page className="[--head:8.75rem]">
+      <PlayerHead
+        back={
+          fan ? (
+            <ToBack
+              to="/leaderboard/fan/$id"
+              params={{ id: fan.board }}
+              aria-label={t.tabs.leaderboard}
+            />
+          ) : (
+            <ToBack
+              to="/charts/$id/plays/$level"
+              params={{ id: info.song, level }}
+              aria-label={t.tabs.leaderboard}
+            />
+          )
+        }
+        title={
+          fan ? (
+            on.title
+          ) : (
+            <Link to="/charts/$id" params={{ id: info.song }} className="hover:text-glow">
+              {on.title}
+            </Link>
+          )
+        }
+        end={
+          <p className="flex flex-wrap items-baseline gap-x-3.5 max-sm:w-full max-sm:gap-x-2 max-sm:text-sm">
+            <span
+              className="text-3xl leading-none sm:text-4xl sm:leading-none"
+              title={info.mods ? score7(info.score) : undefined}
+            >
+              {score7(info.total)}
+            </span>
+            {info.mods > 0 && (
+              <span className="inline-flex items-center gap-1.5 text-dim">
+                {multiplierLabel(info.mods)}
+                <Modifiers mods={info.mods} />
+              </span>
             )}
-          </h1>
-          <p className="meta">
-            <Difficulty level={level} /> {fanDifficulty(on.constant)} · {format.date(info.date)}
-            {fan && (
-              <>
-                {" · "}
-                {t.player.chartedBy(fan.charter)}
-                {" · "}
-                <a href={fanSource(fan)} className="text-link" rel="noreferrer" target="_blank">
-                  {t.leaderboard.fanOn(FAN_SITES[fan.site])}
-                </a>
-              </>
+            <span className="text-dim">{info.accuracy.toFixed(2)}%</span>
+            {info.timing !== null && (
+              <span className="text-dim">
+                {t.song.timing} <Timing timing={info.timing} />
+              </span>
             )}
+            <Rank score={info.score} fc={info.fc} className="text-3xl max-sm:ms-auto sm:text-4xl" />
           </p>
-          <p className="meta player-by">
-            <PlayerTag player={info.player} />
-            <PlayStatusLabel status={info.status} />
-            {t.song.playedWith(info.phigrospp)}
-            <GameLink href={replayLink(id)} className="link-button">
-              {t.song.watchInGame}
+        }
+      >
+        <p className="text-dim">
+          <Difficulty level={level} /> {fanDifficulty(on.constant)} · {format.date(info.date)}
+          {fan && (
+            <>
+              {" · "}
+              {t.player.chartedBy(fan.charter)}
+              {" · "}
+              <DocumentLink href={fanSource(fan)} rel="noreferrer" target="_blank">
+                {t.leaderboard.fanOn(FAN_SITES[fan.site])}
+              </DocumentLink>
+            </>
+          )}
+        </p>
+        <div className="flex basis-full flex-wrap items-center gap-x-3 gap-y-1 text-dim">
+          <PlayerTag player={info.player} />
+          <PlayStatusLabel status={info.status} />
+          {t.song.playedWith(info.phigrospp)}
+          <GameLink as={DocumentLink} href={replayLink(id)}>
+            {t.song.watchInGame}
+          </GameLink>
+          {replay && (
+            <GameLink
+              as={DocumentLink}
+              href={playLink(info.song, level, info.mods, replay.header.seed, fan?.file)}
+            >
+              {t.song.playInGame}
             </GameLink>
-            {replay && (
-              <GameLink
-                href={playLink(info.song, level, info.mods, replay.header.seed, fan?.file)}
-                className="link-button"
-              >
-                {t.song.playInGame}
-              </GameLink>
-            )}
-          </p>
+          )}
         </div>
-        <p className="replay-result">
-          <span title={info.mods ? score7(info.score) : undefined}>{score7(info.total)}</span>
-          {info.mods > 0 && (
-            <span className="meta">
-              {multiplierLabel(info.mods)}
-              <Modifiers mods={info.mods} />
-            </span>
-          )}
-          <span className="meta">{info.accuracy.toFixed(2)}%</span>
-          {info.timing !== null && (
-            <span className="meta">
-              {t.song.timing} <Timing timing={info.timing} />
-            </span>
-          )}
-          <Rank score={info.score} fc={info.fc} />
-        </p>
-      </div>
+      </PlayerHead>
       {fan?.kept === false ? (
-        <p className="meta">
+        <Note>
           {fan.site === "file" ? t.player.fileOnly : t.player.noSong(FAN_SITES[fan.site])}
-        </p>
+        </Note>
       ) : chart ? (
         <>
           <ChartPlayer

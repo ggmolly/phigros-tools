@@ -1,13 +1,14 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Button, ButtonLink } from "judgeline";
 import { useEffect, useState } from "react";
 import { catalogSong } from "../catalog";
-import { Arrow, BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { DuelBoard } from "../components/duel";
 import { GameLink } from "../components/game-link";
-import { Share, score7 } from "../components/primitives";
+import { ToButton } from "../components/links";
+import { Note, Section, score7 } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
-import { Lobby, Matches, RoomName, Standings } from "../components/rooms";
+import { Lobby, Matches, RoomHead, RoomName, Standings } from "../components/rooms";
 import { roundOf } from "../components/tournament";
 import { useT } from "../i18n";
 import { useLive, useLiveData } from "../live";
@@ -132,60 +133,46 @@ function RoomPage() {
     ? shown.players.filter((seat) => !seat.watching).length
     : page.open?.players;
   return (
-    <Page className="room-page">
-      <div className="chart-player-bar">
-        <BackLink to="/rooms">{t.tabs.rooms}</BackLink>
-        <div className="chart-player-heading">
-          <h1 className="panel-title">
-            <RoomName name={shown?.name ?? page.name} locked={!!page.open?.locked} />
-          </h1>
-          <p className="meta mod-facts">
-            <span>
-              {page.open ? t.rooms.players(players ?? 0, roomSize(page.open)) : t.rooms.closed}
-            </span>
-            {page.bracket && <span>{roundOf(t, page.bracket)}</span>}
-            {playing && <span>{t.rooms.playing}</span>}
-            {!!shown?.watchers && <span>{t.rooms.watchers(shown.watchers)}</span>}
-          </p>
-        </div>
-        <span className="room-actions">
-          {page.open && (
-            <GameLink className="btn" href={roomLink(page.id)}>
-              {t.rooms.join} <Arrow />
-            </GameLink>
-          )}
-          {page.open && !live && (
-            <button
-              type="button"
-              className="btn btn-ghost"
-              onClick={() => (page.open?.locked ? setAsking(true) : watching.watch(""))}
-            >
-              {t.rooms.watch}
-            </button>
-          )}
-          {page.bracket && (
-            <Link
-              to="/tournaments/$id"
-              params={{ id: page.bracket.tournament }}
-              className="btn btn-ghost"
-            >
-              {t.tournaments.bracket}
-            </Link>
-          )}
-          <Share />
-        </span>
-      </div>
+    <Page className="space-y-4">
+      <RoomHead
+        title={<RoomName name={shown?.name ?? page.name} locked={!!page.open?.locked} />}
+        facts={[
+          page.open ? t.rooms.players(players ?? 0, roomSize(page.open)) : t.rooms.closed,
+          page.bracket && roundOf(t, page.bracket),
+          playing && t.rooms.playing,
+          !!shown?.watchers && t.rooms.watchers(shown.watchers),
+        ]}
+      >
+        {page.open && (
+          <GameLink as={ButtonLink} href={roomLink(page.id)}>
+            {t.rooms.join}
+          </GameLink>
+        )}
+        {page.open && !live && (
+          <Button
+            look="glass"
+            onClick={() => (page.open?.locked ? setAsking(true) : watching.watch(""))}
+          >
+            {t.rooms.watch}
+          </Button>
+        )}
+        {page.bracket && (
+          <ToButton look="glass" to="/tournaments/$id" params={{ id: page.bracket.tournament }}>
+            {t.tournaments.bracket}
+          </ToButton>
+        )}
+      </RoomHead>
       <WatchDialog
         open={asking && !live}
         error={watching.error}
         onWatch={watching.watch}
         onClose={() => setAsking(false)}
       />
-      {watching.error === "full" && !asking && <p className="meta">{t.rooms.tooMany}</p>}
+      {watching.error === "full" && !asking && <Note>{t.rooms.tooMany}</Note>}
       {page.open?.locked && !live && (
-        <section className="panel">
-          <p className="meta">{t.rooms.private}</p>
-        </section>
+        <Section>
+          <p className="text-dim">{t.rooms.private}</p>
+        </Section>
       )}
       {live && followed && (
         <RoomWatch

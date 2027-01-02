@@ -1,6 +1,8 @@
-import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { createLink } from "@tanstack/react-router";
+import { ArrowRight, ButtonLink, HeaderTitle } from "judgeline";
+import type { ComponentProps, ReactNode } from "react";
 import { Rich, useT } from "../i18n";
+import { ToButton } from "./links";
 
 const PHONE = "M21 5h22v38H21z";
 const BOTH = "M42 10V6H4v28h32M36 10h22v36H36z";
@@ -31,6 +33,39 @@ export type Answers = {
 };
 type Option = { icon: keyof typeof ICONS; label: string; search: Answers };
 
+/** The button that ends a step. */
+export const Go = createLink(({ children, ...props }: ComponentProps<"a">) => (
+  <ButtonLink
+    {...props}
+    className="mx-1.5 min-h-12 px-7.5 font-medium text-lg max-md:flex-1 max-md:px-5 max-md:text-base"
+  >
+    {children}
+    <ArrowRight className="size-5 shrink-0" />
+  </ButtonLink>
+));
+
+/** A part of a step under its title, which takes the focus when an answer brings it. */
+export function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="min-w-0 flex-[1_0_100%]">
+      <HeaderTitle tabIndex={-1} className="mb-1.5 outline-none">
+        {title}
+      </HeaderTitle>
+      {children}
+    </div>
+  );
+}
+
+/** What's under a step: a note, then the way to the next one. */
+export function Next({ note, children }: { note: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+      <p className="max-w-248 flex-[1_1_20rem] text-dim">{note}</p>
+      {children}
+    </div>
+  );
+}
+
 // without a way back, the answer opens the next step
 export function Question({
   title,
@@ -46,40 +81,49 @@ export function Question({
   const t = useT();
   if (answer)
     return (
-      <Link
+      <ToButton
         to="/phigrospp"
         search={back}
         activeOptions={{ exact: true }}
         resetScroll={false}
-        className="btn btn-ghost start-answer"
+        look="glass"
+        className="group ms-1.5 gap-4.5 py-1.5 max-md:px-5 text-start"
       >
         <span>
-          <strong>{answer}</strong>
-          <small>{title}</small>
+          {answer}
+          <small className="block text-dim group-hover:text-ink">{title}</small>
         </span>
-        <u>{t.start.change}</u>
-      </Link>
+        <span className="text-dim text-sm underline underline-offset-3 group-hover:text-ink">
+          {t.start.change}
+        </span>
+      </ToButton>
     );
   return (
-    <div className="start-question">
-      <h2 tabIndex={-1}>{title}</h2>
-      <div className="start-tiles">
+    <Part title={title}>
+      {/* the tiles lean, so their row keeps the slant's travel free on both sides: an eighth of their height */}
+      <div className="mt-3.5 grid gap-2.5 px-[calc(var(--tile)/8)] [--tile:4.75rem] md:auto-cols-fr md:grid-flow-col md:gap-4.5 md:[--tile:clamp(11rem,34svh,16rem)]">
         {options.map(({ icon, label, search }) => (
-          <Link
+          <ToButton
             key={icon}
             to="/phigrospp"
             search={search}
             resetScroll={!back}
-            className="start-tile"
+            look="glass"
+            className="plate-glass min-h-(--tile) animate-rise stagger justify-start gap-4.5 px-5 py-2 text-balance text-lg leading-tight before:shadow-xl hover:before:shadow-glow focus-visible:plate-white focus-visible:text-ink max-md:text-start md:flex-col md:gap-5 md:pt-[calc(var(--tile)/7)] md:text-[1.375rem]"
           >
-            <svg aria-hidden="true" viewBox="0 0 64 48" data-icon={icon}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 64 48"
+              className="h-12 shrink-0 fill-none stroke-[1.5] stroke-current md:h-[calc(var(--tile)*0.48)]"
+              strokeDasharray={icon === "gone" ? "7 6" : undefined}
+            >
               <path d={ICONS[icon]} />
             </svg>
             {label}
-          </Link>
+          </ToButton>
         ))}
       </div>
-    </div>
+    </Part>
   );
 }
 
@@ -97,20 +141,24 @@ export function Outcome({
   children: ReactNode;
 }) {
   return (
-    <div className="start-question">
-      <h2 tabIndex={-1}>{title}</h2>
-      {children}
-      <ol className="guide-steps start-steps">
-        {steps.map((step) => (
-          <li key={step}>
-            <Rich text={step} />
+    <Part title={title}>
+      <div className="grid max-w-184 gap-2.5 text-dim [&_strong]:text-white">{children}</div>
+      <ol className="my-4.5 grid grid-cols-[repeat(auto-fit,minmax(min(15rem,100%),1fr))] gap-3 md:gap-4.5">
+        {steps.map((step, index) => (
+          <li
+            key={step}
+            className="flex animate-slide-in stagger gap-4 bg-black/35 px-4 py-3 md:block md:px-5 md:pt-3.5 md:pb-4.5"
+          >
+            <span className="block font-light text-3xl leading-none md:mb-1.5 md:text-4xl">
+              {index + 1}
+            </span>
+            <p>
+              <Rich text={step} />
+            </p>
           </li>
         ))}
       </ol>
-      <div className="start-next">
-        <p className="meta">{note}</p>
-        {next}
-      </div>
-    </div>
+      <Next note={note}>{next}</Next>
+    </Part>
   );
 }

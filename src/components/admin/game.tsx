@@ -1,20 +1,24 @@
 import { Link } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
+import { Cover, cx } from "judgeline";
 import type { Asked } from "../../admin";
 import { catalogSong } from "../../catalog";
 import { MODS } from "../../coo";
 import { gameFile } from "../../game";
-import { Columns, Parts, Ring, Shares, Trend } from "../plots";
+import { ToText } from "../links";
+import { BAD, Columns, Fill, GOOD, Parts, Ring, Shares, Trend } from "../plots";
+import { Difficulty, Note, Section } from "../primitives";
 import {
   ago,
+  Beside,
   Choice,
   type Column,
+  Cut,
   chartName,
   DAYS,
   dated,
   Failed,
+  Filters,
   halves,
-  Panel,
   Player,
   percent,
   route,
@@ -27,16 +31,16 @@ import {
 } from "./shared";
 
 const LEVELS: Record<string, string> = {
-  EZ: "var(--ez)",
-  HD: "var(--hd)",
-  IN: "var(--in)",
-  AT: "var(--at-seen)",
+  EZ: "plate-ez",
+  HD: "plate-hd",
+  IN: "plate-in",
+  AT: "plate-at",
 };
 export const STATUSES: Record<string, string> = {
-  verified: "var(--good)",
-  unverified: "var(--bad)",
-  cheated: "var(--banned)",
-  pending: "rgb(255 255 255 / 0.4)",
+  verified: GOOD,
+  unverified: BAD,
+  cheated: "plate-banned",
+  pending: "plate-dim",
 };
 // levels in game order, unknown ones (-1) sort last
 const order = (level: string) => (Object.keys(LEVELS).indexOf(level) + 5) % 5;
@@ -62,6 +66,19 @@ export function why({ result, mods }: { result: object | null; mods: number }) {
   return mods ? "Same result, against its modifiers’ rules or speed" : "Same result";
 }
 
+export function Judged({ status }: { status: string }) {
+  return (
+    <span
+      className={cx(
+        "inline-flex items-center gap-1.5 before:size-2 before:rounded-full before:bg-(--plate)",
+        STATUSES[status],
+      )}
+    >
+      {status}
+    </span>
+  );
+}
+
 export const REPLAYS: Column<Replay>[] = [
   {
     name: "Sent",
@@ -79,29 +96,20 @@ export const REPLAYS: Column<Replay>[] = [
   {
     name: "Judged",
     of: (replay) => replay.status,
-    show: (replay) => (
-      <span className="admin-judged">
-        <i style={{ background: STATUSES[replay.status] }} />
-        {replay.status}
-      </span>
-    ),
+    show: (replay) => <Judged status={replay.status} />,
   },
   {
     name: "What differs",
     of: why,
-    show: (replay) => (
-      <span className="admin-cut" title={why(replay)}>
-        {why(replay)}
-      </span>
-    ),
+    show: (replay) => <Cut>{why(replay)}</Cut>,
   },
   {
     name: "",
     of: (replay) => replay.sha256,
     show: (replay) => (
-      <Link to="/admin" search={{ tab: "tools", replay: replay.sha256 }}>
+      <ToText to="/admin" search={{ tab: "tools", replay: replay.sha256 }}>
         Look up
-      </Link>
+      </ToText>
     ),
   },
 ];
@@ -127,9 +135,9 @@ export function GameTab() {
   const most = Math.max(1, ...data.charts.map((chart) => chart.plays));
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={DAYS} chosen={days} name="days" label="Days" />
-      </div>
+      </Filters>
       <Tiles>
         <Tile label="Songs played" of={plays} better="more" />
         <Tile label="Hours played" value={Math.round(hours.now)} of={hours} better="more" />
@@ -143,8 +151,8 @@ export function GameTab() {
         <Tile label="Matches" value={matches.now} change={[matches.now, matches.was]} />
         <Tile label="Players a match" value={(seats.now / Math.max(1, matches.now)).toFixed(1)} />
       </Tiles>
-      <div className="admin-cols">
-        <Panel title="Songs Played a Day">
+      <Beside>
+        <Section title="Songs Played a Day">
           <Trend
             series={[
               { name: "Songs played", values: plays.trend },
@@ -153,24 +161,24 @@ export function GameTab() {
             at={at}
             label={`Songs played and players a day over ${days} days`}
           />
-        </Panel>
-        <Panel title="Replays Sent a Day">
+        </Section>
+        <Section title="Replays Sent a Day">
           <Trend
             series={[
               { name: "Sent", values: sent.trend },
               {
                 name: "Not verified",
                 values: sent.trend.map((n, index) => n - verified.trend[index]!),
-                ink: "var(--bad)",
+                ink: BAD,
               },
             ]}
             at={at}
             label={`Replays sent and those not verified a day over ${days} days`}
           />
-        </Panel>
-      </div>
-      <div className="admin-cols">
-        <Panel title="Levels">
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="Levels">
           <Ring
             parts={data.levels
               .map((row) => ({ name: row.name, value: row.n, ink: LEVELS[row.name] }))
@@ -178,8 +186,8 @@ export function GameTab() {
             label="Songs played by level"
             unit="songs"
           />
-        </Panel>
-        <Panel title="Game Versions of Replays">
+        </Section>
+        <Section title="Game Versions of Replays">
           <Ring
             parts={data.games
               .map((row) => ({ name: row.name, value: row.n }))
@@ -187,8 +195,8 @@ export function GameTab() {
             label="Replays sent by game version"
             unit="replays"
           />
-        </Panel>
-        <Panel title="Replays">
+        </Section>
+        <Section title="Replays">
           <Parts
             parts={data.statuses.map((row) => ({
               name: row.name,
@@ -197,10 +205,10 @@ export function GameTab() {
             }))}
             label="Replays by how they were judged"
           />
-        </Panel>
-      </div>
-      <div className="admin-cols">
-        <Panel title="Accuracy">
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="Accuracy">
           <Columns
             series={[{ name: "songs", values: data.accuracy.map((row) => row.n) }]}
             at={(index) => {
@@ -210,45 +218,54 @@ export function GameTab() {
             label="Songs played by their accuracy in percent"
             names
           />
-        </Panel>
-        <Panel title="Modifiers">
+        </Section>
+        <Section title="Modifiers">
           <Shares
             whole={plays.now}
             rows={MODS.map(([bit, , name]): [string, number] => [name, modded(bit)]).sort(
               (a, b) => b[1] - a[1],
             )}
           />
-          <p className="meta">
+          <Note className="mt-3.5">
             {percent(plain, plays.now)} of the songs were played without any,{" "}
             {plain.toLocaleString("en")} of them.
-          </p>
-        </Panel>
-      </div>
-      <Panel title="Most Played Charts">
-        <ol className="admin-charts">
+          </Note>
+        </Section>
+      </Beside>
+      <Section title="Most Played Charts">
+        <ol className="grid grid-cols-[minmax(0,1fr)_max-content_max-content] items-center gap-x-4 gap-y-1.5 md:grid-cols-[minmax(0,24rem)_max-content_minmax(3rem,1fr)_max-content_max-content]">
           {data.charts.map((chart) => (
-            <li key={chart.song + chart.level}>
-              <Link to="/charts/$id" params={{ id: chart.song }}>
-                <img src={gameFile(`/covers/${chart.song}.thumb.avif`)} alt="" loading="lazy" />
-                <span>{catalogSong(chart.song)?.title ?? chart.song}</span>
+            <li key={chart.song + chart.level} className="contents">
+              <Link
+                to="/charts/$id"
+                params={{ id: chart.song }}
+                className="flex min-w-0 items-center gap-3 hover:text-glow"
+              >
+                <Cover className="h-8 w-14">
+                  <img src={gameFile(`/covers/${chart.song}.thumb.avif`)} alt="" loading="lazy" />
+                </Cover>
+                <span className="truncate">{catalogSong(chart.song)?.title ?? chart.song}</span>
               </Link>
-              <span className={`difficulty level-${chart.level.toLowerCase()}`}>{chart.level}</span>
-              <i style={{ "--share": chart.plays / most } as CSSProperties} />
-              <b>{chart.plays.toLocaleString("en")}</b>
-              <small>{chart.players.toLocaleString("en")} players</small>
+              <Difficulty level={chart.level} />
+              <Fill value={chart.plays} high={most} className="max-md:hidden" />
+              <b className="text-end font-normal">{chart.plays.toLocaleString("en")}</b>
+              <small className="text-dim text-sm max-md:hidden">
+                {chart.players.toLocaleString("en")} players
+              </small>
             </li>
           ))}
         </ol>
-      </Panel>
-      <Panel title="Last Unverified Replays">
+      </Section>
+      <Section title="Last Unverified Replays">
         <Failed error={unverified.error} />
         <Table
+          label="Last unverified replays"
           columns={REPLAYS.filter(({ name }) => name !== "Judged")}
           rows={unverified.data ?? []}
           first={20}
           empty="No replay is unverified."
         />
-      </Panel>
+      </Section>
     </>
   );
 }

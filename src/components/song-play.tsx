@@ -1,3 +1,4 @@
+import { Tabs } from "judgeline";
 import { useEffect, useRef, useState } from "react";
 import {
   type CatalogSong,
@@ -20,11 +21,12 @@ import type { Messages } from "../i18n/messages";
 import { freeChart, type Chart as PlayerChart, parseChart } from "../player/chart";
 import { loadArt } from "../player/render";
 import { pageHead, pageMeta, SITE } from "../seo";
-import { BackLink } from "./arrow";
-import { chartsOf, PlayLink } from "./chart-overview";
-import { ChartPlayer, PlayerWaiting } from "./chart-player";
+import { chartsOf, playerTarget } from "./chart-overview";
+import { ChartPlayer, PlayerHead, PlayerWaiting } from "./chart-player";
 import { Page } from "./chrome";
-import { SongLink } from "./song-table";
+import { ToBack, ToTab } from "./links";
+import { PICKED } from "./primitives";
+import { SongLink, songTarget } from "./song-table";
 
 type Song = CatalogSong | CustomSong;
 
@@ -140,42 +142,34 @@ export function SongPlay({
   const charter = chart.charter?.trim();
   return (
     <Page>
-      <div className="player-head">
-        {isCustom(song) ? (
-          <BackLink
-            to="/charts/custom/$chapter/$song"
-            params={customParams(song)}
-            aria-label={t.player.back}
-          />
-        ) : (
-          <BackLink to="/charts/$id" params={{ id: song.id }} aria-label={t.player.back} />
-        )}
-        <div className="player-heading">
-          <h1>
-            <SongLink song={song} className="song-link">
-              {song.title}
-            </SongLink>
-          </h1>
-          <p className="meta">
-            {song.artist}
-            {charter && ` · ${t.player.chartedBy(charter)}`}
-          </p>
-        </div>
-        <nav className="seg player-levels" aria-label={t.common.difficulty}>
-          {charts.map((other) => (
-            <PlayLink
-              key={other.level}
-              song={song}
-              level={other.level}
-              className={`num seg-option level-${other.level.toLowerCase()}`}
-              aria-current={other.level === level ? "page" : undefined}
-            >
-              <small>{other.level}</small>
-              {other.constant}
-            </PlayLink>
-          ))}
-        </nav>
-      </div>
+      <PlayerHead
+        back={<ToBack {...songTarget(song)} aria-label={t.player.back} />}
+        title={
+          <SongLink song={song} className="hover:text-glow">
+            {song.title}
+          </SongLink>
+        }
+        end={
+          <Tabs aria-label={t.common.difficulty} className="mx-1 max-sm:w-full">
+            {charts.map((other) => (
+              <ToTab
+                key={other.level}
+                {...playerTarget(song, other.level)}
+                className={`grid-flow-col place-content-center gap-2 text-base max-sm:flex-1 max-sm:px-0 ${PICKED[other.level]}`}
+                current={other.level === level}
+              >
+                <small className="text-xs">{other.level}</small>
+                {other.constant}
+              </ToTab>
+            ))}
+          </Tabs>
+        }
+      >
+        <p className="text-dim">
+          {song.artist}
+          {charter && ` · ${t.player.chartedBy(charter)}`}
+        </p>
+      </PlayerHead>
       {loaded ? (
         <ChartPlayer
           key={songKey(song)}

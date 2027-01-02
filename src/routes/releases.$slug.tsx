@@ -1,7 +1,9 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { Arrow, BackLink } from "../components/arrow";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { ArrowRight } from "judgeline";
 import { Page } from "../components/chrome";
-import { Readme } from "../components/mods";
+import { ToBack, ToButton, ToMore } from "../components/links";
+import { Reading, Readme } from "../components/mods";
+import { Section } from "../components/primitives";
 import { ReleaseContents, ReleaseFacts } from "../components/releases";
 import { useT } from "../i18n";
 import { getRelease, releaseImage } from "../releases";
@@ -44,46 +46,55 @@ function ReleasePage() {
     block.kind === "heading" && block.level === 2 ? [block.spans] : [],
   );
   return (
-    <Page className="mods-page mod-page">
-      <div className="chart-player-bar">
-        <BackLink to="/releases">{t.releasesPage.title}</BackLink>
-      </div>
-      <div className="mod-side">
-        <section className="panel mod mod-hero release">
-          <h1 className="mod-name">{note.title}</h1>
-          <ReleaseFacts release={note} />
-          {sections.length > 1 && (
-            <ReleaseContents sections={sections} label={t.releasesPage.contents} />
-          )}
-          {note.phigrospp && (
-            <footer>
-              <Link className="btn" to="/phigrospp">
-                {t.ppp.get} <Arrow />
-              </Link>
-            </footer>
-          )}
-        </section>
-        {(newer || older) && (
-          <nav className="release-around" aria-label={t.releasesPage.title}>
-            {[newer, older].map(
-              (around) =>
-                around && (
-                  <Link
-                    key={around.slug}
-                    className={around === newer ? "newer" : undefined}
+    <Page>
+      <ToBack to="/releases" className="mx-1 mb-4">
+        {t.releasesPage.title}
+      </ToBack>
+      <Reading
+        side={
+          <>
+            <Section className="grid gap-3.5">
+              <h1 className="text-4xl">{note.title}</h1>
+              <ReleaseFacts release={note} />
+              {sections.length > 1 && (
+                <ReleaseContents sections={sections} label={t.releasesPage.contents} />
+              )}
+              {note.phigrospp && (
+                <ToButton to="/phigrospp" className="mx-1 justify-self-start">
+                  {t.ppp.get}
+                  <ArrowRight className="size-5" />
+                </ToButton>
+              )}
+            </Section>
+            {(newer || older) && (
+              <nav className="mt-4 grid gap-2 px-2" aria-label={t.releasesPage.title}>
+                {newer && (
+                  <ToBack
                     to="/releases/$slug"
-                    params={{ slug: around.slug }}
+                    params={{ slug: newer.slug }}
+                    className="justify-start text-start"
                   >
-                    {around.title} <Arrow />
-                  </Link>
-                ),
+                    {newer.title}
+                  </ToBack>
+                )}
+                {older && (
+                  <ToMore
+                    to="/releases/$slug"
+                    params={{ slug: older.slug }}
+                    className="justify-end text-end"
+                  >
+                    {older.title}
+                  </ToMore>
+                )}
+              </nav>
             )}
-          </nav>
-        )}
-      </div>
-      <section className="panel release-note">
-        <Readme blocks={note.blocks} folder="/releases/" />
-      </section>
+          </>
+        }
+      >
+        <Section>
+          <Readme blocks={note.blocks} folder="/releases/" />
+        </Section>
+      </Reading>
     </Page>
   );
 }

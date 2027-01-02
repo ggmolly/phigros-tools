@@ -1,7 +1,8 @@
-import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
-import { Arrow } from "../components/arrow";
-import { SiteHeader } from "../components/chrome";
+import { createFileRoute, useLoaderData } from "@tanstack/react-router";
+import { ArrowRight, Card, CardBody, Cards, HeaderTitle } from "judgeline";
+import { Page, PageHead } from "../components/chrome";
 import { DocsSearch } from "../components/docs";
+import { ToButton, ToCard } from "../components/links";
 import { docsHead } from "../docs";
 
 const DESCRIPTION =
@@ -15,39 +16,35 @@ export const Route = createFileRoute("/docs/")({
 function DocsHome() {
   const docs = useLoaderData({ from: "/docs" });
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell mods-page docs-home">
-        <div className="leaderboard-head">
-          <div>
-            <h1>Phigros++ docs</h1>
-            <p className="ppp-cta">{DESCRIPTION}</p>
-          </div>
-          <Link to="/docs/$" params={{ _splat: "your-first-mod" }} className="btn">
-            Your first mod <Arrow />
-          </Link>
-        </div>
-        <DocsSearch />
-        {docs.groups.map((group) => (
-          <section key={group.title} className="docs-group">
-            <h2>{group.title}</h2>
-            <ul className="mods">
-              {group.pages.map((page) => (
-                <li key={page.slug}>
-                  <article className="panel mod">
-                    <h3 className="mod-name">
-                      <Link className="card-link" to="/docs/$" params={{ _splat: page.slug }}>
+    <Page>
+      <PageHead title="Phigros++ docs" intro={DESCRIPTION}>
+        <ToButton to="/docs/$" params={{ _splat: "your-first-mod" }}>
+          Your first mod
+          <ArrowRight className="size-5" />
+        </ToButton>
+      </PageHead>
+      <DocsSearch className="max-w-xl" />
+      {docs.groups.map((group) => (
+        <section key={group.title}>
+          <HeaderTitle className="mt-8 mb-3">{group.title}</HeaderTitle>
+          <Cards>
+            {group.pages.map((page) => (
+              <li key={page.slug}>
+                <Card className="animate-rise">
+                  <CardBody>
+                    <HeaderTitle level={3}>
+                      <ToCard to="/docs/$" params={{ _splat: page.slug }}>
                         {page.title}
-                      </Link>
-                    </h3>
-                    <p className="mod-text">{page.summary}</p>
-                  </article>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </main>
-    </>
+                      </ToCard>
+                    </HeaderTitle>
+                    <p className="text-dim">{page.summary}</p>
+                  </CardBody>
+                </Card>
+              </li>
+            ))}
+          </Cards>
+        </section>
+      ))}
+    </Page>
   );
 }

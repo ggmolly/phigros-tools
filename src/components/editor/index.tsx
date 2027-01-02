@@ -1,4 +1,4 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { apply, type Project, type Session, type Side, session } from "../../coo";
 import {
@@ -15,7 +15,8 @@ import {
 import { type Link as EditorLink, type Host, link } from "../../editor-link";
 import { Clock } from "../../player/clock";
 import { useSave } from "../../save-context";
-import { Loading } from "../primitives";
+import { ToButton } from "../links";
+import { Loading, Section } from "../primitives";
 import { EditorText, useEditorT } from "./context";
 import { duplicate, storeAudio } from "./files";
 import { Questions } from "./pair";
@@ -254,15 +255,12 @@ function Shell({ id }: { id: string }) {
 
   if (open === "missing" || open === "taken")
     return (
-      <section className="panel editor-missing">
-        <h1 className="panel-title">{t[open].title}</h1>
-        <p className="meta">{t[open].body}</p>
-        <Link to="/editor" className="btn">
-          {t.missing.back}
-        </Link>
-      </section>
+      <Section level={1} title={t[open].title} className="max-w-2xl">
+        <p className="mb-4 text-dim">{t[open].body}</p>
+        <ToButton to="/editor">{t.missing.back}</ToButton>
+      </Section>
     );
-  if (!open || !current) return <Loading className="panel editor-missing meta" />;
+  if (!open || !current) return <Loading className="mx-auto my-16 block!" />;
   return (
     <>
       {as === "window" && <Questions link={current} />}
@@ -281,9 +279,9 @@ function Shell({ id }: { id: string }) {
           signedIn={!!profile}
         />
       ) : (
-        <section className="panel editor-missing" role="status">
-          <p className="meta">{t.pair.arriving}</p>
-        </section>
+        <Section className="max-w-2xl text-dim" role="status">
+          {t.pair.arriving}
+        </Section>
       )}
     </>
   );

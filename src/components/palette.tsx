@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Cover, Dialog, DialogClose, DialogHead, DialogTitle, Input } from "judgeline";
+import { type ReactNode, useId, useRef, useState } from "react";
 import { unaccented } from "../catalog";
 import { useT } from "../i18n";
 
@@ -62,7 +63,6 @@ export function Palette({
   const list = useId();
   const [moved, setAt] = useState(0);
   const at = Math.min(moved, picks.length - 1);
-  useEffect(() => dialog.current!.showModal(), []);
   const move = (to: number) => {
     setAt(to);
     document.getElementById(`${list}${to}`)?.scrollIntoView({ block: "nearest" });
@@ -73,10 +73,17 @@ export function Palette({
     pick.run();
   };
   return (
-    <dialog ref={dialog} className="palette" closedby="any" aria-label={label} onClose={onClose}>
-      <form method="dialog" className="palette-head">
-        <input
-          className="field"
+    <Dialog
+      ref={dialog}
+      modal
+      closedby="any"
+      onClose={onClose}
+      className="mt-[12svh] w-xl max-w-[calc(100%-1.5rem)] gap-2 px-3 py-3"
+    >
+      <DialogTitle className="sr-only">{label}</DialogTitle>
+      <DialogHead className="gap-1">
+        <Input
+          className="h-11"
           role="combobox"
           aria-label={placeholder}
           aria-expanded="true"
@@ -103,36 +110,47 @@ export function Palette({
             }
           }}
         />
-        {/* biome-ignore lint/a11y/useButtonType: the default submit type closes the method="dialog" form. */}
-        <button className="dialog-close" aria-label={t.ppp.close}>
-          ×
-        </button>
-      </form>
-      <div id={list} role="listbox" aria-label={label} className="palette-list">
+        <DialogClose aria-label={t.ppp.close} />
+      </DialogHead>
+      <div
+        id={list}
+        role="listbox"
+        aria-label={label}
+        // what is left over the keyboard of a phone
+        className="scroll-thin grid max-h-[min(28rem,50svh)] grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto overscroll-contain"
+      >
         {picks.map((pick, i) => (
           <button
             key={pick.id}
             id={`${list}${i}`}
             type="button"
             role="option"
-            className="pick"
+            className="plate mx-1.5 flex min-h-11 items-center gap-3 px-4 py-1 text-start disabled:cursor-default disabled:opacity-40 aria-selected:plate-white aria-selected:text-ink"
             tabIndex={-1}
             aria-selected={i === at}
             disabled={pick.disabled}
             onPointerMove={() => setAt(i)}
             onClick={() => run(pick)}
           >
-            {pick.image && <img src={pick.image} alt="" loading="lazy" />}
-            <span>{pick.label}</span>
-            {pick.note && <small>{pick.note}</small>}
+            {pick.image && (
+              <Cover className="h-7 w-12">
+                <img src={pick.image} alt="" loading="lazy" />
+              </Cover>
+            )}
+            <span className="truncate">{pick.label}</span>
+            {pick.note && (
+              <small className="ms-auto max-w-[45%] truncate text-sm opacity-70 *:font-sans">
+                {pick.note}
+              </small>
+            )}
           </button>
         ))}
       </div>
       {!picks.length && (
-        <p className="meta" role="status">
+        <p className="px-2 pb-2 text-dim" role="status">
           {none}
         </p>
       )}
-    </dialog>
+    </Dialog>
   );
 }

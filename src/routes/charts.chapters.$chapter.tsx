@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
 import {
   type CatalogSong,
   CUSTOM_LEVELS,
@@ -15,9 +15,10 @@ import {
   songPath,
 } from "../catalog";
 import { type ChartRow, getChartRows } from "../chartStats";
-import { chartsOf, mmss } from "../components/chart-overview";
+import { ChartsBreadcrumb, chartsOf, mmss } from "../components/chart-overview";
 import { Page } from "../components/chrome";
-import { ChapterLink, SongTable } from "../components/song-table";
+import { Section } from "../components/primitives";
+import { ChapterLinks, SongTable } from "../components/song-table";
 import { useLocale, useT } from "../i18n";
 import type { Locale } from "../i18n/locales";
 import { messagesOf } from "../i18n/messages";
@@ -149,31 +150,17 @@ function ChapterPage() {
   const songs = songsOf(chapter);
   return (
     <Page>
-      <p className="meta breadcrumb">
-        <Link to="/charts">{t.tabs.charts}</Link> / {chapter}
-      </p>
-      <section className="panel min-w-0 chapter-page">
-        <div className="panel-head">
-          <h1 className="panel-title">{chapter}</h1>
-          <span className="panel-count">{t.chapter.songs(songs.length)}</span>
-        </div>
-        <p className="meta page-intro">{sentences(chapter, rows, locale)}</p>
-        <SongTable songs={songs} caption={chapter} chapters={false} />
-      </section>
-      <section className="panel song-links">
-        <div className="panel-head">
-          <h2 className="panel-title">{t.chapter.others}</h2>
-        </div>
-        <ul>
-          {[...catalogChapters, ...customChapters]
-            .filter((other) => other !== chapter)
-            .map((other) => (
-              <li key={other}>
-                <ChapterLink chapter={other} />
-              </li>
-            ))}
-        </ul>
-      </section>
+      <ChartsBreadcrumb title={chapter} />
+      <div className="grid grid-cols-1 gap-4.5">
+        <Section level={1} title={chapter} note={t.chapter.songs(songs.length)}>
+          <p className="mb-4 max-w-3xl text-dim">{sentences(chapter, rows, locale)}</p>
+          <SongTable songs={songs} caption={chapter} chapters={false} />
+        </Section>
+        <ChapterLinks
+          heading={t.chapter.others}
+          chapters={[...catalogChapters, ...customChapters].filter((other) => other !== chapter)}
+        />
+      </div>
     </Page>
   );
 }

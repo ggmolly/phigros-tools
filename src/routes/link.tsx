@@ -22,7 +22,7 @@ export const Route = createFileRoute("/link")({
     };
   },
   component: () => (
-    <Page className="ppp-page">
+    <Page>
       <Link />
       <SignInDialog />
     </Page>

@@ -1,8 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { Arrow } from "../components/arrow";
+import { createFileRoute } from "@tanstack/react-router";
+import { Field, FieldLabel, HeaderTitle, Input, LongTable } from "judgeline";
+import { type ReactNode, useState } from "react";
 import { Page } from "../components/chrome";
-import { TableHead } from "../components/primitives";
+import { ToMore } from "../components/links";
+import { Note, Scroll, Section, TableHead } from "../components/primitives";
 import { useT } from "../i18n";
 import { calculateRanking, chartRks } from "../metrics";
 import { useSave } from "../save-context";
@@ -44,6 +45,40 @@ export const Route = createFileRoute("/rks")({
   component: RksPage,
 });
 
+function Part({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mt-7 grid justify-items-start gap-3">
+      <HeaderTitle className="text-xl">{title}</HeaderTitle>
+      {children}
+    </div>
+  );
+}
+
+function NumberField({
+  label,
+  onChange,
+  ...props
+}: {
+  label: string;
+  value: string;
+  min: number;
+  max: number;
+  step: number;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <Field className="sm:grid-cols-1 sm:*:not-first:col-start-1">
+      <FieldLabel className="text-dim text-sm">{label}</FieldLabel>
+      <Input
+        {...props}
+        type="number"
+        className="w-32"
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </Field>
+  );
+}
+
 function RksPage() {
   const t = useT();
   const { records } = useSave();
@@ -52,68 +87,61 @@ function RksPage() {
   const ranking = records && calculateRanking(records);
   return (
     <Page>
-      <section className="panel rks-page">
-        <h1 className="panel-title">{t.rks.title}</h1>
-        <p>{t.rks.intro}</p>
-        <p className="meta">{t.rks.legacy}</p>
-
-        <h2>{t.rks.chartHeading}</h2>
-        <p>{t.rks.chartText}</p>
-        <div className="chart-stats-scroll">
-          <table className="song-diff-table">
-            <TableHead names={[t.rks.accuracy, t.rks.share, t.rks.onChart(EXAMPLE.toFixed(1))]} />
-            <tbody>
-              {ACCURACIES.map((value) => (
-                <tr key={value}>
-                  <td className="num">{value}%</td>
-                  <td className="num">{(chartRks(value, 1) * 100).toFixed(1)}%</td>
-                  <td className="num">{chartRks(value, EXAMPLE).toFixed(2)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <h2>{t.rks.calculator}</h2>
-        <div className="rks-calc">
-          <label>
-            <span className="field-label">{t.song.constant}</span>
-            <input
-              className="field"
-              type="number"
+      <Section level={1} title={t.rks.title}>
+        <p className="max-w-3xl">{t.rks.intro}</p>
+        <Note className="mt-3 max-w-3xl">{t.rks.legacy}</Note>
+        <Part title={t.rks.chartHeading}>
+          <p className="max-w-3xl">{t.rks.chartText}</p>
+          <Scroll aria-label={t.rks.chartHeading} className="w-full max-w-3xl">
+            <LongTable className="whitespace-nowrap max-sm:[&_:is(td,th)]:px-2.5">
+              <TableHead names={[t.rks.accuracy, t.rks.share, t.rks.onChart(EXAMPLE.toFixed(1))]} />
+              <tbody>
+                {ACCURACIES.map((value) => (
+                  <tr key={value}>
+                    <td>{value}%</td>
+                    <td>{(chartRks(value, 1) * 100).toFixed(1)}%</td>
+                    <td>{chartRks(value, EXAMPLE).toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </LongTable>
+          </Scroll>
+        </Part>
+        <Part title={t.rks.calculator}>
+          <div className="flex flex-wrap gap-x-5 gap-y-3">
+            <NumberField
+              label={t.song.constant}
               min={1}
               max={17}
               step={0.1}
               value={constant}
-              onChange={(event) => setConstant(event.target.value)}
+              onChange={setConstant}
             />
-          </label>
-          <label>
-            <span className="field-label">{t.rks.accuracy}</span>
-            <input
-              className="field"
-              type="number"
+            <NumberField
+              label={t.rks.accuracy}
               min={0}
               max={100}
               step={0.01}
               value={accuracy}
-              onChange={(event) => setAccuracy(event.target.value)}
+              onChange={setAccuracy}
             />
-          </label>
-        </div>
-        <p aria-live="polite">
-          {t.rks.result(chartRks(Number(accuracy), Number(constant)).toFixed(2))}
-        </p>
-
-        <h2>{t.rks.raiseHeading}</h2>
-        <p>{t.rks.raiseText}</p>
-        {ranking && (
-          <p>{t.rks.yours(ranking.rankingScore.toFixed(2), ranking.cutoff.toFixed(2))}</p>
-        )}
-        <Link to="/charts/constants" className="btn btn-ghost">
-          {t.constants.title} <Arrow />
-        </Link>
-      </section>
+          </div>
+          <p aria-live="polite">
+            {t.rks.result(chartRks(Number(accuracy), Number(constant)).toFixed(2))}
+          </p>
+        </Part>
+        <Part title={t.rks.raiseHeading}>
+          <p className="max-w-3xl">{t.rks.raiseText}</p>
+          {ranking && (
+            <p className="max-w-3xl">
+              {t.rks.yours(ranking.rankingScore.toFixed(2), ranking.cutoff.toFixed(2))}
+            </p>
+          )}
+          <ToMore to="/charts/constants" className="mx-1">
+            {t.constants.title}
+          </ToMore>
+        </Part>
+      </Section>
     </Page>
   );
 }

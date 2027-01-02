@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie } from "@tanstack/react-start/server";
+import { DocumentCode, DocumentLink } from "judgeline";
 import {
   createContext,
   type ReactNode,
@@ -92,18 +93,18 @@ export function setLocale(locale: Locale) {
  */
 export function Rich({ text, href }: { text: string; href?: string }) {
   // biome-ignore-start lint/suspicious/noArrayIndexKey: the parts never reorder.
-  return text
-    .split(/(\*\*.*?\*\*|`.*?`)/)
-    .map((part, index) =>
-      part.startsWith("**") ? (
-        <strong key={index}>
-          {href ? <a href={href}>{part.slice(2, -2)}</a> : part.slice(2, -2)}
-        </strong>
-      ) : part.startsWith("`") ? (
-        <code key={index}>{part.slice(1, -1)}</code>
-      ) : (
-        part
-      ),
-    );
+  return text.split(/(\*\*.*?\*\*|`.*?`)/).map((part, index) =>
+    part.startsWith("**") ? (
+      <strong key={index} className="font-medium">
+        {href ? <DocumentLink href={href}>{part.slice(2, -2)}</DocumentLink> : part.slice(2, -2)}
+      </strong>
+    ) : part.startsWith("`") ? (
+      <DocumentCode key={index} className="wrap-anywhere">
+        {part.slice(1, -1)}
+      </DocumentCode>
+    ) : (
+      part
+    ),
+  );
   // biome-ignore-end lint/suspicious/noArrayIndexKey: the parts never reorder.
 }

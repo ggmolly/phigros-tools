@@ -1,4 +1,5 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Tabs } from "judgeline";
 import { getAdmin } from "../admin";
 import { DiscordTab } from "../components/admin/discord";
 import { ErrorsTab } from "../components/admin/errors";
@@ -11,7 +12,7 @@ import { Search, TABS } from "../components/admin/shared";
 import { ToolsTab } from "../components/admin/tools";
 import { TrafficTab } from "../components/admin/traffic";
 import { Page } from "../components/chrome";
-import styles from "../styles/admin.css?url";
+import { ToTab } from "../components/links";
 
 // english only: translations are sent to every visitor, and this page has a handful of readers
 
@@ -24,7 +25,6 @@ export const Route = createFileRoute("/admin")({
   },
   head: () => ({
     meta: [{ title: "Admin" }, { name: "robots", content: "noindex" }],
-    links: [{ rel: "stylesheet", href: styles }],
   }),
   component: Admin,
 });
@@ -33,20 +33,20 @@ function Admin() {
   const { tab = "traffic" } = Route.useSearch();
   const state = Route.useLoaderData();
   return (
-    <Page className="admin">
-      <nav className="seg" aria-label="Sections">
+    <Page className="flex flex-col gap-4">
+      <Tabs aria-label="Sections" className="mx-2 self-start max-md:mx-4.5">
         {TABS.map((id) => (
-          <Link
+          <ToTab
             key={id}
             to="/admin"
             search={{ tab: id }}
-            className="seg-option admin-tab"
-            aria-current={id === tab ? "page" : undefined}
+            className="capitalize max-md:my-0 max-md:min-h-11 max-md:px-4 max-md:text-base"
+            current={id === tab}
           >
             {id}
-          </Link>
+          </ToTab>
         ))}
-      </nav>
+      </Tabs>
       {tab === "traffic" && <TrafficTab />}
       {tab === "players" && <PlayersTab />}
       {tab === "game" && <GameTab />}

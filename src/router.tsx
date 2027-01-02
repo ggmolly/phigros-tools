@@ -5,7 +5,7 @@ import { routeTree } from "./routeTree.gen";
 
 // docs.phigros.tools and chartreux.phigros.tools (docs.localhost...) show /docs and /chartreux from their root
 const HOST = /^(docs|chartreux)\./;
-const COLUMNS = ".table-scroll, .chart-stats-scroll, .song-main, .song-scroll, .mod-side";
+const COLUMNS = "[data-column]";
 
 // the language prefix is taken off every incoming URL and put back on every link, so routes never see it
 export function getRouter() {

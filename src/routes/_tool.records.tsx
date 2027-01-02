@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ChartTable } from "../components/chart-table";
+import { Section } from "../components/primitives";
 import { useT } from "../i18n";
 import { useSave } from "../save-context";
 import { headT, pageMeta } from "../seo";
@@ -25,6 +26,7 @@ function RecordsRoute() {
   const { records } = useSave();
   const t = useT();
   if (!records) return null; // _tool.tsx redirects to "/" when signed out
-  if (!records.songs.length) return <p className="panel meta">{t.profile.nothingPlayed}</p>;
+  if (!records.songs.length)
+    return <Section className="text-dim">{t.profile.nothingPlayed}</Section>;
   return <ChartTable records={records} />;
 }

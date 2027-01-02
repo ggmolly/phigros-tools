@@ -1,4 +1,17 @@
-import { createLink, Link, useLoaderData, useRouterState } from "@tanstack/react-router";
+import { Link, useLoaderData, useMatches, useRouterState } from "@tanstack/react-router";
+import {
+  Button,
+  ChevronDown,
+  Cover,
+  cx,
+  Overlay,
+  OverlayButton,
+  OverlayPanel,
+  Plate,
+  Search,
+  Select,
+  Tabs,
+} from "judgeline";
 import {
   Fragment,
   lazy,
@@ -17,7 +30,8 @@ import { report } from "../report";
 import { useSave } from "../save-context";
 import { DISCORD, DOCS } from "../seo";
 import { DISCORD_MARK } from "../site";
-import { Avatar } from "./primitives";
+import { ToButton, ToTab } from "./links";
+import { Avatar, Section } from "./primitives";
 
 const Jump = lazy(() => import("./jump"));
 
@@ -52,27 +66,30 @@ export function Backdrop() {
   );
 }
 
+const ICON_LINK =
+  "flex min-h-11 items-center gap-1.5 px-2 text-dim text-sm transition-colors hover:text-white";
+
 // the star count is fetched by the root loader on the server (src/stars.ts)
-function HeaderLinks() {
+function SocialLinks({ className }: { className: string }) {
   const { stars } = useLoaderData({ from: "__root__" });
   const t = useT();
   const format = useFormat();
   return (
-    <div className="header-links">
-      <a className="header-link" href={DISCORD} target="_blank" rel="noopener noreferrer">
-        <svg className="header-icon" viewBox="0 0 24 24" fill="currentColor">
+    <div className={`flex shrink-0 ${className}`}>
+      <a className={ICON_LINK} href={DISCORD} target="_blank" rel="noopener noreferrer">
+        <svg className="size-5" viewBox="0 0 24 24" fill="currentColor">
           <title>Discord</title>
           <path d={DISCORD_MARK} />
         </svg>
       </a>
       <a
-        className="header-link"
+        className={ICON_LINK}
         href="https://github.com/ggmolly/phigros-tools"
         target="_blank"
         rel="noopener noreferrer"
         aria-label={t.header.github}
       >
-        <svg className="header-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <svg className="size-5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
         </svg>
         {stars != null && <span>★ {format.number(stars)}</span>}
@@ -80,14 +97,6 @@ function HeaderLinks() {
     </div>
   );
 }
-
-// the header says which tab is the current one: the router keeps the page left as current until the next one is loaded,
-// and marks "/" and "/charts" on the pages under them
-const Tab = createLink(
-  ({ current, ...props }: { current: boolean } & React.ComponentProps<"a">) => (
-    <a {...props} className="tab" aria-current={current ? "page" : undefined} />
-  ),
-);
 
 export type TabId =
   | "/"
@@ -116,8 +125,8 @@ function LanguageSwitch() {
   const t = useT();
   const locale = useLocale();
   return (
-    <select
-      className="lang-switch"
+    <Select
+      className="[&_select]:text-sm"
       aria-label={t.header.language}
       value={locale}
       onChange={(event) => isLocale(event.target.value) && setLocale(event.target.value)}
@@ -127,7 +136,7 @@ function LanguageSwitch() {
           {LOCALE_NAME[code]}
         </option>
       ))}
-    </select>
+    </Select>
   );
 }
 
@@ -140,16 +149,19 @@ function PlayerTag() {
   if (!home || !records) return null;
   const { document, profile } = home;
   return (
-    <Link to="/" className="player-tag">
-      <Avatar
-        className="player-avatar"
-        name={document?.profile?.avatar || document?.summary?.avatar || profile.player.avatar}
-      />
-      <span className="player-name">{profile.player.name}</span>
-      <span className="player-rks">
+    <Link to="/" className="group flex shrink-0 items-end">
+      <Cover className="z-1 h-11 w-14">
+        <Avatar
+          name={document?.profile?.avatar || document?.summary?.avatar || profile.player.avatar}
+        />
+      </Cover>
+      <span className="plate max-w-64 truncate overflow-visible plate-black px-6 py-1.5 text-xl group-hover:text-glow max-md:sr-only">
+        {profile.player.name}
+      </span>
+      <Plate className="-ms-3 -mb-1 plate-white text-ink text-lg max-md:ms-0 max-md:mb-0">
         <span className="sr-only">RKS </span>
         {calculateRanking(records).rankingScore.toFixed(2)}
-      </span>
+      </Plate>
     </Link>
   );
 }
@@ -158,7 +170,8 @@ export function SiteHeader() {
   const { account, home } = useSave();
   const t = useT();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const tabs = useRef<HTMLDivElement>(null);
+  const strip = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const [jumping, setJumping] = useState(false);
   const pages = [
     ...toolTabs(!!account),
@@ -206,11 +219,11 @@ export function SiteHeader() {
   // the strip scrolls when it's too long for the window: bring the current tab to its middle
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new page moves the strip or closes the menu, not every render.
   useLayoutEffect(() => {
-    const nav = tabs.current!;
-    // browsers from before mid 2023 throw when it's already closed
-    if (nav.hidePopover && nav.matches(":popover-open")) nav.hidePopover();
-    const tab = nav.querySelector<HTMLElement>("[aria-current]");
-    if (tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+    // browsers from before mid 2023 have none
+    menu.current!.hidePopover?.();
+    const box = strip.current!;
+    const tab = box.querySelector<HTMLElement>("[aria-current]");
+    if (tab) box.scrollLeft = tab.offsetLeft - (box.clientWidth - tab.offsetWidth) / 2;
   }, [pathname]);
   // the editor has a palette of its own on the same keys (editor/commands.ts)
   const editing = pathname.startsWith("/editor/");
@@ -224,72 +237,78 @@ export function SiteHeader() {
     addEventListener("keydown", press);
     return () => removeEventListener("keydown", press);
   }, [editing]);
+  // the header says which tab is the current one: the router keeps the page left as current until the next one is
+  // loaded, and marks "/" and "/charts" on the pages under them
+  const links = (
+    <>
+      {tabIds.map((id) => (
+        <ToTab key={id} to={id} current={activeTab === id}>
+          {tabName(id)}
+        </ToTab>
+      ))}
+      {/* admins are named in data/config.toml (server/admin.ts) */}
+      {home?.profile.roles.includes("admin") && (
+        <ToTab to="/admin" current={pathname === "/admin"}>
+          Admin
+        </ToTab>
+      )}
+    </>
+  );
   return (
     <>
-      <a className="skip-link" href="#main">
+      <a
+        className="absolute -top-16 left-5 z-30 bg-white p-2.5 text-black focus:top-1"
+        href="#main"
+      >
         {t.tool.skip}
       </a>
-      <header className="topbar">
-        <nav className="site-nav" aria-label={t.tabs.label}>
-          {/* a narrow screen opens the tabs from this button, a wide one shows them in a row */}
-          <button type="button" className="tab menu-button" popoverTarget="tabs">
+      <header className="sticky top-0 z-20 flex h-(--topbar) shrink-0 items-center gap-5 overflow-x-clip bg-linear-to-b from-black/50 to-clear pe-4 backdrop-blur-md [view-transition-name:topbar] max-md:relative max-md:gap-3">
+        {/* a narrow screen opens the tabs from a button, a wide one shows them in a row */}
+        <div
+          ref={strip}
+          className="scroll-strip relative min-w-0 max-lg:hidden"
+          // or the router gives the strip of the next page the scroll of this one
+          data-scroll-restoration-id={`tabs ${activeTab}`}
+        >
+          <Tabs aria-label={t.tabs.label} className="mx-2 w-max flex-nowrap *:px-3.5 2xl:*:px-6">
+            {links}
+          </Tabs>
+        </div>
+        <Overlay>
+          <OverlayButton look="glass" className="ms-3 min-w-0 px-4 lg:hidden">
             {shown && <span className="sr-only">{t.tabs.label}</span>}
-            <span>{shown ? tabName(shown) : t.tabs.label}</span>
-          </button>
-          <div
-            ref={tabs}
-            id="tabs"
-            popover="auto"
-            className="tabs"
-            // or the router gives the strip of the next page the scroll of this one
-            data-scroll-restoration-id={`tabs ${activeTab}`}
+            <span className="truncate">{shown ? tabName(shown) : t.tabs.label}</span>
+            <ChevronDown className="size-4" />
+          </OverlayButton>
+          <OverlayPanel
+            ref={menu}
+            role="navigation"
+            aria-label={t.tabs.label}
+            className="max-h-[calc(100dvh-5rem)] w-120 grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-1 p-3 *:my-0 *:min-h-11"
           >
-            {tabIds.map((id) => (
-              <Tab key={id} to={id} current={activeTab === id}>
-                {tabName(id)}
-              </Tab>
-            ))}
-            {/* admins are named in data/config.toml (server/admin.ts) */}
-            {home?.profile.roles.includes("admin") && (
-              <Tab to="/admin" current={pathname === "/admin"}>
-                Admin
-              </Tab>
-            )}
-          </div>
-        </nav>
+            {links}
+          </OverlayPanel>
+        </Overlay>
         <button
           type="button"
-          className="header-link jump-button"
+          className={`${ICON_LINK} ms-auto shrink-0`}
           title={editing ? t.jump.label : `${t.jump.label} (Ctrl+K)`}
           aria-label={t.jump.label}
           onClick={() => setJumping(true)}
         >
-          <svg
-            className="header-icon"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            aria-hidden="true"
-          >
-            <path d="M16 16l5 5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z" />
-          </svg>
+          <Search className="size-5" />
         </button>
         {!account && (
-          <Link
+          <ToButton
             to="/phigrospp"
-            className="btn get-button"
+            className="shrink-0 whitespace-nowrap max-md:px-4"
             aria-current={activeTab === "/phigrospp" ? "page" : undefined}
           >
             {t.ppp.get}
-          </Link>
+          </ToButton>
         )}
-        {home && (
-          <div className="player-area">
-            <PlayerTag />
-          </div>
-        )}
-        <HeaderLinks />
+        {home && <PlayerTag />}
+        <SocialLinks className="max-lg:hidden" />
         {/* in the header, or the router no longer finds the columns to scroll back by their place in the page */}
         {jumping && (
           <Suspense>
@@ -304,11 +323,15 @@ export function SiteHeader() {
   );
 }
 
-export function Page({ className, children }: { className?: string; children: ReactNode }) {
+/** What a page holds, as wide as it may be. */
+export const PAGE =
+  "mx-auto w-[min(102.5rem,100%-1.5rem)] flex-[1_0_auto] overflow-x-clip pt-3 md:w-[min(102.5rem,100%-3rem)] md:pt-4.5";
+
+export function Page({ className = "", children }: { className?: string; children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <main id="main" className={className ? `app-shell ${className}` : "app-shell"}>
+      <main id="main" className={`${PAGE} ${className}`}>
         {children}
       </main>
     </>
@@ -320,27 +343,41 @@ export function PageError({ error }: { error: unknown }) {
   const t = useT();
   useEffect(() => report("render", error), [error]);
   return (
-    <main id="main" className="app-shell">
-      <section className="panel">
-        <h1 className="panel-title">{t.crashed.title}</h1>
-        <p className="meta">{t.crashed.body}</p>
-        <button type="button" className="btn" onClick={() => location.reload()}>
-          {t.crashed.reload}
-        </button>{" "}
-        <Link to="/" reloadDocument className="btn btn-ghost">
-          {t.tabs.home}
-        </Link>
-      </section>
+    <main id="main" className={PAGE}>
+      <Section level={1} title={t.crashed.title}>
+        <p className="mb-4 text-dim">{t.crashed.body}</p>
+        <div className="flex flex-wrap gap-3 px-1">
+          <Button onClick={() => location.reload()}>{t.crashed.reload}</Button>
+          <ToButton to="/" reloadDocument look="glass">
+            {t.tabs.home}
+          </ToButton>
+        </div>
+      </Section>
     </main>
   );
 }
 
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    /** the class of the footer, which a page sized to the window hides */
+    footer?: string;
+  }
+}
+
+const FOOTER_LINK = "text-white hover:text-glow pointer-coarse:py-2.5";
+
 export function SiteFooter() {
   const t = useT();
   const { phigrospp } = useLoaderData({ from: "__root__" });
+  const className = useMatches({ select: (matches) => matches.at(-1)?.staticData.footer });
   return (
-    <footer className="site-footer">
-      <span className="footer-group">
+    <footer
+      className={cx(
+        "mx-auto base:flex w-[min(102.5rem,100%-1.5rem)] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-1 py-6 text-dim text-sm md:w-[min(102.5rem,100%-3rem)]",
+        className,
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         <span>
           {t.footer
             .credit("\0")
@@ -348,7 +385,12 @@ export function SiteFooter() {
             .map((part, index) =>
               index ? (
                 <Fragment key={part}>
-                  <a href="https://github.com/ggmolly" target="_blank" rel="noopener noreferrer">
+                  <a
+                    href="https://github.com/ggmolly"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${FOOTER_LINK} underline underline-offset-2`}
+                  >
                     ggmolly
                   </a>
                   {part}
@@ -358,18 +400,51 @@ export function SiteFooter() {
               ),
             )}
         </span>
-        <Link to="/releases">{phigrospp ? `Phigros++ ${phigrospp}` : t.releasesPage.title}</Link>
-        <Link to="/roadmap">{t.roadmap.title}</Link>
-        <Link to="/punishments">{t.footer.punishments}</Link>
-        <a href={DOCS}>{t.footer.docs}</a>
-        <Link to="/privacy-policy">{t.footer.privacy}</Link>
-        <Link to="/terms">{t.footer.terms}</Link>
-        <HeaderLinks />
-      </span>
-      <span className="footer-group">
+        <Link to="/releases" className={FOOTER_LINK}>
+          {phigrospp ? `Phigros++ ${phigrospp}` : t.releasesPage.title}
+        </Link>
+        <Link to="/roadmap" className={FOOTER_LINK}>
+          {t.roadmap.title}
+        </Link>
+        <Link to="/punishments" className={FOOTER_LINK}>
+          {t.footer.punishments}
+        </Link>
+        <a href={DOCS} className={FOOTER_LINK}>
+          {t.footer.docs}
+        </a>
+        <Link to="/privacy-policy" className={FOOTER_LINK}>
+          {t.footer.privacy}
+        </Link>
+        <Link to="/terms" className={FOOTER_LINK}>
+          {t.footer.terms}
+        </Link>
+        <SocialLinks className="lg:hidden" />
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
         <span>{t.footer.disclaimer}</span>
         <LanguageSwitch />
-      </span>
+      </div>
     </footer>
+  );
+}
+
+/** What a page is, what it's for, and where else to go from it. */
+export function PageHead({
+  title,
+  intro,
+  children,
+}: {
+  title: ReactNode;
+  intro?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div className="min-w-0 max-w-3xl">
+        <h1 className="wrap-break-word text-3xl sm:text-4xl">{title}</h1>
+        {intro && <p className="mt-1 text-dim">{intro}</p>}
+      </div>
+      {children && <div className="flex flex-wrap gap-2 px-2">{children}</div>}
+    </div>
   );
 }

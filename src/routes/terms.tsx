@@ -1,5 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Page } from "../components/chrome";
+import { createFileRoute } from "@tanstack/react-router";
+import { DocumentLink, DocumentText } from "judgeline";
+import { Legal, Part } from "../components/legal";
+import { ToText } from "../components/links";
 import { DISCORD, englishOnlyMeta, headT, pageLinks, pageMeta } from "../seo";
 
 const PATH = "/terms";
@@ -74,30 +76,22 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <Page>
-      <section className="panel privacy-page">
-        <h1 className="panel-title">{TITLE}</h1>
-        <p>
-          The rules for using phigros.tools, Phigros++ and the phigros.tools Discord bot. What is
-          kept about you is in the <Link to="/privacy-policy">privacy policy</Link>. Last changed on
-          13 December 2026.
-        </p>
-        {PARTS.map(({ title, text }) => (
-          <div key={title} className="privacy-part">
-            <h2>{title}</h2>
-            {text.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-          </div>
-        ))}
-        <p>
-          For any question about these terms, ask on the{" "}
-          <a href={DISCORD} target="_blank" rel="noopener noreferrer">
-            Discord server
-          </a>
-          .
-        </p>
-      </section>
-    </Page>
+    <Legal title={TITLE}>
+      <DocumentText>
+        The rules for using phigros.tools, Phigros++ and the phigros.tools Discord bot. What is kept
+        about you is in the <ToText to="/privacy-policy">privacy policy</ToText>. Last changed on 13
+        December 2026.
+      </DocumentText>
+      {PARTS.map((part) => (
+        <Part key={part.title} {...part} />
+      ))}
+      <DocumentText className="mt-7">
+        For any question about these terms, ask on the{" "}
+        <DocumentLink href={DISCORD} target="_blank" rel="noopener noreferrer">
+          Discord server
+        </DocumentLink>
+        .
+      </DocumentText>
+    </Legal>
   );
 }

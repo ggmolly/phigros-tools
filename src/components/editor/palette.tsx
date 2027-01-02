@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Palette, rank } from "../palette";
 import { type Command, keyName } from "./commands";
 import { useEditor, useEditorT } from "./context";
+import { Press } from "./controls";
 
 // every command by name, Ctrl+K
 export function Commands({ close }: { close: () => void }) {
@@ -25,6 +26,8 @@ export function Commands({ close }: { close: () => void }) {
   );
 }
 
+const TOOL = "min-h-11 shrink-0 whitespace-nowrap px-4";
+
 // the commands a finger needs, at the bottom of the screen on touch screens
 export function Toolbar({ palette }: { palette: () => void }) {
   const t = useEditorT();
@@ -34,24 +37,27 @@ export function Toolbar({ palette }: { palette: () => void }) {
     multi: view.multi,
   };
   return (
-    <div className="editor-toolbar" role="toolbar" aria-label={t.palette.toolbar}>
+    <div
+      className="sticky bottom-0 z-2 col-span-full scroll-strip pointer-coarse:flex hidden bg-glass px-2 pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] max-[56em]:order-5"
+      role="toolbar"
+      aria-label={t.palette.toolbar}
+    >
       {commands
         .filter((c) => c.touch)
         .map((c) => (
-          <button
+          <Press
             key={c.id}
-            type="button"
-            className="editor-tool"
-            aria-pressed={pressed[c.id]}
+            className={TOOL}
+            pressed={pressed[c.id]}
             disabled={!!c.when && !c.when()}
             onClick={() => c.run(performance.now())}
           >
             {t.commands[c.id]}
-          </button>
+          </Press>
         ))}
-      <button type="button" className="editor-tool" onClick={palette}>
+      <Press className={TOOL} onClick={palette}>
         {t.commands.palette}
-      </button>
+      </Press>
     </div>
   );
 }

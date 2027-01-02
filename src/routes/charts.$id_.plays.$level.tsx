@@ -1,16 +1,18 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { ArrowRight, Empty } from "judgeline";
 import { catalogSong, isLevel, songLevels } from "../catalog";
-import { BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
+import { ToBack } from "../components/links";
 import {
+  ChartHead,
   Pager,
   PlaysFrom,
   PlaysTable,
   RankingSearch,
   ScopeSwitch,
-  SongHeading,
 } from "../components/plays";
-import { Difficulty } from "../components/primitives";
+import { Difficulty, Note, Section } from "../components/primitives";
+import { gameFile } from "../game";
 import { useT } from "../i18n";
 import { getChartPlays } from "../leaderboard";
 import { useLiveData } from "../live";
@@ -66,16 +68,21 @@ function PlaysPage() {
   const constant = song.constants[LEVELS.indexOf(level)] ?? 0;
   return (
     <Page>
-      <div className="chart-player-bar">
-        <BackLink to="/leaderboard" search={{ verified: kept.verified }}>
-          {t.tabs.leaderboard}
-        </BackLink>
-        <SongHeading song={song}>
-          <p className="meta">
-            {song.artist} · {level} {constant.toFixed(1)}
-          </p>
-        </SongHeading>
-        <span className="chart-player-levels">
+      <ChartHead
+        back={
+          <ToBack to="/leaderboard" search={{ verified: kept.verified }}>
+            {t.tabs.leaderboard}
+          </ToBack>
+        }
+        image={gameFile(`/covers/${song.id}.thumb.avif`)}
+        title={
+          <Link to="/charts/$id" params={{ id: song.id }} className="hover:text-glow">
+            {song.title} <ArrowRight className="inline size-5 opacity-60" />
+          </Link>
+        }
+        note={`${song.artist} · ${level} ${constant.toFixed(1)}`}
+      >
+        <div className="flex">
           {songLevels(song.id).map((name) => (
             <Link
               key={name}
@@ -83,22 +90,21 @@ function PlaysPage() {
               params={{ id: song.id, level: name }}
               search={kept}
               aria-current={name === level ? "page" : undefined}
+              className="px-0.5 py-1 opacity-45 hover:opacity-100 current:opacity-100"
             >
-              <Difficulty level={name} />
+              <Difficulty level={name} className="min-h-9 min-w-14 text-base" />
             </Link>
           ))}
-        </span>
-      </div>
-      <section className="panel">
-        <div className="panel-head">
-          <h2 className="panel-title">{t.song.plays}</h2>
-          <ScopeSwitch board={board} boards={[0, 1, 2]} />
         </div>
-        <PlaysFrom />
+      </ChartHead>
+      <Section title={t.song.plays} end={<ScopeSwitch board={board} boards={[0, 1, 2]} />}>
+        <Note className="mb-3">
+          <PlaysFrom />
+        </Note>
         <PlaysTable plays={chart.plays} />
-        {!chart.count && <p className="meta">{t.song.noPlays}</p>}
+        {!chart.count && <Empty>{t.song.noPlays}</Empty>}
         <Pager page={page} pages={pages} />
-      </section>
+      </Section>
     </Page>
   );
 }

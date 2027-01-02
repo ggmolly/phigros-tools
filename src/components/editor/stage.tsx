@@ -128,12 +128,16 @@ export function Stage({
   };
 
   return (
-    <div className="editor-stage">
-      <div className="editor-stage-box" style={{ "--aspect": doc.aspect } as CSSProperties}>
+    <div className="min-[56em]:@container-size grid min-h-0 place-items-center">
+      <div
+        className="relative aspect-(--aspect) w-[min(100%,60svh*var(--aspect))] overflow-hidden bg-black shadow-2xl min-[56em]:w-[min(100cqw,100cqh*var(--aspect))]"
+        style={{ "--aspect": doc.aspect } as CSSProperties}
+      >
         {background && !effects && (
           <img
             src={background}
             alt=""
+            className="absolute inset-0 size-full scale-105 object-cover blur-[0.625rem] brightness-[var(--brightness,0.3)]"
             style={
               chart.dim === undefined
                 ? undefined
@@ -143,13 +147,17 @@ export function Stage({
         )}
         <canvas
           ref={canvas}
+          className="absolute inset-0 size-full cursor-pointer touch-none"
           aria-label={t.stage}
           tabIndex={-1}
           onPointerDown={(event) => handles.down(event) || pick(event)}
           {...handles.events}
         />
         {handles.blocked && (
-          <p className="editor-stage-hint" role="status">
+          <p
+            className="pointer-events-none absolute inset-x-2 bottom-2 bg-glass px-2.5 py-1 text-sm"
+            role="status"
+          >
             {t.events.inside}
           </p>
         )}

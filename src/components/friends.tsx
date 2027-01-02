@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowRight, Bar, Button, Input, Plate } from "judgeline";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { catalogSong } from "../catalog";
 import { totalOf } from "../coo";
 import { CHALLENGES_PATH, type Challenge, FRIENDSHIPS_PATH, type Friendship } from "../friends";
@@ -9,10 +9,10 @@ import { type PlayerName, tagOf } from "../plays";
 import { useSave } from "../save-context";
 import type { Credential } from "../store";
 import { topics } from "../topics";
-import { Arrow } from "./arrow";
+import { ToButton } from "./links";
 import { Modifiers } from "./modifiers";
 import { PlayerTag } from "./plays";
-import { Loading } from "./primitives";
+import { Loading, RemoveButton, Section } from "./primitives";
 
 // the requests to answer first, then the friends who are online, the others, and the requests sent
 const ORDER = { incoming: 0, friend: 1, outgoing: 3 };
@@ -43,19 +43,34 @@ function Status({ friendship: { state, online, playing } }: { friendship: Friend
   const t = useT();
   if (state !== "friend") return state === "incoming" ? t.friends.incoming : t.friends.outgoing;
   if (!online) return t.friends.offline;
-  if (!playing) return <b className="status status-verified">{t.friends.online}</b>;
-  const title = playing.title ?? songTitle(playing.id);
-  return <b className="status status-verified">{t.friends.playing(`${title} ${playing.level}`)}</b>;
+  const title = playing && (playing.title ?? songTitle(playing.id));
+  return (
+    <Plate className="plate-glow text-ink text-xs">
+      {title ? t.friends.playing(`${title} ${playing.level}`) : t.friends.online}
+    </Plate>
+  );
 }
 
-function Friend({ friendship }: { friendship: Friendship }) {
+// a player, what there's to say about them, and the buttons at the end of their row
+function Row({
+  player,
+  says,
+  children,
+}: {
+  player: PlayerName;
+  says: ReactNode;
+  children?: ReactNode;
+}) {
   return (
-    <span className="device-text">
-      <PlayerTag player={friendship.player} />
-      <span className="meta">
-        <Status friendship={friendship} />
-      </span>
-    </span>
+    <li className="animate-slide-in stagger">
+      <Bar className="min-h-16 flex-wrap justify-end gap-y-2 px-6 py-2">
+        <span className="grid min-w-0 flex-[1_1_16rem] justify-items-start gap-1">
+          <PlayerTag player={player} />
+          <span className="text-dim text-sm">{says}</span>
+        </span>
+        {children}
+      </Bar>
+    </li>
   );
 }
 
@@ -69,26 +84,22 @@ function Actions({
   if (state === "incoming")
     return (
       <>
-        <button type="button" className="btn" onClick={() => add(player.id)}>
-          {t.friends.accept}
-        </button>
-        <button type="button" className="btn btn-ghost" onClick={() => remove(player.id)}>
+        <Button onClick={() => add(player.id)}>{t.friends.accept}</Button>
+        <Button look="glass" onClick={() => remove(player.id)}>
           {t.friends.decline}
-        </button>
+        </Button>
       </>
     );
   return state === "outgoing" ? (
-    <button type="button" className="btn btn-ghost" onClick={() => remove(player.id)}>
+    <Button look="glass" onClick={() => remove(player.id)}>
       {t.friends.takeBack}
-    </button>
+    </Button>
   ) : (
-    <button
-      type="button"
-      className="btn btn-ghost btn-danger"
+    <RemoveButton
       onClick={() => confirm(t.friends.removeConfirm(player.name)) && remove(player.id)}
     >
       {t.friends.remove}
-    </button>
+    </RemoveButton>
   );
 }
 
@@ -109,14 +120,13 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
   const [typed, setTyped] = useState("");
   const me = home?.profile.player;
   return (
-    <>
-      <section className="panel" aria-labelledby="friends-heading">
-        <div className="panel-head devices-head">
-          <h2 id="friends-heading" className="panel-title">
-            {t.tabs.friends}
-          </h2>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4.5">
+      <Section
+        aria-label={t.tabs.friends}
+        title={t.tabs.friends}
+        end={
           <form
-            className="friend-add"
+            className="flex flex-wrap items-center gap-3 pe-1 max-sm:w-full"
             onSubmit={(event) => {
               event.preventDefault();
               if (!typed.trim()) return;
@@ -124,52 +134,52 @@ export function FriendsPanel({ credential }: { credential: Credential }) {
               setTyped("");
             }}
           >
-            <input
-              className="field"
+            <Input
+              className="w-64 max-sm:w-full"
               value={typed}
               onChange={(event) => setTyped(event.currentTarget.value)}
               placeholder="Name#0042"
               aria-label={t.friends.add}
               maxLength={64}
             />
-            <button type="submit" className="btn">
-              {t.friends.add} <Arrow />
-            </button>
+            <Button type="submit" className="max-sm:ms-auto">
+              {t.friends.add} <ArrowRight className="size-5" />
+            </Button>
           </form>
-        </div>
-        {me && <p className="meta">{t.friends.yours(tagOf(me))}</p>}
-        {!friends && <Loading />}
-        {friends?.length === 0 && <p className="meta">{t.friends.empty}</p>}
-        <ul className="device-list">
-          {friends
-            ?.toSorted((a, b) => place(a) - place(b))
-            .map((friendship) => (
-              <li key={friendship.player.id}>
-                <Friend friendship={friendship} />
-                <span className="friend-actions">
+        }
+      >
+        {me && <p className="text-dim">{t.friends.yours(tagOf(me))}</p>}
+        {!friends && <Loading className="mt-3" />}
+        {friends?.length === 0 && <p className="text-dim">{t.friends.empty}</p>}
+        {!!friends?.length && (
+          <ul className="mt-4 grid grid-cols-1 gap-2 px-2">
+            {friends
+              .toSorted((a, b) => place(a) - place(b))
+              .map((friendship) => (
+                <Row
+                  key={friendship.player.id}
+                  player={friendship.player}
+                  says={<Status friendship={friendship} />}
+                >
                   <Actions friendship={friendship} add={add} remove={remove} />
-                </span>
-              </li>
-            ))}
-        </ul>
-      </section>
+                </Row>
+              ))}
+          </ul>
+        )}
+      </Section>
       {!!challenges?.length && (
-        <section className="panel" aria-labelledby="challenges-heading">
-          <div className="panel-head">
-            <h2 id="challenges-heading" className="panel-title">
-              {t.friends.challengesTitle}
-            </h2>
-          </div>
-          <ul className="device-list">
+        <Section aria-label={t.friends.challengesTitle} title={t.friends.challengesTitle}>
+          <ul className="grid grid-cols-1 gap-2 px-2">
             {challenges.map((challenge) => (
-              <li key={`${challenge.replay} ${challenge.player.id}`}>
-                <ChallengeRow challenge={challenge} />
-              </li>
+              <ChallengeRow
+                key={`${challenge.replay} ${challenge.player.id}`}
+                challenge={challenge}
+              />
             ))}
           </ul>
-        </section>
+        </Section>
       )}
-    </>
+    </div>
   );
 }
 
@@ -179,23 +189,22 @@ function ChallengeRow({ challenge }: { challenge: Challenge }) {
   const chart = `${title ?? songTitle(song)} ${level}`;
   const total = totalOf(score, mods).toLocaleString();
   return (
-    <>
-      <span className="device-text">
-        <PlayerTag player={player} />
-        <span className="meta">
+    <Row
+      player={player}
+      says={
+        <>
           {sent ? t.friends.challengedThem(total, chart) : t.friends.challengesYou(total, chart)}{" "}
           <Modifiers mods={mods} />
-        </span>
-      </span>
+        </>
+      }
+    >
       {/* a fan chart's replay plays in the game only */}
       {!file && (
-        <span className="friend-actions">
-          <Link to="/replays/$id" params={{ id: replay }} className="btn btn-ghost">
-            {t.song.watch}
-          </Link>
-        </span>
+        <ToButton look="glass" to="/replays/$id" params={{ id: replay }}>
+          {t.song.watch}
+        </ToButton>
       )}
-    </>
+    </Row>
   );
 }
 
@@ -205,18 +214,18 @@ export function FriendBar({ credential, player }: { credential: Credential; play
   if (!friends) return null;
   const friendship = friends.find((each) => each.player.id === player.id);
   return (
-    <div className="friend-bar">
+    <div className="mb-4.5 flex flex-wrap items-center justify-end gap-3">
       {friendship ? (
         <>
-          <span className="meta">
+          <span className="text-dim">
             {friendship.state === "friend" ? t.friends.friend : <Status friendship={friendship} />}
           </span>
           <Actions friendship={friendship} add={add} remove={remove} />
         </>
       ) : (
-        <button type="button" className="btn" onClick={() => add(player.id)}>
-          {t.friends.addFriend} <Arrow />
-        </button>
+        <Button onClick={() => add(player.id)}>
+          {t.friends.addFriend} <ArrowRight className="size-5" />
+        </Button>
       )}
     </div>
   );

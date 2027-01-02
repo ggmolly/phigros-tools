@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { cx } from "judgeline";
 import { activeMods, type ModId, multiplierOf } from "../coo";
 
 // same glyphs as `mod/phigrospp/lua/modifiers.lua`, stroked in a 24x24 box
@@ -18,17 +18,19 @@ export const MOD_COLORS = ["#b2ff66", "#ff6666", "#8c66ff"];
 
 export const multiplierLabel = (mods: number) => `×${multiplierOf(mods).toFixed(2)}`;
 
-export function Modifiers({ mods }: { mods: number }) {
+export function Modifiers({ mods, className }: { mods: number; className?: string }) {
   if (!mods) return null;
   return (
-    <span className="modifiers">
+    <span className={cx("inline-flex shrink-0 gap-0.5 align-[-0.2em] base:ms-2", className)}>
       {activeMods(mods).map(([, id, name, percent, kind]) => (
         <svg
           key={id}
-          className="modifier"
+          className="size-[1.25em] rounded-[0.1875em] fill-none stroke-2 stroke-ink p-[0.125em]"
           viewBox="0 0 24 24"
           role="img"
-          style={{ "--tint": MOD_COLORS[kind] } as CSSProperties}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ background: MOD_COLORS[kind] }}
         >
           <title>{percent === 100 ? name : `${name} ×${(percent / 100).toFixed(2)}`}</title>
           <path d={MOD_PATHS[id]} />

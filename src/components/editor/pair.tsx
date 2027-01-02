@@ -1,10 +1,25 @@
-import { Link } from "@tanstack/react-router";
+import {
+  Alert,
+  Button,
+  cx,
+  Dialog,
+  DialogText,
+  DialogTitle,
+  Input,
+  Overlay,
+  OverlayButton,
+  OverlayPanel,
+  Progress,
+} from "judgeline";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Have, Side } from "../../coo";
 import type { Link as EditorLink, LinkState } from "../../editor-link";
 import type { DeskWindow } from "../../editor-pair";
 import { useFormat, useLocale } from "../../i18n";
+import { ToText } from "../links";
+import { Note } from "../primitives";
 import { useEditorT } from "./context";
+import { Labeled, Pick, ROW, SMALL } from "./controls";
 
 export const useLink = (link: EditorLink) => useSyncExternalStore(link.subscribe, () => link.state);
 
@@ -19,7 +34,7 @@ export function linkedTo(state: LinkState, as: Side) {
   };
 }
 
-const PANEL = "editor-pair";
+const TAG = "text-xl";
 
 export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signedIn: boolean }) {
   const t = useEditorT().pair;
@@ -53,24 +68,20 @@ export function Pair({ link, as, signedIn }: { link: EditorLink; as: Side; signe
                   ? t.away
                   : t.paired;
   return (
-    <>
-      <button
-        type="button"
-        className={paired || asked ? "btn editor-pair-button" : "btn btn-ghost editor-pair-button"}
-        popoverTarget={PANEL}
-      >
+    <Overlay>
+      <OverlayButton look={paired || asked ? "white" : "glass"} className={cx(SMALL, "min-w-26")}>
         {label}
-      </button>
-      <div ref={panel} id={PANEL} popover="auto" className="editor-pair-panel">
+      </OverlayButton>
+      <OverlayPanel ref={panel} className="max-h-[80dvh] w-96 max-w-[calc(100vw-2rem)] gap-3">
         {!signedIn ? (
           <p>
-            {t.signedOut} <Link to="/">{t.signIn}</Link>
+            {t.signedOut} <ToText to="/">{t.signIn}</ToText>
           </p>
         ) : (
           <Panel link={link} state={state} as={as} />
         )}
-      </div>
-    </>
+      </OverlayPanel>
+    </Overlay>
   );
 }
 
@@ -80,9 +91,9 @@ function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Si
   // "slow" and "budget" only refused one request, so the window stays
   const said = error && error in t.errors ? t.errors[error as keyof typeof t.errors] : undefined;
   const passing = error === "slow" || error === "budget";
-  if (said && !passing) return <p className="warning">{said}</p>;
-  if (!desk) return <p className="meta">{t.connecting}</p>;
-  if (update && !paired) return <p className="warning">{t.update[update]}</p>;
+  if (said && !passing) return <Alert className="text-sm">{said}</Alert>;
+  if (!desk) return <Note>{t.connecting}</Note>;
+  if (update && !paired) return <Alert className="text-sm">{t.update[update]}</Alert>;
   const named = (name?: string) => name || t.theSong;
   if (import.meta.env.DEV && as === "game" && !paired)
     return <GameSeat link={link} state={state} />;
@@ -92,9 +103,9 @@ function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Si
     const [before, after] = t.thisWindow.split("{tag}");
     return (
       <>
-        <p className="editor-pair-tag">
+        <p className={TAG}>
           {before}
-          <b>{desk.you}</b>
+          <b className="font-medium text-5xl leading-none">{desk.you}</b>
           {after}
         </p>
         <Seat window={me} game={!!desk.game} />
@@ -102,9 +113,9 @@ function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Si
           <Pin link={link} tries={asked.tries} wrong={error === "pin"} />
         ) : (
           <>
-            {error === "tries" && <p className="warning">{t.tries}</p>}
-            {error === "expired" && <p className="warning">{t.expired}</p>}
-            {passing && <p className="warning">{said}</p>}
+            {error === "tries" && <Alert className="text-sm">{t.tries}</Alert>}
+            {error === "expired" && <Alert className="text-sm">{t.expired}</Alert>}
+            {passing && <Alert className="text-sm">{said}</Alert>}
             <p>{t.how}</p>
           </>
         )}
@@ -112,43 +123,44 @@ function Panel({ link, state, as }: { link: EditorLink; state: LinkState; as: Si
     );
   }
   const linked = sync !== "idle";
+  const arriving =
+    file &&
+    t.arrivingFile(
+      named(file.name),
+      (file.got / 2 ** 20).toFixed(1),
+      (file.size / 2 ** 20).toFixed(1),
+    );
   return (
     <>
-      <p className="editor-pair-tag">{as === "game" ? t.paired : t.with(desk.game?.name ?? "")}</p>
-      {!linked && <p className="meta">{t.waiting}</p>}
-      {sync === "receiving" && <p className="meta">{t.arriving}</p>}
-      {linked && transport.test && as === "window" && <p className="meta">{t.testing}</p>}
+      <p className={TAG}>{as === "game" ? t.paired : t.with(desk.game?.name ?? "")}</p>
+      {!linked && <Note>{t.waiting}</Note>}
+      {sync === "receiving" && <Note>{t.arriving}</Note>}
+      {linked && transport.test && as === "window" && <Note>{t.testing}</Note>}
       {file && (
-        <label className="editor-field">
-          <span className="meta">
-            {t.arrivingFile(
-              named(file.name),
-              (file.got / 2 ** 20).toFixed(1),
-              (file.size / 2 ** 20).toFixed(1),
-            )}
-          </span>
-          <progress value={file.got} max={file.size} />
-        </label>
+        <>
+          <Note>{arriving}</Note>
+          <Progress className="mx-1" aria-label={arriving} value={file.got} max={file.size}>
+            {Math.floor((100 * file.got) / file.size)}%
+          </Progress>
+        </>
       )}
       {failed && (
-        <p className="warning">
+        <Alert className="text-sm">
           {failed.why === "none"
             ? t.fileNone(named(failed.name))
             : t.fileDamaged(named(failed.name))}
-        </p>
+        </Alert>
       )}
-      {big.length > 0 && <p className="meta">{t.tooBig(big.map(named).join(", "))}</p>}
-      <div className="editor-pair-actions">
+      {big.length > 0 && <Note>{t.tooBig(big.map(named).join(", "))}</Note>}
+      <div className={cx(ROW, "px-1")}>
         {linked && transport.sound !== as && (
-          <button type="button" className="btn" onClick={() => link.transport({ hear: true })}>
-            {t.hear}
-          </button>
+          <Button onClick={() => link.transport({ hear: true })}>{t.hear}</Button>
         )}
-        <button type="button" className="btn btn-ghost" onClick={link.unpair}>
+        <Button look="glass" onClick={link.unpair}>
           {t.unpair}
-        </button>
+        </Button>
       </div>
-      {linked && transport.sound !== as && <p className="meta">{t.soundThere}</p>}
+      {linked && transport.sound !== as && <Note>{t.soundThere}</Note>}
     </>
   );
 }
@@ -159,11 +171,11 @@ function Seat({ window, game }: { window: DeskWindow; game: boolean }) {
   const country =
     window.country && new Intl.DisplayNames([locale], { type: "region" }).of(window.country);
   return (
-    <p className="meta">
+    <Note>
       {[window.name, window.ip, country].filter(Boolean).join(", ")}
       <br />
       {!game ? t.network.none : window.near ? t.network.near : t.network.far}
-    </p>
+    </Note>
   );
 }
 
@@ -172,15 +184,13 @@ function Pin({ link, tries, wrong }: { link: EditorLink; tries: number; wrong: b
   const t = useEditorT().pair;
   const [typed, setTyped] = useState("");
   return (
-    <label className="editor-field">
-      <span className="field-label">{t.pin}</span>
-      <input
-        className="field editor-pin"
+    <Labeled label={t.pin}>
+      <Input
+        className="h-12 w-32 text-center text-3xl tracking-[0.5rem]"
         inputMode="numeric"
         autoComplete="one-time-code"
         pattern="[0-9]*"
         maxLength={4}
-        // biome-ignore lint/a11y/noAutofocus: the panel opens because the game asked for this PIN.
         autoFocus
         value={typed}
         onChange={(event) => {
@@ -189,8 +199,8 @@ function Pin({ link, tries, wrong }: { link: EditorLink; tries: number; wrong: b
           if (digits.length === 4) link.pin(digits);
         }}
       />
-      <span className={wrong ? "warning" : "meta"}>{wrong ? t.wrong(tries) : t.left(tries)}</span>
-    </label>
+      {wrong ? <Alert className="text-sm">{t.wrong(tries)}</Alert> : <Note>{t.left(tries)}</Note>}
+    </Labeled>
   );
 }
 
@@ -200,17 +210,17 @@ function GameSeat({ link, state }: { link: EditorLink; state: LinkState }) {
   const { desk, pin } = state;
   return (
     <>
-      <p className="editor-pair-tag">{t.gameSeat}</p>
-      {pin && <p className="editor-pair-tag num">{pin}</p>}
-      <ul className="editor-pair-windows">
+      <p className={TAG}>{t.gameSeat}</p>
+      {pin && <p className={TAG}>{pin}</p>}
+      <ul className="grid gap-1 px-1">
         {desk!.windows.map((w) => (
           <li key={w.tag}>
-            <button type="button" className="editor-pick" onClick={() => link.pair(w.tag)}>
+            <Pick
+              aside={[w.name, w.ip, w.near ? t.network.near : t.network.far].join(", ")}
+              onClick={() => link.pair(w.tag)}
+            >
               <b>{w.tag}</b>
-              <span className="meta">
-                {[w.name, w.ip, w.near ? t.network.near : t.network.far].join(", ")}
-              </span>
-            </button>
+            </Pick>
           </li>
         ))}
       </ul>
@@ -221,21 +231,10 @@ function GameSeat({ link, state }: { link: EditorLink; state: LinkState }) {
 // asks which project to edit and which version of it to keep, until one is answered
 export function Questions({ link }: { link: EditorLink }) {
   const { question } = useLink(link);
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const d = dialog.current!;
-    if (question && !d.open) d.showModal();
-    if (!question && d.open) d.close();
-  }, [question]);
   return (
-    <dialog
-      ref={dialog}
-      closedby="none"
-      aria-labelledby="pair-question"
-      onCancel={(event) => event.preventDefault()}
-    >
+    <Dialog modal={!!question} closedby="none" onCancel={(event) => event.preventDefault()}>
       {question && <Question link={link} question={question} />}
-    </dialog>
+    </Dialog>
   );
 }
 
@@ -250,24 +249,26 @@ function Question({
   const format = useFormat();
   const q = t.pair[question.what];
   const choice = (side: Side, have: Have) => (
-    <button type="button" className="editor-choice" onClick={() => link.keep(side)}>
-      <b>{q[side]}</b>
-      <span className="meta">
+    <Button
+      look="glass"
+      className="flex-col items-start gap-0.5 px-7 py-2.5 text-start"
+      onClick={() => link.keep(side)}
+    >
+      <span className="text-lg">{q[side]}</span>
+      <span className="text-sm opacity-65">
         {have.name || t.list.untitled} · {t.list.notes(have.count)}
         {have.edited > 0 &&
           ` · ${t.list.edited(format.date(have.edited, { dateStyle: "medium" }))}`}
       </span>
-      <span className="meta">{q[`${side}Note`]}</span>
-    </button>
+      <span className="text-sm opacity-65">{q[`${side}Note`]}</span>
+    </Button>
   );
   return (
     <>
-      <h2 id="pair-question">{q.title}</h2>
-      <p className="meta">{q.body}</p>
-      <div className="editor-choices">
-        {choice("game", question.game)}
-        {choice("window", question.window)}
-      </div>
+      <DialogTitle>{q.title}</DialogTitle>
+      <DialogText>{q.body}</DialogText>
+      {choice("game", question.game)}
+      {choice("window", question.window)}
     </>
   );
 }

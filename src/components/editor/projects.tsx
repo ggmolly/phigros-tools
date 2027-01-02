@@ -1,5 +1,19 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import {
+  Alert,
+  Button,
+  Dialog,
+  DialogActions,
+  DialogText,
+  DialogTitle,
+  FileUpload,
+  FileUploadButton,
+  Panel,
+  PanelBody,
+  PanelHead,
+  Upload,
+} from "judgeline";
+import { useEffect, useState } from "react";
 import type { Project } from "../../coo";
 import {
   deleteProject,
@@ -10,9 +24,12 @@ import {
   saveProject,
 } from "../../editor/projects";
 import { useFormat } from "../../i18n";
+import { PageHead } from "../chrome";
 import { useDrop } from "../drop";
-import { Difficulty } from "../primitives";
+import { ToCard } from "../links";
+import { Difficulty, Note } from "../primitives";
 import { EditorText, useEditorT } from "./context";
+import { ROW, SMALL, UPLOAD } from "./controls";
 import { AUDIO, blank, duplicate, saveOpened } from "./files";
 
 export function Projects() {
@@ -29,8 +46,9 @@ function List() {
   const navigate = useNavigate();
   const [rows, setRows] = useState<ProjectRow[]>();
   const [error, setError] = useState<string>();
+  // kept once the dialog closes, which still shows its name on its way out
   const [doomed, setDoomed] = useState<ProjectRow>();
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [asking, setAsking] = useState(false);
   const refresh = () => listProjects().then(setRows);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: listed once, then after each change.
@@ -60,6 +78,11 @@ function List() {
     else await open(doc);
   };
   const drop = useDrop((file) => void pick(file));
+  const picker = {
+    accept: `.phc,.json,.zip,.pez,${AUDIO}`,
+    onFiles: ([file]: File[]) => void pick(file),
+    onReject: () => setError(t.list.unknown),
+  };
 
   const copy = async (row: ProjectRow) => {
     const doc = (await loadProject(row.id))!;
@@ -69,6 +92,7 @@ function List() {
 
   const remove = async () => {
     if (!doomed) return;
+    setAsking(false);
     setError(undefined);
     // the tab that has it open would save it again, without its files
     if (await isHeld(doomed.id)) return setError(t.taken.title);
@@ -77,78 +101,72 @@ function List() {
   };
 
   return (
-    <div className="editor-drop" {...drop}>
-      <div className="leaderboard-head">
-        <div>
-          <h1>{t.list.title}</h1>
-          <p className="meta">{t.list.intro}</p>
-        </div>
-        <div className="editor-list-actions">
-          <button type="button" className="btn" onClick={() => void make()}>
-            {t.list.new}
-          </button>
-          <label className="btn btn-ghost">
-            {t.list.open}
-            <input
-              className="file-input"
-              type="file"
-              accept={`.phc,.json,.zip,.pez,${AUDIO}`}
-              onChange={(event) => {
-                void pick(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
-          </label>
-        </div>
-      </div>
-      {error && <p className="warning">{error}</p>}
+    // the whole list takes a dropped song or chart
+    <div
+      className="min-h-[60svh] outline-glow -outline-offset-2 data-over:bg-glow/15 data-over:outline-2"
+      {...drop}
+    >
+      <PageHead title={t.list.title} intro={t.list.intro}>
+        <Button onClick={() => void make()}>{t.list.new}</Button>
+        <FileUploadButton {...picker} className={UPLOAD}>
+          {t.list.open}
+        </FileUploadButton>
+      </PageHead>
+      {error && <Alert className="mb-4 text-base">{error}</Alert>}
       {rows?.length === 0 && (
-        <section className="panel">
-          <p className="meta">{t.list.empty}</p>
-        </section>
+        <FileUpload {...picker} className="mx-6 min-h-52">
+          <Upload />
+          {t.list.empty}
+        </FileUpload>
       )}
-      <ul className="editor-projects">
+      <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,22rem),1fr))] gap-4">
         {rows?.map((row) => (
-          <li key={row.id} className="panel editor-project">
-            <Link to="/editor/$id" params={{ id: row.id }} className="editor-project-link">
-              <Difficulty level={row.level} />
-              <span className="editor-project-title">{row.title || t.list.untitled}</span>
-            </Link>
-            <p className="meta">
-              {row.difficulty > 0 && `${row.difficulty} · `}
-              {t.list.notes(row.notes)} ·{" "}
-              {t.list.edited(format.date(row.edited, { dateStyle: "medium" }))}
-            </p>
-            <div className="editor-project-actions">
-              <button type="button" className="btn btn-ghost" onClick={() => void copy(row)}>
-                {t.list.duplicate}
-              </button>
-              <button
-                type="button"
-                className="btn btn-ghost btn-danger"
-                onClick={() => {
-                  setDoomed(row);
-                  dialog.current?.showModal();
-                }}
-              >
-                {t.list.delete}
-              </button>
-            </div>
+          <li key={row.id} className="min-w-0 animate-rise stagger">
+            <Panel>
+              <PanelHead className="col-span-full hover:text-glow">
+                <Difficulty level={row.level} />
+                <ToCard to="/editor/$id" params={{ id: row.id }} className="truncate text-xl">
+                  {row.title || t.list.untitled}
+                </ToCard>
+              </PanelHead>
+              <PanelBody className="grid gap-3">
+                <Note>
+                  {row.difficulty > 0 && `${row.difficulty} · `}
+                  {t.list.notes(row.notes)} ·{" "}
+                  {t.list.edited(format.date(row.edited, { dateStyle: "medium" }))}
+                </Note>
+                <div className={ROW}>
+                  <Button look="glass" className={SMALL} onClick={() => void copy(row)}>
+                    {t.list.duplicate}
+                  </Button>
+                  <Button
+                    look="glass"
+                    className={SMALL}
+                    onClick={() => {
+                      setDoomed(row);
+                      setAsking(true);
+                    }}
+                  >
+                    {t.list.delete}
+                  </Button>
+                </div>
+              </PanelBody>
+            </Panel>
           </li>
         ))}
       </ul>
-      <dialog ref={dialog} closedby="any" aria-labelledby="delete-heading">
-        <h2 id="delete-heading">{t.list.deleteTitle}</h2>
-        <p className="meta">{t.list.deleteBody(doomed?.title || t.list.untitled)}</p>
-        <form method="dialog" className="dialog-actions editor-dialog-actions">
-          <button type="submit" className="btn btn-ghost">
+      <Dialog modal={asking} closedby="any" onClose={() => setAsking(false)}>
+        <DialogTitle>{t.list.deleteTitle}</DialogTitle>
+        <DialogText>{t.list.deleteBody(doomed?.title || t.list.untitled)}</DialogText>
+        <DialogActions>
+          <Button look="glass" onClick={() => setAsking(false)}>
             {t.list.cancel}
-          </button>
-          <button type="submit" className="btn btn-danger" onClick={() => void remove()}>
+          </Button>
+          <Button look="danger" onClick={() => void remove()}>
             {t.list.delete}
-          </button>
-        </form>
-      </dialog>
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 }

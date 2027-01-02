@@ -1,15 +1,17 @@
 import {
   createRootRouteWithContext,
   HeadContent,
-  Link,
   Outlet,
   ScriptOnce,
   Scripts,
   useRouterState,
 } from "@tanstack/react-router";
+import { Toaster } from "judgeline";
 import type { CSSProperties } from "react";
 import { useEffect } from "react";
 import { Backdrop, Page, SiteFooter } from "../components/chrome";
+import { ToText } from "../components/links";
+import { Section } from "../components/primitives";
 import saira from "../fonts/Saira.woff2?url";
 import { game } from "../game";
 import { getHome } from "../home";
@@ -64,6 +66,7 @@ function Root() {
         <Analytics />
         <Outlet />
         <SiteFooter />
+        <Toaster />
         <LoadingBar />
       </SaveProvider>
     </I18nProvider>
@@ -146,13 +149,12 @@ function NotFound() {
   const t = useT();
   return (
     <Page>
-      <section className="panel">
-        <h1 className="panel-title">{t.notFound.title}</h1>
-        <p className="meta">
-          {t.notFound.body} <Link to="/">{t.notFound.openSave}</Link> {t.notFound.or}{" "}
-          <Link to="/charts">{t.notFound.browseCharts}</Link>.
+      <Section level={1} title={t.notFound.title}>
+        <p className="text-dim">
+          {t.notFound.body} <ToText to="/">{t.notFound.openSave}</ToText> {t.notFound.or}{" "}
+          <ToText to="/charts">{t.notFound.browseCharts}</ToText>.
         </p>
-      </section>
+      </Section>
     </Page>
   );
 }

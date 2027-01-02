@@ -1,3 +1,4 @@
+import { Button, cx, Minus, Plus, Segments, StepButton } from "judgeline";
 import {
   useDeferredValue,
   useEffect,
@@ -12,9 +13,10 @@ import { freeChart, parseChart } from "../../player/chart";
 import { type Clock, passed, stepped } from "../../player/clock";
 import { HitSounds } from "../../player/hit-sounds";
 import { useEffects, useStage } from "../../player/stage";
-import { Group } from "../primitives";
+import { Note } from "../primitives";
 import { commands, type Live, nextDivisor, titled } from "./commands";
 import { EditorContext, type Editor as Shared, useEditorT, type View } from "./context";
+import { Press, ROW, SMALL } from "./controls";
 import { Export } from "./export";
 import { useProjectFiles } from "./files";
 import type { Media, Open } from "./index";
@@ -33,6 +35,14 @@ const AHEAD = 0.1;
 const GLIDE_MS = 120;
 /** taps further apart than this, in ms of the song, start a new run */
 const TAP_GAP = 2000;
+
+// one screen: the stage and its panels left, the lane right, the whole song and the transport under.
+// a phone stacks them, and a test play only keeps the stage, the song and the transport
+const LAYOUT =
+  "flex flex-1 flex-col gap-3 min-[56em]:grid min-[56em]:min-h-0 min-[56em]:grid-cols-2 xl:grid-cols-[4fr_5fr] min-[56em]:grid-rows-[minmax(0,3fr)_minmax(11rem,2fr)_3rem_auto]";
+const TESTING =
+  "flex flex-1 flex-col gap-3 min-[56em]:grid min-[56em]:min-h-0 min-[56em]:grid-rows-[minmax(0,1fr)_3rem_auto]";
+const STEP = "h-8 w-9 pointer-coarse:h-10";
 
 /** m:ss.mmm, signed */
 function clockTime(seconds: number) {
@@ -345,146 +355,144 @@ export function Workspace({
 
   return (
     <EditorContext.Provider value={shared}>
-      <div className={test === undefined ? "editor" : "editor editor-testing"} ref={root}>
+      <div className={test === undefined ? LAYOUT : TESTING} ref={root}>
         {/* while the project arrives from the paired end, nothing may edit it */}
-        <div className="editor-edit" inert={readOnly}>
+        <div className="contents" inert={readOnly}>
           <Stage scene={scene} effects={effects} background={background} />
-          <section className="editor-lane" aria-label={t.lane.label} ref={area}>
+          <section
+            className={cx(
+              "grid min-h-0 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] grid-rows-[auto_minmax(0,1fr)] gap-0.5 max-[56em]:order-3 max-[56em]:h-[60svh] min-[56em]:col-start-2 min-[56em]:row-span-2",
+              test !== undefined && "hidden!",
+            )}
+            aria-label={t.lane.label}
+            ref={area}
+          >
             <Lane />
             <Tracks />
           </section>
           <Panels setMedia={setMedia} />
         </div>
         <Overview />
-        <div className="editor-transport">
-          <button
-            type="button"
-            className="btn editor-play"
+        <div className="col-span-full flex flex-wrap items-center gap-x-2.5 gap-y-2 px-1.5 max-[56em]:order-2">
+          <Button
+            className={cx(SMALL, "min-w-22")}
             disabled={following}
             title={titled(playing ? t.transport.pause : t.transport.play, keyed("play"))}
             onClick={() => play(!playing)}
           >
             {playing ? t.transport.pause : t.transport.play}
-          </button>
-          <span className="num editor-time" title={t.transport.time}>
+          </Button>
+          <span className="grid min-w-26 leading-tight" title={t.transport.time}>
             <span ref={elapsed} />
-            <span ref={beat} className="meta" />
+            <span ref={beat} className="text-dim text-sm" />
           </span>
-          <Group label={t.transport.rate}>
+          <Segments aria-label={t.transport.rate}>
             {RATES.map((r) => (
-              <button
+              <Press
                 key={r}
-                type="button"
-                className="seg-option"
-                aria-pressed={rate === r}
+                pressed={rate === r}
                 disabled={following}
                 onClick={() => link.transport({ rate: r })}
               >
                 {r * 100}%
-              </button>
+              </Press>
             ))}
-          </Group>
+          </Segments>
           {test === undefined && (
             <>
-              <Group label={t.transport.divisor} className="stepper">
-                <button
-                  type="button"
-                  className="step"
+              <Segments aria-label={t.transport.divisor} className="items-center gap-1.5">
+                <StepButton
+                  className={STEP}
                   aria-label={t.transport.coarser}
                   title={titled(t.transport.coarser, keyed("coarser"))}
                   disabled={view.divisor === DIVISORS[0]}
                   onClick={() => divide(-1)}
                 >
-                  −
-                </button>
-                <span className="num editor-divisor">1/{view.divisor}</span>
-                <button
-                  type="button"
-                  className="step"
+                  <Minus />
+                </StepButton>
+                <span className="min-w-10 text-center">1/{view.divisor}</span>
+                <StepButton
+                  className={STEP}
                   aria-label={t.transport.finer}
                   title={titled(t.transport.finer, keyed("finer"))}
                   disabled={view.divisor === DIVISORS.at(-1)}
                   onClick={() => divide(1)}
                 >
-                  +
-                </button>
-              </Group>
-              <span className="editor-group">
-                <button
-                  type="button"
-                  className="btn btn-ghost"
+                  <Plus />
+                </StepButton>
+              </Segments>
+              <span className={ROW}>
+                <Button
+                  look="glass"
+                  className={SMALL}
                   title={titled(t.transport.undo, keyed("undo"))}
                   disabled={!state.canUndo || readOnly}
                   onClick={s.undo}
                 >
                   {t.transport.undo}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
+                </Button>
+                <Button
+                  look="glass"
+                  className={SMALL}
                   title={titled(t.transport.redo, keyed("redo"))}
                   disabled={!state.canRedo || readOnly}
                   onClick={s.redo}
                 >
                   {t.transport.redo}
-                </button>
+                </Button>
               </span>
-              <Group label={t.transport.sounds}>
-                <button
-                  type="button"
-                  className="seg-option"
-                  aria-pressed={view.metronome}
+              <Segments aria-label={t.transport.sounds}>
+                <Press
+                  pressed={view.metronome}
                   onClick={() => changeView({ metronome: !view.metronome })}
                 >
                   {t.transport.metronome}
-                </button>
-                <button
-                  type="button"
-                  className="seg-option"
-                  aria-pressed={view.hitSounds}
+                </Press>
+                <Press
+                  pressed={view.hitSounds}
                   onClick={() => changeView({ hitSounds: !view.hitSounds })}
                 >
                   {t.transport.hitSounds}
-                </button>
-              </Group>
+                </Press>
+              </Segments>
             </>
           )}
-          <span className="editor-group editor-end">
+          <div className={cx(ROW, "min-[56em]:ms-auto")}>
             {following ? (
-              <span className="meta">{t.pair.testing}</span>
+              <Note>{t.pair.testing}</Note>
             ) : test === undefined ? (
               <>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
+                <Button
+                  look="glass"
+                  className={SMALL}
                   title={titled(t.commands.palette, keyed("palette"))}
                   onClick={() => setPalette(true)}
                 >
                   {t.transport.commands}
-                </button>
-                <button
-                  type="button"
-                  className="btn btn-ghost"
+                </Button>
+                <Button
+                  look="glass"
+                  className={SMALL}
                   title={titled(t.test.start, keyed("test"))}
                   onClick={startTest}
                 >
                   {t.test.start}
-                </button>
+                </Button>
               </>
             ) : (
               <>
-                <span className="meta">{t.test.hint}</span>
-                <button type="button" className="btn btn-ghost" onClick={() => leave(test)}>
+                <Note className="max-[56em]:basis-full">{t.test.hint}</Note>
+                <Button look="glass" className={SMALL} onClick={() => leave(test)}>
                   {t.test.back}
-                </button>
-                <button type="button" className="btn" onClick={() => leave(clock.now())}>
+                </Button>
+                <Button className={SMALL} onClick={() => leave(clock.now())}>
                   {t.test.stay}
-                </button>
+                </Button>
               </>
             )}
             {test === undefined && <Export />}
             {test === undefined && <Pair link={link} as={as} signedIn={signedIn} />}
-          </span>
+          </div>
         </div>
         {test === undefined && !readOnly && <Toolbar palette={() => setPalette(true)} />}
         {palette && <Commands close={() => setPalette(false)} />}

@@ -1,13 +1,15 @@
 import { Link } from "@tanstack/react-router";
-import type { CSSProperties, ReactNode } from "react";
+import { ButtonLink, DocumentLink } from "judgeline";
+import type { ReactNode } from "react";
 import { Rich, useLocale, useT } from "../i18n";
 import type { Media } from "../mods";
 import { localeUrl } from "../seo";
-import { Arrow } from "./arrow";
+import { ToText } from "./links";
 import { ModMedia } from "./mods";
 import { Patcher } from "./patcher";
+import { Section } from "./primitives";
 import { QrCode } from "./qr";
-import { type Answers, DEVICES, Outcome, Question, SAVES } from "./question";
+import { type Answers, DEVICES, Go, Next, Outcome, Part, Question, SAVES } from "./question";
 
 const INSTALLER =
   "https://github.com/ggmolly/PhigrosPlusPlus-Installer/releases/latest/download/phigrospp-installer.apk";
@@ -18,13 +20,10 @@ const STEPS = ["device", "install", "save", "sync"] as const;
 export type Step = (typeof STEPS)[number];
 const NAMES = { android: "Android", ios: "iPhone, iPad" };
 
-function Go({ search, children }: { search: Answers; children: ReactNode }) {
-  return (
-    <Link to="/phigrospp" search={search} className="btn start-go">
-      {children} <Arrow />
-    </Link>
-  );
-}
+// an answered question is a button, in a row with the next one answered
+const FLOW = "flex flex-wrap gap-x-4 gap-y-5.5";
+const STEP =
+  "block px-1 py-2.5 text-dim text-sm current:font-medium current:text-white max-md:text-center md:px-7 md:pt-3 md:pb-3.5 md:text-lg";
 
 // every step is a link, for players who come back for one. installing depends on the device
 export function Timeline({
@@ -41,27 +40,37 @@ export function Timeline({
     sync: { device, step: "sync" },
   };
   return (
-    <nav
-      className="timeline"
-      aria-label={t.ppp.get}
-      style={{ "--at": `${((at + 1) / STEPS.length) * 100}%` } as CSSProperties}
-    >
-      <ol>
+    <nav className="overflow-clip bg-black/35" aria-label={t.ppp.get}>
+      {/* fills as the song's progress does at the top of the game's screen */}
+      <div
+        className="h-1.5 border-white border-r-4 bg-white/40 transition-[translate] duration-600 ease-enter"
+        style={{ translate: `${((at + 1) / STEPS.length - 1) * 100}%` }}
+      />
+      <ol className="grid auto-cols-fr grid-flow-col">
         {STEPS.map((name, index) => {
           const label = (
             <span>
               {t.start.steps[name]}
-              {name === "device" && device && <small>{NAMES[device]}</small>}
+              {name === "device" && device && (
+                <small className="ms-3 max-md:hidden">{NAMES[device]}</small>
+              )}
             </span>
           );
           return (
             <li key={name}>
               {links[name] && index !== at ? (
-                <Link to="/phigrospp" search={links[name]} activeOptions={{ exact: true }}>
+                <Link
+                  to="/phigrospp"
+                  search={links[name]}
+                  activeOptions={{ exact: true }}
+                  className={`${STEP} -outline-offset-3 hover:text-glow`}
+                >
                   {label}
                 </Link>
               ) : (
-                <div aria-current={index === at ? "step" : undefined}>{label}</div>
+                <div aria-current={index === at ? "step" : undefined} className={STEP}>
+                  {label}
+                </div>
               )}
             </li>
           );
@@ -75,11 +84,8 @@ export function Device() {
   const t = useT();
   return (
     <>
-      <p className="ppp-lead">
-        {t.pppPage.description}{" "}
-        <Link className="text-link" to="/releases">
-          {t.releasesPage.title}
-        </Link>
+      <p className="mt-3 mb-5.5 max-w-[60ch] text-lg">
+        {t.pppPage.description} <ToText to="/releases">{t.releasesPage.title}</ToText>
       </p>
       <Question
         title={t.pppPage.platform}
@@ -105,12 +111,10 @@ export function Install({ device, channel, root }: Answers) {
   const patches = !android && !root;
   // an installer runs on the phone: a computer's screen gets this page's address to scan
   const get = (href: string, label: string, page: string) => (
-    <div className="ppp-get">
-      <a className="btn" href={href}>
-        {label}
-      </a>
-      <p className="ppp-scan meta">
-        <QrCode text={`${localeUrl("/phigrospp", locale)}?${page}`} />
+    <div className="flex flex-wrap items-center gap-x-9 gap-y-3 ps-1.5">
+      <ButtonLink href={href}>{label}</ButtonLink>
+      <p className="hidden items-center gap-4 text-dim pointer-fine:flex">
+        <QrCode text={`${localeUrl("/phigrospp", locale)}?${page}`} className="w-28 shrink-0" />
         {p.scan}
       </p>
     </div>
@@ -135,38 +139,46 @@ export function Install({ device, channel, root }: Answers) {
           { text: p.ios4 },
         ];
   return (
-    <div className="start-flow">
+    <div className={FLOW}>
       {!android && <Rooted on="ios" root={root} here={{ device, channel }} />}
       {(android || root !== undefined) && (
-        <div className="start-question">
-          <h2 tabIndex={-1}>{patches ? p.iosTitle : p.install}</h2>
-          {!patches && <p className="meta">{android ? p.downloadNote : p.jailNote}</p>}
-          <ol className="ppp-steps">
-            {steps.map(({ text, href, under }) => (
-              <li key={text}>
-                <p>
+        <Part title={patches ? p.iosTitle : p.install}>
+          {!patches && <p className="text-dim">{android ? p.downloadNote : p.jailNote}</p>}
+          <ol className="mt-3.5 mb-4.5 grid gap-2">
+            {steps.map(({ text, href, under }, index) => (
+              <li
+                key={text}
+                className="grid animate-slide-in stagger grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 gap-y-4 bg-black/35 px-4 py-3.5 md:grid-cols-[2rem_minmax(0,1fr)] md:gap-x-4 md:px-5"
+              >
+                <span className="font-light text-3xl leading-none">{index + 1}</span>
+                <p className="max-w-208 pt-0.5">
                   <Rich text={text} href={href} />
                 </p>
-                {under}
+                {under && <div className="col-start-2 max-md:col-span-full">{under}</div>}
               </li>
             ))}
           </ol>
-          <div className="start-next">
-            <p className="meta">
-              <Rich text={patches ? p.iosNote : p.installNote} />
-              {patches && (
-                <>
-                  {" "}
-                  <Rich text={p.iosBuild} href={`${SOURCE}/wiki/Development`} />{" "}
-                  <a className="text-link" href={SOURCE} target="_blank" rel="noopener noreferrer">
-                    {p.source}
-                  </a>
-                </>
-              )}
-            </p>
-            <Go search={{ device, step: "save" }}>{t.start.cta}</Go>
-          </div>
-        </div>
+          <Next
+            note={
+              <>
+                <Rich text={patches ? p.iosNote : p.installNote} />
+                {patches && (
+                  <>
+                    {" "}
+                    <Rich text={p.iosBuild} href={`${SOURCE}/wiki/Development`} />{" "}
+                    <DocumentLink href={SOURCE} target="_blank" rel="noopener noreferrer">
+                      {p.source}
+                    </DocumentLink>
+                  </>
+                )}
+              </>
+            }
+          >
+            <Go to="/phigrospp" search={{ device, step: "save" }}>
+              {t.start.cta}
+            </Go>
+          </Next>
+        </Part>
       )}
     </div>
   );
@@ -204,7 +216,7 @@ export function Save({ device, from, root, taptap }: Answers) {
     rebuild: [s.rebuild1, s.rebuild2, s.rebuild3],
   }[by];
   return (
-    <div className="start-flow">
+    <div className={FLOW}>
       <Question
         title={s.device}
         answer={from && s[from]}
@@ -223,27 +235,26 @@ export function Save({ device, from, root, taptap }: Answers) {
             by === "rebuild" ? (
               s.declared
             ) : (
-              <Link
+              <ToText
                 to="/phigrospp"
                 search={{ ...here, from, root: kept && false, taptap: false }}
                 resetScroll={false}
-                className="text-link"
               >
                 {s.fallback}
-              </Link>
+              </ToText>
             )
           }
           next={
             by === "rebuild" ? (
-              <Link to="/rebuild" className="btn start-go">
-                {s.rebuild} <Arrow />
-              </Link>
+              <Go to="/rebuild">{s.rebuild}</Go>
             ) : (
-              <Go search={{ device, step: "sync" }}>{s.next}</Go>
+              <Go to="/phigrospp" search={{ device, step: "sync" }}>
+                {s.next}
+              </Go>
             )
           }
         >
-          <p className="meta">
+          <p>
             <Rich
               text={
                 by === "rebuild"
@@ -264,16 +275,15 @@ export function Save({ device, from, root, taptap }: Answers) {
 export function Sync({ media }: { media?: Media }) {
   const t = useT();
   return (
-    <div className="start-sync">
-      <div className="start-question">
-        <h2 tabIndex={-1}>{t.start.syncTitle}</h2>
-        <p className="meta">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] items-center gap-x-9 gap-y-5.5">
+      <Part title={t.start.syncTitle}>
+        <p className="max-w-184 text-dim [&_strong]:text-white">
           <Rich text={t.pppPage.sync} />
         </p>
-        <Link to="/" className="btn start-go">
-          {t.ppp.signInTitle} <Arrow />
-        </Link>
-      </div>
+        <div className="mt-5.5 flex">
+          <Go to="/">{t.ppp.signInTitle}</Go>
+        </div>
+      </Part>
       {media && <ModMedia {...media} folder="/releases/" />}
     </div>
   );
@@ -283,15 +293,10 @@ export function Sync({ media }: { media?: Media }) {
 export function OtherDevice() {
   const s = useT().start;
   return (
-    <section className="ppp-cases start-cases">
-      <div className="panel">
-        <div>
-          <h2>{s.other}</h2>
-          <p className="meta">
-            <Rich text={s.otherText} />
-          </p>
-        </div>
-      </div>
-    </section>
+    <Section title={s.other}>
+      <p className="max-w-248 text-dim [&_strong]:text-white">
+        <Rich text={s.otherText} />
+      </p>
+    </Section>
   );
 }

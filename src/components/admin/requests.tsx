@@ -1,11 +1,13 @@
-import { Link } from "@tanstack/react-router";
-import { Columns, Shares, Trend } from "../plots";
+import { ToText } from "../links";
+import { BAD, Columns, Filled, Shares, Trend, WARN } from "../plots";
+import { Section } from "../primitives";
 import {
+  Beside,
   Choice,
   clocked,
   Failed,
+  Filters,
   type Line,
-  Panel,
   Pick,
   percent,
   perStep,
@@ -27,7 +29,7 @@ const STATUS = {
   "4xx": "status:>=400 status:<500",
   "5xx": "status:>=500",
 };
-const INKS = { "4xx": "var(--warn)", "5xx": "var(--bad)" };
+const INKS = { "2xx": "plate-white", "3xx": "plate-line", "4xx": WARN, "5xx": BAD };
 const COUNTED = `count() n, ${Object.entries(STATUS)
   .map(([name, picked]) => `count() if (${picked}) as "${name}"`)
   .join(", ")}, quantile(0.5, ms) p50, quantile(0.95, ms) p95, quantile(0.99, ms) p99`;
@@ -39,23 +41,23 @@ function Asking({ field, asked }: { field: "client" | "country" | "player"; aske
     `${asked} ${field}:* | stats by (${field}) count() n | sort by (n) desc | limit 8`,
   );
   return (
-    <Panel title={`By ${field[0]!.toUpperCase()}${field.slice(1)}`}>
+    <Section title={`By ${field[0]!.toUpperCase()}${field.slice(1)}`}>
       <Failed error={error} />
       <Shares
         rows={data.map((row) => [
           field === "client" ? (
-            <Link key="name" to="/admin" search={(search) => ({ ...search, client: row.client })}>
+            <ToText key="name" to="/admin" search={(search) => ({ ...search, client: row.client })}>
               {row.client}
-            </Link>
+            </ToText>
           ) : (
-            <Link key="name" to="/admin" search={searching(`_msg:=http ${field}:=${row[field]}`)}>
+            <ToText key="name" to="/admin" search={searching(`_msg:=http ${field}:=${row[field]}`)}>
               {row[field]}
-            </Link>
+            </ToText>
           ),
           Number(row.n),
         ])}
       />
-    </Panel>
+    </Section>
   );
 }
 
@@ -86,8 +88,9 @@ export function RequestsTab() {
   const [total] = now.data ?? [];
   const [was] = before.data ?? [];
   const spent = Math.max(1, ...(routes.data ?? []).map((row) => Number(row.spent)));
-  const requests = (rows: Line[] | undefined) => (
+  const requests = (label: string, rows: Line[] | undefined) => (
     <Table
+      label={label}
       rows={rows ?? []}
       first={10}
       empty="None over this time."
@@ -96,9 +99,9 @@ export function RequestsTab() {
           name: "When",
           of: (row) => Date.parse(row._time!),
           show: (row) => (
-            <Link to="/admin" search={searching(`rid:=${row.rid}`)}>
+            <ToText to="/admin" search={searching(`rid:=${row.rid}`)}>
               {when(row._time!)}
-            </Link>
+            </ToText>
           ),
         },
         { name: "Route", of: (row) => `${row.method} ${row.route}` },
@@ -112,7 +115,7 @@ export function RequestsTab() {
   );
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={RANGES} chosen={range} name="range" label="Time" />
         <Pick
           name="route"
@@ -122,7 +125,7 @@ export function RequestsTab() {
         />
         <Pick name="status" label="Status" options={Object.keys(STATUS)} />
         <Pick name="client" label="Client" options={["browser", "game", "bot"]} />
-      </div>
+      </Filters>
       <Failed error={now.error ?? over.error ?? routes.error} />
       <Tiles>
         <Tile
@@ -160,21 +163,19 @@ export function RequestsTab() {
           />
         ))}
       </Tiles>
-      <div className="admin-cols">
-        <Panel title="Requests by Status">
+      <Beside>
+        <Section title="Requests by Status">
           <Columns
             series={Object.keys(STATUS).map((name) => ({
               name,
               values: points.map(({ row }) => number(row, name)),
-              ink:
-                INKS[name as keyof typeof INKS] ??
-                (name === "2xx" ? "rgb(255 255 255 / 0.85)" : "rgb(255 255 255 / 0.4)"),
+              ink: INKS[name as keyof typeof INKS],
             }))}
             at={at}
             label={`Requests over ${range} by how they ended`}
           />
-        </Panel>
-        <Panel title="How Long They Took">
+        </Section>
+        <Section title="How Long They Took">
           <Trend
             series={["p50", "p95", "p99"].map((part) => ({
               name: part === "p50" ? "Half under" : `${part.slice(1)}% under`,
@@ -184,10 +185,11 @@ export function RequestsTab() {
             unit={ms}
             label={`How long half, 95% and 99% of the requests took over ${range}`}
           />
-        </Panel>
-      </div>
-      <Panel title="Routes">
+        </Section>
+      </Beside>
+      <Section title="Routes">
         <Table
+          label="Routes"
           rows={routes.data ?? []}
           first={15}
           empty="No request over this time."
@@ -196,9 +198,9 @@ export function RequestsTab() {
               name: "Route",
               of: (row) => row.route!,
               show: (row) => (
-                <Link to="/admin" search={(last) => ({ ...last, route: row.route })}>
+                <ToText to="/admin" search={(last) => ({ ...last, route: row.route })}>
                   {row.route}
-                </Link>
+                </ToText>
               ),
             },
             { name: "Requests", of: (row) => Number(row.n) },
@@ -215,39 +217,36 @@ export function RequestsTab() {
               name: "Time spent",
               of: (row) => Number(row.spent),
               show: (row) => (
-                <span
-                  className="admin-bar"
-                  style={{ "--share": Number(row.spent) / spent } as never}
-                >
+                <Filled value={Number(row.spent)} high={spent} className="inline-block min-w-32">
                   {(Number(row.spent) / 1000).toFixed(1)} s
-                </span>
+                </Filled>
               ),
             },
             {
               name: "",
               of: (row) => row.route!,
               show: (row) => (
-                <Link to="/admin" search={searching(`_msg:=http route:=${quoted(row.route!)}`)}>
+                <ToText to="/admin" search={searching(`_msg:=http route:=${quoted(row.route!)}`)}>
                   Lines
-                </Link>
+                </ToText>
               ),
             },
           ]}
         />
-      </Panel>
-      <Panel title="Slowest">
+      </Section>
+      <Section title="Slowest">
         <Failed error={slow.error} />
-        {requests(slow.data)}
-      </Panel>
-      <Panel title="Failed">
+        {requests("Slowest", slow.data)}
+      </Section>
+      <Section title="Failed">
         <Failed error={failed.error} />
-        {requests(failed.data)}
-      </Panel>
-      <div className="admin-cols">
+        {requests("Failed", failed.data)}
+      </Section>
+      <Beside>
         {(["client", "country", "player"] as const).map((field) => (
           <Asking key={field} field={field} asked={asked} />
         ))}
-      </div>
+      </Beside>
     </>
   );
 }

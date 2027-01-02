@@ -1,5 +1,23 @@
-import { getRouteApi, Link } from "@tanstack/react-router";
-import { type ReactNode, useEffect, useState } from "react";
+import { getRouteApi } from "@tanstack/react-router";
+import {
+  Alert,
+  Button,
+  cx,
+  Input,
+  LongTable,
+  Plate,
+  Sparkline,
+  Stat,
+  StatLabel,
+  Stats,
+  StatValue,
+  TableCell,
+  TableHeader,
+  TableRow,
+  TableSort,
+  Tabs,
+} from "judgeline";
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react";
 import * as v from "valibot";
 import type { Asked } from "../../admin";
 import { catalogSong } from "../../catalog";
@@ -7,8 +25,9 @@ import type { Line } from "../../errors";
 import { useLiveData } from "../../live";
 import { tagNumber } from "../../plays";
 import type { PunishmentKind } from "../../punishments";
-import { percent, Spark, sum } from "../plots";
-import { Group } from "../primitives";
+import { ToButton, ToTab, ToText } from "../links";
+import { percent, sum } from "../plots";
+import { Note, Scroll, Select } from "../primitives";
 
 export { percent, sum };
 
@@ -148,7 +167,7 @@ export const timed = (range: Range, rows: Line[] = []) => {
 };
 
 export function Failed({ error }: { error?: string }) {
-  return error ? <p className="warning">{error}</p> : null;
+  return error ? <Alert className="mb-3">{error}</Alert> : null;
 }
 
 export const when = (time: string | number) =>
@@ -187,23 +206,60 @@ export function halves<Row>(rows: Row[], of: (row: Row) => number) {
   };
 }
 
-export function Panel({
-  title,
-  side,
-  children,
-}: {
-  title: string;
-  side?: ReactNode;
-  children: ReactNode;
-}) {
+/** Panels side by side where there's room. */
+export function Beside({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <section className="panel">
-      <div className="panel-head">
-        <h2 className="panel-title">{title}</h2>
-        {side}
-      </div>
+    <div
+      className={cx(
+        "grid grid-cols-[repeat(auto-fit,minmax(min(24rem,100%),1fr))] items-start gap-4",
+        className,
+      )}
+    >
       {children}
-    </section>
+    </div>
+  );
+}
+
+/** What is in common at the side of what was found. */
+export const ASIDE = "grid grid-cols-1 items-start gap-4 lg:grid-cols-[17rem_minmax(0,1fr)]";
+
+/** What narrows a tab, in one row over everything it narrows. */
+export function Filters({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 *:[form]:min-w-72 *:[form]:flex-1">
+      {children}
+    </div>
+  );
+}
+
+/** Links, buttons and facts of one thing. */
+export function Acts({ className, ...props }: ComponentProps<"div">) {
+  return (
+    <div
+      {...props}
+      className={cx(
+        "flex flex-wrap items-center gap-x-4.5 gap-y-2 text-dim wrap-anywhere",
+        className,
+      )}
+    />
+  );
+}
+
+/** Text as it was written. Upright: a stack is tall, and a slanted plate would leave its box. */
+export function Written({ children }: { children: ReactNode }) {
+  return (
+    <pre className="whitespace-pre-wrap bg-black/45 px-3.5 py-2.5 font-sans text-sm wrap-anywhere">
+      {children}
+    </pre>
+  );
+}
+
+/** A long text of a row, cut at what the table can give it. */
+export function Cut({ children }: { children: string }) {
+  return (
+    <span className="inline-block max-w-[min(28rem,40vw)] truncate align-bottom" title={children}>
+      {children}
+    </span>
   );
 }
 
@@ -226,29 +282,34 @@ export function Tile({
   value ??= of?.now;
   const [now, was] = change ?? [0, 0];
   const moved = was > 0 ? (now - was) / was : 0;
-  const good = better && moved !== 0 && moved > 0 === (better === "more");
+  const good = moved > 0 === (better === "more");
   return (
-    <div className="tile">
-      <p className="tile-value">
+    <Stat className="min-w-34 justify-end plate-glass py-2">
+      <StatLabel className="text-dim text-sm">
+        {label}
+        {trend && <Sparkline values={trend} className="mt-1 w-full" />}
+      </StatLabel>
+      <StatValue className="whitespace-nowrap text-2xl">
         {typeof value === "number" ? value.toLocaleString("en") : value}
         {was > 0 && (
           <small
-            className={better && moved !== 0 ? (good ? "good" : "bad") : undefined}
+            className={cx(
+              "ms-2 text-sm",
+              better && moved !== 0 ? (good ? "text-green" : "text-red") : "text-dim",
+            )}
             title="Against the same time before"
           >
             {moved > 0 ? "+" : ""}
             {Math.abs(moved) < 0.1 ? (moved * 100).toFixed(1) : Math.round(moved * 100)}%
           </small>
         )}
-      </p>
-      <span className="tile-label">{label}</span>
-      {trend && <Spark values={trend} />}
-    </div>
+      </StatValue>
+    </Stat>
   );
 }
 
 export function Tiles({ children }: { children: ReactNode }) {
-  return <div className="tiles">{children}</div>;
+  return <Stats className="gap-3 px-3">{children}</Stats>;
 }
 
 type Searched = v.InferOutput<typeof Search>;
@@ -266,19 +327,19 @@ export function Choice<Of extends Name>({
   label: string;
 }) {
   return (
-    <Group label={label}>
+    <Tabs aria-label={label} className="mx-1.5 my-0 min-h-9 px-0">
       {options.map((option) => (
-        <Link
+        <ToTab
           key={option}
           to="/admin"
           search={(search) => ({ ...search, [name]: option })}
-          className="seg-option"
-          aria-pressed={option === chosen}
+          className="my-0 min-h-9 min-w-12 px-3 text-base current:text-base!"
+          current={option === chosen}
         >
           {option}
-        </Link>
+        </ToTab>
       ))}
-    </Group>
+    </Tabs>
   );
 }
 
@@ -297,41 +358,42 @@ export function Pick({
   const navigate = route.useNavigate();
   const listed = options.map((option) => (typeof option === "string" ? [option, option] : option));
   return (
-    <label className="admin-pick">
-      <span>{label}</span>
-      <select
-        className="field"
-        value={chosen}
-        onChange={(event) =>
-          void navigate({
-            search: (search) => ({ ...search, [name]: event.target.value || undefined }),
-          })
-        }
-      >
-        <option value="">{any}</option>
-        {/* keeps the chosen value listed even when no row has it any more */}
-        {chosen && !listed.some(([value]) => value === chosen) && <option>{chosen}</option>}
-        {listed.map(([value, shown]) => (
-          <option key={value} value={value}>
-            {shown}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      label={label}
+      className="max-w-full *:last:max-w-60"
+      value={chosen}
+      onChange={(event) =>
+        void navigate({
+          search: (search) => ({ ...search, [name]: event.target.value || undefined }),
+        })
+      }
+    >
+      <option value="">{any}</option>
+      {/* keeps the chosen value listed even when no row has it any more */}
+      {chosen && !listed.some(([value]) => value === chosen) && <option>{chosen}</option>}
+      {listed.map(([value, shown]) => (
+        <option key={value} value={value}>
+          {shown}
+        </option>
+      ))}
+    </Select>
   );
 }
 
+// narrows the search to a value, or away from it
 export function Narrow({ field, value, away }: { field: string; value: string; away?: boolean }) {
   const word = `${away ? "-" : ""}${field}:=${quoted(value)}`;
   return (
-    <Link
+    <ToButton
+      look="glass"
       to="/admin"
       search={(search) => ({ ...search, q: `${search.q ?? ""} ${word}`.trim() })}
+      className="min-h-6 w-7 px-0 py-0 text-dim pointer-coarse:min-h-9 pointer-coarse:w-9"
       title={away ? "Leave these out" : "Only these"}
       aria-label={`${away ? "Leave out" : "Only"} ${field} ${value}`}
     >
       {away ? "−" : "+"}
-    </Link>
+    </ToButton>
   );
 }
 
@@ -346,13 +408,15 @@ export function Common({
     const values = (rows ?? []).filter((row) => row.field_name === field);
     return (
       values.length > 0 && (
-        <div key={field} className="admin-common">
-          <h3>{label}</h3>
+        <div key={field} className="not-first:mt-3.5">
+          <h3 className="mb-1 text-dim text-sm">{label}</h3>
           <ul>
             {values.map((row) => (
-              <li key={row.field_value}>
-                <span title={row.field_value}>{row.field_value}</span>
-                <b>{Number(row.hits).toLocaleString("en")}</b>
+              <li key={row.field_value} className="flex items-center gap-1.5 py-px">
+                <span className="min-w-0 flex-1 truncate" title={row.field_value}>
+                  {row.field_value}
+                </span>
+                <b className="font-normal text-dim">{Number(row.hits).toLocaleString("en")}</b>
                 <Narrow field={field} value={row.field_value!} />
                 <Narrow field={field} value={row.field_value!} away />
               </li>
@@ -379,16 +443,15 @@ export function Ask({
   const navigate = route.useNavigate();
   return (
     <form
-      className="admin-search"
+      className="flex gap-3 pe-1.5"
       onSubmit={(event) => {
         event.preventDefault();
         const typed = String(new FormData(event.currentTarget).get(name)).trim();
         void navigate({ search: (search) => ({ ...search, [name]: typed || undefined }) });
       }}
     >
-      <input
+      <Input
         key={value}
-        className="field"
         name={name}
         defaultValue={value}
         aria-label={label}
@@ -403,21 +466,28 @@ export function Ask({
           ))}
         </datalist>
       )}
-      <button type="submit" className="btn">
-        Search
-      </button>
+      <Button type="submit">Search</Button>
     </form>
   );
 }
 
 export const Player = ({ id, children }: { id: string; children: ReactNode }) => (
-  <Link to="/admin" search={{ tab: "tools", find: id }}>
+  <ToText to="/admin" search={{ tab: "tools", find: id }}>
     {children}
-  </Link>
+  </ToText>
 );
 
-export const Chip = ({ kind, children }: { kind?: string; children: ReactNode }) => (
-  <span className={kind ? `chip ${kind}` : "chip"}>{children}</span>
+const CHIPS = {
+  plain: "plate-line",
+  good: "plate-ez",
+  bad: "plate-in",
+  new: "plate-white text-ink",
+  banned: "plate-gold text-ink",
+};
+export type Kind = keyof typeof CHIPS;
+
+export const Chip = ({ kind = "plain", children }: { kind?: Kind; children: ReactNode }) => (
+  <Plate className={cx("min-w-0 whitespace-nowrap", CHIPS[kind])}>{children}</Plate>
 );
 
 // a punished player shows as that, whatever listing they chose
@@ -445,21 +515,26 @@ const compare = (a: Value, b: Value) =>
 
 // `by` is the first sort (rows keep their order without it), `first` how many rows show before "more"
 // `more` is what a pressed row opens under it, rows are then told apart by `id`
+// `fit` never scrolls: the first column has what its numbers leave, cut short
 export function Table<Row>({
+  label,
   columns,
   rows,
   by,
   first = 50,
   id,
   more,
+  fit,
   empty = "Nothing to list.",
 }: {
+  label: string;
   columns: Column<Row>[];
   rows: Row[];
   by?: [column: number, down: boolean];
   first?: number;
   id?: (row: Row) => string;
   more?: (row: Row) => ReactNode;
+  fit?: boolean;
   empty?: string;
 }) {
   const [sort, setSort] = useState(by);
@@ -476,65 +551,85 @@ export function Table<Row>({
         ? [column, !sort[1]]
         : [column, rows.length > 0 && typeof columns[column]!.of(rows[0]!) === "number"],
     );
-  if (!rows.length) return <p className="meta">{empty}</p>;
+  if (!rows.length) return <Note>{empty}</Note>;
   return (
-    <div className="chart-stats-scroll">
-      <table className="song-diff-table admin-table">
-        <thead>
-          <tr>
-            {columns.map(({ name }, column) => (
-              <th
-                key={name}
-                scope="col"
-                aria-sort={
-                  sort?.[0] === column ? (sort[1] ? "descending" : "ascending") : undefined
-                }
-              >
-                {name && (
-                  <button type="button" onClick={() => press(column)}>
-                    {name}
-                  </button>
-                )}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {(all ? sorted : sorted.slice(0, first)).map((row, at) => {
-            const key = id?.(row) ?? String(at);
-            const cells = columns.map(({ name, of, show }) => {
-              const value = show ? show(row) : of(row);
-              return (
-                <td key={name} className={typeof value === "number" ? "num" : undefined}>
-                  {typeof value === "number" ? value.toLocaleString("en") : value}
-                </td>
-              );
-            });
-            if (!more) return <tr key={key}>{cells}</tr>;
-            return [
-              <tr
-                key={key}
-                className="opens"
-                aria-expanded={open === key}
-                onClick={() => setOpen(open === key ? undefined : key)}
-              >
-                {cells}
-              </tr>,
-              open === key && (
-                <tr key={`${key} more`} className="opened">
-                  <td colSpan={columns.length}>{more(row)}</td>
-                </tr>
-              ),
-            ];
-          })}
-        </tbody>
-      </table>
+    <>
+      <Scroll aria-label={label} className="@container">
+        <LongTable className={cx("border-spacing-y-0.5", fit && "table-fixed")}>
+          <thead>
+            <TableRow>
+              {columns.map(({ name }, column) => (
+                <TableHeader
+                  key={name}
+                  sort={sort?.[0] === column ? (sort[1] ? "descending" : "ascending") : undefined}
+                  className={cx("whitespace-nowrap px-3.5 py-1", fit && column > 0 && "w-24")}
+                >
+                  {name && <TableSort onClick={() => press(column)}>{name}</TableSort>}
+                </TableHeader>
+              ))}
+            </TableRow>
+          </thead>
+          <tbody>
+            {(all ? sorted : sorted.slice(0, first)).map((row, at) => {
+              const key = id?.(row) ?? String(at);
+              const cells = columns.map(({ name, of, show }, column) => {
+                const value = show ? show(row) : of(row);
+                return (
+                  <TableCell
+                    key={name}
+                    className={cx(
+                      "h-9 whitespace-nowrap px-3.5",
+                      fit && column === 0 && "*:max-w-full *:truncate *:align-bottom",
+                    )}
+                  >
+                    {typeof value === "number" ? value.toLocaleString("en") : value}
+                  </TableCell>
+                );
+              });
+              if (!more) return <TableRow key={key}>{cells}</TableRow>;
+              return [
+                <TableRow
+                  key={key}
+                  className="cursor-pointer hover:*:bg-white/15 aria-expanded:*:bg-white/20"
+                  aria-expanded={open === key}
+                  onClick={() => setOpen(open === key ? undefined : key)}
+                >
+                  {cells}
+                </TableRow>,
+                open === key && (
+                  <tr key={`${key} more`}>
+                    <td colSpan={columns.length} className="bg-black/30 p-4">
+                      {/* as wide as what shows of the table, and stays there when it scrolls */}
+                      <div className="sticky start-4 w-[calc(100cqw-2rem)]">{more(row)}</div>
+                    </td>
+                  </tr>
+                ),
+              ];
+            })}
+          </tbody>
+        </LongTable>
+      </Scroll>
       {!all && rows.length > first && (
-        <button type="button" className="btn btn-ghost admin-all" onClick={() => setAll(true)}>
+        <Button look="glass" className="ms-1 mt-3" onClick={() => setAll(true)}>
           Show all {rows.length.toLocaleString("en")}
-        </button>
+        </Button>
       )}
-    </div>
+    </>
+  );
+}
+
+/** A button, and how what it did went. */
+export function Done({
+  said,
+  ...props
+}: { said: string } & Pick<ComponentProps<typeof Button>, "look" | "onClick" | "children">) {
+  return (
+    <span className="inline-flex items-center gap-3">
+      <Button {...props} />
+      <span role="status" className="text-dim text-sm empty:hidden">
+        {said}
+      </span>
+    </span>
   );
 }
 
@@ -562,17 +657,12 @@ export function Act({
     if (response.ok) then?.();
   };
   return (
-    <span className="admin-act">
-      <button
-        type="button"
-        className={ghost ? "btn btn-ghost" : "btn"}
-        onClick={() => void act().catch((error: Error) => setSaid(error.message))}
-      >
-        {children}
-      </button>
-      <span role="status" className="meta">
-        {said}
-      </span>
-    </span>
+    <Done
+      said={said}
+      look={ghost ? "glass" : "white"}
+      onClick={() => void act().catch((error: Error) => setSaid(error.message))}
+    >
+      {children}
+    </Done>
   );
 }

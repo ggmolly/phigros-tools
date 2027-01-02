@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Page } from "../components/chrome";
 import { Projects } from "../components/editor/projects";
 import { headT, pageLinks, pageMeta } from "../seo";
-import styles from "../styles/editor.css?url";
 
 export const Route = createFileRoute("/editor/")({
   head: ({ match }) => {
@@ -14,7 +13,7 @@ export const Route = createFileRoute("/editor/")({
         path: "/editor",
         locale,
       }),
-      links: [...pageLinks("/editor", locale), { rel: "stylesheet", href: styles }],
+      links: pageLinks("/editor", locale),
     };
   },
   component: ProjectsPage,
@@ -23,7 +22,7 @@ export const Route = createFileRoute("/editor/")({
 // projects live in IndexedDB, so the server sends an empty page
 function ProjectsPage() {
   return (
-    <Page className="editor-home">
+    <Page>
       <Projects />
     </Page>
   );

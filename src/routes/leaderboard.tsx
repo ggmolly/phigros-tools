@@ -1,18 +1,20 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { useDeferredValue, useState } from "react";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { ArrowDown, ButtonLink, cx, Empty, Input, TableCell, TableRow } from "judgeline";
+import { type ComponentProps, type ReactNode, useDeferredValue, useState } from "react";
 import * as v from "valibot";
 import { catalogSong, searchFold } from "../catalog";
-import { Arrow } from "../components/arrow";
-import { Page } from "../components/chrome";
+import { Page, PageHead } from "../components/chrome";
 import {
+  BoardTable,
   ChartLink,
   FanLink,
   Pager,
   PlaysFrom,
   RankingSearch,
   ScopeSwitch,
+  SearchTabs,
 } from "../components/plays";
-import { Difficulty, Group, TableHead } from "../components/primitives";
+import { Difficulty, Scroll, Section } from "../components/primitives";
 import { FANS_PAGE, type FanCharts, fanChartsPath, fanWorth, getFanCharts } from "../fancharts";
 import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
@@ -63,57 +65,58 @@ export const Route = createFileRoute("/leaderboard")({
   component: LeaderboardPage,
 });
 
-// the game's own charts or the fan charts
-function Kind({ fan }: { fan: boolean }) {
+/** The charts, which scroll beside the players where there's room for both. */
+function Board({
+  fan,
+  switches,
+  search,
+  names,
+  rows,
+  className,
+  children,
+}: {
+  fan: boolean;
+  switches: ReactNode;
+  search: ComponentProps<"input">;
+  names: string[];
+  rows: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}) {
   const t = useT();
   return (
-    <Group label={t.tabs.charts}>
-      {[t.leaderboard.official, t.leaderboard.fanCharts].map((label, option) => (
-        <Link
-          key={label}
-          to="."
-          resetScroll={false}
-          search={(search) => ({
-            ...search,
-            fan: option === 1 || undefined,
-            fq: undefined,
-            fpage: undefined,
-          })}
-          className="seg-option"
-          // the router would mark both as the current page, they only differ by their search
-          activeOptions={{ exact: true }}
-          aria-current={fan === (option === 1) || undefined}
+    <Section
+      id="charts"
+      title={t.tabs.charts}
+      end={
+        <>
+          <SearchTabs
+            label={t.tabs.charts}
+            tabs={[t.leaderboard.official, t.leaderboard.fanCharts].map((name, option) => ({
+              name,
+              current: fan === (option === 1),
+              search: { fan: option === 1 || undefined, fq: undefined, fpage: undefined },
+            }))}
+          />
+          {switches}
+          <Input {...search} type="search" className="sm:flex-1 sm:basis-56" />
+        </>
+      }
+      className="flex max-h-[calc(100svh-1.5rem)] scroll-mt-3 flex-col md:max-h-[calc(100svh-var(--topbar)-2rem)] md:scroll-mt-[calc(var(--topbar)+1rem)] lg:sticky lg:top-[calc(var(--topbar)+1rem)]"
+    >
+      <Scroll aria-label={t.tabs.charts} className="min-h-0 overflow-x-hidden">
+        <BoardTable
+          names={names}
+          className={cx(
+            "[&_th:first-child]:w-24 max-xl:[&_:is(th,td)]:px-2 max-xl:[&_th:first-child]:w-19 max-xl:[&_th:last-child]:w-17",
+            className,
+          )}
         >
-          {label}
-        </Link>
-      ))}
-    </Group>
-  );
-}
-
-// the fan charts most played first, or the hardest
-function Order({ hardest }: { hardest: boolean }) {
-  const t = useT();
-  return (
-    <Group label={t.leaderboard.worth}>
-      {[t.leaderboard.mostPlayed, t.leaderboard.hardest].map((label, option) => (
-        <Link
-          key={label}
-          to="."
-          resetScroll={false}
-          search={(search) => ({
-            ...search,
-            fsort: option === 1 ? ("worth" as const) : undefined,
-            fpage: undefined,
-          })}
-          className="seg-option"
-          activeOptions={{ exact: true }}
-          aria-current={hardest === (option === 1) || undefined}
-        >
-          {label}
-        </Link>
-      ))}
-    </Group>
+          {rows}
+        </BoardTable>
+      </Scroll>
+      {children}
+    </Section>
   );
 }
 
@@ -123,55 +126,53 @@ function Fans({ fans }: { fans: FanCharts }) {
   const t = useT();
   const format = useFormat();
   return (
-    <section className="panel" id="charts">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.tabs.charts}</h2>
-        <Kind fan />
-        <Order hardest={hardest} />
-        {/* uncontrolled, the search only changes once its page loaded and would undo what's being typed */}
-        <input
-          className="field search-field"
-          type="search"
-          placeholder={t.leaderboard.searchFan}
-          aria-label={t.leaderboard.searchFan}
-          defaultValue={fq}
-          onChange={(event) =>
-            navigate({
-              search: (search) => ({
-                ...search,
-                fq: event.target.value || undefined,
-                fpage: undefined,
-              }),
-              replace: true,
-              resetScroll: false,
-            })
-          }
+    <Board
+      fan
+      switches={
+        // the fan charts most played first, or the hardest
+        <SearchTabs
+          label={t.leaderboard.worth}
+          tabs={[t.leaderboard.mostPlayed, t.leaderboard.hardest].map((name, option) => ({
+            name,
+            current: hardest === (option === 1),
+            search: { fsort: option === 1 ? "worth" : undefined, fpage: undefined },
+          }))}
         />
-      </div>
-      <div className="chart-stats-scroll">
-        <table className="song-diff-table">
-          <TableHead
-            names={[t.song.difficulty, t.charts.song, t.leaderboard.worth, t.leaderboard.players]}
-          />
-          <tbody>
-            {fans.charts.map((chart) => (
-              <tr key={chart.board}>
-                <td>
-                  <Difficulty level={chart.level} />
-                </td>
-                <td>
-                  <FanLink chart={chart} />
-                </td>
-                <td className="num">{fanWorth(chart.worth)}</td>
-                <td className="num">{format.number(chart.players)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!fans.count && <p className="meta">{fq ? t.charts.empty : t.leaderboard.noFan}</p>}
+      }
+      search={{
+        placeholder: t.leaderboard.searchFan,
+        "aria-label": t.leaderboard.searchFan,
+        // uncontrolled, the search only changes once its page loaded and would undo what's being typed
+        defaultValue: fq,
+        onChange: (event) =>
+          void navigate({
+            search: (search) => ({
+              ...search,
+              fq: event.target.value || undefined,
+              fpage: undefined,
+            }),
+            replace: true,
+            resetScroll: false,
+          }),
+      }}
+      names={[t.song.difficulty, t.charts.song, t.leaderboard.worth, t.leaderboard.players]}
+      className="[&_th:nth-child(3)]:w-20 max-xl:[&_th:nth-child(3)]:w-14 max-sm:[&_td_.slanted]:hidden"
+      rows={fans.charts.map((chart) => (
+        <TableRow key={chart.board}>
+          <TableCell>
+            <Difficulty level={chart.level} />
+          </TableCell>
+          <TableCell>
+            <FanLink chart={chart} />
+          </TableCell>
+          <TableCell>{fanWorth(chart.worth)}</TableCell>
+          <TableCell>{format.number(chart.players)}</TableCell>
+        </TableRow>
+      ))}
+    >
+      {!fans.count && <Empty>{fq ? t.charts.empty : t.leaderboard.noFan}</Empty>}
       <Pager page={fpage} pages={Math.ceil(fans.count / FANS_PAGE)} name="fpage" hash="charts" />
-    </section>
+    </Board>
   );
 }
 
@@ -190,41 +191,30 @@ function Charts({ charts }: { charts: ChartCount[] }) {
       : [];
   });
   return (
-    <section className="panel" id="charts">
-      <div className="panel-head">
-        <h2 className="panel-title">{t.tabs.charts}</h2>
-        <Kind fan={false} />
-        <ScopeSwitch board={verified ? 1 : 0} />
-        <input
-          className="field search-field"
-          type="search"
-          placeholder={t.charts.searchPlaceholder}
-          aria-label={t.charts.searchLabel}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
-      <div className="chart-stats-scroll">
-        <table className="song-diff-table">
-          <TableHead names={[t.song.difficulty, t.charts.song, t.leaderboard.players]} />
-          <tbody>
-            {shown.map((chart) => (
-              <tr key={`${chart.song.id}:${chart.level}`}>
-                <td>
-                  <Difficulty level={chart.level} />
-                </td>
-                <td>
-                  <ChartLink song={chart.song.id} level={chart.level} verified={verified} />
-                </td>
-                <td className="num">{format.number(chart.count)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {!charts.length && <p className="meta">{t.leaderboard.noCharts}</p>}
-      {charts.length > 0 && !shown.length && <p className="meta">{t.charts.empty}</p>}
-    </section>
+    <Board
+      fan={false}
+      switches={<ScopeSwitch board={verified ? 1 : 0} />}
+      search={{
+        placeholder: t.charts.searchPlaceholder,
+        "aria-label": t.charts.searchLabel,
+        value: query,
+        onChange: (event) => setQuery(event.target.value),
+      }}
+      names={[t.song.difficulty, t.charts.song, t.leaderboard.players]}
+      rows={shown.map((chart) => (
+        <TableRow key={`${chart.song.id}:${chart.level}`}>
+          <TableCell>
+            <Difficulty level={chart.level} />
+          </TableCell>
+          <TableCell>
+            <ChartLink song={chart.song.id} level={chart.level} verified={verified} />
+          </TableCell>
+          <TableCell>{format.number(chart.count)}</TableCell>
+        </TableRow>
+      ))}
+    >
+      {!shown.length && <Empty>{charts.length ? t.charts.empty : t.leaderboard.noCharts}</Empty>}
+    </Board>
   );
 }
 
@@ -242,16 +232,13 @@ function LeaderboardPage() {
   const t = useT();
   return (
     <Page>
-      <div className="leaderboard-head">
-        <div>
-          <h1>{t.tabs.leaderboard}</h1>
-          <PlaysFrom />
-        </div>
-        <a href="#charts" className="btn btn-ghost to-charts">
-          {t.tabs.charts} <Arrow />
-        </a>
-      </div>
-      <div className="leaderboard-layout">
+      <PageHead title={t.tabs.leaderboard} intro={<PlaysFrom />}>
+        <ButtonLink href="#charts" look="glass" className="lg:hidden">
+          {t.tabs.charts}
+          <ArrowDown className="size-5" />
+        </ButtonLink>
+      </PageHead>
+      <div className="grid gap-4.5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
         <Outlet />
         {"fans" in listed ? <Fans fans={listed.fans} /> : <Charts charts={listed.charts} />}
       </div>

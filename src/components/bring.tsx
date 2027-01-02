@@ -1,12 +1,22 @@
-import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  Button,
+  ButtonLink,
+  Dialog,
+  DialogClose,
+  DialogHead,
+  DialogText,
+  DialogTitle,
+  FileUploadButton,
+} from "judgeline";
+import { type ReactNode, useRef, useState } from "react";
 import type { SaveDocumentV1 } from "../document";
 import { Rich, useFormat, useT } from "../i18n";
 import { errorText } from "../i18n/errors";
 import type { SongRecord } from "../modules";
 import { parseScores } from "../scores-file";
 import type { LoginCode, LoginStatus } from "../taptap";
-import { Arrow } from "./arrow";
-import { DialogHead } from "./primitives";
+import { Note, Section } from "./primitives";
 import { QrCode } from "./qr";
 
 // the ways to fill the page without typing: the save TapTap keeps, or the scores another bot exported
@@ -36,13 +46,10 @@ export function Bring({
     }
   }
   return (
-    <section className="panel">
-      <h2 className="panel-title">{b.title}</h2>
-      <p className="meta rebuild-lead">{b.text}</p>
-      <div className="bring-ways">
-        <div>
-          <h3>{b.taptap}</h3>
-          <p className="meta">{b.taptapText}</p>
+    <Section title={b.title}>
+      <p className="max-w-184 text-dim">{b.text}</p>
+      <div className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))] gap-4.5">
+        <Way title={b.taptap} text={b.taptapText}>
           <TapTapLogin
             onSave={(save) => {
               setError("");
@@ -50,38 +57,40 @@ export function Bring({
               setResult({ songs: save.songs, skipped: 0 });
             }}
           />
-        </div>
-        <div>
-          <h3>{b.file}</h3>
-          <p className="meta">
-            <Rich text={b.fileText} />
-          </p>
-          <label className="btn">
+        </Way>
+        <Way title={b.file} text={<Rich text={b.fileText} />}>
+          <FileUploadButton
+            accept=".csv,.json"
+            onFiles={([file]) => void openFile(file)}
+            // reading it says what's wrong with it
+            onReject={([rejected]) => void openFile(rejected?.file)}
+          >
             {b.choose}
-            <input
-              className="file-input"
-              type="file"
-              accept=".csv,.json"
-              onChange={(e) => {
-                void openFile(e.currentTarget.files?.[0]);
-                e.currentTarget.value = "";
-              }}
-            />
-          </label>
-        </div>
+          </FileUploadButton>
+        </Way>
       </div>
-      <p role="status" className={error ? "negative" : "bring-result"}>
+      <p role="status" className={`not-empty:mt-4 ${error ? "text-red" : ""}`}>
         {error || (count && b.brought(number(count)))}
         {!!result?.skipped && ` ${b.skipped(number(result.skipped))}`}
       </p>
-    </section>
+    </Section>
+  );
+}
+
+function Way({ title, text, children }: { title: string; text: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid grid-rows-[auto_1fr_auto] justify-items-start gap-2 bg-black/35 px-5 pt-4 pb-5">
+      <h3 className="text-lg">{title}</h3>
+      <p className="text-dim">{text}</p>
+      <div className="mt-2 px-1.5">{children}</div>
+    </div>
   );
 }
 
 function TapTapLogin({ onSave }: { onSave: (save: SaveDocumentV1) => void }) {
   const t = useT();
   const b = t.bring;
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState(false);
   const login = useRef<AbortController>(undefined);
   const [code, setCode] = useState<LoginCode>();
   const [status, setStatus] = useState<LoginStatus | "loading">("loading");
@@ -100,59 +109,70 @@ function TapTapLogin({ onSave }: { onSave: (save: SaveDocumentV1) => void }) {
       setCode(next);
       setStatus("waiting");
       onSave(await taptap.taptapSave(next, setStatus, signal));
-      dialog.current?.close();
+      setOpen(false);
     } catch (e) {
       if (!signal.aborted) setError(errorText(e));
     }
   }
   return (
     <>
-      <button
-        type="button"
-        className="btn"
+      <Button
         onClick={() => {
-          dialog.current?.showModal();
+          setOpen(true);
           void start();
         }}
       >
         {b.logIn}
-      </button>
-      <dialog
-        ref={dialog}
+      </Button>
+      <Dialog
+        modal={open}
         closedby="any"
-        aria-labelledby="taptap-heading"
-        onClose={() => login.current?.abort()}
+        onClose={() => {
+          setOpen(false);
+          login.current?.abort();
+        }}
       >
-        <DialogHead id="taptap-heading" title={b.logIn} close={t.ppp.close} />
-        <p className="meta">
+        <DialogHead>
+          <DialogTitle>{b.logIn}</DialogTitle>
+          <DialogClose aria-label={t.ppp.close} />
+        </DialogHead>
+        <DialogText>
           <Rich text={b.scan} />
-        </p>
-        <div className="taptap-login">
-          <div className="taptap-qr">{code && !error && <QrCode text={code.url} />}</div>
-          <div className="taptap-side">
+        </DialogText>
+        <div className="flex flex-wrap items-center gap-6.5">
+          {/* only a screen with a mouse isn't the phone that scans */}
+          <div className="hidden size-44 shrink-0 bg-white/6 pointer-fine:block">
+            {code && !error && <QrCode text={code.url} />}
+          </div>
+          <div className="grid flex-[1_1_12rem] justify-items-start gap-3">
             {code && !error && (
-              <p className="meta">
-                {b.code} <strong>{code.shown}</strong>
+              <p className="text-dim">
+                {b.code}{" "}
+                <strong className="ms-1.5 font-medium text-2xl text-white tracking-[0.12em]">
+                  {code.shown}
+                </strong>
               </p>
             )}
-            <p role="status" className={error ? "negative" : "meta"}>
+            <p role="status" className={error ? "text-red" : "text-dim"}>
               {error || b[status]}
             </p>
             {error ? (
-              <button type="button" className="btn" onClick={() => void start()}>
-                {b.again} <Arrow />
-              </button>
+              <Button onClick={() => void start()}>
+                {b.again}
+                <ArrowRight className="size-5" />
+              </Button>
             ) : (
               code && (
-                <a className="btn" href={code.url} target="_blank" rel="noopener noreferrer">
-                  {b.open} <Arrow />
-                </a>
+                <ButtonLink href={code.url} target="_blank" rel="noopener noreferrer">
+                  {b.open}
+                  <ArrowRight className="size-5" />
+                </ButtonLink>
               )
             )}
           </div>
         </div>
-        <p className="meta small">{b.privacy}</p>
-      </dialog>
+        <Note>{b.privacy}</Note>
+      </Dialog>
     </>
   );
 }

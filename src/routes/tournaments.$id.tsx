@@ -1,9 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { ButtonLink } from "judgeline";
 import * as v from "valibot";
-import { Arrow, BackLink } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { GameLink } from "../components/game-link";
-import { Share } from "../components/primitives";
+import { RoomHead } from "../components/rooms";
 import { Bracket, Decisions, Entrants } from "../components/tournament";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
@@ -55,31 +55,20 @@ function TournamentPage() {
   const drawn = page.matches.length > 0;
   const champion = championOf(page);
   return (
-    <Page className="room-page">
-      <div className="chart-player-bar">
-        <BackLink to="/rooms">{t.tabs.rooms}</BackLink>
-        <div className="chart-player-heading">
-          <h1 className="panel-title">{page.name}</h1>
-          <p className="meta mod-facts">
-            <span>
-              {
-                t.tournaments.states[
-                  page.state === "running" && page.paused ? "paused" : page.state
-                ]
-              }
-            </span>
-            {champion && <span>{t.rooms.duel.wins(champion.name)}</span>}
-            <span>{t.rooms.players(page.players.length, page.cap)}</span>
-            <span>{t.tournaments.hosted(page.host.name)}</span>
-          </p>
-        </div>
-        <span className="room-actions">
-          <GameLink className="btn" href={tournamentLink(id, joins || undefined)}>
-            {joins ? t.rooms.join : t.modsPage.open} <Arrow />
-          </GameLink>
-          <Share />
-        </span>
-      </div>
+    <Page className="space-y-4">
+      <RoomHead
+        title={page.name}
+        facts={[
+          t.tournaments.states[page.state === "running" && page.paused ? "paused" : page.state],
+          champion && t.rooms.duel.wins(champion.name),
+          t.rooms.players(page.players.length, page.cap),
+          t.tournaments.hosted(page.host.name),
+        ]}
+      >
+        <GameLink as={ButtonLink} href={tournamentLink(id, joins || undefined)}>
+          {joins ? t.rooms.join : t.modsPage.open}
+        </GameLink>
+      </RoomHead>
       {drawn && <Bracket {...page} />}
       {page.decisions.length > 0 && <Decisions {...page} />}
       {page.players.length > 0 && !page.started && <Entrants players={page.players} />}

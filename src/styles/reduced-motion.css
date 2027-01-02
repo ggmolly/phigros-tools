@@ -1,6 +1,6 @@
 @media (prefers-reduced-motion: reduce) {
   /* the tab strip's scroll-driven edge fade is state, not motion */
-  *:not(.tabs),
+  *:not(.scroll-strip),
   *::before,
   *::after {
     scroll-behavior: auto !important;

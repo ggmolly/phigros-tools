@@ -1,3 +1,15 @@
+import {
+  Alert,
+  Bar,
+  Button,
+  ChevronDown,
+  ChevronUp,
+  Cross,
+  cx,
+  FileUploadButton,
+  Tab,
+  Tabs,
+} from "judgeline";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
   addLine,
@@ -17,16 +29,17 @@ import {
 } from "../../coo";
 import { mimeOf } from "../../editor/pez";
 import { MAX_AUDIO } from "../../editor-pair";
+import { Note } from "../primitives";
 import { Check } from "./check";
 import { useEditor, useEditorT } from "./context";
+import { FIELDS, ICON, Pick, Press, ROW, SMALL, UPLOAD } from "./controls";
 import { Effects } from "./effects";
 import { AUDIO, storeAudio, storeCover, storeFile } from "./files";
 import type { Media } from "./index";
-import { Choice, Field, filesOf, Inspector, numeric, Toggle } from "./inspector";
+import { Choice, Field, filesOf, Inspector, numeric, SHEET, Toggle } from "./inspector";
 import { Timing } from "./timing";
 
 const TABS = ["lines", "selection", "timing", "song", "files", "effects", "check"] as const;
-type Tab = (typeof TABS)[number];
 const TEXTS = ["title", "composer", "charter", "illustrator"] as const;
 const UI: UiPart[] = ["pause", "combonumber", "combo", "score", "bar", "name", "level"];
 const ASPECTS: [number, string][] = [
@@ -36,15 +49,18 @@ const ASPECTS: [number, string][] = [
   [21 / 9, "21:9"],
   [1, "1:1"],
 ];
+const ITEM = "flex items-center gap-1.5";
+const MEDIA = "grid content-start justify-items-start gap-1.5";
+const SMALL_UPLOAD = cx(SMALL, UPLOAD);
 
 /** sets `media` of the open project, which its panels store */
 type Setter = { setMedia: (media: Media) => void };
 
 export function Panels({ setMedia }: Setter) {
   const t = useEditorT();
-  const { issues, taps, state } = useEditor();
+  const { issues, taps, state, testing } = useEditor();
   const { doc, selection } = state;
-  const [tab, setTab] = useState<Tab>(doc.meta.audio ? "lines" : "song");
+  const [tab, setTab] = useState<(typeof TABS)[number]>(doc.meta.audio ? "lines" : "song");
   // notes and events only: a check may select tempo points or lines
   const picked = doc.lines.reduce(
     (n, line) =>
@@ -68,14 +84,23 @@ export function Panels({ setMedia }: Setter) {
     if (effect) setTab("effects");
   }, [effect]);
   return (
-    <section className="panel editor-panels">
-      <div className="tabs editor-tabs" role="tablist" aria-label={t.tabs.label}>
+    <section
+      data-scrolls
+      className={cx(
+        "flex min-h-0 flex-col gap-2 bg-black/45 px-3 pt-1 pb-3 max-[56em]:order-4 max-[56em]:h-96",
+        testing && "hidden!",
+      )}
+    >
+      <Tabs
+        role="tablist"
+        aria-label={t.tabs.label}
+        className="mx-1 min-h-8 shrink-0 gap-y-1 self-start px-2"
+      >
         {TABS.filter((id) => id !== "selection" || picked).map((id) => (
-          <button
+          <Tab
             key={id}
-            type="button"
             role="tab"
-            className="tab"
+            className="-my-1 min-h-10 px-3.5 text-[0.9375rem]! sm:px-4"
             aria-selected={tab === id}
             aria-current={tab === id || undefined}
             onClick={() => setTab(id)}
@@ -83,10 +108,10 @@ export function Panels({ setMedia }: Setter) {
             {t.tabs[id]}
             {id === "selection" && ` (${picked})`}
             {id === "check" && issues.length > 0 && ` (${issues.length})`}
-          </button>
+          </Tab>
         ))}
-      </div>
-      <div className="editor-panel" role="tabpanel">
+      </Tabs>
+      <div className="scroll-thin min-h-0 flex-1 overflow-y-auto overflow-x-clip" role="tabpanel">
         {tab === "lines" && <Lines />}
         {tab === "selection" && <Inspector />}
         {tab === "timing" && <Timing />}
@@ -124,63 +149,55 @@ function Lines() {
   };
   const active = lines.find((l) => l.id === state.line);
   return (
-    <div className="editor-lines-tab">
-      <ol className="editor-lines">
+    <div className="grid gap-3 px-1">
+      <ol className="grid gap-1">
         {lines.map((line, i) => (
           <li
             key={line.id}
-            className="editor-line"
+            className={ITEM}
             style={{ paddingInlineStart: `${depthOf(lines, line)}rem` }}
           >
-            <button
-              type="button"
-              className="editor-pick"
-              aria-pressed={state.line === line.id}
+            <Pick
+              aside={t.list.notes(line.notes.length)}
+              className="min-w-0 flex-1"
+              pressed={state.line === line.id}
               onClick={() => session.select([], line.id)}
             >
-              <span className="num">
+              <span className="truncate">
                 {t.lines.line(i)}
                 {line.name && ` ${line.name}`}
               </span>
-              <span className="meta">{t.list.notes(line.notes.length)}</span>
-            </button>
-            <button
-              type="button"
-              className="editor-icon"
+            </Pick>
+            <Press
+              className={ICON}
               aria-label={t.lines.up}
               disabled={i === 0}
               onClick={() => session.commit(reorder(doc, line.id, i - 1))}
             >
-              ↑
-            </button>
-            <button
-              type="button"
-              className="editor-icon"
+              <ChevronUp className="size-4" />
+            </Press>
+            <Press
+              className={ICON}
               aria-label={t.lines.down}
               disabled={i === lines.length - 1}
               onClick={() => session.commit(reorder(doc, line.id, i + 1))}
             >
-              ↓
-            </button>
-            <button
-              type="button"
-              className="editor-icon"
-              aria-label={t.lines.delete}
-              onClick={() => drop(i)}
-            >
-              ×
-            </button>
+              <ChevronDown className="size-4" />
+            </Press>
+            <Press className={ICON} aria-label={t.lines.delete} onClick={() => drop(i)}>
+              <Cross className="size-4" />
+            </Press>
           </li>
         ))}
       </ol>
-      <div className="editor-row">
-        <button type="button" className="btn btn-ghost" onClick={() => add()}>
+      <div className={ROW}>
+        <Button look="glass" className={SMALL} onClick={() => add()}>
           {t.lines.add}
-        </button>
+        </Button>
         {active && (
-          <button type="button" className="btn btn-ghost" onClick={() => add(active.id)}>
+          <Button look="glass" className={SMALL} onClick={() => add(active.id)}>
             {t.lines.addLike}
-          </button>
+          </Button>
         )}
       </div>
       {active && <LineSheet line={active} index={lines.indexOf(active)} />}
@@ -200,9 +217,9 @@ function LineSheet({ line, index }: { line: Line; index: number }) {
     return true;
   });
   return (
-    <section className="editor-inspector editor-line-sheet" aria-label={t.lines.line(index)}>
-      <p className="meta">{t.lines.line(index)}</p>
-      <div className="editor-inspector-fields">
+    <section className={SHEET} aria-label={t.lines.line(index)}>
+      <Note>{t.lines.line(index)}</Note>
+      <div className={FIELDS}>
         <Field
           label={t.lines.name}
           inputMode="text"
@@ -286,7 +303,7 @@ function Song({ setMedia }: Setter) {
   const length = song?.duration ?? 0;
 
   return (
-    <div className="editor-song">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,11rem),1fr))] gap-x-5 gap-y-3 px-1">
       {TEXTS.map((k) => (
         <Field
           key={k}
@@ -308,22 +325,22 @@ function Song({ setMedia }: Setter) {
         ops={numeric((_, v) => (v >= 0 ? [{ op: "set", id: "meta", k: "difficulty", v }] : []))}
       />
       {guess > 0 && (
-        <div className="editor-estimate">
-          <span className="num">{t.song.estimate(guess.toFixed(1))}</span>
-          <button
-            type="button"
-            className="btn btn-ghost"
+        <div className={cx(ROW, "col-span-full gap-x-4")}>
+          <span>{t.song.estimate(guess.toFixed(1))}</span>
+          <Button
+            look="glass"
+            className={SMALL}
             disabled={guess === meta.difficulty}
             onClick={() => session.commit([{ op: "set", id: "meta", k: "difficulty", v: guess }])}
           >
             {t.song.useEstimate}
-          </button>
-          <p className="meta">{t.song.estimateNote}</p>
+          </Button>
+          <Note className="basis-full">{t.song.estimateNote}</Note>
         </div>
       )}
-      <div className="editor-file">
-        <span className="field-label">{t.song.audio}</span>
-        <p className="meta">
+      <div className={MEDIA}>
+        <h3 className="text-sm">{t.song.audio}</h3>
+        <Note className="wrap-anywhere">
           {song
             ? t.song.audioInfo(
                 song.type,
@@ -331,37 +348,29 @@ function Song({ setMedia }: Setter) {
                 `${Math.floor(length / 60)}:${String(Math.floor(length % 60)).padStart(2, "0")}`,
               )
             : t.song.noAudio}
-        </p>
-        <label className="btn btn-ghost">
+        </Note>
+        <FileUploadButton
+          className={SMALL_UPLOAD}
+          accept={AUDIO}
+          onFiles={([file]) => void pickAudio(file)}
+          onReject={() => refused("decode")}
+        >
           {t.song.chooseAudio}
-          <input
-            className="file-input"
-            type="file"
-            accept={AUDIO}
-            onChange={(event) => {
-              void pickAudio(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </label>
+        </FileUploadButton>
       </div>
-      <div className="editor-file">
-        <span className="field-label">{t.song.cover}</span>
-        {!meta.cover && <p className="meta">{t.song.noCover}</p>}
-        <label className="btn btn-ghost">
+      <div className={MEDIA}>
+        <h3 className="text-sm">{t.song.cover}</h3>
+        {!meta.cover && <Note>{t.song.noCover}</Note>}
+        <FileUploadButton
+          className={SMALL_UPLOAD}
+          accept="image/*"
+          onFiles={([file]) => void pickCover(file)}
+          onReject={() => refused("decode")}
+        >
           {t.song.chooseCover}
-          <input
-            className="file-input"
-            type="file"
-            accept="image/*"
-            onChange={(event) => {
-              void pickCover(event.target.files?.[0]);
-              event.target.value = "";
-            }}
-          />
-        </label>
+        </FileUploadButton>
       </div>
-      {error && <p className="warning editor-error">{error}</p>}
+      {error && <Alert className="col-span-full text-sm">{error}</Alert>}
       <StageSettings />
     </div>
   );
@@ -374,9 +383,9 @@ function StageSettings() {
   const { doc } = state;
   const known = ASPECTS.some(([a]) => Math.abs(a - doc.aspect) < 1e-4);
   return (
-    <section className="editor-stage-settings" aria-label={t.title}>
-      <h3 className="field-label">{t.title}</h3>
-      <div className="editor-inspector-fields">
+    <section className="col-span-full mt-1 grid gap-2" aria-label={t.title}>
+      <h3>{t.title}</h3>
+      <div className={FIELDS}>
         <Field
           label={t.dim}
           value={String(+doc.dim.toFixed(3))}
@@ -402,7 +411,7 @@ function StageSettings() {
           ops={(base, on) => setStage(base, "uiFix", on)}
         />
       </div>
-      <p className="meta">{t.note}</p>
+      <Note>{t.note}</Note>
     </section>
   );
 }
@@ -413,8 +422,7 @@ function Files() {
   const { session, state } = useEditor();
   const { doc } = state;
   const [busy, setBusy] = useState(false);
-  const add = async (list: FileList | null) => {
-    if (!list?.length) return;
+  const add = async (list: File[]) => {
     setBusy(true);
     const ops: Op[] = [];
     for (const file of list)
@@ -430,45 +438,40 @@ function Files() {
     session.commit(ops);
   };
   return (
-    <div className="editor-files">
+    <div className="grid justify-items-start gap-2 px-1">
       {doc.files.length === 0 ? (
-        <p className="meta">{t.empty}</p>
+        <Note>{t.empty}</Note>
       ) : (
-        <ul className="editor-lines">
+        <ul className="grid w-full gap-1">
           {doc.files.map((f) => (
-            <li key={f.id} className="editor-line">
-              <span className="editor-pick">
-                <span>{f.id}</span>
-                <span className="meta">
+            <li key={f.id} className={ITEM}>
+              <Bar className="min-h-8 min-w-0 flex-1 flex-wrap justify-between gap-x-3 gap-y-0 px-5 text-sm">
+                <span className="wrap-anywhere">{f.id}</span>
+                <span className="text-dim">
                   {t.info(f.mime, (f.size / 2 ** 20).toFixed(2))}
                   {f.size > MAX_AUDIO && ` · ${t.big}`}
                 </span>
-              </span>
-              <button
-                type="button"
-                className="editor-icon"
+              </Bar>
+              <Press
+                className={ICON}
                 aria-label={t.remove(f.id)}
                 onClick={() => session.commit(remove(doc, [f.id]))}
               >
-                ×
-              </button>
+                <Cross className="size-4" />
+              </Press>
             </li>
           ))}
         </ul>
       )}
-      <label className="btn btn-ghost editor-add" aria-disabled={busy}>
+      <FileUploadButton
+        className={SMALL_UPLOAD}
+        multiple
+        disabled={busy}
+        onFiles={(files) => void add(files)}
+      >
         {t.add}
-        <input
-          className="file-input"
-          type="file"
-          multiple
-          onChange={(event) => {
-            void add(event.target.files);
-            event.target.value = "";
-          }}
-        />
-      </label>
-      <p className="meta">{t.note}</p>
+      </FileUploadButton>
+      <Note>{t.note}</Note>
     </div>
   );
 }

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { Button, Cover, cx, FieldError, FieldLabel, Input, Setting } from "judgeline";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { gameFile } from "../game";
 import { errorText } from "../i18n/errors";
 import { type PlayerName, tagNumber } from "../plays";
@@ -27,6 +28,12 @@ const discordAvatar = ({ id, avatar }: { id: string; avatar: string | null }) =>
   avatar
     ? `https://cdn.discordapp.com/avatars/${id}/${avatar}.png?size=128`
     : `https://cdn.discordapp.com/embed/avatars/${(BigInt(id) >> 22n) % 6n}.png`;
+
+const TEXT = "max-w-[40ch] text-dim";
+
+function Title({ children }: { children: ReactNode }) {
+  return <h1 className="wrap-anywhere font-medium text-3xl leading-tight">{children}</h1>;
+}
 
 // /link of the public Discord bot: its code comes after the #, which never reaches the server, or is typed here
 export function Link() {
@@ -81,18 +88,31 @@ export function Link() {
   const player = state?.player;
   const asking = state?.asking;
   return (
-    <section className="link-screen">
+    <section
+      className={cx(
+        "grid animate-rise bg-glass",
+        player ? "min-h-136 md:grid-cols-[1.25fr_1fr]" : "mx-auto mt-16 max-w-160",
+      )}
+    >
       {player && (
-        <div className="link-art">
-          {state.song && <img src={gameFile(`/covers/${state.song}.avif`)} alt="" />}
-          <div className="link-who">
-            <Avatar className="link-avatar" name={player.avatar} />
+        <div className="relative min-h-64 overflow-hidden after:absolute after:inset-0 after:bg-linear-to-t after:from-black/80 after:via-55% after:via-black/30 after:to-black/15 md:[clip-path:polygon(0_0,100%_0,calc(100%-8.5rem)_100%,0_100%)]">
+          {state.song && (
+            <img
+              src={gameFile(`/covers/${state.song}.avif`)}
+              alt=""
+              className="absolute inset-0 size-full object-cover"
+            />
+          )}
+          <div className="absolute start-5 bottom-5 z-1 flex items-center gap-5 md:start-10 md:bottom-9">
+            <Cover className="size-16 md:size-22">
+              <Avatar name={player.avatar} />
+            </Cover>
             <div>
-              <h2>
+              <h2 className="wrap-anywhere font-medium text-3xl leading-tight md:text-4xl">
                 {player.name}
-                <span>#{tagNumber(player.number)}</span>
+                <span className="font-normal text-dim">#{tagNumber(player.number)}</span>
               </h2>
-              <p>
+              <p className="text-lg">
                 RKS {state.rks.toFixed(2)}
                 {state.rank && `, #${state.rank}`}
               </p>
@@ -100,53 +120,64 @@ export function Link() {
           </div>
         </div>
       )}
-      <div className="link-side">
+      <div
+        className={cx(
+          "grid content-center justify-items-start gap-5 px-5 py-8 md:py-12 md:pe-14",
+          player ? "md:ps-4" : "md:ps-14",
+        )}
+      >
         {!signer ? (
           <>
-            <h1>{LINK.title}</h1>
-            <p>Sign in to the profile you want the bot to show.</p>
-            <button type="button" className="btn" onClick={() => openSignIn.current?.()}>
+            <Title>{LINK.title}</Title>
+            <p className={TEXT}>Sign in to the profile you want the bot to show.</p>
+            <Button className="px-11 text-lg" onClick={() => openSignIn.current?.()}>
               Sign in
-            </button>
+            </Button>
           </>
         ) : asking ? (
           <>
-            <div className="link-asking">
-              <img src={discordAvatar(asking)} alt="" width={56} height={56} />
+            <div className="flex items-center gap-4 text-2xl">
+              <img
+                src={discordAvatar(asking)}
+                alt=""
+                width={56}
+                height={56}
+                className="rounded-full"
+              />
               <b>{asking.name}</b>
             </div>
-            <h1>wants to see this profile on Discord</h1>
-            <p>
+            <Title>wants to see this profile on Discord</Title>
+            <p className={TEXT}>
               Their /b30, /profile and /heatmap will show this profile. Nothing on it can be changed
               from Discord, and /unlink undoes it.
             </p>
-            <button type="button" className="btn" onClick={() => void act("PUT")}>
+            <Button className="px-11 text-lg" onClick={() => void act("PUT")}>
               Approve
-            </button>
+            </Button>
           </>
         ) : done ? (
           <>
-            <h1>Linked to {done}</h1>
-            <p>Back on Discord, try /b30.</p>
+            <Title>Linked to {done}</Title>
+            <p className={TEXT}>Back on Discord, try /b30.</p>
           </>
         ) : (
           <>
             {state?.linked ? (
               <>
-                <h1>Linked to {state.linked}</h1>
-                <p>The bot shows this profile for that Discord account.</p>
-                <button type="button" className="btn" onClick={() => void act("DELETE")}>
+                <Title>Linked to {state.linked}</Title>
+                <p className={TEXT}>The bot shows this profile for that Discord account.</p>
+                <Button className="px-11 text-lg" onClick={() => void act("DELETE")}>
                   Unlink
-                </button>
+                </Button>
               </>
             ) : (
               <>
-                <h1>{LINK.title}</h1>
-                <p>Type the code /link gave you on Discord.</p>
-                <label className="link-code">
-                  <span className="field-label">Code</span>
-                  <input
-                    className="field"
+                <Title>{LINK.title}</Title>
+                <p className={TEXT}>Type the code /link gave you on Discord.</p>
+                <Setting className="w-full">
+                  <FieldLabel>Code</FieldLabel>
+                  <Input
+                    className="w-64"
                     value={code ?? ""}
                     maxLength={9}
                     autoComplete="off"
@@ -154,18 +185,18 @@ export function Link() {
                     spellCheck={false}
                     onChange={(e) => setCode(clean(e.currentTarget.value))}
                   />
-                </label>
+                </Setting>
               </>
             )}
             {code?.length === 8 && state && (
-              <p className="negative">
+              <FieldError className="text-base">
                 This code doesn't work: it was already used or is older than 10 minutes. Ask for a
                 new one.
-              </p>
+              </FieldError>
             )}
           </>
         )}
-        <p role="status" className="negative" hidden={!error}>
+        <p role="status" className="text-red" hidden={!error}>
           {error}
         </p>
       </div>

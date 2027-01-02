@@ -1,15 +1,16 @@
-import { Link } from "@tanstack/react-router";
 import type { Asked } from "../../admin";
 import { topics } from "../../topics";
+import { ToText } from "../links";
 import { Parts, Shares, Trend } from "../plots";
-import { RoleTags } from "../primitives";
+import { Note, RoleTags, Section } from "../primitives";
 import {
+  Beside,
   Chip,
   Choice,
   chartName,
   clocked,
   Failed,
-  Panel,
+  Filters,
   Player,
   perStep,
   RANGES,
@@ -62,31 +63,31 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
   ];
   return (
     <>
-      <div className="admin-filters">
+      <Filters>
         <Choice options={RANGES} chosen={range} name="range" label="Time" />
-        <p className="meta">
+        <Note>
           Build {data.build}, up {(data.uptime / 3600).toFixed(1)} hours
-        </p>
+        </Note>
         {data.log.waiting + data.log.dropped > 0 && (
           <Chip kind="bad">
             {data.log.waiting} log lines waiting, {data.log.dropped} dropped
           </Chip>
         )}
         {(kept.data?.queues ?? []).map(({ name, waiting }) => (
-          <Chip key={name} kind={waiting > 50 ? "bad" : waiting ? "" : "good"}>
+          <Chip key={name} kind={waiting > 50 ? "bad" : waiting ? "plain" : "good"}>
             {waiting} waiting in {name}
           </Chip>
         ))}
         {kept.data && !kept.data.queues && <Chip kind="bad">The queue isn’t answering</Chip>}
-      </div>
+      </Filters>
       <Failed error={error ?? past.error} />
       <Tiles>
         {GAUGES.map(([field, label]) => (
           <Tile key={field} label={label} value={data.gauges[field]} trend={over(field)} />
         ))}
       </Tiles>
-      <div className="admin-cols">
-        <Panel title="Players and Games">
+      <Beside>
+        <Section title="Players and Games">
           <Trend
             series={[
               { name: "Players online", values: over("online") },
@@ -95,8 +96,8 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
             at={at}
             label={`Players online and games connected over ${range}`}
           />
-        </Panel>
-        <Panel title="Rooms">
+        </Section>
+        <Section title="Rooms">
           <Trend
             series={[
               { name: "Players seated", values: over("seated") },
@@ -106,18 +107,19 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
             at={at}
             label={`Rooms open, players seated and browsers watching over ${range}`}
           />
-        </Panel>
-        <Panel title="Memory">
+        </Section>
+        <Section title="Memory">
           <Trend
             series={[{ name: "MB", values: over("memory") }]}
             at={at}
             label={`The server’s memory over ${range}`}
           />
-        </Panel>
-      </div>
-      <div className="admin-cols">
-        <Panel title="Online" side={<span className="panel-count">those who show online</span>}>
+        </Section>
+      </Beside>
+      <Beside>
+        <Section title="Online" note="those who show online">
           <Table
+            label="Online"
             rows={data.online}
             empty="No player shows online."
             columns={[
@@ -140,16 +142,17 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
                 of: (player) => player.room ?? "",
                 show: (player) =>
                   player.room && (
-                    <Link to="/rooms/$id" params={{ id: player.room }}>
+                    <ToText to="/rooms/$id" params={{ id: player.room }}>
                       {data.open.find((room) => room.id === player.room)?.name ?? "Locked"}
-                    </Link>
+                    </ToText>
                   ),
               },
             ]}
           />
-        </Panel>
-        <Panel title="Rooms Open">
+        </Section>
+        <Section title="Rooms Open">
           <Table
+            label="Rooms open"
             rows={data.open}
             empty="No room is open."
             columns={[
@@ -157,9 +160,9 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
                 name: "Room",
                 of: (room) => room.name.toLowerCase(),
                 show: (room) => (
-                  <Link to="/rooms/$id" params={{ id: room.id }}>
+                  <ToText to="/rooms/$id" params={{ id: room.id }}>
                     {room.name}
-                  </Link>
+                  </ToText>
                 ),
               },
               { name: "Players", of: (room) => room.players },
@@ -179,8 +182,8 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
               },
             ]}
           />
-        </Panel>
-      </div>
+        </Section>
+      </Beside>
       <Tiles>
         <Tile label="Registered" value={data.players.all} />
         <Tile label="Seen in a day" value={data.players.day} />
@@ -191,15 +194,8 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
       </Tiles>
       <Failed error={kept.error ?? grown.error} />
       {disk && stored && (
-        <div className="admin-cols">
-          <Panel
-            title="Kept on the Disk"
-            side={
-              <span className="panel-count">
-                {size(disk.free)} free of {size(disk.size)}
-              </span>
-            }
-          >
+        <Beside>
+          <Section title="Kept on the Disk" note={`${size(disk.free)} free of ${size(disk.size)}`}>
             <Parts label="What the site keeps on the disk" parts={stored} unit={size} />
             {days.length > 1 && (
               <Trend
@@ -211,8 +207,8 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
                 label="The database’s size a day"
               />
             )}
-          </Panel>
-          <Panel title="Tables">
+          </Section>
+          <Section title="Tables">
             <Shares
               rows={kept.data!.tables.map((table) => [
                 table.name,
@@ -220,8 +216,8 @@ export function LiveTab({ first }: { first: Asked["state"] }) {
                 `${size(table.bytes)}, about ${table.rows.toLocaleString("en")} rows`,
               ])}
             />
-          </Panel>
-        </div>
+          </Section>
+        </Beside>
       )}
     </>
   );

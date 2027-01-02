@@ -1,4 +1,15 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
+import {
+  Button,
+  ChoiceGroup,
+  cx,
+  FieldLabel,
+  Input,
+  Segments,
+  Select,
+  Setting,
+  Switch,
+} from "judgeline";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import {
   EASES,
   type Ev,
@@ -18,12 +29,20 @@ import {
   type Track,
 } from "../../coo";
 import { mimeOf } from "../../editor/pez";
-import { Group, Switch } from "../primitives";
+import { Note as Small } from "../primitives";
 import { colourOf, hex, useEditor, useEditorT } from "./context";
+import { FIELDS, Fold, Labeled, Press, SMALL } from "./controls";
 import { curvePath } from "./curve";
 
 const TYPES = ["tap", "drag", "hold", "flick"] as const;
 const BEZIER = 0;
+// a select as wide as the boxes one types in
+const SELECT =
+  "h-8.5 w-[calc(100%-0.25rem)] bg-black/60 [&_select]:overflow-hidden [&_select]:whitespace-nowrap [&_select]:ps-2.5 [&_select]:text-start [&_select]:text-base";
+const EASE_LIST = "grid grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-1 px-1 basis-full";
+// the curve is drawn in a box of 1 by 1
+const THIN = "[vector-effect:non-scaling-stroke]";
+const DASHED = "stroke-dim [stroke-dasharray:2_3]";
 // a note's fields of Phira as they are when absent
 const NOTE = {
   alpha: 1,
@@ -74,11 +93,9 @@ export function Field({
   const t = useEditorT();
   const { session } = useEditor();
   const [draft, setDraft] = useState<{ text: string; base: Project }>();
-  const id = useId();
   const input = (
-    <input
-      id={id}
-      className="field"
+    <Input
+      className="h-8.5 px-2.5"
       inputMode={inputMode}
       aria-label={bare ? label : undefined}
       disabled={disabled}
@@ -96,15 +113,7 @@ export function Field({
       }}
     />
   );
-  if (bare) return input;
-  return (
-    <div className="editor-field">
-      <label className="field-label" htmlFor={id}>
-        {label}
-      </label>
-      {input}
-    </div>
-  );
+  return bare ? input : <Labeled label={label}>{input}</Labeled>;
 }
 
 /** a labeled switch, committed at once */
@@ -119,14 +128,14 @@ export function Toggle({
 }) {
   const { session } = useEditor();
   return (
-    <div className="editor-field editor-toggle">
-      <span className="field-label">{label}</span>
+    <Setting className="min-h-8.5 flex-nowrap! justify-between self-end">
+      <FieldLabel className="text-dim text-sm">{label}</FieldLabel>
       <Switch
+        className="h-6 w-13"
         checked={checked}
-        label={label}
-        onChange={(on) => session.commit(ops(session.state.doc, on))}
+        onChange={(event) => session.commit(ops(session.state.doc, event.target.checked))}
       />
-    </div>
+    </Setting>
   );
 }
 
@@ -144,10 +153,9 @@ export function Choice({
 }) {
   const { session } = useEditor();
   return (
-    <label className="editor-field">
-      <span className="field-label">{label}</span>
-      <select
-        className="field"
+    <Labeled label={label}>
+      <Select
+        className={SELECT}
         value={value}
         onChange={(event) => session.commit(ops(session.state.doc, event.target.value))}
       >
@@ -156,8 +164,8 @@ export function Choice({
             {name}
           </option>
         ))}
-      </select>
-    </label>
+      </Select>
+    </Labeled>
   );
 }
 
@@ -185,12 +193,12 @@ export function Colour({
     return () => el.removeEventListener("change", done);
   }, [session]);
   return (
-    <label className="editor-field">
-      <span className="field-label">{label}</span>
+    <label className="grid content-start gap-2 text-dim text-sm">
+      {label}
       <input
         ref={input}
         type="color"
-        className="editor-colour"
+        className="slanted mx-1 h-8 w-20 cursor-pointer border border-white/50 [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-0"
         value={hex(value ?? 0xffffff)}
         onChange={(event) => {
           base.current ??= session.state.doc;
@@ -201,11 +209,14 @@ export function Colour({
   );
 }
 
+/** how a sheet lays out its fields and the buttons between them */
+export const SHEET = "flex flex-wrap items-end gap-x-4 gap-y-2.5 px-1 not-first:mt-4";
+
 /** a section of the inspector, named and counted */
 function Sheet({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="editor-inspector" aria-label={title}>
-      <p className="meta">{title}</p>
+    <section className={SHEET} aria-label={title}>
+      <Small className="self-center">{title}</Small>
       {children}
     </section>
   );
@@ -243,26 +254,22 @@ function Notes({ notes }: { notes: Note[] }) {
   const sounds = filesOf(doc, "audio/");
   return (
     <Sheet title={t.list.notes(notes.length)}>
-      <Group label={t.inspector.type}>
+      <Segments aria-label={t.inspector.type}>
         {TYPES.map((name, i) => (
-          <button
+          <Press
             key={name}
-            type="button"
-            className="seg-option"
-            aria-pressed={type === i + 1}
+            pressed={type === i + 1}
             onClick={() => session.commit(setType(doc, ids, (i + 1) as Note["type"]))}
           >
             {t.lane[name]}
-          </button>
+          </Press>
         ))}
-      </Group>
-      <Group label={t.inspector.side}>
+      </Segments>
+      <Segments aria-label={t.inspector.side}>
         {[true, false].map((side) => (
-          <button
+          <Press
             key={String(side)}
-            type="button"
-            className="seg-option"
-            aria-pressed={above === side}
+            pressed={above === side}
             onClick={() =>
               session.commit(
                 flipSide(
@@ -273,10 +280,10 @@ function Notes({ notes }: { notes: Note[] }) {
             }
           >
             {side ? t.lane.above : t.lane.below}
-          </button>
+          </Press>
         ))}
-      </Group>
-      <div className="editor-inspector-fields">
+      </Segments>
+      <div className={FIELDS}>
         <Field label={t.inspector.x} value={shown(shared(notes, (n) => n.x))} ops={set("x")} />
         <Field
           label={t.inspector.speed}
@@ -291,9 +298,8 @@ function Notes({ notes }: { notes: Note[] }) {
           />
         )}
       </div>
-      <details className="editor-more">
-        <summary>{t.note.more}</summary>
-        <div className="editor-inspector-fields">
+      <Fold title={t.note.more}>
+        <div className={FIELDS}>
           <Toggle
             label={t.note.fake}
             checked={shared(notes, (n) => !!n.fake) ?? false}
@@ -337,8 +343,8 @@ function Notes({ notes }: { notes: Note[] }) {
             ops={(base, v) => setFields(base, ids, "sound", v)}
           />
         </div>
-        {sounds.length === 0 && <p className="meta">{t.note.noSounds}</p>}
-      </details>
+        {sounds.length === 0 && <Small>{t.note.noSounds}</Small>}
+      </Fold>
     </Sheet>
   );
 }
@@ -352,23 +358,20 @@ function Fill({ notes }: { notes: Note[] }) {
   const [easing, setEasing] = useState(1);
   return (
     <Sheet title={t.fill.title}>
-      <Group label={t.inspector.type}>
+      <Segments aria-label={t.inspector.type}>
         {TYPES.map((name, i) => (
-          <button
+          <Press
             key={name}
-            type="button"
-            className="seg-option"
-            aria-pressed={type === i + 1}
+            pressed={type === i + 1}
             onClick={() => setTypeOf((i + 1) as Note["type"])}
           >
             {t.lane[name]}
-          </button>
+          </Press>
         ))}
-      </Group>
-      <label className="editor-field">
-        <span className="field-label">{t.events.ease}</span>
-        <select
-          className="field"
+      </Segments>
+      <Labeled label={t.events.ease} className="w-44">
+        <Select
+          className={SELECT}
           value={easing}
           onChange={(e) => setEasing(Number(e.target.value))}
         >
@@ -377,11 +380,11 @@ function Fill({ notes }: { notes: Note[] }) {
               {EASES[n - 1]}
             </option>
           ))}
-        </select>
-      </label>
-      <button
-        type="button"
-        className="btn btn-ghost"
+        </Select>
+      </Labeled>
+      <Button
+        look="glass"
+        className={SMALL}
         onClick={() => {
           const made = fill(state.doc, a.id, b.id, view.divisor, type, easing);
           session.commit(made.ops);
@@ -389,7 +392,7 @@ function Fill({ notes }: { notes: Note[] }) {
         }}
       >
         {t.fill.run(view.divisor)}
-      </button>
+      </Button>
     </Sheet>
   );
 }
@@ -428,7 +431,7 @@ function Events({ events }: { events: { e: Ev; track: Track }[] }) {
     );
   return (
     <Sheet title={t.events.selected(events.length)}>
-      <div className="editor-inspector-fields">
+      <div className={FIELDS}>
         <Field
           label={t.events.start}
           value={shown(shared(list, (e) => e.start / TPB))}
@@ -456,19 +459,22 @@ function Eases({ events }: { events: Ev[] }) {
   const one = events.length === 1 || kind !== undefined ? events[0]! : undefined;
   const svg = useRef<SVGSVGElement>(null);
   const pick = (n: number) => (
-    <button
+    <Press
       key={n}
-      type="button"
-      className="editor-ease"
+      className="px-0"
       aria-label={n === BEZIER ? t.events.bezier : EASES[n - 1]}
       title={n === BEZIER ? t.events.bezier : EASES[n - 1]}
-      aria-pressed={kind === n}
+      pressed={kind === n}
       onClick={() => session.commit(setFields(state.doc, ids, "ease", n))}
     >
-      <svg viewBox="-0.3 -0.4 1.6 1.8" aria-hidden="true">
-        <path d={n === BEZIER ? "M0 1C0.4 1 0.6 0 1 0" : curvePath({ ease: n })} />
+      <svg
+        viewBox="-0.3 -0.4 1.6 1.8"
+        aria-hidden="true"
+        className="size-5 fill-none stroke-[1.5] stroke-current"
+      >
+        <path className={THIN} d={n === BEZIER ? "M0 1C0.4 1 0.6 0 1 0" : curvePath({ ease: n })} />
       </svg>
-    </button>
+    </Press>
   );
   // a handle of the bezier dragged: (x1, y1) or (x2, y2) follow the pointer in the curve's box
   const drag = (which: 1 | 2) => (event: React.PointerEvent<SVGCircleElement>) => {
@@ -496,35 +502,52 @@ function Eases({ events }: { events: Ev[] }) {
   };
   return (
     <>
-      <Group label={t.events.ease} className="editor-eases">
+      <ChoiceGroup aria-label={t.events.ease} className={EASE_LIST}>
         {QUICK_EASES.map(pick)}
-      </Group>
-      <details className="editor-more">
-        <summary>{t.events.allEases}</summary>
-        <Group label={t.events.allEases} className="editor-eases">
+      </ChoiceGroup>
+      <Fold title={t.events.allEases}>
+        <ChoiceGroup aria-label={t.events.allEases} className={EASE_LIST}>
           {[BEZIER, ...EASES.map((_, i) => i + 1).filter((n) => !QUICK_EASES.includes(n))].map(
             pick,
           )}
-        </Group>
-      </details>
+        </ChoiceGroup>
+      </Fold>
       {one && (
-        <div className="editor-curve">
-          <svg ref={svg} viewBox="-0.2 -0.2 1.4 1.4" role="img" aria-label={t.events.curve}>
-            <rect x="0" y="0" width="1" height="1" className="editor-curve-box" />
-            <path d={curvePath(one, 64)} />
+        <div className="flex basis-full flex-wrap items-start gap-4">
+          <svg
+            ref={svg}
+            viewBox="-0.2 -0.2 1.4 1.4"
+            role="img"
+            aria-label={t.events.curve}
+            className="size-32 shrink-0 touch-none fill-none"
+          >
+            <rect x="0" y="0" width="1" height="1" className={cx(THIN, DASHED)} />
+            <path d={curvePath(one, 64)} className={cx(THIN, "stroke-2 stroke-current")} />
             {one.ease === BEZIER &&
               ([1, 2] as const).map((which) => {
                 const x = (which === 1 ? one.x1 : one.x2) ?? which - 1;
                 const y = (which === 1 ? one.y1 : one.y2) ?? which - 1;
                 return (
                   <g key={which}>
-                    <line x1={which - 1} y1={2 - which} x2={x} y2={1 - y} />
-                    <circle cx={x} cy={1 - y} r="0.05" onPointerDown={drag(which)} />
+                    <line
+                      x1={which - 1}
+                      y1={2 - which}
+                      x2={x}
+                      y2={1 - y}
+                      className={cx(THIN, DASHED)}
+                    />
+                    <circle
+                      cx={x}
+                      cy={1 - y}
+                      r="0.05"
+                      className="cursor-grab fill-glow"
+                      onPointerDown={drag(which)}
+                    />
                   </g>
                 );
               })}
           </svg>
-          <div className="editor-inspector-fields">
+          <div className={cx(FIELDS, "flex-1 basis-36!")}>
             <Field
               label={t.events.left}
               value={shown(shared(events, (e) => e.left ?? 0))}

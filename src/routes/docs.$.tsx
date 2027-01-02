@@ -1,8 +1,9 @@
-import { createFileRoute, Link, notFound, redirect, useLoaderData } from "@tanstack/react-router";
-import { Arrow } from "../components/arrow";
-import { SiteHeader } from "../components/chrome";
+import { createFileRoute, notFound, redirect, useLoaderData } from "@tanstack/react-router";
+import { Page } from "../components/chrome";
 import { DocsNav } from "../components/docs";
-import { Readme } from "../components/mods";
+import { ToBack, ToMore } from "../components/links";
+import { Reading, Readme } from "../components/mods";
+import { Section } from "../components/primitives";
 import { docsHead, getDoc } from "../docs";
 
 export const Route = createFileRoute("/docs/$")({
@@ -32,33 +33,31 @@ function DocsPage() {
   );
   const all = docs.groups.flatMap((group) => group.pages);
   const at = all.findIndex((link) => link.slug === path);
+  const before = all[at - 1];
+  const after = all[at + 1];
   return (
-    <>
-      <SiteHeader />
-      <main className="app-shell mods-page mod-page docs">
-        <div className="mod-side">
-          <DocsNav path={path} sections={sections} />
-        </div>
-        <article className="panel release-note docs-page">
-          <h1 className="mod-name">{page.title}</h1>
-          <Readme blocks={page.blocks} />
-          <nav className="release-around docs-around">
-            {[all[at - 1], all[at + 1]].map(
-              (around, index) =>
-                around && (
-                  <Link
-                    key={around.slug}
-                    className={index === 0 ? "newer" : undefined}
-                    to="/docs/$"
-                    params={{ _splat: around.slug }}
-                  >
-                    {around.title} <Arrow />
-                  </Link>
-                ),
+    <Page>
+      {/* a phone reads the page before the way to the others */}
+      <Reading side={<DocsNav path={path} sections={sections} />} className="max-lg:order-1">
+        <Section>
+          <article>
+            <h1 className="wrap-break-word mb-4 text-4xl">{page.title}</h1>
+            <Readme blocks={page.blocks} />
+          </article>
+          <nav className="mt-8 flex flex-wrap justify-between gap-3 border-line border-t px-1 pt-4">
+            {before && (
+              <ToBack to="/docs/$" params={{ _splat: before.slug }}>
+                {before.title}
+              </ToBack>
+            )}
+            {after && (
+              <ToMore to="/docs/$" params={{ _splat: after.slug }} className="ms-auto">
+                {after.title}
+              </ToMore>
             )}
           </nav>
-        </article>
-      </main>
-    </>
+        </Section>
+      </Reading>
+    </Page>
   );
 }

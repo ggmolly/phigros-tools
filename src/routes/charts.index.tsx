@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Empty, FieldLabel, Input, Search, Select, Setting, Star, Switch } from "judgeline";
 import { useDeferredValue, useState } from "react";
 import * as v from "valibot";
 import {
@@ -15,13 +16,12 @@ import {
   customSongs,
   isCustom,
   searchFold,
-  songKey,
 } from "../catalog";
-import { Arrow } from "../components/arrow";
 import { Page } from "../components/chrome";
 import { useFavourites } from "../components/favourites";
-import { DifficultyFilter, Select, Switch } from "../components/primitives";
-import { GalleryCard, SongTable, ViewToggle } from "../components/song-table";
+import { ToMore } from "../components/links";
+import { DifficultyFilter, Section } from "../components/primitives";
+import { SongGallery, SongTable, ViewToggle } from "../components/song-table";
 import { useFormat, useT } from "../i18n";
 import {
   breadcrumbs,
@@ -153,22 +153,20 @@ function ChartsPage() {
   );
   return (
     <Page>
-      <section className="panel min-w-0">
-        <div className="panel-head">
-          <h1 className="panel-title">{t.seo.chartsTitle}</h1>
-          <span className="panel-count">{count}</span>
-          <nav className="page-links">
-            <Link to="/charts/constants" className="btn btn-ghost">
-              {t.constants.title} <Arrow />
-            </Link>
-            <Link to="/rks" className="btn btn-ghost">
-              {t.rks.title} <Arrow />
-            </Link>
+      <Section
+        level={1}
+        title={t.seo.chartsTitle}
+        note={count}
+        end={
+          <nav className="flex flex-wrap gap-2 px-1">
+            <ToMore to="/charts/constants">{t.constants.title}</ToMore>
+            <ToMore to="/rks">{t.rks.title}</ToMore>
           </nav>
-        </div>
-        <div className="filters">
-          <input
-            className="field search-field"
+        }
+      >
+        <div className="mb-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Input
+            className="sm:w-72"
             type="search"
             placeholder={t.charts.searchPlaceholder}
             aria-label={t.charts.searchLabel}
@@ -176,8 +174,7 @@ function ChartsPage() {
             onChange={(e) => setFilter("q", e.target.value)}
           />
           <Select
-            label={t.charts.chapter}
-            aria-label={t.charts.chapterFilter}
+            aria-label={t.charts.chapter}
             value={chapter}
             onChange={(e) => setFilter("chapter", e.target.value)}
           >
@@ -190,8 +187,7 @@ function ChartsPage() {
           </Select>
           <DifficultyFilter value={difficulty} onChange={setDifficulty} />
           <Select
-            label={t.records.sortBy}
-            aria-label={t.charts.sortLabel}
+            aria-label={t.records.sortBy}
             value={sort}
             onChange={(e) => setFilter("sort", e.target.value)}
           >
@@ -201,15 +197,13 @@ function ChartsPage() {
             <option value="hardest">{t.charts.sortHardest}</option>
           </Select>
           {favourites && (
-            // biome-ignore lint/a11y/noLabelWithoutControl: the Switch inside is a button, a label passes its clicks to it
-            <label className="switch-field">
-              {t.favourites.filter}
+            <Setting>
+              <FieldLabel className="text-dim text-sm">{t.favourites.filter}</FieldLabel>
               <Switch
                 checked={onlyFavourites}
-                label={t.favourites.filter}
-                onChange={setOnlyFavourites}
+                onChange={(e) => setOnlyFavourites(e.target.checked)}
               />
-            </label>
+            </Setting>
           )}
           <ViewToggle
             gallery={view === "gallery"}
@@ -217,20 +211,21 @@ function ChartsPage() {
           />
         </div>
         {onlyFavourites && favourites?.length === 0 ? (
-          <p className="meta">{t.favourites.empty}</p>
+          <Empty>
+            <Star />
+            {t.favourites.empty}
+          </Empty>
+        ) : rows.length === 0 ? (
+          <Empty>
+            <Search />
+            {t.charts.empty}
+          </Empty>
         ) : view === "gallery" ? (
-          <ul className="gallery" aria-label={t.charts.covers}>
-            {rows.map((song) => (
-              <li key={songKey(song)}>
-                <GalleryCard song={song} />
-              </li>
-            ))}
-            {rows.length === 0 && <li className="meta empty-row">{t.charts.empty}</li>}
-          </ul>
+          <SongGallery songs={rows} aria-label={t.charts.covers} />
         ) : (
           <SongTable songs={rows} caption={count} />
         )}
-      </section>
+      </Section>
     </Page>
   );
 }

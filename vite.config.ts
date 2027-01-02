@@ -1,4 +1,5 @@
 import babel from "@rolldown/plugin-babel";
+import tailwind from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
@@ -8,6 +9,7 @@ export default defineConfig({
   // a font inlined in the render-blocking CSS would be downloaded by pages that never show it
   build: { assetsInlineLimit: 0 },
   plugins: [
+    tailwind(),
     tanstackStart(),
     react(),
     babel({ presets: [reactCompilerPreset()] }),

@@ -1,3 +1,16 @@
+import {
+  Button,
+  Dialog,
+  DialogActions,
+  DialogClose,
+  DialogHead,
+  DialogText,
+  DialogTitle,
+  Field,
+  FieldError,
+  FieldLabel,
+  Input,
+} from "judgeline";
 import { useEffect, useRef, useState } from "react";
 import { catalogSong } from "../catalog";
 import {
@@ -17,10 +30,10 @@ import type { Play } from "../player/render";
 import type { PlayerName } from "../plays";
 import { drawFingers, toPlay } from "../replay-play";
 import type { RoomChart, RoomView } from "../rooms";
-import { Arrow } from "./arrow";
 import { ChartPlayer } from "./chart-player";
 import { PlayerTag } from "./plays";
-import { DialogHead } from "./primitives";
+import { Section } from "./primitives";
+import { Status } from "./rooms";
 
 const RECONNECT = 2000; // ms
 
@@ -99,43 +112,32 @@ export function WatchDialog({
   onClose: () => void;
 }) {
   const t = useT();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (open) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [open]);
+  const wrong =
+    error === "password" ? t.rooms.wrongPassword : error === "full" ? t.rooms.tooMany : undefined;
   return (
-    <dialog ref={dialog} closedby="any" aria-labelledby="watch-heading" onClose={onClose}>
-      <DialogHead id="watch-heading" title={t.rooms.watchTitle} close={t.ppp.close} />
+    <Dialog modal={open} closedby="any" onClose={onClose}>
+      <DialogHead>
+        <DialogTitle>{t.rooms.watchTitle}</DialogTitle>
+        <DialogClose aria-label={t.ppp.close} />
+      </DialogHead>
+      <DialogText>{t.rooms.watchText}</DialogText>
       <form
+        className="grid gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           onWatch(String(new FormData(e.currentTarget).get("password") ?? ""));
         }}
       >
-        <p className="meta">{t.rooms.watchText}</p>
-        <label htmlFor="watch-password" className="field-label">
-          {t.rooms.password}
-        </label>
-        <input
-          id="watch-password"
-          name="password"
-          type="password"
-          className="field"
-          required
-          maxLength={64}
-          autoComplete="off"
-        />
-        <p role="status" className="negative" hidden={!error}>
-          {error === "password" ? t.rooms.wrongPassword : error === "full" ? t.rooms.tooMany : ""}
-        </p>
-        <div className="dialog-actions">
-          <button type="submit" className="btn">
-            {t.rooms.watch} <Arrow />
-          </button>
-        </div>
+        <Field>
+          <FieldLabel>{t.rooms.password}</FieldLabel>
+          <Input name="password" type="password" required maxLength={64} autoComplete="off" />
+          {wrong && <FieldError>{wrong}</FieldError>}
+        </Field>
+        <DialogActions>
+          <Button type="submit">{t.rooms.watch}</Button>
+        </DialogActions>
       </form>
-    </dialog>
+    </Dialog>
   );
 }
 
@@ -212,15 +214,9 @@ export function RoomWatch({
   const level = chart.level as LevelName;
   const constant = song.constants[LEVELS.indexOf(level)] ?? 0;
   return (
-    <section className="panel room-watch">
-      <div className="panel-head">
-        <h2 className="panel-title">
-          <PlayerTag player={player} />
-        </h2>
-        <span className="status status-verified">{t.rooms.live}</span>
-      </div>
+    <Section title={<PlayerTag player={player} />} end={<Status live>{t.rooms.live}</Status>}>
       {error ? (
-        <p className="meta">{error}</p>
+        <p className="text-dim">{error}</p>
       ) : stream ? (
         <ChartPlayer
           chart={stream.parsed}
@@ -235,8 +231,8 @@ export function RoomWatch({
           chartKey={`${song.id}.${level}`}
         />
       ) : (
-        <p className="meta">{t.rooms.waitingPlay}</p>
+        <p className="text-dim">{t.rooms.waitingPlay}</p>
       )}
-    </section>
+    </Section>
   );
 }
