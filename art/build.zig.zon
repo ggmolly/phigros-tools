@@ -1,0 +1,21 @@
+.{
+    .name = .art,
+    .version = "0.0.0",
+    .fingerprint = 0xfc35d65490c978a7,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{
+        .harfbuzz = .{
+            .url = "git+https://github.com/harfbuzz/harfbuzz?ref=15.2.0#45301282bf595e3f84fcb43be0c3acea11bd9fb0",
+            .hash = "N-V-__8AAJLUewZe5j6bt4j8wrjSHM5yGryR3UZi16OSg8n9",
+        },
+        .freetype = .{
+            .url = "git+https://github.com/freetype/freetype?ref=VER-2-15-0#28d9d2585678628d3a0e39099bc0435ed708fa10",
+            .hash = "N-V-__8AANmGsQDQhIT7vk4wzMZVhDwhhdqrbc3GylhJ6oPX",
+        },
+        .libdeflate = .{
+            .url = "git+https://github.com/ebiggers/libdeflate?ref=v1.27#01c8a30f8263d01ba628f8a095a4e18b7895d5b9",
+            .hash = "N-V-__8AAF8nDwAqDRQEbgylYfMgemb3LixBvYQuIynp5yR0",
+        },
+    },
+    .paths = .{ "build.zig", "build.zig.zon", "src" },
+}

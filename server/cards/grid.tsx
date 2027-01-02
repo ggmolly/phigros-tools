@@ -1,6 +1,6 @@
 "use no memo";
 
-import { type CatalogSong, constantOf as constantIn, songLevels } from "../../src/catalog";
+import { type CatalogSong, constantOf, songLevels } from "../../src/catalog";
 import { MOD_COLORS, MOD_PATHS } from "../../src/components/modifiers";
 import { avatarUrl, score7 } from "../../src/components/primitives";
 import { activeMods } from "../../src/coo";
@@ -8,28 +8,27 @@ import { game } from "../../src/game";
 import { type ChartMetric, chartRks, type TargetSuggestion } from "../../src/metrics";
 import { LEVEL_COLORS, LEVELS } from "../../src/modules";
 import type { PlayedChart, PlayerName, PlayerProfile } from "../../src/plays";
-import { cached } from "../cache";
 import type { LevelStats, Ranked } from "../interactions/data";
 import { WORDS } from "../interactions/words";
 import {
+  column,
+  coverOf,
   DIM,
   drawn,
   ellipsis,
   FAINT,
-  Frame,
   Icon,
   Level,
+  Name,
+  PANEL,
   Para,
-  type Picture,
-  picture,
   RankGlyph,
   Ribbon,
   render,
   row,
   Slanted,
-  tileOf,
 } from "./draw";
-import { backdropOf, Stars, type Theme } from "./theme";
+import { type Theme, Themed } from "./theme";
 
 const W = 1200;
 
@@ -43,7 +42,7 @@ interface Table {
   title: string;
   note?: string;
   columns: Column[];
-  // `edge` outlines a row in that color
+  // `avatar` is its url, `edge` outlines a row in that color
   rows: { song?: string; avatar?: string; edge?: string; cells: Cell[] }[];
   theme: Theme;
   seed: string;
@@ -54,36 +53,22 @@ interface Table {
 }
 
 // a title, then a row per item: the shape most of the bot's cards share
-async function table({
-  title,
-  note,
-  columns,
-  rows,
-  theme,
-  seed,
-  player,
-  song,
-  rowHeight = 64,
-}: Table) {
+function table({ title, note, columns, rows, theme, seed, player, song, rowHeight = 64 }: Table) {
   const height = Math.max(630, 96 + 40 + 110 + 36 + rows.length * (rowHeight + 4) + 90);
-  const [backdrop, avatar, cover, covers, avatars] = await Promise.all([
-    backdropOf(theme, W),
-    player && picture(avatarUrl(player.avatar), "avatar"),
-    song && tileOf(song),
-    Promise.all(rows.map((r) => r.song && tileOf(r.song))),
-    Promise.all(rows.map((r) => r.avatar !== undefined && picture(avatarUrl(r.avatar), "avatar"))),
-  ]);
-  const pictured = rows.some((r) => r.song || r.avatar !== undefined);
+  const pictured = rows.some((r) => r.song || r.avatar);
   const tile = Math.round((rowHeight * 16) / 9);
   return render(
-    <Frame date={new Date()} backdrop={backdrop} height={height}>
-      {theme.stars && <Stars seed={seed} width={W} height={height} />}
+    <Themed theme={theme} seed={seed} height={height}>
       <div style={{ ...row, height: 110, marginTop: 40, paddingLeft: 40, gap: 28 }}>
-        {player && <Ribbon player={player} avatar={avatar || undefined} width={560} size={40} />}
-        {cover && <Slanted src={cover} width={196} height={110} />}
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <span style={{ fontSize: 40 }}>{title}</span>
-          {note && <span style={{ fontSize: 22, color: DIM }}>{note}</span>}
+        {player && <Ribbon player={player} width={560} size={40} />}
+        {song && <Slanted src={coverOf(song)} width={196} height={110} />}
+        <div style={{ ...column, gap: 6, flex: 1, paddingRight: 40 }}>
+          <span style={{ ...ellipsis, lineHeight: undefined, fontSize: 40 }}>{title}</span>
+          {note && (
+            <span style={{ ...ellipsis, lineHeight: undefined, fontSize: 22, color: DIM }}>
+              {note}
+            </span>
+          )}
         </div>
       </div>
       <div
@@ -103,8 +88,7 @@ async function table({
       </div>
       <div
         style={{
-          display: "flex",
-          flexDirection: "column",
+          ...column,
           gap: 4,
           paddingLeft: 40,
           paddingRight: 40,
@@ -114,20 +98,18 @@ async function table({
           <Para
             // biome-ignore lint/suspicious/noArrayIndexKey: rows are drawn once in this order
             key={i}
-            fill="rgba(8,4,12,.6)"
+            fill={PANEL}
             edge={r.edge}
             style={{ height: rowHeight, paddingRight: 20 }}
           >
-            {pictured &&
-              (covers[i] || avatars[i] ? (
-                <Slanted
-                  src={(covers[i] || avatars[i]) as Picture}
-                  width={tile}
-                  height={rowHeight}
-                />
-              ) : (
-                <div style={{ width: tile, flexShrink: 0 }} />
-              ))}
+            {pictured && (
+              <Slanted
+                src={r.song ? coverOf(r.song) : r.avatar}
+                edit={r.song ? "tile" : "avatar"}
+                width={tile}
+                height={rowHeight}
+              />
+            )}
             <div style={{ ...row, marginLeft: pictured ? 16 : 24, flex: 1 }}>
               {r.cells.map((cell, j) => (
                 <div
@@ -148,7 +130,7 @@ async function table({
           </Para>
         ))}
       </div>
-    </Frame>,
+    </Themed>,
     { width: W, height },
   );
 }
@@ -156,16 +138,13 @@ async function table({
 const Title = ({ text }: { text: string }) => (
   <span style={{ ...ellipsis, fontSize: 22 }}>{text}</span>
 );
-const constantOf = (chart: ChartMetric) => (
-  <Level level={chart.level} text={`${chart.level} ${chart.constant.toFixed(1)}`} width={92} />
-);
-
 interface Base {
   theme: Theme;
   player: PlayerName;
 }
 
-export const renderTargetsCard = cached(
+export const renderTargetsCard = drawn(
+  "renderTargetsCard",
   async ({ targets, ...base }: Base & { targets: TargetSuggestion[] }) => {
     const c = WORDS.card;
     return table({
@@ -181,7 +160,7 @@ export const renderTargetsCard = cached(
       rows: targets.map((target) => ({
         song: target.songId,
         cells: [
-          <div key="t" style={{ display: "flex", flexDirection: "column" }}>
+          <div key="t" style={column}>
             <Title text={target.title} />
             {target.similarTo && (
               <span style={{ ...ellipsis, fontSize: 16, color: FAINT }}>
@@ -189,7 +168,7 @@ export const renderTargetsCard = cached(
               </span>
             )}
           </div>,
-          constantOf(target),
+          <Level key="l" level={target.level} constant={target.constant} />,
           <span key="a">
             {target.accuracy ? `${target.accuracy.toFixed(2)}%` : c.unplayed} →{" "}
             {target.targetAccuracy >= 100 ? "φ" : `${target.targetAccuracy.toFixed(2)}%`}
@@ -201,7 +180,6 @@ export const renderTargetsCard = cached(
       })),
     });
   },
-  drawn,
 );
 
 export interface ProgressRow {
@@ -209,9 +187,11 @@ export interface ProgressRow {
   cells: ({ played: number; total: number; fc: number; phi: number } | null)[];
 }
 
-export const renderProgressCard = cached(
+export const renderProgressCard = drawn(
+  "renderProgressCard",
   async ({ levels, rows, ...base }: Base & { levels: string[]; rows: ProgressRow[] }) => {
     const c = WORDS.card;
+    const bars = levels.length < 3; // more levels only leave room for the numbers
     return table({
       ...base,
       seed: base.player.id,
@@ -220,7 +200,7 @@ export const renderProgressCard = cached(
       columns: [
         { label: c.constant, width: 100 },
         ...levels.flatMap((level) => [
-          { label: `${level} ${c.cleared}`, width: 0 },
+          bars ? { label: `${level} ${c.cleared}`, width: 0 } : { label: level, width: 105 },
           { label: `${level} FC`, width: 0 },
           { label: `${level} φ`, width: 0 },
         ]),
@@ -235,21 +215,23 @@ export const renderProgressCard = cached(
               ? [
                   <div key={`c${levels[i]}`} style={{ ...row, gap: 10, fontSize: 20 }}>
                     <span style={{ width: 64 }}>{`${cell.played}/${cell.total}`}</span>
-                    <div
-                      style={{
-                        display: "flex",
-                        width: 50,
-                        height: 8,
-                        background: "rgba(255,255,255,.15)",
-                      }}
-                    >
+                    {bars && (
                       <div
                         style={{
-                          width: (50 * cell.played) / Math.max(1, cell.total),
-                          background: base.theme.accent,
+                          display: "flex",
+                          width: 50,
+                          height: 8,
+                          background: "rgba(255,255,255,.15)",
                         }}
-                      />
-                    </div>
+                      >
+                        <div
+                          style={{
+                            width: (50 * cell.played) / Math.max(1, cell.total),
+                            background: base.theme.accent,
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>,
                   <span key={`f${levels[i]}`} style={{ fontSize: 20 }}>
                     {cell.fc}
@@ -270,10 +252,10 @@ export const renderProgressCard = cached(
       })),
     });
   },
-  drawn,
 );
 
-export const renderChartsCard = cached(
+export const renderChartsCard = drawn(
+  "renderChartsCard",
   async ({ charts, note, ...base }: Base & { charts: ChartMetric[]; note: string }) => {
     const c = WORDS.card;
     return table({
@@ -294,7 +276,7 @@ export const renderChartsCard = cached(
         cells: chart.accuracy
           ? [
               <Title key="t" text={chart.title} />,
-              constantOf(chart),
+              <Level key="l" level={chart.level} constant={chart.constant} />,
               score7(chart.score),
               `${chart.accuracy.toFixed(2)}%`,
               <RankGlyph key="g" score={chart.score} fc={chart.fc} />,
@@ -302,7 +284,7 @@ export const renderChartsCard = cached(
             ]
           : [
               <Title key="t" text={chart.title} />,
-              constantOf(chart),
+              <Level key="l" level={chart.level} constant={chart.constant} />,
               <span key="u" style={{ color: FAINT, whiteSpace: "nowrap" }}>
                 {c.unplayed}
               </span>,
@@ -313,24 +295,30 @@ export const renderChartsCard = cached(
       })),
     });
   },
-  drawn,
 );
 
-// a play's modifiers as the site's small tiles
-export const Mods = ({ mods }: { mods: number }) => (
-  <div style={{ ...row, gap: 3, flexShrink: 0 }}>
-    {activeMods(mods).map(([, id, , , kind]) => (
-      <div
-        key={id}
-        style={{ display: "flex", padding: 2, borderRadius: 4, background: MOD_COLORS[kind] }}
-      >
-        <Icon d={MOD_PATHS[id]} size={16} colour="#06202b" />
-      </div>
-    ))}
-  </div>
-);
+// a play's modifiers as the site's small tiles, four of them at most
+export function Mods({ mods }: { mods: number }) {
+  const all = activeMods(mods);
+  const shown = all.length > 4 ? all.slice(0, 3) : all;
+  const more = all.length - shown.length;
+  return (
+    <div style={{ ...row, gap: 3, flexShrink: 0 }}>
+      {shown.map(([, id, , , kind]) => (
+        <div
+          key={id}
+          style={{ display: "flex", padding: 2, borderRadius: 4, background: MOD_COLORS[kind] }}
+        >
+          <Icon d={MOD_PATHS[id]} size={16} colour="#06202b" />
+        </div>
+      ))}
+      {more > 0 && <span style={{ fontSize: 14, color: DIM }}>{`+${more}`}</span>}
+    </div>
+  );
+}
 
-export const renderRecentCard = cached(
+export const renderRecentCard = drawn(
+  "renderRecentCard",
   async ({ plays, titles, ...base }: Base & { plays: PlayedChart[]; titles: string[] }) => {
     const c = WORDS.card;
     return table({
@@ -365,10 +353,10 @@ export const renderRecentCard = cached(
       })),
     });
   },
-  drawn,
 );
 
-export const renderRankingCard = cached(
+export const renderRankingCard = drawn(
+  "renderRankingCard",
   async ({
     ranked,
     by,
@@ -388,15 +376,10 @@ export const renderRankingCard = cached(
         { label: c.points, width: 140 },
       ],
       rows: ranked.map(({ rank, player, rks, points }) => ({
-        avatar: player.avatar,
+        avatar: avatarUrl(player.avatar),
         cells: [
           `#${rank}`,
-          <span key="n" style={{ ...ellipsis, fontSize: 24 }}>
-            {player.name}
-            <span style={{ color: FAINT, fontSize: 18 }}>
-              #{String(player.number).padStart(4, "0")}
-            </span>
-          </span>,
+          <Name key="n" player={player} size={24} small={18} />,
           <span key="r" style={strong(by === "rks")}>
             {rks.toFixed(2)}
           </span>,
@@ -407,7 +390,6 @@ export const renderRankingCard = cached(
       })),
     });
   },
-  drawn,
 );
 
 export interface Side {
@@ -418,17 +400,14 @@ export interface Side {
 }
 
 // two players mirrored around the labels
-export const renderCompareCard = cached(
+export const renderCompareCard = drawn(
+  "renderCompareCard",
   async ({
     sides,
     shared,
     ...base
   }: Omit<Base, "player"> & { sides: [Side, Side]; shared: number }) => {
     const c = WORDS.card;
-    const [backdrop, ...avatars] = await Promise.all([
-      backdropOf(base.theme, W),
-      ...sides.map((side) => picture(avatarUrl(side.profile.player.avatar), "avatar")),
-    ]);
     const lines: [string, (side: Side) => string][] = [
       [c.rks, (s) => s.profile.rks.toFixed(2)],
       [c.rank, (s) => (s.profile.rank ? `#${s.profile.rank}` : "-")],
@@ -446,8 +425,7 @@ export const renderCompareCard = cached(
     const side = (s: Side, i: number) => (
       <div
         style={{
-          display: "flex",
-          flexDirection: "column",
+          ...column,
           alignItems: i ? "flex-start" : "flex-end",
           width: 440,
           gap: 4,
@@ -469,8 +447,7 @@ export const renderCompareCard = cached(
       </div>
     );
     return render(
-      <Frame date={new Date()} backdrop={backdrop}>
-        {base.theme.stars && <Stars seed="compare" width={W} height={630} />}
+      <Themed theme={base.theme} seed="compare">
         <div
           style={{
             ...row,
@@ -480,14 +457,8 @@ export const renderCompareCard = cached(
             marginTop: 16,
           }}
         >
-          {sides.map((s, i) => (
-            <Ribbon
-              key={s.profile.player.id}
-              player={s.profile.player}
-              avatar={avatars[i]}
-              width={540}
-              size={36}
-            />
+          {sides.map((s) => (
+            <Ribbon key={s.profile.player.id} player={s.profile.player} width={540} size={36} />
           ))}
         </div>
         <div
@@ -502,8 +473,7 @@ export const renderCompareCard = cached(
           {side(sides[0], 0)}
           <div
             style={{
-              display: "flex",
-              flexDirection: "column",
+              ...column,
               alignItems: "center",
               width: 200,
               gap: 4,
@@ -520,16 +490,16 @@ export const renderCompareCard = cached(
           </div>
           {side(sides[1], 1)}
         </div>
-      </Frame>,
+      </Themed>,
     );
   },
-  drawn,
 );
 
 type SongRecord = Pick<PlayerProfile["top"][number], "level" | "score" | "accuracy" | "fc">;
 
 // a song's charts, one row each: what they are, a player's records on them, and how everyone does
-export const renderSongCard = cached(
+export const renderSongCard = drawn(
+  "renderSongCard",
   async ({
     song,
     level,
@@ -570,14 +540,14 @@ export const renderSongCard = cached(
         { label: "φ", width: 0 },
       ],
       rows: songLevels(song.id).map((name) => {
-        const constant = constantIn(song, name)!;
+        const constant = constantOf(song, name)!;
         const mine = records.find((record) => record.level === name);
         const all = stats.find((stat) => stat.level === name);
         const notes = game().chartStats?.[song.id]?.[LEVELS.indexOf(name)]?.notes;
         return {
           edge: name === level ? LEVEL_COLORS[name] : undefined,
           cells: [
-            <Level key="l" level={name} text={`${name} ${constant.toFixed(1)}`} width={92} />,
+            <Level key="l" level={name} constant={constant} />,
             notes ?? "-",
             ...(!player
               ? []
@@ -606,5 +576,4 @@ export const renderSongCard = cached(
       }),
     });
   },
-  drawn,
 );

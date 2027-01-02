@@ -4,9 +4,11 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { Renderer } from "@takumi-rs/core";
 import { fromJsx } from "@takumi-rs/helpers/jsx";
+import { RedisClient } from "bun";
 import sharp, { type Sharp } from "sharp";
 import { canonicalSongId } from "../../src/catalog";
-import { challengeRank, rankOf } from "../../src/components/primitives";
+import { avatarUrl, challengeRank, rankOf } from "../../src/components/primitives";
+import { game } from "../../src/game";
 import { LEVEL_COLORS } from "../../src/modules";
 import { DEFAULT_PALETTE, FOG_LAYOUT } from "../../src/palettes";
 import { CARDS, type PlayerName, tagNumber } from "../../src/plays";
@@ -14,6 +16,8 @@ import { SITE } from "../../src/site";
 import { cached, DAY } from "../cache";
 import { siteFile } from "../files";
 import { WORDS } from "../interactions/words";
+import { build, log } from "../log";
+import { askArt } from "./art";
 
 export const { width: RW, height: RH } = CARDS.replay;
 export const TAN = 0.25; // same slope as --skew in style.css
@@ -23,8 +27,13 @@ export const FAINT = "rgba(255,255,255,.45)";
 const RIBBON = 104; // profile ribbon height; the avatar tile is cut to it
 
 export type Style = React.CSSProperties;
+export interface Size {
+  width: number;
+  height: number;
+}
 
 export const row: Style = { display: "flex", alignItems: "center" };
+export const column: Style = { display: "flex", flexDirection: "column" };
 export const baseline: Style = { display: "flex", alignItems: "baseline", lineHeight: 1 };
 // hidden overflow cuts at the line box, so it's tall enough for the tails of g, p and y
 export const ellipsis: Style = {
@@ -36,15 +45,58 @@ export const ellipsis: Style = {
 
 export const FONT_FAMILY =
   "Saira, Phi, DejaVu Sans, Noto Sans SC, Noto Sans KR, Noto Sans Armenian";
+export const MONO = "JetBrains Mono";
 export const TEXT: Style = { color: "#fff", fontFamily: FONT_FAMILY, fontWeight: 400 };
 
 // a box as wide and high as given with its sides following the skew
 export const slanted = (width: number, height: number) =>
   `polygon(${height * TAN}px 0, ${width}px 0, ${width - height * TAN}px 100%, 0 100%)`;
 
+// what rows and panels are filled with, over the backdrop
+export const PANEL = "rgba(8,4,12,.6)";
+
+// a panel too tall for the skew, which would lean it over what it holds: its sides lean as a short one's
+export const Panel = ({ style, children }: { style: Style; children: React.ReactNode }) => (
+  <div
+    style={{
+      ...column,
+      background: PANEL,
+      clipPath: "polygon(16px 0, 100% 0, calc(100% - 16px) 100%, 0 100%)",
+      ...style,
+    }}
+  >
+    {children}
+  </div>
+);
+
+// a text that long at most, ended on a whole word
+export const cut = (text: string, most: number) =>
+  text.length > most ? `${text.slice(0, most).replace(/[\s.,:;]+\S*$/, "")}…` : text;
+
 export const counted = (n: number, what: string) => `${n} ${what}${n === 1 ? "" : "s"}`;
 
-export const tag = (player: PlayerName) => `#${tagNumber(player.number)}`;
+// a player's name then their number, the name cut when both don't fit
+export function Name({
+  player,
+  size,
+  small,
+  struck = false,
+  style,
+}: {
+  player: PlayerName;
+  size: number;
+  small: number;
+  struck?: boolean;
+  style?: Style;
+}) {
+  const line: Style = struck ? { textDecoration: "line-through" } : {};
+  return (
+    <div style={{ ...baseline, ...style }}>
+      <span style={{ ...ellipsis, ...line, fontSize: size }}>{player.name}</span>
+      <span style={{ ...line, fontSize: small, color: FAINT }}>#{tagNumber(player.number)}</span>
+    </div>
+  );
+}
 
 // the skewed shape is its own layer so the content stays upright
 export function Para({
@@ -129,30 +181,26 @@ export const fogOf = cached(
   async (palette: string[], width: number, height: number) => {
     const file = Bun.file(`${FOGS}/${Bun.hash(JSON.stringify([palette, width, height]))}.png`);
     if (await file.exists()) return file.bytes();
-    const png = await (
-      await draw(
-        <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
-          {BOKEH.map(([x, y, r]) => (
-            <div
-              key={`${x}-${y}`}
-              style={{
-                position: "absolute",
-                left: x * width - r,
-                top: y * height - r,
-                width: r * 2,
-                height: r * 2,
-                borderRadius: r,
-                background: "rgba(255,255,255,.22)",
-                boxShadow: "0 0 30px rgba(255,255,255,.35)",
-              }}
-            />
-          ))}
-        </div>,
-        { width, height },
-      )
-    )
-      .png()
-      .toBuffer();
+    const png = await render(
+      <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
+        {BOKEH.map(([x, y, r]) => (
+          <div
+            key={`${x}-${y}`}
+            style={{
+              position: "absolute",
+              left: x * width - r,
+              top: y * height - r,
+              width: r * 2,
+              height: r * 2,
+              borderRadius: r,
+              background: "rgba(255,255,255,.22)",
+              boxShadow: "0 0 30px rgba(255,255,255,.35)",
+            }}
+          />
+        ))}
+      </div>,
+      { width, height },
+    );
     await Bun.write(file, png);
     return png;
   },
@@ -160,6 +208,10 @@ export const fogOf = cached(
 );
 
 export const defaultFog = () => fogOf(DEFAULT_PALETTE, RW, RH);
+
+// a picture blurred behind a card, or the fog without one
+export const blurred = async (src: string | undefined, edit: "backdrop" | "behind") =>
+  (src && (await picture(src, edit))) || defaultFog();
 
 function Header({ date }: { date: Date }) {
   return (
@@ -194,8 +246,7 @@ function Header({ date }: { date: Date }) {
       <Para fill="#fff" style={{ width: 11, height: "100%", marginLeft: 10 }} />
       <div
         style={{
-          display: "flex",
-          flexDirection: "column",
+          ...column,
           alignItems: "flex-end",
           gap: 4,
           marginLeft: "auto",
@@ -224,7 +275,7 @@ function Header({ date }: { date: Date }) {
   );
 }
 
-// the height a backdrop is drawn at for a card of that width (theme.tsx `backdropOf`)
+// the height a backdrop is drawn at for a card of that width
 export const backdropHeight = (width: number) => (width === 900 ? 1600 : width === 1600 ? 900 : RH);
 
 export function Frame({
@@ -244,8 +295,7 @@ export function Frame({
     <div
       style={{
         position: "relative",
-        display: "flex",
-        flexDirection: "column",
+        ...column,
         width,
         height,
         ...TEXT,
@@ -283,20 +333,25 @@ export function Frame({
   );
 }
 
-export function Slanted({
+// one of the site's images, whose room stays empty when it isn't there
+export async function Slanted({
   src,
+  edit = "tile",
   width,
   height,
   style,
 }: {
-  src: Picture;
+  src?: string;
+  edit?: Edit;
   width: number;
   height: number;
   style?: Style;
 }) {
+  const image = src && (await picture(src, edit));
+  if (!image) return <div style={{ width, flexShrink: 0, ...style }} />;
   return (
     <Img
-      src={src}
+      src={image}
       width={width}
       height={height}
       style={{ objectFit: "cover", clipPath: slanted(width, height), ...style }}
@@ -304,48 +359,40 @@ export function Slanted({
   );
 }
 
-export function Ribbon({
+export async function Ribbon({
   player,
-  avatar,
   width = 740,
   size = 56,
   struck = false,
 }: {
   player: PlayerName;
-  avatar?: Picture;
   width?: number;
   size?: number;
   struck?: boolean;
 }) {
+  const avatar = await picture(avatarUrl(player.avatar), "avatar");
   const slant = (RIBBON * TAN) / 2; // how far the top and bottom edges sit off the center line
   return (
     <Para fill="#000" style={{ width, height: RIBBON }}>
       {avatar && (
-        <Slanted
+        <Img
           src={avatar}
           width={132 + 2 * slant}
           height={RIBBON}
-          style={{ marginLeft: -slant }}
+          style={{
+            objectFit: "cover",
+            clipPath: slanted(132 + 2 * slant, RIBBON),
+            marginLeft: -slant,
+          }}
         />
       )}
-      <div
-        style={{
-          ...baseline,
-          maxWidth: width - (avatar ? 220 : 140),
-          marginLeft: avatar ? 19 : 64,
-        }}
-      >
-        <span
-          style={{ ...ellipsis, fontSize: size, ...(struck && { textDecoration: "line-through" }) }}
-        >
-          {player.name}
-        </span>
-        <span
-          style={{ fontSize: 30, color: FAINT, ...(struck && { textDecoration: "line-through" }) }}
-        >
-          {tag(player)}
-        </span>
-      </div>
+      <Name
+        player={player}
+        size={size}
+        small={30}
+        struck={struck}
+        style={{ maxWidth: width - (avatar ? 220 : 140), marginLeft: avatar ? 19 : 64 }}
+      />
     </Para>
   );
 }
@@ -362,7 +409,7 @@ export function Stat({
   small?: boolean;
 }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", flex: 1 }}>
+    <div style={{ ...column, alignItems: "center", flex: 1 }}>
       <div style={baseline}>
         <span style={{ fontSize: small ? 34 : 60 }}>{value}</span>
         {total !== undefined && <span style={{ fontSize: 26 }}>/{total}</span>}
@@ -372,7 +419,7 @@ export function Stat({
   );
 }
 
-export function RankGlyph({ score, fc }: { score: number; fc: boolean }) {
+export function RankGlyph({ score, fc, style }: { score: number; fc: boolean; style?: Style }) {
   const rank = rankOf(score, fc);
   const [color, glow] =
     rank === "φ"
@@ -381,7 +428,9 @@ export function RankGlyph({ score, fc }: { score: number; fc: boolean }) {
         ? ["#4f8df5", "rgba(79,141,245,.8)"]
         : ["#fff", undefined];
   return (
-    <span style={{ color, fontWeight: 600, ...(glow && { textShadow: `0 0 11px ${glow}` }) }}>
+    <span
+      style={{ ...style, color, fontWeight: 600, ...(glow && { textShadow: `0 0 11px ${glow}` }) }}
+    >
       {rank}
     </span>
   );
@@ -432,11 +481,11 @@ export function Rks({
 
 export function Level({
   level,
-  text = level,
-  width = 64,
+  constant,
+  width = constant === undefined ? 64 : 88,
 }: {
   level: string;
-  text?: string;
+  constant?: number;
   width?: number;
 }) {
   return (
@@ -444,7 +493,10 @@ export function Level({
       fill={LEVEL_COLORS[level] ?? "#888"}
       style={{ width, height: 28, justifyContent: "center", flexShrink: 0 }}
     >
-      <span style={{ fontSize: 16, fontWeight: 600 }}>{text}</span>
+      <span style={{ fontSize: 16, fontWeight: 600 }}>
+        {level}
+        {constant !== undefined && ` ${constant.toFixed(1)}`}
+      </span>
     </Para>
   );
 }
@@ -479,9 +531,8 @@ export function Challenge({ value, height }: { value: number | null; height: num
   );
 }
 
-// a song's cover as a small slanted tile (192×108 by default)
-export const tileOf = (song: string) =>
-  picture(`/covers/${encodeURIComponent(canonicalSongId(song))}.avif`, "tile");
+export const coverOf = (song: string) =>
+  `/covers/${encodeURIComponent(canonicalSongId(song))}.avif`;
 
 // a line through the values, as an svg path in a box of that size. a flat line sits in the middle
 export function linePath(values: number[], width: number, height: number) {
@@ -525,7 +576,7 @@ export function Line({
 
 export function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <Para fill="rgba(8,4,12,.6)" style={{ height: 44, paddingLeft: 24, paddingRight: 24 }}>
+    <Para fill={PANEL} style={{ height: 44, paddingLeft: 24, paddingRight: 24 }}>
       <span style={{ fontSize: 24 }}>{children}</span>
     </Para>
   );
@@ -567,6 +618,7 @@ const FONT_FILES = [
   ["Saira", 400, "Saira-400.ttf"],
   ["Saira", 500, "Saira-500.ttf"],
   ["Saira", 600, "Saira-600.ttf"],
+  [MONO, 400, "JetBrainsMono.ttf"],
   ["Phi", 600, "DejaVuSans-Bold-phi.ttf"], // just φ, curly like the site's
   // what Saira lacks, each character in one of them (scripts/build-card-fonts.ts)
   ["DejaVu Sans", 400, "DejaVuSans.ttf"],
@@ -590,20 +642,48 @@ const renderer = cached(
   { always: true, ttl: 0 },
 );
 
-export async function draw(card: React.ReactElement, size: { width: number; height: number }) {
+// what drew the cards before art, and still does when it can't
+async function takumi(card: React.ReactElement, size: Size) {
   const { node, css } = await fromJsx(card);
   const raw = await (await renderer()).render(node, { ...size, format: "raw", css });
-  return sharp(raw, { raw: { ...size, channels: 4 } });
+  return sharp(raw, { raw: { ...size, channels: 4 } })
+    .png()
+    .toBuffer();
 }
 
-export const render = async (card: React.ReactElement, size = CARDS.replay) =>
-  (await draw(card, size)).png().toBuffer();
+/** the card as a PNG */
+export const render = async (card: React.ReactElement, size: Size = CARDS.replay) =>
+  (await askArt(card, size)) ?? takumi(card, size);
 
-// a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day
-export const drawn = {
-  always: true,
-  ttl: DAY,
-  max: 128,
-  bytes: 32 << 20,
-  size: (card: Buffer) => card.length,
+// the finished cards, in a Dragonfly of their own which drops the least asked ones when it's full: another release or
+// game draws them again. a command fails at once while it's away instead of waiting for it
+const url = process.env.CARDS_URL;
+const kept = url
+  ? new RedisClient(url, { enableOfflineQueue: false, connectionTimeout: 1000, maxRetries: 1e9 })
+  : undefined;
+const missed = (error: unknown) => {
+  log.error("cards.failed", { error });
+  return null;
 };
+const connected = kept?.connect().catch(missed);
+const drawing = new Map<string, Promise<Buffer>>();
+
+// a card is drawn once for what it shows. one given the day it's drawn is drawn again the next day
+export const drawn =
+  <A extends unknown[]>(name: string, draw: (...args: A) => Promise<Buffer>) =>
+  (...args: A) => {
+    const shown = new Bun.CryptoHasher("sha256").update(JSON.stringify(args)).digest("base64url");
+    const key = `card:${build}:${game().version}:${name}:${shown}`;
+    const load = async () => {
+      await connected;
+      const found = await kept?.getBuffer(key).catch(missed);
+      if (found) return Buffer.from(found.buffer, found.byteOffset, found.length);
+      const card = await draw(...args);
+      void kept?.set(key, card, "EX", DAY / 1000).catch(missed);
+      return card;
+    };
+    // asked twice at once, it's drawn once
+    const card = drawing.get(key) ?? load().finally(() => drawing.delete(key));
+    drawing.set(key, card);
+    return card;
+  };

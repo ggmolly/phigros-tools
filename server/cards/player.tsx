@@ -1,19 +1,18 @@
 "use no memo";
 
-import sharp, { type Sharp } from "sharp";
+import sharp from "sharp";
 import { catalogChartTotals } from "../../src/catalog";
-import { avatarUrl } from "../../src/components/primitives";
 import { type ChartMetric, calculateRanking, type RankingResult, songsOf } from "../../src/metrics";
 import { countLevels, LEVEL_COLORS, LEVELS, type SongRecord } from "../../src/modules";
 import { DEFAULT_PALETTE } from "../../src/palettes";
 import { CARDS, type PlayerName, type PlayerProfile } from "../../src/plays";
 import { type Ban, permanent } from "../../src/punishments";
 import { songPalette } from "../../src/song-palettes";
-import { cached, today } from "../cache";
+import { today } from "../cache";
 import {
   baseline,
+  column,
   DIM,
-  draw,
   drawn,
   ellipsis,
   FAINT,
@@ -21,9 +20,9 @@ import {
   fogOf,
   Para,
   type Picture,
-  picture,
   RankGlyph,
   Ribbon,
+  render,
   row,
   Stat,
   TEXT,
@@ -96,7 +95,7 @@ function BestRow({ chart, index }: { chart: ChartMetric; index: number }) {
 
 function BestCharts({ ranking }: { ranking: RankingResult }) {
   return (
-    <div style={{ display: "flex", flexDirection: "column", width: 700, gap: 4 }}>
+    <div style={{ ...column, width: 700, gap: 4 }}>
       <Para
         fill="rgba(6,3,8,.8)"
         style={{ ...baseline, height: 64, paddingLeft: 38, paddingTop: 16 }}
@@ -124,14 +123,12 @@ function InfoCard({
   ranking,
   songs,
   backdrop,
-  avatar,
   banned,
 }: {
   player: PlayerName;
   ranking: RankingResult;
   songs: Pick<SongRecord, "fc" | "levels">[];
   backdrop: Picture;
-  avatar?: Picture;
   banned: boolean;
 }) {
   const counts = countLevels(songs);
@@ -141,8 +138,8 @@ function InfoCard({
     <Frame date={new Date()} backdrop={backdrop} width={W} height={H}>
       <div style={{ display: "flex", marginTop: 54, paddingLeft: 40, gap: 54 }}>
         {/* Each block steps right as it goes down, following the skew. */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 28 }}>
-          <Ribbon player={player} avatar={avatar} struck={banned} />
+        <div style={{ ...column, gap: 28 }}>
+          <Ribbon player={player} struck={banned} />
           <Score value={ranking.rankingScore} />
           <Para
             fill="rgba(20,18,26,.78)"
@@ -208,7 +205,7 @@ function BannedBand({ ban, width }: { ban: Ban; width: number }) {
       }}
     >
       <span style={{ fontSize: 76, fontWeight: 600, letterSpacing: 6 }}>BANNED</span>
-      <div style={{ display: "flex", flexDirection: "column", minWidth: 0, flex: 1 }}>
+      <div style={{ ...column, minWidth: 0, flex: 1 }}>
         <span style={{ fontSize: 34, fontWeight: 500 }}>{until}</span>
         <span style={{ ...ellipsis, fontSize: 28 }}>{ban.message || "No reason was given"}</span>
       </div>
@@ -217,13 +214,12 @@ function BannedBand({ ban, width }: { ban: Ban; width: number }) {
 }
 
 // a card with a footer lower than the band grows by what's missing
-export async function bannedCard(card: Sharp, ban: Ban, footer = BAND) {
+export async function bannedCard(png: Buffer, ban: Ban, footer = BAND) {
+  const card = sharp(png);
   const { width, height } = await card.metadata();
   const [grey, band] = await Promise.all([
     card.grayscale().toColourspace("srgb").png().toBuffer(),
-    draw(<BannedBand ban={ban} width={width} />, { width, height: BAND }).then((b) =>
-      b.png().toBuffer(),
-    ),
+    render(<BannedBand ban={ban} width={width} />, { width, height: BAND }),
   ]);
   return sharp(grey)
     .extend({ bottom: BAND - footer })
@@ -244,7 +240,8 @@ export const renderPlayerCard = (profile: PlayerProfile) =>
   );
 
 // a banned player's is gray with their name struck, as their page, under a band saying so
-const playerCard = cached(
+const playerCard = drawn(
+  "playerCard",
   async (player: PlayerName, background: string, top: Top[], ban: Ban | null, _day: string) => {
     const songs = songsOf(top);
     const ranking = calculateRanking({ songs }, "b30");
@@ -252,22 +249,16 @@ const playerCard = cached(
       songPalette(background) ??
       (ranking.best[0] && songPalette(ranking.best[0].songId)) ??
       DEFAULT_PALETTE;
-    const [backdrop, avatar] = await Promise.all([
-      fogOf(palette, W, H),
-      picture(avatarUrl(player.avatar), "avatar"),
-    ]);
-    const card = await draw(
+    const card = await render(
       <InfoCard
         player={player}
         ranking={ranking}
         songs={songs}
-        backdrop={backdrop}
-        avatar={avatar}
+        backdrop={await fogOf(palette, W, H)}
         banned={!!ban}
       />,
       CARDS.player,
     );
-    return ban ? bannedCard(card, ban) : card.png().toBuffer();
+    return ban ? bannedCard(card, ban) : card;
   },
-  drawn,
 );

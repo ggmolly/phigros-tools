@@ -2,10 +2,9 @@
 
 import { WINDOWS } from "../../src/coo";
 import { BINS, FROM, GX, GY, heatOf, STEP } from "../../src/touches";
-import { cached } from "../cache";
 import { WORDS } from "../interactions/words";
-import { DIM, drawn, ellipsis, FAINT, Frame, render, row } from "./draw";
-import { backdropOf, Stars, type Theme } from "./theme";
+import { column, DIM, drawn, ellipsis, FAINT, PANEL, render, row } from "./draw";
+import { type Theme, Themed } from "./theme";
 
 const CELL = 23; // a 736×414 screen
 const BAR = 4;
@@ -26,7 +25,8 @@ export function offsetStats(bins: ArrayLike<number>) {
   return { n, mean, sd: n ? Math.sqrt(squares / n - mean * mean) : 0 };
 }
 
-export const renderTouchCard = cached(
+export const renderTouchCard = drawn(
+  "renderTouchCard",
   async ({
     grid,
     bins,
@@ -42,17 +42,15 @@ export const renderTouchCard = cached(
     theme: Theme;
   }) => {
     const c = WORDS.card;
-    const backdrop = await backdropOf(theme, 1200);
     const heat = heatOf(grid);
     const tallest = Math.max(1, ...bins);
     const { n, mean, sd } = offsetStats(bins);
     const perfect = WINDOWS[0] * 1000;
     const x = (ms: number) => ((ms - FROM) / STEP) * BAR;
     return render(
-      <Frame date={new Date()} backdrop={backdrop}>
-        {theme.stars && <Stars seed={title} width={1200} height={630} />}
+      <Themed theme={theme} seed={title}>
         <div style={{ display: "flex", gap: 40, paddingLeft: 40, marginTop: 20 }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div style={{ ...column, gap: 8 }}>
             <span style={{ fontSize: 22, color: FAINT }}>{c.touches}</span>
             <div
               style={{
@@ -60,7 +58,7 @@ export const renderTouchCard = cached(
                 flexWrap: "wrap",
                 width: GX * CELL,
                 height: GY * CELL,
-                background: "rgba(8,4,12,.6)",
+                background: PANEL,
               }}
             >
               {Array.from({ length: GY }, (_, r) => GY - 1 - r).flatMap((gy) =>
@@ -79,7 +77,7 @@ export const renderTouchCard = cached(
               )}
             </div>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, width: BINS * BAR }}>
+          <div style={{ ...column, gap: 8, width: BINS * BAR }}>
             <span style={{ fontSize: 22, color: FAINT }}>{c.timing}</span>
             <div
               style={{
@@ -87,7 +85,7 @@ export const renderTouchCard = cached(
                 position: "relative",
                 alignItems: "flex-end",
                 height: CHART_H,
-                background: "rgba(8,4,12,.6)",
+                background: PANEL,
               }}
             >
               <div
@@ -132,8 +130,7 @@ export const renderTouchCard = cached(
             </div>
             <div
               style={{
-                display: "flex",
-                flexDirection: "column",
+                ...column,
                 gap: 6,
                 marginTop: 16,
                 fontSize: 22,
@@ -154,8 +151,7 @@ export const renderTouchCard = cached(
             </div>
           </div>
         </div>
-      </Frame>,
+      </Themed>,
     );
   },
-  drawn,
 );

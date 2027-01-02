@@ -1,27 +1,24 @@
 "use no memo";
 
-import { avatarUrl } from "../../src/components/primitives";
 import type { ChartMetric, SkillScore } from "../../src/metrics";
 import type { PlayerName } from "../../src/plays";
-import { cached } from "../cache";
 import { WORDS } from "../interactions/words";
 import {
+  column,
+  coverOf,
   DIM,
   drawn,
   ellipsis,
   FAINT,
-  Frame,
   Level,
+  PANEL,
   Para,
-  type Picture,
-  picture,
   Ribbon,
   render,
   row,
   Slanted,
-  tileOf,
 } from "./draw";
-import { backdropOf, Stars, type Theme } from "./theme";
+import { type Theme, Themed } from "./theme";
 
 const R = 170;
 const CX = 290;
@@ -60,11 +57,11 @@ export const strongAndWeak = (scores: SkillScore[]) => {
   };
 };
 
-function Pick({ chart, cover, label }: { chart: ChartMetric; cover?: Picture; label: string }) {
+function Pick({ chart, label }: { chart: ChartMetric; label: string }) {
   return (
-    <Para fill="rgba(8,4,12,.62)" style={{ width: 560, height: 60, paddingRight: 20 }}>
-      {cover ? <Slanted src={cover} width={107} height={60} /> : <div style={{ width: 107 }} />}
-      <div style={{ display: "flex", flexDirection: "column", marginLeft: 14, gap: 2, flex: 1 }}>
+    <Para fill={PANEL} style={{ width: 560, height: 60, paddingRight: 20 }}>
+      <Slanted src={coverOf(chart.songId)} width={107} height={60} />
+      <div style={{ ...column, marginLeft: 14, gap: 2, flex: 1 }}>
         <span style={{ fontSize: 20, lineHeight: 1.1 }}>{label}</span>
         <div style={{ ...row, gap: 10 }}>
           <Level level={chart.level} />
@@ -78,20 +75,14 @@ function Pick({ chart, cover, label }: { chart: ChartMetric; cover?: Picture; la
   );
 }
 
-export const renderSkillsCard = cached(
-  async ({ scores, player, theme }: { scores: SkillScore[]; player: PlayerName; theme: Theme }) => {
+export const renderSkillsCard = drawn(
+  "renderSkillsCard",
+  ({ scores, player, theme }: { scores: SkillScore[]; player: PlayerName; theme: Theme }) => {
     const c = WORDS.card;
     const { best, worst } = strongAndWeak(scores);
-    const picks = [...best.map((s) => s.best!), ...worst.map((s) => s.worst!)];
-    const [backdrop, avatar, covers] = await Promise.all([
-      backdropOf(theme, 1200),
-      picture(avatarUrl(player.avatar), "avatar"),
-      Promise.all(picks.map((chart) => tileOf(chart.songId))),
-    ]);
     const empty = scores.every((s) => s.score === undefined);
     return render(
-      <Frame date={new Date()} backdrop={backdrop}>
-        {theme.stars && <Stars seed={player.id} width={1200} height={630} />}
+      <Themed theme={theme} seed={player.id}>
         <div style={{ display: "flex", paddingLeft: 40, marginTop: 8 }}>
           <div style={{ display: "flex", position: "relative", width: 580, height: 480 }}>
             <svg width={580} height={480} viewBox="0 0 580 480" aria-hidden="true">
@@ -131,8 +122,8 @@ export const renderSkillsCard = cached(
               );
             })}
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-            <Ribbon player={player} avatar={avatar} width={560} size={36} />
+          <div style={{ ...column, gap: 8 }}>
+            <Ribbon player={player} width={560} size={36} />
             {empty ? (
               <span style={{ fontSize: 28, color: DIM, marginTop: 20 }}>{c.fewPlays}</span>
             ) : (
@@ -140,26 +131,20 @@ export const renderSkillsCard = cached(
                 {best.length > 0 && (
                   <span style={{ fontSize: 20, color: FAINT }}>{c.strengths}</span>
                 )}
-                {best.map((s, i) => (
-                  <Pick key={s.skill} chart={s.best!} cover={covers[i]} label={c.skill[s.skill]} />
+                {best.map((s) => (
+                  <Pick key={s.skill} chart={s.best!} label={c.skill[s.skill]} />
                 ))}
                 {worst.length > 0 && (
                   <span style={{ fontSize: 20, color: FAINT }}>{c.weaknesses}</span>
                 )}
-                {worst.map((s, i) => (
-                  <Pick
-                    key={s.skill}
-                    chart={s.worst!}
-                    cover={covers[best.length + i]}
-                    label={c.skill[s.skill]}
-                  />
+                {worst.map((s) => (
+                  <Pick key={s.skill} chart={s.worst!} label={c.skill[s.skill]} />
                 ))}
               </>
             )}
           </div>
         </div>
-      </Frame>,
+      </Themed>,
     );
   },
-  drawn,
 );

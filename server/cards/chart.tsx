@@ -10,27 +10,31 @@ import { type FanChart, fanDifficulty, fanFile } from "../../src/fancharts";
 import { LEVEL_COLORS } from "../../src/modules";
 import { CARD_PLACES, type ChartPlays, type Play, type ReplayInfo } from "../../src/plays";
 import type { RoomPage } from "../../src/rooms";
-import { cached, today } from "../cache";
+import { today } from "../cache";
 import { addressOf } from "../client";
 import { pngResponse } from "../page";
 import { limiter } from "../socket";
 import {
   baseline,
+  blurred,
   Chip,
   COVER_H,
   COVER_W,
+  column,
   counted,
+  coverOf,
   DIM,
   defaultFog,
-  draw,
   drawn,
   ellipsis,
   FAINT,
   Frame,
   Icon,
   Img,
+  Name,
+  PANEL,
+  Panel,
   Para,
-  type Picture,
   picture,
   RankGlyph,
   RH,
@@ -38,24 +42,22 @@ import {
   RW,
   render,
   row,
+  Slanted,
   Stat,
   type Style,
   slanted,
   TAN,
   TEXT,
-  tag,
 } from "./draw";
 
 // `fan` names a fan chart, shown with what the site kept of it
 type Fan = FanChart & { file: string };
 
-function SongCard({
+async function SongCard({
   song: id,
   fan,
   level,
   date,
-  backdrop,
-  cover,
   note,
   children,
 }: {
@@ -63,25 +65,17 @@ function SongCard({
   fan?: Fan;
   level: string;
   date: Date;
-  backdrop?: Picture;
-  cover?: Picture;
   note?: string;
   children: React.ReactNode;
 }) {
   const song = catalogSong(id);
+  const cover = fan ? fanFile(fan.file, "cover.jpg") : coverOf(id);
   return (
-    <Frame date={date} backdrop={backdrop}>
+    <Frame date={date} backdrop={await blurred(cover, "backdrop")}>
       <div style={{ display: "flex", marginTop: 32, paddingLeft: 40, gap: 36 }}>
         {children}
-        <div style={{ display: "flex", flexDirection: "column", width: COVER_W, marginTop: 8 }}>
-          {cover && (
-            <Img
-              src={cover}
-              width={COVER_W}
-              height={COVER_H}
-              style={{ clipPath: slanted(COVER_W, COVER_H) }}
-            />
-          )}
+        <div style={{ ...column, width: COVER_W, marginTop: 8 }}>
+          <Slanted src={cover} edit="cover" width={COVER_W} height={COVER_H} />
           <span style={{ ...ellipsis, marginTop: 24, fontSize: 38, fontWeight: 500 }}>
             {fan?.title ?? song!.title}
           </span>
@@ -102,24 +96,24 @@ function SongCard({
   );
 }
 
-const column: Style = { display: "flex", flexDirection: "column", gap: 18, width: 644 };
+const left: Style = { ...column, gap: 18, width: 644 };
 
-function ReplayCard({ info, avatar }: { info: ReplayInfo; avatar?: Picture }) {
+function ReplayCard({ info }: { info: ReplayInfo }) {
   return (
-    <div style={column}>
-      <Ribbon player={info.player} avatar={avatar} width={630} size={48} />
+    <div style={left}>
+      <Ribbon player={info.player} width={630} size={48} />
       <Para
-        fill="rgba(8,4,12,.6)"
+        fill={PANEL}
         style={{ ...baseline, width: 630, height: 92, marginLeft: 8, paddingLeft: 36 }}
       >
         <span style={{ fontSize: 64, fontWeight: 300, marginTop: 8 }}>{score7(info.total)}</span>
-        <span style={{ fontSize: 52, marginLeft: 20 }}>
-          <RankGlyph score={info.score} fc={info.fc} />
-        </span>
+        <RankGlyph score={info.score} fc={info.fc} style={{ fontSize: 52, marginLeft: 20 }} />
       </Para>
       <div style={{ ...baseline, marginLeft: 40, gap: 22 }}>
         <span style={{ fontSize: 30 }}>{info.accuracy.toFixed(2)}%</span>
-        <span style={{ fontSize: 20, color: DIM }}>Max Combo {info.maxcombo}</span>
+        <span style={{ fontSize: 20, color: DIM, whiteSpace: "nowrap" }}>
+          Max Combo {info.maxcombo}
+        </span>
         {info.mods > 0 && (
           <div style={{ display: "flex", alignItems: "center", alignSelf: "center", gap: 6 }}>
             {activeMods(info.mods).map(([, id, , , kind]) => (
@@ -163,16 +157,15 @@ const PODIUM = [
 
 type Ranked = Pick<Play, "rank" | "player" | "accuracy" | "score" | "total" | "fc">;
 const list: Style = {
-  flexDirection: "column",
-  alignItems: "stretch",
   width: 618,
   marginLeft: 4,
   padding: "8px 30px",
+  background: "rgba(20,18,26,.8)",
 };
 
 function PlayRows({ plays, height }: { plays: Ranked[]; height: number }) {
   return (
-    <Para fill="rgba(20,18,26,.8)" style={list}>
+    <Panel style={list}>
       {plays.map((play) => (
         <div key={play.rank} style={{ ...row, height, fontSize: 22 }}>
           <span
@@ -184,10 +177,7 @@ function PlayRows({ plays, height }: { plays: Ranked[]; height: number }) {
           >
             {String(play.rank).padStart(2, "0")}
           </span>
-          <div style={{ ...baseline, flex: 1 }}>
-            <span style={{ ...ellipsis, maxWidth: 250 }}>{play.player.name}</span>
-            <span style={{ fontSize: 15, color: FAINT }}>{tag(play.player)}</span>
-          </div>
+          <Name player={play.player} size={22} small={15} style={{ flex: 1, marginRight: 14 }} />
           <span style={{ width: 84, fontSize: 18, color: DIM }}>{play.accuracy.toFixed(2)}%</span>
           <span style={{ width: 112, fontWeight: 300 }}>{score7(play.total)}</span>
           <div style={{ ...row, width: 24, justifyContent: "center" }}>
@@ -195,13 +185,16 @@ function PlayRows({ plays, height }: { plays: Ranked[]; height: number }) {
           </div>
         </div>
       ))}
-    </Para>
+    </Panel>
   );
 }
 
-function PlaysCard({ plays, avatars }: { plays: Play[]; avatars: (Picture | undefined)[] }) {
+async function PlaysCard({ plays }: { plays: Play[] }) {
+  const avatars = await Promise.all(
+    plays.slice(0, PODIUM.length).map((play) => picture(avatarUrl(play.player.avatar), "podium")),
+  );
   return (
-    <div style={column}>
+    <div style={left}>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 10, marginLeft: 26 }}>
         {PODIUM.filter(([place]) => plays[place]).map(([place, height, colour]) => {
           const play = plays[place]!;
@@ -235,10 +228,7 @@ function PlaysCard({ plays, avatars }: { plays: Play[]; avatars: (Picture | unde
                 {place + 1}
               </span>
               {avatars[place] && <Img src={avatars[place]} width={size} height={size} />}
-              <div style={{ ...baseline, maxWidth: 176 }}>
-                <span style={{ ...ellipsis, fontSize: 20 }}>{play.player.name}</span>
-                <span style={{ fontSize: 14, color: FAINT }}>{tag(play.player)}</span>
-              </div>
+              <Name player={play.player} size={20} small={14} style={{ maxWidth: 176 }} />
               <div style={{ ...baseline, gap: 10, fontSize: 26 }}>
                 <span style={{ fontWeight: 300 }}>{score7(play.score)}</span>
                 <RankGlyph score={play.score} fc={play.fc} />
@@ -260,7 +250,7 @@ function PlaysCard({ plays, avatars }: { plays: Play[]; avatars: (Picture | unde
 function RoomCard({ page }: { page: RoomPage }) {
   const match = page.matches[0];
   return (
-    <div style={column}>
+    <div style={left}>
       <span style={{ ...ellipsis, marginLeft: 34, fontSize: 46, fontWeight: 500, lineHeight: 1.2 }}>
         {page.name}
       </span>
@@ -270,14 +260,11 @@ function RoomCard({ page }: { page: RoomPage }) {
           height={40}
         />
       ) : page.room ? (
-        <Para fill="rgba(20,18,26,.8)" style={list}>
+        <Panel style={list}>
           {page.room.players.map(({ player }) => (
-            <div key={player.id} style={{ ...baseline, height: 40, fontSize: 24 }}>
-              <span style={{ ...ellipsis, maxWidth: 420 }}>{player.name}</span>
-              <span style={{ fontSize: 16, color: FAINT }}>{tag(player)}</span>
-            </div>
+            <Name key={player.id} player={player} size={24} small={16} style={{ height: 40 }} />
           ))}
-        </Para>
+        </Panel>
       ) : (
         <div style={{ ...row, marginLeft: 28 }}>
           <Chip>{counted(page.open?.players ?? 0, "player")}</Chip>
@@ -287,32 +274,13 @@ function RoomCard({ page }: { page: RoomPage }) {
   );
 }
 
-async function coverImages(song: string, fan?: Fan) {
-  const cover = fan ? fanFile(fan.file, "cover.jpg") : `/covers/${encodeURIComponent(song)}.avif`;
-  const [backdrop, shown] = await Promise.all([
-    picture(cover, "backdrop"),
-    picture(cover, "cover"),
-  ]);
-  return { backdrop: backdrop ?? (await defaultFog()), cover: shown };
-}
-
-export const renderReplayCard = cached(async (info: ReplayInfo) => {
-  const [covers, avatar] = await Promise.all([
-    coverImages(info.song, info.fan),
-    picture(avatarUrl(info.player.avatar), "avatar"),
-  ]);
-  return render(
-    <SongCard
-      song={info.song}
-      fan={info.fan}
-      level={info.level}
-      date={new Date(info.date)}
-      {...covers}
-    >
-      <ReplayCard info={info} avatar={avatar} />
+export const renderReplayCard = drawn("renderReplayCard", (info: ReplayInfo) =>
+  render(
+    <SongCard song={info.song} fan={info.fan} level={info.level} date={new Date(info.date)}>
+      <ReplayCard info={info} />
     </SongCard>,
-  );
-}, drawn);
+  ),
+);
 
 export const renderPlaysCard = (
   song: string,
@@ -321,36 +289,26 @@ export const renderPlaysCard = (
   fan?: Fan,
 ) => playsCard(song, level, count, plays.slice(0, CARD_PLACES), today(), fan);
 
-const playsCard = cached(
-  async (song: string, level: string, count: number, shown: Play[], _day: string, fan?: Fan) => {
-    const [covers, avatars] = await Promise.all([
-      coverImages(song, fan),
-      Promise.all(
-        shown
-          .slice(0, PODIUM.length)
-          .map((play) => picture(avatarUrl(play.player.avatar), "podium")),
-      ),
-    ]);
-    return render(
+const playsCard = drawn(
+  "playsCard",
+  (song: string, level: string, count: number, shown: Play[], _day: string, fan?: Fan) =>
+    render(
       <SongCard
         song={song}
         fan={fan}
         level={level}
         date={new Date()}
         note={count ? counted(count, "player") : undefined}
-        {...covers}
       >
-        <PlaysCard plays={shown} avatars={avatars} />
+        <PlaysCard plays={shown} />
       </SongCard>,
-    );
-  },
-  drawn,
+    ),
 );
 
 export const renderRoomCard = (page: RoomPage) =>
   roomCard({ ...page, matches: page.matches.slice(0, 1), standings: [] }, today());
 
-const roomCard = cached(async (page: RoomPage, _day: string) => {
+const roomCard = drawn("roomCard", async (page: RoomPage, _day: string) => {
   const match = page.matches[0];
   const chart = match ?? page.room?.chart;
   const inside = <RoomCard page={page} />;
@@ -367,7 +325,6 @@ const roomCard = cached(async (page: RoomPage, _day: string) => {
                 .join(" ")} ${multiplierLabel(chart.mods)}`
             : undefined
         }
-        {...(await coverImages(chart.song))}
       >
         {inside}
       </SongCard>
@@ -377,7 +334,7 @@ const roomCard = cached(async (page: RoomPage, _day: string) => {
       </Frame>
     ),
   );
-}, drawn);
+});
 
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -403,7 +360,8 @@ function Bar({
   );
 }
 
-export const renderChartMoment = cached(
+export const renderChartMoment = drawn(
+  "renderChartMoment",
   async (base: string, t: number, length: number) => {
     const p = length > 0 ? t / length : 0;
     const [x, track, thumb] = [128, 944, 30];
@@ -416,7 +374,7 @@ export const renderChartMoment = cached(
       fontSize: 24,
       fontWeight: 500,
     };
-    const overlay = await draw(
+    const overlay = await render(
       <div style={{ display: "flex", width: RW, height: RH, ...TEXT, fontWeight: 500 }}>
         <div style={{ ...time, left: 56 }}>{mmss(t)}</div>
         <Bar left={x} top={596} width={track} height={14} fill="rgba(0,0,0,0.55)" />
@@ -436,11 +394,10 @@ export const renderChartMoment = cached(
       { width: RW, height: RH },
     );
     return sharp(base)
-      .composite([{ input: await overlay.png().toBuffer() }])
+      .composite([{ input: overlay }])
       .png()
       .toBuffer();
   },
-  { always: true, ttl: 0, max: 256 },
 );
 
 // link previews ask for a few moments of a chart, one per second asked

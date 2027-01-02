@@ -5,22 +5,24 @@ import type { Mod } from "../../src/mods";
 import { releaseTag } from "../../src/release";
 import type { Release } from "../../src/releases";
 import { type Idea, stageInk } from "../../src/roadmap";
-import { cached, today } from "../cache";
+import { today } from "../cache";
 import {
+  blurred,
   Chip,
+  column,
   counted,
+  cut,
   DIM,
   defaultFog,
   drawn,
-  type Edit,
   ellipsis,
   Frame,
   Icon,
+  PANEL,
   Para,
   type Picture,
   POSTER_H,
   POSTER_W,
-  picture,
   RH,
   render,
   row,
@@ -37,7 +39,7 @@ const VERIFIED =
 const bytes = (size: number) =>
   size < 1e6 ? `${(size / 1e3).toFixed(1)} kB` : `${(size / 1e6).toFixed(1)} MB`;
 
-function Lead({
+async function Lead({
   title,
   wraps,
   about,
@@ -45,7 +47,6 @@ function Lead({
   chips = [],
   date,
   poster,
-  backdrop,
 }: {
   title: string;
   wraps?: boolean;
@@ -53,15 +54,12 @@ function Lead({
   text: string;
   chips?: string[];
   date: Date;
-  poster?: Picture;
-  backdrop: Picture;
+  poster?: string;
 }) {
-  // three lines of it at most, ending on a whole word
-  const cut = text.length > 150 ? `${text.slice(0, 150).replace(/\s+\S*$/, "")}…` : text;
   return (
-    <Frame date={date} backdrop={backdrop}>
+    <Frame date={date} backdrop={await blurred(poster, "behind")}>
       <div style={{ display: "flex", marginTop: 48, paddingLeft: 64, paddingRight: 48, gap: 36 }}>
-        <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
+        <div style={{ ...column, flex: 1, minWidth: 0 }}>
           <span
             style={{
               ...(wraps
@@ -77,7 +75,7 @@ function Lead({
           <span
             style={{ marginTop: 26, fontSize: 25, lineHeight: 1.4, color: "rgba(255,255,255,.88)" }}
           >
-            {cut}
+            {cut(text, 150)}
           </span>
           <div style={{ ...row, gap: 18, marginTop: 30, marginLeft: 6 }}>
             {chips.map((chip) => (
@@ -87,7 +85,7 @@ function Lead({
         </div>
         {poster && (
           <div style={{ display: "flex", marginTop: 12 }}>
-            <Slanted src={poster} width={POSTER_W} height={POSTER_H} />
+            <Slanted src={poster} edit="beside" width={POSTER_W} height={POSTER_H} />
           </div>
         )}
       </div>
@@ -98,20 +96,14 @@ function Lead({
 const SHOWN = 3; // mods on the catalog's card
 const THUMB_STEP = THUMB_H + 18;
 
-function ModsCard({
-  mods,
-  posters,
-  backdrop,
-}: {
-  mods: Mod[];
-  posters: (Picture | undefined)[];
-  backdrop: Picture;
-}) {
+const posterOf = (mod: Mod) => mod.poster && `/catalog/${mod.poster}`;
+
+function ModsCard({ mods, backdrop }: { mods: Mod[]; backdrop: Picture }) {
   const shown = mods.slice(0, SHOWN);
   return (
     <Frame date={new Date()} backdrop={backdrop}>
       <div style={{ display: "flex", flex: 1, paddingLeft: 64, paddingRight: 48 }}>
-        <div style={{ display: "flex", flexDirection: "column", width: 470, marginTop: 70 }}>
+        <div style={{ ...column, width: 470, marginTop: 70 }}>
           <span style={{ fontSize: 112, fontWeight: 300, lineHeight: 1 }}>Mods</span>
           <span style={{ marginTop: 22, fontSize: 28, lineHeight: 1.35, color: DIM }}>
             Made by players for Phigros++, installed from the game's settings.
@@ -139,15 +131,15 @@ function ModsCard({
                 gap: 22,
               }}
             >
-              {posters[index] ? (
-                <Slanted src={posters[index]} width={THUMB_W} height={THUMB_H} />
+              {mod.poster ? (
+                <Slanted src={posterOf(mod)} edit="thumb" width={THUMB_W} height={THUMB_H} />
               ) : (
                 <Para
-                  fill="rgba(8,4,12,.6)"
-                  style={{ width: THUMB_W - THUMB_H * TAN, height: THUMB_H }}
+                  fill={PANEL}
+                  style={{ width: THUMB_W - THUMB_H * TAN, height: THUMB_H, flexShrink: 0 }}
                 />
               )}
-              <div style={{ display: "flex", flexDirection: "column", width: 250 }}>
+              <div style={{ ...column, width: 250 }}>
                 <span style={{ ...ellipsis, fontSize: 32, fontWeight: 500 }}>{mod.name}</span>
                 <div style={{ ...row, gap: 8, marginTop: 4 }}>
                   <Icon d={VERIFIED} size={22} colour="#8fdcff" />
@@ -162,17 +154,8 @@ function ModsCard({
   );
 }
 
-const posterOf = (mod: Mod, edit: Edit) =>
-  mod.poster ? picture(`/catalog/${mod.poster}`, edit) : undefined;
-
-const imagesOf = async (of: (edit: Edit) => Promise<Picture | undefined> | undefined) => {
-  const [poster, behind] = await Promise.all([of("beside"), of("behind")]);
-  return { poster, backdrop: behind ?? (await defaultFog()) };
-};
-
-export const renderModCard = cached(async (mod: Mod) => {
-  const images = await imagesOf((edit) => posterOf(mod, edit));
-  return render(
+export const renderModCard = drawn("renderModCard", (mod: Mod) =>
+  render(
     <Lead
       title={mod.name}
       about={[
@@ -182,36 +165,29 @@ export const renderModCard = cached(async (mod: Mod) => {
       text={mod.description}
       chips={[mod.version, bytes(mod.size)]}
       date={new Date(mod.updated)}
-      {...images}
+      poster={posterOf(mod)}
     />,
-  );
-}, drawn);
+  ),
+);
 
-export const renderReleaseCard = cached(async (release: Release) => {
-  const images = await imagesOf((edit) =>
-    release.shown ? picture(`/releases/${release.shown.poster}`, edit) : undefined,
-  );
-  return render(
+export const renderReleaseCard = drawn("renderReleaseCard", (release: Release) =>
+  render(
     <Lead
       title={release.title}
       wraps
       about={releaseTag(release)}
       text={release.summary}
       date={new Date(release.date)}
-      {...images}
+      poster={release.shown && `/releases/${release.shown.poster}`}
     />,
-  );
-}, drawn);
+  ),
+);
 
 export const renderModsCard = (mods: Mod[]) => modsCard(mods, today());
 
-const modsCard = cached(async (mods: Mod[], _day: string) => {
-  const [backdrop, ...posters] = await Promise.all([
-    defaultFog(),
-    ...mods.slice(0, SHOWN).map((mod) => posterOf(mod, "thumb")),
-  ]);
-  return render(<ModsCard mods={mods} posters={posters} backdrop={backdrop!} />);
-}, drawn);
+const modsCard = drawn("modsCard", async (mods: Mod[], _day: string) =>
+  render(<ModsCard mods={mods} backdrop={await defaultFog()} />),
+);
 
 // an idea of the roadmap: its title, who posted it, what it says, then where it stands on slabs like the page's
 function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: Picture }) {
@@ -219,7 +195,7 @@ function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: Picture }) {
   const said = en.roadmap;
   return (
     <Frame date={new Date(idea.path[0]![1])} backdrop={backdrop}>
-      <div style={{ display: "flex", flexDirection: "column", marginTop: 40, paddingLeft: 64 }}>
+      <div style={{ ...column, marginTop: 40, paddingLeft: 64 }}>
         <span
           style={{
             display: "block",
@@ -269,7 +245,6 @@ function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: Picture }) {
   );
 }
 
-export const renderIdeaCard = cached(
-  async (idea: Idea) => render(<IdeaCard idea={idea} backdrop={await defaultFog()} />),
-  drawn,
+export const renderIdeaCard = drawn("renderIdeaCard", async (idea: Idea) =>
+  render(<IdeaCard idea={idea} backdrop={await defaultFog()} />),
 );

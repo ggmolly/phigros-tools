@@ -5,7 +5,7 @@ import type { DiscordSettings } from "../../src/discord";
 import { DEFAULT_PALETTE } from "../../src/palettes";
 import type { PlayerProfile } from "../../src/plays";
 import { songPalette } from "../../src/song-palettes";
-import { backdropHeight, fogOf } from "./draw";
+import { backdropHeight, Frame, fogOf, RH, RW } from "./draw";
 
 // how the public bot's cards look: the viewer's /settings choose it, whoever the card shows
 export interface Theme {
@@ -39,12 +39,35 @@ export function themeOf(settings: DiscordSettings, profile?: PlayerProfile): The
   };
 }
 
-// the fog is drawn once per width class, Frame stretches it to the card's height
-export const backdropOf = (theme: Theme, width: number) =>
-  fogOf(theme.palette, width, backdropHeight(width));
+// a card over the fog of its theme, and its stars
+export async function Themed({
+  theme,
+  seed,
+  width = RW,
+  height = RH,
+  children,
+}: {
+  theme: Theme;
+  seed: string;
+  width?: number;
+  height?: number;
+  children: React.ReactNode;
+}) {
+  return (
+    <Frame
+      date={new Date()}
+      backdrop={await fogOf(theme.palette, width, backdropHeight(width))}
+      width={width}
+      height={height}
+    >
+      {theme.stars && <Stars seed={seed} width={width} height={height} />}
+      {children}
+    </Frame>
+  );
+}
 
 // a fixed sky per seed, so the same card draws the same stars
-export function Stars({ seed, width, height }: { seed: string; width: number; height: number }) {
+function Stars({ seed, width, height }: { seed: string; width: number; height: number }) {
   return (
     <>
       {Array.from({ length: 40 }, (_, i) => {

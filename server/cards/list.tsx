@@ -1,7 +1,7 @@
 "use no memo";
 
 import { catalogTotal } from "../../src/catalog";
-import { avatarUrl, score7 } from "../../src/components/primitives";
+import { score7 } from "../../src/components/primitives";
 import { type DiscordSettings, SETTING_DEFAULTS } from "../../src/discord";
 import {
   type ChartMetric,
@@ -14,20 +14,20 @@ import {
 } from "../../src/metrics";
 import { countLevels } from "../../src/modules";
 import type { PlayerName, PlayerProfile } from "../../src/plays";
-import { cached, today } from "../cache";
+import { today } from "../cache";
 import { declaredOf, notesOf, type Peer, rankingOfProfile } from "../interactions/data";
 import { WORDS } from "../interactions/words";
 import {
   Challenge,
+  column,
+  coverOf,
   DIM,
   drawn,
   ellipsis,
   FAINT,
-  Frame,
   Level,
+  PANEL,
   Para,
-  type Picture,
-  picture,
   RankGlyph,
   Ribbon,
   Rks,
@@ -35,9 +35,8 @@ import {
   row,
   Slanted,
   Stat,
-  tileOf,
 } from "./draw";
-import { backdropOf, Stars, type Theme, themeOf } from "./theme";
+import { type Theme, Themed, themeOf } from "./theme";
 
 export type Layout = "classic" | "table" | "portrait";
 
@@ -149,6 +148,9 @@ export const badgeColour = (colour: DiscordSettings["badgeColour"]) => COLOURS[c
 const TITLES = { b30: "best", fc30: "fc", x30: "good", ct30: "climb" } as const;
 const WIDTH: Record<Layout, number> = { classic: 1600, table: 1200, portrait: 900 };
 const SUMMARY: Record<Layout, number> = { classic: 200, table: 190, portrait: 320 };
+// stacked under the player, the skills need a line more
+const summaryHeight = ({ layout, skills }: ListInput) =>
+  SUMMARY[layout] + (layout === "portrait" && skills ? 30 : 0);
 
 // how the chart's best compares with others, nothing with too few players
 function badgeOf(input: ListInput, row: Row): string | undefined {
@@ -179,41 +181,42 @@ function extraOf(row: Row) {
 const labelOf = (input: ListInput, index: number) =>
   index < input.phi.length ? `φ${index + 1}` : `B${index - input.phi.length + 1}`;
 
-function Summary({ input, avatar, width }: { input: ListInput; avatar?: Picture; width: number }) {
+function Summary({ input, width }: { input: ListInput; width: number }) {
   const c = WORDS.card;
   const stacked = input.layout === "portrait";
+  const notes = [
+    input.verified !== undefined && `${c.verified} ${input.verified.toFixed(2)}`,
+    input.minAccuracy && c.limited(input.minAccuracy.toFixed(2)),
+  ].filter(Boolean);
   return (
     <div
       style={{
         display: "flex",
         flexDirection: stacked ? "column" : "row",
-        height: SUMMARY[input.layout],
+        height: summaryHeight(input),
         paddingLeft: 40,
         paddingRight: 40,
         gap: 24,
         width,
       }}
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-        <Ribbon player={input.player} avatar={avatar} width={stacked ? 820 : 620} size={44} />
+      <div style={{ ...column, gap: 12 }}>
+        <Ribbon player={input.player} width={stacked ? 820 : 620} size={44} />
         <div style={{ ...row, gap: 18 }}>
           <Rks value={input.rks} label={c.rks} height={56} />
-          {input.verified !== undefined && (
-            <span style={{ fontSize: 22, color: FAINT }}>
-              {c.verified} {input.verified.toFixed(2)}
-            </span>
-          )}
           {input.rank !== null && <span style={{ fontSize: 32, color: DIM }}>#{input.rank}</span>}
-          <span style={{ fontSize: 30, marginLeft: 12 }}>{c[TITLES[input.kind]]}</span>
-          <Challenge value={input.challenge} height={40} />
-          {input.minAccuracy ? (
-            <span style={{ fontSize: 20, color: input.theme.accent }}>
-              {c.limited(input.minAccuracy.toFixed(2))}
+          <div style={{ ...column, marginLeft: 12 }}>
+            <span style={{ fontSize: 30, lineHeight: 1.2, whiteSpace: "nowrap" }}>
+              {c[TITLES[input.kind]]}
             </span>
-          ) : null}
+            {notes.length > 0 && (
+              <span style={{ ...ellipsis, fontSize: 16, color: DIM }}>{notes.join(" · ")}</span>
+            )}
+          </div>
+          <Challenge value={input.challenge} height={40} />
         </div>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+      <div style={{ ...column, gap: 8, flex: 1 }}>
         {input.stats && (
           <div style={{ ...row, gap: 8 }}>
             <Stat small label={c.cleared} value={input.stats.cleared} total={input.stats.total} />
@@ -256,13 +259,11 @@ function Tile({
   input,
   row: shown,
   index,
-  cover,
   width,
 }: {
   input: ListInput;
   row: Row;
   index: number;
-  cover?: Picture;
   width: number;
 }) {
   const { chart } = shown;
@@ -273,18 +274,12 @@ function Tile({
   const text = width - cut - 16 - 40;
   return (
     <Para
-      fill={phi ? "rgba(40,34,8,.72)" : "rgba(8,4,12,.62)"}
+      fill={phi ? "rgba(40,34,8,.72)" : PANEL}
       edge={phi ? "#f5f25b" : undefined}
       style={{ width, height: 112 }}
     >
-      {cover ? (
-        <Slanted src={cover} width={cut} height={112} />
-      ) : (
-        <div style={{ width: cut, flexShrink: 0 }} />
-      )}
-      <div
-        style={{ display: "flex", flexDirection: "column", marginLeft: 16, gap: 6, width: text }}
-      >
+      <Slanted src={coverOf(chart.songId)} width={cut} height={112} />
+      <div style={{ ...column, marginLeft: 16, gap: 6, width: text }}>
         <div style={{ ...row, gap: 8 }}>
           <span style={{ fontSize: 16, color: FAINT, flexShrink: 0 }}>{labelOf(input, index)}</span>
           <span style={{ ...ellipsis, fontSize: 20 }}>{chart.title}</span>
@@ -295,15 +290,9 @@ function Tile({
           )}
         </div>
         <div style={{ ...row, gap: 10 }}>
-          <Level
-            level={chart.level}
-            text={`${chart.level} ${chart.constant.toFixed(1)}`}
-            width={88}
-          />
+          <Level level={chart.level} constant={chart.constant} />
           <span style={{ fontSize: 24 }}>{score7(chart.score)}</span>
-          <span style={{ fontSize: 24 }}>
-            <RankGlyph score={chart.score} fc={chart.fc} />
-          </span>
+          <RankGlyph score={chart.score} fc={chart.fc} style={{ fontSize: 24 }} />
           <span style={{ fontSize: 26, fontWeight: 300, marginLeft: "auto" }}>
             {chart.rks.toFixed(2)}
           </span>
@@ -350,7 +339,7 @@ function TableRow({ input, row: shown, index }: { input: ListInput; row: Row; in
     <div
       style={{
         ...tableRow,
-        background: index % 2 ? "rgba(8,4,12,.35)" : "rgba(8,4,12,.6)",
+        background: index % 2 ? "rgba(8,4,12,.35)" : PANEL,
       }}
     >
       <span style={{ ...cell, width: 52, color: FAINT }}>{labelOf(input, index)}</span>
@@ -361,17 +350,11 @@ function TableRow({ input, row: shown, index }: { input: ListInput; row: Row; in
         )}
       </div>
       <div style={{ display: "flex", width: 110 }}>
-        <Level
-          level={chart.level}
-          text={`${chart.level} ${chart.constant.toFixed(1)}`}
-          width={92}
-        />
+        <Level level={chart.level} constant={chart.constant} />
       </div>
       <span style={{ ...cell, width: 110 }}>{score7(chart.score)}</span>
       <span style={{ ...cell, width: 90 }}>{chart.accuracy.toFixed(2)}%</span>
-      <span style={{ ...cell, width: 36 }}>
-        <RankGlyph score={chart.score} fc={chart.fc} />
-      </span>
+      <RankGlyph score={chart.score} fc={chart.fc} style={{ ...cell, width: 36 }} />
       <span style={{ ...cell, width: 70 }}>{chart.rks.toFixed(2)}</span>
       <span style={{ ...cell, width: 110, whiteSpace: "nowrap", color: input.theme.accent }}>
         {extraOf(shown)}
@@ -384,30 +367,23 @@ function TableRow({ input, row: shown, index }: { input: ListInput; row: Row; in
 }
 
 export const LIST_FOOTER = 80;
-export const listHeight = (layout: Layout, n: number) =>
-  layout === "classic"
-    ? 96 + 54 + 200 + Math.ceil(n / 3) * 136 + LIST_FOOTER
-    : layout === "table"
-      ? 96 + 40 + 190 + 30 + n * 38 + LIST_FOOTER
-      : 96 + 40 + 320 + n * 124 + LIST_FOOTER;
-
-export const renderListCard = cached(async (input: ListInput) => {
+export const renderListCard = drawn("renderListCard", (input: ListInput) => {
   const shown = [...input.phi, ...input.rows];
   const width = WIDTH[input.layout];
-  const height = listHeight(input.layout, shown.length);
-  const [backdrop, avatar, covers] = await Promise.all([
-    backdropOf(input.theme, width),
-    picture(avatarUrl(input.player.avatar), "avatar"),
-    input.layout === "table" ? [] : Promise.all(shown.map(({ chart }) => tileOf(chart.songId))),
-  ]);
+  const above = input.layout === "classic" ? 54 : 40;
+  const rows = {
+    classic: Math.ceil(shown.length / 3) * 136,
+    table: 30 + shown.length * 38,
+    portrait: shown.length * 124,
+  }[input.layout];
+  const height = 96 + above + summaryHeight(input) + rows + LIST_FOOTER;
   const c = WORDS.card;
   return render(
-    <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
-      {input.theme.stars && <Stars seed={input.player.id} width={width} height={height} />}
-      <div style={{ height: input.layout === "classic" ? 54 : 40 }} />
-      <Summary input={input} avatar={avatar} width={width} />
+    <Themed theme={input.theme} seed={input.player.id} width={width} height={height}>
+      <div style={{ height: above }} />
+      <Summary input={input} width={width} />
       {input.layout === "table" ? (
-        <div style={{ display: "flex", flexDirection: "column" }}>
+        <div style={column}>
           <TableHeader input={input} />
           {shown.map((shownRow, i) => (
             <TableRow key={shownRow.chart.key} input={input} row={shownRow} index={i} />
@@ -428,7 +404,6 @@ export const renderListCard = cached(async (input: ListInput) => {
               input={input}
               row={shownRow}
               index={i}
-              cover={covers[i]}
               width={input.layout === "classic" ? 500 : 820}
             />
           ))}
@@ -437,7 +412,7 @@ export const renderListCard = cached(async (input: ListInput) => {
       {!shown.length && (
         <span style={{ marginLeft: 40, fontSize: 26, color: DIM }}>{c.fewPlays}</span>
       )}
-    </Frame>,
+    </Themed>,
     { width, height },
   );
-}, drawn);
+});

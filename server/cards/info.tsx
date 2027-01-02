@@ -1,21 +1,21 @@
 "use no memo";
 
-import { avatarUrl, score7 } from "../../src/components/primitives";
+import { score7 } from "../../src/components/primitives";
 import type { ChartMetric } from "../../src/metrics";
 import { LEVELS } from "../../src/modules";
 import type { PlayerName } from "../../src/plays";
-import { cached } from "../cache";
 import { WORDS } from "../interactions/words";
 import {
   Challenge,
+  column,
+  coverOf,
   DIM,
   drawn,
   ellipsis,
   FAINT,
-  Frame,
   Level,
   Line,
-  picture,
+  Panel,
   RankGlyph,
   Ribbon,
   Rks,
@@ -23,9 +23,8 @@ import {
   row,
   Slanted,
   Stat,
-  tileOf,
 } from "./draw";
-import { backdropOf, Stars, type Theme } from "./theme";
+import { type Theme, Themed } from "./theme";
 
 export interface InfoInput {
   layout: "classic" | "table" | "portrait";
@@ -54,49 +53,18 @@ const SIZE = {
   portrait: { width: 900, height: 1600 },
 };
 
-// skewing a panel leans it by its own height, so tall ones get the lean of a short one instead
-const LEAN = 16;
 const Box = ({ children, width }: { children: React.ReactNode; width: number }) => (
-  <div
-    style={{
-      position: "relative",
-      zIndex: 0,
-      display: "flex",
-      flexDirection: "column",
-      width,
-      padding: "14px 34px",
-      gap: 6,
-    }}
-  >
-    <div
-      style={{
-        position: "absolute",
-        top: 0,
-        left: 0,
-        width: "100%",
-        height: "100%",
-        zIndex: -1,
-        background: "rgba(8,4,12,.58)",
-        clipPath: `polygon(${LEAN}px 0, 100% 0, calc(100% - ${LEAN}px) 100%, 0 100%)`,
-      }}
-    />
-    {children}
-  </div>
+  <Panel style={{ width, padding: "14px 34px", gap: 6 }}>{children}</Panel>
 );
 
-export const renderInfoCard = cached(async (input: InfoInput) => {
+export const renderInfoCard = drawn("renderInfoCard", (input: InfoInput) => {
   const { layout, theme, player } = input;
   const c = WORDS.card;
   const { width, height } = SIZE[layout];
   const shownBests = input.bests.slice(0, layout === "table" ? 3 : 5);
-  const [backdrop, avatar, covers] = await Promise.all([
-    backdropOf(theme, width),
-    picture(avatarUrl(player.avatar), "avatar"),
-    Promise.all(shownBests.map((chart) => tileOf(chart.songId))),
-  ]);
   const half = layout === "classic" ? 740 : layout === "table" ? 540 : 820;
   const figure = (label: string, value: string, rank: number | null) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+    <div style={{ ...column, gap: 2 }}>
       <div style={{ ...row, gap: 8 }}>
         <span style={{ fontSize: 34, lineHeight: 1 }}>{value}</span>
         {rank !== null && <span style={{ fontSize: 22, color: DIM }}>#{rank}</span>}
@@ -105,8 +73,8 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
     </div>
   );
   const identity = (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <Ribbon player={player} avatar={avatar} width={layout === "table" ? 760 : half} size={48} />
+    <div style={{ ...column, gap: 16 }}>
+      <Ribbon player={player} width={layout === "table" ? 760 : half} size={48} />
       <div style={{ ...row, gap: 28 }}>
         <Rks value={input.rks} label={c.rks} height={84} />
         {input.rank !== null && figure(c.rank, `#${input.rank}`, null)}
@@ -117,7 +85,7 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
   );
   const numbers = (
     <Box width={half}>
-      <div style={{ ...row }}>
+      <div style={row}>
         <Stat small label={c.plays} value={input.stats.plays} />
         <Stat small label={c.notes} value={input.stats.notes} />
         <Stat small label={c.maxCombo} value={input.stats.maxcombo} />
@@ -158,10 +126,7 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
     <Box width={half}>
       <div style={{ ...row, justifyContent: "space-between", fontSize: 22 }}>
         {input.grades.map(({ score, fc, count }) => (
-          <div
-            key={`${score}${fc}`}
-            style={{ display: "flex", flexDirection: "column", alignItems: "center" }}
-          >
+          <div key={`${score}${fc}`} style={{ ...column, alignItems: "center" }}>
             <RankGlyph score={score} fc={fc} />
             <span style={{ color: DIM }}>{count}</span>
           </div>
@@ -203,25 +168,19 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
   const bests = shownBests.length > 0 && (
     <Box width={half}>
       <span style={{ fontSize: 18, color: FAINT }}>{c.bests}</span>
-      {shownBests.map((chart, i) => (
+      {shownBests.map((chart) => (
         <div key={chart.key} style={{ ...row, gap: 14, height: 54 }}>
-          {covers[i] ? (
-            <Slanted src={covers[i]} width={96} height={54} />
-          ) : (
-            <div style={{ width: 96, flexShrink: 0 }} />
-          )}
+          <Slanted src={coverOf(chart.songId)} width={96} height={54} />
           <span style={{ ...ellipsis, fontSize: 20, flex: 1 }}>{chart.title}</span>
-          <Level
-            level={chart.level}
-            text={`${chart.level} ${chart.constant.toFixed(1)}`}
-            width={88}
-          />
+          <Level level={chart.level} constant={chart.constant} />
           {layout !== "table" && (
             <span style={{ fontSize: 20, width: 92, flexShrink: 0 }}>{score7(chart.score)}</span>
           )}
-          <span style={{ fontSize: 22, width: 30, flexShrink: 0 }}>
-            <RankGlyph score={chart.score} fc={chart.fc} />
-          </span>
+          <RankGlyph
+            score={chart.score}
+            fc={chart.fc}
+            style={{ fontSize: 22, width: 30, flexShrink: 0 }}
+          />
           <span style={{ fontSize: 22, width: 64, flexShrink: 0, textAlign: "right" }}>
             {chart.rks.toFixed(2)}
           </span>
@@ -235,12 +194,11 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
       {bests}
     </div>
   );
-  const column = (...children: React.ReactNode[]) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>{children}</div>
+  const stack = (...children: React.ReactNode[]) => (
+    <div style={{ ...column, gap: 16 }}>{children}</div>
   );
   return render(
-    <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
-      {theme.stars && <Stars seed={player.id} width={width} height={height} />}
+    <Themed theme={theme} seed={player.id} width={width} height={height}>
       <div
         style={{
           display: "flex",
@@ -252,23 +210,23 @@ export const renderInfoCard = cached(async (input: InfoInput) => {
       >
         {layout === "classic" ? (
           <>
-            {column(identity, numbers, levels, grades)}
+            {stack(identity, numbers, levels, grades)}
             {lines}
           </>
         ) : layout === "table" ? (
           <>
             {identity}
             <div style={{ display: "flex", gap: 24 }}>
-              {column(numbers, grades)}
+              {stack(numbers, grades)}
               {levels}
             </div>
             {lines}
           </>
         ) : (
-          column(identity, numbers, levels, grades, lines)
+          stack(identity, numbers, levels, grades, lines)
         )}
       </div>
-    </Frame>,
+    </Themed>,
     { width, height },
   );
-}, drawn);
+});

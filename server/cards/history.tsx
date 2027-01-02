@@ -1,29 +1,27 @@
 "use no memo";
 
-import { avatarUrl, score7, signed } from "../../src/components/primitives";
+import { score7, signed } from "../../src/components/primitives";
 import { chartRks } from "../../src/metrics";
 import { LEVELS } from "../../src/modules";
 import type { PlayerName } from "../../src/plays";
-import { cached } from "../cache";
 import { WORDS } from "../interactions/words";
 import {
+  column,
+  coverOf,
   DIM,
   drawn,
   ellipsis,
   FAINT,
-  Frame,
   Level,
   Line,
+  PANEL,
   Para,
-  type Picture,
-  picture,
   Ribbon,
   render,
   row,
   Slanted,
-  tileOf,
 } from "./draw";
-import { backdropOf, Stars, type Theme } from "./theme";
+import { type Theme, Themed } from "./theme";
 
 export interface HistoryRow {
   song: string;
@@ -59,13 +57,13 @@ export const gainOf = (r: HistoryRow) =>
     ? chartRks(r.accuracy, r.constant) - chartRks(r.wasAccuracy, r.constant)
     : undefined;
 
-function Best({ r, cover, width }: { r: HistoryRow; cover?: Picture; width: number }) {
+function Best({ r, width }: { r: HistoryRow; width: number }) {
   const c = WORDS.card;
   const gain = gainOf(r);
   return (
-    <Para fill="rgba(8,4,12,.62)" style={{ width, height: 96, paddingRight: 20 }}>
-      {cover ? <Slanted src={cover} width={170} height={96} /> : <div style={{ width: 170 }} />}
-      <div style={{ display: "flex", flexDirection: "column", marginLeft: 14, gap: 4, flex: 1 }}>
+    <Para fill={PANEL} style={{ width, height: 96, paddingRight: 20 }}>
+      <Slanted src={coverOf(r.song)} width={170} height={96} />
+      <div style={{ ...column, marginLeft: 14, gap: 4, flex: 1 }}>
         <div style={{ ...row, gap: 10 }}>
           <Level level={r.level} />
           <span style={{ ...ellipsis, fontSize: 22, maxWidth: width - 330 }}>{r.title}</span>
@@ -78,7 +76,7 @@ function Best({ r, cover, width }: { r: HistoryRow; cover?: Picture; width: numb
           {r.accuracy !== null ? `${r.accuracy.toFixed(2)}%` : ""}
         </span>
       </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
+      <div style={{ ...column, alignItems: "flex-end", gap: 6 }}>
         <span style={{ fontSize: 22 }}>#{r.rank}</span>
         {gain !== undefined && (
           <span style={{ fontSize: 18, color: "#5bd68f" }}>{signed(gain, 2)}</span>
@@ -117,21 +115,15 @@ export const historyHeight = (layout: HistoryInput["layout"], days: HistoryDay[]
         0,
       );
 
-export const renderHistoryCard = cached(async (input: HistoryInput) => {
+export const renderHistoryCard = drawn("renderHistoryCard", (input: HistoryInput) => {
   const { layout, theme, player, days } = input;
   const c = WORDS.card;
   const width = layout === "timeline" ? 900 : 1200;
   const height = historyHeight(layout, days);
   const rows = days.flatMap((day) => day.rows);
-  const [backdrop, avatar, covers] = await Promise.all([
-    backdropOf(theme, width),
-    picture(avatarUrl(player.avatar), "avatar"),
-    layout === "summary" ? [] : Promise.all(rows.map((r) => tileOf(r.song))),
-  ]);
-  const coverOf = (r: HistoryRow) => covers[rows.indexOf(r)];
   const top = (
     <div style={{ ...row, height: 110, marginTop: 40, paddingLeft: 40, gap: 28 }}>
-      <Ribbon player={player} avatar={avatar} width={560} size={40} />
+      <Ribbon player={player} width={560} size={40} />
       <span style={{ fontSize: 40 }}>{c.history}</span>
     </div>
   );
@@ -148,7 +140,7 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
     const newest = days[0]?.day;
     body = (
       <div style={{ display: "flex", gap: 40, paddingLeft: 40, paddingRight: 40, marginTop: 10 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, width: 500 }}>
+        <div style={{ ...column, gap: 10, width: 500 }}>
           {oldest && newest && (
             <span style={{ fontSize: 22, color: DIM }}>
               {oldest === newest ? dateOf(newest) : `${dateOf(oldest)} – ${dateOf(newest)}`}
@@ -170,7 +162,7 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
             ))}
           </div>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 8, flex: 1 }}>
+        <div style={{ ...column, gap: 8, flex: 1 }}>
           {gains.length > 0 && <span style={{ fontSize: 22, color: FAINT }}>{c.gained}</span>}
           {(gains.length ? gains : rows.slice(0, 5).map((r) => ({ r, gain: undefined }))).map(
             ({ r, gain }) => (
@@ -190,13 +182,12 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
     );
   } else
     body = (
-      <div style={{ display: "flex", flexDirection: "column", paddingLeft: 40, paddingRight: 40 }}>
+      <div style={{ ...column, paddingLeft: 40, paddingRight: 40 }}>
         {days.map((day) => (
           <div
             key={day.day}
             style={{
-              display: "flex",
-              flexDirection: "column",
+              ...column,
               gap: 8,
               marginBottom: 4,
               ...(layout === "timeline" && {
@@ -211,7 +202,6 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
                 <Best
                   key={`${r.song}${r.level}${r.score}`}
                   r={r}
-                  cover={coverOf(r)}
                   width={layout === "classic" ? 552 : 790}
                 />
               ))}
@@ -221,11 +211,10 @@ export const renderHistoryCard = cached(async (input: HistoryInput) => {
       </div>
     );
   return render(
-    <Frame date={new Date()} backdrop={backdrop} width={width} height={height}>
-      {theme.stars && <Stars seed={player.id} width={width} height={height} />}
+    <Themed theme={theme} seed={player.id} width={width} height={height}>
       {top}
       {body}
-    </Frame>,
+    </Themed>,
     { width, height },
   );
-}, drawn);
+});
