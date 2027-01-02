@@ -10,8 +10,10 @@ import {
   ellipsis,
   FAINT,
   Frame,
+  Img,
   Level,
   Para,
+  type Picture,
   picture,
   RankGlyph,
   Ribbon,
@@ -163,7 +165,15 @@ const Split = ({ input, width }: { input: TopInput; width: number }) => (
   </div>
 );
 
-const Summary = ({ input, avatar, width }: { input: TopInput; avatar?: string; width: number }) => (
+const Summary = ({
+  input,
+  avatar,
+  width,
+}: {
+  input: TopInput;
+  avatar?: Picture;
+  width: number;
+}) => (
   <div style={{ display: "flex", gap: 28, paddingLeft: 40, width }}>
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <Ribbon player={input.player} avatar={avatar} width={620} size={44} />
@@ -176,7 +186,7 @@ const Summary = ({ input, avatar, width }: { input: TopInput; avatar?: string; w
   </div>
 );
 
-function Tile({ play, place, cover }: { play: TopPlay; place: number; cover?: string }) {
+function Tile({ play, place, cover }: { play: TopPlay; place: number; cover?: Picture }) {
   return (
     <Para fill={PANEL} style={{ width: 500, height: 112 }}>
       {cover ? <Slanted src={cover} width={150} height={112} /> : <div style={{ width: 150 }} />}
@@ -206,7 +216,7 @@ function Tile({ play, place, cover }: { play: TopPlay; place: number; cover?: st
   );
 }
 
-function TableRow({ play, place, cover }: { play: TopPlay; place: number; cover?: string }) {
+function TableRow({ play, place, cover }: { play: TopPlay; place: number; cover?: Picture }) {
   const cell = { fontSize: 18, flexShrink: 0 } as const;
   return (
     <div
@@ -244,7 +254,7 @@ function TableRow({ play, place, cover }: { play: TopPlay; place: number; cover?
   );
 }
 
-function Podium({ play, place, cover }: { play: TopPlay; place: number; cover?: string }) {
+function Podium({ play, place, cover }: { play: TopPlay; place: number; cover?: Picture }) {
   return (
     <div
       style={{
@@ -259,7 +269,7 @@ function Podium({ play, place, cover }: { play: TopPlay; place: number; cover?: 
     >
       <div style={{ height: 4, background: PODIUM[place - 1] }} />
       {cover ? (
-        <img src={cover} alt="" width={360} height={176} style={{ objectFit: "cover" }} />
+        <Img src={cover} width={360} height={176} style={{ objectFit: "cover" }} />
       ) : (
         <div style={{ height: 176 }} />
       )}
@@ -282,7 +292,7 @@ function Podium({ play, place, cover }: { play: TopPlay; place: number; cover?: 
   );
 }
 
-function ShortRow({ play, place, cover }: { play: TopPlay; place: number; cover?: string }) {
+function ShortRow({ play, place, cover }: { play: TopPlay; place: number; cover?: Picture }) {
   return (
     <div style={{ ...row, height: 44, gap: 10, borderBottom: "1px solid rgba(255,255,255,.08)" }}>
       <span style={{ fontSize: 16, color: FAINT, width: 30, textAlign: "right" }}>{place}</span>
@@ -309,7 +319,7 @@ export const renderTopCard = cached(async (input: TopInput) => {
   const [backdrop, avatar, covers] = await Promise.all([
     backdropOf(theme, width),
     picture(avatarUrl(player.avatar), "avatar"),
-    Promise.all(plays.map((play) => play.cover && picture(play.cover, "tile"))),
+    Promise.all(plays.map((play) => (play.cover ? picture(play.cover, "tile") : undefined))),
   ]);
   const podium = plays.slice(0, 3);
   const rest = plays.slice(3);

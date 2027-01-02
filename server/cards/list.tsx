@@ -26,6 +26,7 @@ import {
   Frame,
   Level,
   Para,
+  type Picture,
   picture,
   RankGlyph,
   Ribbon,
@@ -178,7 +179,7 @@ function extraOf(row: Row) {
 const labelOf = (input: ListInput, index: number) =>
   index < input.phi.length ? `φ${index + 1}` : `B${index - input.phi.length + 1}`;
 
-function Summary({ input, avatar, width }: { input: ListInput; avatar?: string; width: number }) {
+function Summary({ input, avatar, width }: { input: ListInput; avatar?: Picture; width: number }) {
   const c = WORDS.card;
   const stacked = input.layout === "portrait";
   return (
@@ -261,7 +262,7 @@ function Tile({
   input: ListInput;
   row: Row;
   index: number;
-  cover?: string;
+  cover?: Picture;
   width: number;
 }) {
   const { chart } = shown;

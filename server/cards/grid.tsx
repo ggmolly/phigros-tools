@@ -20,6 +20,7 @@ import {
   Icon,
   Level,
   Para,
+  type Picture,
   picture,
   RankGlyph,
   Ribbon,
@@ -120,7 +121,7 @@ async function table({
             {pictured &&
               (covers[i] || avatars[i] ? (
                 <Slanted
-                  src={(covers[i] || avatars[i]) as string}
+                  src={(covers[i] || avatars[i]) as Picture}
                   width={tile}
                   height={rowHeight}
                 />

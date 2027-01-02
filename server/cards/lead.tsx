@@ -17,6 +17,7 @@ import {
   Frame,
   Icon,
   Para,
+  type Picture,
   POSTER_H,
   POSTER_W,
   picture,
@@ -52,8 +53,8 @@ function Lead({
   text: string;
   chips?: string[];
   date: Date;
-  poster?: string;
-  backdrop: string;
+  poster?: Picture;
+  backdrop: Picture;
 }) {
   // three lines of it at most, ending on a whole word
   const cut = text.length > 150 ? `${text.slice(0, 150).replace(/\s+\S*$/, "")}…` : text;
@@ -103,8 +104,8 @@ function ModsCard({
   backdrop,
 }: {
   mods: Mod[];
-  posters: (string | undefined)[];
-  backdrop: string;
+  posters: (Picture | undefined)[];
+  backdrop: Picture;
 }) {
   const shown = mods.slice(0, SHOWN);
   return (
@@ -164,7 +165,7 @@ function ModsCard({
 const posterOf = (mod: Mod, edit: Edit) =>
   mod.poster ? picture(`/catalog/${mod.poster}`, edit) : undefined;
 
-const imagesOf = async (of: (edit: Edit) => Promise<string | undefined> | undefined) => {
+const imagesOf = async (of: (edit: Edit) => Promise<Picture | undefined> | undefined) => {
   const [poster, behind] = await Promise.all([of("beside"), of("behind")]);
   return { poster, backdrop: behind ?? (await defaultFog()) };
 };
@@ -213,7 +214,7 @@ const modsCard = cached(async (mods: Mod[], _day: string) => {
 }, drawn);
 
 // an idea of the roadmap: its title, who posted it, what it says, then where it stands on slabs like the page's
-function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: string }) {
+function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: Picture }) {
   const [fill, ink] = stageInk(idea.kind, idea.stage);
   const said = en.roadmap;
   return (

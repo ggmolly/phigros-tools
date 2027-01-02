@@ -111,7 +111,15 @@ const BOKEH = [
   [0.62, 0.95, 22],
 ] as const;
 
-const dataUrl = (data: Buffer) => `data:image/png;base64,${data.toString("base64")}`;
+// an image file's bytes, which takumi takes as they are: it would copy a data url many times in a render
+export type Picture = Uint8Array;
+
+export const Img = ({
+  src,
+  ...props
+}: Omit<React.ComponentProps<"img">, "src" | "alt"> & { src: Picture }) => (
+  <img {...props} src={src as unknown as string} alt="" />
+);
 
 const FOGS = "./data/fogs";
 mkdirSync(FOGS, { recursive: true });
@@ -120,7 +128,7 @@ mkdirSync(FOGS, { recursive: true });
 export const fogOf = cached(
   async (palette: string[], width: number, height: number) => {
     const file = Bun.file(`${FOGS}/${Bun.hash(JSON.stringify([palette, width, height]))}.png`);
-    if (await file.exists()) return dataUrl(Buffer.from(await file.arrayBuffer()));
+    if (await file.exists()) return file.bytes();
     const png = await (
       await draw(
         <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
@@ -146,7 +154,7 @@ export const fogOf = cached(
       .png()
       .toBuffer();
     await Bun.write(file, png);
-    return dataUrl(png);
+    return png;
   },
   { always: true, ttl: 0, max: 512 },
 );
@@ -227,7 +235,7 @@ export function Frame({
   children,
 }: {
   date: Date;
-  backdrop?: string;
+  backdrop?: Picture;
   width?: number;
   height?: number;
   children: React.ReactNode;
@@ -249,11 +257,10 @@ export function Frame({
       {backdrop &&
         // a tall card repeats the backdrop at its own size, every other copy mirrored so they join
         Array.from({ length: Math.ceil(height / backdropHeight(width)) }, (_, i) => (
-          <img
+          <Img
             // biome-ignore lint/suspicious/noArrayIndexKey: the copies never move
             key={i}
             src={backdrop}
-            alt=""
             width={width}
             height={backdropHeight(width)}
             style={{
@@ -282,15 +289,14 @@ export function Slanted({
   height,
   style,
 }: {
-  src: string;
+  src: Picture;
   width: number;
   height: number;
   style?: Style;
 }) {
   return (
-    <img
+    <Img
       src={src}
-      alt=""
       width={width}
       height={height}
       style={{ objectFit: "cover", clipPath: slanted(width, height), ...style }}
@@ -306,7 +312,7 @@ export function Ribbon({
   struck = false,
 }: {
   player: PlayerName;
-  avatar?: string;
+  avatar?: Picture;
   width?: number;
   size?: number;
   struck?: boolean;
@@ -547,13 +553,13 @@ const EDITS = {
 export type Edit = keyof typeof EDITS;
 
 export const picture = cached(
-  async (url: string, edit: Edit) => {
+  async (url: string, edit: Edit): Promise<Picture | undefined> => {
     const file = siteFile(url);
     if (!file) return undefined;
-    return dataUrl(await EDITS[edit](sharp(file)).png().toBuffer());
+    return EDITS[edit](sharp(file)).png().toBuffer();
   },
-  // a list card holds up to 99 covers
-  { always: true, ttl: 0, max: 2048 },
+  // every song's tile fits, a missing file counts as a byte
+  { always: true, ttl: 0, max: 2048, bytes: 128 << 20, size: (image) => image?.length ?? 1 },
 );
 
 const FONT_FILES = [
@@ -594,4 +600,10 @@ export const render = async (card: React.ReactElement, size = CARDS.replay) =>
   (await draw(card, size)).png().toBuffer();
 
 // a card is drawn once for what it shows. one dated with the day it's drawn is drawn again the next day
-export const drawn = { always: true, ttl: DAY, max: 128 };
+export const drawn = {
+  always: true,
+  ttl: DAY,
+  max: 128,
+  bytes: 32 << 20,
+  size: (card: Buffer) => card.length,
+};

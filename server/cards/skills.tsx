@@ -13,6 +13,7 @@ import {
   Frame,
   Level,
   Para,
+  type Picture,
   picture,
   Ribbon,
   render,
@@ -59,7 +60,7 @@ export const strongAndWeak = (scores: SkillScore[]) => {
   };
 };
 
-function Pick({ chart, cover, label }: { chart: ChartMetric; cover?: string; label: string }) {
+function Pick({ chart, cover, label }: { chart: ChartMetric; cover?: Picture; label: string }) {
   return (
     <Para fill="rgba(8,4,12,.62)" style={{ width: 560, height: 60, paddingRight: 20 }}>
       {cover ? <Slanted src={cover} width={107} height={60} /> : <div style={{ width: 107 }} />}

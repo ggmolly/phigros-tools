@@ -15,6 +15,7 @@ import {
   Frame,
   Level,
   Para,
+  type Picture,
   picture,
   Ribbon,
   render,
@@ -39,7 +40,7 @@ export interface FavouritesInput {
   total: number;
 }
 
-function Song({ id, place, cover }: { id: string; place: number; cover?: string }) {
+function Song({ id, place, cover }: { id: string; place: number; cover?: Picture }) {
   const song = catalogSong(id)!;
   // the hardest chart, the one a song is known by
   const index = song.constants.findLastIndex((constant) => constant != null);

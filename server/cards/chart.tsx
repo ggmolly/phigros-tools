@@ -28,7 +28,9 @@ import {
   FAINT,
   Frame,
   Icon,
+  Img,
   Para,
+  type Picture,
   picture,
   RankGlyph,
   RH,
@@ -61,8 +63,8 @@ function SongCard({
   fan?: Fan;
   level: string;
   date: Date;
-  backdrop?: string;
-  cover?: string;
+  backdrop?: Picture;
+  cover?: Picture;
   note?: string;
   children: React.ReactNode;
 }) {
@@ -73,9 +75,8 @@ function SongCard({
         {children}
         <div style={{ display: "flex", flexDirection: "column", width: COVER_W, marginTop: 8 }}>
           {cover && (
-            <img
+            <Img
               src={cover}
-              alt=""
               width={COVER_W}
               height={COVER_H}
               style={{ clipPath: slanted(COVER_W, COVER_H) }}
@@ -103,7 +104,7 @@ function SongCard({
 
 const column: Style = { display: "flex", flexDirection: "column", gap: 18, width: 644 };
 
-function ReplayCard({ info, avatar }: { info: ReplayInfo; avatar?: string }) {
+function ReplayCard({ info, avatar }: { info: ReplayInfo; avatar?: Picture }) {
   return (
     <div style={column}>
       <Ribbon player={info.player} avatar={avatar} width={630} size={48} />
@@ -198,7 +199,7 @@ function PlayRows({ plays, height }: { plays: Ranked[]; height: number }) {
   );
 }
 
-function PlaysCard({ plays, avatars }: { plays: Play[]; avatars: (string | undefined)[] }) {
+function PlaysCard({ plays, avatars }: { plays: Play[]; avatars: (Picture | undefined)[] }) {
   return (
     <div style={column}>
       <div style={{ display: "flex", alignItems: "flex-end", gap: 10, marginLeft: 26 }}>
@@ -233,7 +234,7 @@ function PlaysCard({ plays, avatars }: { plays: Play[]; avatars: (string | undef
               >
                 {place + 1}
               </span>
-              {avatars[place] && <img src={avatars[place]} alt="" width={size} height={size} />}
+              {avatars[place] && <Img src={avatars[place]} width={size} height={size} />}
               <div style={{ ...baseline, maxWidth: 176 }}>
                 <span style={{ ...ellipsis, fontSize: 20 }}>{play.player.name}</span>
                 <span style={{ fontSize: 14, color: FAINT }}>{tag(play.player)}</span>

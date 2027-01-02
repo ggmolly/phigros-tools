@@ -15,6 +15,7 @@ import {
   Level,
   Line,
   Para,
+  type Picture,
   picture,
   Ribbon,
   render,
@@ -58,7 +59,7 @@ export const gainOf = (r: HistoryRow) =>
     ? chartRks(r.accuracy, r.constant) - chartRks(r.wasAccuracy, r.constant)
     : undefined;
 
-function Best({ r, cover, width }: { r: HistoryRow; cover?: string; width: number }) {
+function Best({ r, cover, width }: { r: HistoryRow; cover?: Picture; width: number }) {
   const c = WORDS.card;
   const gain = gainOf(r);
   return (

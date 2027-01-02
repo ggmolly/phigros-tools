@@ -12,9 +12,22 @@ let hearing = false;
 
 // `ttl` 0 keeps an answer until it's dropped, calls at once share one load, the least recently asked go past `max`
 // `always` keeps answers while the broker isn't heard too, for those no event changes
+// `bytes` is the most they take together, each measured by `size`
 export function cached<A extends unknown[], T>(
   load: (...args: A) => Promise<T>,
-  { ttl = 300_000, max = 1000, always = false } = {},
+  {
+    ttl = 300_000,
+    max = 1000,
+    always = false,
+    bytes,
+    size,
+  }: {
+    ttl?: number;
+    max?: number;
+    always?: boolean;
+    bytes?: number;
+    size?: (value: T) => number;
+  } = {},
 ) {
   // a load still running when its answer is dropped is given up on: who waits for it loads again. the cache's
   // keys() leaves those out, so they're known here
@@ -23,6 +36,7 @@ export function cached<A extends unknown[], T>(
   const kept = new LRUCache<string, { value: T }, unknown[]>({
     max,
     ttl,
+    ...(size && { maxSize: bytes, sizeCalculation: ({ value }) => size(value) }),
     fetchMethod: async (key, _old, { context, signal }) => {
       signal.addEventListener("abort", () => dropped.add(signal.reason));
       loading.set(key, (loading.get(key) ?? 0) + 1);
