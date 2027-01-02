@@ -15,7 +15,6 @@
     "src",
     "server",
     "coo/ts",
-    "packages/ui/compare",
     "packages/ui/gallery",
     "vite.config.ts",
     "drizzle.config.ts"

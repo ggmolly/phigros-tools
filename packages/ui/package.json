@@ -26,7 +26,6 @@
   "scripts": {
     "build": "tsc",
     "prepack": "cp ../../LICENSE . && tsc",
-    "compare": "vite --config compare/vite.config.ts",
     "gallery": "vite --config gallery/vite.config.ts",
     "gallery:build": "vite build --config gallery/vite.config.ts",
     "gallery:deploy": "bun run gallery:build && rsync -az --delete gallery/dist/ illustrious:/srv/phigros-tools/ui/"
@@ -38,7 +37,6 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "sucrase": "^3.35.1",
-    "tailwindcss": "^4.3.5",
-    "wasmoon": "1.16.0"
+    "tailwindcss": "^4.3.5"
   }
 }
