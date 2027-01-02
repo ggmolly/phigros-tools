@@ -316,6 +316,7 @@ export const de = {
     waitingPlay: "Warte auf die Runde",
     duel: {
       name: "1v1 mit Picks und Bans",
+      randomName: "1v1 mit zufälligen Songs",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -344,8 +345,7 @@ export const de = {
     },
   },
   tournaments: {
-    description:
-      "Ein 1v1-Turnier mit Picks und Bans in Phigros++, mit Turnierbaum und allen Ergebnissen.",
+    description: "Ein 1v1-Turnier in Phigros++, mit Turnierbaum und allen Ergebnissen.",
     title: "Turniere",
     replays: "Replays ansehen",
     hosted: (name: string) => `Veranstaltet von ${name}`,

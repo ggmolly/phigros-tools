@@ -315,6 +315,7 @@ export const id = {
     waitingPlay: "Menunggu permainannya",
     duel: {
       name: "1v1 pick dan ban",
+      randomName: "1v1 lagu acak",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -342,7 +343,7 @@ export const id = {
     },
   },
   tournaments: {
-    description: "Turnamen 1v1 pick dan ban di Phigros++, dengan bagan dan semua hasilnya.",
+    description: "Turnamen 1v1 di Phigros++, dengan bagan dan semua hasilnya.",
     title: "Turnamen",
     replays: "Lihat replay",
     hosted: (name: string) => `Diadakan oleh ${name}`,

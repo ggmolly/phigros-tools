@@ -313,6 +313,7 @@ export const ja = {
     waitingPlay: "プレイの到着を待っています",
     duel: {
       name: "1v1 ピック＆バン",
+      randomName: "1v1 ランダム選曲",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -340,8 +341,7 @@ export const ja = {
     },
   },
   tournaments: {
-    description:
-      "Phigros++ で行われる 1v1 ピック＆バンのトーナメント。対戦表とすべての結果が見られます。",
+    description: "Phigros++ で行われる 1v1 のトーナメント。対戦表とすべての結果が見られます。",
     title: "トーナメント",
     replays: "リプレイを見る",
     hosted: (name: string) => `主催：${name}`,

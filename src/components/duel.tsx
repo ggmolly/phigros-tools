@@ -133,7 +133,7 @@ export function Scores({
   return (
     <table
       className="mx-auto w-full max-w-4xl table-fixed text-center"
-      aria-label={t.rooms.duel.name}
+      aria-label={t.rooms.duel.tag}
     >
       <thead>
         <tr>
@@ -191,11 +191,14 @@ export function DuelBoard({ duel, seats }: { duel: DuelView; seats: RoomPlayer[]
         ? t.rooms.playing
         : tiebreak
           ? d.tiebreak
-          : state !== "open" && `${d[state]} ${nameOf(by)}`;
+          : state !== "open" && !duel.random && `${d[state]} ${nameOf(by)}`;
     return { song, level, now, note, plays: now ? { ...live, ...plays } : plays };
   });
   return (
-    <Section title={d.name} note={`${rangeText(duel.range)} · ${d.songs(duel.songs)}`}>
+    <Section
+      title={duel.random ? d.randomName : d.name}
+      note={`${rangeText(duel.range)} · ${d.songs(duel.songs)}`}
+    >
       {winner && (
         <p className="text-2xl">
           {winner === "draw" ? d.draw : d.wins(nameOf(winner))}{" "}

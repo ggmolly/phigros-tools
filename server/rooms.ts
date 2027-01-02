@@ -252,6 +252,7 @@ function summary(room: Room): RoomSummary {
     duel: room.duel && {
       range: room.duel.range,
       songs: room.duel.songs,
+      random: room.duel.random,
       bracket: bracketOf(room),
     },
   };
@@ -599,8 +600,11 @@ function sit(room: Room, who: Who, peer: Peer, spectating: boolean) {
 const Score = count(1_000_000);
 const Notes = count(100_000);
 const Accuracy = v.pipe(v.number(), v.minValue(0), v.maxValue(100));
-export const Range = v.pipe(v.tuple([count(200), count(200)]), v.check(validRange));
-export const Songs = v.picklist([3, 5]);
+export const DuelSet = {
+  range: v.pipe(v.tuple([count(200), count(200)]), v.check(validRange)),
+  songs: v.picklist([3, 5]),
+  random: v.optional(v.boolean()),
+};
 export const Pool = v.pipe(v.array(text(128)), v.maxLength(1000));
 
 const Message = v.variant("t", [
@@ -609,7 +613,7 @@ const Message = v.variant("t", [
     t: v.literal("create"),
     name: text(256),
     password: text(64),
-    mode: v.optional(v.object({ t: v.literal("duel"), range: Range, songs: Songs })),
+    mode: v.optional(v.object({ t: v.literal("duel"), ...DuelSet })),
   }),
   v.object({ t: v.literal("join"), room: text(16), password: text(64) }),
   v.object({ t: v.literal("leave") }),
@@ -652,7 +656,7 @@ const Message = v.variant("t", [
   v.object({ t: v.literal("spectate"), spectate: v.boolean() }),
   v.object({ t: v.literal("frames"), data: Base64 }),
   v.object({ t: v.literal("follow"), player: text(16), from: count(100_000) }),
-  v.object({ t: v.literal("duel"), range: Range, songs: Songs }),
+  v.object({ t: v.literal("duel"), ...DuelSet }),
   v.object({ t: v.literal("pool"), IN: Pool, AT: Pool }),
   v.object({ t: v.literal("choose"), entry: count(1_000_000) }),
   v.object({ t: v.literal("settle"), again: v.boolean() }),
@@ -730,7 +734,7 @@ async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>
   const current = seated.get(player.id);
   if (current) leave(current);
   const { name, password, mode } = m;
-  const duel = mode && rules.newDuel(mode.range, mode.songs);
+  const duel = mode && rules.newDuel(mode);
   const room = make({ id, name: nameOf(name, player), password, host: player.id, duel }, mode?.t);
   sit(room, who, peer, false);
 }
@@ -738,12 +742,12 @@ async function create(peer: Peer, who: Who, m: Extract<Message, { t: "create" }>
 /** a tournament's match gets a room without a host, which waits for its players until `wait` ms from now */
 export async function openBracketRoom(
   bracket: DuelBracket & { players: [string, string]; staff: string[]; wait: number },
-  { range, songs }: RoundSettings,
+  settings: RoundSettings,
 ) {
   const id = await freeId();
   const name = clean(bracket.name, ROOM_NAME);
   const until = Date.now() + bracket.wait;
-  const duel = rules.newDuel(range, songs);
+  const duel = rules.newDuel(settings);
   push(make({ id, name, password: "", host: "", duel, bracket: { ...bracket, until } }, "bracket"));
   return id;
 }
@@ -804,7 +808,7 @@ export function decide(
     if (!rules.replay(duel, Date.now())) return false;
   } else {
     if (room.playing) return false;
-    room.duel = rules.newDuel(duel.range, duel.songs);
+    room.duel = rules.newDuel(duel);
     bracket.until = Date.now() + bracket.wait;
     room.duel.deadline = bracket.until;
     for (const seat of room.seats) seat.ready = false;
@@ -1114,11 +1118,13 @@ function act(seat: Seat, m: Message) {
     case "follow":
       if (seat.watching) follow(seat, m);
       return;
-    case "duel":
+    case "duel": {
       if (!duel || !host || duel.phase !== "waiting") return;
-      Object.assign(duel, { range: m.range, songs: m.songs });
+      const { t: _, ...settings } = m;
+      Object.assign(duel, settings);
       for (const each of room.seats) each.ready = false;
       return push(room);
+    }
     case "pool":
       if (duel?.phase !== "waiting" || seat.watching) return;
       seat.pool = rules.pooled(m.IN, m.AT);

@@ -6,13 +6,15 @@ import type {
   DuelPhase,
   DuelRange,
   DuelRound,
+  DuelSettings,
   DuelSongs,
   DuelView,
   DuelWhy,
 } from "../src/rooms";
 
-// the rules of a 1v1: picks and bans of charts drawn at random, then the highest total accuracy wins. ported from
-// srxomoiden's phigros-tournament-mod (github.com/srxomoiden/phigros-tournament-mod, server/src/rules.ts)
+// the rules of a 1v1: picks and bans of charts drawn at random, or all of them played as drawn, then the highest total
+// accuracy wins. ported from srxomoiden's phigros-tournament-mod (github.com/srxomoiden/phigros-tournament-mod,
+// server/src/rules.ts)
 
 /** in ms: to see who won the coin flip, to pick or ban, before a song starts by itself, to say what a song the other left
  * counts for, to come back */
@@ -37,9 +39,7 @@ export interface Play {
 }
 type Plays = [Play | null, Play | null];
 
-export interface Duel {
-  range: DuelRange;
-  songs: DuelSongs;
+export interface Duel extends DuelSettings {
   phase: DuelPhase;
   deadline: number | null;
   // who won the flip comes first
@@ -61,15 +61,16 @@ const STEPS: Record<DuelSongs, Step[]> = {
   5: [pick(0), pick(1), pick(1), pick(0), ban(1), ban(0)],
 };
 
-/** the songs drawn for a match: one stays once all steps are done */
+/** the songs drawn for a match: one stays once all steps are done, and at random two are kept for a tiebreak */
 export const needs = (songs: DuelSongs) => STEPS[songs].length + 1;
 const other = (side: Side): Side => (side === 0 ? 1 : 0);
 const notes = (p: Play) => p.perfect + p.good + p.bad + p.miss;
 const accuracy = (p: Play) => (100 * p.perfect + 65 * p.good) / notes(p);
 
-export const newDuel = (range: DuelRange, songs: DuelSongs): Duel => ({
+export const newDuel = ({ range, songs, random }: DuelSettings): Duel => ({
   range,
   songs,
+  random,
   phase: "waiting",
   deadline: null,
   players: null,
@@ -126,7 +127,7 @@ export function shuffled<T>(list: T[]): T[] {
   return mixed;
 }
 
-/** flips the coin and draws the songs */
+/** draws the songs, then flips the coin or has them played as drawn */
 export function draw(
   duel: Duel,
   [a, b]: [PlayerName, PlayerName],
@@ -138,12 +139,19 @@ export function draw(
   for (const chart of shuffled(charts))
     if (drawn.size < needs(duel.songs) && !drawn.has(chart.song)) drawn.set(chart.song, chart);
   Object.assign(duel, {
-    ...newDuel(duel.range, duel.songs),
-    phase: "choosing",
-    deadline: now + LIMITS.flip + LIMITS.turn,
+    ...newDuel(duel),
     players: randomInt(2) ? [b, a] : [a, b],
     cards: [...drawn.values()].map((chart) => ({ ...chart, entry: entry(), state: "open" })),
   });
+  if (!duel.random) return enter(duel, "choosing", now + LIMITS.flip + LIMITS.turn);
+  for (const card of duel.cards.slice(0, duel.songs)) decide(duel, card);
+  prepare(duel, now);
+}
+
+/** has a card nobody picked played, a banned one stays shown as such */
+function decide(duel: Duel, card: DuelCard, tiebreak?: true) {
+  if (card.state === "open") card.state = "decider";
+  duel.rounds.push({ entry: card.entry, tiebreak, plays: [null, null] });
 }
 
 const turnOf = (duel: Duel) => STEPS[duel.songs][duel.turn]!.by;
@@ -174,9 +182,7 @@ function take(duel: Duel, card: DuelCard, now: number, random?: true) {
     duel.deadline = now + LIMITS.turn;
     return;
   }
-  const last = duel.cards.find((each) => each.state === "open")!;
-  last.state = "decider";
-  duel.rounds.push({ entry: last.entry, plays: [null, null] });
+  decide(duel, duel.cards.find((each) => each.state === "open")!);
   prepare(duel, now);
 }
 
@@ -238,11 +244,11 @@ function advance(duel: Duel, now: number) {
       (acc || score) > 0 ? 0 : 1,
       last.tiebreak ? "tiebreak" : acc ? "acc" : "score",
     );
-  const banned = duel.cards.filter(
-    ({ state, entry }) => state === "ban" && !duel.rounds.some((round) => round.entry === entry),
+  const unplayed = duel.cards.filter(
+    ({ entry }) => !duel.rounds.some((round) => round.entry === entry),
   );
-  if (!banned.length) return finish(duel, "draw", null);
-  duel.rounds.push({ entry: anyOf(banned).entry, tiebreak: true, plays: [null, null] });
+  if (!unplayed.length) return finish(duel, "draw", null);
+  decide(duel, anyOf(unplayed), true);
   duel.round++;
   prepare(duel, now);
 }
@@ -288,7 +294,7 @@ export function view(
   duel: Duel,
   now: number,
 ): Omit<DuelView, "told" | "common" | "needs" | "bracket" | "staff"> {
-  const { range, songs, phase, deadline, players, cards, turn, round, asked, winner, why } = duel;
+  const { range, songs, random, phase, deadline, players, turn, round, asked, winner, why } = duel;
   const byId = <T>(of: (side: Side) => T | null) =>
     Object.fromEntries(
       (players ?? []).flatMap(({ id }, side) => {
@@ -301,13 +307,16 @@ export function view(
   return {
     range,
     songs,
+    random,
     phase,
     left,
     flip: flip > 0 ? flip : undefined,
     players: players ?? undefined,
-    steps: players ? STEPS[songs].map(({ by, kind }) => ({ by: players[by].id, kind })) : [],
+    steps:
+      players && !random ? STEPS[songs].map(({ by, kind }) => ({ by: players[by].id, kind })) : [],
     turn,
-    cards,
+    // the songs kept for a tiebreak stay unknown until they're played
+    cards: random ? duel.cards.filter((card) => card.state !== "open") : duel.cards,
     rounds: duel.rounds.map(
       ({ entry, tiebreak, plays }): DuelRound => ({
         entry,

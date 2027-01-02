@@ -46,14 +46,13 @@ import {
   bracketOutcome,
   bracketStaff,
   closeBracketRoom,
+  DuelSet,
   decide,
   ID_LETTERS,
   type Outcome,
   openBracketRoom,
   Pool,
-  Range,
   roomOf,
-  Songs,
   URLS,
   whenBracket,
 } from "./rooms";
@@ -467,7 +466,7 @@ const Settings = v.object({
   third: v.boolean(),
   rounds: v.record(
     v.picklist(roundSizes(CAP[1]).map(String)),
-    v.object({ range: Range, songs: Songs, at: v.optional(Time) }),
+    v.object({ ...DuelSet, at: v.optional(Time) }),
   ),
 });
 type Settings = v.InferOutput<typeof Settings>;

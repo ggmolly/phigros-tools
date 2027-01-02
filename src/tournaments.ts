@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { api, type PlayerName } from "./plays";
-import type { DuelPhase, DuelPlay, DuelRange, DuelSongs, DuelWhy } from "./rooms";
+import type { DuelPhase, DuelPlay, DuelSettings, DuelWhy } from "./rooms";
 
 export type TournamentState = "open" | "seeded" | "running" | "done" | "cancelled";
 // live: its songs were drawn
@@ -8,9 +8,7 @@ export type MatchState = "pending" | "open" | "live" | "done";
 export type MatchWhy = DuelWhy | "absent" | "bye";
 export type Seeding = "rks" | "random";
 
-export interface RoundSettings {
-  range: DuelRange;
-  songs: DuelSongs;
+export interface RoundSettings extends DuelSettings {
   // when its matches open, as soon as their players are known without it
   at?: number;
 }

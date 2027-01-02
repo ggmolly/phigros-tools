@@ -92,6 +92,12 @@ export function byRank(song: string) {
 // constants are whole tenths, 158 for 15.8
 export type DuelRange = [number, number];
 export type DuelSongs = 3 | 5;
+// `random`: the songs drawn are the ones played, without picks and bans
+export interface DuelSettings {
+  range: DuelRange;
+  songs: DuelSongs;
+  random?: boolean;
+}
 export const DUEL_RANGE: DuelRange = [10, 200];
 export const validRange = ([low, high]: DuelRange) =>
   Number.isInteger(low) &&
@@ -141,9 +147,7 @@ export interface DuelBracket {
 }
 
 // a 1v1 room's match, the last one once over (server/duel.ts). players are their ids but in `players`
-export interface DuelView {
-  range: DuelRange;
-  songs: DuelSongs;
+export interface DuelView extends DuelSettings {
   phase: DuelPhase;
   // ms before the phase's time is up
   left?: number;
@@ -197,7 +201,7 @@ export interface RoomSummary {
   playing: boolean;
   players: number;
   chart: RoomChart | null;
-  duel?: { range: DuelRange; songs: DuelSongs; bracket?: DuelBracket };
+  duel?: DuelSettings & { bracket?: DuelBracket };
 }
 
 export interface Standing {

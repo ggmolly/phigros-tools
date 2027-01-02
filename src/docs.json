@@ -1218,9 +1218,9 @@
    "anchor": "phigrospp-unlocked-id-difficulty"
   },
   {
-   "name": "phigrospp.play(id, difficulty, mods?, seed?)",
+   "name": "phigrospp.play(id, difficulty, mods?, seed?, mirror?)",
    "page": "mod-api/songs-and-the-player",
-   "anchor": "phigrospp-play-id-difficulty-mods-seed"
+   "anchor": "phigrospp-play-id-difficulty-mods-seed-mirror"
   },
   {
    "name": "phigrospp.selected()",
@@ -6968,7 +6968,7 @@
      "level": 3,
      "spans": [
       {
-       "text": "1v1 picks and bans"
+       "text": "1v1"
       }
      ]
     },
@@ -6998,7 +6998,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The host sets a range of constants (14.0 to 15.5) and 3 or 5 songs, which they may change between two matches. Each game tells the server the IN and AT its player has unlocked, and a match draws its songs among those both have in the range: 5 for a match of 3, 7 for one of 5, never the same song twice. The room says how many they share when that's too few."
+       "text": "The host sets a range of constants (14.0 to 15.5), 3 or 5 songs, and whether the players pick and ban them or play random ones, which they may change between two matches. Each game tells the server the IN and AT its player has unlocked, and a match draws its songs among those both have in the range: 5 for a match of 3, 7 for one of 5, never the same song twice. The room says how many they share when that's too few."
       }
      ]
     },
@@ -7006,7 +7006,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Once both are ready a coin is tossed on everyone's screen for 5 seconds, and says who goes first. In a match of 3 the first player picks a chart, the second picks one then bans one, the first bans one, and the chart left is the decider. In a match of 5 the picks go first, second, second, first before the two bans. A turn lasts 30 seconds, then a chart is taken at random."
+       "text": "With random songs, both play the first 3 or 5 songs drawn in their order, which the room shows once both are ready. The 2 others are only told if a tiebreak needs them."
       }
      ]
     },
@@ -7014,7 +7014,23 @@
      "kind": "text",
      "spans": [
       {
-       "text": "The songs picked are played in that order, both players at the same time after a 3 seconds countdown. A song starts once both are ready, or after a minute. The highest total accuracy over the songs wins, counted from the notes, then the highest total score, then up to 2 more songs as a tiebreak, then it's a draw. The room then adds the songs up one by one to the winner ("
+       "text": "With picks and bans, once both are ready a coin is tossed on everyone's screen for 5 seconds, and says who goes first. In a match of 3 the first player picks a chart, the second picks one then bans one, the first bans one, and the chart left is the decider. In a match of 5 the picks go first, second, second, first before the two bans. A turn lasts 30 seconds, then a chart is taken at random."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "Mirror, next to Ready, mirrors the charts for the player who turns it on, as the song list's does: their opponent plays them as they picked too. It's the game's own, kept until it's turned off or the game closes, and the server judges the play from what its stream says. Who watches the play sees it mirrored, as it's played."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "The songs are played in that order, both players at the same time after a 3 seconds countdown. A song starts once both are ready, or after a minute. The highest total accuracy over the songs wins, counted from the notes, then the highest total score, then up to 2 more songs as a tiebreak, then it's a draw. The room then adds the songs up one by one to the winner ("
       },
       {
        "code": true,
@@ -7084,7 +7100,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Spectate, next to Invite, turns a player into a spectator: their name shows grayed, they don't play the matches nor count among the 8 players, and they still chat. Tapping it again makes them a player, when a place is free. One who joins a room full of players joins it as a spectator. The host can spectate too, and still starts the matches. A room takes 8 spectators in the game, and 64 when it's of a "
+       "text": "Spectate, next to Invite, turns a player into a spectator: their name shows grayed, they don't play the matches nor count among the 8 players, and they still chat. Tapping it again makes them a player, when a place is free. One who joins a room full of players joins it as a spectator. The host can spectate too, and still starts the matches. Back, in the room of a "
+      },
+      {
+       "link": "https://docs.phigros.tools/tournaments",
+       "text": "Tournaments"
+      },
+      {
+       "text": " match, goes to its bracket, at once for a spectator. A room takes 8 spectators in the game, and 64 when it's of a "
       },
       {
        "link": "https://docs.phigros.tools/tournaments",
@@ -7248,10 +7271,17 @@
         },
         {
          "code": true,
-         "text": "{ t = \"duel\", range, songs }"
+         "text": "{ t = \"duel\", range, songs, random }"
         },
         {
-         "text": " for a 1v1, its range in tenths of a constant), or "
+         "text": " for a 1v1, its range in tenths of a constant, "
+        },
+        {
+         "code": true,
+         "text": "random"
+        },
+        {
+         "text": " for songs played as drawn), or "
         },
         {
          "code": true,
@@ -7627,11 +7657,21 @@
          "text": "range"
         },
         {
-         "text": " and "
+         "text": ", "
         },
         {
          "code": true,
          "text": "songs"
+        },
+        {
+         "text": " and "
+        },
+        {
+         "code": true,
+         "text": "random"
+        },
+        {
+         "text": " (kept as it is when left out)"
         }
        ]
       ],
@@ -8241,7 +8281,14 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Create asks for a range of constants and how many songs a match has, then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round (the semifinals and the final start at 5 songs). A round may also have a time, before which its matches don't open. A player hosts one tournament at a time, and may play in it. One that never started is canceled after 30 days without a change, unless a round has a time still to come."
+       "text": "Create asks for a range of constants, how many songs a match has and whether they're picked and banned or random ("
+      },
+      {
+       "link": "https://docs.phigros.tools/rooms",
+       "text": "Rooms"
+      },
+      {
+       "text": "), then shows the settings: the name, the most players (4 to 128), how the bracket is drawn (by RKS, or at random), how long a match waits for a missing player (5 to 30 minutes), whether the losers of the semifinals play for the third place, and the range and songs of each round, random or not (the semifinals and the final start at 5 songs). A round may also have a time, before which its matches don't open. A player hosts one tournament at a time, and may play in it. One that never started is canceled after 30 days without a change, unless a round has a time still to come."
       }
      ]
     },
@@ -8449,6 +8496,13 @@
         {
          "code": true,
          "text": "songs"
+        },
+        {
+         "text": ", whether these are "
+        },
+        {
+         "code": true,
+         "text": "random"
         },
         {
          "text": " and the time they open "
@@ -33864,7 +33918,7 @@
      "spans": [
       {
        "code": true,
-       "text": "phigrospp.play(id, difficulty, mods?, seed?)"
+       "text": "phigrospp.play(id, difficulty, mods?, seed?, mirror?)"
       }
      ]
     },
@@ -33879,7 +33933,14 @@
        "text": "phigrospp.play(id, difficulty, phigrospp.modifiers.pick())"
       },
       {
-       "text": " plays with the player's picks."
+       "text": " plays with the player's picks. "
+      },
+      {
+       "code": true,
+       "text": "mirror"
+      },
+      {
+       "text": " says whether the chart is mirrored, as the song list's Mirror is when left out."
       }
      ]
     },
@@ -33960,6 +34021,21 @@
         {
          "code": true,
          "text": "integer"
+        }
+       ],
+       []
+      ],
+      [
+       [
+        {
+         "code": true,
+         "text": "mirror?"
+        }
+       ],
+       [
+        {
+         "code": true,
+         "text": "boolean"
         }
        ],
        []

@@ -313,6 +313,7 @@ export const vi = {
     waitingPlay: "Đang chờ lượt chơi của họ",
     duel: {
       name: "1v1 pick và ban",
+      randomName: "1v1 bài ngẫu nhiên",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -340,7 +341,7 @@ export const vi = {
     },
   },
   tournaments: {
-    description: "Giải đấu 1v1 pick và ban chơi trong Phigros++, với nhánh đấu và mọi kết quả.",
+    description: "Giải đấu 1v1 chơi trong Phigros++, với nhánh đấu và mọi kết quả.",
     title: "Giải đấu",
     replays: "Xem replay",
     hosted: (name: string) => `Tổ chức bởi ${name}`,

@@ -312,6 +312,7 @@ export const ko = {
     waitingPlay: "플레이를 기다리는 중",
     duel: {
       name: "1v1 픽과 밴",
+      randomName: "1v1 랜덤 곡",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -339,7 +340,7 @@ export const ko = {
     },
   },
   tournaments: {
-    description: "Phigros++에서 열리는 1v1 픽과 밴 토너먼트의 대진표와 모든 결과입니다.",
+    description: "Phigros++에서 열리는 1v1 토너먼트의 대진표와 모든 결과입니다.",
     title: "토너먼트",
     replays: "리플레이 보기",
     hosted: (name: string) => `주최: ${name}`,

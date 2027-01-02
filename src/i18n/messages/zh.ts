@@ -306,6 +306,7 @@ export const zh = {
     waitingPlay: "正在等待其游玩",
     duel: {
       name: "1v1 选谱与禁谱",
+      randomName: "1v1 随机选曲",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -333,7 +334,7 @@ export const zh = {
     },
   },
   tournaments: {
-    description: "在 Phigros++ 中进行的 1v1 选谱与禁谱锦标赛，包含对阵表和全部结果。",
+    description: "在 Phigros++ 中进行的 1v1 锦标赛，包含对阵表和全部结果。",
     title: "锦标赛",
     replays: "查看回放",
     hosted: (name: string) => `主办：${name}`,

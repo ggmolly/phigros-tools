@@ -317,6 +317,7 @@ export const ms = {
     waitingPlay: "Menunggu permainannya",
     duel: {
       name: "1v1 pick dan ban",
+      randomName: "1v1 lagu rawak",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -344,7 +345,7 @@ export const ms = {
     },
   },
   tournaments: {
-    description: "Kejohanan 1v1 pick dan ban dalam Phigros++, dengan carta dan semua keputusannya.",
+    description: "Kejohanan 1v1 dalam Phigros++, dengan carta dan semua keputusannya.",
     title: "Kejohanan",
     replays: "Lihat replay",
     hosted: (name: string) => `Dianjurkan oleh ${name}`,

@@ -182,7 +182,7 @@ function Versus({
   return (
     <Dialog modal closedby="any" className="w-4xl px-4 py-6 sm:px-7" onClose={onClose}>
       <DialogHead>
-        <DialogTitle>{winner ? d.wins(names.get(winner)!.name) : d.name}</DialogTitle>
+        <DialogTitle>{winner ? d.wins(names.get(winner)!.name) : d.tag}</DialogTitle>
         <DialogClose aria-label={t.ppp.close} />
       </DialogHead>
       <DialogText>

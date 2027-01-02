@@ -310,6 +310,7 @@ export const en = {
     waitingPlay: "Waiting for their play to reach the site",
     duel: {
       name: "1v1 picks and bans",
+      randomName: "1v1 random songs",
       tag: "1v1",
       pick: "Pick",
       ban: "Ban",
@@ -338,8 +339,7 @@ export const en = {
     },
   },
   tournaments: {
-    description:
-      "A 1v1 picks and bans tournament played in Phigros++, with its bracket and every result.",
+    description: "A 1v1 tournament played in Phigros++, with its bracket and every result.",
     title: "Tournaments",
     replays: "See the replays",
     hosted: (name: string) => `Hosted by ${name}`,
