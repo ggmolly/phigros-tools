@@ -20,7 +20,6 @@ import {
   Frame,
   fogOf,
   Para,
-  type Picture,
   RankGlyph,
   Ribbon,
   row,
@@ -128,7 +127,7 @@ function InfoCard({
   player: PlayerName;
   ranking: RankingResult;
   songs: Pick<SongRecord, "fc" | "levels">[];
-  backdrop: Picture;
+  backdrop: string;
   banned: boolean;
 }) {
   const counts = countLevels(songs);

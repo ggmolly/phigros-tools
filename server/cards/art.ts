@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { readdir, rename, stat, unlink, utimes } from "node:fs/promises";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { Fragment } from "react";
-import sharp from "sharp";
+import type { Sharp } from "sharp";
 import { CARDS } from "../../src/plays";
 import { DAY, HOUR } from "../cache";
 import { log } from "../log";
@@ -22,28 +22,45 @@ interface Node {
 }
 type Props = Record<string, unknown> & { style?: CSSProperties; children?: ReactNode };
 
-// an image is given by the name of its file, touched each time so those no card shows any more are told apart
-async function imageFile(image: Uint8Array) {
-  const name = Bun.hash(image).toString(36);
-  const file = `${IMAGES}/${name}`;
+// images are made in 8 lanes: an open AVIF takes 14 MB, a card may show 30
+const lanes = new Array<Promise<unknown>>(8).fill(Promise.resolve());
+let lane = 0;
+const making = new Map<string, Promise<void>>();
+
+/**
+ * the name of the file art reads an image from, which `make` gives the first time. `from` says all of what it's made
+ * from: it's made again when that changes, or once no card showed it for a day
+ */
+export async function imageFile(from: string, make: () => Sharp | Promise<Sharp>) {
+  const name = Bun.hash(from).toString(36);
   const now = new Date();
-  await utimes(file, now, now).catch(() => writeImage(image, file));
+  await utimes(`${IMAGES}/${name}`, now, now).catch(
+    () => making.get(name) ?? makeImage(name, make),
+  );
   return name;
 }
 
+function makeImage(name: string, make: () => Sharp | Promise<Sharp>) {
+  const at = lane++ % lanes.length;
+  const made = lanes[at]!.then(async () => writeImage(name, await make())).finally(() =>
+    making.delete(name),
+  );
+  making.set(name, made);
+  // one that fails doesn't stop those after it
+  lanes[at] = made.catch(() => undefined);
+  return made;
+}
+
 // its width and height then its pixels, premultiplied as art mixes them
-async function writeImage(image: Uint8Array, file: string) {
-  const { data, info } = await sharp(image)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
+async function writeImage(name: string, image: Sharp) {
+  const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
   for (let i = 0; i < data.length; i += 4) {
     const alpha = data[i + 3]!;
     if (alpha < 255) for (let k = i; k < i + 3; k++) data[k] = Math.round((data[k]! * alpha) / 255);
   }
-  const part = `${file}.${crypto.randomUUID()}`;
+  const part = `${IMAGES}/${name}.${crypto.randomUUID()}`;
   await Bun.write(part, [new Uint32Array([info.width, info.height]), new Uint8Array(data)]);
-  await rename(part, file);
+  await rename(part, `${IMAGES}/${name}`);
 }
 
 async function forgetImages() {
@@ -96,9 +113,9 @@ async function iconOf({ viewBox, children, fill, stroke, strokeWidth, strokeLine
 async function treeOf(part: ReactElement<Props> | string): Promise<Node> {
   if (typeof part === "string") return { text: part };
   const { type, props } = part;
-  const { width, height, src } = props as { width?: number; height?: number; src?: Uint8Array };
+  const { width, height, src } = props as { width?: number; height?: number; src?: string };
   const style = { width, height, ...props.style };
-  if (type === "img") return { style, image: await imageFile(src!) };
+  if (type === "img") return { style, image: src };
   if (type === "svg") return { style, icon: await iconOf(props) };
   if (type !== "div" && type !== "span") throw new Error(`art doesn't draw <${type}>`);
   const inside = await flat(props.children);

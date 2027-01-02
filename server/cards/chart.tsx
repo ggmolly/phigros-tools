@@ -31,7 +31,6 @@ import {
   FAINT,
   Frame,
   Icon,
-  Img,
   Name,
   PANEL,
   Panel,
@@ -227,7 +226,7 @@ async function PlaysCard({ plays }: { plays: Play[] }) {
               >
                 {place + 1}
               </span>
-              {avatars[place] && <Img src={avatars[place]} width={size} height={size} />}
+              {avatars[place] && <img alt="" src={avatars[place]} width={size} height={size} />}
               <Name player={play.player} size={20} small={14} style={{ maxWidth: 176 }} />
               <div style={{ ...baseline, gap: 10, fontSize: 26 }}>
                 <span style={{ fontWeight: 300 }}>{score7(play.score)}</span>

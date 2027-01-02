@@ -1,9 +1,9 @@
 // art.ts calls the cards' components as plain functions outside React, so the React Compiler must not add hooks
 "use no memo";
 
-import { mkdirSync } from "node:fs";
+import { stat } from "node:fs/promises";
 import { RedisClient } from "bun";
-import sharp, { type Sharp } from "sharp";
+import sharp from "sharp";
 import { canonicalSongId } from "../../src/catalog";
 import { avatarUrl, challengeRank, rankOf } from "../../src/components/primitives";
 import { game } from "../../src/game";
@@ -11,11 +11,11 @@ import { LEVEL_COLORS } from "../../src/modules";
 import { DEFAULT_PALETTE, FOG_LAYOUT } from "../../src/palettes";
 import { CARDS, type PlayerName, tagNumber } from "../../src/plays";
 import { SITE } from "../../src/site";
-import { cached, DAY } from "../cache";
+import { DAY } from "../cache";
 import { siteFile } from "../files";
 import { WORDS } from "../interactions/words";
 import { build, log } from "../log";
-import { render } from "./art";
+import { imageFile, render } from "./art";
 
 export const { width: RW, height: RH } = CARDS.replay;
 export const TAN = 0.25; // same slope as --skew in style.css
@@ -159,49 +159,29 @@ const BOKEH = [
   [0.62, 0.95, 22],
 ] as const;
 
-// an image file's bytes, which art.ts hands over as they are
-export type Picture = Uint8Array;
-
-export const Img = ({
-  src,
-  ...props
-}: Omit<React.ComponentProps<"img">, "src" | "alt"> & { src: Picture }) => (
-  <img {...props} src={src as unknown as string} alt="" />
-);
-
-const FOGS = "./data/fogs";
-mkdirSync(FOGS, { recursive: true });
-
-// kept on disk, one per palette and size
-export const fogOf = cached(
-  async (palette: string[], width: number, height: number) => {
-    const file = Bun.file(`${FOGS}/${Bun.hash(JSON.stringify([palette, width, height]))}.png`);
-    if (await file.exists()) return file.bytes();
-    const png = await render(
-      <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
-        {BOKEH.map(([x, y, r]) => (
-          <div
-            key={`${x}-${y}`}
-            style={{
-              position: "absolute",
-              left: x * width - r,
-              top: y * height - r,
-              width: r * 2,
-              height: r * 2,
-              borderRadius: r,
-              background: "rgba(255,255,255,.22)",
-              boxShadow: "0 0 30px rgba(255,255,255,.35)",
-            }}
-          />
-        ))}
-      </div>,
-      { width, height },
-    );
-    await Bun.write(file, png);
-    return png;
-  },
-  { always: true, ttl: 0, max: 512 },
-);
+// kept as the other images are, one per palette and size
+export function fogOf(palette: string[], width: number, height: number) {
+  const card = (
+    <div style={{ display: "flex", position: "relative", width, height, ...fog(palette) }}>
+      {BOKEH.map(([x, y, r]) => (
+        <div
+          key={`${x}-${y}`}
+          style={{
+            position: "absolute",
+            left: x * width - r,
+            top: y * height - r,
+            width: r * 2,
+            height: r * 2,
+            borderRadius: r,
+            background: "rgba(255,255,255,.22)",
+            boxShadow: "0 0 30px rgba(255,255,255,.35)",
+          }}
+        />
+      ))}
+    </div>
+  );
+  return imageFile(JSON.stringify(card), async () => sharp(await render(card, { width, height })));
+}
 
 export const defaultFog = () => fogOf(DEFAULT_PALETTE, RW, RH);
 
@@ -282,7 +262,7 @@ export function Frame({
   children,
 }: {
   date: Date;
-  backdrop?: Picture;
+  backdrop?: string;
   width?: number;
   height?: number;
   children: React.ReactNode;
@@ -303,7 +283,8 @@ export function Frame({
       {backdrop &&
         // a tall card repeats the backdrop at its own size, every other copy mirrored so they join
         Array.from({ length: Math.ceil(height / backdropHeight(width)) }, (_, i) => (
-          <Img
+          <img
+            alt=""
             // biome-ignore lint/suspicious/noArrayIndexKey: the copies never move
             key={i}
             src={backdrop}
@@ -346,7 +327,8 @@ export async function Slanted({
   const image = src && (await picture(src, edit));
   if (!image) return <div style={{ width, flexShrink: 0, ...style }} />;
   return (
-    <Img
+    <img
+      alt=""
       src={image}
       width={width}
       height={height}
@@ -371,7 +353,8 @@ export async function Ribbon({
   return (
     <Para fill="#000" style={{ width, height: RIBBON }}>
       {avatar && (
-        <Img
+        <img
+          alt=""
           src={avatar}
           width={132 + 2 * slant}
           height={RIBBON}
@@ -585,29 +568,30 @@ export const POSTER_H = 270;
 export const THUMB_W = 256;
 export const THUMB_H = 144;
 
-// how the cards cut each picture
+// how the cards cut each picture, filling the size and cropping what's past it
 const EDITS = {
-  avatar: (image: Sharp) => image,
-  podium: (image: Sharp) => image.resize(152, 152),
-  backdrop: (image: Sharp) => image.resize(RW, RH).blur(24).modulate({ brightness: 0.45 }),
-  cover: (image: Sharp) => image.resize(COVER_W * 2),
-  beside: (image: Sharp) => image.resize(POSTER_W * 2, POSTER_H * 2, { fit: "cover" }),
-  behind: (image: Sharp) =>
-    image.resize(RW, RH, { fit: "cover" }).blur(28).modulate({ brightness: 0.4 }),
-  thumb: (image: Sharp) => image.resize(THUMB_W * 2, THUMB_H * 2, { fit: "cover" }),
-  tile: (image: Sharp) => image.resize(384, 216, { fit: "cover" }),
+  avatar: {},
+  podium: { width: 152, height: 152 },
+  backdrop: { width: RW, height: RH, blur: 24, brightness: 0.45 },
+  cover: { width: COVER_W * 2 },
+  beside: { width: POSTER_W * 2, height: POSTER_H * 2 },
+  behind: { width: RW, height: RH, blur: 28, brightness: 0.4 },
+  thumb: { width: THUMB_W * 2, height: THUMB_H * 2 },
+  tile: { width: 384, height: 216 },
 };
 export type Edit = keyof typeof EDITS;
 
-export const picture = cached(
-  async (url: string, edit: Edit): Promise<Picture | undefined> => {
-    const file = siteFile(url);
-    if (!file) return undefined;
-    return EDITS[edit](sharp(file)).png().toBuffer();
-  },
-  // every song's tile fits, a missing file counts as a byte
-  { always: true, ttl: 0, max: 2048, bytes: 128 << 20, size: (image) => image?.length ?? 1 },
-);
+/** one of the site's images as `<img>` takes it, undefined when it isn't there */
+export async function picture(url: string, edit: Edit) {
+  const file = siteFile(url);
+  if (!file) return undefined;
+  const { mtimeMs, size } = await stat(file);
+  const how: { width?: number; height?: number; blur?: number; brightness?: number } = EDITS[edit];
+  return imageFile(JSON.stringify([file, mtimeMs, size, how]), () => {
+    const image = sharp(file).resize(how.width, how.height);
+    return how.blur ? image.blur(how.blur).modulate({ brightness: how.brightness }) : image;
+  });
+}
 
 // the finished cards, in a Dragonfly of their own which drops the least asked ones when it's full: another release or
 // game draws them again. a command fails at once while it's away instead of waiting for it

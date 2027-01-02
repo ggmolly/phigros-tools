@@ -21,7 +21,6 @@ import {
   Icon,
   PANEL,
   Para,
-  type Picture,
   POSTER_H,
   POSTER_W,
   RH,
@@ -98,7 +97,7 @@ const THUMB_STEP = THUMB_H + 18;
 
 const posterOf = (mod: Mod) => mod.poster && `/catalog/${mod.poster}`;
 
-function ModsCard({ mods, backdrop }: { mods: Mod[]; backdrop: Picture }) {
+function ModsCard({ mods, backdrop }: { mods: Mod[]; backdrop: string }) {
   const shown = mods.slice(0, SHOWN);
   return (
     <Frame date={new Date()} backdrop={backdrop}>
@@ -190,7 +189,7 @@ const modsCard = drawn("modsCard", async (mods: Mod[], _day: string) =>
 );
 
 // an idea of the roadmap: its title, who posted it, what it says, then where it stands on slabs like the page's
-function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: Picture }) {
+function IdeaCard({ idea, backdrop }: { idea: Idea; backdrop: string }) {
   const [fill, ink] = stageInk(idea.kind, idea.stage);
   const said = en.roadmap;
   return (

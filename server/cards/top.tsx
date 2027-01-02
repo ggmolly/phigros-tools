@@ -10,7 +10,6 @@ import {
   drawn,
   ellipsis,
   FAINT,
-  Img,
   Level,
   PANEL,
   Panel,
@@ -241,7 +240,7 @@ async function Podium({ play, place }: { play: TopPlay; place: number }) {
     <Panel style={{ width: 360, height: 330, flexShrink: 0 }}>
       <div style={{ height: 4, background: PODIUM[place - 1] }} />
       {cover ? (
-        <Img src={cover} width={360} height={176} style={{ objectFit: "cover" }} />
+        <img alt="" src={cover} width={360} height={176} style={{ objectFit: "cover" }} />
       ) : (
         <div style={{ height: 176 }} />
       )}
