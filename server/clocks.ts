@@ -54,6 +54,13 @@ export function behind(frames: ReplayFrame[], rate: number, hits: Result["hits"]
   return late;
 }
 
+// a stream's parts are marked still each on its own: one cut from the resume it follows misses the rest of its 3, 2, 1
+export function stillAcross(frames: ReplayFrame[]) {
+  for (let i = 1; i < frames.length; i++)
+    if (frames[i - 1]!.still && frames[i]!.t === frames[i - 1]!.t) frames[i]!.still = true;
+  return frames;
+}
+
 // the audio's clock (within 0.6% on every device seen, a speedhack never slows it) and the unscaled delta times over
 // the system's clock while the song played, NaN when that one stood still
 const LONG = 500_000; // a pause or the app in the background may stop the audio's

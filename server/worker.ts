@@ -67,7 +67,7 @@ function replayOn(chart: string, data: Uint8Array) {
   const { clocks } = decodeReplay(data, true);
   const phc = readFileSync(chart);
   const { header, frames, result } = judge(phc, data, true);
-  return compare(phc, header, frames, result, undefined, clocks);
+  return compare(phc, header, frames, result, clocks);
 }
 
 // a verified play hitting its notes as another verified one of the same chart did is that one signed again (anyone

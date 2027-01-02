@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { gameSongId } from "../src/catalog";
 import {
   createJudge,
+  decodeReplay,
   Mod,
   type ReplayClocks,
   type ReplayFrame,
@@ -12,7 +13,17 @@ import {
   timingAccuracy,
 } from "../src/coo";
 import { offsetBins, touchGrid } from "../src/touches";
-import { BEHIND, behind, drift, hooked, PACE, pace, pausesOf, rebuilt } from "./clocks";
+import {
+  BEHIND,
+  behind,
+  drift,
+  hooked,
+  PACE,
+  pace,
+  pausesOf,
+  rebuilt,
+  stillAcross,
+} from "./clocks";
 import { chartOf, GAME_DIR, notesOf } from "./game";
 import type { MatchPlayed } from "./queue";
 import type { Judgement } from "./schema";
@@ -53,13 +64,12 @@ const accuracyOf = (result: Result) => {
   return notes ? Math.fround(((result.perfect + 0.65 * result.good) / notes) * 100) : 100;
 };
 
-// what gives a play away whatever its result, nothing for a fair one. a room's play comes without clocks, and its
-// chunks lose the countdown of a pause they cut, which would count as a slowed song
+// what gives a play away whatever its result, nothing for a fair one
 function flawOf(
   { mods, width, height }: ReplayHeader,
   frames: ReplayFrame[],
   { good, bad, miss, hits }: Result,
-  clocks?: ReplayClocks[],
+  clocks: ReplayClocks[],
 ) {
   // Sudden Death and Perfect end at their first bad or good, so no real replay has one
   if ((mods & Mod.SD && bad + miss) || (mods & Mod.PF && good + bad + miss))
@@ -70,7 +80,6 @@ function flawOf(
   // a Nightcore score isn't for a slower song, nor any score for a song slowed down
   const speed = pace(frames) / rateOf(mods);
   if (!(Math.abs(speed - 1) <= PACE)) return `at ${speed.toFixed(3)}× its speed`;
-  if (!clocks) return;
   const late = behind(frames, rateOf(mods), hits);
   if (!(late <= BEHIND)) return `slowed by ${late.toFixed(1)} s in places`;
   if (clocks.some(({ scale }) => scale !== 1)) return "with Unity’s time scale changed";
@@ -86,8 +95,8 @@ export function compare(
   header: ReplayHeader,
   frames: ReplayFrame[],
   judged: Result,
+  clocks: ReplayClocks[],
   fields: readonly Field[] = RESULT,
-  clocks?: ReplayClocks[],
 ): Compared {
   // a play of chapter 9's story may end with its score frozen, never above the one it would have had
   const score = header.score === judged.frozen ? judged.frozen : judged.score;
@@ -102,7 +111,7 @@ export function compare(
       recorded,
       replayed: replayed as Record<Field, number>,
       broken,
-      ...(clocks && pausesOf(frames, clocks)),
+      ...pausesOf(frames, clocks),
     },
     timing: timingAccuracy(judged.hits, header.mods),
     touches: bytesOf(touchGrid(header, frames)),
@@ -133,8 +142,11 @@ export function judgeMatch({
   // it came chunk by chunk as it was played, fed the same way
   const live = createJudge(phc, header);
   try {
-    const frames = parts.flatMap((part) => live.feed(part));
-    const judged = compare(phc, header, frames, live.result, MATCHED);
+    for (const part of parts) live.feed(part);
+    const played = parts.map((part) => decodeReplay(part));
+    const frames = stillAcross(played.flatMap((part) => part.frames));
+    const clocks = played.flatMap((part) => part.clocks);
+    const judged = compare(phc, header, frames, live.result, clocks, MATCHED);
     const whole = notesIn(live.result) === notesOf(chart);
     return { game, judged, broken: judged.result.broken ?? (whole ? undefined : "left early") };
   } finally {
