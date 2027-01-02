@@ -3,6 +3,7 @@ import { Autocomplete, AutocompleteNote, AutocompleteOption } from "judgeline";
 import { useEffect, useRef, useState } from "react";
 import type { Docs } from "../docs";
 import type { Span } from "../mods";
+import { DOCS_NAME } from "../seo";
 import { ToTab } from "./links";
 import { Section } from "./primitives";
 import { ReleaseContents } from "./releases";
@@ -70,7 +71,7 @@ export function DocsNav({ path, sections }: { path: string; sections: Span[][] }
     <Section>
       <nav aria-label="Docs" className="grid grid-cols-[minmax(0,1fr)] gap-4">
         <Link to="/docs" className="text-2xl hover:text-glow">
-          Phigros++ docs
+          {DOCS_NAME}
         </Link>
         <DocsSearch />
         {docs.groups.map((group) => (

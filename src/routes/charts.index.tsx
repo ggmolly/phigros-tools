@@ -23,16 +23,7 @@ import { ToMore } from "../components/links";
 import { DifficultyFilter, Section } from "../components/primitives";
 import { SongGallery, SongTable, ViewToggle } from "../components/song-table";
 import { useFormat, useT } from "../i18n";
-import {
-  breadcrumbs,
-  chartsImage,
-  headT,
-  jsonLd,
-  localeUrl,
-  pageLinks,
-  pageMeta,
-  SITE_NAME,
-} from "../seo";
+import { breadcrumbs, headT, jsonLd, localeUrl, pageLinks, pageMeta, SITE_NAME } from "../seo";
 
 export const Route = createFileRoute("/charts/")({
   // filters live in the URL so song pages and artist names can link to a filtered list
@@ -75,7 +66,6 @@ export const Route = createFileRoute("/charts/")({
         ),
         path: "/charts",
         locale,
-        image: chartsImage(locale),
       }),
       links: pageLinks("/charts", locale),
       scripts: [

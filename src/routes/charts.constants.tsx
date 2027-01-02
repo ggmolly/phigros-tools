@@ -19,7 +19,6 @@ import { useFormat, useT } from "../i18n";
 import { LEVELS } from "../modules";
 import {
   breadcrumbs,
-  chartsImage,
   englishOnlyMeta,
   headT,
   jsonLd,
@@ -56,7 +55,6 @@ export const Route = createFileRoute("/charts/constants")({
           description,
           path: PATH,
           locale,
-          image: chartsImage(locale),
         }),
         ...englishOnlyMeta(locale),
       ],

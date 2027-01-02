@@ -30,7 +30,7 @@ export const Route = createFileRoute("/mods/$owner/$name")({
     const { mod } = loaderData;
     return pageHead({
       title: mod.name,
-      description: mod.description,
+      description: [mod.description, mod.author, mod.version].join(" · "),
       path: `/mods/${mod.repo}`,
       locale,
       image: modImage(mod),

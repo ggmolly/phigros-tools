@@ -25,16 +25,16 @@ export const fr = {
     none: "Rien ne porte ce nom.",
   },
   gameLink: {
-    title: "Ouvrir sur votre téléphone",
-    scan: "Phigros++ tourne sur votre téléphone ou votre tablette. Scannez ce code avec pour y ouvrir cette page, puis utilisez le même bouton.",
+    title: "Ouvrir sur ton téléphone",
+    scan: "Phigros++ tourne sur ton téléphone ou ta tablette. Scanne ce code avec pour y ouvrir cette page, puis utilise le même bouton.",
     here: "Ouvrir ici",
   },
   notFound: {
     title: "Page introuvable",
     body: "Il n'y a rien à cette adresse.",
-    openSave: "Ouvrez votre save",
+    openSave: "Ouvre ta save",
     or: "ou",
-    browseCharts: "parcourez la liste des charts",
+    browseCharts: "parcours la liste des charts",
   },
   crashed: {
     title: "Une erreur est survenue",
@@ -55,12 +55,12 @@ export const fr = {
         text: "Tout le salon joue le même chart en même temps, avec les scores des autres à l’écran pendant la chanson. Un salon sans mot de passe se suit en direct sur phigros.tools.",
       },
       "friends-and-queues": {
-        title: "Regarder vos amis jouer en direct",
-        text: "Vos amis apparaissent dans le jeu avec le chart qu’ils jouent, et un appui montre leur partie pendant qu’elle se joue. Un ami peut aussi vous inviter dans son salon.",
+        title: "Regarder tes amis jouer en direct",
+        text: "Tes amis apparaissent dans le jeu avec le chart qu’ils jouent, et un appui montre leur partie pendant qu’elle se joue. Un ami peut aussi t’inviter dans son salon.",
       },
       "chart-editor": {
-        title: "Créer vos propres charts",
-        text: "Chartez votre propre chanson dans l’éditeur du jeu, ou associez-le à l’éditeur de phigros.tools pour voir chaque modification sur les deux écrans à mesure qu’elle est faite.",
+        title: "Créer tes propres charts",
+        text: "Charte ta propre chanson dans l’éditeur du jeu, ou associe-le à l’éditeur de phigros.tools pour voir chaque modification sur les deux écrans à mesure qu’elle est faite.",
       },
       phizone: {
         title: "Jouer les charts de la communauté",
@@ -68,11 +68,11 @@ export const fr = {
       },
       "replays-and-leaderboard": {
         title: "Revoir n’importe quelle partie",
-        text: "Chaque partie est enregistrée et peut être revue, les vôtres comme les 50 meilleures de chaque chart sur phigros.tools, où chaque replay est rejoué pour vérifier son score.",
+        text: "Chaque partie est enregistrée et peut être revue, les tiennes comme les 50 meilleures de chaque chart sur phigros.tools, où chaque replay est rejoué pour vérifier son score.",
       },
       modifiers: {
         title: "Jouer n’importe quel chart avec des modificateurs",
-        text: "Neuf modificateurs rendent un chart plus facile, plus dur, plus rapide ou plus sombre, et votre meilleur score avec chaque combinaison a son propre classement sur phigros.tools.",
+        text: "Neuf modificateurs rendent un chart plus facile, plus dur, plus rapide ou plus sombre, et ton meilleur score avec chaque combinaison a son propre classement sur phigros.tools.",
       },
       mods: {
         title: "Installer des mods depuis les réglages",
@@ -80,24 +80,25 @@ export const fr = {
       },
       ios: {
         title: "Phigros++ sur iPhone et iPad",
-        text: "Votre navigateur transforme votre copie du jeu en Phigros++ sur votre appareil, sans rien envoyer.",
+        text: "Ton navigateur transforme ta copie du jeu en Phigros++ sur ton appareil, sans rien envoyer.",
       },
     },
   },
   seo: {
     siteTitle: "Mods Phigros++, multijoueur, classement et constantes des charts",
     siteDescription:
-      "Phigros++ ajoute à Phigros des replays, des salons multijoueur, un HUD et des mods Lua, et garde votre save sur phigros.tools. Avec le classement RKS, la constante de difficulté de chaque chart et un analyseur de save.",
+      "Phigros++ ajoute à Phigros des replays, des salons multijoueur, un HUD et des mods Lua, et garde ta save sur phigros.tools. Avec le classement RKS, la constante de difficulté de chaque chart et un analyseur de save.",
     siteImageAlt:
       "Phigros Tools : mods Phigros++, salons multijoueur, classement RKS et constante de chaque chart",
-    chartsImageAlt: "Phigros Tools : la constante de difficulté de chaque chart",
+    devicesDescription:
+      "Les appareils et navigateurs connectés à ton profil phigros.tools, à ajouter, renommer ou retirer.",
     chartsTitle: "Liste des charts et difficultés",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Tous les charts de Phigros et leur constante de difficulté : ${charts} charts EZ, HD, IN et AT issus de ${songs} chansons réparties sur ${chapters} chapitres, avec charters et illustrateurs (version du jeu ${version}).`,
     songList: "Chansons de Phigros",
     recordsTitle: "Scores des charts",
     recordsDescription:
-      "Tous les charts que vous avez joués dans Phigros, avec recherche et tri, y compris selon ce qu'un All Perfect ferait gagner à votre ranking score.",
+      "Tous les charts que tu as joués dans Phigros, avec recherche et tri, y compris selon ce qu'un All Perfect ferait gagner à ton ranking score.",
     songIntro: (title: string, artist: string, chapter: string) =>
       `${title} est une chanson de Phigros par ${artist}, issue de ${chapter}.`,
     oneChart: (list: string, charters: string) => `Elle a un seul chart : ${list}${charters}.`,
@@ -115,13 +116,13 @@ export const fr = {
     playTitle: (title: string, level: string) => `Aperçu du chart ${level} de ${title}`,
     playAt: (time: string) => ` à ${time}`,
     playDescription: (level: string, title: string, artist: string, at: string) =>
-      `Regardez le chart ${level} de ${title} par ${artist} se dérouler${at}.`,
+      `Regarde le chart ${level} de ${title} par ${artist} se dérouler${at}.`,
     playStats: (notes: string, bpm: string) => `${notes} notes à ${bpm} BPM.`,
     playFallbackTitle: "Aperçu de chart",
-    playFallbackDescription: "Regardez un chart de Phigros se dérouler.",
+    playFallbackDescription: "Regarde un chart de Phigros se dérouler.",
     editorTitle: "Éditeur de charts",
     editorDescription:
-      "Créez des charts Phigros dans votre navigateur à partir de votre propre morceau : placez les notes sur le temps, regardez-les jouer comme le jeu les dessine et exportez un fichier .phc que Phigros++ sait jouer.",
+      "Crée des charts Phigros dans ton navigateur à partir de ton propre morceau : place les notes sur le temps, regarde-les jouer comme le jeu les dessine et exporte un fichier .phc que Phigros++ sait jouer.",
   },
   footer: {
     docs: "Docs des mods",
@@ -153,8 +154,8 @@ export const fr = {
   constants: {
     title: "Constantes des charts Phigros",
     description: (charts: string, hardest: string) =>
-      `La constante de difficulté exacte des ${charts} charts de Phigros, de la plus dure à la plus facile, avec les notes, la densité et la durée de chacune. La plus dure est ${hardest}.`,
-    intro: `La constante d'une chart est sa difficulté exacte, plus fine que le niveau affiché par le jeu. C'est aussi le ranking score (RKS) maximal qu'elle peut rapporter, atteint à 100 % de précision.`,
+      `La constante de difficulté exacte des ${charts} charts de Phigros, du plus dur au plus facile, avec les notes, la densité et la durée de chacun. Le plus dur est ${hardest}.`,
+    intro: `La constante d'un chart est sa difficulté exacte, plus fine que le niveau affiché par le jeu. C'est aussi le ranking score (RKS) maximal qu'il peut rapporter, atteint à 100 % de précision.`,
     count: (n: string) => `${n} charts`,
     chart: "Chart",
   },
@@ -164,7 +165,7 @@ export const fr = {
     intro: (chapter: string, songs: number, charts: number) =>
       `${chapter} est un chapitre de Phigros de ${songs} morceaux et ${charts} charts.`,
     hardest: (chart: string, constant: string, notes?: number) =>
-      `Sa chart la plus dure est ${chart}, à ${constant}${notes ? `, avec ${notes} notes` : ""}.`,
+      `Son chart le plus dur est ${chart}, à ${constant}${notes ? `, avec ${notes} notes` : ""}.`,
     densest: (chart: string, peak: number) =>
       `Le passage le plus dense se trouve dans ${chart}, à ${peak} notes par seconde.`,
     length: (time: string) => `Ses morceaux durent ${time} au total.`,
@@ -173,33 +174,33 @@ export const fr = {
   rks: {
     title: "Comment fonctionne le RKS",
     description:
-      "Comment Phigros calcule votre ranking score (RKS) : ce que rapporte chaque chart selon la précision, les 27 meilleures charts et les 3 Phi dont il fait la moyenne, et ce qui le fait monter.",
+      "Comment Phigros calcule ton ranking score (RKS) : ce que rapporte chaque chart selon la précision, les 27 meilleurs charts et les 3 Phi dont il fait la moyenne, et ce qui le fait monter.",
     intro:
-      "Le RKS, le ranking score affiché à côté de votre nom dans Phigros, est une moyenne sur 30 charts : vos 27 meilleures charts selon le RKS qu'elles rapportent, et vos 3 meilleures charts jouées à 100 % de précision (Phi), qui peuvent être les mêmes.",
+      "Le RKS, le ranking score affiché à côté de ton nom dans Phigros, est une moyenne sur 30 charts : tes 27 meilleurs charts selon le RKS qu'ils rapportent, et tes 3 meilleurs charts joués à 100 % de précision (Phi), qui peuvent être les mêmes.",
     legacy:
-      "Avant Phigros 3.11.0, il faisait la moyenne de vos 19 meilleures charts et de votre meilleure Phi.",
-    chartHeading: "Ce que rapporte une chart",
+      "Avant Phigros 3.11.0, il faisait la moyenne de tes 19 meilleurs charts et de ton meilleur Phi.",
+    chartHeading: "Ce que rapporte un chart",
     chartText:
-      "Une chart rapporte sa constante × ((précision − 55) / 45)², et rien en dessous de 70 %. À 100 %, elle rapporte exactement sa constante, le maximum possible.",
+      "Un chart rapporte sa constante × ((précision − 55) / 45)², et rien en dessous de 70 %. À 100 %, il rapporte exactement sa constante, le maximum possible.",
     accuracy: "Précision",
     share: "Part de la constante",
-    onChart: (constant: string) => `Sur une chart à ${constant}`,
+    onChart: (constant: string) => `Sur un chart à ${constant}`,
     calculator: "Calculateur",
     result: (rks: string) => `Ce play rapporte ${rks} de RKS.`,
     raiseHeading: "Le faire monter",
     raiseText:
-      "Un play fait monter votre RKS quand sa chart rapporte alors plus que votre 27e meilleure, ou quand c'est une Phi sur une chart dont la constante dépasse celle de votre 3e meilleure Phi. Passer une chart de 99 % à 100 % peut faire les deux à la fois.",
+      "Un play fait monter ton RKS quand son chart rapporte alors plus que ton 27e meilleur, ou quand c'est un Phi sur un chart dont la constante dépasse celle de ton 3e meilleur Phi. Passer un chart de 99 % à 100 % peut faire les deux à la fois.",
     yours: (rks: string, cutoff: string) =>
-      `Votre RKS est de ${rks} : une chart doit rapporter plus de ${cutoff}, votre 27e meilleure, pour le faire monter.`,
+      `Ton RKS est de ${rks} : un chart doit rapporter plus de ${cutoff}, ton 27e meilleur, pour le faire monter.`,
   },
   tool: {
     skip: "Aller au contenu",
     moduleFailed: (module: string) =>
-      `${module} n’a pas pu être lu, ses données ne sont donc pas affichées. Réessayez une fois phigros.tools mis à jour.`,
+      `${module} n’a pas pu être lu, ses données ne sont donc pas affichées. Réessaie une fois phigros.tools mis à jour.`,
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} est plus récent que ce que phigros.tools lit (jusqu’à v${known}), certaines de ses données peuvent donc manquer.`,
     noSave:
-      "phigros.tools n’a pas encore votre save, seulement les parties envoyées par votre jeu. Dans Phigros++, ouvrez **Settings → Profile** et activez **Upload my save** : elle est envoyée tout de suite, puis après chaque morceau.",
+      "phigros.tools n’a pas encore ta save, seulement les parties envoyées par ton jeu. Dans Phigros++, ouvre **Settings → Profile** et active **Upload my save** : elle est envoyée tout de suite, puis après chaque morceau.",
   },
   profile: {
     globalRank: "Classement mondial",
@@ -221,7 +222,7 @@ export const fr = {
     asVisitors: "Voir comme un visiteur",
     b30Image: "Image du B30",
     nothingPlayed:
-      "Vos meilleurs charts et vos parties récentes s’afficheront ici dès que vous jouerez avec Phigros++.",
+      "Tes meilleurs charts et tes parties récentes s’afficheront ici dès que tu joueras avec Phigros++.",
     neverPlayed: "Ce joueur n’a encore joué aucun chart.",
   },
   leaderboard: {
@@ -230,12 +231,12 @@ export const fr = {
     fanCharts: "Charts de fans",
     searchFan: "Rechercher un titre, un compositeur ou un charteur",
     noFan:
-      "Aucun chart de fan n'a encore de partie. Jouez-en un depuis le chapitre « Fan charts » de Phigros++ pour être le premier.",
+      "Aucun chart de fan n'a encore de partie. Joues-en un depuis le chapitre « Fan charts » de Phigros++ pour être le premier.",
     fanOn: (site: string) => `Voir sur ${site}`,
     searchPlayers: "Chercher un nom ou nom#0042",
     noPlayers: "Aucun joueur ne porte ce nom",
     noRanked: "Aucun joueur n'est encore classé",
-    noCharts: "Aucun chart n'a encore de partie. Jouez-en un avec Phigros++ pour être le premier.",
+    noCharts: "Aucun chart n'a encore de partie. Joues-en un avec Phigros++ pour être le premier.",
     vanilla: "Vanilla",
     points: "Points",
     worth: "Valeur",
@@ -243,22 +244,24 @@ export const fr = {
     hardest: "Les plus durs",
     description:
       "Les joueurs de Phigros classés par RKS et par points, et les meilleures parties de chaque chart, envoyées par les joueurs qui synchronisent avec Phigros++.",
+    fanDescription:
+      "Les charts de la communauté sur PhiZone et Phira, chacun avec le classement des parties jouées dans Phigros++.",
   },
   favourites: {
     star: "Favori",
-    starred: "Dans vos favoris",
+    starred: "Dans tes favoris",
     filter: "Favoris",
     empty:
-      "Aucun favori pour l'instant. Ajoutez une chanson depuis sa page ici, ou depuis la liste des chansons dans Phigros++.",
+      "Aucun favori pour l'instant. Ajoute une chanson depuis sa page ici, ou depuis la liste des chansons dans Phigros++.",
     show: "Afficher sur mon profil",
     all: "Tous les favoris",
     title: (tag: string) => `Favoris de ${tag}`,
   },
   friends: {
     add: "Ajouter un ami",
-    yours: (tag: string) => `Vos amis vous ajoutent avec ${tag}.`,
-    empty: "Pas encore d’ami. Ajoutez-en un avec son nom et son numéro, ici ou dans Phigros++.",
-    incoming: "Veut être votre ami",
+    yours: (tag: string) => `Tes amis t’ajoutent avec ${tag}.`,
+    empty: "Pas encore d’ami. Ajoutes-en un avec son nom et son numéro, ici ou dans Phigros++.",
+    incoming: "Veut être ton ami",
     outgoing: "Demande envoyée",
     online: "En ligne",
     offline: "Hors ligne",
@@ -267,7 +270,7 @@ export const fr = {
     decline: "Refuser",
     takeBack: "Retirer",
     remove: "Retirer",
-    removeConfirm: (name: string) => `Retirer ${name} de vos amis ?`,
+    removeConfirm: (name: string) => `Retirer ${name} de tes amis ?`,
     addFriend: "Ajouter en ami",
     friend: "Ami",
     challengesTitle: "Défis",
@@ -386,7 +389,7 @@ export const fr = {
     score: "Score",
     acc: "Préc.",
     rank: "Rang",
-    yourRecords: "Vos records",
+    yourRecords: "Tes records",
     preview: "Aperçu",
     hardestAt: (time: string) => `Passage le plus dur à ${time}`,
     playInGame: "Jouer en jeu",
@@ -440,11 +443,11 @@ export const fr = {
     chartConstant: "constante du chart",
     chartLevel: "niveau du chart",
     customRecords:
-      "Phigros++ garde vos records des chansons des chapitres custom dans votre jeu, et ils ne comptent jamais dans le RKS.",
+      "Phigros++ garde tes records des chansons des chapitres custom dans ton jeu, et ils ne comptent jamais dans le RKS.",
     topPlays: "Meilleurs plays",
     fullLeaderboards: "Le meilleur play de chaque chart. Classements complets :",
     recordsCta:
-      "Synchronisez votre save avec Phigros++ pour voir ici votre score, votre précision et votre RKS sur chaque chart, et la place de chaque play parmi vos meilleurs.",
+      "Synchronise ta save avec Phigros++ pour voir ici ton score, ta précision et ton RKS sur chaque chart, et la place de chaque play parmi tes meilleurs.",
     notesLine: (notes: string, nps: string) => `${notes} notes · ${nps} notes/s`,
     mixed: "Types de notes variés",
     heavy: {
@@ -478,7 +481,7 @@ export const fr = {
       avgDensity: "Nombre moyen de notes par seconde sur l'ensemble du chart.",
       peakDensity: "Le plus grand nombre de notes dans une même fenêtre d'une seconde du chart.",
       largestChord:
-        "Le plus grand nombre de notes que le chart vous demande de toucher au même instant.",
+        "Le plus grand nombre de notes que le chart te demande de toucher au même instant.",
       chords: "Nombre de moments où deux notes ou plus tombent à moins de 10 ms d'intervalle.",
       holdTime:
         "Temps total passé à tenir une note, et la part de la durée du chart que cela représente.",
@@ -486,7 +489,7 @@ export const fr = {
       notesPerLine:
         "Nombre moyen de notes par ligne de jugement : faible, la chorégraphie est répartie sur de nombreuses lignes ; élevé, elle se concentre sur quelques-unes.",
       scrollSpeed:
-        "La vitesse à laquelle les notes tombent vers la ligne de jugement, en multiplicateur. Plus elle est élevée, moins vous avez de temps pour réagir.",
+        "La vitesse à laquelle les notes tombent vers la ligne de jugement, en multiplicateur. Plus elle est élevée, moins tu as de temps pour réagir.",
       speedChanges: "Nombre de changements de vitesse de défilement au cours du chart.",
       judgeLines:
         "Les lignes indépendantes, mobiles ou rotatives, auxquelles sont attachées les notes du chart. Plus il y en a, plus la chorégraphie visuelle est riche en général.",
@@ -600,8 +603,8 @@ export const fr = {
     notPlayed: "Pas joué",
     targetAccuracy: "Précision visée",
     projectedAccuracy: "Précision simulée du chart",
-    dragHint: "*Faites glisser pour voir l’effet de ce chart sur votre RKS.",
-    accuracyRange: "Entrez une précision entre 0 et 100 %.",
+    dragHint: "*Fais glisser pour voir l’effet de ce chart sur ton RKS.",
+    accuracyRange: "Saisis une précision entre 0 et 100 %.",
     chartRks: "RKS du chart",
     projectedRks: "RKS simulé",
     change: "Écart",
@@ -614,17 +617,17 @@ export const fr = {
     nextTarget: "Prochain objectif",
     targetRks: "RKS visé",
     targetRksLabel: "RKS global visé",
-    targetRange: "Entrez un RKS visé entre 0 et 20.",
+    targetRange: "Saisis un RKS visé entre 0 et 20.",
     recommended: "Recommandé.",
     typically: (accuracy: string) =>
-      `Vous faites en général environ ${accuracy} % sur ce genre de chart.`,
+      `Tu fais en général environ ${accuracy} % sur ce genre de chart.`,
     playsLike: (title: string, level: string, accuracy: string) =>
       `Se joue comme ${title} ${level} (${accuracy} %).`,
     stretch: "Un peu ambitieux : il faut faire mieux que d’habitude.",
     new: "Nouveau",
-    reached: "Vous avez déjà atteint cet objectif.",
+    reached: "Tu as déjà atteint cet objectif.",
     noImprovement:
-      "Aucun progrès réaliste sur un seul chart n’atteint encore cet objectif. Visez un peu moins haut.",
+      "Aucun progrès réaliste sur un seul chart n’atteint encore cet objectif. Vise un peu moins haut.",
   },
   save: {
     storageUnavailable: (error: string) => `Le stockage du navigateur est indisponible : ${error}`,
@@ -642,74 +645,73 @@ export const fr = {
     entryTooShort: (file: string) => `${file} : entrée chiffrée trop courte`,
     jsonTooLarge: (mb: string) => `Le JSON dépasse la limite d'import de ${mb} Mo`,
     invalidJson: "JSON invalide",
-    taptapFailed: (reason: string) => `TapTap n’a pas pu répondre (${reason}). Réessayez.`,
+    taptapFailed: (reason: string) => `TapTap n’a pas pu répondre (${reason}). Réessaie.`,
     taptapDeclined: "La connexion a été refusée dans TapTap.",
-    taptapExpired: "Le code de connexion a expiré. Demandez-en un nouveau et réessayez.",
+    taptapExpired: "Le code de connexion a expiré. Demandes-en un nouveau et réessaie.",
     taptapNoSave:
-      "Ce compte TapTap n’a pas de save Phigros. Dans Phigros, ouvrez d’abord Settings → Profile, connectez-vous avec ce compte et touchez Sync Now.",
+      "Ce compte TapTap n’a pas de save Phigros. Dans Phigros, ouvre d’abord Settings → Profile, connecte-toi avec ce compte et touche Sync Now.",
     scoresUnknown:
       "Aucun score n’a été trouvé dans ce fichier. Il faut le CSV ou le JSON exporté par PhiBot, ou le CSV du /records export de PSL.",
-    pppRemoved: "Ce navigateur a été retiré du profil. Reconnectez-vous pour l’ouvrir.",
+    pppRemoved: "Ce navigateur a été retiré du profil. Reconnecte-toi pour l’ouvrir.",
     pppNoCode:
-      "Ce code ne fonctionne pas, car il a déjà servi ou date de plus de 10 minutes. Demandez-en un nouveau.",
+      "Ce code ne fonctionne pas, car il a déjà servi ou date de plus de 10 minutes. Demandes-en un nouveau.",
     pppNoProfile:
-      "Aucun profil phigros.tools n’a été créé avec ces mots. Vérifiez chaque mot et leur ordre.",
-    pppNoName:
-      "Choisissez d’abord un nom : un profil ne peut pas être sans nom ni s’appeler GUEST.",
-    pppNameFull: "Trop de joueurs portent déjà ce nom. Choisissez-en un autre.",
-    pppServer: (status: string) => `phigros.tools n’a pas pu répondre (HTTP ${status}). Réessayez.`,
+      "Aucun profil phigros.tools n’a été créé avec ces mots. Vérifie chaque mot et leur ordre.",
+    pppNoName: "Choisis d’abord un nom : un profil ne peut pas être sans nom ni s’appeler GUEST.",
+    pppNameFull: "Trop de joueurs portent déjà ce nom. Choisis-en un autre.",
+    pppServer: (status: string) => `phigros.tools n’a pas pu répondre (HTTP ${status}). Réessaie.`,
     friendUnknown: "Aucun joueur n’a ce nom et ce numéro.",
-    friendSelf: "Vous ne pouvez pas vous ajouter vous-même en ami.",
-    friendFull: "Votre liste d’amis est pleine : elle contient 200 amis et demandes.",
-    friendSlow: "Cela fait beaucoup en peu de temps. Réessayez dans une minute.",
+    friendSelf: "Tu ne peux pas t’ajouter toi-même en ami.",
+    friendFull: "Ta liste d’amis est pleine : elle contient 200 amis et demandes.",
+    friendSlow: "Cela fait beaucoup en peu de temps. Réessaie dans une minute.",
     pppWord: (word: string) => `« ${word} » ne fait pas partie des mots de récupération.`,
     pppWords: (count: string) =>
-      `Vous avez saisi ${count} mots, alors que la phrase de récupération en compte 16.`,
+      `Tu as saisi ${count} mots, alors que la phrase de récupération en compte 16.`,
   },
   ppp: {
     get: "Obtenir Phigros++",
     signInTitle: "Se connecter depuis Phigros++",
     signInStep1:
-      "Dans Phigros++, ouvrez **Settings → Profile** et choisissez **Sign in another device**, ou **Open in browser** pour ne rien avoir à taper.",
-    signInStep2: "Saisissez ici le code affiché.",
+      "Dans Phigros++, ouvre **Settings → Profile** et choisis **Sign in another device**, ou **Open in browser** pour ne rien avoir à taper.",
+    signInStep2: "Saisis ici le code affiché.",
     code: "Code",
     signIn: "Se connecter",
     signingIn: "Connexion…",
     usePhrase: "Utiliser plutôt ma phrase de récupération",
     useCode: "Utiliser plutôt un code du jeu",
-    phraseTitle: "Se connecter avec votre phrase de récupération",
+    phraseTitle: "Se connecter avec ta phrase de récupération",
     phraseText:
-      "Saisissez dans l’ordre les 16 mots que Phigros++ a affichés dans **Settings → Profile → Show recovery phrase**.",
+      "Saisis dans l’ordre les 16 mots que Phigros++ a affichés dans **Settings → Profile → Show recovery phrase**.",
     phrase: "Phrase de récupération",
     phraseNote:
-      "Les mots deviennent votre clé dans ce navigateur et ne sont jamais envoyés. Ce navigateur reçoit ensuite sa propre clé, que vous pouvez retirer dans Appareils.",
+      "Les mots deviennent ta clé dans ce navigateur et ne sont jamais envoyés. Ce navigateur reçoit ensuite sa propre clé, que tu peux retirer dans Appareils.",
     close: "Fermer",
     signOut: "Se déconnecter",
-    signOutConfirm: "Déconnecter ce navigateur de votre profil Phigros++ ?",
+    signOutConfirm: "Déconnecter ce navigateur de ton profil Phigros++ ?",
     devicesTitle: "Appareils",
     addDevice: "Ajouter un appareil",
     addDeviceText:
-      "Dans Phigros++ sur l’autre appareil, ouvrez **Settings → Profile**, choisissez **Sign in to my profile** et saisissez ce code. Il ne sert qu’une fois, pendant 10 minutes.",
+      "Dans Phigros++ sur l’autre appareil, ouvre **Settings → Profile**, choisis **Sign in to my profile** et saisis ce code. Il ne sert qu’une fois, pendant 10 minutes.",
     thisBrowser: "Ce navigateur",
     seen: (date: string) => `vu le ${date}`,
     added: (date: string) => `ajouté le ${date}`,
     remove: "Retirer",
     rename: "Renommer",
     removeConfirm: (name: string) =>
-      `Retirer ${name} ? Il ne pourra plus synchroniser ni télécharger votre save.`,
+      `Retirer ${name} ? Il ne pourra plus synchroniser ni télécharger ta save.`,
     signingInFromLink: "Connexion avec le code de Phigros++…",
     leaderboardCta: "Tout le monde ici joue avec Phigros++, qui envoie ses parties et ses replays.",
     leaderboardJoin: "Apparaître au classement",
   },
   modsPage: {
     description:
-      "Des mods créés par les joueurs pour Phigros++. Installez-en un depuis l’onglet Mods des paramètres du jeu, ou ouvrez-le dans le jeu depuis cette page.",
+      "Des mods créés par les joueurs pour Phigros++. Installes-en un depuis l’onglet Mods des paramètres du jeu, ou ouvre-le dans le jeu depuis cette page.",
     updated: (date: string) => `Mis à jour le ${date}`,
     needs: (version: string) => `Nécessite Phigros++ ${version} ou plus récent`,
     verified: "Auteur vérifié",
     open: "Ouvrir dans Phigros++",
     empty: "Aucun mod n’est encore listé.",
-    publish: "Publier votre mod",
+    publish: "Publier ton mod",
     searchPlaceholder: "Chercher un nom, un auteur ou une description",
     searchLabel: "Chercher des mods",
     sortStars: "Étoiles",
@@ -727,6 +729,8 @@ export const fr = {
     title: "Feuille de route",
     description:
       "Ce que les joueurs ont demandé et les bugs qu’ils ont trouvés, avec l’avancement de chacun. Les publications suivent les forums du serveur Discord, les votes viennent des joueurs connectés ici.",
+    bugsDescription:
+      "Les bugs trouvés par les joueurs dans Phigros++ et sur phigros.tools, avec l’avancement de chaque correction.",
     forum: "Forum",
     kinds: { suggestions: "Suggestions", bugs: "Rapports de bug" },
     kind: { suggestions: "Suggestion", bugs: "Rapport de bug" },
@@ -743,8 +747,8 @@ export const fr = {
     search: "Rechercher dans la feuille de route",
     empty: {
       suggestions:
-        "Aucune suggestion pour l’instant. Publiez la première ici ou dans le forum du serveur Discord.",
-      bugs: "Aucun bug signalé pour l’instant. Signalez-en un ici ou dans le forum du serveur Discord.",
+        "Aucune suggestion pour l’instant. Publie la première ici ou dans le forum du serveur Discord.",
+      bugs: "Aucun bug signalé pour l’instant. Signales-en un ici ou dans le forum du serveur Discord.",
     },
     none: "Rien ne correspond à ces filtres.",
     posted: (date: string) => `Publié le ${date}`,
@@ -768,7 +772,7 @@ export const fr = {
         bugs: "Ce qui se passe, et comment le reproduire",
       },
       note: (name: string) =>
-        `Geopelia la publie dans le forum du serveur Discord, signée ${name} avec un lien vers votre page. Elle y reste une fois publiée : seuls les modérateurs du serveur peuvent la retirer.`,
+        `Geopelia la publie dans le forum du serveur Discord, signée ${name} avec un lien vers ta page. Elle y reste une fois publiée : seuls les modérateurs du serveur peuvent la retirer.`,
       as: (name: string) => `Publication en tant que ${name}`,
       submit: { suggestions: "Publier la suggestion", bugs: "Publier le rapport de bug" },
       pending: "Publié. Il apparaîtra ici dès que Geopelia aura ouvert son fil sur Discord.",
@@ -776,29 +780,29 @@ export const fr = {
   },
   pppPage: {
     description:
-      "Phigros avec des replays, des salons pour jouer un chart avec d’autres joueurs, un HUD et des mods Lua, installé comme une app à part à côté du jeu. Il garde votre save, vos records et vos replays sur phigros.tools, où vos parties comptent au classement.",
-    platform: "Où allez-vous jouer à Phigros++ ?",
+      "Phigros avec des replays, des salons pour jouer un chart avec d’autres joueurs, un HUD et des mods Lua, installé comme une app à part à côté du jeu. Il garde ta save, tes records et tes replays sur phigros.tools, où tes parties comptent au classement.",
+    platform: "Où vas-tu jouer à Phigros++ ?",
     download: "Obtenir l’installateur",
     downloadNote: "Pour Android 7 et plus récent, avec Phigros du Play Store",
     install: "Installation",
-    install1: "Installez Phigros depuis le Play Store.",
+    install1: "Installe Phigros depuis le Play Store.",
     install2:
-      "Téléchargez **phigrospp-installer.apk** depuis la dernière version de l’installateur et ouvrez-le.",
-    scan: "Scannez ce code pour ouvrir cette page sur votre téléphone ou tablette.",
+      "Télécharge **phigrospp-installer.apk** depuis la dernière version de l’installateur et ouvre-le.",
+    scan: "Scanne ce code pour ouvrir cette page sur ton téléphone ou ta tablette.",
     install3:
-      "Autorisez votre navigateur ou l’app Fichiers à installer des apps inconnues quand Android le demande. L’installateur demande la même chose pour lui-même quand vous touchez Install.",
-    ios1: "Procurez-vous Phigros déchiffré, car la copie de l’App Store est chiffrée et ne peut pas être modifiée. Seul un appareil capable de lire une app en cours d’exécution la déchiffre : un iPhone ou iPad jailbreaké, un avec TrollStore (TrollDecrypt s’en charge), ou un Mac Apple Silicon avec SIP désactivé.",
-    ios2: "Choisissez cet IPA ici. Votre navigateur le transforme en `Phigros++.ipa` sur cet appareil.",
-    ios3: "Installez **SideStore** sur votre iPhone ou iPad en suivant son guide (AltStore fonctionne aussi), et activez le mode développeur dans Réglages → Confidentialité et sécurité quand iOS le demande.",
-    ios4: "Envoyez `Phigros++.ipa` sur l’appareil, ouvrez SideStore et ajoutez-le depuis My Apps avec le bouton +. Un identifiant Apple gratuit le signe pour 7 jours, et SideStore le renouvelle en arrière-plan.",
+      "Autorise ton navigateur ou l’app Fichiers à installer des apps inconnues quand Android le demande. L’installateur demande la même chose pour lui-même quand tu touches Install.",
+    ios1: "Procure-toi Phigros déchiffré, car la copie de l’App Store est chiffrée et ne peut pas être modifiée. Seul un appareil capable de lire une app en cours d’exécution la déchiffre : un iPhone ou iPad jailbreaké, un avec TrollStore (TrollDecrypt s’en charge), ou un Mac Apple Silicon avec SIP désactivé.",
+    ios2: "Choisis cet IPA ici. Ton navigateur le transforme en `Phigros++.ipa` sur cet appareil.",
+    ios3: "Installe **SideStore** sur ton iPhone ou iPad en suivant son guide (AltStore fonctionne aussi), et active le mode développeur dans Réglages → Confidentialité et sécurité quand iOS le demande.",
+    ios4: "Envoie `Phigros++.ipa` sur l’appareil, ouvre SideStore et ajoute-le depuis My Apps avec le bouton +. Un identifiant Apple gratuit le signe pour 7 jours, et SideStore le renouvelle en arrière-plan.",
     jailNote:
       "Pour iOS et iPadOS 15 ou plus récent avec un jailbreak rootless comme Dopamine, et environ 3 Go d’espace libre",
-    jail1: "Installez Phigros depuis l’App Store.",
+    jail1: "Installe Phigros depuis l’App Store.",
     jail2:
-      "Ouvrez **apt.phigros.tools** sur l’appareil, ajoutez-le à Sileo ou Zebra et installez le paquet **Phigros++ Installer**.",
+      "Ouvre **apt.phigros.tools** sur l’appareil, ajoute-le à Sileo ou Zebra et installe le paquet **Phigros++ Installer**.",
     jail3:
-      "Ouvrez **Phi++ Installer** sur l’écran d’accueil et touchez **Install Phigros++** : il transforme votre Phigros en Phigros++, une app à part à côté du jeu, et le met à jour par la suite.",
-    patchDrop: "Déposez ici l’IPA déchiffré, ou choisissez-le.",
+      "Ouvre **Phi++ Installer** sur l’écran d’accueil et touche **Install Phigros++** : il transforme ton Phigros en Phigros++, une app à part à côté du jeu, et le met à jour par la suite.",
+    patchDrop: "Dépose ici l’IPA déchiffré, ou choisis-le.",
     patchChannel: "Canal de mises à jour",
     patchPack: (version: string, games: string) =>
       `Phigros++ ${version} fonctionne avec Phigros ${games}.`,
@@ -807,38 +811,38 @@ export const fr = {
     patchDownload: "Télécharger Phigros++.ipa",
     patchDetails: "Détails du patch",
     patchNoPack:
-      "phigros.tools n’a pour l’instant aucun Phigros++ signé par sa clé de publication pour modifier l’IPA. Réessayez plus tard.",
+      "phigros.tools n’a pour l’instant aucun Phigros++ signé par sa clé de publication pour modifier l’IPA. Réessaie plus tard.",
     patchEncrypted:
       "Cet IPA est encore chiffré, comme toutes les copies de l’App Store. Seul un IPA déchiffré peut être modifié.",
     patchUnsupported: (game: string, games: string) =>
       `Phigros++ ne fonctionne pas encore avec Phigros ${game}, seulement avec ${games}.`,
     patchFailed: "Cet IPA n’a pas pu être modifié, et le journal ci-dessous indique pourquoi.",
     install4:
-      "Touchez **Install** : il transforme votre Phigros en Phigros++, une app à part à côté du jeu, et le met à jour par la suite.",
-    sync: "Dans Phigros++, ouvrez **Settings → Profile**, activez **Sync to phigros.tools** et conservez les 16 mots affichés.",
+      "Touche **Install** : il transforme ton Phigros en Phigros++, une app à part à côté du jeu, et le met à jour par la suite.",
+    sync: "Dans Phigros++, ouvre **Settings → Profile**, active **Sync to phigros.tools** et conserve les 16 mots affichés.",
     installNote:
-      "Les mods tournent dans un bac à sable, sans accès à votre clé phigros.tools ni à vos fichiers, et un mod qui veut utiliser internet vous demande d’abord la permission.",
+      "Les mods tournent dans un bac à sable, sans accès à ta clé phigros.tools ni à tes fichiers, et un mod qui veut utiliser internet te demande d’abord la permission.",
     iosTitle: "Le préparer pour iPhone et iPad",
     iosNote:
-      "Les mods et les charts vont dans **Phigros++ → phigros++** de l’app Fichiers. Un mod qui modifie des parties du jeu que les mods intégrés ne touchent pas a besoin du JIT, ou de votre propre compilation avec lui dans `mods/`.",
-    iosBuild: "La page **Development** du wiki explique comment compiler Phigros++ vous-même.",
+      "Les mods et les charts vont dans **Phigros++ → phigros++** de l’app Fichiers. Un mod qui modifie des parties du jeu que les mods intégrés ne touchent pas a besoin du JIT, ou de ta propre compilation avec lui dans `mods/`.",
+    iosBuild: "La page **Development** du wiki explique comment compiler Phigros++ toi-même.",
     source: "Code source",
   },
   cloudSave: {
     title: "Save cloud de Phigros sans TapTap",
     description:
-      "Le cloud de TapTap ne synchronise plus les saves de Phigros avec les comptes globaux, seulement avec les comptes chinois. Où se trouve votre save maintenant, comment Phigros++ la garde sur phigros.tools, et comment la récupérer depuis n’importe quel appareil, même un que vous n’avez plus.",
+      "Le cloud de TapTap ne synchronise plus les saves de Phigros avec les comptes globaux, seulement avec les comptes chinois. Où se trouve ta save maintenant, comment Phigros++ la garde sur phigros.tools, et comment la récupérer depuis n’importe quel appareil, même un que tu n’as plus.",
     lost: "Depuis novembre 2026, le cloud qui gardait les saves des comptes TapTap globaux (taptap.io) ne répond plus à Phigros. **Sync** ne fonctionne plus qu’avec un compte chinois (taptap.cn) : sur iPhone et iPad, dans le jeu de TapTap, et dans celui de Google Play depuis la 4.1.0.",
-    kept: "Une save synchronisée seulement avec un compte global n’existe plus que dans le jeu, sur l’appareil où vous jouez, là où le système la garde privée. Si vous désinstallez le jeu ou perdez l’appareil, elle disparaît. Phigros++ en garde une copie sur phigros.tools, partagée par tous les appareils connectés à votre profil.",
+    kept: "Une save synchronisée seulement avec un compte global n’existe plus que dans le jeu, sur l’appareil où tu joues, là où le système la garde privée. Si tu désinstalles le jeu ou perds l’appareil, elle disparaît. Phigros++ en garde une copie sur phigros.tools, partagée par tous les appareils connectés à ton profil.",
     rooted: "Sur un appareil Android rooté",
   },
   start: {
     steps: { device: "Appareil", install: "Installation", save: "Save", sync: "Sync" },
     next: "Continuer",
-    syncTitle: "Gardez votre progression sur phigros.tools",
+    syncTitle: "Garde ta progression sur phigros.tools",
     fresh: "Je n’ai jamais joué à Phigros",
     cta: "Récupérer ma save",
-    device: "Où se trouve le Phigros sur lequel vous avez joué ?",
+    device: "Où se trouve le Phigros sur lequel tu as joué ?",
     android: "Sur un téléphone ou une tablette Android",
     ios: "Sur un iPhone ou un iPad",
     gone: "Sur un appareil que je n’ai plus",
@@ -848,65 +852,65 @@ export const fr = {
     jailbreak: "Cet appareil est-il jailbreaké ?",
     jailbroken: "Oui, il est jailbreaké",
     change: "Modifier",
-    rootTitle: "Phigros++ copie votre save",
+    rootTitle: "Phigros++ copie ta save",
     rootText:
-      "Avec l’accès root, Phigros++ lit la save du Phigros installé sur le même appareil, et votre profil la transporte ensuite vers tous les autres appareils.",
-    root1: "Installez Phigros++ sur cet appareil.",
+      "Avec l’accès root, Phigros++ lit la save du Phigros installé sur le même appareil, et ton profil la transporte ensuite vers tous les autres appareils.",
+    root1: "Installe Phigros++ sur cet appareil.",
     root2:
-      "Sur son premier écran des chapitres, choisissez **Copy my save** et autorisez l’accès root. Phigros++ revient à son écran titre avec votre save.",
+      "Sur son premier écran des chapitres, choisis **Copy my save** et autorise l’accès root. Phigros++ revient à son écran titre avec ta save.",
     root3:
-      "Ouvrez **Settings → Profile**, activez **Sync to phigros.tools** et conservez les 16 mots affichés.",
+      "Ouvre **Settings → Profile**, active **Sync to phigros.tools** et conserve les 16 mots affichés.",
     root4:
-      "Sur n’importe quel autre appareil, installez Phigros++, choisissez **Sign in to my profile** et saisissez les mots. Il propose la save envoyée par votre premier appareil.",
+      "Sur n’importe quel autre appareil, installe Phigros++, choisis **Sign in to my profile** et saisis les mots. Il propose la save envoyée par ton premier appareil.",
     jailText:
-      "Sur un appareil jailbreaké, le Phigros++ de son installateur lit la save de Phigros, et votre profil la transporte ensuite vers tous les autres appareils.",
+      "Sur un appareil jailbreaké, le Phigros++ de son installateur lit la save de Phigros, et ton profil la transporte ensuite vers tous les autres appareils.",
     jailCopy:
-      "Sur son premier écran des chapitres, choisissez **Copy my save**. Phigros++ revient à son écran titre avec votre save.",
-    taptapTitle: "TapTap transfère votre save",
+      "Sur son premier écran des chapitres, choisis **Copy my save**. Phigros++ revient à son écran titre avec ta save.",
+    taptapTitle: "TapTap transfère ta save",
     taptapText:
-      "Phigros se synchronise avec les comptes TapTap chinois (taptap.cn), sur Android et iOS : le cloud de TapTap peut donc transporter votre save jusqu’à Phigros++. La page de connexion est en chinois et demande un numéro de téléphone : un compte est créé si le numéro n’en a pas. Un compte global (taptap.io) ne fonctionne plus.",
+      "Phigros se synchronise avec les comptes TapTap chinois (taptap.cn), sur Android et iOS : le cloud de TapTap peut donc transporter ta save jusqu’à Phigros++. La page de connexion est en chinois et demande un numéro de téléphone : un compte est créé si le numéro n’en a pas. Un compte global (taptap.io) ne fonctionne plus.",
     taptap1:
-      "Mettez Phigros à jour, ouvrez ses **Settings → Profile**, connectez-vous avec TapTap et touchez **Sync Now**. S’il demande quelle save garder, choisissez **Local Save**.",
+      "Mets Phigros à jour, ouvre ses **Settings → Profile**, connecte-toi avec TapTap et touche **Sync Now**. S’il demande quelle save garder, choisis **Local Save**.",
     taptap2:
-      "Dans Phigros++, ouvrez **Settings → Profile**, connectez-vous avec le même compte TapTap, touchez **Sync Now** et choisissez **Cloud Save**.",
+      "Dans Phigros++, ouvre **Settings → Profile**, connecte-toi avec le même compte TapTap, touche **Sync Now** et choisis **Cloud Save**.",
     fallback:
-      "Si cela ne fonctionne pas sur votre appareil, vous pouvez reconstituer votre save à la place.",
-    rebuildTitle: "Reconstituez votre save ici",
+      "Si cela ne fonctionne pas sur ton appareil, tu peux reconstituer ta save à la place.",
+    rebuildTitle: "Reconstitue ta save ici",
     androidText:
-      "Android garde la save de Phigros là où seul root peut la lire, et Phigros++ est une app séparée, il ne peut donc pas la copier. Vous pouvez la reconstituer sur phigros.tools, à la main à partir de ce que votre jeu affiche ou avec un export PhiBot, et Phigros++ la charge ensuite.",
+      "Android garde la save de Phigros là où seul root peut la lire, et Phigros++ est une app séparée, il ne peut donc pas la copier. Tu peux la reconstituer sur phigros.tools, à la main à partir de ce que ton jeu affiche ou avec un export PhiBot, et Phigros++ la charge ensuite.",
     iosText:
-      "iOS garde la save de Phigros là où seul le jeu peut la lire, et Phigros++ est une app à part, il ne peut donc pas la copier. Vous pouvez la reconstituer sur phigros.tools, à la main à partir de ce que votre jeu affiche ou avec un export PhiBot, et Phigros++ la charge ensuite une fois que vous l’avez **sur votre iPhone ou iPad**.",
+      "iOS garde la save de Phigros là où seul le jeu peut la lire, et Phigros++ est une app à part, il ne peut donc pas la copier. Tu peux la reconstituer sur phigros.tools, à la main à partir de ce que ton jeu affiche ou avec un export PhiBot, et Phigros++ la charge ensuite une fois que tu l’as **sur ton iPhone ou iPad**.",
     goneText:
-      "La save est partie avec l’appareil, mais pas vos scores si vous vous en souvenez ou si vous avez gardé des captures d’écran ou un export PhiBot. Vous pouvez reconstituer la save sur phigros.tools, et Phigros++ la charge ensuite. Si vous l’aviez synchronisée avec un compte TapTap chinois, connectez-vous plutôt avec ce compte dans Phigros++ pour la récupérer.",
+      "La save est partie avec l’appareil, mais pas tes scores si tu t’en souviens ou si tu as gardé des captures d’écran ou un export PhiBot. Tu peux reconstituer la save sur phigros.tools, et Phigros++ la charge ensuite. Si tu l’avais synchronisée avec un compte TapTap chinois, connecte-toi plutôt avec ce compte dans Phigros++ pour la récupérer.",
     rebuild1:
-      "Saisissez vos scores, ou importez-les depuis TapTap, PhiBot ou PSL, puis choisissez votre avatar, votre rang en Mode Défi et ce que vous aviez débloqué.",
+      "Saisis tes scores, ou importe-les depuis TapTap, PhiBot ou PSL, puis choisis ton avatar, ton rang en Mode Défi et ce que tu avais débloqué.",
     rebuild2:
-      "Conservez les 16 mots que phigros.tools vous donne : ils sont le mot de passe de votre profil.",
+      "Conserve les 16 mots que phigros.tools te donne : ils sont le mot de passe de ton profil.",
     rebuild3:
-      "Installez Phigros++, ouvrez **Settings → Profile**, choisissez **Sign in to my profile** et saisissez les mots. Il propose de récupérer votre save.",
+      "Installe Phigros++, ouvre **Settings → Profile**, choisis **Sign in to my profile** et saisis les mots. Il propose de récupérer ta save.",
     declared:
-      "Les scores d’une save reconstituée apparaissent comme Déclaré sur votre profil, et comptent aux classements une fois que vous les avez joués dans Phigros++.",
+      "Les scores d’une save reconstituée apparaissent comme Déclaré sur ton profil, et comptent aux classements une fois que tu les as joués dans Phigros++.",
     rebuild: "Reconstituer ma save",
     install: "Obtenir Phigros++",
-    other: "Vous utilisez déjà Phigros++ sur un autre appareil",
+    other: "Tu utilises déjà Phigros++ sur un autre appareil",
     otherText:
-      "Choisissez **Sign in another device** sur celui-ci, puis **Sign in to my profile** sur le nouveau et saisissez son code ou vos 16 mots. Phigros++ propose alors la save envoyée par votre autre appareil.",
+      "Choisis **Sign in another device** sur celui-ci, puis **Sign in to my profile** sur le nouveau et saisis son code ou tes 16 mots. Phigros++ propose alors la save envoyée par ton autre appareil.",
   },
   bring: {
-    title: "Importer vos scores",
-    text: "Ils remplissent la page ci-dessous, où vous pouvez encore tout modifier. Si un chart y a déjà un score, le meilleur des deux reste.",
+    title: "Importer tes scores",
+    text: "Ils remplissent la page ci-dessous, où tu peux encore tout modifier. Si un chart y a déjà un score, le meilleur des deux reste.",
     taptap: "Depuis TapTap",
     taptapText:
-      "Toute votre save, depuis le cloud d’un compte TapTap chinois (taptap.cn). Pour que ses scores comptent tout de suite aux classements, connectez-vous plutôt avec TapTap dans Phigros++.",
+      "Toute ta save, depuis le cloud d’un compte TapTap chinois (taptap.cn). Pour que ses scores comptent tout de suite aux classements, connecte-toi plutôt avec TapTap dans Phigros++.",
     logIn: "Se connecter avec TapTap",
-    scan: "Scannez le code avec TapTap sur votre téléphone, ou touchez **Ouvrir TapTap** sur le téléphone lui-même, puis validez avec le compte avec lequel vous jouez à Phigros.",
+    scan: "Scanne le code avec TapTap sur ton téléphone, ou touche **Ouvrir TapTap** sur le téléphone lui-même, puis valide avec le compte avec lequel tu joues à Phigros.",
     privacy:
-      "Votre navigateur demande la save directement à TapTap : phigros.tools ne garde ni votre compte ni sa connexion.",
+      "Ton navigateur demande la save directement à TapTap : phigros.tools ne garde ni ton compte ni sa connexion.",
     code: "Code",
     loading: "Récupération d’un code de connexion…",
-    waiting: "En attente de votre validation dans TapTap…",
-    scanned: "Scanné. Validez la connexion dans TapTap.",
-    approved: "Validé. Récupération de votre save…",
+    waiting: "En attente de ta validation dans TapTap…",
+    scanned: "Scanné. Valide la connexion dans TapTap.",
+    approved: "Validé. Récupération de ta save…",
     again: "Nouveau code",
     open: "Ouvrir TapTap",
     file: "Depuis PhiBot ou PSL",
@@ -917,11 +921,11 @@ export const fr = {
     skipped: (count: string) => `Ignorés, car le jeu n’a pas ce chart : ${count}.`,
   },
   rebuild: {
-    title: "Reconstituer votre save",
+    title: "Reconstituer ta save",
     description:
-      "Saisissez les scores affichés par votre jeu, ou importez-les depuis un export PhiBot. Commencez par vos meilleurs charts : les 27 meilleurs et les 3 meilleurs Phi composent votre RKS, qui correspond donc à celui du jeu une fois qu’ils sont saisis.",
+      "Saisis les scores affichés par ton jeu, ou importe-les depuis un export PhiBot. Commence par tes meilleurs charts : les 27 meilleurs et les 3 meilleurs Phi composent ton RKS, qui correspond donc à celui du jeu une fois qu’ils sont saisis.",
     editing:
-      "Vous partez de la save de votre profil. L’envoyer remplace la save de votre appareil une fois que vous l’acceptez dans le jeu.",
+      "Tu pars de la save de ton profil. L’envoyer remplace la save de ton appareil une fois que tu l’acceptes dans le jeu.",
     charts: "Charts",
     best: "Best 27",
     phi: "Phi 3",
@@ -941,7 +945,7 @@ export const fr = {
     level: "Niveau",
     unlocks: "Déblocages",
     unlocksText:
-      "Un morceau pour lequel vous avez saisi un score est débloqué avec lui, comme votre avatar et votre arrière-plan. Ajoutez tout ce que vous aviez d’autre. Les Data ne peuvent pas être définies ici : seule une save venue de TapTap en apporte.",
+      "Un morceau pour lequel tu as saisi un score est débloqué avec lui, comme ton avatar et ton arrière-plan. Ajoute tout ce que tu avais d’autre. Les Data ne peuvent pas être définies ici : seule une save venue de TapTap en apporte.",
     kinds: ["Morceaux", "Collection", "Illustrations", "Avatars"],
     picked: (count: number, total: number) => `${count} sur ${total}`,
     all: "Tout sélectionner",
@@ -949,28 +953,27 @@ export const fr = {
     finish: "La garder sur un profil",
     name: "Nom",
     existing:
-      "Vous avez déjà un profil, créé ici ou dans Phigros++ ? Connectez-vous d’abord : cette save lui est alors envoyée au lieu d’en créer un nouveau.",
-    nameHelp: "Affiché sur phigros.tools et dans le jeu, où vous pourrez le changer plus tard.",
-    words: "Votre mot de passe phigros.tools",
+      "Tu as déjà un profil, créé ici ou dans Phigros++ ? Connecte-toi d’abord : cette save lui est alors envoyée au lieu d’en créer un nouveau.",
+    nameHelp: "Affiché sur phigros.tools et dans le jeu, où tu pourras le changer plus tard.",
+    words: "Ton mot de passe phigros.tools",
     wordsText:
-      "Ces 16 mots sont le mot de passe de votre profil phigros.tools. Notez-les dans cet ordre ou prenez cet écran en photo, et gardez-les pour vous : vous en avez besoin pour vous connecter sur votre appareil, et personne ne peut les récupérer à votre place.",
+      "Ces 16 mots sont le mot de passe de ton profil phigros.tools. Note-les dans cet ordre ou prends cet écran en photo, et garde-les pour toi : tu en as besoin pour te connecter sur ton appareil, et personne ne peut les récupérer à ta place.",
     saved: "Je les ai conservés",
     create: "Créer mon profil",
     send: "Envoyer à Phigros++",
     working: "Enregistrement…",
-    empty: "Saisissez d’abord au moins un score.",
+    empty: "Saisis d’abord au moins un score.",
     locked: (chapter: string, song: string, score: string) =>
       `${chapter} reste verrouillé dans le jeu tant qu’aucun chart de ${song} n’atteint ${score}.`,
     lockedLegacy: (chapter: string, count: number, have: number, score: string) =>
       `${chapter} reste verrouillé dans le jeu tant que ${count} charts de Legacy n’atteignent pas ${score} : cette save en a ${have}.`,
-    done: "Votre save est sur votre profil",
-    sent: "Votre save est en route",
+    done: "Ta save est sur ton profil",
+    sent: "Ta save est en route",
     sentText:
-      "Ouvrez Phigros++ : il propose de charger cette save à la place de celle de l’appareil, et indique ce qu’elle remplace.",
-    done1: "Installez Phigros++ sur un appareil Android.",
-    done2:
-      "Ouvrez **Settings → Profile**, choisissez **Sign in to my profile** et saisissez vos 16 mots.",
-    done3: "Acceptez **Bring your save over?**, puis rouvrez Phigros++.",
+      "Ouvre Phigros++ : il propose de charger cette save à la place de celle de l’appareil, et indique ce qu’elle remplace.",
+    done1: "Installe Phigros++ sur un appareil Android.",
+    done2: "Ouvre **Settings → Profile**, choisis **Sign in to my profile** et saisis tes 16 mots.",
+    done3: "Accepte **Bring your save over?**, puis rouvre Phigros++.",
     open: "Ouvrir ma save",
     reset: "Recommencer",
     resetConfirm: "Effacer tout ce qui a été saisi ici et repartir d’une save vide ?",

@@ -13,7 +13,6 @@ public/music/
 # the game's assets and pictures of it: kept on this machine, deploy.sh ships them with the build
 public/player/
 public/og.png
-public/og-charts.png
 public/readme/
 public/releases/
 releases/*/*

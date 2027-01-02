@@ -3,6 +3,7 @@ import {
   ButtonStyle,
   type Client,
   ComponentType,
+  escapeMarkdown,
   type MessageCreateOptions,
   type SendableChannels,
 } from "discord.js";
@@ -104,6 +105,7 @@ async function newcomer(joined: Extract<Post, { t: "player" }>): Promise<Message
       {
         title: `${joined.player} joined phigros.tools`,
         url: `${SITE}/players/${joined.id}`,
+        description: `Add them as a friend in Phigros++ with **${escapeMarkdown(joined.player)}**.`,
         color: GLOW,
         image: { url: "attachment://card.png" },
         timestamp: new Date(joined.date).toISOString(),

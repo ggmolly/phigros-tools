@@ -14,11 +14,11 @@ import {
 import { useState } from "react";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
-import type { Messages } from "../i18n/messages";
 import type { PlayerName } from "../plays";
 import {
   championOf,
   type MatchResult,
+  roundOf,
   sizeOf,
   type TournamentMatch,
   type TournamentView,
@@ -28,21 +28,6 @@ import { percent, Scores } from "./duel";
 import { ToButton } from "./links";
 import { Avatar, DATE_TIME, Scroll, Section } from "./primitives";
 import { Headings, Num, Player, Table } from "./rooms";
-
-/** a round's name, by how many players it has */
-export function roundOf(
-  { tournaments: t }: Messages,
-  { size, third }: { size: number; third?: true },
-) {
-  if (third) return t.third;
-  return size === 2
-    ? t.final
-    : size === 4
-      ? t.semifinals
-      : size === 8
-        ? t.quarterfinals
-        : t.round(size);
-}
 
 export function Entrants({ players }: Pick<TournamentView, "players">) {
   const t = useT();

@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_tool/friends")({
     return {
       meta: pageMeta({
         title: t.tabs.friends,
-        description: t.pppPage.description,
+        description: t.home.features["friends-and-queues"].text,
         path: "/friends",
         locale,
         noindex: true,

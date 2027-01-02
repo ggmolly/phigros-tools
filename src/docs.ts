@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { serverFetch } from "nitro/app";
 import type { Block } from "./mods";
 import { api } from "./plays";
-import { DOCS, pageMeta, SITE_NAME } from "./seo";
+import { DOCS, DOCS_NAME, pageMeta } from "./seo";
 
 interface DocLink {
   slug: string;
@@ -13,6 +13,8 @@ interface DocLink {
 export interface Doc {
   title: string;
   summary: string;
+  // what a link preview says: its summary, then how it starts or the names it has
+  about: string;
   blocks: Block[];
 }
 
@@ -35,15 +37,14 @@ export const getDoc = createServerFn({ method: "GET" })
 export function docsHead(title: string, description: string, path: string) {
   const url = path ? `${DOCS}/${path}` : DOCS;
   return {
-    meta: pageMeta({ title: SITE_NAME, description, path: "/", locale: "en" }).map((entry) =>
-      "title" in entry
-        ? { title: `${title} · Phigros++ docs` }
-        : entry.property === "og:title"
-          ? { ...entry, content: title }
-          : entry.property === "og:url"
-            ? { ...entry, content: url }
-            : entry,
-    ),
+    meta: pageMeta({
+      title,
+      description,
+      path: path ? `/docs/${path}` : "/docs",
+      locale: "en",
+      site: DOCS_NAME,
+      url,
+    }),
     links: [
       { rel: "canonical", href: url },
       { rel: "describedby", type: "text/plain", href: `${DOCS}/llms.txt` },

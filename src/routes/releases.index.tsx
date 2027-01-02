@@ -5,16 +5,22 @@ import { ToCard, ToMore } from "../components/links";
 import { ModMedia } from "../components/mods";
 import { ReleaseFacts } from "../components/releases";
 import { useT } from "../i18n";
+import { releaseTag } from "../release";
 import { getReleases } from "../releases";
 import { headT, pageHead } from "../seo";
 
 export const Route = createFileRoute("/releases/")({
   loader: () => getReleases(),
-  head: ({ match }) => {
+  head: ({ loaderData, match }) => {
     const { locale, t } = headT(match);
     return pageHead({
       title: t.releasesPage.title,
-      description: t.releasesPage.description,
+      description: [
+        t.releasesPage.description,
+        ...(loaderData?.notes.slice(0, 3) ?? []).map(
+          (note) => `${releaseTag(note)}: ${note.title}`,
+        ),
+      ].join(" · "),
       path: "/releases",
       locale,
     });

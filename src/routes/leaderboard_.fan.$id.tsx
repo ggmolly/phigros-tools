@@ -9,6 +9,7 @@ import {
   PlaysFrom,
   PlaysTable,
   RankingSearch,
+  rankedText,
   ScopeSwitch,
 } from "../components/plays";
 import { Note, Section } from "../components/primitives";
@@ -44,7 +45,14 @@ export const Route = createFileRoute("/leaderboard_/fan/$id")({
     const title = chart ? `${chart.title} (${chart.level}) · ${t.song.plays}` : t.song.plays;
     return pageHead({
       title,
-      description: title,
+      description: chart
+        ? [
+            chart.composer,
+            t.player.chartedBy(chart.charter),
+            FAN_SITES[chart.site],
+            rankedText(loaderData.plays) || t.song.noPlays,
+          ].join(" · ")
+        : title,
       path: `/leaderboard/fan/${params.id}`,
       locale,
       image: chart && { url: `${SITE}/og/fan/${chart.board}.png`, ...CARDS.replay, alt: title },

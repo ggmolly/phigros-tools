@@ -7,6 +7,7 @@ import { RoomHead } from "../components/rooms";
 import { Bracket, Decisions, Entrants } from "../components/tournament";
 import { useT } from "../i18n";
 import { useLiveData } from "../live";
+import { tagOf } from "../plays";
 import { headT, pageMeta } from "../seo";
 import { topics } from "../topics";
 import {
@@ -28,10 +29,18 @@ export const Route = createFileRoute("/tournaments/$id")({
   head: ({ loaderData: page, match }) => {
     const { locale, t } = headT(match);
     if (!page) return {};
+    const champion = championOf(page);
     return {
       meta: pageMeta({
         title: page.name,
-        description: t.tournaments.description,
+        description: [
+          t.tournaments.hosted(tagOf(page.host)),
+          champion
+            ? t.rooms.duel.wins(tagOf(champion))
+            : t.tournaments.states[page.paused ? "paused" : page.state],
+          t.rooms.players(page.players.length, page.cap),
+          t.tournaments.description,
+        ].join(" · "),
         path: `/tournaments/${page.id}`,
         locale,
         noindex: true,

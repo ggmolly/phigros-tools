@@ -5,6 +5,7 @@ import { SITE } from "./site";
 export { SITE };
 // the app's /docs pages on their own host (router.tsx)
 export const DOCS = "https://docs.phigros.tools";
+export const DOCS_NAME = "Phigros++ docs";
 export const DOCS_ABOUT =
   "Make mods for Phigros++ in Lua, from a first mod on your device to one players install from the game, with every function of the API.";
 export const DISCORD = "https://discord.gg/SY377cGuAn";
@@ -67,18 +68,17 @@ interface Image {
   alt: string;
 }
 
-// made by scripts/build-site-og.ts
-const ogImage = (file: string, alt: string): Image => ({
-  url: `${SITE}/${file}`,
+// the home page's is made by scripts/build-site-og.ts, the others show what their page holds (server/pages.ts). chat
+// apps keep an image for as long as its address stays the same, so it changes with the day
+export const pageImage = (path: string, locale: Locale, alt: string): Image => ({
+  url:
+    path === "/"
+      ? `${SITE}/og.png`
+      : `${SITE}/og/page${withLocale(path, locale)}.png?${new Date().toISOString().slice(0, 10)}`,
   width: 1200,
   height: 630,
-  alt,
+  alt: path === "/" ? messagesOf(locale).seo.siteImageAlt : alt,
 });
-
-const siteImage = (locale: Locale) => ogImage("og.png", messagesOf(locale).seo.siteImageAlt);
-
-export const chartsImage = (locale: Locale) =>
-  ogImage("og-charts.png", messagesOf(locale).seo.chartsImageAlt);
 
 // CJK sentences run on without spaces
 export const joinSentences = (parts: unknown[], locale: Locale) =>
@@ -109,6 +109,9 @@ interface PageMeta {
   themeColor?: string;
   type?: "website" | "music.song";
   noindex?: boolean;
+  // the docs are on a host of their own
+  site?: string;
+  url?: string;
 }
 
 // child routes' tags replace the root's by name, so each page passes all of them. og:title has no site name,
@@ -118,20 +121,22 @@ export function pageMeta({
   description,
   path,
   locale,
-  image = siteImage(locale),
+  image = pageImage(path, locale, title),
   themeColor = "#8fdcff",
   type = "website",
   noindex = false,
+  site = SITE_NAME,
+  url = localeUrl(path, locale),
 }: PageMeta) {
   return [
-    { title: title === SITE_NAME ? title : `${title} · ${SITE_NAME}` },
+    { title: title === site ? title : `${title} · ${site}` },
     { name: "description", content: description },
     { name: "theme-color", content: themeColor },
-    { property: "og:site_name", content: SITE_NAME },
+    { property: "og:site_name", content: site },
     { property: "og:type", content: type },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
-    { property: "og:url", content: localeUrl(path, locale) },
+    { property: "og:url", content: url },
     { property: "og:locale", content: OG_LOCALE[locale] },
     { property: "og:image", content: image.url },
     { property: "og:image:width", content: String(image.width) },

@@ -59,7 +59,7 @@ sounds in `public/player/`, the release notes' screenshots in `releases/<slug>/`
 
 ## Credits
 
-Released under the [AGPL-3.0](LICENSE). The Saira, Noto Sans and DejaVu Sans fonts keep their own licenses, in
+Released under the [AGPL-3.0](LICENSE). The Saira, Noto Sans, DejaVu Sans and JetBrains Mono fonts keep their own licenses, in
 [`LICENSES/`](LICENSES).
 
 phigros.tools is an unofficial fan project, not affiliated with Pigeon Games.

@@ -1,6 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { score7 } from "../../src/components/primitives";
-import { tagOf } from "../../src/plays";
+import { type ReplayInfo, tagOf } from "../../src/plays";
 import { renderReplayCard } from "../cards/chart";
 import { themeOf } from "../cards/theme";
 import { renderTouchCard } from "../cards/touch";
@@ -10,9 +10,9 @@ import { keyOf } from "../players";
 import { replayInfo } from "../replays";
 import { replays } from "../schema";
 import { songTitle, touchesBy, touchesOf } from "./data";
-import { card, stripe } from "./discord";
+import { card, linked, stripe } from "./discord";
 import type { Answers, Asked } from "./index";
-import { subject } from "./site";
+import { standing, subject } from "./site";
 import { WORDS as t } from "./words";
 
 const SHA256 = /[0-9a-f]{64}/;
@@ -35,6 +35,16 @@ async function replayOf(asked: Asked) {
 const infoOf = async (sha256: string) =>
   (await replayInfo(sha256)) ?? (await fanReplayInfo(sha256));
 
+const titled = (info: ReplayInfo) =>
+  `${info.fan?.title ?? songTitle(info.song)} [${info.level}] ${score7(info.total)}`;
+
+// who played it and when, then how it went
+const facts = ({ player, date, accuracy, maxcombo, perfect, good, bad, miss }: ReplayInfo) => [
+  `${linked(tagOf(player), `/players/${player.id}`)}, <t:${Math.floor(date / 1000)}:f>`,
+  `**${accuracy.toFixed(2)}%** · ${t.card.maxCombo} ${maxcombo}`,
+  `Perfect ${perfect} · Good ${good} · Bad ${bad} · Miss ${miss}`,
+];
+
 export const REPLAYS: Answers<"replay" | "heatmap"> = {
   replay: async (asked) => {
     const sha256 = await replayOf(asked);
@@ -43,7 +53,8 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
     if (!info) return t.say.noReplay;
     return async () =>
       card(await renderReplayCard(info), `/replays/${sha256}`, {
-        title: `${info.fan?.title ?? songTitle(info.song)} [${info.level}] ${score7(info.total)}`,
+        title: titled(info),
+        lines: facts(info),
       });
   },
   heatmap: async (asked) => {
@@ -55,7 +66,7 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
       return async () => {
         const touches = await touchesOf(typed);
         if (!touches) return { content: t.say.noReplay };
-        const title = `${info.fan?.title ?? songTitle(info.song)} [${info.level}] ${score7(info.total)}`;
+        const title = titled(info);
         const png = await renderTouchCard({
           grid: [...touches.grid],
           bins: [...touches.bins],
@@ -63,7 +74,7 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
           title: `${tagOf(info.player)} · ${title}`,
           theme: themeOf(link.settings),
         });
-        return card(png, `/replays/${typed}`, { title });
+        return card(png, `/replays/${typed}`, { title, lines: facts(info) });
       };
     }
     const profile = await subject(asked);
@@ -80,6 +91,7 @@ export const REPLAYS: Answers<"replay" | "heatmap"> = {
       });
       return card(png, `/players/${profile.player.id}`, {
         title: tagOf(profile.player),
+        lines: [standing(profile), t.card.replays(touches.count)],
         ...stripe(profile),
       });
     };

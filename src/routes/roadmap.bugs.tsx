@@ -10,7 +10,7 @@ export const Route = createFileRoute("/roadmap/bugs")({
     const { locale, t } = headT(match);
     return pageHead({
       title: t.roadmap.kinds.bugs,
-      description: t.roadmap.description,
+      description: t.roadmap.bugsDescription,
       path: "/roadmap/bugs",
       locale,
     });

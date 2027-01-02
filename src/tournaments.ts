@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { Messages } from "./i18n/messages";
 import { api, type PlayerName } from "./plays";
 import type { DuelPhase, DuelPlay, DuelSettings, DuelWhy } from "./rooms";
 
@@ -130,6 +131,16 @@ export const sizeOf = (
 /** when a match opens, 0 for right away */
 export const timeOf = (row: Timed, match: Pick<TournamentMatch, "round" | "third" | "at">) =>
   match.at ?? row.rounds[sizeOf(row, match)]?.at ?? 0;
+
+/** a round's name, by how many players it has */
+export function roundOf(
+  { tournaments: t }: Messages,
+  { size, third }: { size: number; third?: true },
+) {
+  if (third) return t.third;
+  const names: Record<number, string> = { 2: t.final, 4: t.semifinals, 8: t.quarterfinals };
+  return names[size] ?? t.round(size);
+}
 
 /** who won the final */
 export const championOf = ({ size, players, matches }: TournamentView) => {

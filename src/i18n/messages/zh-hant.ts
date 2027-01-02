@@ -89,7 +89,8 @@ export const zhHant = {
     siteDescription:
       "Phigros++ 為 Phigros 加入回放、多人房間、HUD 和 Lua 模組，並把你的存檔保存在 phigros.tools 上。另有 RKS 排行榜、每張譜面的定數和存檔分析。",
     siteImageAlt: "Phigros Tools：Phigros++ 模組、多人房間、RKS 排行榜與全部譜面定數",
-    chartsImageAlt: "Phigros Tools：全部譜面定數",
+    devicesDescription:
+      "已登入你的 phigros.tools 個人資料的裝置和瀏覽器，可在此新增、重新命名或移除。",
     chartsTitle: "譜面與定數列表",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Phigros 全部譜面及其定數：來自 ${chapters} 個章節 ${songs} 首曲目的 ${charts} 張 EZ、HD、IN、AT 譜面，含譜師與繪師資訊（遊戲版本 ${version}）。`,
@@ -238,6 +239,8 @@ export const zhHant = {
     hardest: "最難",
     description:
       "依 RKS 和積分排名的 Phigros 玩家，以及每張譜面的最佳成績，來自使用 Phigros++ 同步的玩家。",
+    fanDescription:
+      "社群在 PhiZone 和 Phira 上製作的譜面，每張譜面都有在 Phigros++ 中遊玩成績的排行榜。",
   },
   favourites: {
     star: "收藏",
@@ -695,6 +698,7 @@ export const zhHant = {
     title: "路線圖",
     description:
       "玩家提出的建議和發現的 Bug，以及每一項的進展。貼文與 Discord 伺服器的論壇同步，按讚來自在這裡登入的玩家。",
+    bugsDescription: "玩家在 Phigros++ 和 phigros.tools 上發現的問題，以及每個問題的修復進度。",
     forum: "論壇",
     kinds: { suggestions: "建議", bugs: "Bug 回報" },
     kind: { suggestions: "建議", bugs: "Bug 回報" },

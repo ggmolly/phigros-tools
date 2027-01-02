@@ -16,7 +16,7 @@ export const Route = createFileRoute("/docs/$")({
     return page;
   },
   head: ({ loaderData, params }) =>
-    loaderData ? docsHead(loaderData.title, loaderData.summary, params._splat ?? "") : {},
+    loaderData ? docsHead(loaderData.title, loaderData.about, params._splat ?? "") : {},
   component: DocsPage,
 });
 

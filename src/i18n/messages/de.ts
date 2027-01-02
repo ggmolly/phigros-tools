@@ -90,7 +90,8 @@ export const de = {
       "Phigros++ bringt Replays, Multiplayer-Räume, ein HUD und Lua-Mods zu Phigros und bewahrt deinen Spielstand auf phigros.tools auf. Dazu die RKS-Rangliste, die Schwierigkeitskonstante jedes Charts und eine Spielstand-Analyse.",
     siteImageAlt:
       "Phigros Tools: Phigros++ Mods, Multiplayer-Räume, RKS-Rangliste und die Konstante jedes Charts",
-    chartsImageAlt: "Phigros Tools: die Schwierigkeitskonstante jedes Charts",
+    devicesDescription:
+      "Die Geräte und Browser, die in deinem phigros.tools-Profil angemeldet sind, zum Hinzufügen, Umbenennen oder Entfernen.",
     chartsTitle: "Chart- und Schwierigkeitsliste",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Alle Phigros-Charts und ihre Schwierigkeitskonstante: ${charts} EZ-, HD-, IN- und AT-Charts aus ${songs} Songs in ${chapters} Kapiteln, mit Chartern und Illustratoren (Spielversion ${version}).`,
@@ -242,6 +243,8 @@ export const de = {
     hardest: "Am schwersten",
     description:
       "Phigros-Spieler nach RKS und nach Punkten geordnet und die besten Runs jedes Charts, von Spielern, die mit Phigros++ synchronisieren.",
+    fanDescription:
+      "Charts der Community von PhiZone und Phira, jeweils mit einer eigenen Rangliste der in Phigros++ gespielten Runden.",
   },
   favourites: {
     star: "Favorit",
@@ -728,6 +731,8 @@ export const de = {
     title: "Roadmap",
     description:
       "Was sich Spieler gewünscht und welche Fehler sie gefunden haben, mit dem Stand zu jedem Beitrag. Die Beiträge folgen den Foren des Discord-Servers, die Stimmen kommen von Spielern, die hier angemeldet sind.",
+    bugsDescription:
+      "Fehler, die Spieler in Phigros++ und auf phigros.tools gefunden haben, jeweils mit dem Stand der Behebung.",
     forum: "Forum",
     kinds: { suggestions: "Vorschläge", bugs: "Fehlerberichte" },
     kind: { suggestions: "Vorschlag", bugs: "Fehlerbericht" },

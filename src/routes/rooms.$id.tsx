@@ -6,13 +6,13 @@ import { Page } from "../components/chrome";
 import { DuelBoard } from "../components/duel";
 import { GameLink } from "../components/game-link";
 import { ToButton } from "../components/links";
-import { Note, Section, score7 } from "../components/primitives";
+import { rankedText } from "../components/plays";
+import { Note, Section } from "../components/primitives";
 import { RoomWatch, useRoomWatch, WatchDialog } from "../components/room-watch";
 import { Lobby, Matches, RoomHead, RoomName, Standings } from "../components/rooms";
-import { roundOf } from "../components/tournament";
 import { useT } from "../i18n";
 import { useLive, useLiveData } from "../live";
-import { CARDS, type PlayerName, tagOf } from "../plays";
+import { CARDS, type PlayerName } from "../plays";
 import {
   getRoom,
   type RoomChart,
@@ -24,6 +24,7 @@ import {
 } from "../rooms";
 import { headT, pageMeta, SITE } from "../seo";
 import { topics } from "../topics";
+import { roundOf } from "../tournaments";
 
 // a room changes all the time and is its players' own, so it stays out of search results. its link previews show its
 // latest match (server/cards/)
@@ -41,9 +42,7 @@ export const Route = createFileRoute("/rooms/$id")({
     const description = latest
       ? t.rooms.latest(
           `${catalogSong(latest.song)?.title ?? latest.song} (${latest.level})`,
-          latest.plays
-            .map(({ rank, player, total }) => `${rank}. ${tagOf(player)} ${score7(total)}`)
-            .join(" · "),
+          rankedText(latest.plays),
         )
       : page.open?.locked
         ? t.rooms.private

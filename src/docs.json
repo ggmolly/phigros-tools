@@ -6,42 +6,42 @@
     {
      "slug": "your-first-mod",
      "title": "Your first mod",
-     "summary": "a mod in two lines, on your device in a minute"
+     "summary": "A mod in two lines, on your device in a minute"
     },
     {
      "slug": "settings",
      "title": "Settings",
-     "summary": "toggles, sliders and buttons for your mod"
+     "summary": "Toggles, sliders and buttons for your mod"
     },
     {
      "slug": "reacting-to-the-game",
      "title": "Reacting to the game",
-     "summary": "songs starting, notes hit, songs ending"
+     "summary": "Songs starting, notes hit, songs ending"
     },
     {
      "slug": "skins-and-hit-sounds",
      "title": "Skins and hit sounds",
-     "summary": "how notes look and sound"
+     "summary": "How notes look and sound"
     },
     {
      "slug": "custom-charts",
      "title": "Custom charts",
-     "summary": "chapters of new songs, from your mod or a url"
+     "summary": "Chapters of new songs, from your mod or a url"
     },
     {
      "slug": "publishing-a-mod",
      "title": "Publishing a mod",
-     "summary": "releases players install from the game, signing, the catalog"
+     "summary": "Releases players install from the game, signing, the catalog"
     },
     {
      "slug": "samuelle",
      "title": "Samuelle",
-     "summary": "what a mod reaches, and how it asks for the internet"
+     "summary": "What a mod reaches, and how it asks for the internet"
     },
     {
      "slug": "mod-api",
      "title": "Mod API",
-     "summary": "every function, for when you know the basics"
+     "summary": "Every function, for when you know the basics"
     }
    ]
   },
@@ -51,7 +51,7 @@
     {
      "slug": "mod-api/the-game-s-classes",
      "title": "The game's classes",
-     "summary": "table<string, any>"
+     "summary": "CS, HookCallbacks, hook(class, name, callbacks), unhook(id)"
     },
     {
      "slug": "mod-api/events",
@@ -76,27 +76,27 @@
     {
      "slug": "mod-api/the-device",
      "title": "The device",
-     "summary": "A Texture2D of a png's or jpg's bytes."
+     "summary": "phigrospp.texture(bytes), phigrospp.asset(object), phigrospp.sprite(n, shape, border?), phigrospp.click(button, fn), phigrospp.share(text), phigrospp.pick(...), phigrospp.feature(name), phigrospp.presence(status), phigrospp.presenceAvailable, phigrospp.discordAccount, phigrospp.frameRate(hz?), phigrospp.refreshRate(), phigrospp.thermal(), phigrospp.targetFrameRate(), phigrospp.system(), phigrospp.platform, phigrospp.busy(), phigrospp.spent, phigrospp.hold(on, seconds, fn)"
     },
     {
      "slug": "mod-api/network",
      "title": "Network",
-     "summary": "An HTTPS request to a host the mod's mod.json asks for (Samuelle), timeout in seconds (30, 0 for none, for big files). Redirects aren't followed. status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead."
+     "summary": "phigrospp.fetch(method, url, body?, done?, timeout?), phigrospp.open(url), phigrospp.request(method, path, body?, done?), phigrospp.signed(method, path, body?, done?), phigrospp.wait(start), SocketHandlers, phigrospp.socket(url, handlers), phigrospp.channel(path, domain, heard, closed, kept?)"
     },
     {
      "slug": "mod-api/replays",
      "title": "Replays",
-     "summary": "The replays of a chart on the device, in no particular order: each one's file and header (score, date...)."
+     "summary": "phigrospp.replay.list(id, difficulty), phigrospp.replay.bests(list), phigrospp.replay.action(icon, fn), phigrospp.replay.chunk(from), phigrospp.replay.follow(tag?, id?), phigrospp.replay.feed(data?), phigrospp.replay.button(icon, fn), phigrospp.replay.marks(), phigrospp.replay.state(), phigrospp.replay.takeover()"
     },
     {
      "slug": "mod-api/playing",
      "title": "Playing",
-     "summary": "A screen to pick a song on: the song list, or chapter 8's own."
+     "summary": "SongScreen, Chart, Hit, Stats, Touch, playing(), stats(), touches(), replaying(), phigrospp.jump(t, to?, from?), phigrospp.restart(), phigrospp.pausing(allowed?), phigrospp.speed(x?), phigrospp.rechart(json, index?, extras?, folder?), phigrospp.offset(seconds), phigrospp.preview(t?, rate?, silent?), phigrospp.time(), phigrospp.viewport(rect?), phigrospp.zoom(z?), phigrospp.drawn(x, y), phigrospp.leave(scene?), phigrospp.pauseButton(x, y), phigrospp.counts(value?), Modifier, phigrospp.modifiers.play(), phigrospp.modifiers.pick(mask?), phigrospp.modifiers.list, phigrospp.modifiers.total(score, mods), phigrospp.modifiers.ranked(mods), phigrospp.modifiers.fits(id, difficulty), phigrospp.modifiers.strip(parent, mask, pos, size, pivot?), phigrospp.modifiers.names(mask), phigrospp.modifiers.multiplier(mask), phigrospp.modifiers.lanes(seed), phigrospp.modifiers.random(seed)"
     },
     {
      "slug": "mod-api/songs-and-the-player",
      "title": "Songs and the player",
-     "summary": "Every song of the game."
+     "summary": "Song, Record, songs(), song(id), phigrospp.levels(fn?), phigrospp.level(constant, difficulty?), phigrospp.unlocked(id, difficulty), phigrospp.play(id, difficulty, mods?, seed?, mirror?), phigrospp.selected(), rks(), language(), phigrospp.tag(), phigrospp.profileLink(), records(), appearance(), grade(score, fc)"
     },
     {
      "slug": "mod-api/cosmetics",
@@ -106,7 +106,7 @@
     {
      "slug": "mod-api/helpers",
      "title": "Helpers",
-     "summary": "Sorted class names matching a Lua pattern."
+     "summary": "il2cpp.find(pattern), il2cpp.describe(class), il2cpp.class(name), il2cpp.classof(obj), il2cpp.is(obj, class), il2cpp.alive(obj), il2cpp.typeof(class), il2cpp.string(s), il2cpp.bytes(s), il2cpp.unbytes(array), phigrospp.hex(s), phigrospp.unhex(s), phigrospp.base64(s), phigrospp.unbase64(s), phigrospp.crypto.sha512(s), phigrospp.crypto.random(n), phigrospp.crypto.keypair(seed), phigrospp.crypto.sign(seed, msg), phigrospp.crypto.x25519(secret, public?), phigrospp.crypto.verify(pub, msg, sig), phigrospp.phc(data), phigrospp.tophc(json, extras?), phigrospp.unzip(data, only?), phigrospp.jpg(bytes, width, height, blur?), phigrospp.webp(bytes, width?), phigrospp.decode(path), phigrospp.version, phigrospp.app, phigrospp.game"
     }
    ]
   },
@@ -116,57 +116,57 @@
     {
      "slug": "development",
      "title": "Development",
-     "summary": "building, the tablet workflow"
+     "summary": "Building, the tablet workflow"
     },
     {
      "slug": "updates",
      "title": "Updates",
-     "summary": "the signed bundle, releases and keys"
+     "summary": "The signed bundle, releases and keys"
     },
     {
      "slug": "replays",
      "title": "Replays",
-     "summary": "how plays are recorded and played back"
+     "summary": "How plays are recorded and played back"
     },
     {
      "slug": "modifiers",
      "title": "Modifiers",
-     "summary": "playing a song easier, harder or shuffled, and what such a play counts for"
+     "summary": "Playing a song easier, harder or shuffled, and what such a play counts for"
     },
     {
      "slug": "rooms",
      "title": "Rooms",
-     "summary": "playing a chart with other players at the same time, and the socket that carries it"
+     "summary": "Playing a chart with other players at the same time, and the socket that carries it"
     },
     {
      "slug": "tournaments",
      "title": "Tournaments",
-     "summary": "brackets of 1v1 matches, hosted and played in the game"
+     "summary": "Brackets of 1v1 matches, hosted and played in the game"
     },
     {
      "slug": "friends",
      "title": "Friends",
-     "summary": "seeing friends online, watching their plays live, inviting them into a room"
+     "summary": "Seeing friends online, watching their plays live, inviting them into a room"
     },
     {
      "slug": "favorites",
      "title": "Favorites",
-     "summary": "starring songs in the game or on phigros.tools, and playing them from one page"
+     "summary": "Starring songs in the game or on phigros.tools, and playing them from one page"
     },
     {
      "slug": "editor",
      "title": "Editor",
-     "summary": "making charts in the game, paired live with the editor of phigros.tools"
+     "summary": "Making charts in the game, paired live with the editor of phigros.tools"
     },
     {
      "slug": "fan-charts",
      "title": "Fan charts",
-     "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their leaderboards"
+     "summary": "Community charts of PhiZone and Phira listed, downloaded and converted in the game, and their leaderboards"
     },
     {
      "slug": "phigros-tools",
      "title": "phigros.tools",
-     "summary": "sync, the player's key and what's uploaded"
+     "summary": "Sync, the player's key and what's uploaded"
     }
    ]
   }
@@ -1491,7 +1491,8 @@
  "pages": {
   "your-first-mod": {
    "title": "Your first mod",
-   "summary": "a mod in two lines, on your device in a minute",
+   "summary": "A mod in two lines, on your device in a minute",
+   "about": "A mod in two lines, on your device in a minute. A mod is Lua code that Phigros++ runs inside the game. You need Node.js and, for Android, adb with the device plugged in. Get the mod script",
    "blocks": [
     {
      "kind": "text",
@@ -1824,7 +1825,8 @@
   },
   "settings": {
    "title": "Settings",
-   "summary": "toggles, sliders and buttons for your mod",
+   "summary": "Toggles, sliders and buttons for your mod",
+   "about": "Toggles, sliders and buttons for your mod. A mod can add rows to the Phigros++ tab of the game's settings. Phigros++ saves what the player picks, so it's the same after a restart.",
    "blocks": [
     {
      "kind": "text",
@@ -1954,7 +1956,8 @@
   },
   "reacting-to-the-game": {
    "title": "Reacting to the game",
-   "summary": "songs starting, notes hit, songs ending",
+   "summary": "Songs starting, notes hit, songs ending",
+   "about": "Songs starting, notes hit, songs ending. on(event, function) runs your function when something happens in the game. This mod cheers every 100 combo and writes the result of each song to the log",
    "blocks": [
     {
      "kind": "text",
@@ -2336,7 +2339,8 @@
   },
   "skins-and-hit-sounds": {
    "title": "Skins and hit sounds",
-   "summary": "how notes look and sound",
+   "summary": "How notes look and sound",
+   "about": "How notes look and sound. A skin is a mod in a folder, with its pictures and sounds next to its init.lua",
    "blocks": [
     {
      "kind": "text",
@@ -2492,7 +2496,8 @@
   },
   "custom-charts": {
    "title": "Custom charts",
-   "summary": "chapters of new songs, from your mod or a url",
+   "summary": "Chapters of new songs, from your mod or a url",
+   "about": "Chapters of new songs, from your mod or a url. chapter{} adds a chapter of new songs to the chapter screen. Its songs play like the game's own, with the game's song list, level and result screens. The game never learns about them: they stay out of its save, its records and RKS, and phigros.tools…",
    "blocks": [
     {
      "kind": "text",
@@ -3053,7 +3058,8 @@
   },
   "publishing-a-mod": {
    "title": "Publishing a mod",
-   "summary": "releases players install from the game, signing, the catalog",
+   "summary": "Releases players install from the game, signing, the catalog",
+   "about": "Releases players install from the game, signing, the catalog. Players install mods from the Mods tab of the game's settings: the mods of the catalog, and any other GitHub repository from its link. A mod is a public GitHub repository, and what's installed is one of its releases: the last one…",
    "blocks": [
     {
      "kind": "text",
@@ -3669,7 +3675,8 @@
   },
   "samuelle": {
    "title": "Samuelle",
-   "summary": "what a mod reaches, and how it asks for the internet",
+   "summary": "What a mod reaches, and how it asks for the internet",
+   "about": "What a mod reaches, and how it asks for the internet. Samuelle is the sandbox mods run in: a mod is someone else's code, so it can't do everything Phigros++ can. Mods installed from GitHub and mods of phigros++/mods/ run the same way, with globals of their own that hold what this page lists…",
    "blocks": [
     {
      "kind": "text",
@@ -3957,6 +3964,63 @@
       },
       {
        "text": "."
+      }
+     ]
+    },
+    {
+     "kind": "text",
+     "spans": [
+      {
+       "text": "While others wait on the song being played (a room's, 1v1s and tournament matches included), "
+      },
+      {
+       "code": true,
+       "text": "phigrospp.pausing()"
+      },
+      {
+       "text": " is false and a mod can't change the song: "
+      },
+      {
+       "code": true,
+       "text": "jump"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "speed"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "offset"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "rechart"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "preview"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "counts(false)"
+      },
+      {
+       "text": " are errors. A mod made for playing alone, as a practice mode, checks it and stays off."
       }
      ]
     },
@@ -4280,7 +4344,8 @@
   },
   "development": {
    "title": "Development",
-   "summary": "building, the tablet workflow",
+   "summary": "Building, the tablet workflow",
+   "about": "Building, the tablet workflow. iOS, Reproducible builds",
    "blocks": [
     {
      "kind": "table",
@@ -5328,7 +5393,8 @@
   },
   "updates": {
    "title": "Updates",
-   "summary": "the signed bundle, releases and keys",
+   "summary": "The signed bundle, releases and keys",
+   "about": "The signed bundle, releases and keys. The bundle (scripts/bundle.sh) is a phigros++ <native> <version> <platform>:<game>... hooks:<version> patch:<platform>:<version>... line followed by the size of its files and their raw deflate: every core file in load order, words.txt and mods/, read by…",
    "blocks": [
     {
      "kind": "text",
@@ -5911,7 +5977,8 @@
   },
   "replays": {
    "title": "Replays",
-   "summary": "how plays are recorded and played back",
+   "summary": "How plays are recorded and played back",
+   "about": "How plays are recorded and played back. Every play is recorded to phigros++/replays/<song id>.<difficulty>/<unix time>.pigeon, with its pauses and the game's other clocks, in the format of coo's src/replay/ (phigrospp.replayfile, Development). A play with Modifiers is a version 6 file, whose header…",
    "blocks": [
     {
      "kind": "text",
@@ -6155,7 +6222,8 @@
   },
   "modifiers": {
    "title": "Modifiers",
-   "summary": "playing a song easier, harder or shuffled, and what such a play counts for",
+   "summary": "Playing a song easier, harder or shuffled, and what such a play counts for",
+   "about": "Playing a song easier, harder or shuffled, and what such a play counts for. The song list and chapter 8's song screen have a Modifiers switch next to Mirror: it opens them, and the song then plays with the picked ones, like osu!'s mods. Under the tiles, the last one picked that's still on says what…",
    "blocks": [
     {
      "kind": "text",
@@ -6729,7 +6797,8 @@
   },
   "rooms": {
    "title": "Rooms",
-   "summary": "playing a chart with other players at the same time, and the socket that carries it",
+   "summary": "Playing a chart with other players at the same time, and the socket that carries it",
+   "about": "Playing a chart with other players at the same time, and the socket that carries it. A room is a group of up to 8 players who play the same chart at the same time and see each other's scores, and up to 8 spectators who watch them play. Rooms live on phigros.tools, so a player needs a profile there…",
    "blocks": [
     {
      "kind": "text",
@@ -6942,7 +7011,14 @@
        "text": "phigrospp.pausing(false)"
       },
       {
-       "text": "): Retry and Instant restart do nothing, and Perfect ends the song at anything but a perfect, as Sudden Death does. The game still pauses when the app goes to the background, and its menu then resumes or quits. A player who leaves the song before its end gave up, and so did one whose song didn't load in 20 seconds, which a toast says. The match is over once nobody plays any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows. The room then goes to the next chart of its queue, and stays on the one it played when nothing is queued: the next chart added takes its place."
+       "text": "): Retry and Instant restart do nothing, and Perfect ends the song at anything but a perfect, as Sudden Death does. Mods can't jump in it, change its speed or its chart, or have it not count either ("
+      },
+      {
+       "link": "https://docs.phigros.tools/samuelle",
+       "text": "Samuelle"
+      },
+      {
+       "text": "). The game still pauses when the app goes to the background, and its menu then resumes or quits. A player who leaves the song before its end gave up, and so did one whose song didn't load in 20 seconds, which a toast says. The match is over once nobody plays any more (or after 20 minutes), and everyone is back in the room with the match's ranking on their rows. The room then goes to the next chart of its queue, and stays on the one it played when nothing is queued: the next chart added takes its place."
       }
      ]
     },
@@ -7061,7 +7137,7 @@
      "kind": "text",
      "spans": [
       {
-       "text": "A song counts for what the server finds judging its stream again. A play it has no whole stream of, or whose chart it doesn't have, counts as left."
+       "text": "A song counts for what the server finds judging its stream again, never for the score the game says. A play it has no whole stream of, whose chart it doesn't have, or that was slowed down, even in places, counts as left."
       }
      ]
     },
@@ -8215,7 +8291,8 @@
   },
   "tournaments": {
    "title": "Tournaments",
-   "summary": "brackets of 1v1 matches, hosted and played in the game",
+   "summary": "Brackets of 1v1 matches, hosted and played in the game",
+   "about": "Brackets of 1v1 matches, hosted and played in the game. A tournament is a bracket of 1v1 matches (Rooms) for up to 128 players: the loser of a match is out, the winner meets another one. Designed by srxomoiden, in the brief of the mod the 1v1 comes from (phigros-tournament-mod). In the game it's…",
    "blocks": [
     {
      "kind": "text",
@@ -9051,7 +9128,8 @@
   },
   "friends": {
    "title": "Friends",
-   "summary": "seeing friends online, watching their plays live, inviting them into a room",
+   "summary": "Seeing friends online, watching their plays live, inviting them into a room",
+   "about": "Seeing friends online, watching their plays live, inviting them into a room. Friends are players of phigros.tools who see each other online and what they play, watch each other's plays live, invite each other into rooms and challenge each other to beat a replay. They live on phigros.tools, so a…",
    "blocks": [
     {
      "kind": "text",
@@ -10491,7 +10569,8 @@
   },
   "favorites": {
    "title": "Favorites",
-   "summary": "starring songs in the game or on phigros.tools, and playing them from one page",
+   "summary": "Starring songs in the game or on phigros.tools, and playing them from one page",
+   "about": "Starring songs in the game or on phigros.tools, and playing them from one page. Favorites are the songs a player starred, one star per song whatever its level, so a song liked for its music stays one entry and its level is picked when it's played. They're a built-in mod (mods/favourites.lua) and…",
    "blocks": [
     {
      "kind": "text",
@@ -10708,7 +10787,8 @@
   },
   "editor": {
    "title": "Editor",
-   "summary": "making charts in the game, paired live with the editor of phigros.tools",
+   "summary": "Making charts in the game, paired live with the editor of phigros.tools",
+   "about": "Making charts in the game, paired live with the editor of phigros.tools. The chart editor makes charts for any song file, in the game and on phigros.tools, and keeps one project the same on both when they're paired. It's a built-in mod (mods/editor/): projects.lua keeps the projects, screen.lua…",
    "blocks": [
     {
      "kind": "text",
@@ -11853,7 +11933,8 @@
   },
   "fan-charts": {
    "title": "Fan charts",
-   "summary": "community charts of PhiZone and Phira listed, downloaded and converted in the game, and their leaderboards",
+   "summary": "Community charts of PhiZone and Phira listed, downloaded and converted in the game, and their leaderboards",
+   "about": "Community charts of PhiZone and Phira listed, downloaded and converted in the game, and their leaderboards. PhiZone and Phira host charts made by the community. The built-in mod mods/fancharts/ lists both in the game and plays the ones the player downloads, in a Fan charts chapter placed after…",
    "blocks": [
     {
      "kind": "text",
@@ -12522,7 +12603,8 @@
   },
   "phigros-tools": {
    "title": "phigros.tools",
-   "summary": "sync, the player's key and what's uploaded",
+   "summary": "Sync, the player's key and what's uploaded",
+   "about": "Sync, the player's key and what's uploaded. While the save has no RKS and the player no profile, the first chapter screen of each launch welcomes them with the ways to bring a save over: TapTap's cloud (with a Chinese account from taptap.cn, the cloud of global accounts closed), a copy of the save…",
    "blocks": [
     {
      "kind": "text",
@@ -13099,6 +13181,7 @@
   "mod-api": {
    "title": "Mod API",
    "summary": "A mod is mods/<name>.lua or mods/<name>/init.lua, run in name order. Names starting with _ are skipped. A mod installed from GitHub (Publishing a mod) is a folder too, in installed/<owner>/<name>/, and runs before them. In a folder mod, require(\"util\") runs the util.lua (or util/init.lua) of its own folder, once.",
+   "about": "A mod is mods/<name>.lua or mods/<name>/init.lua, run in name order. Names starting with _ are skipped. A mod installed from GitHub (Publishing a mod) is a folder too, in installed/<owner>/<name>/, and runs before them. In a folder mod, require(\"util\") runs the util.lua (or util/init.lua) of its…",
    "blocks": [
     {
      "kind": "text",
@@ -13219,7 +13302,8 @@
   },
   "mod-api/the-game-s-classes": {
    "title": "The game's classes",
-   "summary": "table<string, any>",
+   "summary": "CS, HookCallbacks, hook(class, name, callbacks), unhook(id)",
+   "about": "CS, HookCallbacks, hook(class, name, callbacks), unhook(id)",
    "blocks": [
     {
      "kind": "code",
@@ -13654,6 +13738,7 @@
   "mod-api/events": {
    "title": "Events",
    "summary": "on(event, function) runs the function each time the event happens. Reacting to the game walks through the ones used most.",
+   "about": "on(event, function) runs the function each time the event happens. Reacting to the game walks through the ones used most. on(event, fn), phigrospp.emit(event, ...)",
    "blocks": [
     {
      "kind": "text",
@@ -14285,6 +14370,7 @@
   "mod-api/settings": {
    "title": "Settings",
    "summary": "Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it (Settings) under the mod's name and the label, so two mods may both have a \"Size\". Each function takes a last options table: tab = the tab's name, shown = a function saying whether the row shows.",
+   "about": "Settings are rows of the Phigros++ settings tab, or of a tab of the mod's own, saved for it (Settings) under the mod's name and the label, so two mods may both have a \"Size\". Each function takes a last options table: tab = the tab's name, shown = a function saying whether the row shows. RowOptions…",
    "blocks": [
     {
      "kind": "text",
@@ -15143,6 +15229,7 @@
   "mod-api/timers-toasts-and-files": {
    "title": "Timers, toasts and files",
    "summary": "Everything below hands out plain Lua copies: mods watch the game, they never steer it. Custom charts add songs to it (Custom charts), they don't change how the game's own play.",
+   "about": "Everything below hands out plain Lua copies: mods watch the game, they never steer it. Custom charts add songs to it (Custom charts), they don't change how the game's own play. scene(), after(seconds, fn), every(seconds, fn), now(), ToastOptions, toast(message, options?), image(path…",
    "blocks": [
     {
      "kind": "text",
@@ -16516,6 +16603,7 @@
   "mod-api/screens": {
    "title": "Screens",
    "summary": "Pages over the song list are made of copies of its own parts, so they look and move like the game. local ui = phigrospp.ui first.",
+   "about": "Pages over the song list are made of copies of its own parts, so they look and move like the game. local ui = phigrospp.ui first. ConfirmTile, ConfirmAbout, ConfirmOptions, ChooseTile, PageList, Page, Page:part(name), Page:back(), Page:play(fn), Page:list(options), Page:close(), View…",
    "blocks": [
     {
      "kind": "text",
@@ -27364,7 +27452,8 @@
   },
   "mod-api/the-device": {
    "title": "The device",
-   "summary": "A Texture2D of a png's or jpg's bytes.",
+   "summary": "phigrospp.texture(bytes), phigrospp.asset(object), phigrospp.sprite(n, shape, border?), phigrospp.click(button, fn), phigrospp.share(text), phigrospp.pick(...), phigrospp.feature(name), phigrospp.presence(status), phigrospp.presenceAvailable, phigrospp.discordAccount, phigrospp.frameRate(hz?), phigrospp.refreshRate(), phigrospp.thermal(), phigrospp.targetFrameRate(), phigrospp.system(), phigrospp.platform, phigrospp.busy(), phigrospp.spent, phigrospp.hold(on, seconds, fn)",
+   "about": "phigrospp.texture(bytes), phigrospp.asset(object), phigrospp.sprite(n, shape, border?), phigrospp.click(button, fn), phigrospp.share(text), phigrospp.pick(...), phigrospp.feature(name), phigrospp.presence(status), phigrospp.presenceAvailable, phigrospp.discordAccount, phigrospp.frameRate(hz…",
    "blocks": [
     {
      "kind": "heading",
@@ -28511,7 +28600,8 @@
   },
   "mod-api/network": {
    "title": "Network",
-   "summary": "An HTTPS request to a host the mod's mod.json asks for (Samuelle), timeout in seconds (30, 0 for none, for big files). Redirects aren't followed. status is 0 when the server couldn't be reached or the answer was cut. Without done, in a coroutine (a button's function, ui.confirm's caller...), it waits and returns status, body instead.",
+   "summary": "phigrospp.fetch(method, url, body?, done?, timeout?), phigrospp.open(url), phigrospp.request(method, path, body?, done?), phigrospp.signed(method, path, body?, done?), phigrospp.wait(start), SocketHandlers, phigrospp.socket(url, handlers), phigrospp.channel(path, domain, heard, closed, kept?)",
+   "about": "phigrospp.fetch(method, url, body?, done?, timeout?), phigrospp.open(url), phigrospp.request(method, path, body?, done?), phigrospp.signed(method, path, body?, done?), phigrospp.wait(start), SocketHandlers, phigrospp.socket(url, handlers), phigrospp.channel(path, domain, heard, closed, kept?)",
    "blocks": [
     {
      "kind": "heading",
@@ -29565,7 +29655,8 @@
   },
   "mod-api/replays": {
    "title": "Replays",
-   "summary": "The replays of a chart on the device, in no particular order: each one's file and header (score, date...).",
+   "summary": "phigrospp.replay.list(id, difficulty), phigrospp.replay.bests(list), phigrospp.replay.action(icon, fn), phigrospp.replay.chunk(from), phigrospp.replay.follow(tag?, id?), phigrospp.replay.feed(data?), phigrospp.replay.button(icon, fn), phigrospp.replay.marks(), phigrospp.replay.state(), phigrospp.replay.takeover()",
+   "about": "phigrospp.replay.list(id, difficulty), phigrospp.replay.bests(list), phigrospp.replay.action(icon, fn), phigrospp.replay.chunk(from), phigrospp.replay.follow(tag?, id?), phigrospp.replay.feed(data?), phigrospp.replay.button(icon, fn), phigrospp.replay.marks(), phigrospp.replay.state…",
    "blocks": [
     {
      "kind": "heading",
@@ -30297,7 +30388,8 @@
   },
   "mod-api/playing": {
    "title": "Playing",
-   "summary": "A screen to pick a song on: the song list, or chapter 8's own.",
+   "summary": "SongScreen, Chart, Hit, Stats, Touch, playing(), stats(), touches(), replaying(), phigrospp.jump(t, to?, from?), phigrospp.restart(), phigrospp.pausing(allowed?), phigrospp.speed(x?), phigrospp.rechart(json, index?, extras?, folder?), phigrospp.offset(seconds), phigrospp.preview(t?, rate?, silent?), phigrospp.time(), phigrospp.viewport(rect?), phigrospp.zoom(z?), phigrospp.drawn(x, y), phigrospp.leave(scene?), phigrospp.pauseButton(x, y), phigrospp.counts(value?), Modifier, phigrospp.modifiers.play(), phigrospp.modifiers.pick(mask?), phigrospp.modifiers.list, phigrospp.modifiers.total(score, mods), phigrospp.modifiers.ranked(mods), phigrospp.modifiers.fits(id, difficulty), phigrospp.modifiers.strip(parent, mask, pos, size, pivot?), phigrospp.modifiers.names(mask), phigrospp.modifiers.multiplier(mask), phigrospp.modifiers.lanes(seed), phigrospp.modifiers.random(seed)",
+   "about": "SongScreen, Chart, Hit, Stats, Touch, playing(), stats(), touches(), replaying(), phigrospp.jump(t, to?, from?), phigrospp.restart(), phigrospp.pausing(allowed?), phigrospp.speed(x?), phigrospp.rechart(json, index?, extras?, folder?), phigrospp.offset(seconds), phigrospp.preview(t?, rate…",
    "blocks": [
     {
      "kind": "heading",
@@ -31407,7 +31499,56 @@
      "kind": "text",
      "spans": [
       {
-       "text": "Given false, the song being played can't be paused from its button nor started again until it's left, for a play others wait on. Returns whether it can."
+       "text": "Given false, the song being played can't be paused from its button nor started again until it's left, for a play others wait on. Returns whether it can: false from "
+      },
+      {
+       "code": true,
+       "text": "on(\"song\")"
+      },
+      {
+       "text": " on for a room's song, 1v1s and tournament matches included. Meanwhile a mod can't change the song: "
+      },
+      {
+       "code": true,
+       "text": "jump"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "speed"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "offset"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "rechart"
+      },
+      {
+       "text": ", "
+      },
+      {
+       "code": true,
+       "text": "preview"
+      },
+      {
+       "text": " and "
+      },
+      {
+       "code": true,
+       "text": "counts(false)"
+      },
+      {
+       "text": " are errors, so one that does checks it first."
       }
      ]
     },
@@ -33331,7 +33472,8 @@
   },
   "mod-api/songs-and-the-player": {
    "title": "Songs and the player",
-   "summary": "Every song of the game.",
+   "summary": "Song, Record, songs(), song(id), phigrospp.levels(fn?), phigrospp.level(constant, difficulty?), phigrospp.unlocked(id, difficulty), phigrospp.play(id, difficulty, mods?, seed?, mirror?), phigrospp.selected(), rks(), language(), phigrospp.tag(), phigrospp.profileLink(), records(), appearance(), grade(score, fc)",
+   "about": "Song, Record, songs(), song(id), phigrospp.levels(fn?), phigrospp.level(constant, difficulty?), phigrospp.unlocked(id, difficulty), phigrospp.play(id, difficulty, mods?, seed?, mirror?), phigrospp.selected(), rks(), language(), phigrospp.tag(), phigrospp.profileLink(), records(), appearance…",
    "blocks": [
     {
      "kind": "heading",
@@ -34375,6 +34517,7 @@
   "mod-api/cosmetics": {
    "title": "Cosmetics",
    "summary": "Cosmetics take files next to the mod's file. They change how the chart looks, never what it tells the player (Skins and hit sounds).",
+   "about": "Cosmetics take files next to the mod's file. They change how the chart looks, never what it tells the player (Skins and hit sounds). chapter(def), phigrospp.charts.source(id, level), phigrospp.charts.publish(id, level, done), phigrospp.charts.has(id, level, hash?), phigrospp.charts.get(id, level…",
    "blocks": [
     {
      "kind": "text",
@@ -35851,7 +35994,8 @@
   },
   "mod-api/helpers": {
    "title": "Helpers",
-   "summary": "Sorted class names matching a Lua pattern.",
+   "summary": "il2cpp.find(pattern), il2cpp.describe(class), il2cpp.class(name), il2cpp.classof(obj), il2cpp.is(obj, class), il2cpp.alive(obj), il2cpp.typeof(class), il2cpp.string(s), il2cpp.bytes(s), il2cpp.unbytes(array), phigrospp.hex(s), phigrospp.unhex(s), phigrospp.base64(s), phigrospp.unbase64(s), phigrospp.crypto.sha512(s), phigrospp.crypto.random(n), phigrospp.crypto.keypair(seed), phigrospp.crypto.sign(seed, msg), phigrospp.crypto.x25519(secret, public?), phigrospp.crypto.verify(pub, msg, sig), phigrospp.phc(data), phigrospp.tophc(json, extras?), phigrospp.unzip(data, only?), phigrospp.jpg(bytes, width, height, blur?), phigrospp.webp(bytes, width?), phigrospp.decode(path), phigrospp.version, phigrospp.app, phigrospp.game",
+   "about": "il2cpp.find(pattern), il2cpp.describe(class), il2cpp.class(name), il2cpp.classof(obj), il2cpp.is(obj, class), il2cpp.alive(obj), il2cpp.typeof(class), il2cpp.string(s), il2cpp.bytes(s), il2cpp.unbytes(array), phigrospp.hex(s), phigrospp.unhex(s), phigrospp.base64(s), phigrospp.unbase64(s…",
    "blocks": [
     {
      "kind": "heading",

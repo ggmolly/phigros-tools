@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteHeader } from "../components/chrome";
 import { Editor } from "../components/editor";
-import { headT, pageMeta } from "../seo";
+import { headT, pageImage, pageMeta } from "../seo";
 
 export const Route = createFileRoute("/editor/$id")({
   staticData: { footer: "min-[56em]:hidden" },
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/editor/$id")({
           description: t.seo.editorDescription,
           path: `/editor/${params.id}`,
           locale,
+          image: pageImage("/editor", locale, t.seo.editorTitle),
         }),
         { name: "robots", content: "noindex" },
       ],

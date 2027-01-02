@@ -9,6 +9,7 @@ import {
   PlaysFrom,
   PlaysTable,
   RankingSearch,
+  rankedText,
   ScopeSwitch,
 } from "../components/plays";
 import { Difficulty, Note, Section } from "../components/primitives";
@@ -31,14 +32,16 @@ export const Route = createFileRoute("/charts/$id_/plays/$level")({
     });
   },
   // the ranking changes all the time, so it stays out of search results
-  head: ({ params, match }) => {
+  head: ({ params, loaderData, match }) => {
     const { locale, t } = headT(match);
     const song = catalogSong(params.id);
     const path = `/charts/${encodeURIComponent(params.id)}/plays/${params.level}`;
     const title = song ? `${song.title} (${params.level}) · ${t.song.plays}` : t.song.plays;
     return pageHead({
       title,
-      description: title,
+      description: [song?.artist, rankedText(loaderData?.plays ?? []) || t.song.noPlays]
+        .filter(Boolean)
+        .join(" · "),
       path,
       locale,
       image: song && {

@@ -90,7 +90,8 @@ export const es = {
       "Phigros++ añade a Phigros repeticiones, salas multijugador, un HUD y mods en Lua, y guarda tu partida en phigros.tools. Además, la clasificación por RKS, la constante de dificultad de cada chart y un analizador de partidas.",
     siteImageAlt:
       "Phigros Tools: mods de Phigros++, salas multijugador, clasificación por RKS y la constante de cada chart",
-    chartsImageAlt: "Phigros Tools: la constante de dificultad de cada chart",
+    devicesDescription:
+      "Los dispositivos y navegadores conectados a tu perfil de phigros.tools, para añadir, renombrar o quitar uno.",
     chartsTitle: "Lista de charts y dificultades",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Todos los charts de Phigros y su constante de dificultad: ${charts} charts EZ, HD, IN y AT de ${songs} canciones en ${chapters} capítulos, con charters e ilustradores (versión del juego ${version}).`,
@@ -242,6 +243,8 @@ export const es = {
     hardest: "Más difíciles",
     description:
       "Jugadores de Phigros ordenados por RKS y por puntos, y las mejores partidas de cada chart, enviadas por quienes sincronizan con Phigros++.",
+    fanDescription:
+      "Charts hechos por la comunidad en PhiZone y Phira, cada uno con la clasificación de las partidas jugadas en Phigros++.",
   },
   favourites: {
     star: "Favorito",
@@ -721,6 +724,8 @@ export const es = {
     title: "Hoja de ruta",
     description:
       "Lo que pidieron los jugadores y los errores que encontraron, con el estado de cada uno. Las publicaciones siguen los foros del servidor de Discord y los votos vienen de jugadores que iniciaron sesión aquí.",
+    bugsDescription:
+      "Los errores que los jugadores encontraron en Phigros++ y en phigros.tools, con el estado de cada corrección.",
     forum: "Foro",
     kinds: { suggestions: "Sugerencias", bugs: "Informes de errores" },
     kind: { suggestions: "Sugerencia", bugs: "Informe de error" },

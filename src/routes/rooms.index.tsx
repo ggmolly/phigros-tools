@@ -7,7 +7,6 @@ import { ToText } from "../components/links";
 import { ShowMore, usePages } from "../components/player";
 import { DATE_TIME, Section } from "../components/primitives";
 import { RoomChartLabel, RoomName, Status } from "../components/rooms";
-import { roundOf } from "../components/tournament";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
@@ -21,7 +20,7 @@ import {
 } from "../rooms";
 import { headT, pageHead } from "../seo";
 import { topics } from "../topics";
-import { TOURNAMENTS_PATH } from "../tournaments";
+import { roundOf, TOURNAMENTS_PATH } from "../tournaments";
 
 export const Route = createFileRoute("/rooms/")({
   loader: () => getRooms(),

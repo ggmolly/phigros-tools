@@ -90,7 +90,8 @@ export const vi = {
       "Phigros++ thêm replay, phòng chơi nhiều người, HUD và mod Lua vào Phigros, và giữ save của bạn trên phigros.tools. Kèm bảng xếp hạng RKS, hằng số độ khó của mọi chart và công cụ phân tích save.",
     siteImageAlt:
       "Phigros Tools: mod Phigros++, phòng chơi nhiều người, bảng xếp hạng RKS và hằng số của mọi chart",
-    chartsImageAlt: "Phigros Tools: hằng số độ khó của mọi chart",
+    devicesDescription:
+      "Các thiết bị và trình duyệt đã đăng nhập vào hồ sơ phigros.tools của bạn, để thêm, đổi tên hoặc gỡ bỏ.",
     chartsTitle: "Danh sách chart và độ khó",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Mọi chart Phigros và hằng số độ khó: ${charts} chart EZ, HD, IN và AT từ ${songs} bài thuộc ${chapters} chương, kèm người làm chart và họa sĩ (phiên bản game ${version}).`,
@@ -243,6 +244,8 @@ export const vi = {
     hardest: "Khó nhất",
     description:
       "Người chơi Phigros xếp theo RKS và theo điểm, cùng lượt chơi tốt nhất của từng chart, từ những người đồng bộ bằng Phigros++.",
+    fanDescription:
+      "Các chart do cộng đồng làm trên PhiZone và Phira, mỗi chart có bảng xếp hạng riêng từ các lượt chơi trong Phigros++.",
   },
   favourites: {
     star: "Yêu thích",
@@ -718,6 +721,8 @@ export const vi = {
     title: "Lộ trình",
     description:
       "Những gì người chơi đề xuất và các lỗi họ tìm thấy, cùng tiến độ của từng mục. Bài đăng đi theo các diễn đàn của máy chủ Discord, còn lượt ủng hộ đến từ người chơi đã đăng nhập tại đây.",
+    bugsDescription:
+      "Các lỗi người chơi tìm thấy trong Phigros++ và trên phigros.tools, kèm tình trạng sửa của từng lỗi.",
     forum: "Diễn đàn",
     kinds: { suggestions: "Đề xuất", bugs: "Báo lỗi" },
     kind: { suggestions: "Đề xuất", bugs: "Báo lỗi" },

@@ -10,26 +10,32 @@ import {
   songLevels,
 } from "../../src/catalog";
 import { score7 } from "../../src/components/primitives";
+import { FAN_SITES, fanSource } from "../../src/fancharts";
 import { messagesOf } from "../../src/i18n/messages";
-import { LEVEL_COLORS } from "../../src/modules";
-import { CARD_PLACES, PLAYS_PAGE, type PlayerProfile, tagOf } from "../../src/plays";
+import { LEVEL_COLORS, LEVELS, type LevelName } from "../../src/modules";
+import { CARD_PLACES, PLAYS_PAGE, type Play, type PlayerProfile, tagOf } from "../../src/plays";
+import { roomSize } from "../../src/rooms";
 import { DISCORD, DOCS } from "../../src/seo";
 import { SITE } from "../../src/site";
 import { cached } from "../cache";
 import { renderPlaysCard, renderRoomCard } from "../cards/chart";
+import { cut } from "../cards/draw";
 import { renderModCard, renderModsCard } from "../cards/lead";
+import { renderPageCard } from "../cards/pages";
 import { config } from "../config";
 import { db } from "../db";
-import { docs } from "../docs";
+import { docs, pages, sectionOf } from "../docs";
 import { fanCharts, fanPlays } from "../fancharts";
 import { GAME_DIR } from "../game";
 import { build } from "../log";
 import { listedMods } from "../mods";
+import { pageShown } from "../pages";
 import { keyOf, playerId } from "../players";
 import { firstsOf, latestFirsts, profilePage } from "../profiles";
 import { chartPlays, playerRanking } from "../replays";
 import { openRooms, roomPage } from "../rooms";
-import { buttons, card } from "./discord";
+import { notesOf } from "./data";
+import { buttons, card, LINES, linked, plain, said } from "./discord";
 import type { Answers, Asked } from "./index";
 import { WORDS as t } from "./words";
 
@@ -129,6 +135,37 @@ const players = cached(async () => {
   return count;
 });
 
+const place = (rank: number | null) => (rank ? ` (#${rank})` : "");
+/** where a player stands, the first line of every embed about them */
+export const standing = ({ rks, rank, points, pointsRank }: PlayerProfile) =>
+  `${t.card.rks} **${rks.toFixed(2)}**${place(rank)} · ${t.card.points} **${Math.round(points)}**${place(pointsRank)}`;
+
+// the best plays of a board, each with its replay to watch
+type Led = Pick<Play, "rank" | "player" | "total" | "accuracy"> & { replay?: string | null };
+const leading = ({ count, plays }: { count: number; plays: Led[] }) => [
+  ...plays
+    .slice(0, LINES)
+    .map(({ rank, player, total, accuracy, replay }) =>
+      [
+        `${rank}. ${linked(tagOf(player), `/players/${player.id}`)} **${score7(total)}**`,
+        `${accuracy.toFixed(2)}%`,
+        ...(replay ? [linked(t.say.watch, `/replays/${replay}`)] : []),
+      ].join(" · "),
+    ),
+  count > LINES && t.say.of(count),
+];
+
+/** a song's facts, and its chart's at `level` */
+export const songFacts = (song: CatalogSong, level: string) => {
+  const index = LEVELS.indexOf(level as LevelName);
+  const notes = notesOf({ songId: song.id, levelIndex: index });
+  const charter = song.charters[index];
+  return [
+    `${plain(song.artist)} · ${song.chapter}`,
+    [charter && t.say.by(plain(charter)), notes && t.say.notes(notes)].filter(Boolean).join(" · "),
+  ];
+};
+
 const BOARDS = { all: 0, verified: 1, mods: 2 } as const;
 const BOARD_QUERY = ["", "?verified=1", "?mods=1"];
 const colour = (level: string) => Number.parseInt(LEVEL_COLORS[level]!.slice(1), 16);
@@ -137,11 +174,26 @@ export const SITE_ANSWERS: Answers<
   "help" | "about" | "tips" | "rooms" | "chart" | "fan" | "room" | "mods" | "docs" | "firsts"
 > = {
   help: async () => ({
-    content: t.say.help,
+    ...said({
+      title: t.say.helpTitle,
+      path: "/",
+      lines: [
+        t.say.help,
+        ...Object.entries(t.commands).map(([name, about]) => `\`/${name}\` ${about}`),
+      ],
+    }),
     components: buttons([t.say.get, `${SITE}/phigrospp`], ["Discord", DISCORD]),
   }),
   about: async () => ({
-    content: t.say.about(build, (await players()).toLocaleString("en-US")),
+    ...said({
+      title: "phigros.tools",
+      path: "/",
+      lines: [
+        messagesOf("en").seo.siteDescription,
+        "",
+        t.say.about(build, (await players()).toLocaleString("en-US")),
+      ],
+    }),
     components: buttons(
       ["phigros.tools", SITE],
       ["Add the bot", `https://discord.com/oauth2/authorize?client_id=${config.discord_app}`],
@@ -158,13 +210,13 @@ export const SITE_ANSWERS: Answers<
     const rooms = openRooms();
     if (!rooms.length) return t.say.noRooms;
     const lines = rooms.map(({ id, name, locked, playing, players, chart }) => {
-      const song = (chart && (catalogSong(chart.song)?.title ?? chart.title)) || t.say.aChart;
+      const song = plain(
+        (chart && (catalogSong(chart.song)?.title ?? chart.title)) || t.say.aChart,
+      );
       const state = locked ? t.say.locked : playing ? t.say.playing(song) : t.say.waiting(song);
-      return `- [${name}](${SITE}/rooms/${id}): ${t.say.room(players, state)}`;
+      return `- ${linked(name, `/rooms/${id}`)}: ${t.say.room(players, state)}`;
     });
-    return {
-      embeds: [{ title: t.say.rooms, url: `${SITE}/rooms`, description: lines.join("\n") }],
-    };
+    return said({ title: t.say.rooms, path: "/rooms", lines });
   },
   chart: async (asked) => {
     const song = songOf(asked);
@@ -181,6 +233,7 @@ export const SITE_ANSWERS: Answers<
         {
           title: `${song.title} [${level} ${constantOf(song, level)!.toFixed(1)}]`,
           color: colour(level),
+          lines: [...songFacts(song, level), ...leading(plays)],
         },
       );
     };
@@ -193,13 +246,30 @@ export const SITE_ANSWERS: Answers<
       card(
         await renderPlaysCard("", chart.level, plays, chart),
         `/leaderboard/fan/${chart.board}`,
-        { title: `${chart.title} [${chart.level}]` },
+        {
+          title: `${chart.title} [${chart.level}]`,
+          lines: [
+            `${plain(chart.composer)} · ${t.say.by(plain(chart.charter))}`,
+            `[${FAN_SITES[chart.site]}](${fanSource(chart)})`,
+            ...leading(plays),
+          ],
+        },
       );
   },
   room: async ({ text }) => {
     const page = await roomPage(text("room")!.toUpperCase());
     if (!page) return t.say.noRooms;
-    return async () => card(await renderRoomCard(page), `/rooms/${page.id}`, { title: page.name });
+    const [latest] = page.matches;
+    const facts = [
+      page.open
+        ? messagesOf("en").rooms.players(page.open.players, roomSize(page.open))
+        : messagesOf("en").rooms.closed,
+      latest &&
+        t.say.latest(`${plain(catalogSong(latest.song)?.title ?? latest.song)} [${latest.level}]`),
+      ...leading({ count: 0, plays: latest?.plays ?? [] }),
+    ];
+    return async () =>
+      card(await renderRoomCard(page), `/rooms/${page.id}`, { title: page.name, lines: facts });
   },
   mods: async ({ text }) => {
     const mods = listedMods();
@@ -207,23 +277,39 @@ export const SITE_ANSWERS: Answers<
     if (!mods.length) return messagesOf("en").modsPage.empty;
     return async () =>
       mod
-        ? card(await renderModCard(mod), `/mods/${mod.repo}`, { title: mod.name })
-        : card(await renderModsCard(mods), "/mods", { title: "Mods" });
+        ? card(await renderModCard(mod), `/mods/${mod.repo}`, {
+            title: mod.name,
+            lines: [
+              plain(mod.description),
+              `${plain(mod.author)} · ${mod.version}${mod.needs ? ` · ${messagesOf("en").modsPage.needs(mod.needs)}` : ""}`,
+            ],
+          })
+        : card(await renderModsCard(mods), "/mods", {
+            title: "Mods",
+            lines: mods
+              .slice(0, 12)
+              .map(
+                ({ name, repo, description }) =>
+                  `- ${linked(name, `/mods/${repo}`)}: ${plain(cut(description, 120))}`,
+              ),
+          });
   },
   docs: async ({ text }) => {
     const [page, anchor] = text("query")!.split("#");
     const found = docs.groups.flatMap((group) => group.pages).find(({ slug }) => slug === page);
     const symbol = anchor && docs.symbols.find((s) => s.page === page && s.anchor === anchor);
     if (!found) return t.say.noPlays;
-    return {
-      embeds: [
-        {
-          title: symbol ? `${symbol.name} · ${found.title}` : found.title,
-          description: found.summary,
-          url: `${DOCS}/${page}${symbol ? `#${anchor}` : ""}`,
-        },
-      ],
-    };
+    if (symbol)
+      return said({
+        title: `${symbol.name} · ${found.title}`,
+        path: `${DOCS}/${page}#${anchor}`,
+        lines: [sectionOf(symbol)],
+      });
+    return async () =>
+      card(await renderPageCard((await pageShown(`docs/${page}`, "en"))!), `${DOCS}/${page}`, {
+        title: found.title,
+        lines: [plain(pages[page!]!.about)],
+      });
   },
   firsts: async (asked) => {
     let firsts = await latestFirsts();
@@ -234,12 +320,12 @@ export const SITE_ANSWERS: Answers<
     }
     if (!firsts.length) return t.say.noPlays;
     const lines = firsts.map(({ player, song, level, score, replay }) => {
-      const title = catalogSong(song)?.title ?? song;
-      const url = replay
-        ? `${SITE}/replays/${replay}`
-        : `${SITE}/charts/${encodeURIComponent(song)}/plays/${level}`;
-      return `- [${title} [${level}]](${url}) ${score7(score)}, ${tagOf(player)}`;
+      const title = `${catalogSong(song)?.title ?? song} [${level}]`;
+      const path = replay
+        ? `/replays/${replay}`
+        : `/charts/${encodeURIComponent(song)}/plays/${level}`;
+      return `- ${linked(title, path)} **${score7(score)}** · ${linked(tagOf(player), `/players/${player.id}`)}`;
     });
-    return { embeds: [{ title: t.say.firsts, description: lines.join("\n") }] };
+    return said({ title: t.say.firsts, path: "/leaderboard", lines });
   },
 };

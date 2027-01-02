@@ -25,7 +25,6 @@ import { messagesOf } from "../i18n/messages";
 import { LEVELS } from "../modules";
 import {
   breadcrumbs,
-  chartsImage,
   englishOnlyMeta,
   headT,
   joinSentences,
@@ -56,7 +55,6 @@ export const Route = createFileRoute("/charts/chapters/$chapter")({
           description,
           path,
           locale,
-          image: chartsImage(locale),
         }),
         ...englishOnlyMeta(locale),
       ],

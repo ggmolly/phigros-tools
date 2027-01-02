@@ -20,7 +20,11 @@ export const Route = createFileRoute("/roadmap/$id")({
     const { picked } = loaderData;
     return pageHead({
       title: picked.title,
-      description: picked.body.replace(/\s+/g, " ").slice(0, 200) || t.roadmap.description,
+      description: [
+        t.roadmap.stages[picked.stage],
+        ...(picked.votes ? [t.roadmap.upvotes(picked.votes)] : []),
+        picked.body.replace(/\s+/g, " ").slice(0, 200) || t.roadmap.description,
+      ].join(" · "),
       path: `/roadmap/${picked.id}`,
       locale,
       image: ideaImage(picked),

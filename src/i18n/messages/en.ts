@@ -89,7 +89,8 @@ export const en = {
       "Phigros++ adds replays, multiplayer rooms, a HUD and Lua mods to Phigros, and keeps your save on phigros.tools. Plus the RKS leaderboard, every chart's difficulty constant and a save analyzer.",
     siteImageAlt:
       "Phigros Tools: Phigros++ mods, multiplayer rooms, the RKS leaderboard and every chart constant",
-    chartsImageAlt: "Phigros Tools: every chart's difficulty constant",
+    devicesDescription:
+      "The devices and browsers signed in to your phigros.tools profile, where you add, rename or remove one.",
     chartsTitle: "Chart & Difficulty List",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Every Phigros chart and its difficulty constant: ${charts} EZ, HD, IN and AT charts from ${songs} songs across ${chapters} chapters, with charters and illustrators (game version ${version}).`,
@@ -240,6 +241,8 @@ export const en = {
     hardest: "Hardest",
     description:
       "Phigros players ranked by RKS and by points, and the best plays on each chart, from players who sync their plays with Phigros++.",
+    fanDescription:
+      "Charts the community made on PhiZone and Phira, each with its own leaderboard of the plays made in Phigros++.",
   },
   favourites: {
     star: "Favorite",
@@ -714,6 +717,8 @@ export const en = {
     title: "Roadmap",
     description:
       "What players asked for and the bugs they found, with where each one stands. Posts follow the Discord server's forums, upvotes come from players signed in here.",
+    bugsDescription:
+      "Bugs players found in Phigros++ and on phigros.tools, each with where its fix stands.",
     forum: "Forum",
     kinds: { suggestions: "Suggestions", bugs: "Bug reports" },
     kind: { suggestions: "Suggestion", bugs: "Bug report" },

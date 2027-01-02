@@ -1,7 +1,7 @@
 import type { Doc, Docs } from "../src/docs";
 import built from "../src/docs.json";
 import type { Block, Span } from "../src/mods";
-import { DOCS, DOCS_ABOUT } from "../src/seo";
+import { DOCS, DOCS_ABOUT, DOCS_NAME } from "../src/seo";
 
 // the docs (scripts/build-docs.ts): their groups and names apart from their pages
 export const { pages, ...docs } = built as Docs & { pages: Record<string, Doc> };
@@ -13,26 +13,27 @@ const linkOf = (link: string) => {
   return isPage ? `${url}.md${hash ? `#${hash}` : ""}` : link;
 };
 
-const inline = (spans: Span[]) =>
+type Link = (link: string) => string;
+const inline = (spans: Span[], to: Link = linkOf) =>
   spans
     .map(({ text, code, bold, italic, link }) => {
       let out = code ? `\`${text}\`` : text;
       if (italic) out = `*${out}*`;
       if (bold) out = `**${out}**`;
-      return link ? `[${out}](${linkOf(link)})` : out;
+      return link ? `[${out}](${to(link)})` : out;
     })
     .join("");
 
-function blockOf(block: Block): string {
+function blockOf(block: Block, to?: Link): string {
   switch (block.kind) {
     case "heading":
-      return `${"#".repeat(block.level)} ${inline(block.spans)}`;
+      return `${"#".repeat(block.level)} ${inline(block.spans, to)}`;
     case "text":
-      return inline(block.spans);
+      return inline(block.spans, to);
     case "quote":
-      return `> ${inline(block.spans)}`;
+      return `> ${inline(block.spans, to)}`;
     case "item":
-      return `${"  ".repeat(block.depth)}${block.mark === "•" ? "-" : block.mark} ${inline(block.spans)}`;
+      return `${"  ".repeat(block.depth)}${block.mark === "•" ? "-" : block.mark} ${inline(block.spans, to)}`;
     case "code":
       return `\`\`\`${block.lang ?? ""}\n${block.text}\n\`\`\``;
     case "rule":
@@ -56,6 +57,32 @@ const markdownOf = ({ title, blocks }: Doc) =>
     return `${text}${inList ? "\n" : "\n\n"}${blockOf(block)}`;
   }, `# ${title}`);
 
+const SECTION = 1000; // characters an embed shows of a section, whose last block is whole
+
+// Discord's Markdown has no tables and takes links as they are
+function shownOf(block: Block) {
+  const same: Link = (link) => link;
+  if (block.kind !== "table") return blockOf(block, same);
+  const rows = block.rows.slice(1).map((row) => row.map((cell) => inline(cell, same)));
+  return rows.map((cells) => `- ${cells.filter(Boolean).join(": ")}`).join("\n");
+}
+
+/** how a section of a page starts, for an embed */
+export function sectionOf({ page, name }: Docs["symbols"][number]) {
+  const { blocks } = pages[page]!;
+  const start = blocks.findIndex(
+    (block) => block.kind === "heading" && block.spans[0]!.text === name,
+  );
+  const rest = blocks.slice(start + 1);
+  const end = rest.findIndex((block) => block.kind === "heading");
+  const texts: string[] = [];
+  for (const block of rest.slice(0, end < 0 ? undefined : end)) {
+    if (texts.join("\n").length > SECTION) break;
+    texts.push(shownOf(block));
+  }
+  return texts.join("\n");
+}
+
 // a part of the API is told by the names it has, which say more than its first line
 const aboutOf = ({ slug, summary }: Docs["groups"][number]["pages"][number]) =>
   docs.symbols
@@ -63,7 +90,7 @@ const aboutOf = ({ slug, summary }: Docs["groups"][number]["pages"][number]) =>
     .map(({ name }) => `\`${name}\``)
     .join(", ") || summary;
 
-const head = `# Phigros++ docs\n\n> ${DOCS_ABOUT}`;
+const head = `# ${DOCS_NAME}\n\n> ${DOCS_ABOUT}`;
 
 /** What language models read at the root of docs.phigros.tools (llmstxt.org), by name. */
 export const markdown = new Map(

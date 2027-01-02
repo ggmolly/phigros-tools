@@ -90,7 +90,8 @@ export const ja = {
       "Phigros++ は Phigros にリプレイ、マルチプレイのルーム、HUD、Lua Mod を追加し、セーブを phigros.tools に保存します。RKS ランキング、全譜面の難易度定数、セーブ分析もあります。",
     siteImageAlt:
       "Phigros Tools：Phigros++ の Mod、マルチプレイのルーム、RKS ランキング、全譜面の定数",
-    chartsImageAlt: "Phigros Tools：全譜面の難易度定数",
+    devicesDescription:
+      "phigros.tools のプロフィールにログインしている端末とブラウザの一覧。追加、名前の変更、削除ができます。",
     chartsTitle: "譜面・難易度一覧",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Phigros の全譜面と難易度定数：${chapters} チャプター・${songs} 曲から EZ・HD・IN・AT の ${charts} 譜面、譜面製作者とイラストレーター付き（ゲームバージョン ${version}）。`,
@@ -240,6 +241,8 @@ export const ja = {
     hardest: "難しい順",
     description:
       "RKS 順とポイント順の Phigros プレイヤーと、各譜面のベストプレイ。Phigros++ で同期しているプレイヤーのデータです。",
+    fanDescription:
+      "PhiZone と Phira でコミュニティが作った譜面と、Phigros++ でのプレイによる譜面ごとのランキング。",
   },
   favourites: {
     star: "お気に入り",
@@ -723,6 +726,8 @@ export const ja = {
     title: "ロードマップ",
     description:
       "プレイヤーからの要望と見つかったバグ、それぞれの進み具合です。投稿は Discord サーバーのフォーラムと連動していて、高評価はここでサインインしたプレイヤーが付けたものです。",
+    bugsDescription:
+      "Phigros++ と phigros.tools でプレイヤーが見つけた不具合と、それぞれの修正状況。",
     forum: "フォーラム",
     kinds: { suggestions: "提案", bugs: "バグ報告" },
     kind: { suggestions: "提案", bugs: "バグ報告" },

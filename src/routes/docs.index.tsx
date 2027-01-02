@@ -4,10 +4,10 @@ import { Page, PageHead } from "../components/chrome";
 import { DocsSearch } from "../components/docs";
 import { ToButton, ToCard } from "../components/links";
 import { docsHead } from "../docs";
-import { DOCS_ABOUT } from "../seo";
+import { DOCS_ABOUT, DOCS_NAME } from "../seo";
 
 export const Route = createFileRoute("/docs/")({
-  head: () => docsHead("Phigros++ docs", DOCS_ABOUT, ""),
+  head: () => docsHead(DOCS_NAME, DOCS_ABOUT, ""),
   component: DocsHome,
 });
 
@@ -15,7 +15,7 @@ function DocsHome() {
   const docs = useLoaderData({ from: "/docs" });
   return (
     <Page>
-      <PageHead title="Phigros++ docs" intro={DOCS_ABOUT}>
+      <PageHead title={DOCS_NAME} intro={DOCS_ABOUT}>
         <ToButton to="/docs/$" params={{ _splat: "your-first-mod" }}>
           Your first mod
           <ArrowRight className="size-5" />

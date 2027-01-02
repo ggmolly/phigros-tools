@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_tool/devices")({
     return {
       meta: pageMeta({
         title: t.tabs.devices,
-        description: t.pppPage.description,
+        description: t.seo.devicesDescription,
         path: "/devices",
         locale,
         noindex: true,

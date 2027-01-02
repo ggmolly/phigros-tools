@@ -25,8 +25,8 @@ export const id = {
     none: "Tidak ada yang bernama itu.",
   },
   gameLink: {
-    title: "Buka di ponsel Anda",
-    scan: "Phigros++ berjalan di ponsel atau tablet Anda. Pindai kode ini dengan perangkat itu untuk membuka halaman ini di sana, lalu pakai tombol yang sama.",
+    title: "Buka di ponselmu",
+    scan: "Phigros++ berjalan di ponsel atau tabletmu. Pindai kode ini dengan perangkat itu untuk membuka halaman ini di sana, lalu pakai tombol yang sama.",
     here: "Buka di sini",
   },
   notFound: {
@@ -90,7 +90,8 @@ export const id = {
       "Phigros++ menambahkan replay, room multiplayer, HUD, dan mod Lua ke Phigros, dan menyimpan save kamu di phigros.tools. Plus papan peringkat RKS, konstanta kesulitan setiap chart, dan penganalisis save.",
     siteImageAlt:
       "Phigros Tools: mod Phigros++, room multiplayer, papan peringkat RKS, dan konstanta setiap chart",
-    chartsImageAlt: "Phigros Tools: konstanta kesulitan setiap chart",
+    devicesDescription:
+      "Perangkat dan browser yang masuk ke profil phigros.tools kamu, untuk ditambah, diganti namanya, atau dihapus.",
     chartsTitle: "Daftar Chart & Kesulitan",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Semua chart Phigros dan konstanta kesulitannya: ${charts} chart EZ, HD, IN, dan AT dari ${songs} lagu di ${chapters} chapter, lengkap dengan charter dan ilustrator (versi game ${version}).`,
@@ -243,6 +244,8 @@ export const id = {
     hardest: "Paling sulit",
     description:
       "Pemain Phigros diurutkan menurut RKS dan menurut poin, serta permainan terbaik di setiap chart, dari pemain yang menyinkronkan dengan Phigros++.",
+    fanDescription:
+      "Chart buatan komunitas di PhiZone dan Phira, masing-masing dengan papan peringkat permainan di Phigros++.",
   },
   favourites: {
     star: "Favoritkan",
@@ -255,9 +258,9 @@ export const id = {
   },
   friends: {
     add: "Tambah teman",
-    yours: (tag: string) => `Teman menambahkan Anda sebagai ${tag}.`,
+    yours: (tag: string) => `Teman menambahkanmu sebagai ${tag}.`,
     empty: "Belum ada teman. Tambahkan dengan nama dan nomornya, di sini atau di Phigros++.",
-    incoming: "Ingin berteman dengan Anda",
+    incoming: "Ingin berteman denganmu",
     outgoing: "Permintaan terkirim",
     online: "Online",
     offline: "Offline",
@@ -266,7 +269,7 @@ export const id = {
     decline: "Tolak",
     takeBack: "Batalkan",
     remove: "Hapus",
-    removeConfirm: (name: string) => `Hapus ${name} dari teman Anda?`,
+    removeConfirm: (name: string) => `Hapus ${name} dari temanmu?`,
     addFriend: "Tambah teman",
     friend: "Teman",
     challengesTitle: "Tantangan",
@@ -653,8 +656,8 @@ export const id = {
     pppNameFull: "Sudah terlalu banyak pemain yang memakai nama ini. Pilih nama lain.",
     pppServer: (status: string) => `phigros.tools tidak bisa menjawab (HTTP ${status}). Coba lagi.`,
     friendUnknown: "Tidak ada pemain dengan nama dan nomor ini.",
-    friendSelf: "Anda tidak bisa menambahkan diri sendiri sebagai teman.",
-    friendFull: "Daftar teman Anda penuh: muat 200 teman dan permintaan.",
+    friendSelf: "Kamu tidak bisa menambahkan diri sendiri sebagai teman.",
+    friendFull: "Daftar temanmu penuh: muat 200 teman dan permintaan.",
     friendSlow: "Terlalu banyak dalam waktu singkat. Coba lagi semenit lagi.",
     pppWord: (word: string) => `“${word}” bukan salah satu kata pemulihan.`,
     pppWords: (count: string) => `Itu ${count} kata, sedangkan frasa pemulihan berisi 16 kata.`,
@@ -703,7 +706,7 @@ export const id = {
     verified: "Pembuat terverifikasi",
     open: "Buka di Phigros++",
     empty: "Belum ada mod yang terdaftar.",
-    publish: "Terbitkan mod Anda",
+    publish: "Terbitkan modmu",
     searchPlaceholder: "Cari nama, pembuat, atau deskripsi",
     searchLabel: "Cari mod",
     sortStars: "Bintang",
@@ -720,6 +723,8 @@ export const id = {
     title: "Peta jalan",
     description:
       "Hal yang diminta pemain dan bug yang mereka temukan, beserta perkembangan masing-masing. Postingan mengikuti forum server Discord, dan dukungan berasal dari pemain yang login di sini.",
+    bugsDescription:
+      "Bug yang ditemukan pemain di Phigros++ dan phigros.tools, beserta status perbaikannya.",
     forum: "Forum",
     kinds: { suggestions: "Saran", bugs: "Laporan bug" },
     kind: { suggestions: "Saran", bugs: "Laporan bug" },

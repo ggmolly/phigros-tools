@@ -19,7 +19,7 @@ import { FANS_PAGE, type FanCharts, fanChartsPath, fanWorth, getFanCharts } from
 import { useFormat, useT } from "../i18n";
 import { useLiveData } from "../live";
 import { type ChartCount, chartCountsPath, getChartCounts } from "../plays";
-import { headT, pageHead } from "../seo";
+import { headT, pageHead, pageImage } from "../seo";
 import { topics } from "../topics";
 
 // the chart list stays loaded while the players' search and pages change (leaderboard.index.tsx)
@@ -55,11 +55,16 @@ export const Route = createFileRoute("/leaderboard")({
   staleTime: 60_000,
   head: ({ match }) => {
     const { locale, t } = headT(match);
+    const { fan, by } = match.search;
+    const part = fan ? "fan" : by;
+    const names = { fan: t.leaderboard.fanCharts, points: t.leaderboard.points };
+    const title = [t.tabs.leaderboard, ...(part ? [names[part]] : [])].join(" · ");
     return pageHead({
-      title: t.tabs.leaderboard,
-      description: t.leaderboard.description,
+      title,
+      description: fan ? t.leaderboard.fanDescription : t.leaderboard.description,
       path: "/leaderboard",
       locale,
+      image: pageImage(part ? `/leaderboard/${part}` : "/leaderboard", locale, title),
     });
   },
   component: LeaderboardPage,

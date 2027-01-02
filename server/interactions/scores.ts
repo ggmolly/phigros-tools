@@ -9,7 +9,7 @@ import {
   songCover,
   songLevels,
 } from "../../src/catalog";
-import { dataAmount, rankOf } from "../../src/components/primitives";
+import { dataAmount, rankOf, score7 } from "../../src/components/primitives";
 import { type CardKind, LAYOUTS, SETTING_DEFAULTS } from "../../src/discord";
 import { FAN_SITES, fanFile } from "../../src/fancharts";
 import {
@@ -24,8 +24,7 @@ import {
   targetSuggestions,
 } from "../../src/metrics";
 import { countLevels, LEVELS } from "../../src/modules";
-import { type PlayerProfile, tagOf } from "../../src/plays";
-import { SITE } from "../../src/site";
+import { type PlayedChart, type PlayerProfile, tagOf } from "../../src/plays";
 import { favouritesCard } from "../cards/favourites";
 import {
   type ProgressRow,
@@ -59,9 +58,9 @@ import {
   songStats,
   songTitle,
 } from "./data";
-import { card, type Reply, stripe } from "./discord";
+import { card, LINES, linked, type Reply, stripe } from "./discord";
 import type { Answers, Asked } from "./index";
-import { songOf, subject } from "./site";
+import { songFacts, songOf, standing, subject } from "./site";
 import { WORDS as t } from "./words";
 
 const PAGE = 30; // charts a /charts page shows
@@ -84,8 +83,23 @@ function tagOfPlay(play: Paid) {
   return play.fan ? t.card.fan : t.card.official;
 }
 
-const playerCard = (profile: PlayerProfile, png: Buffer): Reply =>
-  card(png, `/players/${profile.player.id}`, { title: tagOf(profile.player), ...stripe(profile) });
+// a player's card, over where they stand and `more`
+const playerCard = (profile: PlayerProfile, png: Buffer, more: string[] = []): Reply =>
+  card(png, `/players/${profile.player.id}`, {
+    title: tagOf(profile.player),
+    lines: [standing(profile), ...more],
+    ...stripe(profile),
+  });
+
+// the first of these plays with a replay, each leading to it
+const replaysOf = (plays: PlayedChart[]) =>
+  plays
+    .filter(({ replay }) => replay)
+    .slice(0, LINES)
+    .map(({ fan, song, level, total, accuracy, replay }) => {
+      const title = `${fan?.title ?? songTitle(song)} [${level}]`;
+      return `${linked(title, `/replays/${replay}`)} ${score7(total)} · ${accuracy.toFixed(2)}%`;
+    });
 
 async function skillsOf(ranking: RankingResult) {
   const weights = await skillWeights();
@@ -136,7 +150,9 @@ const list = (kind: ListKind) => async (asked: Asked) => {
           }
         : undefined,
     });
-    return playerCard(profile, png);
+    const shown = new Set([...phi, ...rows].map(({ chart }) => chart.key));
+    const played = profile.top.filter(({ song, level }) => shown.has(`${song}:${level}`));
+    return playerCard(profile, png, replaysOf(played));
   };
 };
 
@@ -239,6 +255,12 @@ export const SCORES: Answers<
       });
       return card(png, `/charts/${encodeURIComponent(song.id)}`, {
         title: `${song.title} [${level} ${constantOf(song, level)!.toFixed(1)}]`,
+        lines: [
+          ...songFacts(song, level),
+          ...replaysOf(
+            shown?.top.filter((play) => play.song === song.id && play.level === level) ?? [],
+          ),
+        ],
       });
     };
   },
@@ -349,6 +371,13 @@ export const SCORES: Answers<
           targets,
           player: profile.player,
           theme: themeOf(link.settings, profile),
+        }),
+        targets.slice(0, LINES).map(({ songId, title, level, constant, targetAccuracy }) => {
+          const chart = linked(
+            `${title} [${level} ${constant.toFixed(1)}]`,
+            `/charts/${encodeURIComponent(songId)}`,
+          );
+          return `${chart} → ${targetAccuracy >= 100 ? "φ" : `${targetAccuracy.toFixed(2)}%`}`;
         }),
       );
     };
@@ -489,6 +518,7 @@ export const SCORES: Answers<
             .filter(([, points]) => points >= 0.5)
             .map(([name, points]) => ({ name, points })),
         }),
+        replaysOf(paid),
       );
     };
   },
@@ -501,7 +531,16 @@ export const SCORES: Answers<
       card(
         await favouritesCard(profile, asked.link.settings),
         `/players/${profile.player.id}/favourites`,
-        { title: `${tagOf(profile.player)} · ${t.card.favourites}`, ...stripe(profile) },
+        {
+          title: `${tagOf(profile.player)} · ${t.card.favourites}`,
+          lines: [
+            t.card.favouriteCount(profile.favourites!.length, profile.favourites!.length),
+            ...profile
+              .favourites!.slice(0, LINES)
+              .map((song) => linked(songTitle(song), `/charts/${encodeURIComponent(song)}`)),
+          ],
+          ...stripe(profile),
+        },
       );
   },
   skills: async (asked) => {
@@ -525,8 +564,8 @@ export const SCORES: Answers<
     const plays = profile.recent.items;
     if (!plays.length) return t.say.noPlays;
     const titles = plays.map((play) => play.fan?.title ?? songTitle(play.song));
-    return async () => {
-      const reply = playerCard(
+    return async () =>
+      playerCard(
         profile,
         await renderRecentCard({
           plays,
@@ -534,17 +573,8 @@ export const SCORES: Answers<
           player: profile.player,
           theme: themeOf(link.settings, profile),
         }),
+        replaysOf(plays),
       );
-      const replays = plays
-        .map(
-          (play, i) =>
-            play.replay && `[${titles[i]} [${play.level}]](${SITE}/replays/${play.replay})`,
-        )
-        .filter(Boolean)
-        .slice(0, 5);
-      if (replays.length) Object.assign(reply.embeds![0]!, { description: replays.join("\n") });
-      return reply;
-    };
   },
   compare: async (asked) => {
     const first = await subject(asked, "player");
@@ -576,6 +606,10 @@ export const SCORES: Answers<
       });
       return card(png, `/players/${first.player.id}`, {
         title: `${tagOf(first.player)} · ${tagOf(second.player)}`,
+        lines: [first, second].map(
+          (profile) =>
+            `${linked(tagOf(profile.player), `/players/${profile.player.id}`)} ${standing(profile)}`,
+        ),
         ...stripe(first),
       });
     };
@@ -600,7 +634,13 @@ export const SCORES: Answers<
           theme: themeOf(link.settings),
         }),
         `/leaderboard?${by === "points" ? "by=points&" : ""}page=${page}`,
-        { title },
+        {
+          title,
+          lines: players.slice(0, LINES).map(({ rank, player, rks, points }) => {
+            const value = by === "rks" ? rks.toFixed(2) : Math.round(points);
+            return `${rank}. ${linked(tagOf(player), `/players/${player.id}`)} **${value}**`;
+          }),
+        },
       );
   },
 };

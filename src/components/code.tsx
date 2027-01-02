@@ -3,7 +3,25 @@
 const TOKENS =
   /(--\[(=*)\[[\s\S]*?\]\2\]|--[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|\[(=*)\[[\s\S]*?\]\4\])|\b(and|break|do|else|elseif|end|false|for|function|goto|if|in|local|nil|not|or|repeat|return|then|true|until|while)\b|\b(0x[\da-fA-F]+|\d+(?:\.\d+)?(?:[eE][-+]?\d+)?)\b|([A-Za-z_]\w*)(?=\s*[({"'])/g;
 
-const COLORS = {
+const KINDS = ["comment", "string", "keyword", "number", "call"] as const;
+type Kind = (typeof KINDS)[number];
+
+/** a Lua code cut where its color changes, `kind` missing for the plain parts */
+export function luaParts(code: string) {
+  const parts: { kind?: Kind; text: string }[] = [];
+  let last = 0;
+  for (const match of code.matchAll(TOKENS)) {
+    const [text, comment, , string, , keyword, number, call] = match;
+    const groups = [comment, string, keyword, number, call];
+    parts.push({ text: code.slice(last, match.index) });
+    parts.push({ kind: KINDS[groups.findIndex((group) => group !== undefined)], text });
+    last = match.index + text.length;
+  }
+  parts.push({ text: code.slice(last) });
+  return parts;
+}
+
+const COLORS: Record<Kind, string> = {
   comment: "text-dim italic",
   string: "text-perfect",
   keyword: "text-glow",
@@ -11,27 +29,14 @@ const COLORS = {
   call: "text-[#c9b8ff]",
 };
 
-export function Lua({ code }: { code: string }) {
-  const parts: React.ReactNode[] = [];
-  let last = 0;
-  for (const match of code.matchAll(TOKENS)) {
-    const kind = match[1]
-      ? "comment"
-      : match[3]
-        ? "string"
-        : match[5]
-          ? "keyword"
-          : match[6]
-            ? "number"
-            : "call";
-    parts.push(code.slice(last, match.index));
-    parts.push(
-      <span key={match.index} className={COLORS[kind]}>
-        {match[0]}
-      </span>,
-    );
-    last = match.index + match[0].length;
-  }
-  parts.push(code.slice(last));
-  return parts;
-}
+export const Lua = ({ code }: { code: string }) =>
+  luaParts(code).map(({ kind, text }, index) =>
+    kind ? (
+      // biome-ignore lint/suspicious/noArrayIndexKey: a code's parts never move
+      <span key={index} className={COLORS[kind]}>
+        {text}
+      </span>
+    ) : (
+      text
+    ),
+  );

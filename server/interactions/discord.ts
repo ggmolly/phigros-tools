@@ -73,20 +73,33 @@ export const buttons = (...links: [label: string, url: string][]) => [
 export const stripe = (profile: { punishment: unknown }) =>
   profile.punishment ? { color: 0xe5484d } : {};
 
+export const LINES = 5; // the plays, charts or players an embed links to
+
+// what a player or an author named something, whose characters would make Markdown
+export const plain = (text: string) => text.replace(/[\\*_~`|[\]<>]/g, "\\$&");
+export const linked = (text: string, path: string) => `[${plain(text)}](${SITE}${path})`;
+
+interface Embed {
+  title: string;
+  color?: number;
+  // its lines, those with nothing to say left out
+  lines: (string | false | null | undefined)[];
+  // a page's path, or its address on another host
+  path?: string;
+}
+
+const embed = ({ lines, path, ...shown }: Embed) => ({
+  color: ACCENT,
+  ...shown,
+  url: path && new URL(path, SITE).href,
+  description: lines.filter(Boolean).join("\n"),
+});
+
+export const said = (shown: Embed): Reply => ({ embeds: [embed(shown)] });
+
 // every card comes with a way to its page and to the game
-export const card = (
-  png: Uint8Array,
-  path: string,
-  embed: { title: string; color?: number },
-): Reply => ({
+export const card = (png: Uint8Array, path: string, shown: Omit<Embed, "path">): Reply => ({
   files: [{ name: "card.png", data: png }],
-  embeds: [
-    {
-      color: ACCENT,
-      ...embed,
-      url: SITE + path,
-      image: { url: "attachment://card.png" },
-    },
-  ],
-  components: buttons([t.say.open, SITE + path], [t.say.get, `${SITE}/phigrospp`]),
+  embeds: [{ ...embed({ ...shown, path }), image: { url: "attachment://card.png" } }],
+  components: buttons([t.say.open, new URL(path, SITE).href], [t.say.get, `${SITE}/phigrospp`]),
 });

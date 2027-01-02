@@ -20,7 +20,7 @@ import { FAN_SITES, type FanChart, fanThumb } from "../fancharts";
 import { gameFile } from "../game";
 import { useFormat, useT } from "../i18n";
 import type { Board, Play, PlayerName, PlayStatus, ReplayInfo } from "../plays";
-import { LAST_PAGE, tagNumber } from "../plays";
+import { LAST_PAGE, tagNumber, tagOf } from "../plays";
 import { ToBack, ToButton, ToMore, ToTab, ToText } from "./links";
 import { Modifiers } from "./modifiers";
 import {
@@ -34,6 +34,13 @@ import {
   score7,
   TableHead,
 } from "./primitives";
+
+/** who leads a ranking, as its link preview says it */
+export const rankedText = (plays: Pick<Play, "rank" | "player" | "total">[]) =>
+  plays
+    .slice(0, 8)
+    .map(({ rank, player, total }) => `${rank}. ${tagOf(player)} ${score7(total)}`)
+    .join(" · ");
 
 export function PlayerTag({ player, children }: { player: PlayerName; children?: ReactNode }) {
   return (

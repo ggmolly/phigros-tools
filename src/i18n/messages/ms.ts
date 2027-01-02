@@ -25,14 +25,14 @@ export const ms = {
     none: "Tiada apa-apa dengan nama itu.",
   },
   gameLink: {
-    title: "Buka pada telefon anda",
-    scan: "Phigros++ berjalan pada telefon atau tablet anda. Imbas kod ini dengan peranti itu untuk membuka halaman ini di sana, kemudian gunakan butang yang sama.",
+    title: "Buka pada telefon awak",
+    scan: "Phigros++ berjalan pada telefon atau tablet awak. Imbas kod ini dengan peranti itu untuk membuka halaman ini di sana, kemudian gunakan butang yang sama.",
     here: "Buka di sini",
   },
   notFound: {
     title: "Halaman Tidak Dijumpai",
     body: "Tiada apa-apa di alamat ini.",
-    openSave: "Buka save anda",
+    openSave: "Buka save awak",
     or: "atau",
     browseCharts: "lihat senarai chart",
   },
@@ -56,11 +56,11 @@ export const ms = {
       },
       "friends-and-queues": {
         title: "Tonton rakan bermain secara langsung",
-        text: "Rakan dipaparkan dalam permainan bersama chart yang sedang mereka mainkan, dan satu ketikan menunjukkan permainan mereka ketika ia berlaku. Rakan juga boleh menjemput anda ke bilik mereka.",
+        text: "Rakan dipaparkan dalam permainan bersama chart yang sedang mereka mainkan, dan satu ketikan menunjukkan permainan mereka ketika ia berlaku. Rakan juga boleh menjemput awak ke bilik mereka.",
       },
       "chart-editor": {
-        title: "Cipta chart anda sendiri",
-        text: "Buat chart untuk lagu anda sendiri dalam editor permainan, atau pasangkannya dengan editor di phigros.tools untuk melihat setiap suntingan pada kedua-dua skrin ketika ia dibuat.",
+        title: "Cipta chart awak sendiri",
+        text: "Buat chart untuk lagu awak sendiri dalam editor permainan, atau pasangkannya dengan editor di phigros.tools untuk melihat setiap suntingan pada kedua-dua skrin ketika ia dibuat.",
       },
       phizone: {
         title: "Mainkan chart komuniti",
@@ -68,11 +68,11 @@ export const ms = {
       },
       "replays-and-leaderboard": {
         title: "Tonton semula mana-mana permainan",
-        text: "Setiap permainan dirakam dan boleh ditonton semula, milik anda dan 50 terbaik bagi setiap chart di phigros.tools, tempat setiap replay dimainkan semula untuk mengesahkan skornya.",
+        text: "Setiap permainan dirakam dan boleh ditonton semula, milik awak dan 50 terbaik bagi setiap chart di phigros.tools, tempat setiap replay dimainkan semula untuk mengesahkan skornya.",
       },
       modifiers: {
         title: "Mainkan mana-mana chart dengan modifier",
-        text: "Sembilan modifier menjadikan chart lebih mudah, lebih sukar, lebih laju atau lebih gelap, dan skor terbaik anda dengan setiap gabungan mempunyai papan pendahulu sendiri di phigros.tools.",
+        text: "Sembilan modifier menjadikan chart lebih mudah, lebih sukar, lebih laju atau lebih gelap, dan skor terbaik awak dengan setiap gabungan mempunyai papan pendahulu sendiri di phigros.tools.",
       },
       mods: {
         title: "Pasang mod dari tetapan",
@@ -80,24 +80,25 @@ export const ms = {
       },
       ios: {
         title: "Phigros++ di iPhone dan iPad",
-        text: "Pelayar anda menampal salinan permainan anda menjadi Phigros++ pada peranti anda, tanpa memuat naik apa-apa.",
+        text: "Pelayar menampal salinan permainan awak menjadi Phigros++ pada peranti awak, tanpa memuat naik apa-apa.",
       },
     },
   },
   seo: {
     siteTitle: "Mod Phigros++, berbilang pemain, papan pendahulu dan pemalar carta",
     siteDescription:
-      "Phigros++ menambah main semula, bilik berbilang pemain, HUD dan mod Lua kepada Phigros, dan menyimpan save anda di phigros.tools. Serta papan pendahulu RKS, pemalar kesukaran setiap carta dan penganalisis save.",
+      "Phigros++ menambah main semula, bilik berbilang pemain, HUD dan mod Lua kepada Phigros, dan menyimpan save awak di phigros.tools. Serta papan pendahulu RKS, pemalar kesukaran setiap carta dan penganalisis save.",
     siteImageAlt:
       "Phigros Tools: mod Phigros++, bilik berbilang pemain, papan pendahulu RKS dan pemalar setiap carta",
-    chartsImageAlt: "Phigros Tools: pemalar kesukaran setiap chart",
+    devicesDescription:
+      "Peranti dan pelayar yang log masuk ke profil phigros.tools awak, untuk ditambah, dinamakan semula atau dibuang.",
     chartsTitle: "Senarai Chart & Kesukaran",
     chartsDescription: (charts: number, songs: number, chapters: number, version: string) =>
       `Semua chart Phigros dan pemalar kesukarannya: ${charts} chart EZ, HD, IN dan AT daripada ${songs} lagu dalam ${chapters} bab, bersama pembuat chart dan ilustrator (versi permainan ${version}).`,
     songList: "Lagu Phigros",
     recordsTitle: "Rekod Chart",
     recordsDescription:
-      "Semua chart yang telah anda mainkan dalam Phigros, boleh dicari dan disusun, termasuk mengikut berapa banyak All Perfect akan menaikkan ranking score anda.",
+      "Semua chart yang telah awak mainkan dalam Phigros, boleh dicari dan disusun, termasuk mengikut berapa banyak All Perfect akan menaikkan ranking score awak.",
     songIntro: (title: string, artist: string, chapter: string) =>
       `${title} ialah lagu Phigros oleh ${artist}, daripada ${chapter}.`,
     oneChart: (list: string, charters: string) =>
@@ -122,7 +123,7 @@ export const ms = {
     playFallbackDescription: "Tonton chart Phigros dimainkan.",
     editorTitle: "Editor Chart",
     editorDescription:
-      "Hasilkan chart Phigros dalam pelayar daripada lagu anda sendiri: letakkan not mengikut rentak, pratonton seperti yang dilukis oleh permainan, dan eksport fail .phc yang boleh dimainkan dalam Phigros++.",
+      "Hasilkan chart Phigros dalam pelayar daripada lagu awak sendiri: letakkan not mengikut rentak, pratonton seperti yang dilukis oleh permainan, dan eksport fail .phc yang boleh dimainkan dalam Phigros++.",
   },
   footer: {
     docs: "Dokumentasi mod",
@@ -174,10 +175,10 @@ export const ms = {
   rks: {
     title: "Cara RKS Berfungsi",
     description:
-      "Cara Phigros mengira ranking score (RKS) anda: nilai yang diberikan setiap chart pada setiap ketepatan, 27 chart terbaik dan 3 Phi yang dipuratakan, dan apa yang menaikkannya.",
+      "Cara Phigros mengira ranking score (RKS) awak: nilai yang diberikan setiap chart pada setiap ketepatan, 27 chart terbaik dan 3 Phi yang dipuratakan, dan apa yang menaikkannya.",
     intro:
-      "RKS, ranking score di sebelah nama anda dalam Phigros, ialah purata 30 chart: 27 chart terbaik anda mengikut RKS yang diberikan, dan 3 chart terbaik anda yang dimainkan pada ketepatan 100% (Phi), yang boleh jadi sama.",
-    legacy: "Sebelum Phigros 3.11.0, ia mempuratakan 19 chart terbaik dan 1 Phi terbaik anda.",
+      "RKS, ranking score di sebelah nama awak dalam Phigros, ialah purata 30 chart: 27 chart terbaik awak mengikut RKS yang diberikan, dan 3 chart terbaik awak yang dimainkan pada ketepatan 100% (Phi), yang boleh jadi sama.",
+    legacy: "Sebelum Phigros 3.11.0, ia mempuratakan 19 chart terbaik dan 1 Phi terbaik awak.",
     chartHeading: "Nilai yang diberikan satu chart",
     chartText:
       "Sesebuah chart memberikan pemalarnya × ((ketepatan − 55) / 45)², dan tiada apa-apa di bawah 70%. Pada 100%, ia memberikan tepat nilai pemalarnya, iaitu nilai tertinggi.",
@@ -188,9 +189,9 @@ export const ms = {
     result: (rks: string) => `Permainan ini memberikan ${rks} RKS.`,
     raiseHeading: "Cara menaikkannya",
     raiseText:
-      "Sesuatu permainan menaikkan RKS anda apabila chart itu kemudiannya memberi lebih daripada chart terbaik ke-27 anda, atau apabila ia Phi pada chart dengan pemalar lebih tinggi daripada Phi terbaik ke-3 anda. Menaikkan chart dari 99% ke 100% boleh mencapai kedua-duanya serentak.",
+      "Sesuatu permainan menaikkan RKS awak apabila chart itu kemudiannya memberi lebih daripada chart terbaik ke-27 awak, atau apabila ia Phi pada chart dengan pemalar lebih tinggi daripada Phi terbaik ke-3 awak. Menaikkan chart dari 99% ke 100% boleh mencapai kedua-duanya serentak.",
     yours: (rks: string, cutoff: string) =>
-      `RKS anda ialah ${rks}: sesebuah chart perlu memberi lebih daripada ${cutoff}, chart terbaik ke-27 anda, untuk menaikkannya.`,
+      `RKS awak ialah ${rks}: sesebuah chart perlu memberi lebih daripada ${cutoff}, chart terbaik ke-27 awak, untuk menaikkannya.`,
   },
   tool: {
     skip: "Langkau ke kandungan",
@@ -199,7 +200,7 @@ export const ms = {
     moduleNewer: (module: string, version: string, known: string) =>
       `${module} v${version} lebih baharu daripada yang dibaca phigros.tools (sehingga v${known}), jadi sebahagian datanya mungkin tiada.`,
     noSave:
-      "phigros.tools belum ada save anda, hanya permainan yang dihantar oleh game anda. Dalam Phigros++, buka **Tetapan → Profil** dan hidupkan **Upload my save**: save dihantar serta-merta, kemudian selepas setiap lagu.",
+      "phigros.tools belum ada save awak, hanya permainan yang dihantar oleh game awak. Dalam Phigros++, buka **Tetapan → Profil** dan hidupkan **Upload my save**: save dihantar serta-merta, kemudian selepas setiap lagu.",
   },
   profile: {
     globalRank: "Kedudukan global",
@@ -221,7 +222,7 @@ export const ms = {
     asVisitors: "Lihat sebagai pelawat",
     b30Image: "Imej B30",
     nothingPlayed:
-      "Carta terbaik dan permainan terkini anda akan dipaparkan di sini sebaik sahaja anda bermain dengan Phigros++.",
+      "Carta terbaik dan permainan terkini awak akan dipaparkan di sini sebaik sahaja awak bermain dengan Phigros++.",
     neverPlayed: "Pemain ini belum memainkan sebarang carta.",
   },
   leaderboard: {
@@ -244,6 +245,8 @@ export const ms = {
     hardest: "Paling sukar",
     description:
       "Pemain Phigros disusun mengikut RKS dan mengikut mata, serta permainan terbaik bagi setiap carta, daripada pemain yang menyegerak dengan Phigros++.",
+    fanDescription:
+      "Chart buatan komuniti di PhiZone dan Phira, setiap satu dengan papan pendahulu permainan dalam Phigros++.",
   },
   favourites: {
     star: "Kegemaran",
@@ -257,9 +260,9 @@ export const ms = {
   },
   friends: {
     add: "Tambah rakan",
-    yours: (tag: string) => `Rakan menambah anda sebagai ${tag}.`,
+    yours: (tag: string) => `Rakan menambah awak sebagai ${tag}.`,
     empty: "Belum ada rakan. Tambah dengan nama dan nombornya, di sini atau dalam Phigros++.",
-    incoming: "Mahu menjadi rakan anda",
+    incoming: "Mahu menjadi rakan awak",
     outgoing: "Permintaan dihantar",
     online: "Dalam talian",
     offline: "Luar talian",
@@ -268,13 +271,13 @@ export const ms = {
     decline: "Tolak",
     takeBack: "Tarik balik",
     remove: "Buang",
-    removeConfirm: (name: string) => `Buang ${name} daripada rakan anda?`,
+    removeConfirm: (name: string) => `Buang ${name} daripada rakan awak?`,
     addFriend: "Tambah rakan",
     friend: "Rakan",
     challengesTitle: "Cabaran",
     challengedThem: (score: string, chart: string) =>
-      `Anda mencabarnya mengatasi ${score} di ${chart}`,
-    challengesYou: (score: string, chart: string) => `Mencabar anda mengatasi ${score} di ${chart}`,
+      `Awak mencabarnya mengatasi ${score} di ${chart}`,
+    challengesYou: (score: string, chart: string) => `Mencabar awak mengatasi ${score} di ${chart}`,
   },
   rooms: {
     description:
@@ -385,7 +388,7 @@ export const ms = {
     score: "Skor",
     acc: "Acc",
     rank: "Pangkat",
-    yourRecords: "Rekod Anda",
+    yourRecords: "Rekod Awak",
     preview: "Pratonton",
     hardestAt: (time: string) => `Bahagian paling sukar pada ${time}`,
     playInGame: "Main dalam game",
@@ -439,11 +442,11 @@ export const ms = {
     chartConstant: "pemalar chart",
     chartLevel: "tahap chart",
     customRecords:
-      "Phigros++ menyimpan rekod anda bagi lagu chapter custom dalam permainan anda, dan ia tidak pernah dikira dalam RKS.",
+      "Phigros++ menyimpan rekod awak bagi lagu chapter custom dalam permainan awak, dan ia tidak pernah dikira dalam RKS.",
     topPlays: "Permainan Terbaik",
     fullLeaderboards: "Permainan terbaik pada setiap chart. Papan pendahulu penuh:",
     recordsCta:
-      "Segerakkan simpanan anda dengan Phigros++ untuk melihat skor, ketepatan dan RKS anda pada setiap chart di sini, serta kedudukan setiap permainan antara yang terbaik anda.",
+      "Segerakkan simpanan awak dengan Phigros++ untuk melihat skor, ketepatan dan RKS awak pada setiap chart di sini, serta kedudukan setiap permainan antara yang terbaik awak.",
     notesLine: (notes: string, nps: string) => `${notes} not · ${nps} not/s`,
     mixed: "Jenis not bercampur",
     heavy: {
@@ -476,7 +479,7 @@ export const ms = {
     help: {
       avgDensity: "Purata not sesaat bagi keseluruhan chart.",
       peakDensity: "Bilangan not terbanyak dalam mana-mana tetingkap satu saat chart.",
-      largestChord: "Bilangan not terbanyak yang chart minta anda tekan pada saat yang sama.",
+      largestChord: "Bilangan not terbanyak yang chart minta awak tekan pada saat yang sama.",
       chords: "Bilangan detik yang mempunyai dua not atau lebih jatuh dalam lingkungan 10ms.",
       holdTime: "Jumlah masa menahan not, dan bahagiannya daripada panjang chart.",
       longestGap:
@@ -598,7 +601,7 @@ export const ms = {
     notPlayed: "Belum dimainkan",
     targetAccuracy: "Ketepatan Sasaran",
     projectedAccuracy: "Ketepatan chart simulasi",
-    dragHint: "*Seret untuk melihat kesan chart ini pada RKS anda.",
+    dragHint: "*Seret untuk melihat kesan chart ini pada RKS awak.",
     accuracyRange: "Masukkan ketepatan antara 0 dan 100%.",
     chartRks: "RKS Chart",
     projectedRks: "Unjuran RKS",
@@ -615,12 +618,12 @@ export const ms = {
     targetRange: "Masukkan RKS sasaran antara 0 dan 20.",
     recommended: "Disyorkan.",
     typically: (accuracy: string) =>
-      `Anda biasanya mendapat kira-kira ${accuracy}% pada chart seperti ini.`,
+      `Awak biasanya mendapat kira-kira ${accuracy}% pada chart seperti ini.`,
     playsLike: (title: string, level: string, accuracy: string) =>
       `Dimainkan seperti ${title} ${level} (${accuracy}%).`,
-    stretch: "Agak mencabar: memerlukan lebih daripada kebiasaan anda.",
+    stretch: "Agak mencabar: memerlukan lebih daripada kebiasaan awak.",
     new: "Baharu",
-    reached: "Anda sudah mencapai sasaran ini.",
+    reached: "Awak sudah mencapai sasaran ini.",
     noImprovement:
       "Belum ada peningkatan realistik pada satu chart yang mencapai sasaran itu. Cuba langkah yang lebih kecil.",
   },
@@ -657,8 +660,8 @@ export const ms = {
     pppServer: (status: string) =>
       `phigros.tools tidak dapat menjawab (HTTP ${status}). Cuba lagi.`,
     friendUnknown: "Tiada pemain dengan nama dan nombor ini.",
-    friendSelf: "Anda tidak boleh menambah diri sendiri sebagai rakan.",
-    friendFull: "Senarai rakan anda penuh: ia memuatkan 200 rakan dan permintaan.",
+    friendSelf: "Awak tidak boleh menambah diri sendiri sebagai rakan.",
+    friendFull: "Senarai rakan awak penuh: ia memuatkan 200 rakan dan permintaan.",
     friendSlow: "Terlalu banyak dalam masa singkat. Cuba lagi dalam seminit.",
     pppWord: (word: string) => `“${word}” bukan salah satu perkataan pemulihan.`,
     pppWords: (count: string) => `Itu ${count} perkataan, sedangkan frasa pemulihan ada 16.`,
@@ -674,15 +677,15 @@ export const ms = {
     signingIn: "Sedang log masuk…",
     usePhrase: "Guna frasa pemulihan saya",
     useCode: "Guna kod daripada permainan",
-    phraseTitle: "Log masuk dengan frasa pemulihan anda",
+    phraseTitle: "Log masuk dengan frasa pemulihan awak",
     phraseText:
       "Taip 16 perkataan yang dipaparkan oleh Phigros++ dalam **Tetapan → Profil → Show recovery phrase**, mengikut susunan.",
     phrase: "Frasa pemulihan",
     phraseNote:
-      "Perkataan ini menjadi kunci anda dalam pelayar ini dan tidak pernah dihantar. Pelayar ini kemudian mendapat kuncinya sendiri, yang boleh anda buang dalam Peranti.",
+      "Perkataan ini menjadi kunci awak dalam pelayar ini dan tidak pernah dihantar. Pelayar ini kemudian mendapat kuncinya sendiri, yang boleh awak buang dalam Peranti.",
     close: "Tutup",
     signOut: "Log keluar",
-    signOutConfirm: "Log keluar pelayar ini daripada profil Phigros++ anda?",
+    signOutConfirm: "Log keluar pelayar ini daripada profil Phigros++ awak?",
     devicesTitle: "Peranti",
     addDevice: "Tambah peranti",
     addDeviceText:
@@ -693,7 +696,7 @@ export const ms = {
     remove: "Buang",
     rename: "Tukar nama",
     removeConfirm: (name: string) =>
-      `Buang ${name}? Ia tidak lagi boleh menyegerak atau memuat turun save anda.`,
+      `Buang ${name}? Ia tidak lagi boleh menyegerak atau memuat turun save awak.`,
     signingInFromLink: "Log masuk dengan kod daripada Phigros++…",
     leaderboardCta:
       "Semua pemain di sini bermain dengan Phigros++, yang menghantar permainan dan main semula mereka.",
@@ -707,7 +710,7 @@ export const ms = {
     verified: "Pembangun disahkan",
     open: "Buka dalam Phigros++",
     empty: "Belum ada mod yang disenaraikan.",
-    publish: "Terbitkan mod anda",
+    publish: "Terbitkan mod awak",
     searchPlaceholder: "Cari nama, pengarang atau penerangan",
     searchLabel: "Cari mod",
     sortStars: "Bintang",
@@ -724,6 +727,8 @@ export const ms = {
     title: "Pelan hala tuju",
     description:
       "Perkara yang diminta pemain dan pepijat yang mereka temui, berserta perkembangan setiap satunya. Hantaran mengikut forum pelayan Discord, dan undian datang daripada pemain yang log masuk di sini.",
+    bugsDescription:
+      "Pepijat yang ditemui pemain dalam Phigros++ dan di phigros.tools, berserta status pembaikannya.",
     forum: "Forum",
     kinds: { suggestions: "Cadangan", bugs: "Laporan pepijat" },
     kind: { suggestions: "Cadangan", bugs: "Laporan pepijat" },
@@ -764,7 +769,7 @@ export const ms = {
         bugs: "Apa yang berlaku, dan cara membuatnya berlaku lagi",
       },
       note: (name: string) =>
-        `Geopelia menghantarnya di forum pelayan Discord, atas nama ${name} dengan pautan ke halaman anda. Selepas dihantar, ia kekal di sana: hanya moderator pelayan boleh membuangnya.`,
+        `Geopelia menghantarnya di forum pelayan Discord, atas nama ${name} dengan pautan ke halaman awak. Selepas dihantar, ia kekal di sana: hanya moderator pelayan boleh membuangnya.`,
       as: (name: string) => `Menghantar sebagai ${name}`,
       submit: { suggestions: "Hantar cadangan", bugs: "Hantar laporan pepijat" },
       pending: "Dihantar. Ia dipaparkan di sini selepas Geopelia membuka bebenangnya di Discord.",
@@ -772,20 +777,20 @@ export const ms = {
   },
   pppPage: {
     description:
-      "Phigros dengan main semula, bilik untuk memainkan carta bersama pemain lain, HUD dan mod Lua, dipasang sebagai aplikasi tersendiri di sebelah permainan. Ia menyimpan save, rekod dan main semula anda di phigros.tools, tempat permainan anda dikira di papan pendahulu.",
-    platform: "Di mana anda akan bermain Phigros++?",
+      "Phigros dengan main semula, bilik untuk memainkan carta bersama pemain lain, HUD dan mod Lua, dipasang sebagai aplikasi tersendiri di sebelah permainan. Ia menyimpan save, rekod dan main semula awak di phigros.tools, tempat permainan awak dikira di papan pendahulu.",
+    platform: "Di mana awak akan bermain Phigros++?",
     download: "Dapatkan pemasang",
     downloadNote: "Untuk Android 7 dan ke atas, dengan Phigros dari Play Store",
     install: "Cara Memasang",
     install1: "Pasang Phigros dari Play Store.",
     install2:
       "Muat turun **phigrospp-installer.apk** daripada keluaran terkini pemasang dan bukanya.",
-    scan: "Imbas kod ini untuk membuka halaman ini di telefon atau tablet anda.",
+    scan: "Imbas kod ini untuk membuka halaman ini di telefon atau tablet awak.",
     install3:
-      "Benarkan pelayar atau app Fail anda memasang app tidak diketahui apabila Android bertanya. Pemasang meminta perkara yang sama untuk dirinya apabila anda mengetik Install.",
+      "Benarkan pelayar atau app Fail awak memasang app tidak diketahui apabila Android bertanya. Pemasang meminta perkara yang sama untuk dirinya apabila awak mengetik Install.",
     ios1: "Dapatkan Phigros yang telah dinyahsulit, kerana salinan App Store disulitkan dan tidak boleh ditampal. Hanya peranti yang dapat membaca app yang sedang berjalan boleh menyahsulitnya: iPhone atau iPad yang di-jailbreak, peranti dengan TrollStore (TrollDecrypt boleh melakukannya), atau Mac Apple Silicon dengan SIP dimatikan.",
-    ios2: "Pilih IPA itu di sini. Pelayar anda menampalnya menjadi `Phigros++.ipa` pada peranti ini.",
-    ios3: "Pasang **SideStore** pada iPhone atau iPad anda dengan panduannya (AltStore juga boleh), dan hidupkan Mod Pembangun dalam Tetapan → Privasi & Keselamatan apabila iOS memintanya.",
+    ios2: "Pilih IPA itu di sini. Pelayar awak menampalnya menjadi `Phigros++.ipa` pada peranti ini.",
+    ios3: "Pasang **SideStore** pada iPhone atau iPad awak dengan panduannya (AltStore juga boleh), dan hidupkan Mod Pembangun dalam Tetapan → Privasi & Keselamatan apabila iOS memintanya.",
     ios4: "Hantar `Phigros++.ipa` ke peranti, buka SideStore dan tambahkannya dari My Apps dengan butang +. Apple ID percuma menandatanganinya selama 7 hari, dan SideStore memperbaharuinya di latar belakang.",
     jailNote:
       "Untuk iOS dan iPadOS 15 dan ke atas dengan jailbreak rootless seperti Dopamine, dan kira-kira 3 GB ruang kosong",
@@ -793,7 +798,7 @@ export const ms = {
     jail2:
       "Buka **apt.phigros.tools** pada peranti itu, tambahkannya ke Sileo atau Zebra dan pasang pakej **Phigros++ Installer**.",
     jail3:
-      "Buka **Phi++ Installer** pada skrin utama dan ketik **Install Phigros++**: ia menukar Phigros anda menjadi Phigros++, aplikasi tersendiri di sebelah permainan, dan mengemas kininya kemudian.",
+      "Buka **Phi++ Installer** pada skrin utama dan ketik **Install Phigros++**: ia menukar Phigros awak menjadi Phigros++, aplikasi tersendiri di sebelah permainan, dan mengemas kininya kemudian.",
     patchDrop: "Lepaskan IPA yang telah dinyahsulit di sini, atau pilih failnya.",
     patchChannel: "Saluran kemas kini",
     patchPack: (version: string, games: string) =>
@@ -810,31 +815,31 @@ export const ms = {
       `Phigros++ belum berjalan pada Phigros ${game}, hanya pada ${games}.`,
     patchFailed: "IPA ini tidak dapat ditampal, dan log di bawah menerangkan sebabnya.",
     install4:
-      "Ketik **Install**: ia menukar Phigros anda menjadi Phigros++, aplikasi tersendiri di sebelah permainan, dan mengemas kininya kemudian.",
+      "Ketik **Install**: ia menukar Phigros awak menjadi Phigros++, aplikasi tersendiri di sebelah permainan, dan mengemas kininya kemudian.",
     sync: "Dalam Phigros++, buka **Tetapan → Profil**, hidupkan **Sync to phigros.tools** dan simpan 16 perkataan yang dipaparkan.",
     installNote:
-      "Mod berjalan dalam sandbox supaya tidak dapat mencapai kunci phigros.tools dan fail anda, dan mod yang mahu menggunakan internet akan meminta izin anda dahulu.",
+      "Mod berjalan dalam sandbox supaya tidak dapat mencapai kunci phigros.tools dan fail awak, dan mod yang mahu menggunakan internet akan meminta izin awak dahulu.",
     iosTitle: "Tampal untuk iPhone dan iPad",
     iosNote:
-      "Mod dan carta diletakkan dalam **Phigros++ → phigros++** pada app Fail. Mod yang mengait bahagian permainan yang tidak disentuh oleh mod terbina dalam memerlukan JIT, atau binaan anda sendiri dengan mod itu dalam `mods/`.",
+      "Mod dan carta diletakkan dalam **Phigros++ → phigros++** pada app Fail. Mod yang mengait bahagian permainan yang tidak disentuh oleh mod terbina dalam memerlukan JIT, atau binaan awak sendiri dengan mod itu dalam `mods/`.",
     iosBuild: "Halaman **Development** dalam wiki menerangkan cara membina Phigros++ sendiri.",
     source: "Kod sumber",
   },
   cloudSave: {
     title: "Save awan Phigros tanpa TapTap",
     description:
-      "Awan TapTap tidak lagi menyegerakkan save Phigros dengan akaun global, hanya dengan akaun China. Lihat di mana save anda sekarang, cara Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari mana-mana peranti, walaupun yang anda tiada lagi.",
+      "Awan TapTap tidak lagi menyegerakkan save Phigros dengan akaun global, hanya dengan akaun China. Lihat di mana save awak sekarang, cara Phigros++ menyimpannya di phigros.tools, dan cara membawanya dari mana-mana peranti, walaupun yang awak tiada lagi.",
     lost: "Sejak November 2026, awan yang menyimpan save akaun TapTap global (taptap.io) tidak lagi menjawab Phigros. **Sync** kini hanya berfungsi dengan akaun China (taptap.cn): pada iPhone dan iPad, dalam permainan dari TapTap, dan dalam permainan dari Google Play sejak 4.1.0.",
-    kept: "Save yang hanya disegerakkan dengan akaun global kini hanya ada dalam permainan, pada peranti tempat anda bermain, di mana sistem menyimpannya secara peribadi. Nyahpasang permainan atau hilang peranti, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, dikongsi oleh setiap peranti yang log masuk ke profil anda.",
+    kept: "Save yang hanya disegerakkan dengan akaun global kini hanya ada dalam permainan, pada peranti tempat awak bermain, di mana sistem menyimpannya secara peribadi. Nyahpasang permainan atau hilang peranti, dan save itu hilang. Phigros++ menyimpan salinannya di phigros.tools, dikongsi oleh setiap peranti yang log masuk ke profil awak.",
     rooted: "Pada peranti Android yang di-root",
   },
   start: {
     steps: { device: "Peranti", install: "Pasang", save: "Save", sync: "Sync" },
     next: "Teruskan",
-    syncTitle: "Simpan kemajuan anda di phigros.tools",
+    syncTitle: "Simpan kemajuan awak di phigros.tools",
     fresh: "Saya tidak pernah bermain Phigros",
     cta: "Bawa save saya",
-    device: "Di manakah Phigros yang anda mainkan?",
+    device: "Di manakah Phigros yang awak mainkan?",
     android: "Pada telefon atau tablet Android",
     ios: "Pada iPhone atau iPad",
     gone: "Pada peranti yang tidak lagi saya miliki",
@@ -844,65 +849,65 @@ export const ms = {
     jailbreak: "Adakah peranti itu sudah di-jailbreak?",
     jailbroken: "Ya, peranti itu sudah di-jailbreak",
     change: "Tukar",
-    rootTitle: "Phigros++ menyalin save anda",
+    rootTitle: "Phigros++ menyalin save awak",
     rootText:
-      "Dengan akses root, Phigros++ membaca save Phigros pada peranti yang sama, dan profil anda kemudian membawanya ke setiap peranti lain.",
+      "Dengan akses root, Phigros++ membaca save Phigros pada peranti yang sama, dan profil awak kemudian membawanya ke setiap peranti lain.",
     root1: "Pasang Phigros++ pada peranti itu.",
     root2:
-      "Pada skrin bab pertamanya, pilih **Copy my save** dan benarkan akses root. Phigros++ kembali ke skrin tajuknya dengan save anda.",
+      "Pada skrin bab pertamanya, pilih **Copy my save** dan benarkan akses root. Phigros++ kembali ke skrin tajuknya dengan save awak.",
     root3:
       "Buka **Tetapan → Profil**, hidupkan **Sync to phigros.tools** dan simpan 16 perkataan yang dipaparkan.",
     root4:
-      "Pada mana-mana peranti lain, pasang Phigros++, pilih **Sign in to my profile** dan taip perkataan itu. Ia menawarkan save yang dimuat naik oleh peranti pertama anda.",
+      "Pada mana-mana peranti lain, pasang Phigros++, pilih **Sign in to my profile** dan taip perkataan itu. Ia menawarkan save yang dimuat naik oleh peranti pertama awak.",
     jailText:
-      "Pada peranti yang di-jailbreak, Phigros++ daripada pemasangnya membaca save Phigros, dan profil anda kemudian membawanya ke setiap peranti lain.",
+      "Pada peranti yang di-jailbreak, Phigros++ daripada pemasangnya membaca save Phigros, dan profil awak kemudian membawanya ke setiap peranti lain.",
     jailCopy:
-      "Pada skrin bab pertamanya, pilih **Copy my save**. Phigros++ kembali ke skrin tajuknya dengan save anda.",
-    taptapTitle: "TapTap memindahkan save anda",
+      "Pada skrin bab pertamanya, pilih **Copy my save**. Phigros++ kembali ke skrin tajuknya dengan save awak.",
+    taptapTitle: "TapTap memindahkan save awak",
     taptapText:
-      "Phigros menyegerak dengan akaun TapTap China (taptap.cn), pada Android dan iOS, jadi awan TapTap boleh membawa save anda ke Phigros++. Halaman log masuknya dalam bahasa Cina dan meminta nombor telefon: nombor yang tiada akaun akan dibuatkan akaun. Akaun global (taptap.io) tidak lagi berfungsi.",
+      "Phigros menyegerak dengan akaun TapTap China (taptap.cn), pada Android dan iOS, jadi awan TapTap boleh membawa save awak ke Phigros++. Halaman log masuknya dalam bahasa Cina dan meminta nombor telefon: nombor yang tiada akaun akan dibuatkan akaun. Akaun global (taptap.io) tidak lagi berfungsi.",
     taptap1:
       "Kemas kini Phigros, buka **Tetapan → Profil** di dalamnya, log masuk dengan TapTap dan ketik **Sync Now**. Jika ia bertanya save mana yang hendak disimpan, pilih **Local Save**.",
     taptap2:
       "Dalam Phigros++, buka **Tetapan → Profil**, log masuk dengan akaun TapTap yang sama, ketik **Sync Now** dan pilih **Cloud Save**.",
     fallback:
-      "Jika ini tidak berjaya pada peranti anda, anda boleh membina semula save anda sebagai gantinya.",
-    rebuildTitle: "Bina semula save anda di sini",
+      "Jika ini tidak berjaya pada peranti awak, awak boleh membina semula save sebagai gantinya.",
+    rebuildTitle: "Bina semula save awak di sini",
     androidText:
-      "Android menyimpan save Phigros di tempat yang hanya boleh dibaca oleh root, dan Phigros++ ialah aplikasi berasingan, jadi ia tidak dapat menyalinnya. Anda boleh membinanya semula di phigros.tools, secara manual daripada apa yang dipaparkan oleh permainan anda atau dengan eksport PhiBot, dan Phigros++ kemudian memuatkannya.",
+      "Android menyimpan save Phigros di tempat yang hanya boleh dibaca oleh root, dan Phigros++ ialah aplikasi berasingan, jadi ia tidak dapat menyalinnya. Awak boleh membinanya semula di phigros.tools, secara manual daripada apa yang dipaparkan oleh permainan awak atau dengan eksport PhiBot, dan Phigros++ kemudian memuatkannya.",
     iosText:
-      "iOS menyimpan save Phigros di tempat yang hanya boleh dibaca oleh permainan itu, dan Phigros++ ialah app berasingan, jadi ia tidak boleh menyalinnya. Anda boleh membina semula save di phigros.tools, secara manual daripada apa yang dipaparkan permainan atau dengan eksport PhiBot, dan Phigros++ memuatkannya sebaik sahaja anda **memasangnya pada iPhone atau iPad anda**.",
+      "iOS menyimpan save Phigros di tempat yang hanya boleh dibaca oleh permainan itu, dan Phigros++ ialah app berasingan, jadi ia tidak boleh menyalinnya. Awak boleh membina semula save di phigros.tools, secara manual daripada apa yang dipaparkan permainan atau dengan eksport PhiBot, dan Phigros++ memuatkannya sebaik sahaja awak **memasangnya pada iPhone atau iPad awak**.",
     goneText:
-      "Save itu hilang bersama peranti, tetapi skor anda tidak jika anda mengingatinya, menyimpan tangkapan skrin atau mengeksportnya dengan PhiBot. Anda boleh membina semula save itu di phigros.tools, dan Phigros++ kemudian memuatkannya. Jika anda menyegerakkannya dengan akaun TapTap China, log masuk sahaja dengan akaun itu dalam Phigros++ untuk mendapatkannya semula.",
+      "Save itu hilang bersama peranti, tetapi skor awak tidak jika awak mengingatinya, menyimpan tangkapan skrin atau mengeksportnya dengan PhiBot. Awak boleh membina semula save itu di phigros.tools, dan Phigros++ kemudian memuatkannya. Jika awak menyegerakkannya dengan akaun TapTap China, log masuk sahaja dengan akaun itu dalam Phigros++ untuk mendapatkannya semula.",
     rebuild1:
-      "Taip skor anda, atau bawa masuk daripada TapTap, PhiBot atau PSL, kemudian pilih avatar, pangkat Mod Cabaran dan apa yang telah anda buka kunci.",
+      "Taip skor awak, atau bawa masuk daripada TapTap, PhiBot atau PSL, kemudian pilih avatar, pangkat Mod Cabaran dan apa yang telah awak buka kunci.",
     rebuild2:
-      "Simpan 16 perkataan yang diberikan oleh phigros.tools: ia ialah kata laluan profil anda.",
+      "Simpan 16 perkataan yang diberikan oleh phigros.tools: ia ialah kata laluan profil awak.",
     rebuild3:
-      "Pasang Phigros++, buka **Tetapan → Profil**, pilih **Sign in to my profile** dan taip perkataan itu. Ia menawarkan untuk membawa save anda.",
+      "Pasang Phigros++, buka **Tetapan → Profil**, pilih **Sign in to my profile** dan taip perkataan itu. Ia menawarkan untuk membawa save awak.",
     declared:
-      "Skor save yang dibina semula dipaparkan sebagai Diisytiharkan pada profil anda, dan dikira di papan pendahulu sebaik sahaja anda memainkannya dalam Phigros++.",
+      "Skor save yang dibina semula dipaparkan sebagai Diisytiharkan pada profil awak, dan dikira di papan pendahulu sebaik sahaja awak memainkannya dalam Phigros++.",
     rebuild: "Bina semula save saya",
     install: "Dapatkan Phigros++",
-    other: "Anda sudah menggunakan Phigros++ pada peranti lain",
+    other: "Awak sudah menggunakan Phigros++ pada peranti lain",
     otherText:
-      "Pilih **Sign in another device** di sana, lalu **Sign in to my profile** pada peranti baharu dan taip kodnya atau 16 perkataan anda. Phigros++ kemudian menawarkan save yang dimuat naik oleh peranti lain anda.",
+      "Pilih **Sign in another device** di sana, lalu **Sign in to my profile** pada peranti baharu dan taip kodnya atau 16 perkataan awak. Phigros++ kemudian menawarkan save yang dimuat naik oleh peranti lain awak.",
   },
   bring: {
-    title: "Bawa Masuk Skor Anda",
-    text: "Skor itu mengisi halaman di bawah, dan anda masih boleh menukar semuanya. Jika sesuatu chart sudah ada skor di situ, yang lebih baik dikekalkan.",
+    title: "Bawa Masuk Skor Awak",
+    text: "Skor itu mengisi halaman di bawah, dan awak masih boleh menukar semuanya. Jika sesuatu chart sudah ada skor di situ, yang lebih baik dikekalkan.",
     taptap: "Daripada TapTap",
     taptapText:
-      "Seluruh save anda, daripada awan akaun TapTap China (taptap.cn). Supaya skornya terus dikira di papan pendahulu, log masuk dengan TapTap dalam Phigros++.",
+      "Seluruh save awak, daripada awan akaun TapTap China (taptap.cn). Supaya skornya terus dikira di papan pendahulu, log masuk dengan TapTap dalam Phigros++.",
     logIn: "Log masuk dengan TapTap",
-    scan: "Imbas kod dengan TapTap pada telefon anda, atau ketik **Buka TapTap** pada telefon itu sendiri, kemudian luluskan dengan akaun yang anda gunakan untuk bermain Phigros.",
+    scan: "Imbas kod dengan TapTap pada telefon awak, atau ketik **Buka TapTap** pada telefon itu sendiri, kemudian luluskan dengan akaun yang awak gunakan untuk bermain Phigros.",
     privacy:
-      "Pelayar anda meminta save itu terus daripada TapTap: phigros.tools tidak menyimpan akaun anda mahupun log masuknya.",
+      "Pelayar awak meminta save itu terus daripada TapTap: phigros.tools tidak menyimpan akaun awak mahupun log masuknya.",
     code: "Kod",
     loading: "Mendapatkan kod log masuk…",
-    waiting: "Menunggu anda meluluskannya dalam TapTap…",
+    waiting: "Menunggu awak meluluskannya dalam TapTap…",
     scanned: "Sudah diimbas. Luluskan log masuk dalam TapTap.",
-    approved: "Diluluskan. Mendapatkan save anda…",
+    approved: "Diluluskan. Mendapatkan save awak…",
     again: "Kod baharu",
     open: "Buka TapTap",
     file: "Daripada PhiBot atau PSL",
@@ -913,11 +918,11 @@ export const ms = {
     skipped: (count: string) => `Ditinggalkan kerana permainan tiada chart itu: ${count}.`,
   },
   rebuild: {
-    title: "Bina Semula Save Anda",
+    title: "Bina Semula Save Awak",
     description:
-      "Taip skor yang dipaparkan oleh permainan anda, atau bawa masuk daripada eksport PhiBot. Mulakan dengan chart terbaik anda: 27 chart terbaik dan 3 chart Phi terbaik membentuk RKS anda, jadi ia sepadan dengan RKS dalam permainan sebaik sahaja semuanya diisi.",
+      "Taip skor yang dipaparkan oleh permainan awak, atau bawa masuk daripada eksport PhiBot. Mulakan dengan chart terbaik awak: 27 chart terbaik dan 3 chart Phi terbaik membentuk RKS awak, jadi ia sepadan dengan RKS dalam permainan sebaik sahaja semuanya diisi.",
     editing:
-      "Ini bermula daripada save dalam profil anda. Menghantarnya akan menggantikan save pada peranti anda sebaik sahaja anda menerimanya dalam permainan.",
+      "Ini bermula daripada save dalam profil awak. Menghantarnya akan menggantikan save pada peranti awak sebaik sahaja awak menerimanya dalam permainan.",
     charts: "Chart",
     best: "Best 27",
     phi: "Phi 3",
@@ -937,7 +942,7 @@ export const ms = {
     level: "Tahap",
     unlocks: "Item dibuka",
     unlocksText:
-      "Lagu yang anda taip skornya dibuka kuncinya bersama skor itu, seperti avatar dan latar belakang anda. Tambah apa-apa lagi yang pernah anda miliki. Data tidak boleh ditetapkan di sini: hanya save daripada TapTap membawanya.",
+      "Lagu yang awak taip skornya dibuka kuncinya bersama skor itu, seperti avatar dan latar belakang awak. Tambah apa-apa lagi yang pernah awak miliki. Data tidak boleh ditetapkan di sini: hanya save daripada TapTap membawanya.",
     kinds: ["Lagu", "Koleksi", "Ilustrasi", "Avatar"],
     picked: (count: number, total: number) => `${count} daripada ${total}`,
     all: "Pilih semua",
@@ -947,10 +952,10 @@ export const ms = {
     existing:
       "Sudah ada profil, dicipta di sini atau dalam Phigros++? Log masuk dahulu: save ini akan pergi ke profil itu dan bukan mencipta profil baharu.",
     nameHelp:
-      "Dipaparkan di phigros.tools dan dalam permainan, tempat anda boleh menukarnya kemudian.",
-    words: "Kata laluan phigros.tools anda",
+      "Dipaparkan di phigros.tools dan dalam permainan, tempat awak boleh menukarnya kemudian.",
+    words: "Kata laluan phigros.tools awak",
     wordsText:
-      "16 perkataan ini ialah kata laluan profil phigros.tools anda. Tulis mengikut susunan ini atau ambil gambar skrin ini, dan rahsiakannya: anda memerlukannya untuk log masuk pada peranti anda, dan tiada sesiapa boleh memulihkannya untuk anda.",
+      "16 perkataan ini ialah kata laluan profil phigros.tools awak. Tulis mengikut susunan ini atau ambil gambar skrin ini, dan rahsiakannya: awak memerlukannya untuk log masuk pada peranti awak, dan tiada sesiapa boleh memulihkannya untuk awak.",
     saved: "Saya sudah menyimpannya",
     create: "Cipta profil saya",
     send: "Hantar ke Phigros++",
@@ -960,12 +965,12 @@ export const ms = {
       `${chapter} kekal terkunci dalam permainan sehingga satu chart ${song} mencapai ${score} atau lebih.`,
     lockedLegacy: (chapter: string, count: number, have: number, score: string) =>
       `${chapter} kekal terkunci dalam permainan sehingga ${count} chart Legacy mencapai ${score} atau lebih: save ini ada ${have}.`,
-    done: "Save anda sudah ada dalam profil anda",
-    sent: "Save anda sedang dihantar",
+    done: "Save awak sudah ada dalam profil awak",
+    sent: "Save awak sedang dihantar",
     sentText:
       "Buka Phigros++: ia menawarkan untuk memuatkan save ini sebagai ganti save pada peranti, dan memberitahu apa yang akan diganti.",
     done1: "Pasang Phigros++ pada peranti Android.",
-    done2: "Buka **Tetapan → Profil**, pilih **Sign in to my profile** dan taip 16 perkataan anda.",
+    done2: "Buka **Tetapan → Profil**, pilih **Sign in to my profile** dan taip 16 perkataan awak.",
     done3: "Terima **Bring your save over?**, kemudian buka Phigros++ semula.",
     open: "Buka save saya",
     reset: "Mula semula",
