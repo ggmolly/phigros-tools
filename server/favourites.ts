@@ -13,7 +13,7 @@ import * as t from "./schema";
 
 const MAX = 1000; // more than the game has songs
 const MAX_CHANGES = 200;
-const SONG = /^\S{1,128}$/;
+const SONG = /^\P{Cc}{1,128}$/u; // a custom chart's id has its title's spaces
 
 export async function favourites(key: Uint8Array) {
   const rows = await db
