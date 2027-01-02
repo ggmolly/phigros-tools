@@ -1,14 +1,44 @@
 import type { ComponentProps } from "react";
 import { cx } from "./cx.js";
 import { ChevronDown, ChevronUp } from "./icons.js";
+import type { Labelled } from "./types.js";
 
-/** A table whose rows go down the slant. A long one scrolls in a box of its own. */
+/** A table whose rows go down the slant, for a few of them. */
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
     <table
       {...props}
       className={cx(
         "slanted base:w-full base:border-separate base:border-spacing-x-0 base:border-spacing-y-1.5",
+        className,
+      )}
+    />
+  );
+}
+
+/** A table of any number of rows, which stay upright. Its rows and its cells are plain `<tr>` and `<td>`, which keeps the
+ * page light. In a ScrollArea with a height, the names of its columns stay in sight. */
+export function LongTable({ className, ...props }: ComponentProps<"table">) {
+  return (
+    <table
+      {...props}
+      className={cx(
+        "long-table base:w-full base:border-separate base:border-spacing-x-0 base:border-spacing-y-1.5 tabular-nums",
+        className,
+      )}
+    />
+  );
+}
+
+/** A box that scrolls what's wider or taller than it, with the arrow keys too once it has the focus. */
+export function ScrollArea({ className, ...props }: ComponentProps<"section"> & Labelled) {
+  return (
+    <section
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls must take focus to be scrolled by keys
+      tabIndex={0}
+      {...props}
+      className={cx(
+        "base:overflow-auto [scrollbar-color:rgb(255_255_255/0.35)_transparent] [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-glow",
         className,
       )}
     />
@@ -61,7 +91,7 @@ export function TableSort({ className, children, ...props }: ComponentProps<"but
 export function TableCell({ className, children, ...props }: ComponentProps<"td">) {
   return (
     <td {...props} className={cx("base:h-10 base:px-4 tabular-nums", className)}>
-      <span className="upright inline-block">{children}</span>
+      <span className="upright inline-block max-w-full">{children}</span>
     </td>
   );
 }

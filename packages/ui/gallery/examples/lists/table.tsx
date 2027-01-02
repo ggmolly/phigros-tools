@@ -3,7 +3,8 @@ import { Table, TableCell, TableHeader, TableRow, TableSort } from "../../../src
 import type { Values } from "../../controls";
 import { SONGS } from "../../data";
 
-export const about = "A table whose rows go down the slant.";
+export const about =
+  "A table whose rows go down the slant, for a few of them. Long table is the one for more.";
 
 export const controls = { composer: true } as const;
 

@@ -2,14 +2,20 @@ import type { ComponentProps } from "react";
 import { cx } from "./cx.js";
 import { Icon } from "./icons.js";
 
-/** Rows going down the slant. It scrolls along it once className gives it a height, which a long one needs. */
-export function List({ className, ...props }: ComponentProps<"ul">) {
-  return (
-    <ul
-      {...props}
-      className={cx("slanted grid auto-rows-max grid-cols-1 base:gap-2 overflow-y-auto", className)}
-    />
-  );
+type ListProps =
+  | ({ ordered?: false } & ComponentProps<"ul">)
+  | ({ ordered: true } & ComponentProps<"ol">);
+
+/** Rows going down the slant. It scrolls along it once className gives it a height, which a long one needs. `ordered` is
+ * for a ranking, or steps: a screen reader then says the place of each. */
+export function List({ className, ...list }: ListProps) {
+  const look = cx("slanted grid auto-rows-max grid-cols-1 base:gap-2 overflow-y-auto", className);
+  if (list.ordered) {
+    const { ordered, ...props } = list;
+    return <ol {...props} className={look} />;
+  }
+  const { ordered, ...props } = list;
+  return <ul {...props} className={look} />;
 }
 
 export function ListItem({ className, ...props }: ComponentProps<"li">) {
@@ -87,6 +93,20 @@ export function Gallery({ className, ...props }: ComponentProps<"ul">) {
 
 const CARD =
   "relative block base:aspect-video base:w-full base:cursor-pointer overflow-hidden base:bg-glass focus-visible:outline-2 focus-visible:outline-glow focus-visible:outline-offset-2 *:[img]:size-full *:[img]:object-cover";
+
+/** What a picture is, written at its bottom: a GalleryButton or a GalleryLink holds it after the picture. Each element in
+ * it is a line, cut where it ends, and bare text wraps. */
+export function GalleryCaption({ className, ...props }: ComponentProps<"span">) {
+  return (
+    <span
+      {...props}
+      className={cx(
+        "absolute inset-x-0 bottom-0 grid grid-cols-1 bg-linear-to-t from-black/90 via-black/65 to-clear base:px-3 base:pt-8 base:pb-2 base:text-start base:leading-tight *:truncate",
+        className,
+      )}
+    />
+  );
+}
 
 export function GalleryButton({ className, ...props }: ComponentProps<"button">) {
   return <button type="button" {...props} className={cx(CARD, className)} />;

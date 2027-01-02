@@ -48,19 +48,31 @@ export function SideButton({ className, ...props }: ComponentProps<"button"> & L
   );
 }
 
-/** A small option that stays on, as the song list's Mirror. */
+const TOGGLES = {
+  option: "base:min-h-7 base:min-w-18 base:px-4 base:text-dim",
+  tool: "base:min-h-8 base:gap-3 base:px-3 pointer-coarse:min-h-10",
+};
+
+/** An option that stays on, as the song list's Mirror, or a tool of an editor. White while on, or in the color of a
+ * picked-* class. Without `pressed` it's a plain button that looks like those beside it. Unlike a Segment, it leaves the
+ * arrow keys to the page. */
 export function ToggleButton({
   pressed,
+  look = "option",
   className,
   ...props
-}: ComponentProps<"button"> & { pressed: boolean }) {
+}: Omit<ComponentProps<"button">, "aria-pressed"> & {
+  pressed?: boolean;
+  look?: keyof typeof TOGGLES;
+}) {
   return (
     <button
       type="button"
       {...props}
       aria-pressed={pressed}
       className={cx(
-        "plate base:plate-glass base:min-h-7 base:min-w-18 base:cursor-pointer base:px-4 base:text-dim base:text-sm aria-pressed:plate-white aria-pressed:text-ink",
+        "plate base:plate-glass flex base:cursor-pointer base:items-center base:justify-center base:text-sm not-aria-pressed:enabled:hover:text-glow disabled:cursor-default disabled:opacity-40 aria-pressed:picked",
+        TOGGLES[look],
         className,
       )}
     />

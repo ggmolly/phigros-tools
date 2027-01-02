@@ -45,6 +45,30 @@ export function WithIcons() {
   );
 }
 
+export function EachItsColor() {
+  const [level, setLevel] = useState("IN");
+  const levels = [
+    { name: "EZ", color: "picked-ez" },
+    { name: "HD", color: "picked-hd" },
+    { name: "IN", color: "picked-in" },
+    { name: "AT", color: "picked-at" },
+  ];
+  return (
+    <Segments aria-label="Level">
+      {levels.map(({ name, color }) => (
+        <Segment
+          key={name}
+          checked={name === level}
+          onChange={() => setLevel(name)}
+          className={color}
+        >
+          {name}
+        </Segment>
+      ))}
+    </Segments>
+  );
+}
+
 export function OneNotToPick() {
   const [level, setLevel] = useState("IN");
   return (

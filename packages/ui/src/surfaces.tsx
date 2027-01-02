@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cx } from "./cx.js";
 
 /** The slanted glass other things are put on. */
@@ -29,29 +29,12 @@ export function Badge({ className, ...props }: ComponentProps<"span">) {
 
 /** A word on a small plate: a level, a role. Its color is a plate-* class. */
 export function Plate({ className, ...props }: ComponentProps<"span">) {
-  return (
-    <span
-      {...props}
-      className={cx(
-        "plate inline-grid base:min-h-5.5 base:min-w-13 base:place-items-center base:px-3 base:text-sm",
-        className,
-      )}
-    />
-  );
+  return <span {...props} className={cx("plate tag", className)} />;
 }
 
 /** Cuts the picture or the video it holds on the slant. Its size is the one of its box. */
 export function Cover({ className, ...props }: ComponentProps<"span">) {
-  return (
-    <span
-      {...props}
-      className={cx(
-        // as wide as the cut needs, which follows the height
-        "slanted @container-size block shrink-0 overflow-hidden *:upright *:-ms-[12.5cqh] *:h-full *:w-[calc(100cqw+25cqh)] *:max-w-none *:object-cover",
-        className,
-      )}
-    />
-  );
+  return <span {...props} className={cx("cover", className)} />;
 }
 
 /** A faded picture behind a page. */
@@ -104,6 +87,67 @@ export function HeaderLine({ className, ...props }: ComponentProps<"span">) {
 
 export function HeaderNote({ className, ...props }: ComponentProps<"span">) {
   return <span {...props} className={cx("base:text-dim", className)} />;
+}
+
+type Titled =
+  | { title: ReactNode; level?: Level; note?: ReactNode; end?: ReactNode }
+  | { title?: undefined; level?: never; note?: never; end?: never };
+
+/** A part of a page on its glass, under a Header: its title, a note about it, and what there's to do at its end. */
+export function Section({
+  title,
+  level,
+  note,
+  end,
+  className,
+  children,
+  ...props
+}: Omit<ComponentProps<"section">, "title"> & Titled) {
+  return (
+    <section
+      {...props}
+      className={cx(
+        "min-w-0 base:bg-black/45 base:px-4 base:py-4 sm:base:px-7 sm:base:py-5",
+        className,
+      )}
+    >
+      {title && (
+        <Header className="mb-4 flex-wrap gap-y-2">
+          <HeaderTitle level={level}>{title}</HeaderTitle>
+          {note !== undefined && <HeaderNote>{note}</HeaderNote>}
+          <HeaderLine />
+          {end}
+        </Header>
+      )}
+      {children}
+    </section>
+  );
+}
+
+const ALERTS = {
+  info: "before:bg-glow",
+  success: "base:text-green before:bg-green",
+  warning: "base:text-perfect before:bg-gold",
+  danger: "base:text-red before:bg-in",
+};
+
+/** Something to know before going on, where it matters in the page. One that shows up after what the player did takes
+ * `role="alert"`, for a screen reader to say it at once. */
+export function Alert({
+  look = "warning",
+  className,
+  ...props
+}: ComponentProps<"div"> & { look?: keyof typeof ALERTS }) {
+  return (
+    <div
+      {...props}
+      className={cx(
+        "base:wrap-anywhere base:relative base:ps-5 before:slanted before:absolute before:inset-y-0 before:start-1 before:w-1 before:forced-color-adjust-none",
+        ALERTS[look],
+        className,
+      )}
+    />
+  );
 }
 
 /** Numbers and facts on plates, side by side. */

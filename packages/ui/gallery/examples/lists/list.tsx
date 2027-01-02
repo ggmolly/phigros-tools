@@ -49,6 +49,22 @@ export function Songs() {
   );
 }
 
+export function Ranking() {
+  return (
+    <List ordered className="mx-8">
+      {["Umbrella", "ggmolly", "srxomoiden"].map((player, index) => (
+        <ListItem key={player}>
+          <ListRow>
+            <span className="w-6 text-gold text-xl">{index + 1}</span>
+            <span className="flex-1">{player}</span>
+            <span className="tabular-nums">{1_000_000 - index * 4_321}</span>
+          </ListRow>
+        </ListItem>
+      ))}
+    </List>
+  );
+}
+
 export function Links() {
   return (
     <List className="mx-8">

@@ -14,7 +14,7 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
         {...useField(props)}
         {...props}
         className={cx(
-          "peer min-h-8 w-full min-w-0 cursor-pointer appearance-none bg-clear pe-15 text-end text-lg outline-none *:bg-panel *:text-white",
+          "peer min-h-8 w-full min-w-0 cursor-pointer appearance-none items-center bg-clear pe-15 text-end text-lg outline-none *:bg-panel *:text-white",
           "supports-[appearance:base-select]:[&::picker-icon]:hidden supports-[appearance:base-select]:picker:[appearance:base-select] supports-[appearance:base-select]:[appearance:base-select]",
           "picker:mt-1 picker:border-0 picker:bg-panel picker:py-1",
           "picker:opacity-0 picker:transition-[opacity,translate,display,overlay] picker:transition-discrete picker:duration-150 picker:ease-out motion-safe:picker:translate-x-1 motion-safe:picker:-translate-y-3",

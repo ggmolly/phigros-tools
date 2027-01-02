@@ -64,6 +64,15 @@
   transform: skewX(14deg);
 }
 
+/* a Plate and a Cover, said here since a page can hold thousands */
+@utility tag {
+  @apply inline-grid base:min-h-5.5 base:min-w-13 base:place-items-center base:px-3 base:text-sm;
+}
+/* the picture is as wide as the cut needs, which follows the height */
+@utility cover {
+  @apply slanted @container-size block shrink-0 overflow-hidden *:upright *:-ms-[12.5cqh] *:h-full *:w-[calc(100cqw+25cqh)] *:max-w-none *:object-cover;
+}
+
 /* a slanted plate behind upright content, in the color of plate-* */
 @utility plate {
   isolation: isolate;
@@ -94,6 +103,38 @@
 }
 @utility plate-* {
   --plate: --value(--color-*, [color]);
+}
+
+/* the color of what's picked, pressed or current: white, unless picked-* gives it one its text is white on */
+@utility picked {
+  --plate: var(--picked, var(--color-white));
+  color: var(--on-picked, var(--color-ink));
+}
+@utility picked-* {
+  --picked: --value(--color-*, [color]);
+  --on-picked: var(--color-white);
+}
+
+/* a LongTable, whose look is said once here: on each of its thousands of cells, it would make a page twice as heavy */
+@utility long-table {
+  & .upright {
+    transform: none;
+  }
+  :where(& td) {
+    height: 2.5rem;
+    padding-inline: 1rem;
+    background-color: var(--color-fill);
+  }
+  :where(& tbody tr:hover > td) {
+    background-color: rgb(255 255 255 / 0.15);
+  }
+  :where(& th[scope="col"]) {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background-color: var(--color-panel);
+    white-space: nowrap;
+  }
 }
 
 /* a popover beside its anchor (useFloating), on its other side where there's no room, or in the middle of the page in

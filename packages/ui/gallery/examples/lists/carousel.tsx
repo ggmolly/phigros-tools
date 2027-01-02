@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Carousel, CarouselCard, ChevronLeft, ChevronRight, StepButton } from "../../../src";
+import {
+  Carousel,
+  CarouselCard,
+  CarouselLink,
+  ChevronLeft,
+  ChevronRight,
+  StepButton,
+} from "../../../src";
 import type { Values } from "../../controls";
 import { SONGS } from "../../data";
 
@@ -16,6 +23,28 @@ export function Sandbox({ height }: Values<typeof controls>) {
         <CarouselCard key={name} open={at === index} onClick={() => setIndex(at)}>
           <img src={cover} alt={name} />
         </CarouselCard>
+      ))}
+    </Carousel>
+  );
+}
+
+export function Links() {
+  const [index, setIndex] = useState(1);
+  return (
+    <Carousel aria-label="Songs" index={index} onIndexChange={setIndex} className="h-48">
+      {SONGS.map(({ name, cover }, at) => (
+        <CarouselLink
+          key={name}
+          href="https://phigros.tools"
+          open={at === index}
+          onClick={(event) => {
+            if (at === index) return;
+            event.preventDefault();
+            setIndex(at);
+          }}
+        >
+          <img src={cover} alt={name} />
+        </CarouselLink>
       ))}
     </Carousel>
   );

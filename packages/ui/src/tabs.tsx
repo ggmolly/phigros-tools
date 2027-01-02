@@ -16,9 +16,10 @@ export function Tabs({ className, ...props }: ComponentProps<"nav"> & Labelled) 
 }
 
 const TAB =
-  "plate base:plate-clear base:-my-1.5 base:min-h-14 grid base:cursor-pointer base:place-items-center base:whitespace-nowrap base:px-6 base:text-lg hover:not-current:text-glow current:plate-white current:text-ink current:text-xl";
+  "plate base:plate-clear base:-my-1.5 base:min-h-14 grid base:cursor-pointer base:place-items-center base:whitespace-nowrap base:px-6 base:text-lg hover:not-current:text-glow current:picked current:text-xl";
 
-/** A tab that shows a part of the page, aria-current on the one shown. */
+/** A tab that shows a part of the page, aria-current on the one shown. That one is white, or in the color of a picked-*
+ * class. */
 export function Tab({ className, ...props }: ComponentProps<"button">) {
   return <button type="button" {...props} className={cx(TAB, className)} />;
 }

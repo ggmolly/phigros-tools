@@ -15,13 +15,13 @@ export function ChoiceGroup({ className, ...props }: ComponentProps<"fieldset">)
   );
 }
 
-/** One of them, white once picked. Its color until then is a plate-* class. */
+/** One of them, white once picked or in the color of a picked-* class. Its color until then is a plate-* class. */
 export function Choice({ className, children, ...props }: Omit<ComponentProps<"input">, "type">) {
   const group = useContext(GroupContext);
   return (
     <label
       className={cx(
-        "plate grid base:cursor-pointer base:place-items-center base:text-center has-checked:plate-white has-disabled:cursor-default has-checked:text-ink forced-colors:has-checked:underline has-disabled:opacity-40",
+        "plate grid base:cursor-pointer base:place-items-center base:text-center has-checked:picked has-disabled:cursor-default forced-colors:has-checked:underline has-disabled:opacity-40",
         className,
       )}
     >

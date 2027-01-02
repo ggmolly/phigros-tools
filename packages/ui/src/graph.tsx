@@ -1,6 +1,13 @@
 "use client";
 
-import { type ComponentProps, createContext, type ReactNode, useContext, useState } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type PointerEvent,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
 import { cx } from "./cx.js";
 import type { Labelled } from "./types.js";
 
@@ -33,6 +40,10 @@ export function Graph({
 }: ComponentProps<"div"> & { low?: number; high: number; count: number } & Labelled) {
   const [active, setActive] = useState<number>();
   const at = (index: number) => setActive(Math.max(0, Math.min(count - 1, index)));
+  const point = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    at(Math.floor(((event.clientX - box.left) / box.width) * count));
+  };
   return (
     // biome-ignore lint/a11y/useSemanticElements: what it groups is a drawing, not a form
     <div
@@ -45,15 +56,14 @@ export function Graph({
         "relative base:h-40 base:border-line base:border-b focus-visible:outline-2 focus-visible:outline-glow focus-visible:outline-offset-4",
         className,
       )}
-      onPointerMove={(event) => {
-        const box = event.currentTarget.getBoundingClientRect();
-        at(Math.floor(((event.clientX - box.left) / box.width) * count));
-      }}
-      onPointerLeave={() => setActive(undefined)}
+      onPointerDown={point}
+      onPointerMove={point}
+      // a finger leaves as it's lifted: what it reached stays until the graph loses the focus
+      onPointerLeave={(event) => event.pointerType === "mouse" && setActive(undefined)}
       onBlur={() => setActive(undefined)}
       onKeyDown={(event) => {
         const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-        if (by) at(active === undefined ? 0 : active + by);
+        if (by) at(active === undefined ? (by < 0 ? count - 1 : 0) : active + by);
       }}
     >
       <PlotContext value={{ low, high, count, active }}>{children}</PlotContext>
@@ -134,6 +144,44 @@ export function GraphLine({
         />
       )}
     </>
+  );
+}
+
+/** How values went, small enough for a cell or a Stat, in the color of the text. It has no scale: say the numbers beside
+ * it, or in its aria-label. */
+export function Sparkline({
+  values,
+  low = 0,
+  high = Math.max(low + 1, ...values),
+  "aria-label": label,
+  className,
+  ...props
+}: Omit<ComponentProps<"svg">, "values"> & {
+  values: readonly number[];
+  low?: number;
+  high?: number;
+}) {
+  const points = values.map(
+    (value, index) =>
+      `${(index / Math.max(1, values.length - 1)) * 100},${100 - share({ low, high, count: 1 }, value)}`,
+  );
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
+      aria-hidden={!label}
+      {...props}
+      className={cx("base:h-6 base:w-28 overflow-visible", className)}
+    >
+      <polyline
+        points={points.join(" ")}
+        vectorEffect="non-scaling-stroke"
+        className="fill-none stroke-[1.5] stroke-current"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

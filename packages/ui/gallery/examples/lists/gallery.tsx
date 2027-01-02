@@ -1,5 +1,14 @@
 import { useState } from "react";
-import { Dialog, DialogClose, DialogHead, DialogTitle, Gallery, GalleryButton } from "../../../src";
+import {
+  Dialog,
+  DialogClose,
+  DialogHead,
+  DialogTitle,
+  Gallery,
+  GalleryButton,
+  GalleryCaption,
+  GalleryLink,
+} from "../../../src";
 import type { Values } from "../../controls";
 import { SONGS } from "../../data";
 
@@ -20,6 +29,24 @@ export function Sandbox({ pictures }: Values<typeof controls>) {
           </li>
         );
       })}
+    </Gallery>
+  );
+}
+
+export function WithCaptions() {
+  return (
+    <Gallery>
+      {SONGS.map(({ name, composer, cover }) => (
+        <li key={name}>
+          <GalleryLink href="https://phigros.tools">
+            <img src={cover} alt="" />
+            <GalleryCaption>
+              <span>{name}</span>
+              <span className="text-dim text-sm">{composer}</span>
+            </GalleryCaption>
+          </GalleryLink>
+        </li>
+      ))}
     </Gallery>
   );
 }
